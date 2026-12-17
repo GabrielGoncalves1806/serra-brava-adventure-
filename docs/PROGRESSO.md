@@ -3,7 +3,7 @@
 - [x] T0.2 Autoloads e dados
 - [x] T0.3 InputMap
 - [x] T1.1 Dados do mundo
-- [ ] T1.2 Gerador
+- [x] T1.2 Gerador
 - [ ] T1.3 Malha do chunk
 - [ ] T1.4 Mundo na tela
 - [ ] T2.1 Corpo voxel
