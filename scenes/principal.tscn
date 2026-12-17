@@ -1,3 +1,19 @@
-[gd_scene load_steps=1 format=3 uid="7e2f1a8c3d5b6e9f"]
+[gd_scene load_steps=4 format=3 uid="c1a2b3c4d5e6f7a8"]
 
-[node name="Principal" type="Node"]
+[ext_resource type="Script" path="res://scripts/mundo/visao_mundo.gd" id="1"]
+
+[node name="Principal" type="Node3D"]
+
+[node name="Sol" type="DirectionalLight" parent="Principal"]
+rotation = Vector3(0.6, -0.4, 0.0)
+energy = 1.2
+
+[node name="Ceu" type="WorldEnvironment" parent="Principal"]
+
+[node name="Camera" type="Camera3D" parent="Principal"]
+position = Vector3(12, 12, 12)
+rotation = Vector3(0.6, -0.6, 0.0)
+current = true
+
+[node name="VisaoMundo" type="Node3D" parent="Principal"]
+script = ExtResource("1")
