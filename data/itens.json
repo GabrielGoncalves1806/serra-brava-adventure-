@@ -1,0 +1,175 @@
+{
+  "graveto": {
+    "n": "Graveto"
+  },
+  "cipo": {
+    "n": "Cipó"
+  },
+  "pedra": {
+    "n": "Pedra"
+  },
+  "madeira": {
+    "n": "Madeira"
+  },
+  "terra": {
+    "n": "Terra",
+    "place": 1
+  },
+  "cobre": {
+    "n": "Minério de cobre"
+  },
+  "ferro": {
+    "n": "Minério de ferro"
+  },
+  "lingote_cobre": {
+    "n": "Lingote de cobre"
+  },
+  "lingote_ferro": {
+    "n": "Lingote de ferro"
+  },
+  "lingote_estanho": {
+    "n": "Lingote de estanho"
+  },
+  "fruta": {
+    "n": "Fruta",
+    "food": 1
+  },
+  "semente_cenoura": {
+    "n": "Semente de cenoura",
+    "seed": "cenoura"
+  },
+  "semente_batata": {
+    "n": "Semente de batata",
+    "seed": "batata"
+  },
+  "semente_milho": {
+    "n": "Semente de milho",
+    "seed": "milho"
+  },
+  "cenoura": {
+    "n": "Cenoura",
+    "food": 1
+  },
+  "batata": {
+    "n": "Batata",
+    "food": 1
+  },
+  "milho": {
+    "n": "Espiga de milho",
+    "food": 1
+  },
+  "carne": {
+    "n": "Carne crua",
+    "food": 1
+  },
+  "assada": {
+    "n": "Carne assada",
+    "food": 1
+  },
+  "lanca": {
+    "n": "Lança",
+    "tool": "spear",
+    "tier": 1
+  },
+  "enxada": {
+    "n": "Enxada",
+    "tool": "hoe",
+    "tier": 1
+  },
+  "cerca": {
+    "n": "Cerca",
+    "place": 1
+  },
+  "fogueira": {
+    "n": "Fogueira",
+    "place": 1
+  },
+  "fornalha": {
+    "n": "Fornalha",
+    "place": 1
+  },
+  "estanho": {
+    "n": "Minério de estanho"
+  },
+  "bronze": {
+    "n": "Lingote de bronze"
+  },
+  "tabua": {
+    "n": "Tábua"
+  },
+  "eixo": {
+    "n": "Eixo de madeira"
+  },
+  "engrenagem": {
+    "n": "Engrenagem"
+  },
+  "correia": {
+    "n": "Correia"
+  },
+  "fio_cobre": {
+    "n": "Fio de cobre"
+  },
+  "motor": {
+    "n": "Motor elétrico"
+  },
+  "oficina": {
+    "n": "Oficina mecânica",
+    "place": 1
+  },
+  "roda_agua": {
+    "n": "Roda d’água",
+    "place": 1
+  },
+  "serraria": {
+    "n": "Serraria",
+    "place": 1
+  },
+  "gerador": {
+    "n": "Gerador",
+    "place": 1
+  },
+  "esteira": {
+    "n": "Esteira",
+    "place": 1
+  },
+  "machado1": {
+    "n": "Machado primitivo",
+    "tool": "axe",
+    "tier": 1
+  },
+  "picareta1": {
+    "n": "Picareta primitiva",
+    "tool": "pick",
+    "tier": 1
+  },
+  "machado2": {
+    "n": "Machado de pedra",
+    "tool": "axe",
+    "tier": 2
+  },
+  "picareta2": {
+    "n": "Picareta de pedra",
+    "tool": "pick",
+    "tier": 2
+  },
+  "machado3": {
+    "n": "Machado de cobre",
+    "tool": "axe",
+    "tier": 3
+  },
+  "picareta3": {
+    "n": "Picareta de cobre",
+    "tool": "pick",
+    "tier": 3
+  },
+  "machado4": {
+    "n": "Machado de ferro",
+    "tool": "axe",
+    "tier": 4
+  },
+  "picareta4": {
+    "n": "Picareta de ferro",
+    "tool": "pick",
+    "tier": 4
+  }
+}

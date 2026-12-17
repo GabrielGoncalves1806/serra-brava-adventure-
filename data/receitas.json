@@ -1,0 +1,448 @@
+[
+  {
+    "id": "machado1",
+    "saida": "machado1",
+    "qtd": 1,
+    "custo": {
+      "graveto": 3,
+      "cipo": 2,
+      "pedra": 2
+    },
+    "estacao": "",
+    "requer_objetivo": "",
+    "exige": null,
+    "desc": ""
+  },
+  {
+    "id": "enxada",
+    "saida": "enxada",
+    "qtd": 1,
+    "custo": {
+      "graveto": 3,
+      "cipo": 2,
+      "pedra": 2
+    },
+    "estacao": "",
+    "requer_objetivo": "",
+    "exige": null,
+    "desc": "Prepara a terra para plantar"
+  },
+  {
+    "id": "semente_cenoura",
+    "saida": "semente_cenoura",
+    "qtd": 2,
+    "custo": {
+      "fruta": 2,
+      "graveto": 1
+    },
+    "estacao": "",
+    "requer_objetivo": "",
+    "exige": null,
+    "desc": "Duas sementes iniciais"
+  },
+  {
+    "id": "semente_batata",
+    "saida": "semente_batata",
+    "qtd": 2,
+    "custo": {
+      "pedra": 2,
+      "fruta": 1
+    },
+    "estacao": "",
+    "requer_objetivo": "",
+    "exige": null,
+    "desc": ""
+  },
+  {
+    "id": "semente_milho",
+    "saida": "semente_milho",
+    "qtd": 2,
+    "custo": {
+      "graveto": 2,
+      "fruta": 1
+    },
+    "estacao": "",
+    "requer_objetivo": "",
+    "exige": null,
+    "desc": ""
+  },
+  {
+    "id": "picareta1",
+    "saida": "picareta1",
+    "qtd": 1,
+    "custo": {
+      "graveto": 3,
+      "cipo": 2,
+      "pedra": 3
+    },
+    "estacao": "",
+    "requer_objetivo": "",
+    "exige": null,
+    "desc": ""
+  },
+  {
+    "id": "machado2",
+    "saida": "machado2",
+    "qtd": 1,
+    "custo": {
+      "madeira": 4,
+      "pedra": 6,
+      "cipo": 2
+    },
+    "estacao": "",
+    "requer_objetivo": "obj_02",
+    "exige": "machado1",
+    "desc": ""
+  },
+  {
+    "id": "picareta2",
+    "saida": "picareta2",
+    "qtd": 1,
+    "custo": {
+      "madeira": 4,
+      "pedra": 8,
+      "cipo": 2
+    },
+    "estacao": "",
+    "requer_objetivo": "obj_02",
+    "exige": "picareta1",
+    "desc": ""
+  },
+  {
+    "id": "machado3",
+    "saida": "machado3",
+    "qtd": 1,
+    "custo": {
+      "lingote_cobre": 3,
+      "madeira": 2
+    },
+    "estacao": "",
+    "requer_objetivo": "obj_03",
+    "exige": "machado2",
+    "desc": ""
+  },
+  {
+    "id": "picareta3",
+    "saida": "picareta3",
+    "qtd": 1,
+    "custo": {
+      "lingote_cobre": 3,
+      "madeira": 2
+    },
+    "estacao": "",
+    "requer_objetivo": "obj_03",
+    "exige": "picareta2",
+    "desc": ""
+  },
+  {
+    "id": "machado4",
+    "saida": "machado4",
+    "qtd": 1,
+    "custo": {
+      "lingote_ferro": 3,
+      "madeira": 2
+    },
+    "estacao": "",
+    "requer_objetivo": "obj_04",
+    "exige": "machado3",
+    "desc": ""
+  },
+  {
+    "id": "picareta4",
+    "saida": "picareta4",
+    "qtd": 1,
+    "custo": {
+      "lingote_ferro": 3,
+      "madeira": 2
+    },
+    "estacao": "",
+    "requer_objetivo": "obj_04",
+    "exige": "picareta3",
+    "desc": ""
+  },
+  {
+    "id": "lanca",
+    "saida": "lanca",
+    "qtd": 1,
+    "custo": {
+      "graveto": 4,
+      "cipo": 2,
+      "pedra": 3
+    },
+    "estacao": "",
+    "requer_objetivo": "",
+    "exige": null,
+    "desc": ""
+  },
+  {
+    "id": "fogueira",
+    "saida": "fogueira",
+    "qtd": 1,
+    "custo": {
+      "madeira": 6,
+      "pedra": 4
+    },
+    "estacao": "",
+    "requer_objetivo": "",
+    "exige": null,
+    "desc": "Luz, espanta lobo e assa"
+  },
+  {
+    "id": "fornalha",
+    "saida": "fornalha",
+    "qtd": 1,
+    "custo": {
+      "pedra": 12,
+      "cipo": 2
+    },
+    "estacao": "",
+    "requer_objetivo": "obj_02",
+    "exige": null,
+    "desc": "Funde minério"
+  },
+  {
+    "id": "cerca",
+    "saida": "cerca",
+    "qtd": 2,
+    "custo": {
+      "madeira": 2
+    },
+    "estacao": "",
+    "requer_objetivo": "",
+    "exige": null,
+    "desc": "Liga sozinha"
+  },
+  {
+    "id": "graveto",
+    "saida": "graveto",
+    "qtd": 4,
+    "custo": {
+      "madeira": 1
+    },
+    "estacao": "",
+    "requer_objetivo": "",
+    "exige": null,
+    "desc": ""
+  },
+  {
+    "id": "assada",
+    "saida": "assada",
+    "qtd": 1,
+    "custo": {
+      "carne": 1
+    },
+    "estacao": "fire",
+    "requer_objetivo": "",
+    "exige": null,
+    "desc": "Perto da fogueira"
+  },
+  {
+    "id": "lingote_cobre",
+    "saida": "lingote_cobre",
+    "qtd": 1,
+    "custo": {
+      "cobre": 2,
+      "madeira": 1
+    },
+    "estacao": "furn",
+    "requer_objetivo": "obj_03",
+    "exige": null,
+    "desc": "Perto da fornalha"
+  },
+  {
+    "id": "lingote_ferro",
+    "saida": "lingote_ferro",
+    "qtd": 1,
+    "custo": {
+      "ferro": 2,
+      "madeira": 2
+    },
+    "estacao": "furn",
+    "requer_objetivo": "obj_04",
+    "exige": null,
+    "desc": "Perto da fornalha"
+  },
+  {
+    "id": "lingote_estanho",
+    "saida": "lingote_estanho",
+    "qtd": 1,
+    "custo": {
+      "estanho": 2,
+      "madeira": 1
+    },
+    "estacao": "furn",
+    "requer_objetivo": "obj_04",
+    "exige": null,
+    "desc": "Perto da fornalha"
+  },
+  {
+    "id": "bronze",
+    "saida": "bronze",
+    "qtd": 1,
+    "custo": {
+      "lingote_cobre": 2,
+      "lingote_estanho": 1
+    },
+    "estacao": "furn",
+    "requer_objetivo": "obj_04",
+    "exige": null,
+    "desc": "Liga dois lingotes de cobre com um de estanho"
+  },
+  {
+    "id": "oficina",
+    "saida": "oficina",
+    "qtd": 1,
+    "custo": {
+      "madeira": 10,
+      "pedra": 8,
+      "lingote_cobre": 3
+    },
+    "estacao": "",
+    "requer_objetivo": "obj_04",
+    "exige": null,
+    "desc": "Bancada para componentes mecânicos"
+  },
+  {
+    "id": "tabua",
+    "saida": "tabua",
+    "qtd": 2,
+    "custo": {
+      "madeira": 2
+    },
+    "estacao": "workshop",
+    "requer_objetivo": "obj_06",
+    "exige": null,
+    "desc": "Preparar tábuas na oficina mecânica"
+  },
+  {
+    "id": "tabua_1",
+    "saida": "tabua",
+    "qtd": 5,
+    "custo": {
+      "madeira": 3
+    },
+    "estacao": "saw",
+    "requer_objetivo": "obj_06",
+    "exige": null,
+    "desc": "Serrar madeira em uma serraria energizada"
+  },
+  {
+    "id": "eixo",
+    "saida": "eixo",
+    "qtd": 1,
+    "custo": {
+      "tabua": 2
+    },
+    "estacao": "workshop",
+    "requer_objetivo": "obj_06",
+    "exige": null,
+    "desc": "Componente para transmitir movimento"
+  },
+  {
+    "id": "engrenagem",
+    "saida": "engrenagem",
+    "qtd": 1,
+    "custo": {
+      "bronze": 2
+    },
+    "estacao": "workshop",
+    "requer_objetivo": "obj_06",
+    "exige": null,
+    "desc": "Engrenagem de bronze feita na oficina"
+  },
+  {
+    "id": "correia",
+    "saida": "correia",
+    "qtd": 1,
+    "custo": {
+      "cipo": 3,
+      "tabua": 1
+    },
+    "estacao": "workshop",
+    "requer_objetivo": "obj_06",
+    "exige": null,
+    "desc": ""
+  },
+  {
+    "id": "roda_agua",
+    "saida": "roda_agua",
+    "qtd": 1,
+    "custo": {
+      "tabua": 8,
+      "eixo": 2,
+      "engrenagem": 1
+    },
+    "estacao": "",
+    "requer_objetivo": "obj_06",
+    "exige": null,
+    "desc": "Gera energia mecânica quando instalada ao lado da água"
+  },
+  {
+    "id": "serraria",
+    "saida": "serraria",
+    "qtd": 1,
+    "custo": {
+      "tabua": 6,
+      "engrenagem": 2,
+      "bronze": 2
+    },
+    "estacao": "workshop",
+    "requer_objetivo": "obj_07",
+    "exige": null,
+    "desc": "Consome 3 madeiras próximas e produz 5 tábuas; a saída pode alimentar uma esteira"
+  },
+  {
+    "id": "esteira",
+    "saida": "esteira",
+    "qtd": 1,
+    "custo": {
+      "tabua": 4,
+      "engrenagem": 2,
+      "correia": 2
+    },
+    "estacao": "workshop",
+    "requer_objetivo": "obj_08",
+    "exige": null,
+    "desc": "Transporta itens soltos entre segmentos alinhados, desde que a linha esteja energizada"
+  },
+  {
+    "id": "fio_cobre",
+    "saida": "fio_cobre",
+    "qtd": 2,
+    "custo": {
+      "lingote_cobre": 1
+    },
+    "estacao": "workshop",
+    "requer_objetivo": "obj_09",
+    "exige": null,
+    "desc": ""
+  },
+  {
+    "id": "motor",
+    "saida": "motor",
+    "qtd": 1,
+    "custo": {
+      "lingote_ferro": 3,
+      "engrenagem": 2,
+      "fio_cobre": 2
+    },
+    "estacao": "workshop",
+    "requer_objetivo": "obj_09",
+    "exige": null,
+    "desc": "Motor elétrico para ampliar a rede de energia"
+  },
+  {
+    "id": "gerador",
+    "saida": "gerador",
+    "qtd": 1,
+    "custo": {
+      "tabua": 4,
+      "lingote_ferro": 4,
+      "motor": 1
+    },
+    "estacao": "workshop",
+    "requer_objetivo": "obj_09",
+    "exige": null,
+    "desc": "Cria uma área de energia industrial para serrarias e fornalhas automatizadas"
+  }
+]

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "obj_00",
+    "era": "Era Primitiva",
+    "name": "Fabricar as primeiras ferramentas",
+    "desc": "Aprenda a transformar recursos coletados em ferramentas básicas.",
+    "passos": [
+      "Fabricar um machado primitivo",
+      "Fabricar uma picareta primitiva"
+    ]
+  },
+  {
+    "id": "obj_01",
+    "era": "Era Primitiva",
+    "name": "Estabelecer um acampamento",
+    "desc": "Monte um ponto seguro para atravessar as noites.",
+    "passos": [
+      "Fabricar uma fogueira",
+      "Colocar a fogueira no mundo"
+    ]
+  },
+  {
+    "id": "obj_02",
+    "era": "Era Primitiva",
+    "name": "Começar a produzir alimento",
+    "desc": "Cultive comida para reduzir a dependência da coleta.",
+    "passos": [
+      "Fabricar uma enxada",
+      "Preparar um canteiro",
+      "Plantar uma semente"
+    ]
+  },
+  {
+    "id": "obj_03",
+    "era": "Era da Metalurgia",
+    "name": "Montar uma oficina de fundição",
+    "desc": "Prepare ferramentas capazes de extrair minérios e construa uma fornalha.",
+    "passos": [
+      "Fabricar uma picareta de pedra",
+      "Construir uma fornalha"
+    ]
+  },
+  {
+    "id": "obj_04",
+    "era": "Era da Metalurgia",
+    "name": "Dominar o cobre",
+    "desc": "Encontre veios de cobre, funda lingotes e fabrique ferramentas metálicas.",
+    "passos": [
+      "Extrair minério de cobre",
+      "Fundir lingotes de cobre",
+      "Fabricar uma ferramenta de cobre"
+    ]
+  },
+  {
+    "id": "obj_05",
+    "era": "Era da Metalurgia",
+    "name": "Desenvolver o bronze",
+    "desc": "Explore veios de estanho e combine os metais para criar uma liga mais versátil.",
+    "passos": [
+      "Extrair minério de estanho",
+      "Fundir bronze na fornalha",
+      "Construir uma oficina mecânica"
+    ]
+  },
+  {
+    "id": "obj_06",
+    "era": "Era da Metalurgia",
+    "name": "Alcançar a tecnologia do ferro",
+    "desc": "Encontre ferro em regiões mais distantes e produza ferramentas resistentes.",
+    "passos": [
+      "Encontrar minério de ferro",
+      "Fundir lingotes de ferro",
+      "Fabricar uma ferramenta de ferro"
+    ]
+  },
+  {
+    "id": "obj_07",
+    "era": "Era Mecânica",
+    "name": "Preparar a transmissão mecânica",
+    "desc": "Produza peças capazes de transmitir força entre máquinas.",
+    "passos": [
+      "Produzir tábuas na oficina",
+      "Fabricar um eixo de madeira",
+      "Fabricar uma engrenagem de bronze"
+    ]
+  },
+  {
+    "id": "obj_08",
+    "era": "Era Mecânica",
+    "name": "Aproveitar a força da água",
+    "desc": "Instale uma roda d’água ao lado de um curso de água e use sua energia.",
+    "passos": [
+      "Construir uma roda d’água junto à água",
+      "Construir uma serraria próxima à fonte de energia",
+      "Serrar madeira na serraria energizada"
+    ]
+  },
+  {
+    "id": "obj_09",
+    "era": "Era Mecânica",
+    "name": "Iniciar uma linha de produção",
+    "desc": "Construa segmentos de esteira e estabeleça a base para transportar materiais entre máquinas.",
+    "passos": [
+      "Fabricar correias",
+      "Construir uma esteira perto de energia",
+      "Transportar um recurso solto pela esteira",
+      "Produzir tábuas automaticamente na serraria"
+    ]
+  },
+  {
+    "id": "obj_10",
+    "era": "Era Industrial",
+    "name": "Eletrificar a produção",
+    "desc": "Use cobre e ferro para criar um motor e montar um gerador.",
+    "passos": [
+      "Produzir fios de cobre",
+      "Fabricar um motor",
+      "Construir um gerador",
+      "Fundir minério automaticamente em uma fornalha energizada"
+    ]
+  }
+]

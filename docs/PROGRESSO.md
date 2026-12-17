@@ -1,6 +1,6 @@
 # Progresso
 - [x] T0.1 Projeto e testes
-- [ ] T0.2 Autoloads e dados
+- [x] T0.2 Autoloads e dados
 - [ ] T0.3 InputMap
 - [ ] T1.1 Dados do mundo
 - [ ] T1.2 Gerador

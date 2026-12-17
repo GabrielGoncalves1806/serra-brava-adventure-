@@ -1,0 +1,8 @@
+extends Node
+
+signal bloco_mudou(p: Vector3i)
+signal inventario_mudou()
+signal aviso(texto: String)
+signal item_fabricado(id: StringName)
+signal construido(id: StringName, p: Vector3i)
+signal dia_mudou(dia: int)
