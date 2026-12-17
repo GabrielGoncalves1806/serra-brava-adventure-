@@ -2,7 +2,7 @@
 - [x] T0.1 Projeto e testes
 - [x] T0.2 Autoloads e dados
 - [x] T0.3 InputMap
-- [ ] T1.1 Dados do mundo
+- [x] T1.1 Dados do mundo
 - [ ] T1.2 Gerador
 - [ ] T1.3 Malha do chunk
 - [ ] T1.4 Mundo na tela
