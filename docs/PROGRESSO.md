@@ -6,7 +6,7 @@
 - [x] T1.2 Gerador
 - [x] T1.3 Malha do chunk
 - [x] T1.4 Mundo na tela
-- [ ] T2.1 Corpo voxel
+- [x] T2.1 Corpo voxel
 - [ ] T2.2 Jogador e andar
 - [ ] T2.3 Câmeras
 - [ ] T2.4 Personagem animado
