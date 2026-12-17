@@ -5,7 +5,7 @@ const TAM := Vector3i(128, 64, 128)
 const CHUNK := 16
 const NIVEL_AGUA := 32
 
-enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA }
+enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA, FORNO, MESA_CRAFT, BAÚ }
 
 var diferencas: Dictionary = {}
 var _eventos: Object

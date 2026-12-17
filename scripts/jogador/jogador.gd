@@ -51,6 +51,10 @@ func _physics_process(delta: float) -> void:
 	# Colocar bloco (botão mouse 2)
 	if Input.is_action_pressed("colocar"):
 		colocar_bloco()
+	
+	# Interagir com objetos (tecla E)
+	if Input.is_action_pressed("usar"):
+		interagir_objeto()
 
 func quebrar_bloco() -> void:
 	# Usa a mira para obter direção e raycast na grade
@@ -81,3 +85,25 @@ func colocar_bloco() -> void:
 		# Gasta um pouco de estamina
 		if estamina > 0:
 			estamina = max(0, estamina - 0.5)
+
+func interagir_objeto() -> void:
+	# Usa a mira para obter direção e raycast na grade
+	var origem: Vector3 = corpo.position + Vector3(0, 1.5, 0) # altura dos olhos
+	var direcao: Vector3 = camera_rig.direcao(Vector2.ZERO) # direção para frente
+	
+	var resultado: Dictionary = mira.raio(origem, direcao, 5.0)
+	
+	if resultado.has("bloco"):
+		var bloco_pos: Vector3i = resultado["bloco"]
+		var id_bloco: int = corpo.mundo.bloco(bloco_pos)
+		# Verifica se o bloco é um objeto interativo
+		match id_bloco:
+			corpo.mundo.Bloco.FORNO:
+				print("Acessando forno...")
+				# Aqui seria aberto o UI do forno
+			corpo.mundo.Bloco.MESA_CRAFT:
+				print("Abrindo mesa de craft...")
+				# Aqui seria aberto o grid de crafting
+			corpo.mundo.Bloco.BAÚ:
+				print("Abrindo baú...")
+				# Aqui seria aberto o inventory do baú
