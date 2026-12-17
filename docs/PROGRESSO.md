@@ -8,6 +8,7 @@
 - [x] T1.4 Mundo na tela
 - [x] T2.1 Corpo voxel
 - [x] T2.2 Jogador e andar
+- [x] T2.3 Câmeras
 - [ ] T2.2 Jogador e andar
 - [ ] T2.3 Câmeras
 - [ ] T2.4 Personagem animado

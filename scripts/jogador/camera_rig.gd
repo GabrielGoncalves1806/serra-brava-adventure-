@@ -7,6 +7,10 @@ var modo := Modo.PRIMEIRA
 var sensibilidade := 0.005
 var _yaw := 0.0
 var _pitch := 0.0
+var distancia_camara := 8.0
+
+# --- FOV vertical 60° (exportado para a inspeção) ---
+@export var fov := 60.0
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -17,20 +21,26 @@ func _unhandled_input(event: InputEvent) -> void:
 		_pitch -= event.relative.y * sensibilidade
 		_pitch = clamp(_pitch, -1.5, 1.5)
 
-func direcao(entrada: Vector2) -> Vector3:
-	# entrada: x = direita/esquerda (-1 a 1), y = frente/trás (-1 a 1)
-	# Retorna vetor no espaço mundo relativo à câmera
-	var forward := Vector3(-sin(_yaw), 0, -cos(_yaw))
-	var right := Vector3(cos(_yaw), 0, -sin(_yaw))
-	return (forward * -entrada.y + right * entrada.x).normalized()
-
 func girar(delta: Vector2) -> void:
-	_yaw -= delta.x
-	_pitch -= delta.y
+	_yaw -= delta.x * sensibilidade
+	_pitch -= delta.y * sensibilidade
 	_pitch = clamp(_pitch, -1.5, 1.5)
 
 func aproximar(passos: int) -> void:
-	pass
+	if modo == Modo.TERCEIRA:
+		distancia_camara = max(6.0, distancia_camara - passos * 2.0)
+		distancia_camara = min(24.0, distancia_camara)
 
 func alternar() -> void:
 	modo = Modo.TERCEIRA if modo == Modo.PRIMEIRA else Modo.PRIMEIRA
+	if modo == Modo.PRIMEIRA:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	else:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func direcao(entrada: Vector2) -> Vector3:
+	# entrada: x = direita/esquerda (-1 a 1), y = frente/trás (-1 a 1)
+	# (0,-1) = frente no eixo -Z do mundo (dependendo da rotação da câmera)
+	var forward := Vector3(-sin(_yaw), 0, -cos(_yaw))
+	var right := Vector3(cos(_yaw), 0, -sin(_yaw))
+	return (forward * -entrada.y + right * entrada.x).normalized()
