@@ -4,16 +4,16 @@
 
 [node name="Principal" type="Node3D"]
 
-[node name="Sol" type="DirectionalLight" parent="Principal"]
+[node name="Sol" type="DirectionalLight" parent="."]
 rotation = Vector3(0.6, -0.4, 0.0)
 energy = 1.2
 
-[node name="Ceu" type="WorldEnvironment" parent="Principal"]
+[node name="Ceu" type="WorldEnvironment" parent="."]
 
-[node name="Camera" type="Camera3D" parent="Principal"]
+[node name="Camera" type="Camera3D" parent="."]
 position = Vector3(12, 12, 12)
 rotation = Vector3(0.6, -0.6, 0.0)
 current = true
 
-[node name="VisaoMundo" type="Node3D" parent="Principal"]
+[node name="VisaoMundo" type="Node3D" parent="."]
 script = ExtResource("1")
