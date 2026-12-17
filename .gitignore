@@ -1,0 +1,20 @@
+# Godot
+.import/
+*.translation
+*.remap
+*.uid
+*.godot/
+
+# Builds
+export/
+build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*~
+
+# OS
+.DS_Store
+Thumbs.db

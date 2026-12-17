@@ -1,0 +1,789 @@
+{
+ "itens": {
+  "graveto": {
+   "n": "Graveto"
+  },
+  "cipo": {
+   "n": "Cipó"
+  },
+  "pedra": {
+   "n": "Pedra"
+  },
+  "madeira": {
+   "n": "Madeira"
+  },
+  "terra": {
+   "n": "Terra",
+   "place": 1
+  },
+  "cobre": {
+   "n": "Minério de cobre"
+  },
+  "ferro": {
+   "n": "Minério de ferro"
+  },
+  "lingote_cobre": {
+   "n": "Lingote de cobre"
+  },
+  "lingote_ferro": {
+   "n": "Lingote de ferro"
+  },
+  "lingote_estanho": {
+   "n": "Lingote de estanho"
+  },
+  "fruta": {
+   "n": "Fruta",
+   "food": 1
+  },
+  "semente_cenoura": {
+   "n": "Semente de cenoura",
+   "seed": "cenoura"
+  },
+  "semente_batata": {
+   "n": "Semente de batata",
+   "seed": "batata"
+  },
+  "semente_milho": {
+   "n": "Semente de milho",
+   "seed": "milho"
+  },
+  "cenoura": {
+   "n": "Cenoura",
+   "food": 1
+  },
+  "batata": {
+   "n": "Batata",
+   "food": 1
+  },
+  "milho": {
+   "n": "Espiga de milho",
+   "food": 1
+  },
+  "carne": {
+   "n": "Carne crua",
+   "food": 1
+  },
+  "assada": {
+   "n": "Carne assada",
+   "food": 1
+  },
+  "lanca": {
+   "n": "Lança",
+   "tool": "spear",
+   "tier": 1
+  },
+  "enxada": {
+   "n": "Enxada",
+   "tool": "hoe",
+   "tier": 1
+  },
+  "cerca": {
+   "n": "Cerca",
+   "place": 1
+  },
+  "fogueira": {
+   "n": "Fogueira",
+   "place": 1
+  },
+  "fornalha": {
+   "n": "Fornalha",
+   "place": 1
+  },
+  "estanho": {
+   "n": "Minério de estanho"
+  },
+  "bronze": {
+   "n": "Lingote de bronze"
+  },
+  "tabua": {
+   "n": "Tábua"
+  },
+  "eixo": {
+   "n": "Eixo de madeira"
+  },
+  "engrenagem": {
+   "n": "Engrenagem"
+  },
+  "correia": {
+   "n": "Correia"
+  },
+  "fio_cobre": {
+   "n": "Fio de cobre"
+  },
+  "motor": {
+   "n": "Motor elétrico"
+  },
+  "oficina": {
+   "n": "Oficina mecânica",
+   "place": 1
+  },
+  "roda_agua": {
+   "n": "Roda d’água",
+   "place": 1
+  },
+  "serraria": {
+   "n": "Serraria",
+   "place": 1
+  },
+  "gerador": {
+   "n": "Gerador",
+   "place": 1
+  },
+  "esteira": {
+   "n": "Esteira",
+   "place": 1
+  },
+  "machado1": {
+   "n": "Machado primitivo",
+   "tool": "axe",
+   "tier": 1
+  },
+  "picareta1": {
+   "n": "Picareta primitiva",
+   "tool": "pick",
+   "tier": 1
+  },
+  "machado2": {
+   "n": "Machado de pedra",
+   "tool": "axe",
+   "tier": 2
+  },
+  "picareta2": {
+   "n": "Picareta de pedra",
+   "tool": "pick",
+   "tier": 2
+  },
+  "machado3": {
+   "n": "Machado de cobre",
+   "tool": "axe",
+   "tier": 3
+  },
+  "picareta3": {
+   "n": "Picareta de cobre",
+   "tool": "pick",
+   "tier": 3
+  },
+  "machado4": {
+   "n": "Machado de ferro",
+   "tool": "axe",
+   "tier": 4
+  },
+  "picareta4": {
+   "n": "Picareta de ferro",
+   "tool": "pick",
+   "tier": 4
+  }
+ },
+ "receitas": [
+  {
+   "out": "machado1",
+   "q": 1,
+   "custo": {
+    "graveto": 3,
+    "cipo": 2,
+    "pedra": 2
+   },
+   "perto": null,
+   "exige": null,
+   "etapa": 0,
+   "desc": ""
+  },
+  {
+   "out": "enxada",
+   "q": 1,
+   "custo": {
+    "graveto": 3,
+    "cipo": 2,
+    "pedra": 2
+   },
+   "perto": null,
+   "exige": null,
+   "etapa": 0,
+   "desc": "Prepara a terra para plantar"
+  },
+  {
+   "out": "semente_cenoura",
+   "q": 2,
+   "custo": {
+    "fruta": 2,
+    "graveto": 1
+   },
+   "perto": null,
+   "exige": null,
+   "etapa": 0,
+   "desc": "Duas sementes iniciais"
+  },
+  {
+   "out": "semente_batata",
+   "q": 2,
+   "custo": {
+    "pedra": 2,
+    "fruta": 1
+   },
+   "perto": null,
+   "exige": null,
+   "etapa": 0,
+   "desc": ""
+  },
+  {
+   "out": "semente_milho",
+   "q": 2,
+   "custo": {
+    "graveto": 2,
+    "fruta": 1
+   },
+   "perto": null,
+   "exige": null,
+   "etapa": 0,
+   "desc": ""
+  },
+  {
+   "out": "picareta1",
+   "q": 1,
+   "custo": {
+    "graveto": 3,
+    "cipo": 2,
+    "pedra": 3
+   },
+   "perto": null,
+   "exige": null,
+   "etapa": 0,
+   "desc": ""
+  },
+  {
+   "out": "machado2",
+   "q": 1,
+   "custo": {
+    "madeira": 4,
+    "pedra": 6,
+    "cipo": 2
+   },
+   "perto": null,
+   "exige": "machado1",
+   "etapa": 3,
+   "desc": ""
+  },
+  {
+   "out": "picareta2",
+   "q": 1,
+   "custo": {
+    "madeira": 4,
+    "pedra": 8,
+    "cipo": 2
+   },
+   "perto": null,
+   "exige": "picareta1",
+   "etapa": 3,
+   "desc": ""
+  },
+  {
+   "out": "machado3",
+   "q": 1,
+   "custo": {
+    "lingote_cobre": 3,
+    "madeira": 2
+   },
+   "perto": null,
+   "exige": "machado2",
+   "etapa": 4,
+   "desc": ""
+  },
+  {
+   "out": "picareta3",
+   "q": 1,
+   "custo": {
+    "lingote_cobre": 3,
+    "madeira": 2
+   },
+   "perto": null,
+   "exige": "picareta2",
+   "etapa": 4,
+   "desc": ""
+  },
+  {
+   "out": "machado4",
+   "q": 1,
+   "custo": {
+    "lingote_ferro": 3,
+    "madeira": 2
+   },
+   "perto": null,
+   "exige": "machado3",
+   "etapa": 5,
+   "desc": ""
+  },
+  {
+   "out": "picareta4",
+   "q": 1,
+   "custo": {
+    "lingote_ferro": 3,
+    "madeira": 2
+   },
+   "perto": null,
+   "exige": "picareta3",
+   "etapa": 5,
+   "desc": ""
+  },
+  {
+   "out": "lanca",
+   "q": 1,
+   "custo": {
+    "graveto": 4,
+    "cipo": 2,
+    "pedra": 3
+   },
+   "perto": null,
+   "exige": null,
+   "etapa": 0,
+   "desc": ""
+  },
+  {
+   "out": "fogueira",
+   "q": 1,
+   "custo": {
+    "madeira": 6,
+    "pedra": 4
+   },
+   "perto": null,
+   "exige": null,
+   "etapa": 0,
+   "desc": "Luz, espanta lobo e assa"
+  },
+  {
+   "out": "fornalha",
+   "q": 1,
+   "custo": {
+    "pedra": 12,
+    "cipo": 2
+   },
+   "perto": null,
+   "exige": null,
+   "etapa": 3,
+   "desc": "Funde minério"
+  },
+  {
+   "out": "cerca",
+   "q": 2,
+   "custo": {
+    "madeira": 2
+   },
+   "perto": null,
+   "exige": null,
+   "etapa": 0,
+   "desc": "Liga sozinha"
+  },
+  {
+   "out": "graveto",
+   "q": 4,
+   "custo": {
+    "madeira": 1
+   },
+   "perto": null,
+   "exige": null,
+   "etapa": 0,
+   "desc": ""
+  },
+  {
+   "out": "assada",
+   "q": 1,
+   "custo": {
+    "carne": 1
+   },
+   "perto": "fire",
+   "exige": null,
+   "etapa": 0,
+   "desc": "Perto da fogueira"
+  },
+  {
+   "out": "lingote_cobre",
+   "q": 1,
+   "custo": {
+    "cobre": 2,
+    "madeira": 1
+   },
+   "perto": "furn",
+   "exige": null,
+   "etapa": 4,
+   "desc": "Perto da fornalha"
+  },
+  {
+   "out": "lingote_ferro",
+   "q": 1,
+   "custo": {
+    "ferro": 2,
+    "madeira": 2
+   },
+   "perto": "furn",
+   "exige": null,
+   "etapa": 5,
+   "desc": "Perto da fornalha"
+  },
+  {
+   "out": "lingote_estanho",
+   "q": 1,
+   "custo": {
+    "estanho": 2,
+    "madeira": 1
+   },
+   "perto": "furn",
+   "exige": null,
+   "etapa": 5,
+   "desc": "Perto da fornalha"
+  },
+  {
+   "out": "bronze",
+   "q": 1,
+   "custo": {
+    "lingote_cobre": 2,
+    "lingote_estanho": 1
+   },
+   "perto": "furn",
+   "exige": null,
+   "etapa": 5,
+   "desc": "Liga dois lingotes de cobre com um de estanho"
+  },
+  {
+   "out": "oficina",
+   "q": 1,
+   "custo": {
+    "madeira": 10,
+    "pedra": 8,
+    "lingote_cobre": 3
+   },
+   "perto": null,
+   "exige": null,
+   "etapa": 5,
+   "desc": "Bancada para componentes mecânicos"
+  },
+  {
+   "out": "tabua",
+   "q": 2,
+   "custo": {
+    "madeira": 2
+   },
+   "perto": "workshop",
+   "exige": null,
+   "etapa": 7,
+   "desc": "Preparar tábuas na oficina mecânica"
+  },
+  {
+   "out": "tabua",
+   "q": 5,
+   "custo": {
+    "madeira": 3
+   },
+   "perto": "saw",
+   "exige": null,
+   "etapa": 7,
+   "desc": "Serrar madeira em uma serraria energizada"
+  },
+  {
+   "out": "eixo",
+   "q": 1,
+   "custo": {
+    "tabua": 2
+   },
+   "perto": "workshop",
+   "exige": null,
+   "etapa": 7,
+   "desc": "Componente para transmitir movimento"
+  },
+  {
+   "out": "engrenagem",
+   "q": 1,
+   "custo": {
+    "bronze": 2
+   },
+   "perto": "workshop",
+   "exige": null,
+   "etapa": 7,
+   "desc": "Engrenagem de bronze feita na oficina"
+  },
+  {
+   "out": "correia",
+   "q": 1,
+   "custo": {
+    "cipo": 3,
+    "tabua": 1
+   },
+   "perto": "workshop",
+   "exige": null,
+   "etapa": 7,
+   "desc": ""
+  },
+  {
+   "out": "roda_agua",
+   "q": 1,
+   "custo": {
+    "tabua": 8,
+    "eixo": 2,
+    "engrenagem": 1
+   },
+   "perto": null,
+   "exige": null,
+   "etapa": 7,
+   "desc": "Gera energia mecânica quando instalada ao lado da água"
+  },
+  {
+   "out": "serraria",
+   "q": 1,
+   "custo": {
+    "tabua": 6,
+    "engrenagem": 2,
+    "bronze": 2
+   },
+   "perto": "workshop",
+   "exige": null,
+   "etapa": 8,
+   "desc": "Consome 3 madeiras próximas e produz 5 tábuas; a saída pode alimentar uma esteira"
+  },
+  {
+   "out": "esteira",
+   "q": 1,
+   "custo": {
+    "tabua": 4,
+    "engrenagem": 2,
+    "correia": 2
+   },
+   "perto": "workshop",
+   "exige": null,
+   "etapa": 9,
+   "desc": "Transporta itens soltos entre segmentos alinhados, desde que a linha esteja energizada"
+  },
+  {
+   "out": "fio_cobre",
+   "q": 2,
+   "custo": {
+    "lingote_cobre": 1
+   },
+   "perto": "workshop",
+   "exige": null,
+   "etapa": 10,
+   "desc": ""
+  },
+  {
+   "out": "motor",
+   "q": 1,
+   "custo": {
+    "lingote_ferro": 3,
+    "engrenagem": 2,
+    "fio_cobre": 2
+   },
+   "perto": "workshop",
+   "exige": null,
+   "etapa": 10,
+   "desc": "Motor elétrico para ampliar a rede de energia"
+  },
+  {
+   "out": "gerador",
+   "q": 1,
+   "custo": {
+    "tabua": 4,
+    "lingote_ferro": 4,
+    "motor": 1
+   },
+   "perto": "workshop",
+   "exige": null,
+   "etapa": 10,
+   "desc": "Cria uma área de energia industrial para serrarias e fornalhas automatizadas"
+  },
+  {
+   "out": "lingote_ferro",
+   "q": 1,
+   "custo": {
+    "ferro": 2,
+    "madeira": 2
+   },
+   "perto": "furn",
+   "exige": null,
+   "etapa": 5,
+   "desc": "Perto da fornalha"
+  }
+ ],
+ "objetivos": [
+  {
+   "id": 0,
+   "era": "Era Primitiva",
+   "name": "Fabricar as primeiras ferramentas",
+   "desc": "Aprenda a transformar recursos coletados em ferramentas básicas.",
+   "passos": [
+    "Fabricar um machado primitivo",
+    "Fabricar uma picareta primitiva"
+   ]
+  },
+  {
+   "id": 1,
+   "era": "Era Primitiva",
+   "name": "Estabelecer um acampamento",
+   "desc": "Monte um ponto seguro para atravessar as noites.",
+   "passos": [
+    "Fabricar uma fogueira",
+    "Colocar a fogueira no mundo"
+   ]
+  },
+  {
+   "id": 2,
+   "era": "Era Primitiva",
+   "name": "Começar a produzir alimento",
+   "desc": "Cultive comida para reduzir a dependência da coleta.",
+   "passos": [
+    "Fabricar uma enxada",
+    "Preparar um canteiro",
+    "Plantar uma semente"
+   ]
+  },
+  {
+   "id": 3,
+   "era": "Era da Metalurgia",
+   "name": "Montar uma oficina de fundição",
+   "desc": "Prepare ferramentas capazes de extrair minérios e construa uma fornalha.",
+   "passos": [
+    "Fabricar uma picareta de pedra",
+    "Construir uma fornalha"
+   ]
+  },
+  {
+   "id": 4,
+   "era": "Era da Metalurgia",
+   "name": "Dominar o cobre",
+   "desc": "Encontre veios de cobre, funda lingotes e fabrique ferramentas metálicas.",
+   "passos": [
+    "Extrair minério de cobre",
+    "Fundir lingotes de cobre",
+    "Fabricar uma ferramenta de cobre"
+   ]
+  },
+  {
+   "id": 5,
+   "era": "Era da Metalurgia",
+   "name": "Desenvolver o bronze",
+   "desc": "Explore veios de estanho e combine os metais para criar uma liga mais versátil.",
+   "passos": [
+    "Extrair minério de estanho",
+    "Fundir bronze na fornalha",
+    "Construir uma oficina mecânica"
+   ]
+  },
+  {
+   "id": 6,
+   "era": "Era da Metalurgia",
+   "name": "Alcançar a tecnologia do ferro",
+   "desc": "Encontre ferro em regiões mais distantes e produza ferramentas resistentes.",
+   "passos": [
+    "Encontrar minério de ferro",
+    "Fundir lingotes de ferro",
+    "Fabricar uma ferramenta de ferro"
+   ]
+  },
+  {
+   "id": 7,
+   "era": "Era Mecânica",
+   "name": "Preparar a transmissão mecânica",
+   "desc": "Produza peças capazes de transmitir força entre máquinas.",
+   "passos": [
+    "Produzir tábuas na oficina",
+    "Fabricar um eixo de madeira",
+    "Fabricar uma engrenagem de bronze"
+   ]
+  },
+  {
+   "id": 8,
+   "era": "Era Mecânica",
+   "name": "Aproveitar a força da água",
+   "desc": "Instale uma roda d’água ao lado de um curso de água e use sua energia.",
+   "passos": [
+    "Construir uma roda d’água junto à água",
+    "Construir uma serraria próxima à fonte de energia",
+    "Serrar madeira na serraria energizada"
+   ]
+  },
+  {
+   "id": 9,
+   "era": "Era Mecânica",
+   "name": "Iniciar uma linha de produção",
+   "desc": "Construa segmentos de esteira e estabeleça a base para transportar materiais entre máquinas.",
+   "passos": [
+    "Fabricar correias",
+    "Construir uma esteira perto de energia",
+    "Transportar um recurso solto pela esteira",
+    "Produzir tábuas automaticamente na serraria"
+   ]
+  },
+  {
+   "id": 10,
+   "era": "Era Industrial",
+   "name": "Eletrificar a produção",
+   "desc": "Use cobre e ferro para criar um motor e montar um gerador.",
+   "passos": [
+    "Produzir fios de cobre",
+    "Fabricar um motor",
+    "Construir um gerador",
+    "Fundir minério automaticamente em uma fornalha energizada"
+   ]
+  },
+  {
+   "id": 11,
+   "era": "Era Industrial",
+   "name": "Expandir a automação",
+   "desc": "A infraestrutura industrial inicial está pronta; veículos e logística avançada ficam para uma expansão posterior.",
+   "future": true,
+   "passos": [
+    "Desenvolver veículos de carga",
+    "Criar redes logísticas de longa distância",
+    "Automatizar extração de recursos"
+   ]
+  }
+ ],
+ "dano_por_tier": [
+  1,
+  2,
+  4,
+  6,
+  10
+ ],
+ "hotbar": 6,
+ "slots": 24,
+ "constantes": {
+  "velocidade_andar": 4.2,
+  "velocidade_correr": 7,
+  "estamina_gasto_correr_s": 14,
+  "estamina_recupera_s": 12,
+  "fome_por_s": 0.22,
+  "dano_sem_comida_s": 1.5,
+  "noite_de": 0.65,
+  "noite_ate": 0.98,
+  "cultura_segundos": {
+   "cenoura": 42,
+   "batata": 62,
+   "milho": 88
+  },
+  "colheita": {
+   "cenoura": 2,
+   "batata": 2,
+   "milho": 3
+  },
+  "animais_vida": {
+   "coelho": 2,
+   "cervo": 3,
+   "javali": 7,
+   "lobo": 8
+  },
+  "lobo_dano": 9,
+  "lobo_intervalo_ataque_s": 1.3,
+  "lobos_max": "min(1+dia,6)",
+  "lobo_surge_cada_s": 6,
+  "fogueira_afasta_lobo_m": 5.8,
+  "serraria": {
+   "entrada": {
+    "madeira": 3
+   },
+   "saida": {
+    "tabua": 5
+   },
+   "segundos": 2.5
+  },
+  "fornalha_auto_segundos": 4,
+  "raio_energia_poc": 8,
+  "dia_segundos": 240
+ }
+}
