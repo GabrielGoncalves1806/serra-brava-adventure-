@@ -10,9 +10,6 @@
 - [x] T2.2 Jogador e andar
 - [x] T2.3 Câmeras
 - [x] T2.4 Personagem animado
-- [ ] T2.2 Jogador e andar
-- [ ] T2.3 Câmeras
-- [ ] T2.4 Personagem animado
 - [x] T3.1 Mira
 - [x] T3.2 Quebrar e colocar
 - [x] T3.3 Objetos do mundo
