@@ -8,10 +8,12 @@ class_name Jogador
 
 var corpo: CorpoVoxel
 var camera_rig: CameraRig
+var mira: Mira
 var estamina: float = 14.0
 
 func _ready() -> void:
 	estamina = estamina_max
+	mira = load("res://scripts/jogador/mira.gd").new()
 
 func _physics_process(delta: float) -> void:
 	if delta <= 0:
@@ -41,3 +43,41 @@ func _physics_process(delta: float) -> void:
 	var desejo := dir_mundo * vel
 	
 	corpo.mover(desejo, delta)
+	
+	# Quebrar bloco (tecla R)
+	if Input.is_action_pressed("quebrar"):
+		quebrar_bloco()
+	
+	# Colocar bloco (botão mouse 2)
+	if Input.is_action_pressed("colocar"):
+		colocar_bloco()
+
+func quebrar_bloco() -> void:
+	# Usa a mira para obter direção e raycast na grade
+	var origem: Vector3 = corpo.position + Vector3(0, 1.5, 0) # altura dos olhos
+	var direcao: Vector3 = camera_rig.direcao(Vector2.ZERO) # direção para frente
+	
+	var resultado: Dictionary = mira.raio(origem, direcao, 5.0)
+	
+	if resultado.has("bloco"):
+		var bloco_pos: Vector3i = resultado["bloco"]
+		# Remove o bloco (seta id = 0 = ar)
+		corpo.mundo.definir_bloco(bloco_pos, 0)
+		# Reduz estamina ao quebrar
+		if estamina > 0:
+			estamina = max(0, estamina - 1.0)
+
+func colocar_bloco() -> void:
+	# Usa a mira para obter direção e raycast na grade
+	var origem: Vector3 = corpo.position + Vector3(0, 1.5, 0) # altura dos olhos
+	var direcao: Vector3 = camera_rig.direcao(Vector2.ZERO) # direção para frente
+	
+	var resultado: Dictionary = mira.raio(origem, direcao, 5.0)
+	
+	if resultado.has("bloco"):
+		var bloco_pos: Vector3i = resultado["bloco"]
+		# Coloca um novo bloco (id = 1 = TERRA/bloco comum)
+		corpo.mundo.definir_bloco(bloco_pos, 1)
+		# Gasta um pouco de estamina
+		if estamina > 0:
+			estamina = max(0, estamina - 0.5)

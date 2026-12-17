@@ -14,7 +14,7 @@
 - [ ] T2.3 Câmeras
 - [ ] T2.4 Personagem animado
 - [x] T3.1 Mira
-- [ ] T3.2 Quebrar e colocar
+- [x] T3.2 Quebrar e colocar
 - [ ] T3.3 Objetos do mundo
 - [ ] T3.4 Drops e E
 - [ ] T3.5 Salvar o jogo

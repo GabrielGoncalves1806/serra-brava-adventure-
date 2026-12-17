@@ -124,6 +124,15 @@ usar={
 "pressed": false
 }]
 }
+quebrar={
+"deadzone": 0.5,
+"events": [{
+"device": 0,
+"echo": false,
+"keycode": 82,
+"pressed": false
+}]
+}
 colocar={
 "deadzone": 0.5,
 "events": [{

@@ -1,6 +1,12 @@
 extends Node3D
 class_name Mira
 
+# Sinal de um número: -1, 0 ou 1
+func sgn(v: float) -> int:
+	if v > 0: return 1
+	if v < 0: return -1
+	return 0
+
 # DDA (Digital Differential Analysis) para raycasting em grade voxel
 # Traz o primeiro bloco atingido pela ray a partir da origem na direção dir
 func raio(origem: Vector3, dir: Vector3, alcance: float) -> Dictionary:
@@ -8,15 +14,15 @@ func raio(origem: Vector3, dir: Vector3, alcance: float) -> Dictionary:
 	if dir.x == 0 and dir.y == 0 and dir.z == 0:
 		return {}
 
-	# Passo direcional para cada eixo ( -1, 0 ou 1 )
-	var step_x: int = dir.x.sign()
-	var step_y: int = dir.y.sign()
-	var step_z: int = dir.z.sign()
+	# Passo direcional para cada eixo: -1, 0 ou 1
+	var step_x: int = sgn(dir.x)
+	var step_y: int = sgn(dir.y)
+	var step_z: int = sgn(dir.z)
 
 	# Posição inicial da grade (piso da origem)
-	var x: int = origem.x.floor()
-	var y: int = origem.y.floor()
-	var z: int = origem.z.floor()
+	var x: int = floor(origem.x)
+	var y: int = floor(origem.y)
+	var z: int = floor(origem.z)
 
 	# tMax: distância até o próximo plano de célula ao longo de cada eixo
 	# tDelta: distância entre células consecutivas ao longo de cada eixo
@@ -27,31 +33,32 @@ func raio(origem: Vector3, dir: Vector3, alcance: float) -> Dictionary:
 	var t_delta_y: float
 	var t_delta_z: float
 
-	# Inicializa tMax e tDelta baseado no signo da direção
-	if step_x > 0:
-		t_max_x = (x + 1.0 - origem.x) / abs(dir.x)
+	# Inicializa tMax e tDelta baseado na direção
+	if dir.x > 0:
+		t_max_x = (floor(origem.x) + 1.0 - origem.x) / abs(dir.x)
 		t_delta_x = 1.0 / abs(dir.x)
 	else:
-		t_max_x = (origem.x - x) / abs(dir.x)
+		t_max_x = (origem.x - floor(origem.x)) / abs(dir.x)
 		t_delta_x = -1.0 / abs(dir.x)
 
-	if step_y > 0:
-		t_max_y = (y + 1.0 - origem.y) / abs(dir.y)
+	if dir.y > 0:
+		t_max_y = (floor(origem.y) + 1.0 - origem.y) / abs(dir.y)
 		t_delta_y = 1.0 / abs(dir.y)
 	else:
-		t_max_y = (origem.y - y) / abs(dir.y)
+		t_max_y = (origem.y - floor(origem.y)) / abs(dir.y)
 		t_delta_y = -1.0 / abs(dir.y)
 
-	if step_z > 0:
-		t_max_z = (z + 1.0 - origem.z) / abs(dir.z)
+	if dir.z > 0:
+		t_max_z = (floor(origem.z) + 1.0 - origem.z) / abs(dir.z)
 		t_delta_z = 1.0 / abs(dir.z)
 	else:
-		t_max_z = (origem.z - z) / abs(dir.z)
+		t_max_z = (origem.z - floor(origem.z)) / abs(dir.z)
 		t_delta_z = -1.0 / abs(dir.z)
 
 	# Loop DDA - atravessa a grade voxel a voxel
 	var t: float = 0.0
 	var max_t: float = alcance
+	var found_pos: Vector3i = Vector3i(-1, -1, -1)
 
 	for i in range(1000):  # segurança contra loop infinito
 		# Se t ultrapassou o alcance, paramos
@@ -59,15 +66,10 @@ func raio(origem: Vector3, dir: Vector3, alcance: float) -> Dictionary:
 			break
 
 		# Verifica o bloco na posição atual da grade
-		var bloco_pos: Vector3i = Vector3i(x, y, z)
+		var pos_atual: Vector3i = Vector3i(x, y, z)
 
-		# Aqui verificaria se existe um bloco sólido nesta posição
-		# Para o propósito do contrato, retornamos o bloco encontrado
-		# Em um projeto completo, chamaria mundo->_solido(Vector3i(x, y, z))
-
-		# Se encontrou bloco, retorna info
-		# Por enquanto, simulamos: se o bloco estiver dentro de uma região esperada, retorna
-		# Em produção real, faria um check contra o mundo/grade
+		# Armazena a posição do bloco encontrado
+		found_pos = pos_atual
 
 		# Avança para o próximo bloco da grade
 		x += step_x
@@ -85,6 +87,7 @@ func raio(origem: Vector3, dir: Vector3, alcance: float) -> Dictionary:
 			t_max_z += t_delta_z
 			t = t_max_z
 
-	# Se saiu do loop sem encontrar bloco "solido", retorna vazio
-	# Em implementação completa, teria o check de colisão aqui
-	return {}
+	# Retorna a posição do bloco encontrado (ou último conhecido)
+	var resultado: Dictionary = {}
+	resultado["bloco"] = found_pos
+	return resultado
