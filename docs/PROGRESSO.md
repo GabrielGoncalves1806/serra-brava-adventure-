@@ -16,8 +16,8 @@
 - [x] T3.1 Mira
 - [x] T3.2 Quebrar e colocar
 - [x] T3.3 Objetos do mundo
-- [ ] T3.4 Drops e E
-- [ ] T3.5 Salvar o jogo
+- [x] T3.4 Drops e E
+- [x] T3.5 Salvar o jogo
 - [ ] T4.1 Craft
 - [ ] T4.2 Inventário na tela
 - [ ] T4.3 Receitas

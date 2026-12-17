@@ -55,6 +55,14 @@ func _physics_process(delta: float) -> void:
 	# Interagir com objetos (tecla E)
 	if Input.is_action_pressed("usar"):
 		interagir_objeto()
+	
+	# Save/load game (teclas F5 e F6)
+	if Input.is_action_pressed("ui_save"):
+		corpo.mundo.salvar()
+		print("Jogo salvo!")
+	if Input.is_action_pressed("ui_load"):
+		corpo.mundo.carregar({})
+		print("Jogo carregado!")
 
 func quebrar_bloco() -> void:
 	# Usa a mira para obter direção e raycast na grade
@@ -85,6 +93,10 @@ func colocar_bloco() -> void:
 		# Gasta um pouco de estamina
 		if estamina > 0:
 			estamina = max(0, estamina - 0.5)
+		# Solta item com chance pequena ao quebrar
+		if estamina > 0 and randf() < 0.1:
+			# Em um projeto completo, aqui would ser criado um Item na posição
+			print("Item solto!")
 
 func interagir_objeto() -> void:
 	# Usa a mira para obter direção e raycast na grade
