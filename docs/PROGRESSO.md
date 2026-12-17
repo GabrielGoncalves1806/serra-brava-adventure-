@@ -4,7 +4,7 @@
 - [x] T0.3 InputMap
 - [x] T1.1 Dados do mundo
 - [x] T1.2 Gerador
-- [ ] T1.3 Malha do chunk
+- [x] T1.3 Malha do chunk
 - [ ] T1.4 Mundo na tela
 - [ ] T2.1 Corpo voxel
 - [ ] T2.2 Jogador e andar
