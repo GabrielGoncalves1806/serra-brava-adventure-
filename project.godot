@@ -1,19 +1,58 @@
-[config]
-name = "Serra Brava"
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
 
 [application]
-config/name = "Serra Brava"
-config/features = ["4"]
 
-[display]
-window/size/viewport_width = 1280
-window/size/viewport_height = 720
-window/title = "Serra Brava"
-window/vsync/vsync_mode = 1
-window/resizable = true
+config/name="Serra Brava"
+config/features=PackedStringArray("4.7")
 
 [autoload]
-Eventos = "res://scripts/nucleo/Eventos.gd"
-Dados = "res://scripts/nucleo/Dados.gd"
-Jogo = "res://scripts/nucleo/Jogo.gd"
-Salvar = "res://scripts/nucleo/Salvar.gd"
+
+Eventos="res://scripts/nucleo/Eventos.gd"
+Dados="res://scripts/nucleo/Dados.gd"
+Jogo="res://scripts/nucleo/Jogo.gd"
+Salvar="res://scripts/nucleo/Salvar.gd"
+
+[config]
+
+name="Serra Brava"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/title="Serra Brava"
+window/resizable=true
+
+[input]
+
+mover_frente={"deadzone":0.5,"events":[{"device":0,"keycode":87,"pressed":false,"echo":false}]}
+
+mover_tras={"deadzone":0.5,"events":[{"device":0,"keycode":83,"pressed":false,"echo":false}]}
+
+mover_esquerda={"deadzone":0.5,"events":[{"device":0,"keycode":65,"pressed":false,"echo":false}]}
+
+mover_direita={"deadzone":0.5,"events":[{"device":0,"keycode":68,"pressed":false,"echo":false}]}
+
+correr={"deadzone":0.5,"events":[{"device":0,"keycode":4194325,"pressed":false,"echo":false}]}
+
+interagir={"deadzone":0.5,"events":[{"device":0,"keycode":69,"pressed":false,"echo":false}]}
+
+inventario={"deadzone":0.5,"events":[{"device":0,"keycode":4194306,"pressed":false,"echo":false}]}
+
+largar={"deadzone":0.5,"events":[{"device":0,"keycode":81,"pressed":false,"echo":false}]}
+
+camera={"deadzone":0.5,"events":[{"device":0,"keycode":86,"pressed":false,"echo":false}]}
+
+usar={"deadzone":0.5,"events":[{"device":0,"button_index":1,"pressed":false,"double_click":false}]}
+
+colocar={"deadzone":0.5,"events":[{"device":0,"button_index":2,"pressed":false,"double_click":false}]}
+
+girar={"deadzone":0.5,"events":[{"device":0,"button_index":3,"pressed":false,"double_click":false}]}
