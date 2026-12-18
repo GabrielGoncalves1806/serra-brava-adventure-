@@ -11,7 +11,7 @@ Só o dono marca `[x]`, depois da trava verde e do teste na mão.
   - [x] C1.5 Faces do bloco
 - [x] C2 Ver e andar
 - [x] C3 Mexer
-- [ ] C4 Salvar
+- [x] C4 Salvar
 - [ ] C5 Fabricar
 
 ## Jogo
@@ -30,7 +30,7 @@ Só o dono marca `[x]`, depois da trava verde e do teste na mão.
 - [x] T3.2 Quebrar e colocar
 - [x] T3.3 Objetos do mundo
 - [x] T3.4 Drops e E
-- [ ] T3.5 Salvar o jogo
+- [x] T3.5 Salvar o jogo
 - [x] T4.1 Craft
 - [ ] T4.2 Inventário na tela
 - [ ] T4.3 Receitas

@@ -21,13 +21,13 @@ if ! command -v "$GODOT" >/dev/null; then
 	exit 1
 fi
 
-# Roda o Godot sem janela, com limite de tempo (laço infinito não trava a checagem).
+# Roda o Godot sem janela, em passo fixo (simula 60 fps sem esperar o relógio) e com limite de tempo (laço infinito não trava a checagem).
 # Erro de script reprova mesmo quando o Godot sai com código 0. Devolve 1 se reprovou.
 rodar() {
 	local nome="$1" limite="$2" SAIDA
 	SAIDA="$(mktemp "$TMP/XXXXXX")"
 	shift 2
-	perl -e 'alarm shift; exec @ARGV' "$limite" "$GODOT" --headless --path . "$@" >"$SAIDA" 2>&1
+	perl -e 'alarm shift; exec @ARGV' "$limite" "$GODOT" --headless --fixed-fps 60 --path . "$@" >"$SAIDA" 2>&1
 	local codigo=$?
 	if [ "$codigo" -eq 142 ]; then
 		ruim "$nome: passou de ${limite}s (laço infinito?)"

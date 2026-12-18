@@ -12,7 +12,9 @@ var barra: Barra
 func _ready() -> void:
 	_luz()
 	if Jogo.semente == 0:
-		Jogo.semente = 12345
+		Jogo.semente = Salvar.semente_salva()
+	if Jogo.semente == 0:
+		Jogo.semente = 12345 if DisplayServer.get_name() == "headless" else randi_range(1, 99999)
 	visao = VisaoMundo.new()
 	visao.montar(Jogo.semente)
 	add_child(visao)
@@ -30,8 +32,18 @@ func _ready() -> void:
 	barra = Barra.new()
 	barra.montar(jogador)
 	add_child(barra)
+	Salvar.carregar()
+	Salvar.automatico = DisplayServer.get_name() != "headless"
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_save"):
+		if Salvar.salvar() == OK:
+			Eventos.aviso.emit("Jogo salvo")
+	elif event.is_action_pressed("ui_load"):
+		Eventos.aviso.emit("Jogo carregado" if Salvar.carregar() else "Não tem save pra carregar")
 
 func _exit_tree() -> void:
+	Salvar.automatico = false
 	Jogo.jogador = null
 
 func _luz() -> void:

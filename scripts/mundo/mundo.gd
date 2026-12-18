@@ -1,6 +1,8 @@
 extends Node
 class_name Mundo
 
+signal recarregado
+
 const TAM := Vector3i(128, 64, 128)
 const CHUNK := 16
 const NIVEL_AGUA := 32
@@ -85,3 +87,4 @@ func carregar(d: Dictionary) -> void:
 	for k in range(0, lista.size() - 1, 2):
 		blocos[int(lista[k])] = int(lista[k + 1])
 		diferencas[int(lista[k])] = int(lista[k + 1])
+	recarregado.emit()

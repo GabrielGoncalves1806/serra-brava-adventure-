@@ -46,6 +46,7 @@ func montar(mundo: Mundo) -> void:
 		add_child(no)
 	camera_rig.seguir(corpo.position + OLHOS, 1.0)
 	Eventos.inventario_mudou.connect(_ao_mudar_mao)
+	add_to_group("persistente")
 
 func mao() -> StringName:
 	var s: Variant = inventario.slots[selecionado]
@@ -148,3 +149,25 @@ func _mover_boneco(dir: Vector3, correndo: bool, dt: float) -> void:
 	if olha.x != 0 or olha.z != 0:
 		boneco.rotation.y = lerp_angle(boneco.rotation.y, atan2(olha.x, olha.z), minf(1.0, dt * 12.0))
 	boneco.animar(dt, dir != Vector3.ZERO, correndo, _golpe)
+
+func id_save() -> StringName:
+	return &"jogador"
+
+func salvar() -> Dictionary:
+	var p := corpo.position
+	return {"pos": [p.x, p.y, p.z], "olhar": [camera_rig._yaw, camera_rig._pitch], "camera": camera_rig.modo,
+		"inventario": inventario.salvar(), "selecionado": selecionado, "estamina": estamina}
+
+func carregar(d: Dictionary) -> void:
+	if d.is_empty():
+		return
+	corpo.position = Vector3(d["pos"][0], d["pos"][1], d["pos"][2])
+	corpo.velocidade_y = 0.0
+	boneco.position = corpo.position
+	if camera_rig.modo != int(d["camera"]):
+		camera_rig.alternar()
+	camera_rig._yaw = d["olhar"][0]
+	camera_rig._pitch = d["olhar"][1]
+	estamina = d["estamina"]
+	selecionado = int(d["selecionado"])
+	inventario.carregar(d["inventario"])

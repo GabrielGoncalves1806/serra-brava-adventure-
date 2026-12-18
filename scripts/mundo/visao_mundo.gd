@@ -17,6 +17,7 @@ func montar(semente: int = 12345) -> void:
 			_refazer(Vector3i(x, 0, z))
 	_mar_em_volta()
 	Eventos.bloco_mudou.connect(_ao_mudar)
+	mundo.recarregado.connect(refazer_tudo)
 
 func refazer_tudo() -> void:
 	for c: Vector3i in _chao:
