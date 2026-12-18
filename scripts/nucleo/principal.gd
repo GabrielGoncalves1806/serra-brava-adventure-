@@ -8,6 +8,8 @@ var visao: VisaoMundo
 var objetos: Objetos
 var jogador: Jogador
 var barra: Barra
+var mochila: Mochila
+var pausa: Pausa
 
 func _ready() -> void:
 	_luz()
@@ -24,6 +26,9 @@ func _ready() -> void:
 	add_child(objetos)
 	Jogo.drops = Drops.new()
 	add_child(Jogo.drops)
+	Jogo.construcao = Construcao.new()
+	Jogo.construcao.montar(visao.mundo)
+	add_child(Jogo.construcao)
 	jogador = Jogador.new()
 	jogador.montar(visao.mundo)
 	add_child(jogador)
@@ -32,6 +37,11 @@ func _ready() -> void:
 	barra = Barra.new()
 	barra.montar(jogador)
 	add_child(barra)
+	pausa = Pausa.new()
+	add_child(pausa)
+	mochila = Mochila.new()  # depois da pausa: recebe o Esc primeiro
+	mochila.montar(jogador)
+	add_child(mochila)
 	Salvar.carregar()
 	Salvar.automatico = DisplayServer.get_name() != "headless"
 
@@ -45,6 +55,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _exit_tree() -> void:
 	Salvar.automatico = false
 	Jogo.jogador = null
+	Jogo.pausar(false)
 
 func _luz() -> void:
 	var sol := DirectionalLight3D.new()

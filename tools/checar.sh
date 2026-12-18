@@ -97,16 +97,17 @@ echo "  último commit: $(git log -1 --format='%h %s')"
 [ -n "$TAREFA" ] && conferir_escopo
 pendentes="$(testes_pendentes | tr '\n' ',')"
 [ -n "$pendentes" ] && echo "  ainda não cobrados: ${pendentes%,}"
-rodar "importar" 120 --import
-# Estes dois não dependem um do outro. Os testes ficam sozinhos porque um deles mede tempo.
-rodar "compilar todos os scripts" 60 res://tools/compilar.tscn >"$TMP/compilar" &
-compilar=$!
-rodar "abrir o jogo" 60 --quit-after 120 >"$TMP/abrir" &
-abrir=$!
-wait "$compilar" || falhas=$((falhas + 1))
-wait "$abrir" || falhas=$((falhas + 1))
-cat "$TMP/compilar" "$TMP/abrir"
-rodar "testes" 120 res://tests/rodar_testes.tscn -- "--ignorar=$pendentes"
+rodar "importar" 120 --import || falhas=$((falhas + 1))
+# Nada aqui depende do outro, então roda junto. O teste que mede tempo vai sozinho no fim.
+pids=""
+rodar "compilar todos os scripts" 60 res://tools/compilar.tscn >"$TMP/1" & pids="$pids $!"
+rodar "abrir o jogo" 60 --quit-after 120 >"$TMP/2" & pids="$pids $!"
+for k in 0 1 2; do
+	rodar "testes, parte $((k + 1)) de 3" 120 res://tests/rodar_testes.tscn -- "--ignorar=$pendentes" "--parte=$k/3" >"$TMP/$((k + 3))" & pids="$pids $!"
+done
+for pid in $pids; do wait "$pid" || falhas=$((falhas + 1)); done
+cat "$TMP"/[1-5]
+rodar "testes, tempo de montar a ilha" 60 res://tests/rodar_testes.tscn -- "--ignorar=$pendentes" --so=test_visao_mundo.gd || falhas=$((falhas + 1))
 
 echo
 if [ "$falhas" -gt 0 ]; then

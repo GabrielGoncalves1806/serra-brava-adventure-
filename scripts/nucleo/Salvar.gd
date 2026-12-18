@@ -11,7 +11,7 @@ var _desde_o_ultimo := 0.0
 
 func _ready() -> void:
 	if DisplayServer.get_name() == "headless":
-		caminho = "user://save_teste.json"  # teste nunca encosta no save de verdade
+		caminho = "user://save_teste_%d.json" % OS.get_process_id()  # nunca o save de verdade
 
 func _process(dt: float) -> void:
 	_desde_o_ultimo += dt

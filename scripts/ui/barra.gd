@@ -17,6 +17,7 @@ func montar(dono: Jogador) -> void:
 	_vida.custom_minimum_size = Vector2(120, 8)
 	_vida.show_percentage = false
 	_vida.max_value = 1.0
+	_vida.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	acao.focus_mode = Control.FOCUS_NONE
 	acao.pressed.connect(func() -> void: jogador.interacao.interagir())
 	var linha := HBoxContainer.new()

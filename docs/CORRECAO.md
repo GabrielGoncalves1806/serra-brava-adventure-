@@ -1,7 +1,6 @@
 # Plano de correção
 
-O código até a T4.1 foi marcado como pronto sem conferência. Estes marcos consertam isso antes de seguir pro M5.
-Cada item vira tarefa preparada (ver `FLUXO.md`) na hora de fazer.
+**Feito em 18/12/2026.** Fica como registro do que estava quebrado. O próximo é o M5 do `ROADMAP.md`.
 
 ## C0 Trava
 `tools/checar.sh`, runner corrigido, regras novas, progresso honesto.

@@ -1,0 +1,111 @@
+extends RefCounted
+# A tela de verdade, com teclas de verdade.
+
+var p: Principal
+
+func _abrir_jogo() -> void:
+	p = load("res://scenes/principal.tscn").instantiate()
+	Engine.get_main_loop().root.add_child(p)
+	await _quadros(3)
+
+func _quadros(n: int) -> void:
+	for i in n:
+		await Engine.get_main_loop().process_frame
+
+func _tecla(codigo: Key, letra := "") -> void:
+	for apertada in [true, false]:
+		var e := InputEventKey.new()
+		e.physical_keycode = codigo
+		e.keycode = codigo
+		e.unicode = letra.unicode_at(0) if letra != "" and apertada else 0
+		e.pressed = apertada
+		Input.parse_input_event(e)
+		await _quadros(2)
+
+func _cartao(id: String) -> CartaoReceita:
+	for c in p.mochila.cartoes:
+		if c.receita["id"] == id:
+			return c
+	return null
+
+func test_tab_abre_pausa_e_fecha() -> bool:
+	await _abrir_jogo()
+	await _tecla(KEY_TAB)
+	var certo := p.mochila.visible and Jogo.pausado and p.mochila.abas.current_tab == 0
+	await _tecla(KEY_TAB)
+	certo = certo and not p.mochila.visible and not Jogo.pausado
+	await _tecla(KEY_ESCAPE)
+	certo = certo and p.pausa.visible and Jogo.pausado
+	await _tecla(KEY_TAB)
+	certo = certo and not p.mochila.visible  # não abre por cima da pausa
+	await _tecla(KEY_ESCAPE)
+	certo = certo and not p.pausa.visible and not Jogo.pausado
+	p.free()
+	return certo
+
+func test_clicar_em_dois_slots_move() -> bool:
+	await _abrir_jogo()
+	p.jogador.inventario.adicionar(&"pedra", 5)
+	p.mochila.abrir()
+	p.mochila.slots[0].pressed.emit()
+	p.mochila.slots[9].pressed.emit()
+	var s := p.jogador.inventario.slots
+	var certo: bool = s[0] == null and s[9]["id"] == &"pedra" and s[9]["n"] == 5
+	p.free()
+	return certo
+
+func test_digitar_na_busca_nao_dispara_atalho() -> bool:
+	await _abrir_jogo()
+	p.jogador.inventario.adicionar(&"pedra", 5)
+	p.mochila.abrir()
+	p.mochila.abas.current_tab = 1
+	p.mochila.busca.grab_focus()
+	var modo := p.jogador.camera_rig.modo
+	for letra in "picareta":
+		await _tecla(OS.find_keycode_from_string(letra.to_upper()), letra)
+	for letra in "qvr1":
+		await _tecla(OS.find_keycode_from_string(letra.to_upper()), letra)
+	var certo := p.mochila.busca.text == "picaretaqvr1" and p.mochila.visible and p.jogador.camera_rig.modo == modo
+	certo = certo and p.jogador.inventario.contar(&"pedra") == 5 and Jogo.construcao.giro == 0
+	p.mochila.busca.text = "picareta"
+	p.mochila._refazer_lista()
+	certo = certo and p.mochila.cartoes.size() == 4
+	if not certo:
+		print("busca='", p.mochila.busca.text, "' cartoes=", p.mochila.cartoes.size())
+	p.free()
+	return certo
+
+func test_fabricar_mantem_a_rolagem_e_atualiza_contas() -> bool:
+	await _abrir_jogo()
+	p.jogador.inventario.adicionar(&"madeira", 5)
+	p.mochila.abrir()
+	p.mochila.abas.current_tab = 1
+	await _quadros(3)
+	p.mochila.rolagem.scroll_vertical = 300
+	await _quadros(2)
+	var rolou := p.mochila.rolagem.scroll_vertical
+	_cartao("graveto").botao.pressed.emit()
+	await _quadros(3)
+	var c := _cartao("graveto")
+	var certo := rolou == 300 and p.mochila.rolagem.scroll_vertical == 300
+	certo = certo and p.jogador.inventario.contar(&"graveto") == 4 and c._materiais["madeira"].text == "4/1 Madeira"
+	certo = certo and _cartao("machado1").botao.disabled and _cartao("machado1").motivo.text != ""
+	if not certo:
+		print("rolou=", rolou, " depois=", p.mochila.rolagem.scroll_vertical, " texto=", c._materiais["madeira"].text)
+	p.free()
+	return certo
+
+func test_estacao_mostra_so_as_receitas_dela() -> bool:
+	await _abrir_jogo()
+	var perto := Vector3i(64, Jogo.mundo.altura(64, 62), 62)
+	Jogo.construcao.colocar(&"fogueira", perto, 0)
+	p.jogador.inventario.adicionar(&"carne", 1)
+	Jogo.construcao.em(perto).interagir(p.jogador)
+	var certo := p.mochila.visible and p.mochila.abas.current_tab == 1 and p.mochila.cartoes.size() == 1
+	_cartao("assada").botao.pressed.emit()
+	certo = certo and p.jogador.inventario.contar(&"assada") == 1
+	p.mochila.fechar()
+	p.mochila.abrir()
+	certo = certo and p.mochila.cartoes.size() > 15 and _cartao("serraria") == null  # máquina é do M7
+	p.free()
+	return certo

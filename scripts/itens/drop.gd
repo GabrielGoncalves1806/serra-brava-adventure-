@@ -19,7 +19,7 @@ func configurar(novo_id: StringName, quantos: int, atraso_coleta: float) -> void
 	_visual.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	_visual.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	_visual.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	_visual.position.y = 0.25
+	_visual.position.y = 0.4
 	add_child(_visual)
 
 func _physics_process(dt: float) -> void:

@@ -1,7 +1,7 @@
 extends RefCounted
 # Abre o jogo, mexe, salva, fecha, abre de novo e compara.
 
-const ARQUIVO := "user://save_de_teste.json"
+var ARQUIVO := "user://save_de_teste_%d.json" % OS.get_process_id()  # vários testes podem rodar juntos
 
 func _abrir() -> Principal:
 	Salvar.caminho = ARQUIVO
@@ -10,10 +10,10 @@ func _abrir() -> Principal:
 	return p
 
 func _limpar() -> void:
-	for nome in ["save_de_teste.json", "save_de_teste.tmp", "save_de_teste_quebrado.json", "save_de_teste_anterior.json"]:
-		if FileAccess.file_exists("user://" + nome):
-			DirAccess.remove_absolute(ProjectSettings.globalize_path("user://" + nome))
-	Salvar.caminho = "user://save_teste.json"
+	for fim in [".json", ".tmp", "_quebrado.json", "_anterior.json"]:
+		if FileAccess.file_exists(ARQUIVO.get_basename() + fim):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO.get_basename() + fim))
+	Salvar.caminho = "user://save_teste_%d.json" % OS.get_process_id()
 	Salvar._bloqueado = false
 	Jogo.semente = 0
 	Jogo.tempo = 0.0
@@ -88,7 +88,7 @@ func test_save_quebrado_vira_copia_e_o_jogo_abre() -> bool:
 	_limpar()
 	_escrever('{"versao":1,"sem')
 	var p := _abrir()
-	var certo := Salvar.salvar() == OK and FileAccess.file_exists("user://save_de_teste_quebrado.json")
+	var certo := Salvar.salvar() == OK and FileAccess.file_exists(ARQUIVO.get_basename() + "_quebrado.json")
 	p.free()
 	_limpar()
 	return certo

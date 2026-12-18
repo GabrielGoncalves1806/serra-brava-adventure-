@@ -7,16 +7,18 @@ Leia só as seções que a tarefa citar. 1 bloco = 1 unidade = 1 m. Y é pra cim
     data/  assets/icones/  tests/  tools/
 
 ## Autoloads (só estes quatro)
+No `project.godot` o caminho leva `*` na frente; sem ele o nome não vira global.
 - `Eventos` – só sinais:
-  `bloco_mudou(p: Vector3i)`, `inventario_mudou()`, `aviso(texto: String)`, `item_fabricado(id: StringName)`, `construido(id: StringName, p: Vector3i)`, `dia_mudou(dia: int)`
-- `Dados` – `item(id: StringName) -> Dictionary`, `receitas() -> Array`, `objetivos() -> Array`, `const_(chave: String) -> Variant`
-- `Jogo` – `semente: int`, `mundo: Mundo`, `inventario: Inventario`, `pausado: bool`
+  `bloco_mudou(p: Vector3i)`, `inventario_mudou()`, `aviso(texto: String)`, `item_fabricado(id: StringName)`, `construido(id: StringName, p: Vector3i)`, `dia_mudou(dia: int)`, `estacao_aberta(estacao: StringName)`
+- `Dados` – `item(id: StringName) -> Dictionary`, `receitas() -> Array`, `objetivos() -> Array`, `const_(chave: String) -> Variant`, `nome(id) -> String`, `icone(id) -> Texture2D`
+- `Jogo` – `semente: int`, `mundo: Mundo`, `jogador: Jogador`, `inventario: Inventario`, `drops: Drops`, `construcao: Construcao`, `tempo: float` (segundos jogados), `concluidos: Array` (ids de objetivo; todos liberados até o M6), `pausado: bool`, `pausar(valor: bool)`
 - `Salvar` – `salvar() -> Error`, `carregar() -> bool`, `novo(semente: int) -> void`
 
 ## Persistência
 Todo sistema com estado entra no grupo `persistente` e tem:
 `id_save() -> StringName`, `salvar() -> Dictionary`, `carregar(d: Dictionary) -> void`.
 Arquivo `user://save.json`: `{"versao":1,"semente":n,"sistemas":{id_save: dados}}`.
+Quem monta a partida é `nucleo/principal.gd`. Teste usa arquivo próprio, nunca o save de verdade.
 Grava em `save.tmp` e renomeia. Versão desconhecida: não sobrescreve.
 
 ## Blocos
@@ -29,6 +31,8 @@ Grava em `save.tmp` e renomeia. Versão desconhecida: não sobrescreve.
     func bloco(p: Vector3i) -> int          # fora do mapa = AR; y < 0 = PEDRA
     func definir_bloco(p: Vector3i, id: int) -> void   # emite bloco_mudou
     func solido(p: Vector3i) -> bool        # AR e AGUA não são sólidos
+    func barra(p: Vector3i) -> bool         # o corpo não passa: sólido, objeto sólido ou borda do mapa
+    var ocupados: Dictionary                # Vector3i -> ObjetoMundo fincado ali
     func altura(x: int, z: int) -> int      # y do primeiro ar acima do sólido mais alto
 Save: só os blocos diferentes do gerado.
 
@@ -56,7 +60,7 @@ Colisão AABB contra a grade, eixo por eixo; sobe 1 bloco sozinho; gravidade; se
 
 ## Mira (`jogador/mira.gd`)
     func raio(origem: Vector3, dir: Vector3, alcance: float) -> Dictionary
-    # {} ou {bloco: Vector3i, normal: Vector3i, objeto: Node3D|null}; DDA na grade + objetos
+    # {} ou {bloco: Vector3i, normal: Vector3i, objeto: ObjetoMundo|null}; DDA na grade + objetos
 
 ## Interagivel (qualquer nó no grupo `interagivel`)
     func texto_acao() -> String     # "" = nada a fazer agora
@@ -64,6 +68,7 @@ Colisão AABB contra a grade, eixo por eixo; sobe 1 bloco sozinho; gravidade; se
 
 ## Inventario (`itens/inventario.gd`, RefCounted)
     const TAMANHO := 24   # 0..5 são a barra rápida
+    const PILHA := 99     # ferramenta não empilha
     var slots: Array      # null ou {id: StringName, n: int}
     func adicionar(id: StringName, n: int) -> int     # devolve o que NÃO coube
     func remover(id: StringName, n: int) -> bool      # tudo ou nada
@@ -74,8 +79,18 @@ Colisão AABB contra a grade, eixo por eixo; sobe 1 bloco sozinho; gravidade; se
 ## Craft (`itens/craft.gd`)
     static func visiveis(concluidos: Array, estacao: StringName) -> Array
     static func motivo(receita: Dictionary, inv: Inventario, estacoes_perto: Array) -> String   # "" = pode
-    static func fabricar(receita: Dictionary, inv: Inventario) -> bool
+    static func fabricar(receita: Dictionary, inv: Inventario, estacoes_perto: Array = []) -> bool   # tudo ou nada
 Receita: `{id, saida, qtd, custo:{id:n}, estacao, requer_objetivo}`. Libera por **id** de objetivo, nunca por posição na lista.
+
+## ObjetoMundo (`mundo/objeto_mundo.gd`) e Estrutura (`sistemas/estrutura.gd`)
+Tudo que fica fincado numa célula. Tipo novo = uma linha em `TIPOS` (natureza) ou `ESTRUTURAS` (construção) e o modelo em `mundo/modelos.gd`.
+    func golpear(item: StringName) -> String   # "" ou o motivo de não funcionar
+
+## Construcao (`sistemas/construcao.gd`)
+    func pode_colocar(id: StringName, p: Vector3i) -> String   # "" = pode
+    func colocar(id: StringName, p: Vector3i, dir: int) -> void
+    func quebrar(p: Vector3i) -> void
+    func estacoes_perto(pos: Vector3) -> Array[StringName]
 
 ## Drop (`itens/drop.gd`)
     func configurar(id: StringName, n: int, atraso_coleta: float) -> void
@@ -101,4 +116,4 @@ Fonte → eixo/fio adjacente → máquina. Sem "raio mágico".
 Um item por segmento. `var dir: Vector3i`. `func receber(id) -> bool`, `func avancar(dt)`. Entrega para esteira ou máquina à frente; se não couber, espera.
 
 ## Teclas (InputMap)
-WASD mover · Shift correr · clique esq. quebrar/usar item · clique dir. colocar · E interagir · Tab inventário · 1–6 e scroll barra · Shift+scroll zoom · botão do meio girar (3ª) · V câmera · Q largar item · Esc fechar/pausar
+WASD mover · Shift correr · clique esq. quebrar/usar item · clique dir. colocar · E interagir · Tab inventário · 1–6 e scroll barra · Shift+scroll zoom · botão do meio girar (3ª) · V câmera · Q largar item · R gira a construção · F5 salvar · F6 carregar · Esc fechar/pausar

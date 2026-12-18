@@ -64,9 +64,17 @@ func vida_restante(alvo: Dictionary) -> float:
 	return 1.0 - float(_dano) / BLOCOS[mundo.bloco(_bloco)][0]
 
 func colocar(alvo: Dictionary) -> String:
-	if mao != &"terra" or alvo.is_empty() or alvo["objeto"] != null or alvo["normal"] == Vector3i.ZERO:
+	var construir := Construcao.conhece(mao)
+	if (mao != &"terra" and not construir) or alvo.is_empty() or alvo["objeto"] != null or alvo["normal"] == Vector3i.ZERO:
 		return ""
 	var p: Vector3i = alvo["bloco"] + alvo["normal"]
+	if construir:
+		var problema: String = Jogo.construcao.pode_colocar(mao, p)
+		if problema == "":
+			var id := mao  # remover pode esvaziar a mão
+			Jogo.inventario.remover(id, 1)
+			Jogo.construcao.colocar(id, p, Jogo.construcao.giro)
+		return problema
 	if not Mundo.dentro(p) or mundo.solido(p) or mundo.ocupados.has(p):
 		return "Não cabe aqui"
 	if Jogo.jogador != null and Jogo.jogador.ocupa(p):

@@ -60,7 +60,8 @@ func fincar(mundo: Mundo) -> void:
 func arrancar() -> void:
 	if _mundo != null:
 		for c in celulas():
-			_mundo.ocupados.erase(c)
+			if _mundo.ocupados.get(c) == self:
+				_mundo.ocupados.erase(c)
 	queue_free()
 
 func caixa() -> AABB:

@@ -128,6 +128,14 @@ func test_e_pega_do_chao_so_de_perto_e_q_larga_sem_voltar_na_hora() -> bool:
 	await _olhar(p, graveto.position + Vector3(0, 8, -1))
 	await _apertar("interagir")
 	var certo := inv.contar(&"graveto") == 0  # fora da mira
+	p.jogador.corpo.position = graveto.position + Vector3(0, 3, 2)  # na mira, mas a mais de 3 m
+	await _olhar(p, graveto.position + Vector3(0, 0.15, 0))
+	certo = certo and p.jogador.interacao.alvo() == null
+	p.jogador.alvo = {"bloco": graveto.celula, "normal": Vector3i.ZERO, "objeto": graveto}
+	p.jogador.corpo.position = graveto.position + Vector3(0, 0, 3.5)
+	p.jogador.interacao.interagir()
+	certo = certo and inv.contar(&"graveto") == 0
+	await _ir_ate(p, graveto)
 	await _olhar(p, graveto.position + Vector3(0, 0.15, 0))
 	await _apertar("interagir")
 	certo = certo and inv.contar(&"graveto") == 1
@@ -159,5 +167,34 @@ func test_cava_e_coloca_pelas_teclas() -> bool:
 	if Jogo.mundo.bloco(lugar) != Mundo.Bloco.TERRA:
 		print("não colocou em ", lugar, ", mão: ", p.jogador.mao())
 		certo = false
+	p.free()
+	return certo
+
+# O C5 inteiro: cata do chão com E, fabrica na tela, e constrói a fogueira.
+func test_cata_fabrica_machado_e_coloca_fogueira() -> bool:
+	var p := _abrir()
+	await _quadros(3)
+	for pedido: Array in [["graveto", 3], ["cipo", 2], ["pedrinha", 2]]:
+		for i in pedido[1]:
+			await _ir_ate(p, _objeto(p, pedido[0]))
+			await _apertar("interagir")
+	p.mochila.abrir()
+	for c in p.mochila.cartoes:
+		if c.receita["id"] == "machado1":
+			c.botao.pressed.emit()
+	p.mochila.fechar()
+	var inv := p.jogador.inventario
+	var certo := inv.contar(&"machado1") == 1 and inv.contar(&"graveto") == 0
+	inv.adicionar(&"fogueira", 1)
+	for i in Inventario.BARRA:
+		if inv.slots[i] != null and inv.slots[i]["id"] == &"fogueira":
+			p.jogador.selecionar(i)
+	p.jogador.corpo.position = Vector3(64.5, Jogo.mundo.altura(64, 64), 64.5)
+	await _quadros(3)
+	await _olhar(p, p.jogador.corpo.position + Vector3(0, 0, -3))
+	await _apertar("colocar")
+	certo = certo and inv.contar(&"fogueira") == 0 and Jogo.construcao.estacoes_perto(p.jogador.corpo.position) == [&"fire"]
+	if not certo:
+		print("mochila: ", inv.salvar(), " construções: ", Jogo.construcao.salvar())
 	p.free()
 	return certo

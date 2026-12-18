@@ -6,10 +6,19 @@ var mundo: Mundo
 var jogador: Jogador
 var inventario: Inventario
 var drops: Drops
+var construcao: Construcao
+var concluidos: Array = []  # ids de objetivos; até o M6 existir, todos contam como feitos
 var pausado := false
 
 func _ready() -> void:
 	add_to_group("persistente")
+	concluidos = Dados.objetivos().map(func(o: Dictionary) -> String: return o["id"])
+
+func pausar(valor: bool) -> void:
+	pausado = valor
+	get_tree().paused = valor
+	if jogador != null:
+		jogador.camera_rig.soltar_ou_prender_mouse()
 
 func id_save() -> StringName:
 	return &"jogo"

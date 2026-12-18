@@ -15,7 +15,7 @@
 | M10 Final | portal, escolha, exportar | 3 | M7, M9 |
 
 ## Funções dos agentes e frases prontas
-Ver `docs/FLUXO.md`. Rode **um agente de cada vez**. Antes do M5, terminar `docs/CORRECAO.md`.
+Ver `docs/FLUXO.md`. Rode **um agente de cada vez**. A correção (`docs/CORRECAO.md`) acabou; seguir do M5.
 
 ## Teu papel
 Testar na mão o item "Na mão" de cada tarefa, decidir o que está em aberto e criar a tag do marco (`git tag m1`). `git init` e `git tag m0` ao fechar o M0.

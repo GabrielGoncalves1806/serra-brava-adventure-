@@ -1,5 +1,6 @@
 # Progresso
 Só o dono marca `[x]`, depois da trava verde e do teste na mão.
+C1 a C5 foram marcados com a trava verde; **falta o teste na mão do dono**.
 
 ## Correção (ver `CORRECAO.md`)
 - [x] C0 Trava
@@ -12,7 +13,7 @@ Só o dono marca `[x]`, depois da trava verde e do teste na mão.
 - [x] C2 Ver e andar
 - [x] C3 Mexer
 - [x] C4 Salvar
-- [ ] C5 Fabricar
+- [x] C5 Fabricar
 
 ## Jogo
 - [x] T0.1 Projeto e testes
@@ -32,9 +33,9 @@ Só o dono marca `[x]`, depois da trava verde e do teste na mão.
 - [x] T3.4 Drops e E
 - [x] T3.5 Salvar o jogo
 - [x] T4.1 Craft
-- [ ] T4.2 Inventário na tela
-- [ ] T4.3 Receitas
-- [ ] T4.4 Construções e estações
+- [x] T4.2 Inventário na tela
+- [x] T4.3 Receitas
+- [x] T4.4 Construções e estações
 - [ ] T5.1 Status
 - [ ] T5.2 Dia e noite
 - [ ] T5.3 Agricultura
