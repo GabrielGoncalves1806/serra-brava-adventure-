@@ -25,6 +25,13 @@ func _ready() -> void:
 func item(id: StringName) -> Dictionary:
 	return itens.get(id, {})
 
+func nome(id: StringName) -> String:
+	return item(id).get("n", String(id))
+
+func icone(id: StringName) -> Texture2D:
+	var caminho := "res://assets/icones/%s.png" % id
+	return load(caminho) if ResourceLoader.exists(caminho) else null
+
 func receitas() -> Array:
 	return receitas_arr.duplicate()
 

@@ -1,0 +1,76 @@
+extends RefCounted
+class_name Acoes
+# Quebrar e colocar. Devolvem "" quando deu certo ou o motivo, pra mostrar na tela.
+
+const RECUPERA_S := 5.0
+# vida, item que solta, quantos, tier mínimo de picareta
+const BLOCOS := {
+	Mundo.Bloco.GRAMA: [3, &"terra", 1, 0],
+	Mundo.Bloco.TERRA: [3, &"terra", 1, 0],
+	Mundo.Bloco.PEDRA: [6, &"pedra", 1, 0],
+	Mundo.Bloco.COBRE: [24, &"cobre", 3, 2],
+	Mundo.Bloco.ESTANHO: [26, &"estanho", 3, 2],
+	Mundo.Bloco.FERRO: [30, &"ferro", 3, 3],
+}
+
+var mundo: Mundo
+var mao: StringName = &""  # id do item na mão
+var _bloco := Vector3i(-1, -1, -1)
+var _dano := 0
+var _ultimo := 0.0
+
+func golpear(alvo: Dictionary) -> String:
+	if alvo.is_empty():
+		return ""
+	if alvo["objeto"] != null:
+		return (alvo["objeto"] as ObjetoMundo).golpear(mao)
+	return _golpear_bloco(alvo["bloco"])
+
+func _golpear_bloco(p: Vector3i) -> String:
+	var id := mundo.bloco(p)
+	if not Mundo.dentro(p) or not BLOCOS.has(id):
+		return ""
+	if mundo.ocupados.has(p + Vector3i.UP):
+		return "Tem coisa em cima"
+	var info := Dados.item(mao)
+	var picareta: int = info.get("tier", 0) if info.get("tool", "") == "pick" else 0
+	if picareta < BLOCOS[id][3]:
+		return "Precisa de " + Dados.nome(StringName("picareta%d" % BLOCOS[id][3])).to_lower()
+	if p != _bloco or Jogo.tempo - _ultimo >= RECUPERA_S:
+		_dano = 0
+	_bloco = p
+	_ultimo = Jogo.tempo
+	_dano += ObjetoMundo.DANO[picareta]
+	if _dano >= BLOCOS[id][0]:
+		_dano = 0
+		mundo.definir_bloco(p, Mundo.Bloco.AGUA if _agua_entra(p) else Mundo.Bloco.AR)
+		Jogo.drops.soltar(BLOCOS[id][1], BLOCOS[id][2], Vector3(p) + Vector3(0.5, 0.3, 0.5))
+	return ""
+
+func _agua_entra(p: Vector3i) -> bool:
+	if p.y != Mundo.NIVEL_AGUA:
+		return false
+	return [Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.BACK].any(
+		func(d: Vector3i) -> bool: return mundo.bloco(p + d) == Mundo.Bloco.AGUA)
+
+# 1 = inteiro, 0 = quebrou. Pra barrinha na tela.
+func vida_restante(alvo: Dictionary) -> float:
+	if alvo.is_empty():
+		return 1.0
+	if alvo["objeto"] != null:
+		return (alvo["objeto"] as ObjetoMundo).vida_restante()
+	if alvo["bloco"] != _bloco or _dano == 0 or Jogo.tempo - _ultimo >= RECUPERA_S:
+		return 1.0
+	return 1.0 - float(_dano) / BLOCOS[mundo.bloco(_bloco)][0]
+
+func colocar(alvo: Dictionary) -> String:
+	if mao != &"terra" or alvo.is_empty() or alvo["objeto"] != null or alvo["normal"] == Vector3i.ZERO:
+		return ""
+	var p: Vector3i = alvo["bloco"] + alvo["normal"]
+	if not Mundo.dentro(p) or mundo.solido(p) or mundo.ocupados.has(p):
+		return "Não cabe aqui"
+	if Jogo.jogador != null and Jogo.jogador.ocupa(p):
+		return "Você está em cima"
+	if Jogo.inventario.remover(mao, 1):
+		mundo.definir_bloco(p, Mundo.Bloco.TERRA)
+	return ""

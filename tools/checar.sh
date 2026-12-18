@@ -9,8 +9,8 @@ cd "$(dirname "$0")/.." || exit 1
 
 GODOT="${GODOT:-godot}"
 TAREFA="${1:-}"
-SAIDA="$(mktemp)"
-trap 'rm -f "$SAIDA"' EXIT
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
 falhas=0
 
 ok() { echo "  ok     $1"; }
@@ -22,9 +22,10 @@ if ! command -v "$GODOT" >/dev/null; then
 fi
 
 # Roda o Godot sem janela, com limite de tempo (laço infinito não trava a checagem).
-# Erro de script reprova mesmo quando o Godot sai com código 0.
+# Erro de script reprova mesmo quando o Godot sai com código 0. Devolve 1 se reprovou.
 rodar() {
-	local nome="$1" limite="$2"
+	local nome="$1" limite="$2" SAIDA
+	SAIDA="$(mktemp "$TMP/XXXXXX")"
 	shift 2
 	perl -e 'alarm shift; exec @ARGV' "$limite" "$GODOT" --headless --path . "$@" >"$SAIDA" 2>&1
 	local codigo=$?
@@ -34,10 +35,11 @@ rodar() {
 		ruim "$nome"
 	else
 		ok "$nome"
-		return
+		return 0
 	fi
 	grep -E -B2 -A1 "FALHA|SCRIPT ERROR|Parse Error|Failed to load|NAO COMPILA|Testes rodados" "$SAIDA" |
 		grep -v '^--$' | head -30 | sed 's/^/         /'
+	return 1
 }
 
 todas_tarefas() {
@@ -96,9 +98,15 @@ echo "  último commit: $(git log -1 --format='%h %s')"
 pendentes="$(testes_pendentes | tr '\n' ',')"
 [ -n "$pendentes" ] && echo "  ainda não cobrados: ${pendentes%,}"
 rodar "importar" 120 --import
-rodar "compilar todos os scripts" 60 res://tools/compilar.tscn
+# Estes dois não dependem um do outro. Os testes ficam sozinhos porque um deles mede tempo.
+rodar "compilar todos os scripts" 60 res://tools/compilar.tscn >"$TMP/compilar" &
+compilar=$!
+rodar "abrir o jogo" 60 --quit-after 120 >"$TMP/abrir" &
+abrir=$!
+wait "$compilar" || falhas=$((falhas + 1))
+wait "$abrir" || falhas=$((falhas + 1))
+cat "$TMP/compilar" "$TMP/abrir"
 rodar "testes" 120 res://tests/rodar_testes.tscn -- "--ignorar=$pendentes"
-rodar "abrir o jogo" 60 --quit-after 120
 
 echo
 if [ "$falhas" -gt 0 ]; then

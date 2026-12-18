@@ -10,7 +10,7 @@ Só o dono marca `[x]`, depois da trava verde e do teste na mão.
   - [x] C1.4 Gerador sem buraco
   - [x] C1.5 Faces do bloco
 - [x] C2 Ver e andar
-- [ ] C3 Mexer
+- [x] C3 Mexer
 - [ ] C4 Salvar
 - [ ] C5 Fabricar
 
@@ -26,12 +26,12 @@ Só o dono marca `[x]`, depois da trava verde e do teste na mão.
 - [x] T2.2 Jogador e andar
 - [x] T2.3 Câmeras
 - [x] T2.4 Personagem animado
-- [ ] T3.1 Mira
-- [ ] T3.2 Quebrar e colocar
-- [ ] T3.3 Objetos do mundo
-- [ ] T3.4 Drops e E
+- [x] T3.1 Mira
+- [x] T3.2 Quebrar e colocar
+- [x] T3.3 Objetos do mundo
+- [x] T3.4 Drops e E
 - [ ] T3.5 Salvar o jogo
-- [ ] T4.1 Craft
+- [x] T4.1 Craft
 - [ ] T4.2 Inventário na tela
 - [ ] T4.3 Receitas
 - [ ] T4.4 Construções e estações

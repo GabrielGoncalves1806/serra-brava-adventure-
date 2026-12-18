@@ -72,3 +72,92 @@ func _caminho_ate_o_mar(mundo: Mundo, dir: Vector2i) -> Array[Vector2i]:
 				veio_de[b] = a
 				fila.append(b)
 	return []
+
+func _olhar(p: Principal, ponto: Vector3) -> void:
+	var d := (ponto - p.jogador.corpo.position - Jogador.OLHOS).normalized()
+	p.jogador.camera_rig._yaw = atan2(-d.x, -d.z)
+	p.jogador.camera_rig._pitch = asin(d.y)
+	await _quadros(4)
+
+func _objeto(p: Principal, tipo: String) -> ObjetoMundo:
+	for o: ObjetoMundo in p.objetos._vivos.values():
+		var lado := o.celula + Vector3i(0, 0, 2)
+		# precisa ter lugar plano e livre na frente
+		if o.tipo == tipo and Jogo.mundo.altura(lado.x, lado.z) == o.celula.y and not Jogo.mundo.ocupados.has(lado) \
+				and Jogo.mundo.altura(lado.x, lado.z - 1) == o.celula.y and not Jogo.mundo.ocupados.has(lado + Vector3i.FORWARD):
+			return o
+	return null
+
+func _ir_ate(p: Principal, o: ObjetoMundo) -> void:
+	p.jogador.corpo.position = o.position + Vector3(0, 0, 2)
+	await _quadros(3)
+	await _olhar(p, o.position + Vector3(0, 0.15 if o.dados()["caixa"].y < 1 else 1.0, 0))
+
+func test_corta_arvore_e_pega_a_madeira() -> bool:
+	var p := _abrir()
+	await _quadros(3)
+	var arvore := _objeto(p, "arvore")
+	var onde := arvore.celula
+	await _ir_ate(p, arvore)
+	p.jogador.inventario.adicionar(&"machado1", 1)
+	Input.action_press("quebrar")
+	await _quadros(26 * 12 + 30)
+	Input.action_release("quebrar")
+	var caiu := p.objetos.em(onde) == null
+	Input.action_press("mover_frente")
+	await _quadros(40)
+	Input.action_release("mover_frente")
+	var certo := caiu and p.jogador.inventario.contar(&"madeira") == 5
+	if not certo:
+		print("caiu=", caiu, " madeira=", p.jogador.inventario.contar(&"madeira"), " alvo=", p.jogador.alvo)
+	p.free()
+	return certo
+
+func _apertar(acao: String) -> void:
+	Input.action_press(acao)
+	await _quadros(2)
+	Input.action_release(acao)
+	await _quadros(2)
+
+func test_e_pega_do_chao_so_de_perto_e_q_larga_sem_voltar_na_hora() -> bool:
+	var p := _abrir()
+	await _quadros(3)
+	var graveto := _objeto(p, "graveto")
+	await _ir_ate(p, graveto)
+	var inv := p.jogador.inventario
+	await _olhar(p, graveto.position + Vector3(0, 8, -1))
+	await _apertar("interagir")
+	var certo := inv.contar(&"graveto") == 0  # fora da mira
+	await _olhar(p, graveto.position + Vector3(0, 0.15, 0))
+	await _apertar("interagir")
+	certo = certo and inv.contar(&"graveto") == 1
+	await _apertar("largar")
+	await _quadros(60)
+	certo = certo and inv.contar(&"graveto") == 0 and Jogo.drops.lista().size() == 1
+	await _quadros(90)
+	certo = certo and inv.contar(&"graveto") == 1  # passou o atraso, o ímã puxa
+	p.free()
+	return certo
+
+func test_cava_e_coloca_pelas_teclas() -> bool:
+	var p := _abrir()
+	await _quadros(3)
+	var chao := Vector3i(64, Jogo.mundo.altura(64, 66) - 1, 66)
+	var antes: int = Jogo.mundo.bloco(chao)
+	var mao: StringName = &"picareta2"
+	p.jogador.inventario.adicionar(mao, 1)
+	await _olhar(p, Vector3(chao) + Vector3(0.5, 1, 0.5))
+	Input.action_press("quebrar")
+	await _quadros(26 * 6 + 5)
+	Input.action_release("quebrar")
+	var certo: bool = antes != Mundo.Bloco.AR and Jogo.mundo.diferencas.size() >= 1
+	p.jogador.inventario.adicionar(&"terra", 5)
+	p.jogador.selecionar(1 if p.jogador.inventario.slots[1] != null and p.jogador.inventario.slots[1]["id"] == &"terra" else 2)
+	await _olhar(p, p.jogador.corpo.position + Vector3(0, 0, -3))
+	var lugar: Vector3i = p.jogador.alvo["bloco"] + p.jogador.alvo["normal"]
+	await _apertar("colocar")
+	if Jogo.mundo.bloco(lugar) != Mundo.Bloco.TERRA:
+		print("não colocou em ", lugar, ", mão: ", p.jogador.mao())
+		certo = false
+	p.free()
+	return certo

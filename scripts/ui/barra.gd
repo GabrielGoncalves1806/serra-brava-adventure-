@@ -1,0 +1,63 @@
+extends CanvasLayer
+class_name Barra
+# O que fica sempre na tela: mira, barra rápida, aviso do E e mensagens.
+
+var jogador: Jogador
+var slots: Array[Slot] = []
+var acao := Button.new()
+var mensagem := Label.new()
+var _mira := Label.new()
+var _vida := ProgressBar.new()
+var _some_em := 0.0
+
+func montar(dono: Jogador) -> void:
+	jogador = dono
+	_mira.text = "+"
+	_mira.add_theme_font_size_override("font_size", 26)
+	_vida.custom_minimum_size = Vector2(120, 8)
+	_vida.show_percentage = false
+	_vida.max_value = 1.0
+	acao.focus_mode = Control.FOCUS_NONE
+	acao.pressed.connect(func() -> void: jogador.interacao.interagir())
+	var linha := HBoxContainer.new()
+	for i in Inventario.BARRA:
+		var s := Slot.new()
+		s.pressed.connect(jogador.selecionar.bind(i))
+		slots.append(s)
+		linha.add_child(s)
+	_por(_mira, Control.PRESET_CENTER, 0)
+	_por(_vida, Control.PRESET_CENTER, 34)
+	_por(acao, Control.PRESET_CENTER, 70)
+	_por(mensagem, Control.PRESET_CENTER_BOTTOM, -105)
+	_por(linha, Control.PRESET_CENTER_BOTTOM, -20)
+	Eventos.inventario_mudou.connect(atualizar)
+	Eventos.aviso.connect(avisar)
+	atualizar()
+
+func _por(no: Control, ancora: Control.LayoutPreset, y: float) -> void:
+	add_child(no)
+	no.set_anchors_preset(ancora)
+	no.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	no.grow_vertical = Control.GROW_DIRECTION_BEGIN if ancora == Control.PRESET_CENTER_BOTTOM else Control.GROW_DIRECTION_BOTH
+	no.offset_top = y
+	no.offset_bottom = y
+
+func atualizar() -> void:
+	for i in slots.size():
+		slots[i].mostrar(jogador.inventario.slots[i], i == jogador.selecionado)
+
+func avisar(texto: String) -> void:
+	mensagem.text = texto
+	_some_em = 2.5
+
+func _process(dt: float) -> void:
+	_some_em -= dt
+	mensagem.visible = _some_em > 0
+	var no := jogador.interacao.alvo()
+	acao.visible = no != null
+	if no != null:
+		acao.text = "E · " + no.texto_acao()
+	var vida := jogador.acoes.vida_restante(jogador.alvo)
+	_vida.visible = vida < 1.0
+	_vida.value = vida
+	_mira.visible = jogador.camera_rig.modo == CameraRig.Modo.PRIMEIRA

@@ -1,0 +1,92 @@
+extends Node3D
+class_name Objetos
+# Árvores, pedras e coletáveis que nascem com o mapa.
+
+const DIAS_PRA_RENASCER := 3
+const LONGE_DE_CONSTRUCAO := 12.0
+
+var _mundo: Mundo
+var _originais: Dictionary = {}  # índice da célula -> {tipo, pos}
+var _vivos: Dictionary = {}      # índice -> ObjetoMundo
+var _removidos: Dictionary = {}  # índice -> Jogo.tempo da remoção
+var _checar_em := 0.0
+
+func montar(mundo: Mundo, semente: int) -> void:
+	_mundo = mundo
+	add_to_group("persistente")
+	for o: Dictionary in Gerador.objetos(semente, mundo.blocos):
+		var pos: Vector3i = o["pos"]
+		if o["tipo"] is String and Vector2(pos.x - 64, pos.z - 64).length() > 2.5:
+			_originais[Mundo.indice(pos)] = o
+	for i: int in _originais:
+		_criar(i)
+
+func em(celula: Vector3i) -> ObjetoMundo:
+	return _vivos.get(Mundo.indice(celula))
+
+func _criar(i: int) -> void:
+	var o := ObjetoMundo.new()
+	o.configurar(_originais[i]["tipo"], _originais[i]["pos"])
+	o.fincar(_mundo)
+	o.destruido.connect(_ao_destruir)
+	_vivos[i] = o
+	add_child(o)
+
+func _ao_destruir(o: ObjetoMundo) -> void:
+	var i := Mundo.indice(o.celula)
+	_vivos.erase(i)
+	_removidos[i] = Jogo.tempo
+
+func _process(_dt: float) -> void:
+	if Jogo.tempo >= _checar_em:
+		_checar_em = Jogo.tempo + 2.0
+		renascer()
+
+# Árvore volta depois de 3 dias, se o lugar ainda serve e não tem construção por perto.
+func renascer() -> void:
+	var espera: float = DIAS_PRA_RENASCER * Dados.const_("dia_segundos")
+	for i: int in _removidos.keys():
+		if _originais[i]["tipo"] == "arvore" and Jogo.tempo - _removidos[i] >= espera and _lugar_livre(_originais[i]["pos"]):
+			_removidos.erase(i)
+			_criar(i)
+
+func _lugar_livre(pos: Vector3i) -> bool:
+	if not _mundo.solido(pos + Vector3i.DOWN):
+		return false
+	for y in 4:
+		if _mundo.solido(pos + Vector3i(0, y, 0)) or _mundo.ocupados.has(pos + Vector3i(0, y, 0)):
+			return false
+	if Jogo.jogador != null and Jogo.jogador.corpo.position.distance_to(Vector3(pos)) < 3.0:
+		return false
+	for c: Node3D in get_tree().get_nodes_in_group("construcao") if is_inside_tree() else []:
+		if c.position.distance_to(Vector3(pos)) <= LONGE_DE_CONSTRUCAO:
+			return false
+	return true
+
+func id_save() -> StringName:
+	return &"objetos"
+
+func salvar() -> Dictionary:
+	var fora: Array = []
+	for i: int in _removidos:
+		fora.append([i, _removidos[i]])
+	var frutas: Array = []
+	for i: int in _vivos:
+		if _vivos[i].fruta_em > Jogo.tempo:
+			frutas.append([i, _vivos[i].fruta_em])
+	return {"removidos": fora, "frutas": frutas}
+
+func carregar(d: Dictionary) -> void:
+	_removidos.clear()
+	for par: Array in d.get("removidos", []):
+		_removidos[int(par[0])] = float(par[1])
+	for i: int in _originais:
+		if _vivos.has(i):
+			_vivos[i].arrancar()
+			_vivos.erase(i)
+	for i: int in _originais:
+		if not _removidos.has(i):
+			_criar(i)
+	for par: Array in d.get("frutas", []):
+		if _vivos.has(int(par[0])):
+			_vivos[int(par[0])].fruta_em = float(par[1])

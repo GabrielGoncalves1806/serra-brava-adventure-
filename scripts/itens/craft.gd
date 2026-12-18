@@ -1,60 +1,44 @@
 extends RefCounted
 class_name Craft
 
-static func visiveis(concluidos: Array, estacao: StringName) -> Array:
-	var resultado := []
-	for r: Dictionary in _carregar_receitas():
-		if not _objetivo_ok(r, concluidos):
-			continue
-		if not _estacao_ok(r, estacao):
-			continue
-		resultado.append(r["id"])
-	return resultado
+const ESTACOES := {"fire": "uma fogueira", "furn": "uma fornalha", "workshop": "uma oficina", "saw": "uma serraria com energia"}
 
+# Receitas liberadas. estacao "" = todas; com estação, só as dela.
+static func visiveis(concluidos: Array, estacao: StringName) -> Array:
+	var ids := []
+	for r: Dictionary in Dados.receitas():
+		var falta_objetivo: bool = r["requer_objetivo"] != "" and not concluidos.has(r["requer_objetivo"])
+		if not falta_objetivo and (estacao == &"" or r["estacao"] == String(estacao)):
+			ids.append(r["id"])
+	return ids
+
+# "" = pode fabricar.
 static func motivo(receita: Dictionary, inv: Inventario, estacoes_perto: Array) -> String:
-	for k in receita["custo"].keys():
-		var n: int = receita["custo"][k]
-		if inv.contar(StringName(k)) < n:
-			return "Faltam " + str(k) + " (precisa de " + str(n) + ")"
-	var exige: Variant = receita.get("exige", null)
-	if exige != null and inv.contar(StringName(str(exige))) < 1:
-		return "Ferramenta " + str(exige) + " ausente"
-	var estacao_req: String = str(receita["estacao"])
-	if estacao_req != "" and not estacoes_perto.has(StringName(estacao_req)):
-		return "Estação longe"
+	var saida := StringName(receita["saida"])
+	if Dados.item(saida).has("tool") and inv.contar(saida) > 0:
+		return "Você já tem"
+	var estacao: String = receita["estacao"]
+	if estacao != "" and not estacoes_perto.has(StringName(estacao)):
+		return "Precisa de %s perto" % ESTACOES[estacao]
+	if receita["exige"] != null and inv.contar(StringName(receita["exige"])) < 1:
+		return "Precisa ter " + Dados.nome(StringName(receita["exige"])).to_lower()
+	for id: String in receita["custo"]:
+		var falta: int = int(receita["custo"][id]) - inv.contar(StringName(id))
+		if falta > 0:
+			return "Falta %d %s" % [falta, Dados.nome(StringName(id)).to_lower()]
 	return ""
 
-static func fabricar(receita: Dictionary, inv: Inventario) -> bool:
-	if motivo(receita, inv, []) != "":
+# Só mexe na mochila se der tudo certo. A ferramenta antiga é consumida na melhoria.
+static func fabricar(receita: Dictionary, inv: Inventario, estacoes_perto: Array = []) -> bool:
+	if motivo(receita, inv, estacoes_perto) != "":
 		return false
-	var saida: String = str(receita["saida"])
-	var qtd: int = int(receita["qtd"])
-	if not inv.cabe(StringName(saida), qtd):
+	var antes := inv.salvar()
+	for id: String in receita["custo"]:
+		inv.remover(StringName(id), int(receita["custo"][id]))
+	if receita["exige"] != null:
+		inv.remover(StringName(receita["exige"]), 1)
+	if inv.adicionar(StringName(receita["saida"]), int(receita["qtd"])) > 0:
+		inv.carregar(antes)
 		return false
-	for k in receita["custo"].keys():
-		var n: int = receita["custo"][k]
-		if not inv.remover(StringName(k), n):
-			return false
-	inv.adicionar(StringName(saida), qtd)
+	Eventos.item_fabricado.emit(StringName(receita["saida"]))
 	return true
-
-static func _carregar_receitas() -> Array:
-	var f := FileAccess.open("res://data/receitas.json", FileAccess.READ)
-	if f == null:
-		return []
-	var texto := f.get_as_text()
-	f.close()
-	var arr: Array = JSON.parse_string(texto)
-	return arr
-
-static func _objetivo_ok(r: Dictionary, concluidos: Array) -> bool:
-	var req: Variant = r.get("requer_objetivo", "")
-	if req == "" or req == null:
-		return true
-	return concluidos.has(req)
-
-static func _estacao_ok(r: Dictionary, estacao: StringName) -> bool:
-	var est: String = str(r["estacao"])
-	if est == "":
-		return true
-	return StringName(est) == estacao

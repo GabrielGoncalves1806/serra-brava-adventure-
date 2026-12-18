@@ -1,0 +1,34 @@
+extends Button
+class_name Slot
+# Quadradinho de item, usado na barra e na mochila.
+
+var _icone := TextureRect.new()
+var _conta := Label.new()
+
+func _init(lado := 60) -> void:
+	custom_minimum_size = Vector2(lado, lado)
+	focus_mode = Control.FOCUS_NONE
+	_icone.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
+	_icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_icone.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_icone.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_conta.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 4)
+	_conta.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_conta.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_conta.add_theme_constant_override("outline_size", 5)
+	_conta.add_theme_color_override("font_outline_color", Color.BLACK)
+	add_child(_icone)
+	add_child(_conta)
+
+func mostrar(item: Variant, destacado: bool) -> void:
+	_icone.texture = null if item == null else Dados.icone(item["id"])
+	_conta.text = "" if item == null or item["n"] == 1 else str(item["n"])
+	tooltip_text = "" if item == null else Dados.nome(item["id"])
+	var caixa := StyleBoxFlat.new()
+	caixa.bg_color = Color(0.1, 0.12, 0.14, 0.75)
+	caixa.border_color = Color("#ffd166") if destacado else Color(1, 1, 1, 0.18)
+	caixa.set_border_width_all(3 if destacado else 1)
+	caixa.set_corner_radius_all(6)
+	for estado: String in ["normal", "hover", "pressed"]:
+		add_theme_stylebox_override(estado, caixa)

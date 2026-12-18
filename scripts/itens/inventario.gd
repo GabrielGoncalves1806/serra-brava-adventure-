@@ -1,67 +1,89 @@
 extends RefCounted
 class_name Inventario
 
-const TAMANHO := 24
+const TAMANHO := 24  # 0..5 são a barra rápida
+const BARRA := 6
+const PILHA := 99
 
-var slots: Array = []
+var slots: Array = []  # null ou {id: StringName, n: int}
 
+func _init() -> void:
+	slots.resize(TAMANHO)
+
+static func pilha(id: StringName) -> int:
+	return 1 if Dados.item(id).has("tool") else PILHA
+
+# Devolve o que NÃO coube. Completa pilha existente antes de abrir outra.
 func adicionar(id: StringName, n: int) -> int:
-	var colocado := 0
-	while colocado < n and cabe(id, n - colocado):
-		_adicionar_um(id)
-		colocado += 1
-	return n - colocado
+	var resto := n
+	for s: Variant in slots:
+		if s != null and s["id"] == id:
+			var cabe_aqui := mini(resto, pilha(id) - s["n"])
+			s["n"] += cabe_aqui
+			resto -= cabe_aqui
+	for i in TAMANHO:
+		if resto > 0 and slots[i] == null:
+			slots[i] = {"id": id, "n": mini(resto, pilha(id))}
+			resto -= slots[i]["n"]
+	if resto != n:
+		Eventos.inventario_mudou.emit()
+	return resto
 
+# Tudo ou nada.
 func remover(id: StringName, n: int) -> bool:
 	if contar(id) < n:
 		return false
-	var restante := n
-	for i in slots.size():
+	var resto := n
+	for i in range(TAMANHO - 1, -1, -1):
 		if slots[i] != null and slots[i]["id"] == id:
-			var t: int = slots[i]["n"]
-			if t <= restante:
-				restante -= t
+			var tira := mini(resto, slots[i]["n"])
+			resto -= tira
+			slots[i]["n"] -= tira
+			if slots[i]["n"] == 0:
 				slots[i] = null
-			else:
-				slots[i]["n"] = t - restante
-				restante = 0
+	Eventos.inventario_mudou.emit()
 	return true
 
 func contar(id: StringName) -> int:
 	var total := 0
-	for s in slots:
+	for s: Variant in slots:
 		if s != null and s["id"] == id:
 			total += s["n"]
 	return total
 
 func cabe(id: StringName, n: int) -> bool:
-	return _total() + n <= TAMANHO
+	var espaco := 0
+	for s: Variant in slots:
+		if s == null:
+			espaco += pilha(id)
+		elif s["id"] == id:
+			espaco += pilha(id) - s["n"]
+	return espaco >= n
 
+# Mesmo item junta (até a pilha), item diferente troca de lugar.
 func mover(de: int, para: int) -> void:
-	if de < 0 or de >= slots.size() or slots[de] == null:
+	if de == para or not _existe(de) or not _existe(para) or slots[de] == null:
 		return
-	while slots.size() <= para:
-		slots.append(null)
-	var item: Dictionary = slots[de]
-	if slots[para] == null:
-		slots[para] = {"id": item["id"], "n": 0}
-	slots[para]["n"] += item["n"]
-	slots[de] = null
+	var a: Dictionary = slots[de]
+	if slots[para] != null and slots[para]["id"] == a["id"]:
+		var vai := mini(a["n"], pilha(a["id"]) - slots[para]["n"])
+		slots[para]["n"] += vai
+		a["n"] -= vai
+		if a["n"] == 0:
+			slots[de] = null
+	else:
+		slots[de] = slots[para]
+		slots[para] = a
+	Eventos.inventario_mudou.emit()
 
-func _total() -> int:
-	var t := 0
-	for s in slots:
-		if s != null:
-			t += s["n"]
-	return t
+func salvar() -> Array:
+	return slots.map(func(s: Variant) -> Variant: return null if s == null else [String(s["id"]), s["n"]])
 
-func _adicionar_um(id: StringName) -> void:
-	for i in slots.size():
-		if slots[i] != null and slots[i]["id"] == id:
-			slots[i]["n"] += 1
-			return
-	for i in slots.size():
-		if slots[i] == null:
-			slots[i] = {"id": id, "n": 1}
-			return
-	slots.append({"id": id, "n": 1})
+func carregar(lista: Array) -> void:
+	for i in TAMANHO:
+		var s: Variant = lista[i] if i < lista.size() else null
+		slots[i] = null if s == null else {"id": StringName(s[0]), "n": int(s[1])}
+	Eventos.inventario_mudou.emit()
+
+func _existe(i: int) -> bool:
+	return i >= 0 and i < TAMANHO

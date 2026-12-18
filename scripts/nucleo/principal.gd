@@ -5,7 +5,9 @@ class_name Principal
 const CEU := Color("#9fc9d8")
 
 var visao: VisaoMundo
+var objetos: Objetos
 var jogador: Jogador
+var barra: Barra
 
 func _ready() -> void:
 	_luz()
@@ -15,9 +17,22 @@ func _ready() -> void:
 	visao.montar(Jogo.semente)
 	add_child(visao)
 	Jogo.mundo = visao.mundo
+	objetos = Objetos.new()
+	objetos.montar(visao.mundo, Jogo.semente)
+	add_child(objetos)
+	Jogo.drops = Drops.new()
+	add_child(Jogo.drops)
 	jogador = Jogador.new()
 	jogador.montar(visao.mundo)
 	add_child(jogador)
+	Jogo.jogador = jogador
+	Jogo.inventario = jogador.inventario
+	barra = Barra.new()
+	barra.montar(jogador)
+	add_child(barra)
+
+func _exit_tree() -> void:
+	Jogo.jogador = null
 
 func _luz() -> void:
 	var sol := DirectionalLight3D.new()

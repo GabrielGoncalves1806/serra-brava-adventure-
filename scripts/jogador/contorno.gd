@@ -1,0 +1,29 @@
+extends MeshInstance3D
+class_name Contorno
+# Arestas em volta do que está na mira.
+
+func _ready() -> void:
+	var linhas := ImmediateMesh.new()
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(0.08, 0.08, 0.08)
+	linhas.surface_begin(Mesh.PRIMITIVE_LINES, mat)
+	for a in 8:
+		for e in 3:
+			if a & (1 << e) == 0:
+				for canto: int in [a, a | (1 << e)]:
+					linhas.surface_add_vertex(Vector3(canto & 1, (canto >> 1) & 1, (canto >> 2) & 1))
+	linhas.surface_end()
+	mesh = linhas
+	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func mostrar(alvo: Dictionary) -> void:
+	visible = not alvo.is_empty()
+	if not visible:
+		return
+	var caixa := AABB(Vector3(alvo["bloco"]), Vector3.ONE)
+	if alvo["objeto"] != null:
+		caixa = (alvo["objeto"] as ObjetoMundo).caixa()
+	caixa = caixa.grow(0.004)
+	position = caixa.position
+	scale = caixa.size
