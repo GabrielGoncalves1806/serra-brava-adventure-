@@ -14,11 +14,6 @@ energy = 1.2
 
 [node name="Ceu" type="WorldEnvironment" parent="."]
 
-[node name="Camera" type="Camera3D" parent="."]
-position = Vector3(12, 12, 12)
-rotation = Vector3(0.6155, 0.7854, 0.0)
-current = true
-
 [node name="VisaoMundo" type="Node3D" parent="."]
 script = ExtResource("1")
 

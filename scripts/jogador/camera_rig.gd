@@ -1,4 +1,5 @@
 extends Node3D
+
 class_name CameraRig
 
 enum Modo { PRIMEIRA, TERCEIRA }
@@ -12,8 +13,19 @@ var distancia_camara := 8.0
 # --- FOV vertical 60° (exportado para a inspeção) ---
 @export var fov := 60.0
 
+var camera: Camera3D = null
+
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	camera = Camera3D.new()
+	camera.name = "Camera"
+	camera.current = true
+	camera.fov = fov
+	add_child(camera)
+	_atualizar_camera()
+
+func _process(delta: float) -> void:
+	_atualizar_camera()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
@@ -44,3 +56,9 @@ func direcao(entrada: Vector2) -> Vector3:
 	var forward := Vector3(-sin(_yaw), 0, -cos(_yaw))
 	var right := Vector3(cos(_yaw), 0, -sin(_yaw))
 	return (forward * -entrada.y + right * entrada.x).normalized()
+
+func _atualizar_camera() -> void:
+	if camera == null:
+		return
+	camera.position = position
+	camera.rotation_degrees = Vector3(_pitch * 180.0 / PI, _yaw * 180.0 / PI, 0.0)
