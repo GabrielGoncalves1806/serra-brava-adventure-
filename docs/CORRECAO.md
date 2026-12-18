@@ -7,15 +7,13 @@ Cada item vira tarefa preparada (ver `FLUXO.md`) na hora de fazer.
 `tools/checar.sh`, runner corrigido, regras novas, progresso honesto.
 
 ## C1 Faxina
-- Apagar `boneco.gd`, `menu_mundo.gd` e os 5 `scripts/teste_*.gd.uid` órfãos.
-- `test_corpo`: o teste que falha anda em Z mas só confere X. Corrigir o teste (modelo forte).
-- Enum `Bloco` só em `mundo.gd`, igual ao contrato; hoje há outro em `gerador.gd`, e números soltos em `malha_chunk.gd`.
-- `camera` e `ui_load` estão as duas no V; salvar e carregar devem ser F5 e F6.
+Tarefas prontas em `tarefas/C1.md`: lixo, teclas (hoje nenhuma funciona), enum de blocos, buraco no terreno e faces do avesso.
 
 Pronto quando: `./tools/checar.sh` fica verde.
 
 ## C2 Ver e andar
 - `visao_mundo.gd`: desenhar a ilha toda (hoje só 16×16) e refazer só o chunk que mudou.
+- A malha não tem material, então a cor por vértice não aparece.
 - `camera_rig.gd`: seguir o corpo, 3ª pessoa de verdade, regra única pro mouse.
 - Boneco simples, do zero (T2.4).
 

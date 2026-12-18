@@ -11,8 +11,16 @@ func _ready() -> void:
 		_finalizar()
 		return
 
+	# tools/checar.sh passa aqui os testes de tarefas que ainda não foram feitas
+	var ignorar := PackedStringArray()
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--ignorar="):
+			ignorar = arg.trim_prefix("--ignorar=").split(",", false)
+
 	var arquivos := dir.get_files()
 	for arquivo in arquivos:
+		if arquivo in ignorar:
+			continue
 		if arquivo.begins_with("test_") and arquivo.ends_with(".gd"):
 			_rodar_arquivo(arquivo)
 

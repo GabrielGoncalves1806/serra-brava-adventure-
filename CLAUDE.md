@@ -25,5 +25,5 @@ Exceção às regras 4 e 9: quando o pedido for **preparar** uma tarefa, siga `d
     ./tools/checar.sh T3.1     # o mesmo + confere se só mexeu no permitido
 
 ## Ao terminar
-Não marque nada em `docs/PROGRESSO.md`: quem marca é o dono. Faça 1 commit na branch da tarefa (`T1.2: gerador de terreno`) e responda só:
+Não marque nada em `docs/PROGRESSO.md`: quem marca é o dono. Não faça commit: a trava compara com o último commit, e quem commita é o dono. Responda só:
 a última linha da trava / feito / como testar na mão / o que ficou pendente (máx. 5 linhas).

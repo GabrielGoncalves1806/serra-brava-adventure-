@@ -73,9 +73,10 @@ func _desce_e_andou(desejo: Vector3) -> bool:
 	var c: Object = _corpo(m, 0.5, 3, 0.5)
 	var xi: float = c.position.x
 	var yi: float = c.position.y
+	var zi: float = c.position.z
 	for i in range(80):
 		c.call("mover", desejo, 0.05)
-	return c.position.y < yi - 0.5 and abs(c.position.x - xi) > 0.01
+	return c.position.y < yi - 0.5 and abs(c.position.x - xi) + abs(c.position.z - zi) > 0.01
 
 func test_desce_2_e_continua_andando_4_direcoes() -> bool:
 	if not _desce_e_andou(Vector3(5, 0, 0)):

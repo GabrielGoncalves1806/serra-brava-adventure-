@@ -1,13 +1,13 @@
 #!/bin/bash
 # Trava do projeto. Uso:
 #   ./tools/checar.sh          compila tudo, roda os testes e abre o jogo
-#   ./tools/checar.sh T3.1     o mesmo + confere se a branch só mexeu no que a tarefa permite
-# BASE (padrão: main) é de onde saem a tarefa e os testes: mudar isso na branch não adianta.
+#   ./tools/checar.sh T3.1     o mesmo + confere se só mudou o que a tarefa permite
+# Compara com o último commit, e é de lá que saem a tarefa e o progresso. Por isso o
+# executor não commita: quem commita é o dono, depois do verde.
 set -u
 cd "$(dirname "$0")/.." || exit 1
 
 GODOT="${GODOT:-godot}"
-BASE="${BASE:-main}"
 TAREFA="${1:-}"
 SAIDA="$(mktemp)"
 trap 'rm -f "$SAIDA"' EXIT
@@ -40,16 +40,27 @@ rodar() {
 		grep -v '^--$' | head -30 | sed 's/^/         /'
 }
 
+todas_tarefas() {
+	local f
+	for f in $(git ls-tree --name-only HEAD docs/tarefas/); do git show "HEAD:$f"; echo; done
+}
+
+# Testes de tarefas preparadas e ainda sem [x]: são esperados vermelhos, então não são cobrados.
+testes_pendentes() {
+	local id teste progresso
+	progresso="$(git show HEAD:docs/PROGRESSO.md)"
+	todas_tarefas | awk '/^## /{id = $2} /^Teste:/{split($0, p, "`"); print id, p[2]}' |
+		while read -r id teste; do
+			[ "$id" = "$TAREFA" ] && continue
+			echo "$progresso" | grep -qF -- "- [ ] $id " && basename "$teste"
+		done
+}
+
 conferir_escopo() {
 	local bloco permitidos testes mudou arquivo fora=0
-	if [ "$(git branch --show-current)" = "$BASE" ]; then
-		ruim "você está na $BASE; a tarefa precisa de branch própria (git checkout -b tarefa/$TAREFA)"
-		return
-	fi
-	bloco="$(for f in $(git ls-tree --name-only "$BASE" docs/tarefas/); do git show "$BASE:$f"; echo; done |
-		awk -v t="$TAREFA" '/^## /{dentro = ($2 == t)} dentro')"
+	bloco="$(todas_tarefas | awk -v t="$TAREFA" '/^## /{dentro = ($2 == t)} dentro')"
 	if [ -z "$bloco" ]; then
-		ruim "a tarefa $TAREFA não existe em docs/tarefas/ na $BASE"
+		ruim "a tarefa $TAREFA não existe em docs/tarefas/ no último commit"
 		return
 	fi
 	permitidos="$(echo "$bloco" | grep '^Pode mexer:' | grep -o '`[^`]*`' | tr -d '`')"
@@ -59,15 +70,15 @@ conferir_escopo() {
 		return
 	fi
 	for arquivo in $testes; do
-		if ! git cat-file -e "$BASE:$arquivo" 2>/dev/null; then
-			ruim "o teste $arquivo não existe na $BASE; ele vem antes da implementação"
+		if ! git cat-file -e "HEAD:$arquivo" 2>/dev/null; then
+			ruim "o teste $arquivo não está commitado; ele vem antes da implementação"
 			fora=1
 		fi
 	done
-	mudou="$( (git -c core.quotePath=false diff --name-only --no-renames "$(git merge-base "$BASE" HEAD)"
+	mudou="$( (git -c core.quotePath=false diff --name-only --no-renames HEAD
 		git -c core.quotePath=false ls-files --others --exclude-standard) | sort -u)"
 	if [ -z "$mudou" ]; then
-		ruim "nenhum arquivo mudou em relação à $BASE"
+		ruim "nada mudou desde o último commit (o executor commitou sozinho?)"
 		return
 	fi
 	while IFS= read -r arquivo; do
@@ -80,15 +91,18 @@ conferir_escopo() {
 }
 
 echo "Checando${TAREFA:+ $TAREFA}..."
+echo "  último commit: $(git log -1 --format='%h %s')"
 [ -n "$TAREFA" ] && conferir_escopo
+pendentes="$(testes_pendentes | tr '\n' ',')"
+[ -n "$pendentes" ] && echo "  ainda não cobrados: ${pendentes%,}"
 rodar "importar" 120 --import
 rodar "compilar todos os scripts" 60 res://tools/compilar.tscn
-rodar "testes" 120 res://tests/rodar_testes.tscn
+rodar "testes" 120 res://tests/rodar_testes.tscn -- "--ignorar=$pendentes"
 rodar "abrir o jogo" 60 --quit-after 120
 
 echo
 if [ "$falhas" -gt 0 ]; then
-	echo "VERMELHO: $falhas problema(s). Não faça merge."
+	echo "VERMELHO: $falhas problema(s). Não faça commit."
 	exit 1
 fi
-echo "VERDE. Agora teste na mão antes do merge."
+echo "VERDE. Agora teste na mão antes do commit."
