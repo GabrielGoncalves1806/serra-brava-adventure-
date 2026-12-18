@@ -15,7 +15,7 @@
 - [x] T3.3 Objetos do mundo
 - [x] T3.4 Drops e E
 - [x] T3.5 Salvar o jogo
-- [ ] T4.1 Craft
+- [x] T4.1 Craft
 - [ ] T4.2 Inventário na tela
 - [ ] T4.3 Receitas
 - [ ] T4.4 Construções e estações
