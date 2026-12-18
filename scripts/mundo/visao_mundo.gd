@@ -9,7 +9,7 @@ func _ready() -> void:
 	if salv_var != null and int(salv_var) > 0:
 		montar(int(salv_var))
 	else:
-		montar(12345)
+		mostrar_menu()
 
 func mostrar_menu() -> void:
 	var menu: Control = MenuMundo.new()
