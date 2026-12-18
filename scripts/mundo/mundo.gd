@@ -41,7 +41,7 @@ func definir_bloco(p: Vector3i, id: int) -> void:
 	else:
 		diferencas[chave] = id
 	if _eventos != null:
-		_eventos.call("bloco_mudou", p)
+		_eventos.emit_signal("bloco_mudou", p)
 
 func solido(p: Vector3i) -> bool:
 	var id := bloco(p)
