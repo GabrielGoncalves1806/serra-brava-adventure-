@@ -54,15 +54,11 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_pressed("colocar"):
 		colocar_bloco()
 	
-	# Interagir com objetos (tecla E)
-	if Input.is_action_pressed("usar"):
-		interagir_objeto()
-	
 	# Save/load game (teclas F5 e F6)
-	if Input.is_action_pressed("ui_save"):
+	if Input.is_action_just_pressed("ui_save"):
 		corpo.mundo.salvar()
 		print("Jogo salvo!")
-	if Input.is_action_pressed("ui_load"):
+	if Input.is_action_just_pressed("ui_load"):
 		corpo.mundo.carregar({})
 		print("Jogo carregado!")
 
@@ -99,25 +95,3 @@ func colocar_bloco() -> void:
 		if estamina > 0 and randf() < 0.1:
 			# Em um projeto completo, aqui would ser criado um Item na posição
 			print("Item solto!")
-
-func interagir_objeto() -> void:
-	# Usa a mira para obter direção e raycast na grade
-	var origem: Vector3 = corpo.position + Vector3(0, 1.5, 0) # altura dos olhos
-	var direcao: Vector3 = camera_rig.direcao(Vector2.ZERO) # direção para frente
-	
-	var resultado: Dictionary = mira.raio(origem, direcao, 5.0)
-	
-	if resultado.has("bloco"):
-		var bloco_pos: Vector3i = resultado["bloco"]
-		var id_bloco: int = corpo.mundo.bloco(bloco_pos)
-		# Verifica se o bloco é um objeto interativo
-		match id_bloco:
-			corpo.mundo.Bloco.FORNO:
-				print("Acessando forno...")
-				# Aqui seria aberto o UI do forno
-			corpo.mundo.Bloco.MESA_CRAFT:
-				print("Abrindo mesa de craft...")
-				# Aqui seria aberto o grid de crafting
-			corpo.mundo.Bloco.BAÚ:
-				print("Abrindo baú...")
-				# Aqui seria aberto o inventory do baú

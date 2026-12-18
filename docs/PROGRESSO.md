@@ -3,12 +3,12 @@ Só o dono marca `[x]`, depois da trava verde e do teste na mão.
 
 ## Correção (ver `CORRECAO.md`)
 - [x] C0 Trava
-- [ ] C1 Faxina
-  - [ ] C1.1 Apagar o lixo
-  - [ ] C1.2 Teclas
-  - [ ] C1.3 Enum de blocos
-  - [ ] C1.4 Gerador sem buraco
-  - [ ] C1.5 Faces do bloco
+- [x] C1 Faxina
+  - [x] C1.1 Apagar o lixo
+  - [x] C1.2 Teclas
+  - [x] C1.3 Enum de blocos
+  - [x] C1.4 Gerador sem buraco
+  - [x] C1.5 Faces do bloco
 - [ ] C2 Ver e andar
 - [ ] C3 Mexer
 - [ ] C4 Salvar

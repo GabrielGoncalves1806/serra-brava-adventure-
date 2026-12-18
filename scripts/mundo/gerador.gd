@@ -7,8 +7,6 @@ const NIVEL_AGUA := 32
 const CENTRO := 64
 const RAIO_CENTRO := 8
 
-enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA }
-
 static func _hash(semente: int, x: int, y: int) -> float:
 	var v: int = semente
 	v = (v + x * 374761393) % 2147483647
@@ -55,16 +53,16 @@ static func gerar(semente: int) -> PackedByteArray:
 		for z in range(TAM):
 			var lvl: int = _nivel(semente, x, z)
 			if lvl == 0:
-				blocos[_indice(x, NIVEL_AGUA, z)] = Bloco.AGUA
+				blocos[_indice(x, NIVEL_AGUA, z)] = Mundo.Bloco.AGUA
 				for y in range(NIVEL_AGUA):
-					blocos[_indice(x, y, z)] = Bloco.PEDRA
+					blocos[_indice(x, y, z)] = Mundo.Bloco.PEDRA
 			else:
 				var y_s: int = NIVEL_AGUA + lvl
-				blocos[_indice(x, y_s, z)] = Bloco.TERRA
-				blocos[_indice(x, y_s - 1, z)] = Bloco.TERRA
-				blocos[_indice(x, y_s - 2, z)] = Bloco.TERRA
-				for y in range(y_s - 3):
-					blocos[_indice(x, y, z)] = Bloco.PEDRA
+				blocos[_indice(x, y_s, z)] = Mundo.Bloco.TERRA
+				blocos[_indice(x, y_s - 1, z)] = Mundo.Bloco.TERRA
+				blocos[_indice(x, y_s - 2, z)] = Mundo.Bloco.TERRA
+				for y in range(y_s - 2):
+					blocos[_indice(x, y, z)] = Mundo.Bloco.PEDRA
 	return blocos
 
 static func objetos(semente: int, blocos: PackedByteArray) -> Array:
@@ -82,14 +80,14 @@ static func objetos(semente: int, blocos: PackedByteArray) -> Array:
 				if d > 40.0:
 					var r: float = _hash(semente, x + 1000, z + 1000)
 					if r < 0.33:
-						tipo = Bloco.COBRE
+						tipo = Mundo.Bloco.COBRE
 					elif r < 0.66:
-						tipo = Bloco.ESTANHO
+						tipo = Mundo.Bloco.ESTANHO
 					else:
-						tipo = Bloco.FERRO
+						tipo = Mundo.Bloco.FERRO
 				else:
 					var r: float = _hash(semente, x + 1000, z + 1000)
-					tipo = Bloco.COBRE if r < 0.5 else Bloco.ESTANHO
+					tipo = Mundo.Bloco.COBRE if r < 0.5 else Mundo.Bloco.ESTANHO
 				resultado.append({"tipo": tipo, "pos": Vector3i(x, y_s, z)})
 			h = _hash(semente, x + 500, z + 500)
 			if h < 0.05:

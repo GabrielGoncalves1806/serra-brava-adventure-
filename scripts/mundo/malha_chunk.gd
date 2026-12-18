@@ -7,20 +7,20 @@ const ALTURA := 64
 const FACES := [
 	{"offset": Vector3i(0, 1, 0), "normal": Vector3(0, 1, 0), "verts": [Vector3(0, 1, 0), Vector3(1, 1, 0), Vector3(1, 1, 1), Vector3(0, 1, 1)]},
 	{"offset": Vector3i(0, -1, 0), "normal": Vector3(0, -1, 0), "verts": [Vector3(0, 0, 0), Vector3(0, 0, 1), Vector3(1, 0, 1), Vector3(1, 0, 0)]},
-	{"offset": Vector3i(1, 0, 0), "normal": Vector3(1, 0, 0), "verts": [Vector3(1, 0, 0), Vector3(1, 1, 0), Vector3(1, 1, 1), Vector3(1, 0, 1)]},
-	{"offset": Vector3i(-1, 0, 0), "normal": Vector3(-1, 0, 0), "verts": [Vector3(0, 0, 1), Vector3(0, 1, 1), Vector3(0, 1, 0), Vector3(0, 0, 0)]},
-	{"offset": Vector3i(0, 0, 1), "normal": Vector3(0, 0, 1), "verts": [Vector3(0, 0, 1), Vector3(1, 0, 1), Vector3(1, 1, 1), Vector3(0, 1, 1)]},
-	{"offset": Vector3i(0, 0, -1), "normal": Vector3(0, 0, -1), "verts": [Vector3(1, 0, 0), Vector3(0, 0, 0), Vector3(0, 1, 0), Vector3(1, 1, 0)]},
+	{"offset": Vector3i(1, 0, 0), "normal": Vector3(1, 0, 0), "verts": [Vector3(1, 0, 1), Vector3(1, 1, 1), Vector3(1, 1, 0), Vector3(1, 0, 0)]},
+	{"offset": Vector3i(-1, 0, 0), "normal": Vector3(-1, 0, 0), "verts": [Vector3(0, 0, 0), Vector3(0, 1, 0), Vector3(0, 1, 1), Vector3(0, 0, 1)]},
+	{"offset": Vector3i(0, 0, 1), "normal": Vector3(0, 0, 1), "verts": [Vector3(0, 1, 1), Vector3(1, 1, 1), Vector3(1, 0, 1), Vector3(0, 0, 1)]},
+	{"offset": Vector3i(0, 0, -1), "normal": Vector3(0, 0, -1), "verts": [Vector3(1, 1, 0), Vector3(0, 1, 0), Vector3(0, 0, 0), Vector3(1, 0, 0)]},
 ]
 
 static func _cor_bloco(id: int, normal: Vector3) -> Color:
-	if id == 1 or id == 2:  # GRAMA ou TERRA
+	if id == Mundo.Bloco.GRAMA or id == Mundo.Bloco.TERRA:
 		if normal.y > 0:
 			return Color(0.4, 0.8, 0.2)  # topo: grama
 		return Color(0.5, 0.35, 0.2)  # lateral: terra
-	if id == 3:  # PEDRA
+	if id == Mundo.Bloco.PEDRA:
 		return Color(0.6, 0.6, 0.6)
-	if id == 4:  # AGUA
+	if id == Mundo.Bloco.AGUA:
 		return Color(0.2, 0.4, 0.8)
 	return Color(0.7, 0.7, 0.3)  # minerios / outros
 
