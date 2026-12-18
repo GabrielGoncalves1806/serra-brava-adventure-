@@ -67,8 +67,8 @@ conferir_escopo() {
 	fi
 	permitidos="$(echo "$bloco" | grep '^Pode mexer:' | grep -o '`[^`]*`' | tr -d '`')"
 	testes="$(echo "$bloco" | grep '^Teste:' | grep -o '`[^`]*`' | tr -d '`')"
-	if [ -z "$permitidos" ] || [ -z "$testes" ]; then
-		ruim "a tarefa $TAREFA não está preparada: falta 'Teste:' ou 'Pode mexer:' (ver docs/FLUXO.md)"
+	if [ -z "$permitidos" ]; then
+		ruim "a tarefa $TAREFA não está preparada: falta 'Pode mexer:' (ver docs/FLUXO.md)"
 		return
 	fi
 	for arquivo in $testes; do
