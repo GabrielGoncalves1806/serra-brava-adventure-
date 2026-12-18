@@ -37,3 +37,27 @@ func _coluna_certa(blocos: PackedByteArray, x: int, z: int) -> bool:
 
 func _id(blocos: PackedByteArray, x: int, y: int, z: int) -> int:
 	return blocos[x + z * TAM + y * TAM * TAM]
+
+func test_ninguem_nasce_preso() -> bool:
+	var certo := true
+	for semente in [1, 2, 3, 12345, 777, 99999]:
+		var m := Mundo.new()
+		m.iniciar(Gerador.gerar(semente))
+		var alturas := PackedInt32Array()
+		for i in TAM * TAM:
+			alturas.append(m.altura(i % TAM, i / TAM))
+		m.free()
+		var visto := {Vector2i(64, 64): true}
+		var fila: Array[Vector2i] = [Vector2i(64, 64)]
+		while not fila.is_empty():
+			var a: Vector2i = fila.pop_back()
+			for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				var b := a + d
+				if b.x >= 0 and b.y >= 0 and b.x < TAM and b.y < TAM and not visto.has(b) \
+						and alturas[b.x + b.y * TAM] <= alturas[a.x + a.y * TAM] + 1:
+					visto[b] = true
+					fila.append(b)
+		if visto.size() < TAM * TAM * 0.95:
+			print("Semente ", semente, ": só alcança ", visto.size(), " posições")
+			certo = false
+	return certo

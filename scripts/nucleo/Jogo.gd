@@ -1,6 +1,6 @@
 extends Node
 
-var semente: int
-var mundo
-var inventario
-var pausado: bool
+var semente := 0
+var mundo: Mundo
+var inventario: Inventario
+var pausado := false

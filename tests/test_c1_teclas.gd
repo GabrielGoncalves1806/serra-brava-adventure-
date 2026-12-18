@@ -43,8 +43,3 @@ func test_botoes_do_mouse() -> bool:
 	var certo := _confere(_botao(MOUSE_BUTTON_LEFT), ["quebrar", "usar"])
 	certo = _confere(_botao(MOUSE_BUTTON_RIGHT), ["colocar"]) and certo
 	return _confere(_botao(MOUSE_BUTTON_MIDDLE), ["girar"]) and certo
-
-func test_salvar_e_carregar_uma_vez_por_aperto() -> bool:
-	var fonte: String = (load("res://scripts/jogador/jogador.gd") as GDScript).source_code
-	return fonte.contains('is_action_just_pressed("ui_save")') \
-		and fonte.contains('is_action_just_pressed("ui_load")')

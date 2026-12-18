@@ -3,6 +3,7 @@ class_name MalhaChunk
 
 const CHUNK := 16
 const ALTURA := 64
+const ALTURA_AGUA := 0.8
 
 const FACES := [
 	{"offset": Vector3i(0, 1, 0), "normal": Vector3(0, 1, 0), "verts": [Vector3(0, 1, 0), Vector3(1, 1, 0), Vector3(1, 1, 1), Vector3(0, 1, 1)]},
@@ -14,57 +15,45 @@ const FACES := [
 ]
 
 static func _cor_bloco(id: int, normal: Vector3) -> Color:
-	if id == Mundo.Bloco.GRAMA or id == Mundo.Bloco.TERRA:
-		if normal.y > 0:
-			return Color(0.4, 0.8, 0.2)  # topo: grama
-		return Color(0.5, 0.35, 0.2)  # lateral: terra
-	if id == Mundo.Bloco.PEDRA:
-		return Color(0.6, 0.6, 0.6)
-	if id == Mundo.Bloco.AGUA:
-		return Color(0.2, 0.4, 0.8)
-	return Color(0.7, 0.7, 0.3)  # minerios / outros
+	match id:
+		Mundo.Bloco.GRAMA, Mundo.Bloco.TERRA:
+			return Color("#6f9e4c") if normal.y > 0 else Color(0.5, 0.35, 0.2)
+		Mundo.Bloco.PEDRA:
+			return Color(0.6, 0.6, 0.6)
+		Mundo.Bloco.AGUA:
+			return Color(0.2, 0.4, 0.8)
+		Mundo.Bloco.COBRE:
+			return Color("#e8803a")
+		Mundo.Bloco.ESTANHO:
+			return Color("#b8c6c8")
+		Mundo.Bloco.FERRO:
+			return Color("#f0d2c0")
+	return Color(0.7, 0.7, 0.3)
 
-static func construir(mundo, c: Vector3i) -> ArrayMesh:
-	var x0 := c.x * CHUNK
-	var z0 := c.z * CHUNK
-
-	var vertices := PackedVector3Array()
-	var normals := PackedVector3Array()
-	var colors := PackedColorArray()
-	var indices := PackedInt32Array()
-
-	for x in range(CHUNK):
-		for y in range(ALTURA):
-			for z in range(CHUNK):
-				var p: Vector3i = Vector3i(x0 + x, y, z0 + z)
-				if not mundo.solido(p):
+static func construir(mundo: Mundo, c: Vector3i) -> ArrayMesh:
+	var blocos := mundo.blocos
+	var malha := Malha.new()
+	for y in ALTURA:
+		for z in range(c.z * CHUNK, (c.z + 1) * CHUNK):
+			for x in range(c.x * CHUNK, (c.x + 1) * CHUNK):
+				var id := blocos[x + z * 128 + y * 16384]
+				if id == Mundo.Bloco.AR or id == Mundo.Bloco.AGUA:
 					continue
-				var id: int = mundo.bloco(p)
-				for f in FACES:
-					var viz: Vector3i = p + f["offset"]
-					if mundo.solido(viz):
+				var p := Vector3i(x, y, z)
+				for f: Dictionary in FACES:
+					if mundo.solido(p + f["offset"]):
 						continue
-					var base: int = vertices.size()
-					for v in f["verts"]:
-						vertices.push_back(Vector3(p.x + v.x, p.y + v.y, p.z + v.z))
-						normals.push_back(f["normal"])
-						colors.push_back(_cor_bloco(id, f["normal"]))
-					indices.push_back(base)
-					indices.push_back(base + 1)
-					indices.push_back(base + 2)
-					indices.push_back(base)
-					indices.push_back(base + 2)
-					indices.push_back(base + 3)
+					# tom levemente diferente por bloco, senão o chão vira uma mancha só
+					var cor := _cor_bloco(id, f["normal"]).darkened(((x * 7 + z * 13 + y * 5) % 5) * 0.02)
+					malha.face(Vector3(p), Vector3.ONE, f, cor)
+	return malha.fechar()
 
-	if vertices.is_empty():
-		return null
-
-	var mesh := ArrayMesh.new()
-	var arrays := []
-	arrays.resize(ArrayMesh.ARRAY_MAX)
-	arrays[ArrayMesh.ARRAY_VERTEX] = vertices
-	arrays[ArrayMesh.ARRAY_NORMAL] = normals
-	arrays[ArrayMesh.ARRAY_COLOR] = colors
-	arrays[ArrayMesh.ARRAY_INDEX] = indices
-	mesh.add_surface_from_arrays(ArrayMesh.PRIMITIVE_TRIANGLES, arrays)
-	return mesh
+# Só o espelho d'água: um pouco abaixo do topo do bloco, visível onde tem ar em cima.
+static func construir_agua(mundo: Mundo, c: Vector3i) -> ArrayMesh:
+	var malha := Malha.new()
+	var y := Mundo.NIVEL_AGUA
+	for z in range(c.z * CHUNK, (c.z + 1) * CHUNK):
+		for x in range(c.x * CHUNK, (c.x + 1) * CHUNK):
+			if mundo.bloco(Vector3i(x, y, z)) == Mundo.Bloco.AGUA and not mundo.solido(Vector3i(x, y + 1, z)):
+				malha.face(Vector3(x, y, z), Vector3(1, ALTURA_AGUA, 1), FACES[0], _cor_bloco(Mundo.Bloco.AGUA, Vector3.UP))
+	return malha.fechar()

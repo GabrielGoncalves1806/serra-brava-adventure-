@@ -20,12 +20,12 @@ func _jogador_com_corpo() -> Object:
 func test_andar_distancia_2s() -> bool:
 	var j: Object = _jogador_com_corpo()
 	var corpo: Object = j.corpo
-	corpo.position = Vector3(0, 1, 0)
+	corpo.position = Vector3(64, 1, 64)
 	Input.action_press("mover_frente")
 	for i in range(120):
 		j.call("_physics_process", 1/60.0)
 	Input.action_release("mover_frente")
-	var dist: float = abs(corpo.position.z - 0)
+	var dist: float = abs(corpo.position.z - 64)
 	return dist >= 7.5 and dist <= 9.3
 
 func test_correr_gasta_estamina() -> bool:

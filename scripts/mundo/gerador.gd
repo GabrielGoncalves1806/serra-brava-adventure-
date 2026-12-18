@@ -39,8 +39,10 @@ static func _nivel(semente: int, x: int, z: int) -> int:
 	l = clamp(l, 1, 5)
 	if d > 0.86 + _noise(semente, x / 8.0, z / 8.0) * 0.14:
 		l = 0
-	if _dist_centro(x, z) < RAIO_CENTRO:
-		l = 2
+	# Centro plano e, em volta, no máximo 1 degrau por bloco: senão ele nasce cercado de paredão.
+	var degraus := maxi(0, ceili(_dist_centro(x, z)) - RAIO_CENTRO)
+	if degraus < 4:
+		l = clampi(l, 2 - mini(degraus, 1), 2 + degraus)
 	return l
 
 static func _indice(x: int, y: int, z: int) -> int:
@@ -63,6 +65,14 @@ static func gerar(semente: int) -> PackedByteArray:
 				blocos[_indice(x, y_s - 2, z)] = Mundo.Bloco.TERRA
 				for y in range(y_s - 2):
 					blocos[_indice(x, y, z)] = Mundo.Bloco.PEDRA
+	return blocos
+
+# Os veios fazem parte do terreno: viram bloco na superfície.
+static func gerar_com_veios(semente: int) -> PackedByteArray:
+	var blocos := gerar(semente)
+	for o: Dictionary in objetos(semente, blocos):
+		if o["tipo"] is int:
+			blocos[Mundo.indice(o["pos"])] = o["tipo"]
 	return blocos
 
 static func objetos(semente: int, blocos: PackedByteArray) -> Array:

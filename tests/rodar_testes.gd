@@ -4,6 +4,7 @@ var falhas := 0
 var testes_rodados := 0
 
 func _ready() -> void:
+	await get_tree().process_frame  # antes disso a raiz não aceita nós novos
 	var dir := DirAccess.open("res://tests/")
 	if dir == null:
 		falhas += 1
@@ -22,7 +23,7 @@ func _ready() -> void:
 		if arquivo in ignorar:
 			continue
 		if arquivo.begins_with("test_") and arquivo.ends_with(".gd"):
-			_rodar_arquivo(arquivo)
+			await _rodar_arquivo(arquivo)
 
 	_finalizar()
 
@@ -41,7 +42,7 @@ func _rodar_arquivo(arquivo: String) -> void:
 		var nome := str(metodo["name"])
 		if nome.begins_with("test_"):
 			testes_rodados += 1
-			var resultado: Variant = instancia.call(nome)
+			var resultado: Variant = await instancia.call(nome)  # teste pode usar await
 			if not (resultado is bool and resultado):
 				falhas += 1
 				print("FALHA: ", arquivo, "::", nome)

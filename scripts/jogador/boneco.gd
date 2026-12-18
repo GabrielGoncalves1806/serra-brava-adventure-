@@ -1,0 +1,110 @@
+extends Node3D
+class_name Boneco
+# Medidas e fórmulas de makePlayer e animar, da POC. A frente do modelo é +Z.
+
+const PELE := "#d9a57c"
+const SOMBRA := "#c8936a"
+const CAMISA := "#4f6f96"
+const CAMISA2 := "#3b5573"
+const CALCA := "#8d7450"
+const CALCA2 := "#75603f"
+const COURO := "#4a3524"
+const CABELO := "#4d3424"
+const CABO := [.09, .09, .85, 0, 0, .3, "#8a6038"]
+const COR_TIER := ["", "#8d8f86", "#aeb4b8", "#e8803a", "#eef2f5"]
+
+var corpo: Node3D
+var tronco: Node3D
+var cabeca: Node3D
+var bracos: Array[Node3D] = []    # esquerdo, direito
+var cotovelos: Array[Node3D] = []
+var pernas: Array[Node3D] = []
+var joelhos: Array[Node3D] = []
+var mao: Node3D
+var ferramenta: MeshInstance3D
+var _relogio := 0.0
+var _passo := 0.0
+var _anda := 0.0
+var _corre := 0.0
+
+func montar() -> void:
+	corpo = _junta(self, 0, 0)
+	tronco = _junta(corpo, 0, .88, [[.42, .5, .24, 0, .33, 0, CAMISA], [.06, .36, .012, 0, .37, .122, CAMISA2],
+		[.24, .05, .26, 0, .57, 0, CAMISA2], [.38, .1, .22, 0, .04, 0, CALCA], [.4, .06, .25, 0, .09, 0, "#3b2b1f"],
+		[.08, .06, .02, 0, .09, .13, "#c9a24a"], [.12, .07, .12, 0, .61, 0, SOMBRA],
+		[.34, .38, .15, 0, .33, -.195, "#7a5a34"], [.36, .11, .17, 0, .49, -.2, "#8e6b40"], [.44, .11, .13, 0, .61, -.19, "#5d7a45"]])
+	var rosto := [[.34, .34, .32, 0, .17, 0, PELE], [.37, .1, .35, 0, .36, -.005, CABELO], [.37, .26, .07, 0, .2, -.15, CABELO],
+		[.045, .065, .035, 0, .135, .175, SOMBRA], [.11, .022, .012, 0, .065, .163, "#8a5446"]]
+	for k: int in [-1, 1]:
+		rosto.append_array([[.03, .17, .2, k * .178, .25, -.05, CABELO], [.075, .048, .012, k * .08, .19, .162, "#f2ece2"],
+			[.036, .048, .012, k * .072, .19, .169, "#2a1c14"], [.095, .022, .012, k * .08, .248, .166, "#3a2418"]])
+	cabeca = _junta(tronco, 0, .64, rosto)
+	for k: int in [-1, 1]:
+		bracos.append(_junta(tronco, k * .285, .52, [[.14, .31, .16, 0, -.13, 0, CAMISA], [.155, .055, .175, 0, -.275, 0, CAMISA2]]))
+		cotovelos.append(_junta(bracos[-1], 0, -.3, [[.11, .27, .125, 0, -.13, 0, PELE], [.12, .11, .135, 0, -.32, .005, SOMBRA]]))
+		pernas.append(_junta(corpo, k * .11, .88, [[.17, .44, .19, 0, -.21, 0, CALCA], [.02, .13, .12, k * .09, -.2, 0, CALCA2]]))
+		joelhos.append(_junta(pernas[-1], 0, -.43, [[.15, .33, .17, 0, -.16, 0, CALCA], [.18, .15, .2, 0, -.35, .005, COURO],
+			[.18, .09, .11, 0, -.385, .125, COURO], [.19, .035, .32, 0, -.432, .04, "#231811"]]))
+	mao = _junta(cotovelos[1], 0, -.32)
+	mao.position.z = .02
+	ferramenta = MeshInstance3D.new()
+	mao.add_child(ferramenta)
+
+# golpe: 1 no começo, 0 quando terminou.
+func animar(dt: float, andando: bool, correndo: bool, golpe: float) -> void:
+	_relogio += dt
+	if andando:
+		_passo += dt * (13.0 if correndo else 9.0)
+	var k := minf(1.0, dt * 9.0)
+	_anda = lerpf(_anda, 1.0 if andando else 0.0, k)
+	_corre = lerpf(_corre, 1.0 if correndo else 0.0, k)
+	var q := 1.0 - _anda
+	var s := sin(_passo)
+	var c := cos(_passo)
+	var ar := sin(_relogio * 2.0)
+	var braco := _anda * lerpf(.5, 1.0, _corre)
+	var cotovelo := lerpf(-.14, lerpf(-.38, -1.45, _corre), _anda)
+	for i in 2:
+		var lado := 1.0 if i == 0 else -1.0
+		pernas[i].rotation.x = lado * s * _anda * lerpf(.55, .95, _corre)
+		joelhos[i].rotation.x = _anda * (.05 + maxf(0, -lado * c) * lerpf(.95, 1.7, _corre))
+		bracos[i].rotation.x = lado * (-s * braco + q * sin(_relogio * 1.3) * .045)
+		bracos[i].rotation.z = lado * (-.07 - q * ar * .018)
+		cotovelos[i].rotation.x = cotovelo - _anda * maxf(0, lado * s) * .35
+	tronco.position.y = .88 + q * ar * .009
+	tronco.rotation = Vector3(_anda * lerpf(.05, .27, _corre), _anda * s * lerpf(.08, .15, _corre), 0)
+	cabeca.rotation = Vector3(-tronco.rotation.x * .6 + q * ar * .015, -tronco.rotation.y, 0)
+	corpo.position.y = _anda * absf(c) * lerpf(.045, .1, _corre)
+	if ferramenta.mesh != null:
+		bracos[1].rotation.x = bracos[1].rotation.x * .5 - .2
+		cotovelos[1].rotation.x = minf(cotovelos[1].rotation.x, -.6)
+	if golpe > 0:
+		bracos[1].rotation.x = -2.0 * sin(golpe * 2.6) - .2
+		cotovelos[1].rotation.x = -.2 - sin(golpe * PI) * 1.05
+		tronco.rotation.y += (golpe - .5) * .35
+	mao.rotation.x = -cotovelos[1].rotation.x * .7
+
+func equipar(id: StringName) -> void:
+	var item: Dictionary = Dados.item(id)
+	var cor: String = COR_TIER[int(item.get("tier", 0))]
+	match item.get("tool", ""):
+		"axe":
+			ferramenta.mesh = Malha.voxels([CABO, [.1, .42, .26, 0, -.12, .66, cor]])
+		"pick":
+			ferramenta.mesh = Malha.voxels([CABO, [.1, .72, .14, 0, 0, .7, cor]])
+		"hoe":
+			ferramenta.mesh = Malha.voxels([CABO, [.12, .12, .65, 0, -.02, .78, "#aeb4b8"]])
+		"spear":
+			ferramenta.mesh = Malha.voxels([[.08, .08, 1.4, 0, 0, .45, "#8a6038"], [.16, .1, .34, 0, 0, 1.25, "#aeb4b8"]])
+		_:
+			ferramenta.mesh = null
+
+func _junta(pai: Node3D, x: float, y: float, partes := []) -> Node3D:
+	var no := Node3D.new()
+	no.position = Vector3(x, y, 0)
+	if not partes.is_empty():
+		var m := MeshInstance3D.new()
+		m.mesh = Malha.voxels(partes)
+		no.add_child(m)
+	pai.add_child(no)
+	return no

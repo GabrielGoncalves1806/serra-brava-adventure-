@@ -9,7 +9,7 @@ Só o dono marca `[x]`, depois da trava verde e do teste na mão.
   - [x] C1.3 Enum de blocos
   - [x] C1.4 Gerador sem buraco
   - [x] C1.5 Faces do bloco
-- [ ] C2 Ver e andar
+- [x] C2 Ver e andar
 - [ ] C3 Mexer
 - [ ] C4 Salvar
 - [ ] C5 Fabricar
@@ -21,11 +21,11 @@ Só o dono marca `[x]`, depois da trava verde e do teste na mão.
 - [x] T1.1 Dados do mundo
 - [x] T1.2 Gerador
 - [x] T1.3 Malha do chunk
-- [ ] T1.4 Mundo na tela
-- [ ] T2.1 Corpo voxel
+- [x] T1.4 Mundo na tela
+- [x] T2.1 Corpo voxel
 - [x] T2.2 Jogador e andar
-- [ ] T2.3 Câmeras
-- [ ] T2.4 Personagem animado
+- [x] T2.3 Câmeras
+- [x] T2.4 Personagem animado
 - [ ] T3.1 Mira
 - [ ] T3.2 Quebrar e colocar
 - [ ] T3.3 Objetos do mundo

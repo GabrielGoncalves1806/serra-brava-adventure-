@@ -7,63 +7,81 @@ const NIVEL_AGUA := 32
 
 enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA }
 
-var diferencas: Dictionary = {}
-var _eventos: Object
+# Estado atual, índice = x + z*128 + y*128*128. Leitura direta é pra quem percorre muito (malha).
+var blocos := PackedByteArray()
+var diferencas: Dictionary = {}  # índice -> id, só o que não é igual ao gerado
+var ocupados: Dictionary = {}    # Vector3i -> ObjetoMundo (árvore, cerca, graveto...)
+var _base := PackedByteArray()
+
+func _init() -> void:
+	_base.resize(TAM.x * TAM.y * TAM.z)
+	blocos = _base.duplicate()
 
 func _ready() -> void:
-	if not is_inside_tree():
-		return
-	add_to_group("persistente")
-	_eventos = get_node_or_null("/root/Eventos")
-	var jogo = get_node_or_null("/root/Jogo")
-	if jogo != null:
-		jogo.mundo = self
+	if is_inside_tree():
+		add_to_group("persistente")
 
-func _chave(p: Vector3i) -> String:
-	return str(p.x) + "," + str(p.y) + "," + str(p.z)
+func iniciar(gerado: PackedByteArray) -> void:
+	_base = gerado
+	blocos = gerado.duplicate()
+	diferencas.clear()
+
+static func dentro(p: Vector3i) -> bool:
+	return p.x >= 0 and p.x < TAM.x and p.y >= 0 and p.y < TAM.y and p.z >= 0 and p.z < TAM.z
+
+static func indice(p: Vector3i) -> int:
+	return p.x + p.z * TAM.x + p.y * TAM.x * TAM.z
 
 func bloco(p: Vector3i) -> int:
-	if p.x < 0 or p.x >= TAM.x or p.z < 0 or p.z >= TAM.z:
-		return Bloco.AR
-	if p.y < 0:
+	if dentro(p):
+		return blocos[indice(p)]
+	if p.y < 0 and dentro(Vector3i(p.x, 0, p.z)):
 		return Bloco.PEDRA
-	var chave := _chave(p)
-	if diferencas.has(chave):
-		return diferencas[chave]
 	return Bloco.AR
 
 func definir_bloco(p: Vector3i, id: int) -> void:
-	if p.x < 0 or p.x >= TAM.x or p.z < 0 or p.z >= TAM.z:
+	if not dentro(p):
 		return
-	var chave := _chave(p)
-	if id == Bloco.AR:
-		diferencas.erase(chave)
+	var i := indice(p)
+	if blocos[i] == id:
+		return
+	blocos[i] = id
+	if _base[i] == id:
+		diferencas.erase(i)
 	else:
-		diferencas[chave] = id
-	if _eventos != null:
-		_eventos.emit_signal("bloco_mudou", p)
+		diferencas[i] = id
+	Eventos.bloco_mudou.emit(p)
 
 func solido(p: Vector3i) -> bool:
 	var id := bloco(p)
 	return id != Bloco.AR and id != Bloco.AGUA
 
+# O que o corpo não atravessa: bloco sólido, objeto sólido ou a borda do mapa.
+func barra(p: Vector3i) -> bool:
+	if p.x < 0 or p.x >= TAM.x or p.z < 0 or p.z >= TAM.z:
+		return true
+	return solido(p) or (ocupados.has(p) and ocupados[p].solido)
+
 func altura(x: int, z: int) -> int:
-	var mais_alto := -1
-	for y in range(TAM.y):
+	for y in range(TAM.y - 1, -1, -1):
 		if solido(Vector3i(x, y, z)):
-			mais_alto = y
-	if mais_alto == -1:
-		return 0  # so rocha abaixo do mapa; ar começa em y=0
-	return mais_alto + 1  # primeiro ar acima do solido mais alto
+			return y + 1
+	return 0  # só rocha abaixo do mapa
 
 func id_save() -> StringName:
-	return "Mundo"
+	return &"mundo"
 
 func salvar() -> Dictionary:
-	var d: Dictionary = {}
-	d["diferencas"] = diferencas.duplicate()
-	return d
+	var lista: Array[int] = []
+	for i in diferencas:
+		lista.append(i)
+		lista.append(diferencas[i])
+	return {"diferencas": lista}
 
 func carregar(d: Dictionary) -> void:
-	if d.has("diferencas"):
-		diferencas = d["diferencas"].duplicate()
+	blocos = _base.duplicate()
+	diferencas.clear()
+	var lista: Array = d.get("diferencas", [])
+	for k in range(0, lista.size() - 1, 2):
+		blocos[int(lista[k])] = int(lista[k + 1])
+		diferencas[int(lista[k])] = int(lista[k + 1])

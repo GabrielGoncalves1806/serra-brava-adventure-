@@ -36,7 +36,7 @@ rodar() {
 		ok "$nome"
 		return
 	fi
-	grep -E -A1 "FALHA|SCRIPT ERROR|Parse Error|Failed to load|NAO COMPILA|Testes rodados" "$SAIDA" |
+	grep -E -B2 -A1 "FALHA|SCRIPT ERROR|Parse Error|Failed to load|NAO COMPILA|Testes rodados" "$SAIDA" |
 		grep -v '^--$' | head -30 | sed 's/^/         /'
 }
 

@@ -1,7 +1,6 @@
 extends RefCounted
 
 const APAGAR: Array[String] = [
-	"res://scripts/jogador/boneco.gd",
 	"res://scripts/mundo/menu_mundo.gd",
 	"res://scripts/teste_botao.gd.uid",
 	"res://scripts/teste_botao2.gd.uid",

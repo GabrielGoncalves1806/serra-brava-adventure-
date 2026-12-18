@@ -19,17 +19,22 @@ func test_faces_viradas_pra_fora() -> bool:
 			certo = false
 	return certo and idx.size() == 36
 
-func test_cores_nao_mudaram() -> bool:
+func test_cores() -> bool:
 	var cima := Vector3.UP
 	var lado := Vector3.RIGHT
-	var grama := Color(0.4, 0.8, 0.2)
+	var grama := Color("#6f9e4c")
 	var terra := Color(0.5, 0.35, 0.2)
 	return MalhaChunk._cor_bloco(Mundo.Bloco.GRAMA, cima) == grama \
 		and MalhaChunk._cor_bloco(Mundo.Bloco.TERRA, cima) == grama \
 		and MalhaChunk._cor_bloco(Mundo.Bloco.TERRA, lado) == terra \
 		and MalhaChunk._cor_bloco(Mundo.Bloco.PEDRA, cima) == Color(0.6, 0.6, 0.6) \
-		and MalhaChunk._cor_bloco(Mundo.Bloco.AGUA, cima) == Color(0.2, 0.4, 0.8) \
-		and MalhaChunk._cor_bloco(Mundo.Bloco.FERRO, cima) == Color(0.7, 0.7, 0.3)
+		and MalhaChunk._cor_bloco(Mundo.Bloco.AGUA, cima) == Color(0.2, 0.4, 0.8)
+
+func test_cada_minerio_tem_sua_cor() -> bool:
+	var cores := {}
+	for id in [Mundo.Bloco.COBRE, Mundo.Bloco.ESTANHO, Mundo.Bloco.FERRO, Mundo.Bloco.PEDRA]:
+		cores[MalhaChunk._cor_bloco(id, Vector3.UP)] = true
+	return cores.size() == 4
 
 func test_sem_numero_magico_de_bloco() -> bool:
 	var fonte: String = (load("res://scripts/mundo/malha_chunk.gd") as GDScript).source_code

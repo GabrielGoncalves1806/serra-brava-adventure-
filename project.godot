@@ -16,10 +16,10 @@ config/features=PackedStringArray("4.7")
 
 [autoload]
 
-Eventos="res://scripts/nucleo/Eventos.gd"
-Dados="res://scripts/nucleo/Dados.gd"
-Jogo="res://scripts/nucleo/Jogo.gd"
-Salvar="res://scripts/nucleo/Salvar.gd"
+Eventos="*res://scripts/nucleo/Eventos.gd"
+Dados="*res://scripts/nucleo/Dados.gd"
+Jogo="*res://scripts/nucleo/Jogo.gd"
+Salvar="*res://scripts/nucleo/Salvar.gd"
 
 [config]
 
