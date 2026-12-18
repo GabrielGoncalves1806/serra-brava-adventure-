@@ -11,8 +11,13 @@ var diferencas: Dictionary = {}
 var _eventos: Object
 
 func _ready() -> void:
+	if not is_inside_tree():
+		return
 	add_to_group("persistente")
 	_eventos = get_node_or_null("/root/Eventos")
+	var jogo = get_node_or_null("/root/Jogo")
+	if jogo != null:
+		jogo.mundo = self
 
 func _chave(p: Vector3i) -> String:
 	return str(p.x) + "," + str(p.y) + "," + str(p.z)

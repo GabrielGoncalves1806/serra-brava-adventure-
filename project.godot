@@ -154,18 +154,18 @@ girar={
 ui_save={
 "deadzone": 0.5,
 "events": [{
-"keycode": 85,
 "device": 0,
 "echo": false,
+"keycode": 85,
 "pressed": false
 }]
 }
 ui_load={
 "deadzone": 0.5,
 "events": [{
-"keycode": 86,
 "device": 0,
 "echo": false,
+"keycode": 86,
 "pressed": false
 }]
 }

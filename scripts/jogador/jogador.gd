@@ -13,6 +13,8 @@ var estamina: float = 14.0
 
 func _ready() -> void:
 	estamina = estamina_max
+	corpo = get_node("Corpo") as CorpoVoxel
+	camera_rig = get_node("CameraRig") as CameraRig
 	mira = load("res://scripts/jogador/mira.gd").new()
 
 func _physics_process(delta: float) -> void:

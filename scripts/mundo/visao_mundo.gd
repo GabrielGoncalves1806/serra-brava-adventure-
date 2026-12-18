@@ -18,7 +18,11 @@ func mostrar_menu() -> void:
 	menu.grab_focus()
 
 func montar(semente: int = 12345) -> void:
+	var jogo = get_node_or_null("/root/Jogo")
+	if jogo != null:
+		jogo.semente = semente
 	var mundo := Mundo.new()
+	add_child(mundo)
 	var blocos := Gerador.gerar(semente)
 	for x in range(16):
 		for z in range(16):
@@ -34,4 +38,5 @@ func montar(semente: int = 12345) -> void:
 	mi.mesh = mesh
 	add_child(mi)
 	chunk_inst = mi
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	print("Mundo gerado com semente: " + str(semente))
