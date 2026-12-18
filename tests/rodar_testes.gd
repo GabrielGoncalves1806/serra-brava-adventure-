@@ -6,7 +6,8 @@ var testes_rodados := 0
 func _ready() -> void:
 	var dir := DirAccess.open("res://tests/")
 	if dir == null:
-		push_error("Não abriu res://tests/")
+		falhas += 1
+		print("FALHA: não abriu res://tests/")
 		_finalizar()
 		return
 
@@ -19,21 +20,26 @@ func _ready() -> void:
 
 func _rodar_arquivo(arquivo: String) -> void:
 	var caminho := "res://tests/" + arquivo
-	var script := load(caminho)
-	if script == null:
-		push_error("Não carregou: " + caminho)
+	var script := load(caminho) as GDScript
+	if script == null or not script.can_instantiate():
+		falhas += 1
+		print("FALHA: ", arquivo, " não compila")
 		return
 
 	var instancia: Object = script.new()
 	var metodos = instancia.get_method_list()
+	var rodados_antes := testes_rodados
 	for metodo in metodos:
 		var nome := str(metodo["name"])
 		if nome.begins_with("test_"):
 			testes_rodados += 1
 			var resultado: Variant = instancia.call(nome)
-			if not resultado:
+			if not (resultado is bool and resultado):
 				falhas += 1
 				print("FALHA: ", arquivo, "::", nome)
+	if testes_rodados == rodados_antes:
+		falhas += 1
+		print("FALHA: ", arquivo, " não tem nenhum teste")
 
 func _finalizar() -> void:
 	print("Testes rodados: ", str(testes_rodados), " Falhas: ", str(falhas))

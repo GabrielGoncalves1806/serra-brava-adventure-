@@ -14,19 +14,8 @@
 | M9 Ruínas | dungeons e bolhas de tempo | 4 | M8 + decisão de combate |
 | M10 Final | portal, escolha, exportar | 3 | M7, M9 |
 
-## Funções dos agentes
-Rode **um de cada vez**. Agente em paralelo duplica leitura e gera conflito.
-
-| Função | Quando | Lê | Faz | Não faz |
-|---|---|---|---|---|
-| Executor | toda tarefa | tarefa + contratos citados | código + teste | mudar contrato, escopo extra |
-| Revisor | fim de cada marco, sessão nova | diff do marco + "Pronto quando" | lista até 5 bugs reais | reescrever, opinar sobre estilo |
-| Arquiteto | só quando um contrato trava | o pedido do Executor + CONTRATOS | propõe a mudança mínima, espera teu ok | escrever código |
-
-## Frases prontas
-- Executor: `Faça a tarefa T1.2 de docs/tarefas/M1.md. Siga o CLAUDE.md.`
-- Revisor: `Revise o marco M1: git diff m0..HEAD contra os "Pronto quando" de M1.md. Só bugs reais, máx. 5. Não edite.`
-- Arquiteto: `O contrato X não serve porque Y. Proponha a menor mudança. Não implemente.`
+## Funções dos agentes e frases prontas
+Ver `docs/FLUXO.md`. Rode **um agente de cada vez**. Antes do M5, terminar `docs/CORRECAO.md`.
 
 ## Teu papel
 Testar na mão o item "Na mão" de cada tarefa, decidir o que está em aberto e criar a tag do marco (`git tag m1`). `git init` e `git tag m0` ao fechar o M0.

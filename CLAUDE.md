@@ -15,12 +15,15 @@ Sobrevivência voxel com automação. O jogador caiu numa dimensão perdida no t
 6. Dúvida que muda o resultado: **uma** pergunta e pare. Dúvida pequena: escolha o mais simples e anote no relatório.
 7. Interface e textos em português brasileiro. Nomes do domínio em português; API do Godot como é.
 8. Cenas `.tscn` mínimas; monte nós por código. Arquivo passando de ~200 linhas: pare e avise.
-9. Antes de dizer que terminou, rode os testes. Falhou 2 vezes pelo mesmo motivo: pare e relate.
+9. Só mexa nos arquivos de `Pode mexer:` da tarefa. Teste, `docs/`, `tools/` e este arquivo são intocáveis pra quem implementa. Se o teste parece errado, pare e explique.
+10. Antes de dizer que terminou, rode `./tools/checar.sh <tarefa>`. Só diga que terminou se der VERDE. Falhou 2 vezes pelo mesmo motivo: pare e relate.
+
+Exceção às regras 4 e 9: quando o pedido for **preparar** uma tarefa, siga `docs/FLUXO.md`.
 
 ## Comandos
-    godot --headless --import
-    godot --headless res://tests/rodar_testes.tscn
+    ./tools/checar.sh          # compila tudo, testa e abre o jogo
+    ./tools/checar.sh T3.1     # o mesmo + confere se só mexeu no permitido
 
 ## Ao terminar
-Marque a tarefa em `docs/PROGRESSO.md`, faça 1 commit (`T1.2: gerador de terreno`) e responda só:
-feito / como testar na mão / o que ficou pendente (máx. 5 linhas).
+Não marque nada em `docs/PROGRESSO.md`: quem marca é o dono. Faça 1 commit na branch da tarefa (`T1.2: gerador de terreno`) e responda só:
+a última linha da trava / feito / como testar na mão / o que ficou pendente (máx. 5 linhas).

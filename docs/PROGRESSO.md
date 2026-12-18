@@ -1,21 +1,32 @@
 # Progresso
+Só o dono marca `[x]`, depois da trava verde e do teste na mão.
+
+## Correção (ver `CORRECAO.md`)
+- [ ] C0 Trava
+- [ ] C1 Faxina
+- [ ] C2 Ver e andar
+- [ ] C3 Mexer
+- [ ] C4 Salvar
+- [ ] C5 Fabricar
+
+## Jogo
 - [x] T0.1 Projeto e testes
 - [x] T0.2 Autoloads e dados
 - [x] T0.3 InputMap
 - [x] T1.1 Dados do mundo
 - [x] T1.2 Gerador
 - [x] T1.3 Malha do chunk
-- [x] T1.4 Mundo na tela
-- [x] T2.1 Corpo voxel
+- [ ] T1.4 Mundo na tela
+- [ ] T2.1 Corpo voxel
 - [x] T2.2 Jogador e andar
-- [x] T2.3 Câmeras
-- [x] T2.4 Personagem animado
-- [x] T3.1 Mira
-- [x] T3.2 Quebrar e colocar
-- [x] T3.3 Objetos do mundo
-- [x] T3.4 Drops e E
-- [x] T3.5 Salvar o jogo
-- [x] T4.1 Craft
+- [ ] T2.3 Câmeras
+- [ ] T2.4 Personagem animado
+- [ ] T3.1 Mira
+- [ ] T3.2 Quebrar e colocar
+- [ ] T3.3 Objetos do mundo
+- [ ] T3.4 Drops e E
+- [ ] T3.5 Salvar o jogo
+- [ ] T4.1 Craft
 - [ ] T4.2 Inventário na tela
 - [ ] T4.3 Receitas
 - [ ] T4.4 Construções e estações
