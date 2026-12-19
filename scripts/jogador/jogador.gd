@@ -25,6 +25,7 @@ var alvo: Dictionary = {}:  # o que está na mira, no formato de Mira.raio
 		return {} if typeof(o) == TYPE_OBJECT and not is_instance_valid(o) else alvo
 var selecionado := 0
 var estamina := 14.0
+var status := Status.new()
 var _mira := Mira.new()
 var _cansado := false
 var _espera_golpe := 0.0
@@ -42,7 +43,7 @@ func montar(mundo: Mundo) -> void:
 	boneco = Boneco.new()
 	boneco.montar()
 	boneco.position = corpo.position
-	for no: Node in [corpo, camera_rig, boneco, contorno]:
+	for no: Node in [corpo, camera_rig, boneco, contorno, status]:
 		add_child(no)
 	camera_rig.seguir(corpo.position + OLHOS, 1.0)
 	Eventos.inventario_mudou.connect(_ao_mudar_mao)
@@ -119,7 +120,12 @@ func _agir(dt: float) -> void:
 	# em 3ª pessoa o mouse é livre: clique na barra não é golpe
 	if camera_rig.modo == CameraRig.Modo.TERCEIRA and get_viewport().gui_get_hovered_control() != null:
 		return
-	if _espera_golpe <= 0 and Input.is_action_pressed("quebrar"):
+	if _espera_golpe <= 0 and Input.is_action_pressed("quebrar") and Dados.item(mao()).has("food"):
+		_espera_golpe = 0.9
+		problema = status.comer(mao())
+		if problema == "":
+			tirar_da_mao()
+	elif _espera_golpe <= 0 and Input.is_action_pressed("quebrar"):
 		_espera_golpe = ENTRE_GOLPES
 		_golpe = 1.0
 		problema = acoes.golpear(alvo)

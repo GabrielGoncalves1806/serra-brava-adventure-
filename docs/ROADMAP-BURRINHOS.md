@@ -5,10 +5,10 @@ Micro tarefas, uma por vez e nesta ordem. Os detalhes estão em `docs/tarefas/B.
 - [x] B1 Dia na tela
 - [x] B2 Luz da fogueira tremendo
 - [x] B3 Botão "Mundo novo"
-- [ ] B4 Dia e noite
-- [ ] B5 Conta de vida e fome
-- [ ] B6 Barras de vida e fome (precisa da B5)
-- [ ] B7 Comer (precisa da B6)
+- [x] B4 Dia e noite
+- [x] B5 Conta de vida e fome
+- [x] B6 Barras de vida e fome (precisa da B5)
+- [x] B7 Comer (precisa da B6)
 
 ## Como rodar cada uma
 1. `git status` tem que estar limpo.

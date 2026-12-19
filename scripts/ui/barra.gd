@@ -9,6 +9,8 @@ var mensagem := Label.new()
 var _mira := Label.new()
 var _vida := ProgressBar.new()
 var _dia := Label.new()
+var _barra_vida := ProgressBar.new()
+var _barra_fome := ProgressBar.new()
 var _some_em := 0.0
 
 func montar(dono: Jogador) -> void:
@@ -34,6 +36,18 @@ func montar(dono: Jogador) -> void:
 	_por(linha, Control.PRESET_CENTER_BOTTOM, -20)
 	_dia.position = Vector2(16, 12)
 	add_child(_dia)
+	_barra_vida.position = Vector2(16, 44)
+	_barra_vida.custom_minimum_size = Vector2(180, 16)
+	_barra_vida.show_percentage = false
+	_barra_vida.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_barra_vida.modulate = Color("#ff6b6b")
+	add_child(_barra_vida)
+	_barra_fome.position = Vector2(16, 66)
+	_barra_fome.custom_minimum_size = Vector2(180, 16)
+	_barra_fome.show_percentage = false
+	_barra_fome.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_barra_fome.modulate = Color("#ffb347")
+	add_child(_barra_fome)
 	Eventos.inventario_mudou.connect(atualizar)
 	Eventos.aviso.connect(avisar)
 	atualizar()
@@ -66,3 +80,5 @@ func _process(dt: float) -> void:
 	_vida.value = vida
 	_mira.visible = jogador.camera_rig.modo == CameraRig.Modo.PRIMEIRA
 	_dia.text = "Dia %d" % (int(Jogo.tempo / Dados.const_("dia_segundos")) + 1)
+	_barra_vida.value = jogador.status.vida
+	_barra_fome.value = jogador.status.fome
