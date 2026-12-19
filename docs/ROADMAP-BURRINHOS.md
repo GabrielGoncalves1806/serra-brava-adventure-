@@ -2,9 +2,9 @@
 
 Micro tarefas, uma por vez e nesta ordem. Os detalhes estão em `docs/tarefas/B.md`.
 
-- [ ] B1 Dia na tela
-- [ ] B2 Luz da fogueira tremendo
-- [ ] B3 Botão "Mundo novo"
+- [x] B1 Dia na tela
+- [x] B2 Luz da fogueira tremendo
+- [x] B3 Botão "Mundo novo"
 
 ## Como rodar cada uma
 1. `git status` tem que estar limpo.

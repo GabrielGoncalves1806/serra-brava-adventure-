@@ -14,6 +14,7 @@ const ESTRUTURAS := {
 
 var giro := 0  # quartos de volta
 var _malha := MeshInstance3D.new()
+var _luz: OmniLight3D
 
 func dados() -> Dictionary:
 	return ESTRUTURAS[tipo]
@@ -25,11 +26,11 @@ func _visual() -> void:
 	add_child(_malha)
 	add_to_group("construcao")
 	if tipo == "fogueira":
-		var luz := OmniLight3D.new()
-		luz.position.y = 0.8
-		luz.light_color = Color("#ffb060")
-		luz.omni_range = 7.0
-		add_child(luz)
+		_luz = OmniLight3D.new()
+		_luz.position.y = 0.8
+		_luz.light_color = Color("#ffb060")
+		_luz.omni_range = 7.0
+		add_child(_luz)
 
 # Cerca estica a trave pra cada vizinha.
 func ligar_cerca(vizinhas: Array) -> void:
@@ -46,3 +47,8 @@ func texto_acao() -> String:
 func interagir(_jogador: Node) -> void:
 	if dados().has("estacao"):
 		Eventos.estacao_aberta.emit(StringName(dados()["estacao"]))
+
+func _process(dt: float) -> void:
+	super(dt)
+	if _luz != null:
+		_luz.light_energy = 1.0 + 0.2 * sin(Jogo.tempo * 11.0) + 0.1 * sin(Jogo.tempo * 23.0)

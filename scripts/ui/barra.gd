@@ -8,6 +8,7 @@ var acao := Button.new()
 var mensagem := Label.new()
 var _mira := Label.new()
 var _vida := ProgressBar.new()
+var _dia := Label.new()
 var _some_em := 0.0
 
 func montar(dono: Jogador) -> void:
@@ -31,6 +32,8 @@ func montar(dono: Jogador) -> void:
 	_por(acao, Control.PRESET_CENTER, 70)
 	_por(mensagem, Control.PRESET_CENTER_BOTTOM, -105)
 	_por(linha, Control.PRESET_CENTER_BOTTOM, -20)
+	_dia.position = Vector2(16, 12)
+	add_child(_dia)
 	Eventos.inventario_mudou.connect(atualizar)
 	Eventos.aviso.connect(avisar)
 	atualizar()
@@ -62,3 +65,4 @@ func _process(dt: float) -> void:
 	_vida.visible = vida < 1.0
 	_vida.value = vida
 	_mira.visible = jogador.camera_rig.modo == CameraRig.Modo.PRIMEIRA
+	_dia.text = "Dia %d" % (int(Jogo.tempo / Dados.const_("dia_segundos")) + 1)
