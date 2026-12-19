@@ -5,16 +5,21 @@ Micro tarefas, uma por vez e nesta ordem. Os detalhes estão em `docs/tarefas/B.
 - [x] B1 Dia na tela
 - [x] B2 Luz da fogueira tremendo
 - [x] B3 Botão "Mundo novo"
+- [ ] B4 Dia e noite
+- [ ] B5 Conta de vida e fome
+- [ ] B6 Barras de vida e fome (precisa da B5)
+- [ ] B7 Comer (precisa da B6)
 
 ## Como rodar cada uma
 1. `git status` tem que estar limpo.
 2. Sessão nova no opencode, e cole (troque o número):
 
-       Faça a tarefa B1 de docs/tarefas/B.md. Siga o CLAUDE.md. Não faça commit.
+       Faça a tarefa B4 de docs/tarefas/B.md. Siga o CLAUDE.md. Não faça commit.
 
-3. Confira: `./tools/checar.sh B1`
+3. Confira: `./tools/checar.sh B4`
 4. **Verde:** jogue e faça o "Na mão" da tarefa. Deu certo, marque `[x]` aqui e rode:
-   `git add -A && git commit -m "B1: dia na tela"`
+   `git add -A && git commit -m "B4: dia e noite"`
 5. **Vermelho:** cole a saída inteira pra ele. Falhou 2 vezes: `git stash -u` e chame um modelo mais forte.
 
+**Commite antes de começar a próxima**, senão a trava acusa os arquivos da anterior.
 Uma tarefa = uma sessão = um commit. Nunca mande duas juntas.
