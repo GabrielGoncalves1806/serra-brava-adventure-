@@ -39,6 +39,12 @@ Fazer: céu em degradê com sol, laranja no amanhecer e no entardecer, estrelas 
 Na mão: passe um dia inteiro. A neblina combina com o céu e de noite ainda se enxerga o chão.
 Não fazer: nuvem, chuva, mudar a duração do dia.
 
+## V4b Conserto do céu
+Pode mexer: `scripts/nucleo/principal.gd`, `scripts/nucleo/ceu.gdshader`
+Fazer: de noite o sol escondido não reflete mais no mar; no amanhecer e no entardecer, o céu encosta na neblina sem linha dura.
+Na mão: olhe o mar de noite e o horizonte no pôr do sol.
+Não fazer: mexer nas cores do dia.
+
 ## V5 Água viva
 Pode mexer: `scripts/mundo/visao_mundo.gd`, `scripts/mundo/agua.gdshader`
 Fazer: ondinha leve, transparência no raso, espuma na margem. O mar de fora usa o mesmo material, sem emenda aparente.

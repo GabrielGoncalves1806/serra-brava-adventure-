@@ -16,6 +16,7 @@ Uma tarefa por vez, nesta ordem. Os detalhes estão em `docs/tarefas/V.md`.
 - [x] V3 Textura do chão e minério com cara de minério
 - [x] V3b Minério em 3D
 - [x] V4 Céu, luz e sombra nos cantos
+- [ ] V4b Conserto do céu: clarão de noite e linha no horizonte
 - [x] V5 Água viva
 
 ## Marco 4: Low poly
