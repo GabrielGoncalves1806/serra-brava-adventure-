@@ -52,9 +52,9 @@ Mesma semente = mesmo resultado. Proibido `randi()` global.
 Colisão AABB contra a grade, eixo por eixo; sobe 1 bloco sozinho; gravidade; se nascer ou cair encostado em parede, é empurrado pra fora (nunca fica preso). Jogador e animais usam isto. Sem CharacterBody3D.
 
 ## CameraRig (`jogador/camera_rig.gd`)
-    enum Modo { PRIMEIRA, TERCEIRA }
+    enum Modo { PRIMEIRA, TERCEIRA, CIMA }     # V troca nesta ordem; só na de cima o cursor é solto
     func girar(delta: Vector2) -> void
-    func aproximar(passos: int) -> void        # só 3ª pessoa, 6..24 m
+    func aproximar(passos: int) -> void        # 3ª pessoa 3..12 m, de cima 12..44 m
     func alternar() -> void
     func direcao(entrada: Vector2) -> Vector3  # WASD relativo à câmera; (0,-1) = frente
 
@@ -116,4 +116,4 @@ Fonte → eixo/fio adjacente → máquina. Sem "raio mágico".
 Um item por segmento. `var dir: Vector3i`. `func receber(id) -> bool`, `func avancar(dt)`. Entrega para esteira ou máquina à frente; se não couber, espera.
 
 ## Teclas (InputMap)
-WASD mover · Shift correr · clique esq. quebrar/usar item · clique dir. colocar · E interagir · Tab inventário · 1–6 e scroll barra · Shift+scroll zoom · botão do meio girar (3ª) · V câmera · Q largar item · R gira a construção · F5 salvar · F6 carregar · Esc fechar/pausar
+WASD mover · Shift correr · clique esq. quebrar/usar item · clique dir. colocar · E interagir · Tab inventário · 1–6 e scroll barra · Shift+scroll zoom (3ª e de cima) · botão do meio girar (de cima) · V câmera · Q largar item · R gira a construção · F5 salvar · F6 carregar · Esc fechar/pausar

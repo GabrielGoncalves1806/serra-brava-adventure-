@@ -15,7 +15,7 @@ Revisto em 24/12/2026, com o levantamento da POC, dos documentos e do código. O
 | **M10 Final** | portal, escolha, exportar | M7, M9 |
 
 ## M5 Viver (já existe: vida, fome, fôlego, céu, plantio, desmaio)
-- [ ] Relógio: `e_noite()`, "Dia 3 · Entardecer" na tela, aviso de amanhecer. O sinal `dia_mudou` existe e ninguém emite.
+- [ ] (N2) Relógio: `e_noite()`, "Dia 3 · Entardecer" na tela, aviso de amanhecer. O sinal `dia_mudou` existe e ninguém emite.
 - [ ] Combate com bicho (novo): a lança hoje não serve pra nada. POC: lança 4 de dano a 3,1 m, ferramenta `1 + tier × 0,5` a 2,3 m, mão 1, metade se cansado.
 - [ ] Coelho, cervo e javali, em grupo, low poly. Soltam carne (novo): sem isso a carne assada é impossível.
 - [ ] Lobos: só de noite, caçam presa e jogador, fogem de fogueira.
@@ -30,7 +30,7 @@ Revisto em 24/12/2026, com o levantamento da POC, dos documentos e do código. O
 - [ ] Teste de paridade com a POC, menos as máquinas.
 
 ## M6b Cara de jogo (novo; cada item é solto e pode adiantar)
-- [ ] Visão de cima como terceiro modo do V.
+- [ ] Visão de cima como terceiro modo do V, sem tirar a 1ª nem a 3ª (N1, `docs/tarefas/N.md`).
 - [ ] Som: passos, golpe por material, fogo, água, noite, bicho. Depois, música.
 - [ ] Menu inicial com várias partidas salvas.
 - [ ] Opções: volume, sensibilidade, inverter Y, campo de visão.
@@ -69,7 +69,7 @@ Revisto em 24/12/2026, com o levantamento da POC, dos documentos e do código. O
 ## Decisões do dono
 | Quando | Pergunta | Sugestão |
 |---|---|---|
-| **antes dos lobos** | O que se perde ao desmaiar? Hoje nada; a POC tirava metade de cada pilha. | metade das pilhas cai onde você desmaiou e dá pra buscar; ferramenta nunca |
+| decidido em 24/12/2026 | O que se perde ao desmaiar? | **metade de cada pilha cai onde você desmaiou e dá pra buscar; ferramenta nunca** |
 | antes do M7 | Máquina ligada por contato ou por raio, como na POC? | por contato |
 | antes do M8 | Veio minerado volta? | não volta: a caverna repõe |
 | antes do M9 | Peso do combate nas dungeons | – |
