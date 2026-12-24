@@ -18,7 +18,7 @@ Na mão: siga o rio do poço até o mar, entre e saia dele.
 Não fazer: cachoeira, rio que arrasta gente ou item.
 
 ## A1b Beira do rio
-Pode mexer: `scripts/mundo/relva.gd`, `scripts/mundo/modelos.gd`, `referencia/modelos/junco.json`, `referencia/modelos/nenufar.json`, `assets/modelos/junco.glb`, `assets/modelos/junco.glb.import`, `assets/modelos/nenufar.glb`, `assets/modelos/nenufar.glb.import`
+Pode mexer: `scripts/mundo/relva.gd`, `scripts/mundo/relva.gdshader`, `scripts/mundo/agua.gdshader`, `referencia/modelos/junco.json`, `referencia/modelos/nenufar.json`, `assets/modelos/junco.glb`, `assets/modelos/junco.glb.import`, `assets/modelos/nenufar.glb`, `assets/modelos/nenufar.glb.import`
 Fazer: touceira de junco na margem e nenúfar na água parada do poço. Só enfeite, como a grama.
 Na mão: olhe a nascente de perto.
 Não fazer: colher.
