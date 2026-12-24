@@ -22,6 +22,14 @@ const TODOS := [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
 const PONTAS := [0, CHUNK - 1]
 enum { VAZIA, MISTA, CHEIA }
 
+static var _chao: ShaderMaterial
+
+static func material_chao() -> ShaderMaterial:
+	if _chao == null:
+		_chao = ShaderMaterial.new()
+		_chao.shader = load("res://scripts/mundo/chao.gdshader")
+	return _chao
+
 static func _cor_bloco(id: int, normal: Vector3) -> Color:
 	match id:
 		Mundo.Bloco.GRAMA, Mundo.Bloco.TERRA:
@@ -63,6 +71,8 @@ static func construir(mundo: Mundo, c: Vector3i) -> ArrayMesh:
 					continue
 				var x := x0 + dx
 				var p := Vector3i(x, y, z)
+				# o shader do chão precisa saber qual é o bloco e se tem algo em cima
+				var codigo := id if y < ALTURA - 1 and _tapa(blocos[i + VIZINHO[0]]) else id + 16
 				# face que dá pra fora do mapa não tem vizinho pra ler
 				var fora := [y == ALTURA - 1, y == 0, x == 127, x == 0, z == 127, z == 0]
 				for k in 6:
@@ -76,8 +86,12 @@ static func construir(mundo: Mundo, c: Vector3i) -> ArrayMesh:
 					var f: Dictionary = FACES[k]
 					# tom levemente diferente por bloco, senão o chão vira uma mancha só
 					var cor := _cor_bloco(id, f["normal"]).darkened(((x * 7 + z * 13 + y * 5) % 5) * 0.02)
+					cor.a8 = codigo
 					malha.face(Vector3(p), Vector3.ONE, f, cor)
-	return malha.fechar()
+	var mesh := malha.fechar()
+	if mesh != null:
+		mesh.surface_set_material(0, material_chao())
+	return mesh
 
 static func _tapa(id: int) -> bool:
 	return id != Mundo.Bloco.AR and id != Mundo.Bloco.AGUA

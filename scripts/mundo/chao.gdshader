@@ -1,0 +1,95 @@
+shader_type spatial;
+// Textura pixelada do chão, calculada pela posição no mundo: 16 pixels por bloco, sem imagem.
+// COLOR.rgb = cor do bloco. COLOR.a = id do bloco, + 16 se não tem bloco em cima.
+
+const int TERRA_ATE = 2;  // AR, GRAMA e TERRA vêm antes de PEDRA no enum Bloco
+const int MINERIO_DE = 5;
+const int MINERIO_ATE = 7;
+const vec3 COR_GRAMA = vec3(0.435, 0.620, 0.298);
+const vec3 COR_PEDRA = vec3(0.56, 0.57, 0.585);
+
+varying vec3 lugar;
+varying flat vec3 lado;
+varying flat int codigo;
+
+float sorte(ivec3 p) {
+	uint n = uint(p.x) * 374761393u + uint(p.y) * 668265263u + uint(p.z) * 1442695041u;
+	n = (n ^ (n >> 13u)) * 1274126177u;
+	n = (n ^ (n >> 15u)) * 2246822519u;
+	return float((n ^ (n >> 16u)) & 65535u) / 65535.0;
+}
+
+// Mancha suave e grande, pra o campo não ter um verde só.
+float mancha(vec2 p) {
+	ivec2 i = ivec2(floor(p));
+	vec2 f = smoothstep(0.0, 1.0, fract(p));
+	return mix(mix(sorte(ivec3(i, 9)), sorte(ivec3(i + ivec2(1, 0), 9)), f.x),
+		mix(sorte(ivec3(i + ivec2(0, 1), 9)), sorte(ivec3(i + ivec2(1, 1), 9)), f.x), f.y);
+}
+
+vec3 pra_linear(vec3 c) {
+	return mix(pow((c + 0.055) / 1.055, vec3(2.4)), c / 12.92, lessThan(c, vec3(0.04045)));
+}
+
+void vertex() {
+	lugar = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	lado = NORMAL;
+	codigo = int(round(COLOR.a * 255.0));
+}
+
+void fragment() {
+	vec3 eixo = abs(lado);
+	vec2 uv = eixo.y > 0.5 ? lugar.xz : (eixo.x > 0.5 ? lugar.zy : lugar.xy);
+	int plano = int(floor(dot(lugar, eixo) + 0.5)) * 8 + int(dot(eixo, vec3(1.0, 2.0, 3.0)));
+	ivec2 px = ivec2(floor(uv * 16.0));
+	// de longe o pixel fica menor que o da tela e viraria chiado: o detalhe some aos poucos
+	vec2 fino = fwidth(uv * 16.0);
+	float passo = max(fino.x, fino.y);
+	float perto = 1.0 - smoothstep(0.5, 1.5, passo);
+	float medio = 1.0 - smoothstep(0.5, 1.5, passo / 4.0);
+	float grao = (floor(sorte(ivec3(px, plano)) * 4.0) / 3.0 - 0.5) * perto;
+	float tufo = (sorte(ivec3(px >> ivec2(2), plano + 1)) - 0.5) * medio;
+
+	int id = codigo & 15;
+	bool em_cima = lado.y > 0.5;
+	vec3 grama = COR_GRAMA * (0.93 + 0.14 * mancha(lugar.xz / 7.0)) * (1.0 + grao * 0.17 + tufo * 0.10);
+	vec3 cor = COLOR.rgb;
+	float aspero = 1.0;
+	if (id <= TERRA_ATE) {
+		if (em_cima) {
+			cor = grama * (cor.g / COR_GRAMA.g);
+		} else {
+			float torrao = sorte(ivec3(px >> ivec2(1), plano + 2));
+			cor *= 1.0 + grao * 0.16 + tufo * 0.14 + (torrao > 0.93 ? 0.28 : (torrao < 0.07 ? -0.20 : 0.0)) * perto;
+			if (codigo >= 16 && lado.y > -0.5) {  // a grama de cima escorre na borda
+				float desce = (1.0 - fract(uv.y)) * 16.0;
+				float ate = mix(3.5, 2.0 + floor(sorte(ivec3(px.x, plano, 3)) * 4.0), perto);
+				float borda = max(fino.y, 0.001);
+				cor *= 1.0 - 0.28 * clamp((ate + 1.0 - desce) / borda + 0.5, 0.0, 1.0);
+				cor = mix(cor, grama * 0.96, clamp((ate - desce) / borda + 0.5, 0.0, 1.0));
+			}
+		}
+	} else {
+		bool minerio = id >= MINERIO_DE && id <= MINERIO_ATE;
+		vec3 pedra = minerio ? COR_PEDRA : cor;
+		float veio = sorte(ivec3(px.x / 5 + px.y / 3, px.y / 2, plano + 4));
+		pedra *= 1.0 + grao * 0.11 + tufo * 0.16 - (veio > 0.90 ? 0.20 : 0.0) * perto;
+		cor = pedra;
+		if (minerio) {
+			// estanho e ferro são quase cinza: puxa a cor deles pra não confundir um com o outro
+			float cinza = dot(COLOR.rgb, vec3(0.333));
+			float viva = max(COLOR.r, max(COLOR.g, COLOR.b)) - min(COLOR.r, min(COLOR.g, COLOR.b));
+			vec3 metal = clamp(vec3(cinza) + (COLOR.rgb - cinza) * mix(2.3, 1.0, smoothstep(0.1, 0.6, viva)), 0.0, 1.0);
+			ivec2 casa = px >> ivec2(2);
+			ivec2 dentro = (px & ivec2(3)) - ivec2(int(sorte(ivec3(casa, plano + 5)) * 2.0), int(sorte(ivec3(casa, plano + 6)) * 2.0));
+			bool tem = sorte(ivec3(casa, plano + 7)) < 0.62;
+			bool pepita = tem && dentro.x >= 0 && dentro.y >= 0 && dentro.x < 3 && dentro.y < 3 && dentro.x + dentro.y != 4;
+			float brilho = dentro.x + dentro.y < 2 ? 1.0 : (dentro.x + dentro.y == 2 ? 0.86 : 0.70);
+			vec3 ponto = pepita ? metal * brilho * 1.06 : pedra * (tem ? 0.86 : 1.0);
+			cor = mix(mix(pedra, metal, 0.45), ponto, perto);
+			aspero = pepita ? mix(1.0, 0.45, perto) : 1.0;
+		}
+	}
+	ALBEDO = pra_linear(clamp(cor, 0.0, 1.0));
+	ROUGHNESS = aspero;
+}

@@ -11,7 +11,7 @@ Uma tarefa por vez, nesta ordem. Os detalhes estão em `docs/tarefas/V.md`.
 - [x] V2 Quebrar bloco sem tranco
 
 ## Marco 3: Chão, céu e água
-- [ ] V3 Textura do chão e minério com cara de minério
+- [x] V3 Textura do chão e minério com cara de minério
 - [ ] V4 Céu, luz e sombra nos cantos
 - [ ] V5 Água viva
 
