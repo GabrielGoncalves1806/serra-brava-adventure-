@@ -31,19 +31,32 @@ func _process(dt: float) -> void:
 
 func _physics_process(dt: float) -> void:
 	atraso = maxf(0, atraso - dt)
-	if atraso <= 0 and Jogo.jogador != null:
-		var peito: Vector3 = Jogo.jogador.corpo.position + Vector3(0, 0.6, 0)
-		var falta := peito - position
-		if falta.length() < RAIO_IMA and Jogo.inventario.cabe(id, 1):
+	if atraso <= 0:
+		var pessoas: Array[Pessoa] = Jogo.pessoas.duplicate()
+		if is_instance_valid(Jogo.jogador) and not pessoas.has(Jogo.jogador):
+			pessoas.append(Jogo.jogador)
+		var melhor: Jogador = null
+		var distancia := RAIO_IMA
+		for pessoa: Pessoa in pessoas:
+			if not is_instance_valid(pessoa) or pessoa.is_queued_for_deletion() or not pessoa is Jogador or pessoa.corpo == null:
+				continue
+			var jogador := pessoa as Jogador
+			var falta := jogador.corpo.position + Vector3(0, 0.6, 0) - position
+			var d := falta.length()
+			if d < distancia and jogador.inventario.cabe(id, 1):
+				melhor = jogador
+				distancia = d
+		if melhor != null:
+			var falta := melhor.corpo.position + Vector3(0, 0.6, 0) - position
 			position += falta.normalized() * minf(VELOCIDADE_IMA * dt, falta.length())
 			if falta.length() < 0.4:
-				_coletar()
+				_coletar(melhor.inventario, melhor == Jogo.jogador)
 			return
 	_cair(dt)
 
-func _coletar() -> void:
-	var sobra: int = Jogo.inventario.adicionar(id, n)
-	if sobra < n:
+func _coletar(mochila: Inventario, local: bool) -> void:
+	var sobra: int = mochila.adicionar(id, n)
+	if sobra < n and local:
 		Sons.tocar("pegar")
 		Eventos.aviso.emit("+%d %s" % [n - sobra, Dados.nome(id)])
 	n = sobra

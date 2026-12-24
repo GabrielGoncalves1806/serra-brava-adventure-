@@ -33,6 +33,9 @@ func pode_colocar(id: StringName, p: Vector3i) -> String:
 			return "Não cabe aqui"
 		if Jogo.jogador != null and Jogo.jogador.ocupa(c):
 			return "Você está em cima"
+		for pessoa: Pessoa in Jogo.pessoas:
+			if is_instance_valid(pessoa) and pessoa.ocupa(c):
+				return "Tem alguém em cima"
 	return ""
 
 func todas() -> Array:

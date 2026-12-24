@@ -81,6 +81,9 @@ func _lugar_livre(pos: Vector3i) -> bool:
 			return false
 	if Jogo.jogador != null and Jogo.jogador.corpo.position.distance_to(Vector3(pos)) < 3.0:
 		return false
+	for pessoa: Pessoa in Jogo.pessoas:
+		if is_instance_valid(pessoa) and pessoa.corpo != null and pessoa.corpo.position.distance_to(Vector3(pos)) < 3.0:
+			return false
 	for c: Node3D in get_tree().get_nodes_in_group("construcao") if is_inside_tree() else []:
 		if c.position.distance_to(Vector3(pos)) <= LONGE_DE_CONSTRUCAO:
 			return false

@@ -100,6 +100,9 @@ func colocar(alvo: Dictionary) -> String:
 		return "Não cabe aqui"
 	if Jogo.jogador != null and Jogo.jogador.ocupa(p):
 		return "Você está em cima"
+	for pessoa: Pessoa in Jogo.pessoas:
+		if is_instance_valid(pessoa) and pessoa.ocupa(p):
+			return "Tem alguém em cima"
 	if Jogo.inventario.remover(mao, 1):
 		mundo.definir_bloco(p, Mundo.Bloco.TERRA)
 		Sons.tocar("colocar", Vector3(p) + Vector3.ONE * 0.5)
