@@ -55,7 +55,8 @@ Etapa 2, rede, depois do M7:
 - [ ] (R19) Máquinas.
 - [ ] (R20, R21) Pela internet, inclusive a ruim.
 
-## M7 Automatizar (tarefas em `tarefas/A.md`)
+## M7 Automatizar (feito em 24/12/2026, menos o último item; tarefas em `tarefas/A.md`)
+**Falta o teste na mão do dono.**
 Por causa do co-op: a conta de energia, máquina e esteira fica num lugar só, separada do desenho.
 - [x] (A1) Rio (novo): a roda d'água pede água corrente, e a ilha não tinha.
 - [x] (A2) Construção que ocupa mais de uma célula (novo).
@@ -64,7 +65,7 @@ Por causa do co-op: a conta de energia, máquina e esteira fica num lugar só, s
 - [x] (A7) Baú e esteira.
 - [x] (A8) Bomba e calha: planta irrigada cresce 1,8×.
 - [x] (A9) Gerador: energia longe do rio.
-- [ ] (A10 feita, A11) Jornada e som.
+- [x] (A10, A11) Jornada e som.
 - [ ] Algo que só a automação dá conta (novo): `JOGO.md` promete e não tem mecanismo.
 
 ## M8 Cavar
