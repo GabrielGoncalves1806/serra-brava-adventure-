@@ -7,7 +7,7 @@ Uma tarefa por vez, nesta ordem. Os detalhes estão em `docs/tarefas/V.md`.
 - [x] B8 a B15 (ver `ROADMAP-BURRINHOS.md`)
 
 ## Marco 2: Liso
-- [ ] V1 Câmera e boneco sem tremida
+- [x] V1 Câmera e boneco sem tremida
 - [ ] V2 Quebrar bloco sem tranco
 
 ## Marco 3: Chão, céu e água

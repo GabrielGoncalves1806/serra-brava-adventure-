@@ -31,11 +31,15 @@ var _cansado := false
 var _espera_golpe := 0.0
 var _espera_bloco := 0.0
 var _golpe := 0.0
+var _de := Vector3.ZERO  # onde o corpo estava antes do último passo da física
+var _dir := Vector3.ZERO
+var _correndo := false
 
 func montar(mundo: Mundo) -> void:
 	corpo = CorpoVoxel.new()
 	corpo.mundo = mundo
 	corpo.position = Vector3(64.5, mundo.altura(64, 64), 64.5)
+	_de = corpo.position
 	camera_rig = CameraRig.new()
 	camera_rig.mundo = mundo
 	_mira.mundo = mundo
@@ -89,19 +93,22 @@ func _physics_process(dt: float) -> void:
 	if dt <= 0:
 		return
 	var entrada := Input.get_vector("mover_esquerda", "mover_direita", "mover_frente", "mover_tras")
-	var correndo := _folego(Input.is_action_pressed("correr") and entrada != Vector2.ZERO, dt)
-	var velocidade := velocidade_correr if correndo else velocidade_andar
+	_correndo = _folego(Input.is_action_pressed("correr") and entrada != Vector2.ZERO, dt)
+	var velocidade := velocidade_correr if _correndo else velocidade_andar
 	if status.fome <= 0:
 		velocidade *= 0.7
-	var dir := camera_rig.direcao(entrada)
-	corpo.mover(dir * velocidade, dt)
+	_dir = camera_rig.direcao(entrada)
+	_de = corpo.position
+	corpo.mover(_dir * velocidade, dt)
 	if boneco != null:
 		_mirar()
 		_agir(dt)
-		_mover_boneco(dir, correndo, dt)
 
+# A física anda a 60 Hz e a tela não: desenha o ponto entre os dois últimos passos.
 func _process(dt: float) -> void:
-	camera_rig.seguir(corpo.position + OLHOS, dt)
+	var onde := _de.lerp(corpo.position, Engine.get_physics_interpolation_fraction())
+	camera_rig.seguir(onde + OLHOS, dt)
+	_mover_boneco(onde, dt)
 	boneco.visible = camera_rig.modo == CameraRig.Modo.TERCEIRA
 	if status.vida <= 0:
 		renascer()
@@ -163,14 +170,22 @@ func _folego(quer_correr: bool, dt: float) -> bool:
 	estamina = minf(estamina_max, estamina + estamina_recupera * dt)
 	return false
 
-func _mover_boneco(dir: Vector3, correndo: bool, dt: float) -> void:
-	boneco.position = boneco.position.lerp(corpo.position, 1.0 - exp(-25.0 * dt))
-	var olha := dir
+func _mover_boneco(onde: Vector3, dt: float) -> void:
+	# só a altura chega suave, pra subir bloco não dar tranco
+	boneco.position = Vector3(onde.x, lerpf(boneco.position.y, onde.y, 1.0 - exp(-25.0 * dt)), onde.z)
+	var olha := _dir
 	if _golpe > 0 and not alvo.is_empty():
 		olha = Vector3(alvo["bloco"]) + Vector3.ONE * 0.5 - corpo.position
 	if olha.x != 0 or olha.z != 0:
 		boneco.rotation.y = lerp_angle(boneco.rotation.y, atan2(olha.x, olha.z), minf(1.0, dt * 12.0))
-	boneco.animar(dt, dir != Vector3.ZERO, correndo, _golpe)
+	boneco.animar(dt, _dir != Vector3.ZERO, _correndo, _golpe)
+
+# Muda de lugar de uma vez, sem deslizar até lá.
+func _pular_pra(p: Vector3) -> void:
+	corpo.position = p
+	corpo.velocidade_y = 0.0
+	_de = p
+	boneco.position = p
 
 func id_save() -> StringName:
 	return &"jogador"
@@ -183,9 +198,7 @@ func salvar() -> Dictionary:
 func carregar(d: Dictionary) -> void:
 	if d.is_empty():
 		return
-	corpo.position = Vector3(d["pos"][0], d["pos"][1], d["pos"][2])
-	corpo.velocidade_y = 0.0
-	boneco.position = corpo.position
+	_pular_pra(Vector3(d["pos"][0], d["pos"][1], d["pos"][2]))
 	if camera_rig.modo != int(d["camera"]):
 		camera_rig.alternar()
 	camera_rig._yaw = d["olhar"][0]
@@ -195,8 +208,7 @@ func carregar(d: Dictionary) -> void:
 	inventario.carregar(d["inventario"])
 
 func renascer() -> void:
-	corpo.position = Vector3(64.5, corpo.mundo.altura(64, 64), 64.5)
-	corpo.velocidade_y = 0.0
+	_pular_pra(Vector3(64.5, corpo.mundo.altura(64, 64), 64.5))
 	status.vida = 100.0
 	status.fome = 50.0
 	Eventos.aviso.emit("Você desmaiou e acordou no centro da ilha")
