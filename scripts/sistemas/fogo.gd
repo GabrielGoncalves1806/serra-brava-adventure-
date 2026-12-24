@@ -29,6 +29,16 @@ static func da_fornalha() -> Fogo:
 	f.add_child(Sons.laco("fogo", -6.0, 14.0))
 	return f
 
+# Só a fumaça, que acende e apaga junto com o motor.
+static func de_motor(onde: Vector3) -> Fogo:
+	var f := Fogo.new()
+	f._fumaca(onde)
+	(f.get_child(0) as CPUParticles3D).preprocess = 0.0
+	return f
+
+func soltar_fumaca(sim: bool) -> void:
+	(get_child(0) as CPUParticles3D).emitting = sim
+
 static func da_tocha() -> Fogo:
 	var f := Fogo.new()
 	f._acender(Vector3(0, 1.75, 0), 2.3, 11.0)

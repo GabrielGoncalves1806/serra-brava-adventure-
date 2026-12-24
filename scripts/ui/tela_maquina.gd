@@ -87,10 +87,12 @@ func abrir(e: Estrutura) -> void:
 		_montar_bau()
 	else:
 		_montar_lado("Entra", Maquina.lista(e.tipo, "entra"))
-		var seta := _rotulo("→")
-		seta.add_theme_font_size_override("font_size", 34)
-		_miolo.add_child(seta)
-		_montar_lado("Sai", Maquina.lista(e.tipo, "sai"))
+		var sai := Maquina.lista(e.tipo, "sai")
+		if not sai.is_empty():
+			var seta := _rotulo("→")
+			seta.add_theme_font_size_override("font_size", 34)
+			_miolo.add_child(seta)
+			_montar_lado("Sai", sai)
 	a_mao.visible = e.dados().has("estacao")
 	visible = true
 	Jogo.pausar(true)
@@ -176,5 +178,6 @@ func _atualizar() -> void:
 	for i in dentro.size():
 		var n: int = (m.entrada if i < entram else m.saida).get(_ids[i], 0)
 		dentro[i].mostrar({"id": _ids[i], "n": n} if n > 0 else null, i >= entram and n > 0, _ids[i])
-	var parada := m.motivo(Jogo.fabrica.energia.energizado(_estrutura))
-	_dizer(parada if parada != "" else "Trabalhando", AMARELO if parada != "" else VERDE)
+	var parada := Jogo.fabrica.motivo(_estrutura)
+	var andando := "Dando energia" if _estrutura.dados().has("fonte") else "Trabalhando"
+	_dizer(parada if parada != "" else andando, AMARELO if parada != "" else VERDE)

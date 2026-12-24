@@ -79,16 +79,16 @@ func limpar() -> void:
 	_molhadas.clear()
 
 # Sai de cada fonte e anda pelos fios, e de esteira em esteira, até acabar.
-func recalcular(todas: Array) -> void:
+func recalcular(todas: Array, fontes: Array) -> void:
 	_ligadas.clear()
 	var em := {}  # qualquer célula -> Estrutura
 	var fila: Array[Estrutura] = []
 	for e: Estrutura in todas:
 		for c in e.celulas():
 			em[c] = e
-		if e.dados().has("fonte"):
-			_ligadas[e.celula] = true
-			fila.append(e)
+	for e: Estrutura in fontes:
+		_ligadas[e.celula] = true
+		fila.append(e)
 	while not fila.is_empty():
 		var e: Estrutura = fila.pop_back()
 		var vizinhas: Array = _fios.get(e.celula, {}).keys().map(func(c: Vector3i) -> Estrutura: return em.get(c))
@@ -134,9 +134,12 @@ func _encostadas(e: Estrutura, em: Dictionary) -> Array:
 	for c in e.celulas():
 		for d in LADOS:
 			var outra: Estrutura = em.get(c + d)
-			if outra != null and outra != e and (e.tipo == "esteira" and outra.dados().has("usa") or outra.tipo == "esteira" and e.dados().has("usa")):
+			if outra != null and outra != e and (e.tipo == "esteira" and _eletrica(outra) or outra.tipo == "esteira" and _eletrica(e)):
 				lista.append(outra)
 	return lista
+
+func _eletrica(e: Estrutura) -> bool:
+	return e.dados().has("usa") or e.dados().has("fonte")
 
 func energizado(e: Estrutura) -> bool:
 	return _ligadas.has(e.celula)

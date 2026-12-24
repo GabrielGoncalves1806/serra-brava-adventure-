@@ -7,6 +7,7 @@ const OBRAS := {
 	"roda_agua": [["roda_agua", Vector3(2.6, 2.6, 1.28), Vector3(0, 0.05, 0)], ["roda_apoio", Vector3.ONE, Vector3.ZERO]],
 	"serraria": [["serraria", Vector3.ONE * 1.95, Vector3.ZERO], ["mastro", Vector3.ONE, Vector3(-0.78, 0, -0.88), -90.0]],
 	"bomba": [["bomba", Vector3.ONE, Vector3.ZERO]],
+	"gerador": [["gerador", Vector3.ONE * 1.95, Vector3.ZERO]],
 	# a saída é +z, como na reta; o nome diz de que lado o item chega
 	"esteira_da_esquerda": [["esteira_curva_esp", Vector3.ONE, Vector3.ZERO, 90.0]],
 	"esteira_da_direita": [["esteira_curva", Vector3.ONE, Vector3.ZERO, -90.0]],
@@ -16,8 +17,11 @@ const GIRAM := {
 	"roda_agua": [[], Vector3(0, 0.5, 0), Vector3.BACK, 0.13],
 	"serraria": [["disco", "centro"], Vector3(0.1, 0.5, 0), Vector3.BACK, 1.6],
 	"bomba": [["aro", "raio_1", "raio_2", "raio_3", "cubo", "manopla"], Vector3(0.3, 0.55, 0), Vector3.RIGHT, 0.7],
+	"gerador": [["eixo", "polia"], Vector3(0.02, 0.42, 0), Vector3.RIGHT, 2.0],
 }
 
+# Peças do primeiro GLB que só aparecem com ela trabalhando.
+const ACENDEM := {"gerador": ["lampada"]}
 const TERRA_MOLHADA := {"terra_escura": "#33200f", "terra_solta": "#472c1a", "terra_clara": "#593a24"}
 
 static var _prontas: Dictionary = {}
@@ -44,7 +48,7 @@ static func fixa(id: StringName) -> ArrayMesh:
 	var chave := "fixa " + id
 	if not _prontas.has(chave):
 		var pecas := _partes_da_obra(id)
-		var solta: Array = GIRAM[String(id)][0]
+		var solta: Array = GIRAM[String(id)][0] + ACENDEM.get(String(id), [])
 		if solta.is_empty():
 			pecas.remove_at(0)
 		else:
@@ -59,6 +63,13 @@ static func mastro(com_escora: bool) -> ArrayMesh:
 	if not _prontas.has("mastro liso"):
 		_prontas["mastro liso"] = Modelos._juntar([["mastro", Transform3D(), {}, func(peca: String) -> bool: return peca != "escora"]])
 	return _prontas["mastro liso"]
+
+static func lampada(id: StringName) -> ArrayMesh:
+	var chave := "lampada " + id
+	if not _prontas.has(chave):
+		var parte: Array = _partes_da_obra(id)[0]
+		_prontas[chave] = Modelos._juntar([[parte[0], parte[1], {}, func(peca: String) -> bool: return ACENDEM[String(id)].has(peca)]])
+	return _prontas[chave]
 
 static func girante(id: StringName) -> Dictionary:
 	var g: Array = GIRAM[String(id)]

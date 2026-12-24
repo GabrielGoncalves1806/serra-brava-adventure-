@@ -10,6 +10,8 @@ var _eixo := Vector3.UP
 var _voltas := 0.0
 var _embalo := 0.0  # 0 = parada, 1 = no ritmo dela
 var _po: CPUParticles3D
+var _fumaca: Fogo
+var _lampada: MeshInstance3D
 var _mastro: MeshInstance3D  # só de quem já existia sem energia
 
 static func precisa(tipo: String) -> bool:
@@ -43,6 +45,18 @@ func _init(dona: Estrutura) -> void:
 	if dona.tipo == "serraria":
 		_po = _serragem()
 		add_child(_po)
+	elif dona.tipo == "gerador":
+		_fumaca = Fogo.de_motor(Vector3(0.75, 1.3, -0.3))
+		add_child(_fumaca)
+		_lampada = MeshInstance3D.new()
+		_lampada.mesh = Obras.lampada(&"gerador")
+		var luz := OmniLight3D.new()
+		luz.light_color = Color("#ffd98a")
+		luz.light_energy = 0.8
+		luz.omni_range = 5.0
+		luz.position = Vector3(0.43, 1.75, 0)
+		_lampada.add_child(luz)
+		add_child(_lampada)
 
 func _process(dt: float) -> void:
 	var trabalha := Jogo.fabrica != null and Jogo.fabrica.trabalhando(_dona)
@@ -54,6 +68,9 @@ func _process(dt: float) -> void:
 		return
 	if _po != null:
 		_po.emitting = trabalha
+	if _fumaca != null:
+		_fumaca.soltar_fumaca(trabalha)
+		_lampada.visible = trabalha
 	_embalo = move_toward(_embalo, 1.0 if trabalha else 0.0, dt * 0.8)
 	if _embalo > 0:
 		_gira.rotate_object_local(_eixo, _voltas * TAU * _embalo * dt)

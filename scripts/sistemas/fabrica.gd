@@ -27,12 +27,17 @@ func _physics_process(dt: float) -> void:
 func passo(dt: float) -> void:
 	if _refazer:
 		_refazer = false
-		energia.recalcular(_construcao.todas())
+		energia.recalcular(_construcao.todas(), _construcao.todas().filter(func(e: Estrutura) -> bool:
+			return e.dados().has("fonte") and (peca(e) == null or peca(e).trabalhando)))  # gerador só aceso
 		_ordenar_esteiras()
 		rede_mudou.emit()
 	for c: Vector3i in _pecas:
 		if _pecas[c] is Maquina:
-			_pecas[c].processar(dt, energia.energizado(_construcao.em(c)))
+			var e := _construcao.em(c)
+			var antes: bool = _pecas[c].trabalhando
+			_pecas[c].processar(dt, _pode_andar(e))
+			if e.dados().has("fonte") and _pecas[c].trabalhando != antes:
+				_refazer = true
 	for c in _fila:
 		if energia.energizado(_construcao.em(c)):
 			_levar(c, _pecas[c], dt)
@@ -42,6 +47,14 @@ func passo(dt: float) -> void:
 		var e := _construcao.em(c)
 		if e != null and e.cultura != "" and e.crescimento() < 1.0:
 			e.plantado_em -= (IRRIGADA - 1.0) * dt
+
+# Quem dá energia não precisa receber.
+func _pode_andar(e: Estrutura) -> bool:
+	return e.dados().has("fonte") or energia.energizado(e)
+
+# Por que a máquina está parada; "" = trabalhando.
+func motivo(e: Estrutura) -> String:
+	return peca(e).motivo(_pode_andar(e))
 
 func _levar(c: Vector3i, e: Esteira, dt: float) -> void:
 	e.avancar(dt)

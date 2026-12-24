@@ -4,6 +4,7 @@ class_name Maquina
 
 const CABE := 30         # de cada ingrediente
 const CABE_PRONTO := 40  # somando tudo que já saiu
+const QUEIMA_S := 20.0   # quanto dura uma madeira no gerador
 
 var tipo: String
 var entrada: Dictionary = {}  # StringName -> int
@@ -22,6 +23,8 @@ static func receitas(de: String) -> Array:
 	if de == "serraria":
 		var s: Dictionary = Dados.const_("serraria")
 		return [{"entra": s["entrada"], "sai": s["saida"], "s": s["segundos"]}]
+	if de == "gerador":  # não faz nada além de energia
+		return [{"entra": {"madeira": 1}, "sai": {}, "s": QUEIMA_S}]
 	if de == "fornalha":  # as mesmas de fundir à mão; a liga vem antes do minério
 		var dela := Dados.receitas().filter(func(r: Dictionary) -> bool: return r["estacao"] == "furn")
 		dela.reverse()
