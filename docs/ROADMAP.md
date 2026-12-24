@@ -43,7 +43,8 @@ Etapa 1, preparo, antes do M7:
 - [x] (R2, R3) Bicho, item no chão e construção enxergam todo mundo.
 - [x] (R4) Toda ação sabe quem fez.
 - [x] (R5, R6) O clique vira pedido, e um lugar só muda o mundo.
-- [ ] (R7) Menu aberto não é jogo parado.
+- [x] (R7) Menu aberto não é jogo parado.
+- [ ] (R7b) A vida do amigo não entra no meu save.
 
 Etapa 2, rede, depois do M7:
 - [ ] (R8, R9) Conectar, e a tela de jogar junto.

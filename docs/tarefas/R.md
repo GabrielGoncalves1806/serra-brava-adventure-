@@ -70,6 +70,15 @@ Fazer:
 Prova: com a chave ligada, mochila aberta e o relógio andando.
 Não fazer: ligar a chave em algum lugar (é da R8); mudar texto da tela de pausa.
 
+## R7b Vida de cada um
+Teste: `tests/test_vida_do_amigo.gd`
+Pode mexer: `scripts/jogador/pessoa.gd`, `scripts/jogador/jogador.gd`, `scripts/sistemas/status.gd`
+Fazer: hoje todo `Status` se grava sozinho com o mesmo nome, e a vida do amigo iria pro save no lugar da minha.
+- Só o `Status` do jogador desta máquina entra no grupo `persistente`. O nome no save continua `status`: partida antiga abre igual.
+- Fome e recuperação só correm no jogador desta máquina. As do amigo, quem conta é a máquina dele. Use uma marca no `Status`: `set_process(false)` antes de entrar na cena não vale, o Godot religa.
+- `Eventos.ferido` (tela vermelha e som) só quando quem apanhou é o jogador desta máquina. A vida do amigo cai do mesmo jeito.
+Não fazer: guardar a vida do amigo (é da R17).
+
 # Etapa 2: rede (depois do M7)
 
 ## R8 Conexão
