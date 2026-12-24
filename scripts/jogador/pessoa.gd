@@ -1,0 +1,35 @@
+extends Node3D
+class_name Pessoa
+
+var nome := ""
+var corpo: CorpoVoxel
+var boneco: Boneco
+var status := Status.new()
+var _de := Vector3.ZERO  # onde o corpo estava antes do último passo da física
+
+func montar(mundo: Mundo) -> void:
+	corpo = CorpoVoxel.new()
+	corpo.mundo = mundo
+	corpo.position = Vector3(64.5, mundo.altura(64, 64), 64.5)
+	_de = corpo.position
+	boneco = Boneco.new()
+	boneco.montar()
+	boneco.position = corpo.position
+	for no: Node in [corpo, boneco, status]:
+		add_child(no)
+
+func ocupa(p: Vector3i) -> bool:
+	var m := corpo.largura / 2.0
+	var caixa := AABB(corpo.position - Vector3(m, 0, m), Vector3(corpo.largura, corpo.altura, corpo.largura))
+	return caixa.intersects(AABB(Vector3(p), Vector3.ONE))
+
+# Muda de lugar de uma vez, sem deslizar até lá.
+func _pular_pra(p: Vector3) -> void:
+	corpo.position = p
+	corpo.velocidade_y = 0.0
+	_de = p
+	boneco.position = p
+
+func ferir(dano: float) -> void:
+	status.vida = maxf(0.0, status.vida - dano)
+	Eventos.ferido.emit(dano)

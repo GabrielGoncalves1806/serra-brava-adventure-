@@ -1,4 +1,4 @@
-extends Node3D
+extends Pessoa
 class_name Jogador
 
 const OLHOS := Vector3(0, 1.62, 0)
@@ -12,9 +12,7 @@ const ENTRE_BLOCOS := 0.25
 @export var estamina_max := 14.0
 @export var estamina_recupera := 12.0
 
-var corpo: CorpoVoxel
 var camera_rig: CameraRig
-var boneco: Boneco
 var inventario := Inventario.new()
 var acoes := Acoes.new()
 var interacao := Interacao.new(self)
@@ -28,30 +26,22 @@ var alvo: Dictionary = {}:  # o que está na mira, no formato de Mira.raio
 		return alvo
 var selecionado := 0
 var estamina := 14.0
-var status := Status.new()
 var _mira := Mira.new()
 var _tocha := Fogo.da_tocha()
 var _cansado := false
 var _espera_golpe := 0.0
 var _espera_bloco := 0.0
 var _golpe := 0.0
-var _de := Vector3.ZERO  # onde o corpo estava antes do último passo da física
 var _dir := Vector3.ZERO
 var _correndo := false
 
 func montar(mundo: Mundo) -> void:
-	corpo = CorpoVoxel.new()
-	corpo.mundo = mundo
-	corpo.position = Vector3(64.5, mundo.altura(64, 64), 64.5)
-	_de = corpo.position
+	super(mundo)
 	camera_rig = CameraRig.new()
 	camera_rig.mundo = mundo
 	_mira.mundo = mundo
 	acoes.mundo = mundo
-	boneco = Boneco.new()
-	boneco.montar()
-	boneco.position = corpo.position
-	for no: Node in [corpo, camera_rig, boneco, contorno, status, _tocha]:
+	for no: Node in [camera_rig, contorno, _tocha]:
 		add_child(no)
 	camera_rig.seguir(corpo.position + OLHOS, 1.0)
 	Eventos.inventario_mudou.connect(_ao_mudar_mao)
@@ -74,11 +64,6 @@ func tirar_da_mao() -> bool:
 func selecionar(i: int) -> void:
 	selecionado = posmod(i, Inventario.BARRA)
 	Eventos.inventario_mudou.emit()
-
-func ocupa(p: Vector3i) -> bool:
-	var m := corpo.largura / 2.0
-	var caixa := AABB(corpo.position - Vector3(m, 0, m), Vector3(corpo.largura, corpo.altura, corpo.largura))
-	return caixa.intersects(AABB(Vector3(p), Vector3.ONE))
 
 func _ao_mudar_mao() -> void:
 	acoes.mao = mao()
@@ -204,13 +189,6 @@ func _mover_boneco(onde: Vector3, dt: float) -> void:
 		boneco.rotation.y = lerp_angle(boneco.rotation.y, atan2(olha.x, olha.z), minf(1.0, dt * 12.0))
 	boneco.animar(dt, _dir != Vector3.ZERO, _correndo, _golpe)
 
-# Muda de lugar de uma vez, sem deslizar até lá.
-func _pular_pra(p: Vector3) -> void:
-	corpo.position = p
-	corpo.velocidade_y = 0.0
-	_de = p
-	boneco.position = p
-
 func id_save() -> StringName:
 	return &"jogador"
 
@@ -229,10 +207,6 @@ func carregar(d: Dictionary) -> void:
 	estamina = d["estamina"]
 	selecionado = int(d["selecionado"])
 	inventario.carregar(d["inventario"])
-
-func ferir(dano: float) -> void:
-	status.vida = maxf(0.0, status.vida - dano)
-	Eventos.ferido.emit(dano)
 
 # Metade de cada pilha fica onde ele caiu; ferramenta nunca. Devolve se caiu alguma coisa.
 func _derrubar_metade() -> bool:
