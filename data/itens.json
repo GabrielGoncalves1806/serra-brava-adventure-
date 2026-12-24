@@ -116,6 +116,10 @@
   "motor": {
     "n": "Motor elétrico"
   },
+  "poste": {
+    "n": "Poste",
+    "place": 1
+  },
   "oficina": {
     "n": "Oficina mecânica",
     "place": 1

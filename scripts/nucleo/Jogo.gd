@@ -8,6 +8,7 @@ var pessoas: Array[Pessoa] = []
 var inventario: Inventario
 var drops: Drops
 var construcao: Construcao
+var fabrica: Fabrica
 var fauna: Fauna
 var progressao: Progressao
 var concluidos: Array = []  # ids de objetivos; quem escreve é a Progressao

@@ -1,6 +1,9 @@
 extends Node3D
 class_name Construcao
 
+signal entrou(e: Estrutura)
+signal saiu(e: Estrutura, quebrada: bool)  # false = o save foi recarregado
+
 const LADOS: Array[Vector3i] = [Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.BACK]
 const GIRO_DO_RIO: Array[Vector3i] = [Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.LEFT, Vector3i.BACK]  # pra onde o +x aponta em cada giro
 
@@ -84,6 +87,7 @@ func _erguer(id: StringName, p: Vector3i, dir: int) -> void:
 	add_child(e)
 	_ligar_cercas(p)
 	_anotar_fogueiras()
+	entrou.emit(e)
 
 # Tira do mundo e devolve o item no chão.
 func quebrar(p: Vector3i) -> void:
@@ -116,6 +120,7 @@ func _ao_destruir(o: ObjetoMundo) -> void:
 	_vivas.erase(o.celula)
 	_ligar_cercas(o.celula)
 	_anotar_fogueiras()
+	saiu.emit(o as Estrutura, true)
 
 func _ligar_cercas(p: Vector3i) -> void:
 	for c: Vector3i in [p] + LADOS.map(func(d: Vector3i) -> Vector3i: return p + d):
@@ -158,6 +163,7 @@ func salvar() -> Dictionary:
 func carregar(d: Dictionary) -> void:
 	for e: Estrutura in _vivas.values():
 		e.arrancar()
+		saiu.emit(e, false)
 	_vivas.clear()
 	_anotar_fogueiras()
 	for c: Array in d.get("lista", []):

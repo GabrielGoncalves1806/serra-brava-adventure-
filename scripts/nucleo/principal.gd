@@ -42,6 +42,9 @@ func _ready() -> void:
 	Jogo.construcao = Construcao.new()
 	Jogo.construcao.montar(visao.mundo)
 	add_child(Jogo.construcao)
+	Jogo.fabrica = Fabrica.new()  # depois da construção: o save dela fala das que já voltaram
+	Jogo.fabrica.montar(Jogo.construcao)
+	add_child(Jogo.fabrica)
 	jogador = Jogador.new()
 	jogador.montar(visao.mundo)
 	add_child(jogador)
@@ -80,6 +83,7 @@ func _exit_tree() -> void:
 	Jogo.pessoas.clear()
 	Jogo.jogador = null
 	Jogo.fauna = null
+	Jogo.fabrica = null
 	Jogo.progressao = null
 	Jogo.pausar(false)
 
