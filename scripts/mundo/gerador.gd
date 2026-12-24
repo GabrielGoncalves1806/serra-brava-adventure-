@@ -85,7 +85,7 @@ static func objetos(semente: int, blocos: PackedByteArray) -> Array:
 			var y_s: int = NIVEL_AGUA + lvl
 			var d: float = _dist_centro(x, z)
 			var h: float = _hash(semente, x, z)
-			if h < 0.02:
+			if h < 0.01:
 				var tipo: int = 0
 				if d > 40.0:
 					var r: float = _hash(semente, x + 1000, z + 1000)

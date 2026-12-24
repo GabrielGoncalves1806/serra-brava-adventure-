@@ -85,7 +85,8 @@ func salvar() -> Dictionary:
 func carregar(d: Dictionary) -> void:
 	_removidos.clear()
 	for par: Array in d.get("removidos", []):
-		_removidos[int(par[0])] = float(par[1])
+		if _originais.has(int(par[0])):  # save de outra versão pode citar o que não nasce mais
+			_removidos[int(par[0])] = float(par[1])
 	for i: int in _originais:
 		if _vivos.has(i):
 			_vivos[i].arrancar()
