@@ -25,6 +25,14 @@ Pronto quando: a V2 continua abaixo de 4 ms.
 Na mão: grama, terra, pedra e os 3 minérios se distinguem de perto e de longe, sem chiado ao andar.
 Não fazer: arquivo de imagem, mexer no gerador.
 
+## V3b Minério em 3D
+Decisão do dono: minério é modelo 3D no mapa, como a pedra, e não quadrado no chão. A textura de minério da V3 fica pras cavernas (M8).
+Teste: `tests/test_veios.gd`
+Pode mexer: `scripts/mundo/objeto_mundo.gd`, `scripts/mundo/modelos.gd`, `scripts/mundo/objetos.gd`, `scripts/mundo/visao_mundo.gd`
+Fazer: o chão nasce sem minério; cada veio de `Gerador.objetos` vira um `ObjetoMundo` em cima dele. Vida, picareta exigida e o que solta iguais aos de `Acoes.BLOCOS`. Não renasce.
+Na mão: os 3 se distinguem de longe; picareta fraca avisa qual precisa; minerar solta 3.
+Não fazer: mudar quantidade ou lugar dos veios, apagar os blocos de minério do enum.
+
 ## V4 Céu, luz e sombra nos cantos
 Pode mexer: `scripts/nucleo/principal.gd`, `scripts/nucleo/ceu.gdshader`
 Fazer: céu em degradê com sol, laranja no amanhecer e no entardecer, estrelas à noite; sombra nos cantos (SSAO); brilho leve no fogo (glow).
