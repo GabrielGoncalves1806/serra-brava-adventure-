@@ -30,6 +30,7 @@ var selecionado := 0
 var estamina := 14.0
 var status := Status.new()
 var _mira := Mira.new()
+var _tocha := Fogo.da_tocha()
 var _cansado := false
 var _espera_golpe := 0.0
 var _espera_bloco := 0.0
@@ -50,7 +51,7 @@ func montar(mundo: Mundo) -> void:
 	boneco = Boneco.new()
 	boneco.montar()
 	boneco.position = corpo.position
-	for no: Node in [corpo, camera_rig, boneco, contorno, status]:
+	for no: Node in [corpo, camera_rig, boneco, contorno, status, _tocha]:
 		add_child(no)
 	camera_rig.seguir(corpo.position + OLHOS, 1.0)
 	Eventos.inventario_mudou.connect(_ao_mudar_mao)
@@ -112,6 +113,8 @@ func _process(dt: float) -> void:
 	var onde := _de.lerp(corpo.position, Engine.get_physics_interpolation_fraction())
 	camera_rig.seguir(onde + OLHOS, dt)
 	_mover_boneco(onde, dt)
+	_tocha.visible = Dados.item(mao()).has("light")
+	_tocha.position = onde + Basis(Vector3.UP, boneco.rotation.y) * Vector3(0.35, 0, 0.35)
 	boneco.visible = camera_rig.modo != CameraRig.Modo.PRIMEIRA
 	if status.vida <= 0:
 		renascer()

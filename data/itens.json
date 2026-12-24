@@ -76,6 +76,10 @@
     "tool": "hoe",
     "tier": 1
   },
+  "tocha": {
+    "n": "Tocha",
+    "light": 1
+  },
   "cerca": {
     "n": "Cerca",
     "place": 1

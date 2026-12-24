@@ -183,7 +183,7 @@ static func categoria(r: Dictionary) -> String:
 	var item := Dados.item(StringName(saida))
 	if saida.begins_with("semente_") or saida == "enxada":
 		return "Agricultura"
-	if item.has("tool"):
+	if item.has("tool") or item.has("light"):
 		return "Ferramentas"
 	if item.has("place"):
 		return "Construções"

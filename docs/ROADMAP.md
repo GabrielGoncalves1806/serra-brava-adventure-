@@ -20,7 +20,7 @@ Revisto em 24/12/2026, com o levantamento da POC, dos documentos e do código. O
 - [x] (N3) Coelho, cervo e javali, em grupo, low poly. Soltam carne (novo): sem isso a carne assada é impossível.
 - [x] (N4) Lobos: só de noite, caçam presa e jogador, fogem de fogueira.
 - [x] (N5) Desmaio com consequência (ver Decisões).
-- [ ] (N6) Tocha na mão (novo): a POC tinha uma luz que seguia o jogador de noite. Adianta a T8.3.
+- [x] (N6) Tocha na mão (novo): a POC tinha uma luz que seguia o jogador de noite. Adianta a T8.3.
 
 ## M6 Progredir
 - [ ] Objetivos contam ação de verdade. Faltam os sinais de extrair e plantar.

@@ -175,6 +175,19 @@
     "desc": ""
   },
   {
+    "id": "tocha",
+    "saida": "tocha",
+    "qtd": 2,
+    "custo": {
+      "graveto": 1,
+      "cipo": 1
+    },
+    "estacao": "",
+    "requer_objetivo": "",
+    "exige": null,
+    "desc": "Ilumina o caminho de noite"
+  },
+  {
     "id": "fogueira",
     "saida": "fogueira",
     "qtd": 1,

@@ -26,6 +26,11 @@ static func da_fornalha() -> Fogo:
 	f._fumaca(Vector3(0, 1.45, -0.06))
 	return f
 
+static func da_tocha() -> Fogo:
+	var f := Fogo.new()
+	f._acender(Vector3(0, 1.75, 0), 2.3, 11.0)
+	return f
+
 func _acender(onde: Vector3, forca: float, alcance: float) -> void:
 	_forca = forca
 	_luz.position = onde

@@ -86,8 +86,11 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float) -> void:
 
 func equipar(id: StringName) -> void:
 	var tipo: String = Dados.item(id).get("tool", "")
-	ferramenta.mesh = Modelos.item(id) if tipo != "" else null
+	var tocha := Dados.item(id).has("light")
+	ferramenta.mesh = Modelos.item(id) if tipo != "" or tocha else null
 	ferramenta.transform = Transform3D(PEGADA, Vector3(0, 0, -0.45 if tipo == "spear" else -0.125))
+	if tocha:  # em pé, um pouco inclinada pra frente
+		ferramenta.transform = Transform3D(Basis(Vector3.RIGHT, 0.5), Vector3(0, -0.2, -0.06))
 
 func _junta(pai: Node3D, x: float, y: float, partes := []) -> Node3D:
 	var no := Node3D.new()
