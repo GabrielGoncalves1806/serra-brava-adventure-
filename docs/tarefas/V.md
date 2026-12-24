@@ -95,14 +95,14 @@ Na mão: barra, mochila e receitas mostram os itens em 3D, nítidos no tamanho g
 Não fazer: 3D ao vivo na tela, mudar o layout.
 
 ## V9 Golpe com impacto
-Pode mexer: `scripts/mundo/objeto_mundo.gd`, `scripts/jogador/acoes.gd`
-Fazer: o objeto treme ao apanhar e voam lascas da cor do que foi atingido, no bloco também.
-Na mão: bater em árvore, pedra e chão dá sensação de acerto.
-Não fazer: som, mudar dano ou tempo entre golpes.
+Pode mexer: `scripts/mundo/lascas.gd`, `scripts/mundo/objeto_mundo.gd`, `scripts/jogador/acoes.gd`
+Fazer: o objeto balança pro lado contrário da pancada e voam lascas low poly da cor dele; no bloco, saem da face atingida. Quebrou, a explosão é maior. Ferramenta errada: balança pouco e não solta lasca.
+Na mão: bater em árvore, pedra e chão dá sensação de acerto, e dá pra sentir quando a ferramenta é errada.
+Não fazer: som, mudar dano ou tempo entre golpes, árvore tombando.
 
 ## V10 Barras de vida, fome e fôlego
 Hoje: a cor sai lavada, porque pinta por cima do cinza padrão.
-Pode mexer: `scripts/ui/barra.gd`
-Fazer: fundo escuro e cor cheia, no estilo dos quadradinhos da barra de itens, com um ícone simples em cada uma.
+Pode mexer: `scripts/ui/medidor.gd`, `scripts/ui/barra.gd`, `tools/icones.gd`, `assets/modelos/ui_vida.glb`, `assets/modelos/ui_vida.glb.import`, `referencia/modelos/ui_vida.json`, `assets/modelos/ui_folego.glb`, `assets/modelos/ui_folego.glb.import`, `referencia/modelos/ui_folego.json`, `assets/icones/ui_vida.png`, `assets/icones/ui_vida.png.import`, `assets/icones/ui_folego.png`, `assets/icones/ui_folego.png.import`
+Fazer: fundo escuro e cor cheia, no estilo dos quadradinhos da barra de itens, com um ícone 3D em cada uma (coração, carne e raio). Abaixo de 25% a barra pulsa. A barrinha de vida do bloco segue o mesmo estilo.
 Na mão: dá pra ler as três de relance, de dia e de noite.
 Não fazer: número, mexer na mochila.
