@@ -230,8 +230,25 @@ func ferir(dano: float) -> void:
 	status.vida = maxf(0.0, status.vida - dano)
 	Eventos.ferido.emit(dano)
 
+# Metade de cada pilha fica onde ele caiu; ferramenta nunca. Devolve se caiu alguma coisa.
+func _derrubar_metade() -> bool:
+	var caiu := false
+	for s: Variant in inventario.slots:
+		if s == null or Dados.item(s["id"]).has("tool") or s["n"] < 2:
+			continue
+		var n := int(s["n"]) / 2
+		s["n"] -= n
+		var onde := corpo.position + Vector3(randf_range(-1, 1), 0.5, randf_range(-1, 1))
+		if corpo.mundo.solido(Vector3i(onde.floor())):
+			onde = corpo.position + Vector3(0, 0.5, 0)
+		Jogo.drops.soltar(s["id"], n, onde, Interacao.ATRASO_LARGADO)
+		caiu = true
+	Eventos.inventario_mudou.emit()
+	return caiu
+
 func renascer() -> void:
+	var caiu := _derrubar_metade()
 	_pular_pra(Vector3(64.5, corpo.mundo.altura(64, 64), 64.5))
 	status.vida = 100.0
 	status.fome = 50.0
-	Eventos.aviso.emit("Você desmaiou e acordou no centro da ilha")
+	Eventos.aviso.emit("Você desmaiou. Metade das coisas ficou onde você caiu" if caiu else "Você desmaiou e acordou no centro da ilha")
