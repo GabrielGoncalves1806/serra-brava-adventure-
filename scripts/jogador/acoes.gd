@@ -33,7 +33,10 @@ func golpear(alvo: Dictionary, quem: Jogador = null) -> String:
 		return ""
 	if alvo["objeto"] != null:
 		return (alvo["objeto"] as ObjetoMundo).golpear(item, quem)
-	return _golpear_bloco(alvo["bloco"], alvo["normal"], item)
+	return Pedidos.aplicar({
+		"tipo": &"quebrar", "celula": alvo["bloco"], "face": alvo["normal"],
+		"item": item, "quem": autor
+	}, _aplicar_pedido)
 
 static func dano_em_bicho(id: StringName) -> float:
 	var info := Dados.item(id)
@@ -89,28 +92,41 @@ func vida_restante(alvo: Dictionary) -> float:
 	return 1.0 - float(_dano) / BLOCOS[mundo.bloco(_bloco)][0]
 
 func colocar(alvo: Dictionary, quem: Jogador = null) -> String:
-	var autor := quem if quem != null else Jogo.jogador
-	var mochila := quem.inventario if quem != null else Jogo.inventario
-	var item := quem.mao() if quem != null else mao
-	var construir := Construcao.conhece(item)
-	if (item != &"terra" and not construir) or alvo.is_empty() or alvo["objeto"] != null or alvo["normal"] == Vector3i.ZERO:
+	if alvo.is_empty() or alvo.get("objeto") != null or alvo.get("normal") == Vector3i.ZERO:
 		return ""
-	var p: Vector3i = alvo["bloco"] + alvo["normal"]
+	var autor := quem if quem != null else Jogo.jogador
+	var item := quem.mao() if quem != null else mao
+	return Pedidos.aplicar({
+		"tipo": &"colocar", "celula": alvo["bloco"], "face": alvo["normal"],
+		"item": item, "quem": autor
+	}, _aplicar_pedido)
+
+func _aplicar_pedido(pedido: Dictionary) -> String:
+	var celula: Vector3i = pedido["celula"]
+	var face: Vector3i = pedido["face"]
+	var item: StringName = pedido["item"]
+	var autor: Jogador = pedido["quem"]
+	if pedido["tipo"] == &"quebrar":
+		return _golpear_bloco(celula, face, item)
+	return _colocar(celula + face, item, autor)
+
+func _colocar(p: Vector3i, item: StringName, autor: Jogador) -> String:
+	var construir := Construcao.conhece(item)
+	if item != &"terra" and not construir:
+		return ""
 	if construir:
 		var problema: String = Jogo.construcao.pode_colocar(item, p)
-		if problema == "":
-			var id := item  # remover pode esvaziar a mão
-			mochila.remover(id, 1)
-			Jogo.construcao.colocar(id, p, Jogo.construcao.giro)
+		if problema == "" and autor.inventario.remover(item, 1):
+			Jogo.construcao.colocar(item, p, Jogo.construcao.giro)
 		return problema
 	if not Mundo.dentro(p) or mundo.solido(p) or mundo.ocupados.has(p):
 		return "Não cabe aqui"
-	if autor != null and autor.ocupa(p):
+	if autor.ocupa(p):
 		return "Você está em cima"
 	for pessoa: Pessoa in Jogo.pessoas:
 		if is_instance_valid(pessoa) and pessoa.ocupa(p):
 			return "Tem alguém em cima"
-	if mochila.remover(item, 1):
+	if autor.inventario.remover(item, 1):
 		mundo.definir_bloco(p, Mundo.Bloco.TERRA)
 		Sons.tocar("colocar", Vector3(p) + Vector3.ONE * 0.5)
 	return ""
