@@ -39,9 +39,9 @@ Revisto em 24/12/2026, com o levantamento da POC, dos documentos e do código. O
 
 ## Co-op (novo; tarefas em `tarefas/R.md`)
 Etapa 1, preparo, antes do M7:
-- [ ] (R1) Pessoa: o que todo boneco tem, separado do jogador desta máquina.
-- [ ] (R2, R3) Bicho, item no chão e construção enxergam todo mundo.
-- [ ] (R4) Toda ação sabe quem fez.
+- [x] (R1) Pessoa: o que todo boneco tem, separado do jogador desta máquina.
+- [x] (R2, R3) Bicho, item no chão e construção enxergam todo mundo.
+- [x] (R4) Toda ação sabe quem fez.
 - [ ] (R5, R6) O clique vira pedido, e um lugar só muda o mundo.
 - [ ] (R7) Menu aberto não é jogo parado.
 
