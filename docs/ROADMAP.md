@@ -24,7 +24,7 @@ Revisto em 24/12/2026, com o levantamento da POC, dos documentos e do código. O
 ## M6 Progredir
 - [x] (P1) Objetivos contam ação de verdade. Faltam os sinais de extrair e plantar.
 - [x] (P1) Receita liberada por objetivo: o código existe, mas `Jogo.concluidos` nasce com tudo feito.
-- [ ] (P2) Objetivo atual na tela e tela de jornada.
+- [x] (P2) Objetivo atual na tela e tela de jornada.
 - [ ] (P3) Primeiros passos (novo): dicas que somem quando a pessoa aprende.
 - [x] (P1) Teste de paridade com a POC, menos as máquinas.
 

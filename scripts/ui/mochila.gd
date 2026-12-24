@@ -10,6 +10,7 @@ var cartoes: Array[CartaoReceita] = []
 var busca := LineEdit.new()
 var rolagem := ScrollContainer.new()
 var abas := TabContainer.new()
+var _jornada := Jornada.new()
 var _titulo := Label.new()
 var _dica := Label.new()
 var _lista := VBoxContainer.new()
@@ -43,10 +44,13 @@ func montar(dono: Jogador) -> void:
 	abas.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	abas.add_child(_aba_inventario())
 	abas.add_child(_aba_oficina())
+	_jornada.montar(self)
+	abas.add_child(_jornada)
 	abas.get_tab_bar().focus_mode = Control.FOCUS_NONE
 	coluna.add_child(abas)
 	Eventos.estacao_aberta.connect(abrir)
 	Eventos.inventario_mudou.connect(_atualizar)
+	Eventos.objetivo_concluido.connect(func(_id: String) -> void: _ao_liberar.call_deferred())
 
 func _aba_inventario() -> Control:
 	var aba := VBoxContainer.new()
@@ -111,6 +115,7 @@ func abrir(estacao: StringName = &"") -> void:
 	abas.current_tab = 0 if estacao == &"" else 1
 	visible = true
 	Jogo.pausar(true)
+	_jornada.atualizar()
 	_refazer_lista()
 	_atualizar()
 
@@ -128,6 +133,12 @@ func _clicar_slot(i: int) -> void:
 	_pego = -1
 	jogador.inventario.mover(de, i)
 	_atualizar()
+
+# Concluiu fabricando: a receita nova aparece sem precisar fechar a mochila.
+func _ao_liberar() -> void:
+	if visible:
+		_jornada.atualizar()
+		_refazer_lista()
 
 # Só mexe nos textos, sem recriar nada: a rolagem fica onde estava depois de fabricar.
 func _atualizar() -> void:

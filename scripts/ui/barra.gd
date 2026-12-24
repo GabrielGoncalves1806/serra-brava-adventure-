@@ -52,6 +52,7 @@ func montar(dono: Jogador) -> void:
 		m.position = Vector2(48, y)
 		y += 30
 		add_child(m)
+	add_child(PainelObjetivo.new())
 	Eventos.inventario_mudou.connect(atualizar)
 	Eventos.aviso.connect(avisar)
 	atualizar()
