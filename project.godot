@@ -32,6 +32,12 @@ window/size/viewport_height=720
 window/title="Serra Brava"
 window/resizable=true
 
+[importer_defaults]
+
+scene={
+"gltf/embedded_image_handling": 3
+}
+
 [input]
 
 mover_frente={

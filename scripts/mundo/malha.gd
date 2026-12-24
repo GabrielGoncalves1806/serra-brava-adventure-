@@ -3,6 +3,7 @@ class_name Malha
 # Junta faces de caixas numa malha só, com cor por vértice. Serve pro chão e pros modelos.
 
 static var _material: StandardMaterial3D
+static var _polido: StandardMaterial3D
 
 var _vertices := PackedVector3Array()
 var _normais := PackedVector3Array()
@@ -17,6 +18,21 @@ static func material() -> StandardMaterial3D:
 		_material.roughness = 1.0
 	return _material
 
+# Cristal, metal e fruta: o mesmo material, com brilho.
+static func material_polido() -> StandardMaterial3D:
+	if _polido == null:
+		_polido = material().duplicate()
+		_polido.roughness = 0.35
+	return _polido
+
+func triangulo(a: Vector3, b: Vector3, c: Vector3, cor: Color) -> void:
+	var normal := (c - a).cross(b - a).normalized()
+	for v: Vector3 in [a, b, c]:
+		_indices.push_back(_vertices.size())
+		_vertices.push_back(v)
+		_normais.push_back(normal)
+		_cores.push_back(cor)
+
 func face(canto: Vector3, tamanho: Vector3, f: Dictionary, cor: Color, giro := Basis.IDENTITY, centro := Vector3.ZERO) -> void:
 	var base := _vertices.size()
 	for v: Vector3 in f["verts"]:
@@ -26,18 +42,19 @@ func face(canto: Vector3, tamanho: Vector3, f: Dictionary, cor: Color, giro := B
 	for i: int in [0, 1, 2, 0, 2, 3]:
 		_indices.push_back(base + i)
 
-func fechar() -> ArrayMesh:
+# Com `junto`, entra como mais uma superfície da malha que já existe.
+func fechar(junto: ArrayMesh = null, mat := material()) -> ArrayMesh:
 	if _vertices.is_empty():
-		return null
+		return junto
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = _vertices
 	arrays[Mesh.ARRAY_NORMAL] = _normais
 	arrays[Mesh.ARRAY_COLOR] = _cores
 	arrays[Mesh.ARRAY_INDEX] = _indices
-	var mesh := ArrayMesh.new()
+	var mesh := junto if junto != null else ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	mesh.surface_set_material(0, material())
+	mesh.surface_set_material(mesh.get_surface_count() - 1, mat)
 	return mesh
 
 # Cada parte: [largura, altura, fundo, x, y, z, cor, giro_y opcional], x/y/z no centro da caixa.

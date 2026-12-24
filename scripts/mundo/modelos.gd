@@ -1,6 +1,7 @@
 extends RefCounted
 class_name Modelos
-# Modelos da POC, em caixas: [largura, altura, fundo, x, y, z, cor, giro].
+# Low poly em assets/modelos/<nome>.glb. O que ainda não tem GLB usa as caixas da POC:
+# [largura, altura, fundo, x, y, z, cor, giro].
 
 const PARTES := {
 	"arvore": [[.45, 1.6, .45, 0, .8, 0, "#6d4a30"], [2.4, .45, 2.4, 0, 1.5, 0, "#2f6b47"], [1.9, .45, 1.9, 0, 2, 0, "#377a50", .78],
@@ -27,28 +28,39 @@ const PARTES := {
 		[.9, .06, .14, 0, .14, 0, "#6d4a30"], [.9, .06, .14, 0, .14, .3, "#6d4a30"]],
 }
 
-# Veio de minério: a mesma pedra pros três, e nas pepitas o número é a cor em COR_VEIO.
-const VEIO := [[1.0, .5, .92, 0, .25, 0, "#757b81", .25], [.82, .42, .78, -.04, .62, .02, "#868c92", .85], [.5, .24, .46, .06, .9, -.04, "#979da2", .4],
-	[.4, .34, .4, -.4, .17, .34, "#6b7177", .6], [.27, .25, .27, .4, .5, .26, 0, .5], [.2, .2, .2, -.33, .42, .43, 1, .9],
-	[.25, .2, .25, .02, 1.02, .06, 0, .3], [.2, .2, .2, -.3, .84, -.2, 2, .1], [.24, .24, .24, .1, .3, .47, 1, .2],
-	[.23, .22, .23, -.5, .3, -.14, 0, 1.1], [.2, .2, .2, .33, .78, -.22, 2, .7], [.25, .23, .25, .08, .36, -.47, 0, .4],
-	[.17, .17, .17, -.12, .8, .36, 2, .8], [.2, .2, .2, .52, .2, -.2, 1, .3]]
-const COR_VEIO := {
-	"veio_cobre": ["#f0832e", "#cf6420", "#ffb06a"],
-	"veio_estanho": ["#a9d0dc", "#7fb0c2", "#dcf0f5"],
-	"veio_ferro": ["#eab79c", "#cf9072", "#fbdccb"],
-}
-
 static var _prontos: Dictionary = {}
 
 static func malha(nome: String) -> ArrayMesh:
 	if not _prontos.has(nome):
-		_prontos[nome] = Malha.voxels(_veio(nome) if COR_VEIO.has(nome) else PARTES[nome])
+		var glb := "res://assets/modelos/%s.glb" % nome
+		_prontos[nome] = _juntar(load(glb)) if ResourceLoader.exists(glb) else Malha.voxels(PARTES[nome])
 	return _prontos[nome]
 
-static func _veio(nome: String) -> Array:
-	return VEIO.map(func(p: Array) -> Array:
-		var q := p.duplicate()
-		if q[6] is int:
-			q[6] = COR_VEIO[nome][q[6]]
-		return q)
+# O GLB vem em várias peças, cada uma com seu material e uma paletinha de tons.
+# Vira uma malha só, com a cor no vértice: desenha de uma vez e repete barato pela ilha.
+static func _juntar(glb: PackedScene) -> ArrayMesh:
+	var cena := glb.instantiate()
+	var fosca := Malha.new()
+	var polida := Malha.new()
+	for peca: MeshInstance3D in cena.find_children("*", "MeshInstance3D", true, false):
+		var onde := peca.transform
+		var pai := peca.get_parent()
+		while pai is Node3D:
+			onde = (pai as Node3D).transform * onde
+			pai = pai.get_parent()
+		for s in peca.mesh.get_surface_count():
+			var mat: BaseMaterial3D = peca.mesh.surface_get_material(s)
+			var tons: Image = mat.albedo_texture.get_image() if mat.albedo_texture != null else null
+			var arr := peca.mesh.surface_get_arrays(s)
+			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var uv: Variant = arr[Mesh.ARRAY_TEX_UV]
+			var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+			for t in range(0, idx.size(), 3):
+				var cor := mat.albedo_color
+				if tons != null and uv != null:
+					var meio: Vector2 = (uv[idx[t]] + uv[idx[t + 1]] + uv[idx[t + 2]]) / 3.0
+					var px := Vector2i((meio * Vector2(tons.get_size())).floor()).clamp(Vector2i.ZERO, tons.get_size() - Vector2i.ONE)
+					cor = (cor.srgb_to_linear() * tons.get_pixelv(px).srgb_to_linear()).linear_to_srgb()
+				(polida if mat.roughness < 0.6 else fosca).triangulo(onde * v[idx[t]], onde * v[idx[t + 1]], onde * v[idx[t + 2]], cor)
+	cena.free()
+	return polida.fechar(fosca.fechar(), Malha.material_polido())

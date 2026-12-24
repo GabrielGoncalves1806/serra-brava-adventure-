@@ -19,7 +19,7 @@ Uma tarefa por vez, nesta ordem. Os detalhes estão em `docs/tarefas/V.md`.
 - [x] V5 Água viva
 
 ## Marco 4: Low poly
-- [ ] V3c Minério low poly e carregador de GLB
+- [x] V3c Minério low poly e carregador de GLB
 - [ ] V6 Natureza: árvore, pedra, arbusto, graveto, pedrinha e cipó
 - [ ] V7 Cada planta da horta com sua cara
 - [ ] V8 Construções e fogo: fogueira, fornalha, oficina, cerca e canteiro
