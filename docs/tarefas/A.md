@@ -66,10 +66,11 @@ Não fazer: fornalha nova.
 ## A7 Baú e esteira
 Ler: CONTRATOS §Bau, §Esteira.
 Teste: `tests/test_esteira.gd`
-Pode mexer: `scripts/sistemas/bau.gd`, `scripts/sistemas/esteira.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/energia.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/construcao.gd`, `scripts/ui/tela_maquina.gd`, `scripts/mundo/modelos.gd`, `data/itens.json`, `data/receitas.json`, `referencia/modelos/bau.json`, `referencia/modelos/esteira_curva.json`, `referencia/modelos/esteira_curva_esp.json`, `assets/modelos/bau.glb`, `assets/modelos/bau.glb.import`, `assets/modelos/esteira_curva.glb`, `assets/modelos/esteira_curva.glb.import`, `assets/modelos/esteira_curva_esp.glb`, `assets/modelos/esteira_curva_esp.glb.import`
+Pode mexer: `scripts/sistemas/bau.gd`, `scripts/sistemas/esteira.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/energia.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/construcao.gd`, `scripts/sistemas/engenho.gd`, `scripts/sistemas/carga.gd`, `scripts/ui/tela_maquina.gd`, `scripts/mundo/modelos.gd`, `data/itens.json`, `data/receitas.json`, `assets/icones/bau.png`, `assets/icones/bau.png.import`, `referencia/modelos/bau.json`, `referencia/modelos/esteira_curva.json`, `referencia/modelos/esteira_curva_esp.json`, `assets/modelos/bau.glb`, `assets/modelos/bau.glb.import`, `assets/modelos/esteira_curva.glb`, `assets/modelos/esteira_curva.glb.import`, `assets/modelos/esteira_curva_esp.glb`, `assets/modelos/esteira_curva_esp.glb.import`
 Fazer:
 - Um item por segmento. A que **sai** da máquina ou do baú leva o que tem lá; a que **chega** entrega. Sem lugar na frente, segura o item.
 - Item largado em cima da esteira anda com ela.
+- E pega o item que está em cima dela.
 - Esteira encostada em esteira ou em máquina ligada recebe a energia dela: um fio basta pra linha inteira.
 Pronto quando: linha de 5 com curva leva tábua da serraria ao baú sem perder nem duplicar item.
 Não fazer: esteira que sobe, divisor, filtro.

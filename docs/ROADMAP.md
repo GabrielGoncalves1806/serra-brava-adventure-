@@ -60,7 +60,7 @@ Por causa do co-op: a conta de energia, máquina e esteira fica num lugar só, s
 - [x] (A1) Rio (novo): a roda d'água pede água corrente, e a ilha não tinha.
 - [x] (A2) Construção que ocupa mais de uma célula (novo).
 - [x] (A3, A4) Energia: roda d'água, poste e fio esticado de poste em poste.
-- [ ] (A5, A6) Serraria, depois fornalha automática.
+- [x] (A5, A6) Serraria, depois fornalha automática.
 - [ ] (A7) Baú e esteira.
 - [ ] (A8) Bomba e calha: planta irrigada cresce 1,8×.
 - [ ] (A9) Gerador: energia longe do rio.
