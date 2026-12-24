@@ -160,6 +160,7 @@ func _agir(dt: float) -> void:
 		problema = status.comer(mao())
 		if problema == "":
 			tirar_da_mao()
+			Sons.tocar("comer")
 	elif _espera_golpe <= 0 and Input.is_action_pressed("quebrar") and mao() == &"enxada" and alvo.get("normal") == Vector3i.UP:
 		_espera_golpe = ENTRE_GOLPES
 		_golpe = 1.0

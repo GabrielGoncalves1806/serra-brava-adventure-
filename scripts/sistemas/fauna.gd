@@ -43,6 +43,7 @@ func _physics_process(dt: float) -> void:
 		var onde: Variant = lugar(Jogo.jogador.corpo.position, 14.0, 18.0, 9.0)
 		if onde != null:
 			criar("lobo", onde)
+			Sons.tocar("uivo", onde)
 
 func _lobos() -> int:
 	return bichos.filter(func(a: Animal) -> bool: return a is Lobo).size()

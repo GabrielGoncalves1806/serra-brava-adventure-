@@ -100,6 +100,7 @@ func interagir(_jogador: Node) -> void:
 	if texto_acao() == "":
 		return
 	if tipo == "arbusto":
+		Sons.tocar("passo_grama", position)
 		fruta_em = Jogo.tempo + FRUTA_VOLTA_S
 		Jogo.drops.soltar(&"fruta", 3, position + Vector3.UP)
 		if randf() < 0.45:
@@ -109,6 +110,7 @@ func interagir(_jogador: Node) -> void:
 	if Jogo.inventario.adicionar(item, 1) > 0:
 		Eventos.aviso.emit("Mochila cheia")
 		return
+	Sons.tocar("pegar")
 	destruido.emit(self)
 	arrancar()
 
@@ -124,10 +126,12 @@ func golpear(item: StringName) -> String:
 	var minimo := int(dados().get("tier", 0))
 	if dados().get("exige", false) and (not certa or int(info["tier"]) < minimo):
 		_apanhar(0.02)
+		Sons.golpe(tipo, position, false)
 		return "Precisa de " + (Dados.nome(StringName("picareta%d" % minimo)).to_lower() if minimo > 0 else "uma picareta na mão")
 	vida -= DANO[int(info.get("tier", 0))] if certa else 1
 	_apanhar(0.035 if tipo == "arvore" else 0.075)
 	Lascas.do_objeto(get_parent(), tipo, _onde_bateu(), -_pancada.normalized(), vida <= 0)
+	Sons.golpe(tipo, position, vida <= 0)
 	if vida <= 0:
 		for id: String in dados()["solta"]:
 			Jogo.drops.soltar(StringName(id), dados()["solta"][id], position + Vector3(0, 0.6, 0))

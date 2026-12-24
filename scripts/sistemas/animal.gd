@@ -140,6 +140,7 @@ func _investir() -> Vector3:
 	if falta.length() < dados()["bote"]:
 		if _morde_em <= 0 and absf(alvo.y - corpo.position.y) < 1.5:
 			_morde_em = dados()["intervalo"]
+			Sons.tocar("mordida", corpo.position)
 			Jogo.jogador.ferir(dados()["dano"])
 		return Vector3.ZERO
 	return falta.normalized() * dados()["corrida"]
@@ -158,6 +159,7 @@ func apanhar(dano: float, de: Vector3) -> void:
 	_empurra_de = de
 	_treme = 0.25
 	Lascas.do_objeto(get_parent(), especie, corpo.position + Vector3(0, dados()["caixa"].y * 0.6, 0), _longe_de(de), vida <= 0)
+	Sons.golpe(especie, corpo.position, vida <= 0)
 	if vida <= 0:
 		Jogo.drops.soltar(&"carne", dados()["carne"], corpo.position + Vector3(0, 0.4, 0))
 		morreu.emit(self)

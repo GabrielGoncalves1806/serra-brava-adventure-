@@ -58,6 +58,7 @@ func _ready() -> void:
 	mochila.montar(jogador)
 	add_child(mochila)
 	add_child(Relogio.new())
+	add_child(Sons.new())
 	Salvar.carregar()
 	Salvar.automatico = DisplayServer.get_name() != "headless"
 

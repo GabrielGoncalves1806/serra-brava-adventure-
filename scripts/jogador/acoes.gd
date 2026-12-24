@@ -58,6 +58,7 @@ func _golpear_bloco(p: Vector3i, face: Vector3i) -> String:
 	var meio := Vector3(p) + Vector3.ONE * 0.5
 	var quebrou: bool = _dano >= BLOCOS[id][0]
 	Lascas.do_bloco(mundo, id, meio + Vector3(face) * (0.35 if quebrou else 0.52), Vector3(face), quebrou)
+	Sons.golpe("pedra" if id == Mundo.Bloco.PEDRA else ("terra" if id <= Mundo.Bloco.TERRA else "metal"), meio, quebrou)
 	if quebrou:
 		_dano = 0
 		mundo.definir_bloco(p, Mundo.Bloco.AGUA if _agua_entra(p) else Mundo.Bloco.AR)
@@ -101,4 +102,5 @@ func colocar(alvo: Dictionary) -> String:
 		return "Você está em cima"
 	if Jogo.inventario.remover(mao, 1):
 		mundo.definir_bloco(p, Mundo.Bloco.TERRA)
+		Sons.tocar("colocar", Vector3(p) + Vector3.ONE * 0.5)
 	return ""

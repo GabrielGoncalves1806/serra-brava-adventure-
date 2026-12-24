@@ -1,0 +1,260 @@
+#!/usr/bin/env python3
+"""Sintetiza os efeitos do jogo em assets/sons. Precisa de numpy e ffmpeg.
+Uso: python3 referencia/sons/gerar.py [nome...]   (sem nome, faz todos; sempre sai igual)"""
+import subprocess, sys, tempfile, wave, zlib
+from pathlib import Path
+import numpy as np
+
+TAXA = 44100
+SAIDA = Path(__file__).resolve().parents[2] / "assets"
+sorte = np.random.default_rng(0)
+
+
+def tempo(s): return np.arange(int(s * TAXA)) / TAXA
+def cai(s, tau): return np.exp(-tempo(s) / tau)
+
+
+def ruido(s, de, ate):
+    """Ruído só na faixa pedida. Sai periódico: o fim emenda no começo."""
+    n = int(s * TAXA)
+    f = np.fft.rfftfreq(n, 1 / TAXA)
+    forma = 1 / (1 + (de / np.maximum(f, 1)) ** 4) / (1 + (f / ate) ** 4)
+    x = np.fft.irfft(np.fft.rfft(sorte.standard_normal(n)) * forma, n)
+    return x / np.abs(x).max()
+
+
+def ressoa(s, modos):
+    """Corpo que vibra: [frequência, segundos até morrer, força]."""
+    t = tempo(s)
+    return sum(forca * np.sin(2 * np.pi * f * t) * np.exp(-t / tau) for f, tau, forca in modos)
+
+
+def desliza(s, pontos, harmonicos=(1.0,), vibra=(0, 0)):
+    """Voz: o tom passa pelos pontos [segundo, Hz]."""
+    t = tempo(s)
+    f = np.interp(t, [p[0] for p in pontos], [p[1] for p in pontos]) * (1 + vibra[1] * np.sin(2 * np.pi * vibra[0] * t))
+    fase = 2 * np.pi * np.cumsum(f) / TAXA
+    return sum(a * np.sin(fase * (k + 1)) for k, a in enumerate(harmonicos))
+
+
+def por(base, som, em, forca=1.0, volta=False):
+    i = int(em * TAXA)
+    if volta:
+        base[np.arange(i, i + len(som)) % len(base)] += som * forca
+    else:
+        fim = min(len(base), i + len(som))
+        base[i:fim] += som[:fim - i] * forca
+
+
+def graos(s, quantos, de, ate, tau, forca=1.0):
+    """Farelo: estalinhos espalhados, mais fracos no fim."""
+    x = np.zeros(int(s * TAXA))
+    for em in np.sort(sorte.uniform(0, s * 0.8, quantos)):
+        por(x, ruido(0.03, de, ate) * cai(0.03, tau), em, forca * sorte.uniform(0.3, 1) * (1 - em / s))
+    return x
+
+
+def borda(x, entra=0.002, sai=0.02):
+    """Tira o estalo do começo e do fim."""
+    a, b = int(entra * TAXA), int(sai * TAXA)
+    x = x.copy()
+    x[:a] *= np.linspace(0, 1, a)
+    x[-b:] *= np.linspace(1, 0, b)
+    return x
+
+
+def sala(x, tau, forca):
+    """Eco de lugar aberto."""
+    r = ruido(tau * 4, 200, 4000) * cai(tau * 4, tau)
+    n = len(x) + len(r)
+    molhado = np.fft.irfft(np.fft.rfft(x, n) * np.fft.rfft(r, n), n)
+    return np.pad(x, (0, len(r))) + molhado / np.abs(molhado).max() * np.abs(x).max() * forca
+
+
+def soma(s, *camadas):
+    x = np.zeros(int(s * TAXA))
+    for som, em, forca in camadas:
+        por(x, som, em, forca)
+    return x
+
+
+# ---------- passos e golpes; v muda um pouco cada variação ----------
+def passo_grama(v):
+    pisa = lambda f: ruido(.12, 500, 3200) * cai(.12, .022) * f
+    return soma(.26, (pisa(1), 0, .7), (pisa(1), .055 + .01 * v, .5), (graos(.2, 14, 1500, 6000, .004), 0, .5), (ressoa(.1, [(88, .025, 1)]), 0, .55))
+
+def passo_pedra(v):
+    return soma(.22, (ruido(.08, 900, 5000) * cai(.08, .009), 0, .8), (ressoa(.12, [(390 * (1 + .06 * v), .016, .6), (930, .011, .4), (105, .025, .9)]), 0, .8),
+        (graos(.18, 7, 2000, 7000, .003), .03, .35))
+
+def passo_agua(v):
+    x = soma(.42, (ruido(.4, 350, 2600) * np.minimum(tempo(.4) / .03, 1) * cai(.4, .08), 0, .9))
+    for i in range(5):
+        f = sorte.uniform(420, 900)
+        por(x, borda(desliza(.05, [(0, f), (.05, f * 1.7)]) * cai(.05, .018)), .05 + .05 * i + sorte.uniform(0, .02), .22)
+    return x
+
+def golpe_madeira(v):
+    k = [1, 1.09, .93][v]
+    return soma(.4, (ressoa(.4, [(178 * k, .06, 1), (402 * k, .042, .7), (695 * k, .028, .5), (1130 * k, .018, .35), (1760 * k, .01, .25)]), 0, .8),
+        (ruido(.1, 900, 5500) * cai(.1, .008), 0, .8), (ressoa(.2, [(82, .045, 1)]), 0, .6), (graos(.25, 6, 1500, 6000, .003), .04, .22))
+
+def golpe_pedra(v):
+    k = [1, 1.12, .9][v]
+    return soma(.42, (ressoa(.3, [(1240 * k, .03, .5), (2210 * k, .024, .4), (3460 * k, .016, .3), (165, .03, .9)]), 0, .7),
+        (ruido(.12, 1500, 8000) * cai(.12, .01), 0, .9), (graos(.36, 12, 2200, 8000, .003), .05, .4))
+
+def golpe_metal(v):
+    k = [1, 1.13][v]
+    return soma(.7, (golpe_pedra(v), 0, .8), (ressoa(.7, [(2090 * k, .16, .5), (3390 * k, .12, .35), (5240 * k, .07, .2)]), 0, .38))
+
+def golpe_terra(v):
+    return soma(.34, (ruido(.25, 180, 1900) * cai(.25, .035), 0, 1), (ressoa(.2, [(76 + 6 * v, .04, 1)]), 0, .8), (graos(.3, 16, 700, 3800, .005), .02, .5))
+
+def golpe_bicho(v):
+    return soma(.26, (ruido(.2, 220, 1700) * cai(.2, .022), 0, .9), (desliza(.2, [(0, 150 - 12 * v), (.12, 68)]) * cai(.2, .045), 0, 1))
+
+def quebra(golpe, de, ate, tau, farelo):
+    x = soma(.85, (golpe(0), 0, 1), (golpe(1), .045, .7), (golpe(0), .11, .5), (graos(.75, farelo, de, ate, tau), .04, .7))
+    return x
+
+def quebra_madeira(v): return quebra(golpe_madeira, 700, 5000, .006, 30)
+def quebra_pedra(v): return quebra(golpe_pedra, 900, 6500, .006, 42)
+def quebra_terra(v): return quebra(golpe_terra, 400, 3000, .008, 36)
+
+# ---------- bichos ----------
+def rouco(s, tom, faixas, sopro):
+    """Garganta: pulsos no tom, passando por faixas de ressonância."""
+    t = tempo(s)
+    f = np.interp(t, np.linspace(0, s, len(tom)), tom) * (1 + .05 * ruido(s, 5, 60))
+    pulso = np.maximum(0, np.sin(2 * np.pi * np.cumsum(f) / TAXA)) ** 6 + sopro * ruido(s, 200, 4000)
+    n = len(pulso)
+    fr = np.fft.rfftfreq(n, 1 / TAXA)
+    forma = sum(a / (1 + ((fr - c) / larg) ** 2) for c, larg, a in faixas)
+    x = np.fft.irfft(np.fft.rfft(pulso - pulso.mean()) * forma, n)
+    return borda(x / np.abs(x).max(), .015, s * .4)
+
+def mordida(v):
+    estalo = ruido(.05, 900, 4500) * cai(.05, .006)
+    return soma(.4, (rouco(.36, [95, 120, 80], [(420, 160, 1), (1100, 300, .5)], .25), 0, .6), (estalo, .09, .9), (estalo, .135, .7), (ressoa(.1, [(140, .02, 1)]), .09, .6))
+
+def uivo(v):
+    voz = desliza(3.3, [(0, 300), (.45, 455), (.8, 500), (2.1, 485), (2.7, 420), (3.3, 300)], (1, .42, .16, .07), (5.2, .008))
+    forma = np.interp(tempo(3.3), [0, .35, 1, 2.2, 3.3], [0, .7, 1, .8, 0])
+    return borda(sala((voz + .05 * ruido(3.3, 400, 1500)) * forma, .55, .5), .01, .5)
+
+def lobo(v):
+    ganido = lambda f: borda(desliza(.17, [(0, f * .8), (.04, f), (.17, f * .55)], (1, .6, .35, .2)) * cai(.17, .09), .008, .05)
+    return soma(.42, (ganido(880), 0, .8), (ganido(760), .2, .55))
+
+def javali(v):
+    ronco = lambda: rouco(.2, [72, 90, 58], [(330, 120, 1), (850, 220, .6), (1900, 500, .25)], .5)
+    return soma(.55, (ronco(), 0, 1), (ronco(), .24, .8))
+
+def coelho(v):
+    return borda(desliza(.2, [(0, 1500), (.05, 2300), (.2, 1450)], (1, .25, .1)) * cai(.2, .08), .006, .05)
+
+def cervo(v):
+    return rouco(.5, [330, 410, 350, 290], [(620, 150, 1), (1250, 250, .6), (2400, 500, .2)], .12) * (1 + .35 * np.sin(2 * np.pi * 21 * tempo(.5)))
+
+# ---------- o que o jogador faz ----------
+def pegar(v):
+    gota = lambda a, b: borda(desliza(.07, [(0, a), (.07, b)], (1, .2)) * cai(.07, .028))
+    return soma(.17, (gota(460, 640), 0, .8), (gota(690, 930), .06, .7))
+
+def colocar(v):
+    return soma(.26, (ressoa(.24, [(128, .04, 1), (292, .025, .5), (530, .015, .3)]), 0, .9), (ruido(.12, 300, 2200) * cai(.12, .014), 0, .7), (graos(.2, 7, 900, 4000, .004), .02, .3))
+
+def comer(v):
+    x = np.zeros(int(.75 * TAXA))
+    for i in range(3):
+        por(x, graos(.16, 16, 900, 5200, .006), .21 * i, [1, .8, .6][i])
+        por(x, ressoa(.1, [(210, .02, 1)]), .21 * i, .3)
+    return x
+
+def ferido(v):
+    return soma(.4, (desliza(.35, [(0, 190), (.25, 70)], (1, .4)) * cai(.35, .08), 0, 1), (ruido(.2, 200, 1500) * cai(.2, .03), 0, .7))
+
+def fabricar(v):
+    return soma(.75, (golpe_madeira(0), 0, .6), (golpe_madeira(1), .17, .75), (golpe_metal(0), .36, .4))
+
+def sino(f, s=1.2):
+    return borda(ressoa(s, [(f, .42, 1), (f * 2, .24, .35), (f * 3.01, .12, .16), (f * 4.2, .05, .1)]), .004, .1)
+
+def objetivo(v):
+    x = soma(1.9, *[(sino(f), .11 * i, .7) for i, f in enumerate([523.25, 659.25, 783.99, 1046.5])])
+    return borda(sala(x, .3, .3), .002, .4)
+
+# ---------- laços: tudo aqui é periódico, pra emendar ----------
+def fogo(v):
+    s = 12
+    t = tempo(s)
+    sopra = 1 + .35 * np.sin(2 * np.pi * 5 * t / s) + .25 * np.sin(2 * np.pi * 13 * t / s + 1)
+    x = .30 * ruido(s, 60, 380) * sopra + .05 * ruido(s, 1500, 5000) * sopra
+    for em in sorte.uniform(0, s, 120):
+        tau = sorte.uniform(.0015, .006)
+        por(x, ruido(.04, 900, 7000) * cai(.04, tau), em, .12 + .55 * sorte.random() ** 4, True)
+    for em in sorte.uniform(0, s, 7):  # estalo de lenha
+        por(x, ressoa(.08, [(320, .012, 1), (870, .008, .6)]) + ruido(.08, 800, 5000) * cai(.08, .009), em, .5, True)
+    return x
+
+def agua(v):
+    s = 14
+    t = tempo(s)
+    onda = lambda n, fase: np.maximum(0, np.sin(2 * np.pi * n * t / s + fase)) ** 1.6
+    x = ruido(s, 250, 1500) * (.28 + .5 * onda(3, 0) + .3 * onda(5, 2)) + ruido(s, 1500, 5200) * (.05 + .17 * onda(3, -.5) + .1 * onda(5, 1.5))
+    for em in sorte.uniform(0, s, 26):
+        f = sorte.uniform(350, 800)
+        por(x, borda(desliza(.06, [(0, f), (.06, f * 1.6)]) * cai(.06, .02)), em, sorte.uniform(.03, .10), True)
+    return x
+
+def noite(v):
+    """Grilos, cada um no seu lado e no seu passo."""
+    s = 16
+    lados = np.zeros((int(s * TAXA), 2))
+    for f, cantos, pulsos, forca, lado in [(4350, 21, 3, .34, .25), (4720, 17, 4, .22, .8), (4080, 26, 2, .18, .55), (5150, 13, 5, .10, .1)]:
+        x = np.zeros(len(lados))
+        canto = np.zeros(int(.036 * pulsos * TAXA))
+        for i in range(pulsos):
+            por(canto, np.sin(2 * np.pi * f * tempo(.022)) * np.hanning(int(.022 * TAXA)), .036 * i)
+        for i in range(cantos):
+            por(x, canto, (i + sorte.uniform(-.06, .06)) * s / cantos % s, forca * sorte.uniform(.7, 1), True)
+        lados += x[:, None] * [np.sqrt(1 - lado), np.sqrt(lado)]
+    return lados + .05 * ruido(s, 90, 420)[:, None]
+
+
+EFEITOS = {passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2,
+    quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, mordida: 1, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
+    pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1}
+LACOS = [fogo, agua, noite]
+
+
+def gravar(x, destino, qualidade="4"):
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    x = x / np.abs(x).max() * .8
+    alvo = destino if destino.suffix == ".wav" else Path(tempfile.mkstemp(suffix=".wav")[1])
+    with wave.open(str(alvo), "wb") as w:
+        w.setnchannels(1 if x.ndim == 1 else 2)
+        w.setsampwidth(2)
+        w.setframerate(TAXA)
+        w.writeframes((x * 32767).astype("<i2").tobytes())
+    if alvo != destino:
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", alvo, "-c:a", "libvorbis" if "libvorbis" in CODECS else "vorbis",
+            "-strict", "-2", "-ac", "2", "-q:a", qualidade, "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", destino], check=True)
+        alvo.unlink()
+    print(f"{destino.relative_to(SAIDA)}  {len(x) / TAXA:.2f}s")
+
+
+CODECS = subprocess.run(["ffmpeg", "-hide_banner", "-encoders"], capture_output=True, text=True).stdout
+
+if __name__ == "__main__":
+    so = sys.argv[1:]
+    for f, quantos in EFEITOS.items():
+        for v in range(quantos):
+            if not so or f.__name__ in so:
+                sorte = np.random.default_rng(zlib.crc32(f"{f.__name__}{v}".encode()))
+                gravar(borda(f(v)), SAIDA / "sons" / f"{f.__name__}_{v + 1}.wav")
+    for f in LACOS:
+        if not so or f.__name__ in so:
+            sorte = np.random.default_rng(zlib.crc32(f.__name__.encode()))
+            gravar(f(0), SAIDA / "sons" / f"{f.__name__}.ogg")

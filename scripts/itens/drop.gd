@@ -44,6 +44,7 @@ func _physics_process(dt: float) -> void:
 func _coletar() -> void:
 	var sobra: int = Jogo.inventario.adicionar(id, n)
 	if sobra < n:
+		Sons.tocar("pegar")
 		Eventos.aviso.emit("+%d %s" % [n - sobra, Dados.nome(id)])
 	n = sobra
 	if n <= 0:

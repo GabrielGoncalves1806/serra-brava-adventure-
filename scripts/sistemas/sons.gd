@@ -1,0 +1,175 @@
+extends Node3D
+class_name Sons
+# Toca os efeitos e o ambiente. Quem faz barulho chama Sons.tocar ou Sons.golpe; sem cena montada (teste), não faz nada.
+
+# quantas variações, volume (dB), quanto o tom varia, até onde se ouve (m)
+const LISTA := {
+	"passo_grama": [3, -8, 0.12, 20], "passo_pedra": [3, -9, 0.10, 20], "passo_agua": [3, -6, 0.12, 20],
+	"golpe_madeira": [3, 0, 0.07, 40], "golpe_pedra": [3, -2, 0.07, 40], "golpe_metal": [2, -2, 0.06, 40],
+	"golpe_terra": [2, -1, 0.09, 30], "golpe_bicho": [2, -1, 0.09, 30],
+	"quebra_madeira": [1, 2, 0.08, 45], "quebra_pedra": [1, 1, 0.08, 45], "quebra_terra": [1, -1, 0.10, 30],
+	"mordida": [1, 0, 0.10, 30], "uivo": [1, -6, 0.08, 120], "lobo": [1, -4, 0.10, 40], "javali": [1, -1, 0.10, 40],
+	"coelho": [1, -10, 0.12, 30], "cervo": [1, -3, 0.08, 40],
+	"pegar": [1, -9, 0.10, 20], "colocar": [1, -2, 0.08, 25], "comer": [1, -4, 0.08, 20], "ferido": [1, -4, 0.06, 20],
+	"fabricar": [1, -4, 0.04, 20], "objetivo": [1, -4, 0.0, 20],
+}
+const MATERIAL := {
+	"arvore": "madeira", "cerca": "madeira", "oficina": "madeira", "fornalha": "pedra", "fogueira": "pedra", "canteiro": "terra",
+	"veio_cobre": "metal", "veio_estanho": "metal", "veio_ferro": "metal",
+	"coelho": "bicho", "cervo": "bicho", "javali": "bicho", "lobo": "bicho",
+}
+const ESPERA := {"uivo": 25.0}  # segundos até poder tocar de novo
+const VOZES := 14
+const VOZES_SEM_LUGAR := 4
+const MARGEM := 13        # até quantos metros a água se ouve
+const MAR_DB := -2.0
+const NOITE_DB := -13.0
+const MUDO := -70.0
+
+static var _vivo: Sons
+
+var _vozes: Array[AudioStreamPlayer3D] = []
+var _planas: Array[AudioStreamPlayer] = []  # sem lugar no mundo; tocam mesmo com o jogo pausado
+var _vez := 0
+var _vez_plana := 0
+var _ouvido := AudioListener3D.new()
+var _agua := laco("agua", MUDO, MARGEM * 2.0)
+var _noite := AudioStreamPlayer.new()
+var _tem_agua := false
+var _procura_em := 0.0
+var _passadas := 0
+var _ultimo: Dictionary = {}
+
+func _enter_tree() -> void:
+	_vivo = self
+
+func _exit_tree() -> void:
+	if _vivo == self:
+		_vivo = null
+
+func _ready() -> void:
+	for i in VOZES:
+		_vozes.append(AudioStreamPlayer3D.new())
+		_vozes[i].bus = &"Efeitos"
+		add_child(_vozes[i])
+	for i in VOZES_SEM_LUGAR:
+		_planas.append(AudioStreamPlayer.new())
+		_planas[i].bus = &"Efeitos"
+		_planas[i].process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(_planas[i])
+	_noite.stream = _continuo("noite")
+	_noite.bus = &"Efeitos"
+	_noite.volume_db = MUDO
+	add_child(_noite)
+	add_child(_agua)
+	add_child(_ouvido)
+	_ouvido.make_current()
+	Eventos.ferido.connect(func(_dano: float) -> void: tocar("ferido"))
+	Eventos.item_fabricado.connect(func(_id: StringName) -> void: tocar("fabricar"))
+	Eventos.objetivo_concluido.connect(func(_id: String) -> void: tocar("objetivo"))
+	Eventos.construido.connect(func(id: StringName, p: Vector3i) -> void:
+		tocar("golpe_terra" if id == &"canteiro" else "colocar", Vector3(p) + Vector3.ONE * 0.5))
+
+# INF = sem lugar: soa igual dos dois lados.
+static func tocar(nome: String, onde := Vector3.INF) -> void:
+	if _vivo != null:
+		_vivo._tocar(nome, onde)
+
+# tipo de objeto, bicho ou material
+static func golpe(tipo: String, onde: Vector3, quebrou: bool) -> void:
+	var material: String = MATERIAL.get(tipo, tipo)
+	if material == "bicho":
+		tocar("golpe_bicho", onde)
+		tocar(tipo, onde)
+	elif quebrou:
+		tocar("quebra_" + ("pedra" if material == "metal" else material), onde)
+	else:
+		tocar("golpe_" + material, onde)
+
+# Som contínuo pra pendurar num nó. Cada um começa num ponto, senão duas fogueiras soam como uma.
+static func laco(nome: String, volume: float, alcance: float) -> AudioStreamPlayer3D:
+	var p := AudioStreamPlayer3D.new()
+	p.stream = _continuo(nome)
+	p.bus = &"Efeitos"
+	_volume(p, volume, alcance)
+	p.ready.connect(func() -> void: p.play(randf() * p.stream.get_length()))
+	return p
+
+static func _continuo(nome: String) -> AudioStream:
+	var s: AudioStreamOggVorbis = load("res://assets/sons/%s.ogg" % nome)
+	s.loop = true
+	return s
+
+# max_db igual ao volume: colado no ouvido não passa do combinado.
+static func _volume(p: AudioStreamPlayer3D, volume: float, alcance: float) -> void:
+	p.volume_db = volume
+	p.max_db = volume
+	p.unit_size = alcance / 8.0
+	p.max_distance = alcance
+
+func _tocar(nome: String, onde: Vector3) -> void:
+	if ESPERA.has(nome) and Jogo.tempo - _ultimo.get(nome, -INF) < ESPERA[nome]:
+		return
+	_ultimo[nome] = Jogo.tempo
+	var como: Array = LISTA[nome]
+	var arquivo: AudioStream = load("res://assets/sons/%s_%d.wav" % [nome, randi_range(1, como[0])])
+	var tom := randf_range(1.0 - como[2], 1.0 + como[2])
+	if onde == Vector3.INF:
+		_vez_plana = (_vez_plana + 1) % VOZES_SEM_LUGAR
+		var plana := _planas[_vez_plana]
+		plana.stream = arquivo
+		plana.volume_db = como[1]
+		plana.pitch_scale = tom
+		plana.play()
+		return
+	_vez = (_vez + 1) % VOZES
+	var voz := _vozes[_vez]
+	voz.stream = arquivo
+	_volume(voz, como[1], como[3])
+	voz.pitch_scale = tom
+	voz.position = onde
+	voz.play()
+
+func _process(dt: float) -> void:
+	var j := Jogo.jogador
+	if j == null:
+		return
+	# quem ouve é o boneco, virado pra onde a câmera olha: de cima a câmera fica longe demais
+	_ouvido.transform = Transform3D(Basis(Vector3.UP, j.camera_rig._yaw), j.corpo.position + Jogador.OLHOS)
+	_pisar(j)
+	_procura_em -= dt
+	if _procura_em <= 0:
+		_procura_em = 0.5
+		_achar_agua(j.corpo.position)
+	_agua.volume_db = move_toward(_agua.volume_db, MAR_DB if _tem_agua else MUDO, dt * 40.0)
+	_agua.max_db = _agua.volume_db
+	_noite.volume_db = move_toward(_noite.volume_db, NOITE_DB if Relogio.e_noite() else MUDO, dt * 12.0)
+	if _noite.playing != (_noite.volume_db > MUDO):
+		_noite.playing = not _noite.playing
+
+# O pé encosta no chão quando a perna está mais aberta (ver Boneco.animar).
+func _pisar(j: Jogador) -> void:
+	var passadas := floori(j.boneco._passo / PI - 0.5)
+	if passadas == _passadas:
+		return
+	_passadas = passadas
+	if not j.corpo.no_chao:
+		return
+	var pe := Vector3i((j.corpo.position + Vector3(0, 0.1, 0)).floor())
+	var chao := "grama" if Jogo.mundo.bloco(pe + Vector3i.DOWN) in [Mundo.Bloco.GRAMA, Mundo.Bloco.TERRA] else "pedra"
+	tocar("passo_" + ("agua" if Jogo.mundo.bloco(pe) == Mundo.Bloco.AGUA else chao), j.corpo.position)
+
+# O barulho da água vem do pedaço de mar mais perto.
+func _achar_agua(de: Vector3) -> void:
+	var c := Vector3i(floori(de.x), Mundo.NIVEL_AGUA, floori(de.z))
+	var perto := INF
+	var onde := Vector3.ZERO
+	for x in range(-MARGEM, MARGEM + 1):
+		for z in range(-MARGEM, MARGEM + 1):
+			var d := float(x * x + z * z)
+			if d < perto and Jogo.mundo.bloco(c + Vector3i(x, 0, z)) == Mundo.Bloco.AGUA:
+				perto = d
+				onde = Vector3(c + Vector3i(x, 0, z)) + Vector3.ONE * 0.5
+	_tem_agua = perto <= MARGEM * MARGEM
+	if _tem_agua:
+		_agua.position = onde if _agua.volume_db <= MUDO else _agua.position.lerp(onde, 0.5)
