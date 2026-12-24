@@ -59,8 +59,8 @@ Não fazer: fila de receitas.
 
 ## A6 Fornalha automática
 Teste: `tests/test_fornalha_automatica.gd`
-Pode mexer: `scripts/sistemas/maquina.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/fabrica.gd`, `scripts/ui/tela_maquina.gd`
-Fazer: com energia, a fornalha funde sozinha o que tiver dentro (as receitas dela, 4 s cada, madeira é o combustível). Sem energia continua à mão, como sempre.
+Pode mexer: `scripts/sistemas/maquina.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/engenho.gd`, `scripts/sistemas/energia.gd`, `scripts/sistemas/fogo.gd`, `scripts/ui/tela_maquina.gd`
+Fazer: com energia, a fornalha funde sozinha o que tiver dentro (as receitas dela, 4 s cada, madeira é o combustível). Sem energia continua à mão, como sempre. O conector só aparece quando tem fio nela ou na mão.
 Não fazer: fornalha nova.
 
 ## A7 Baú e esteira
