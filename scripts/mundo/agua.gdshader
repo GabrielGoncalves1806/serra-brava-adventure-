@@ -1,0 +1,86 @@
+shader_type spatial;
+// Água pixelada: ondinha, raso transparente e espuma na margem. Vale pro mapa e pro mar em volta.
+
+uniform sampler2D mapa : filter_nearest, repeat_disable;  // id do bloco no nível da água, 1 pixel por bloco
+const int AR = 0;
+const int AGUA = 4;
+const float LADO = 128.0;
+const float RASO_ATE = 3.0;
+const vec3 COR_FUNDO = vec3(0.18, 0.41, 0.68);
+const vec3 COR_RASO = vec3(0.30, 0.70, 0.84);
+
+varying vec3 lugar;
+varying float raso;
+
+bool terra(ivec2 c) {
+	if (c.x < 0 || c.y < 0 || c.x >= int(LADO) || c.y >= int(LADO)) {
+		return false;
+	}
+	int id = int(round(texelFetch(mapa, c, 0).r * 255.0));
+	return id != AR && id != AGUA;
+}
+
+// Distância de um ponto até a terra mais perto, olhando `volta` blocos em redor.
+float margem(vec2 p, int volta) {
+	ivec2 c = ivec2(floor(p));
+	float perto = 99.0;
+	for (int x = -volta; x <= volta; x++) {
+		for (int z = -volta; z <= volta; z++) {
+			if (terra(c + ivec2(x, z))) {
+				vec2 canto = vec2(c + ivec2(x, z));
+				perto = min(perto, length(max(max(canto - p, p - canto - 1.0), 0.0)));
+			}
+		}
+	}
+	return perto;
+}
+
+float sorte(ivec2 p) {
+	uint n = uint(p.x) * 374761393u + uint(p.y) * 668265263u;
+	n = (n ^ (n >> 13u)) * 1274126177u;
+	return float((n ^ (n >> 16u)) & 65535u) / 65535.0;
+}
+
+float ruido(vec2 p) {
+	ivec2 i = ivec2(floor(p));
+	vec2 f = smoothstep(0.0, 1.0, fract(p));
+	return mix(mix(sorte(i), sorte(i + ivec2(1, 0)), f.x), mix(sorte(i + ivec2(0, 1)), sorte(i + ivec2(1, 1)), f.x), f.y);
+}
+
+float onda(vec2 p) {
+	return 0.55 * ruido(p * 1.1 + TIME * vec2(0.30, 0.14)) + 0.45 * ruido(p * 2.3 - TIME * vec2(0.18, 0.34));
+}
+
+void vertex() {
+	lugar = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	// na beirada do mapa tudo assenta, pra emendar com o mar de fora, que é uma placa só
+	vec2 ate_borda = min(lugar.xz, LADO - lugar.xz);
+	float dentro = smoothstep(0.0, 3.0, min(ate_borda.x, ate_borda.y));
+	raso = (1.0 - smoothstep(0.0, RASO_ATE, margem(lugar.xz, 3))) * dentro;
+	VERTEX.y += dentro * 0.04 * (sin(lugar.x * 0.9 + TIME * 1.3) + sin(lugar.z * 1.1 - TIME));
+}
+
+void fragment() {
+	vec2 grade = lugar.xz * 16.0;
+	vec2 p = (floor(grade) + 0.5) / 16.0;
+	vec2 fino = fwidth(grade);
+	float perto = 1.0 - smoothstep(0.6, 2.5, max(fino.x, fino.y));
+	float o = onda(p);
+	vec3 cor = mix(COR_FUNDO, COR_RASO, raso) * mix(1.0, 0.86 + 0.28 * o, perto);
+	float opaco = mix(1.0, 0.62, raso);
+	float crista = step(abs(o - 0.62), 0.018) * perto;
+	cor += crista * 0.10;
+
+	float d = margem(p, 1);
+	float larga = 0.10 + 0.09 * sin(TIME * 1.1 + ruido(p * 0.6) * 6.0) + 0.16 * (o - 0.4);
+	float espuma = d < larga ? 1.0 : (abs(d - larga - 0.22) < 0.035 && o > 0.42 ? 0.55 : 0.0);
+	cor = mix(cor, vec3(0.93, 0.97, 1.0), espuma * 0.85);
+	opaco = max(opaco, espuma * 0.95);
+
+	vec3 inclina = vec3(onda(p + vec2(0.0625, 0.0)) - o, 0.0, onda(p + vec2(0.0, 0.0625)) - o) * perto;
+	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(-inclina.x * 1.2, 1.0, -inclina.z * 1.2)), 0.0)).xyz);
+	ALBEDO = pow(clamp(cor, 0.0, 1.0), vec3(2.2));
+	ALPHA = opaco;
+	ROUGHNESS = mix(0.32, 0.9, espuma);
+	SPECULAR = 0.5;
+}

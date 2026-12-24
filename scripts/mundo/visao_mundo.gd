@@ -7,11 +7,14 @@ var mundo: Mundo
 var _chao: Dictionary = {}   # Vector3i do chunk -> MeshInstance3D
 var _agua: Dictionary = {}
 var _sujos: Dictionary = {}
+var _mar := ShaderMaterial.new()
 
 func montar(semente: int = 12345) -> void:
 	mundo = Mundo.new()
 	mundo.iniciar(Gerador.gerar(semente))
 	add_child(mundo)
+	_mar.shader = load("res://scripts/mundo/agua.gdshader")
+	_mapear_agua()
 	for x in CHUNKS:
 		for z in CHUNKS:
 			_refazer(Vector3i(x, 0, z))
@@ -20,6 +23,7 @@ func montar(semente: int = 12345) -> void:
 	mundo.recarregado.connect(refazer_tudo)
 
 func refazer_tudo() -> void:
+	_mapear_agua()
 	for c: Vector3i in _chao:
 		_sujos[c] = true
 
@@ -33,6 +37,8 @@ func _process(_dt: float) -> void:
 
 # Bloco na borda também muda a face do chunk vizinho.
 func _ao_mudar(p: Vector3i) -> void:
+	if p.y == Mundo.NIVEL_AGUA:
+		_mapear_agua()
 	for d: Vector3i in [Vector3i.ZERO, Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.BACK]:
 		var v := p + d
 		if Mundo.dentro(v):
@@ -43,10 +49,18 @@ func _refazer(c: Vector3i) -> void:
 		_chao[c] = MeshInstance3D.new()
 		_agua[c] = MeshInstance3D.new()
 		_agua[c].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_agua[c].material_override = _mar
 		add_child(_chao[c])
 		add_child(_agua[c])
 	_chao[c].mesh = MalhaChunk.construir(mundo, c)
 	_agua[c].mesh = MalhaChunk.construir_agua(mundo, c)
+
+# O shader da água precisa saber onde tem terra, pro raso e pra espuma.
+func _mapear_agua() -> void:
+	var area := Mundo.TAM.x * Mundo.TAM.z
+	var camada := mundo.blocos.slice(Mundo.NIVEL_AGUA * area, (Mundo.NIVEL_AGUA + 1) * area)
+	_mar.set_shader_parameter("mapa", ImageTexture.create_from_image(
+		Image.create_from_data(Mundo.TAM.x, Mundo.TAM.z, false, Image.FORMAT_R8, camada)))
 
 # O mapa acaba em 128 m; daqui pra fora é só água de enfeite.
 func _mar_em_volta() -> void:
@@ -62,4 +76,5 @@ func _mar_em_volta() -> void:
 			MalhaChunk.FACES[0], MalhaChunk._cor_bloco(Mundo.Bloco.AGUA, Vector3.UP))
 	var mar := MeshInstance3D.new()
 	mar.mesh = malha.fechar()
+	mar.material_override = _mar
 	add_child(mar)

@@ -14,7 +14,7 @@ Uma tarefa por vez, nesta ordem. Os detalhes estão em `docs/tarefas/V.md`.
 - [x] V3 Textura do chão e minério com cara de minério
 - [x] V3b Minério em 3D
 - [x] V4 Céu, luz e sombra nos cantos
-- [ ] V5 Água viva
+- [x] V5 Água viva
 
 ## Marco 4: Modelos
 - [ ] V6 Natureza: árvore, pedra e arbusto
