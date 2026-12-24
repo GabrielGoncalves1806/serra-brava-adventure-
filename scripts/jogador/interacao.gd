@@ -29,6 +29,28 @@ func arar() -> String:
 func semear() -> String:
 	return _pedir(&"semear", jogador)
 
+# Da mochila pra dentro da máquina, e de volta. "" ou o motivo.
+func guardar(e: Estrutura, que: StringName, n: int) -> String:
+	return Pedidos.aplicar({"tipo": &"guardar", "quem": jogador, "item": jogador.mao(), "celula": e.celula, "que": que, "n": n}, _passar)
+
+func retirar(e: Estrutura, que: StringName, n: int) -> String:
+	return Pedidos.aplicar({"tipo": &"retirar", "quem": jogador, "item": jogador.mao(), "celula": e.celula, "que": que, "n": n}, _passar)
+
+func _passar(pedido: Dictionary) -> String:
+	var mochila: Inventario = pedido["quem"].inventario
+	var dentro: Variant = Jogo.fabrica.peca(Jogo.construcao.em(pedido["celula"]))
+	var que: StringName = pedido["que"]
+	var n := mini(pedido["n"], mochila.contar(que))
+	if pedido["tipo"] == &"guardar":
+		var foi: int = n - dentro.inserir(que, n)
+		mochila.remover(que, foi)
+		return "" if foi > 0 else "Isso não vai aí, ou já está cheio"
+	n = mini(pedido["n"], dentro.conteudo().get(que, 0))
+	while n > 0 and not mochila.cabe(que, n):
+		n -= 1
+	mochila.adicionar(que, dentro.tirar(que, n))
+	return "" if n > 0 else "Mochila cheia"
+
 func _pedir(tipo: StringName, autor: Jogador) -> String:
 	return Pedidos.aplicar({
 		"tipo": tipo, "celula": autor.alvo.get("bloco"), "face": autor.alvo.get("normal"),

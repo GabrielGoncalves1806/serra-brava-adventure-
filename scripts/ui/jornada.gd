@@ -108,9 +108,6 @@ static func icones(receitas: Array, titulo: String) -> Control:
 	for id: String in receitas:
 		var i := TextureRect.new()
 		i.texture = Dados.icone(StringName(id))
-		if i.texture == null:  # segunda receita do mesmo item (tabua_1)
-			i.free()
-			continue
 		i.tooltip_text = Dados.nome(StringName(id))
 		i.custom_minimum_size = Vector2(30, 30)
 		i.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

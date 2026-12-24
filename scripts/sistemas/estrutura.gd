@@ -1,7 +1,8 @@
 extends ObjetoMundo
 class_name Estrutura
 # O que o jogador constrói. Algumas são estação de fabricar.
-# base = células que ocupa; fio = onde o fio prende, a partir da posição; fonte = dá energia; usa = precisa dela
+# base = células que ocupa; fio = onde o fio prende, a partir da posição; fonte = dá energia; usa = precisa dela;
+# peca = o que guarda dentro, na Fabrica
 
 const ESTRUTURAS := {
 	"cerca": {"nome": "cerca", "vida": 6, "altura": 2, "ferramenta": "axe", "solta": {"cerca": 1}, "caixa": Vector3(.6, 1.1, .6)},
@@ -16,7 +17,7 @@ const ESTRUTURAS := {
 	"poste": {"nome": "poste", "vida": 6, "altura": 3, "ferramenta": "axe", "solta": {"poste": 1},
 		"caixa": Vector3(.5, 3, .5), "fio": Vector3(0, 3, 0)},
 	"serraria": {"nome": "serraria", "vida": 10, "base": Vector3i(2, 2, 2), "ferramenta": "axe", "solta": {"serraria": 1},
-		"caixa": Vector3(1.9, 1.5, 1.7), "fio": Vector3(-0.75, 1.3, -0.6), "usa": true},
+		"caixa": Vector3(1.9, 1.5, 1.7), "fio": Vector3(-0.78, 2.03, -0.88), "usa": true, "peca": "maquina"},
 	"canteiro": {"nome": "canteiro", "vida": 3, "ferramenta": "hoe", "solta": {}, "caixa": Vector3(1, .3, 1)},
 }
 
@@ -83,6 +84,8 @@ func ligar_cerca(vizinhas: Array) -> void:
 func texto_acao() -> String:
 	if tipo == "canteiro":
 		return "Colher " + cultura if crescimento() >= 1.0 else ""
+	if dados().has("peca"):
+		return "Abrir " + String(dados()["nome"])
 	return "Usar " + String(dados()["nome"]) if dados().has("estacao") else ""
 
 func interagir(quem: Node = null) -> void:
@@ -92,7 +95,9 @@ func interagir(quem: Node = null) -> void:
 			Jogo.drops.soltar(StringName("semente_" + cultura), 1, position + Vector3.UP)
 			cultura = ""
 		return
-	if dados().has("estacao") and (quem == null or quem == Jogo.jogador):
+	if dados().has("peca") and (quem == null or quem == Jogo.jogador):
+		Eventos.peca_aberta.emit(self)
+	elif dados().has("estacao") and (quem == null or quem == Jogo.jogador):
 		Eventos.estacao_aberta.emit(StringName(dados()["estacao"]))
 
 func plantar(nova: String, quando: float) -> void:

@@ -15,6 +15,7 @@ var objetos: Objetos
 var jogador: Jogador
 var barra: Barra
 var mochila: Mochila
+var tela_maquina: TelaMaquina
 var pausa: Pausa
 var _sol: DirectionalLight3D
 var _ambiente: Environment
@@ -64,6 +65,9 @@ func _ready() -> void:
 	mochila = Mochila.new()  # depois da pausa: recebe o Esc primeiro
 	mochila.montar(jogador)
 	add_child(mochila)
+	tela_maquina = TelaMaquina.new()
+	tela_maquina.montar(jogador)
+	add_child(tela_maquina)
 	add_child(Relogio.new())
 	add_child(Sons.new())
 	add_child(Musica.new())

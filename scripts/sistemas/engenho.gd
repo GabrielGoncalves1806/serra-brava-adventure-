@@ -9,6 +9,7 @@ var _gira: MeshInstance3D
 var _eixo := Vector3.UP
 var _voltas := 0.0
 var _embalo := 0.0  # 0 = parada, 1 = no ritmo dela
+var _po: CPUParticles3D
 
 static func precisa(tipo: String) -> bool:
 	return Modelos.GIRAM.has(tipo) or Estrutura.ESTRUTURAS[tipo].has("fio")
@@ -29,10 +30,37 @@ func _init(dona: Estrutura) -> void:
 		isolador.position = dona.dados()["fio"] - Vector3(0, ALTURA_DO_ISOLADOR, 0)
 		add_child(isolador)
 
+	if dona.tipo == "serraria":
+		_po = _serragem()
+		add_child(_po)
+
 func _process(dt: float) -> void:
 	if _gira == null:
 		return
 	var trabalha := Jogo.fabrica != null and Jogo.fabrica.trabalhando(_dona)
+	if _po != null:
+		_po.emitting = trabalha
 	_embalo = move_toward(_embalo, 1.0 if trabalha else 0.0, dt * 0.8)
 	if _embalo > 0:
 		_gira.rotate_object_local(_eixo, _voltas * TAU * _embalo * dt)
+
+func _serragem() -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.position = Vector3(0.2, 1.1, 0.12)
+	p.emitting = false
+	p.amount = 26
+	p.lifetime = 0.8
+	p.direction = Vector3(-1, 1.1, 0.35)
+	p.spread = 22.0
+	p.initial_velocity_min = 1.2
+	p.initial_velocity_max = 2.6
+	p.gravity = Vector3(0, -7, 0)
+	p.scale_amount_min = 0.5
+	p.angle_max = 360.0
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var lasca := PrismMesh.new()
+	lasca.size = Vector3(0.05, 0.05, 0.015)
+	lasca.material = StandardMaterial3D.new()
+	lasca.material.albedo_color = Color("#e3bd83")
+	p.mesh = lasca
+	return p

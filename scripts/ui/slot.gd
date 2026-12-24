@@ -21,10 +21,12 @@ func _init(lado := 60) -> void:
 	add_child(_icone)
 	add_child(_conta)
 
-func mostrar(item: Variant, destacado: bool) -> void:
-	_icone.texture = null if item == null else Dados.icone(item["id"])
+# vazio = o item que mora ali quando tem, pra aparecer apagado
+func mostrar(item: Variant, destacado: bool, vazio: StringName = &"") -> void:
+	_icone.texture = Dados.icone(vazio) if item == null and vazio != &"" else (null if item == null else Dados.icone(item["id"]))
+	_icone.modulate.a = 0.22 if item == null else 1.0
 	_conta.text = "" if item == null or item["n"] == 1 else str(item["n"])
-	tooltip_text = "" if item == null else Dados.nome(item["id"])
+	tooltip_text = Dados.nome(vazio) if item == null and vazio != &"" else ("" if item == null else Dados.nome(item["id"]))
 	var caixa := StyleBoxFlat.new()
 	caixa.bg_color = Color(0.1, 0.12, 0.14, 0.75)
 	caixa.border_color = Color("#ffd166") if destacado else Color(1, 1, 1, 0.18)

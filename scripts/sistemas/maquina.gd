@@ -1,0 +1,124 @@
+extends RefCounted
+class_name Maquina
+# Transforma o que tem dentro. Só a conta: quem chama processar é a Fabrica, e a tela só lê.
+
+const CABE := 30         # de cada ingrediente
+const CABE_PRONTO := 40  # somando tudo que já saiu
+
+var tipo: String
+var entrada: Dictionary = {}  # StringName -> int
+var saida: Dictionary = {}
+var trabalhando := false
+var _andou := 0.0             # segundos na receita de agora
+var _fazendo := -1            # qual é ela; o ingrediente só é gasto no fim
+var _receitas: Array = []
+
+func _init(novo_tipo: String) -> void:
+	tipo = novo_tipo
+	_receitas = receitas(tipo)
+
+# [{entra: {id: n}, sai: {id: n}, s: segundos}], na ordem em que ela prefere.
+static func receitas(de: String) -> Array:
+	if de == "serraria":
+		var s: Dictionary = Dados.const_("serraria")
+		return [{"entra": s["entrada"], "sai": s["saida"], "s": s["segundos"]}]
+	return []
+
+# Tudo que pode entrar ("entra") ou sair ("sai"), sem repetir. É o que a tela mostra.
+static func lista(de: String, lado: String) -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for r: Dictionary in receitas(de):
+		for id: String in r[lado]:
+			if not ids.has(StringName(id)):
+				ids.append(StringName(id))
+	return ids
+
+func aceita(id: StringName) -> bool:
+	return lista(tipo, "entra").has(id) and entrada.get(id, 0) < CABE
+
+# Devolve a sobra.
+func inserir(id: StringName, n: int) -> int:
+	if not aceita(id):
+		return n
+	var vai := mini(n, CABE - entrada.get(id, 0))
+	entrada[id] = entrada.get(id, 0) + vai
+	return n - vai
+
+# Primeiro o que está pronto, depois o que ainda não usou. Devolve quantos saíram.
+func tirar(id: StringName, n: int) -> int:
+	var saiu := 0
+	for de: Dictionary in [saida, entrada]:
+		var vai := mini(n - saiu, de.get(id, 0))
+		saiu += vai
+		_gastar(de, id, vai)
+	return saiu
+
+# O que uma esteira levaria agora.
+func proximo() -> StringName:
+	return &"" if saida.is_empty() else saida.keys()[0]
+
+func conteudo() -> Dictionary:
+	var tudo := saida.duplicate()
+	for id: StringName in entrada:
+		tudo[id] = tudo.get(id, 0) + entrada[id]
+	return tudo
+
+func processar(dt: float, ligada: bool) -> void:
+	var qual := _pronta_pra_fazer()
+	if qual != _fazendo:
+		_fazendo = qual
+		_andou = 0.0
+	trabalhando = ligada and qual >= 0 and _cabe(_receitas[qual])
+	if not trabalhando:
+		return
+	_andou += dt
+	var r: Dictionary = _receitas[qual]
+	if _andou < r["s"]:
+		return
+	_andou -= r["s"]
+	for id: String in r["entra"]:
+		_gastar(entrada, StringName(id), int(r["entra"][id]))
+	for id: String in r["sai"]:
+		saida[StringName(id)] = saida.get(StringName(id), 0) + int(r["sai"][id])
+
+# "" = trabalhando.
+func motivo(ligada: bool) -> String:
+	if not ligada:
+		return "Sem energia. Traga um fio até ela"
+	var qual := _pronta_pra_fazer()
+	if qual < 0:
+		return "Falta " + _o_que_falta()
+	return "" if _cabe(_receitas[qual]) else "Saída cheia"
+
+func _o_que_falta() -> String:
+	return " e ".join(lista(tipo, "entra").map(func(id: StringName) -> String: return Dados.nome(id).to_lower()))
+
+func _pronta_pra_fazer() -> int:
+	for i in _receitas.size():
+		var entra: Dictionary = _receitas[i]["entra"]
+		if entra.keys().all(func(id: String) -> bool: return entrada.get(StringName(id), 0) >= int(entra[id])):
+			return i
+	return -1
+
+func _cabe(r: Dictionary) -> bool:
+	var total := 0
+	for n: int in saida.values() + r["sai"].values():
+		total += n
+	return total <= CABE_PRONTO
+
+func _gastar(de: Dictionary, id: StringName, n: int) -> void:
+	if n > 0:
+		de[id] -= n
+		if de[id] <= 0:
+			de.erase(id)
+
+func salvar() -> Dictionary:
+	return {"entrada": entrada, "saida": saida, "fazendo": _fazendo, "andou": _andou}
+
+func carregar(d: Dictionary) -> void:
+	for par: Array in [[entrada, "entrada"], [saida, "saida"]]:
+		par[0].clear()
+		for id: String in d.get(par[1], {}):
+			par[0][StringName(id)] = int(d[par[1]][id])
+	_fazendo = int(d.get("fazendo", -1))
+	_andou = d.get("andou", 0.0)

@@ -176,10 +176,10 @@ func _fabricar(receita: Dictionary) -> void:
 	if not Craft.fabricar(receita, jogador.inventario, estacoes):
 		Eventos.aviso.emit("Não coube na mochila")
 
-# Máquina do M7 ainda não faz nada: não deixa gastar material nela.
+# O que ainda não dá pra construir não gasta material.
 static func _tem_uso(r: Dictionary) -> bool:
 	var saida := StringName(r["saida"])
-	return r["estacao"] != "saw" and (not Dados.item(saida).has("place") or saida == &"terra" or Construcao.conhece(saida))
+	return not Dados.item(saida).has("place") or saida == &"terra" or Construcao.conhece(saida)
 
 func _bate_com_filtro(r: Dictionary) -> bool:
 	if _categoria != "Todos" and categoria(r) != _categoria:

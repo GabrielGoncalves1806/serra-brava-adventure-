@@ -26,10 +26,10 @@ const ITENS := {
 	"picareta4": ["picareta_metal", {}],
 }
 
-# Construção feita de mais de um GLB, ou maior que ele: [nome, escala, posição].
+# Construção feita de mais de um GLB, ou maior que ele: [nome, escala, posição, giro em graus (opcional)].
 const OBRAS := {
 	"roda_agua": [["roda_agua", Vector3(2.6, 2.6, 1.28), Vector3(0, 0.05, 0)], ["roda_apoio", Vector3.ONE, Vector3.ZERO]],
-	"serraria": [["serraria", Vector3.ONE * 1.95, Vector3.ZERO]],
+	"serraria": [["serraria", Vector3.ONE * 1.95, Vector3.ZERO], ["mastro", Vector3.ONE, Vector3(-0.78, 0, -0.88), -90.0]],
 }
 # O que gira quando trabalha: peças do primeiro GLB da obra ([] = ele todo), pivô e eixo dentro dele, voltas por segundo.
 const GIRAM := {
@@ -54,7 +54,8 @@ static func obra(id: StringName) -> ArrayMesh:
 	return _prontos[chave]
 
 static func _partes_da_obra(id: StringName) -> Array:
-	return OBRAS[String(id)].map(func(p: Array) -> Array: return [p[0], Transform3D(Basis.from_scale(p[1]), p[2]), {}])
+	return OBRAS[String(id)].map(func(p: Array) -> Array:
+		return [p[0], Transform3D(Basis(Vector3.UP, deg_to_rad(p[3] if p.size() > 3 else 0.0)) * Basis.from_scale(p[1]), p[2]), {}])
 
 # A obra sem a peça que gira, e só ela: {malha, pivo, eixo, voltas}.
 static func fixa(id: StringName) -> ArrayMesh:

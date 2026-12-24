@@ -328,18 +328,6 @@
     "desc": "Preparar tábuas na oficina mecânica"
   },
   {
-    "id": "tabua_1",
-    "saida": "tabua",
-    "qtd": 5,
-    "custo": {
-      "madeira": 3
-    },
-    "estacao": "saw",
-    "requer_objetivo": "obj_06",
-    "exige": null,
-    "desc": "Serrar madeira em uma serraria energizada"
-  },
-  {
     "id": "eixo",
     "saida": "eixo",
     "qtd": 1,
