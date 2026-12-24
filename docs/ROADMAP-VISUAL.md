@@ -1,6 +1,6 @@
 # Roadmap visual
 
-**Direção de arte (decisão do dono, 23/12/2026):** o chão fica em blocos, estilo Minecraft, por enquanto. Todo o resto é **low poly**, de facetas, nunca de bloquinho.
+**Direção de arte (decisão do dono, 23/12/2026):** o chão fica em blocos, estilo Minecraft, por enquanto. Todo o resto é **low poly**, de facetas, nunca de bloquinho. O boneco fica como está.
 
 Modelo novo: GLB em `assets/modelos/<nome>.glb`, feito ou pego na galeria da Bigorna, com `"sombra": 0` (o jogo já faz a sombra dos cantos). A spec fica em `referencia/modelos/<nome>.json`. O jogo usa o arquivo no lugar das caixas de `modelos.gd`.
 Uma tarefa por vez, nesta ordem. Os detalhes estão em `docs/tarefas/V.md`.
@@ -24,7 +24,8 @@ Uma tarefa por vez, nesta ordem. Os detalhes estão em `docs/tarefas/V.md`.
 - [x] V6b Metade dos veios
 - [x] V7 Cada planta da horta com sua cara
 - [x] V8 Construções e fogo: fogueira, fornalha, oficina, cerca e canteiro
-- [ ] V8b Boneco e ferramentas
+- [ ] V8b Itens em 3D: no chão e na mão
+- [ ] V8c Ícones em 3D
 
 ## Marco 5: Resposta
 - [ ] V9 Golpe com impacto
