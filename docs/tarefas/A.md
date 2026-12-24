@@ -83,7 +83,7 @@ Não fazer: secar, encher balde.
 
 ## A9 Gerador
 Teste: `tests/test_gerador_de_energia.gd`
-Pode mexer: `scripts/sistemas/maquina.gd`, `scripts/sistemas/energia.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/estrutura.gd`, `scripts/ui/tela_maquina.gd`
+Pode mexer: `scripts/sistemas/maquina.gd`, `scripts/sistemas/energia.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/engenho.gd`, `scripts/sistemas/fogo.gd`, `scripts/mundo/obras.gd`, `scripts/ui/tela_maquina.gd`
 Fazer: queima madeira e dá energia em qualquer lugar da ilha, longe do rio. Aceita madeira por esteira.
 Não fazer: outros combustíveis.
 

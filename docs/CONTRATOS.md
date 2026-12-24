@@ -146,7 +146,7 @@ Salva como `fabrica`: os fios e o conteúdo de cada peça, pela célula. Quebrou
     func pode_ligar(a: Estrutura, b: Estrutura) -> String   # "" = pode
     func ligar(a: Estrutura, b: Estrutura) -> void
     func soltar(a: Estrutura, b: Estrutura) -> bool         # tinha fio?
-    func recalcular(todas: Array) -> void    # só quando algo entra, sai, liga ou muda de estado
+    func recalcular(todas: Array, fontes: Array) -> void    # só quando algo entra, sai, liga ou muda de estado
     func energizado(e: Estrutura) -> bool
     func molhado(e: Estrutura) -> bool
 Fonte → fio → máquina. Sem "raio mágico". Tem ponta de fio quem tem `fio` (Vector3, a partir da posição) em `ESTRUTURAS`. Esteira passa energia por contato.
