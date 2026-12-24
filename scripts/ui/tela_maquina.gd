@@ -8,6 +8,7 @@ const VERDE := Color("#8fd694")
 var jogador: Jogador
 var mochila: Array[Slot] = []
 var dentro: Array[Slot] = []  # primeiro o que entra, depois o que sai
+var a_mao := Button.new()     # fornalha: as receitas de sempre
 var _estrutura: Estrutura
 var _ids: Array[StringName] = []  # item de cada slot de `dentro`
 var _titulo := Label.new()
@@ -39,6 +40,12 @@ func montar(dono: Jogador) -> void:
 	_titulo.add_theme_font_size_override("font_size", 22)
 	_titulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	topo.add_child(_titulo)
+	a_mao.text = "Fundir à mão"
+	a_mao.focus_mode = Control.FOCUS_NONE
+	a_mao.pressed.connect(func() -> void:
+		fechar()
+		Eventos.estacao_aberta.emit(StringName(_estrutura.dados()["estacao"])))
+	topo.add_child(a_mao)
 	var sair := Button.new()
 	sair.text = "Fechar"
 	sair.focus_mode = Control.FOCUS_NONE
@@ -81,6 +88,7 @@ func abrir(e: Estrutura) -> void:
 	seta.add_theme_font_size_override("font_size", 34)
 	_miolo.add_child(seta)
 	_montar_lado("Sai", Maquina.lista(e.tipo, "sai"))
+	a_mao.visible = e.dados().has("estacao")
 	visible = true
 	Jogo.pausar(true)
 	_atualizar()

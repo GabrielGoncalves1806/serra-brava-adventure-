@@ -10,6 +10,7 @@ var _eixo := Vector3.UP
 var _voltas := 0.0
 var _embalo := 0.0  # 0 = parada, 1 = no ritmo dela
 var _po: CPUParticles3D
+var _mastro: MeshInstance3D  # só de quem já existia sem energia
 
 static func precisa(tipo: String) -> bool:
 	return Modelos.GIRAM.has(tipo) or Estrutura.ESTRUTURAS[tipo].has("fio")
@@ -28,16 +29,29 @@ func _init(dona: Estrutura) -> void:
 		var isolador := MeshInstance3D.new()
 		isolador.mesh = Modelos.malha("isolador")
 		isolador.position = dona.dados()["fio"] - Vector3(0, ALTURA_DO_ISOLADOR, 0)
-		add_child(isolador)
+		if dona.dados().has("mastro"):
+			_mastro = MeshInstance3D.new()
+			_mastro.mesh = Modelos.malha("mastro")
+			_mastro.position = Vector3(isolador.position.x, 0, isolador.position.z)
+			_mastro.rotation.y = -PI / 4.0
+			isolador.position = Vector3(0, isolador.position.y, 0)
+			_mastro.add_child(isolador)
+			add_child(_mastro)
+		else:
+			add_child(isolador)
 
 	if dona.tipo == "serraria":
 		_po = _serragem()
 		add_child(_po)
 
 func _process(dt: float) -> void:
+	var trabalha := Jogo.fabrica != null and Jogo.fabrica.trabalhando(_dona)
+	if _mastro != null:
+		_mastro.visible = Jogo.fabrica != null and Jogo.fabrica.energia.tem_fio(_dona) or Jogo.jogador != null and Jogo.jogador.mao() == Fiacao.FIO
+	if _dona.fogo != null:
+		_dona.fogo.avivar(trabalha, dt)
 	if _gira == null:
 		return
-	var trabalha := Jogo.fabrica != null and Jogo.fabrica.trabalhando(_dona)
 	if _po != null:
 		_po.emitting = trabalha
 	_embalo = move_toward(_embalo, 1.0 if trabalha else 0.0, dt * 0.8)

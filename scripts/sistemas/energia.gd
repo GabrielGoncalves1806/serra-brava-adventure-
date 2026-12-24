@@ -39,6 +39,9 @@ func ligar(a: Estrutura, b: Estrutura) -> void:
 func ligados(a: Estrutura, b: Estrutura) -> bool:
 	return _fios.get(a.celula, {}).has(b.celula)
 
+func tem_fio(e: Estrutura) -> bool:
+	return _fios.has(e.celula)
+
 # false = não tinha fio entre as duas.
 func soltar(a: Estrutura, b: Estrutura) -> bool:
 	return _cortar(a.celula, b.celula)

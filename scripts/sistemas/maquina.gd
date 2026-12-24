@@ -22,6 +22,11 @@ static func receitas(de: String) -> Array:
 	if de == "serraria":
 		var s: Dictionary = Dados.const_("serraria")
 		return [{"entra": s["entrada"], "sai": s["saida"], "s": s["segundos"]}]
+	if de == "fornalha":  # as mesmas de fundir à mão; a liga vem antes do minério
+		var dela := Dados.receitas().filter(func(r: Dictionary) -> bool: return r["estacao"] == "furn")
+		dela.reverse()
+		return dela.map(func(r: Dictionary) -> Dictionary:
+			return {"entra": r["custo"], "sai": {r["saida"]: r["qtd"]}, "s": Dados.const_("fornalha_auto_segundos")})
 	return []
 
 # Tudo que pode entrar ("entra") ou sair ("sai"), sem repetir. É o que a tela mostra.
@@ -90,8 +95,18 @@ func motivo(ligada: bool) -> String:
 		return "Falta " + _o_que_falta()
 	return "" if _cabe(_receitas[qual]) else "Saída cheia"
 
+# Da receita que está mais perto de completar. Madeira sozinha não diz qual é.
 func _o_que_falta() -> String:
-	return " e ".join(lista(tipo, "entra").map(func(id: StringName) -> String: return Dados.nome(id).to_lower()))
+	var melhor: Array = []
+	for r: Dictionary in _receitas:
+		var entra: Dictionary = r["entra"]
+		var comecou := entra.keys().any(func(id: String) -> bool: return id != "madeira" and entrada.has(StringName(id)))
+		var falta := entra.keys().filter(func(id: String) -> bool: return entrada.get(StringName(id), 0) < int(entra[id]))
+		if comecou and (melhor.is_empty() or falta.size() < melhor.size()):
+			melhor = falta
+	if melhor.is_empty():
+		return "minério e madeira" if tipo == "fornalha" else "madeira"
+	return " e ".join(melhor.map(func(id: String) -> String: return Dados.nome(StringName(id)).to_lower()))
 
 func _pronta_pra_fazer() -> int:
 	for i in _receitas.size():

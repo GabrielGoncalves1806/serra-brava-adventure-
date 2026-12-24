@@ -4,6 +4,7 @@ class_name Fogo
 
 var _luz := OmniLight3D.new()
 var _forca := 1.0
+var _vivo := 1.0  # a fornalha ligada queima mais forte
 
 static func da_fogueira() -> Fogo:
 	var f := Fogo.new()
@@ -40,8 +41,11 @@ func _acender(onde: Vector3, forca: float, alcance: float) -> void:
 	_luz.omni_range = alcance
 	add_child(_luz)
 
+func avivar(forte: bool, dt: float) -> void:
+	_vivo = move_toward(_vivo, 2.4 if forte else 1.0, dt * 1.5)
+
 func _process(_dt: float) -> void:
-	_luz.light_energy = _forca * (1.0 + 0.2 * sin(Jogo.tempo * 11.0) + 0.1 * sin(Jogo.tempo * 23.0))
+	_luz.light_energy = _forca * _vivo * (1.0 + 0.2 * sin(Jogo.tempo * 11.0) + 0.1 * sin(Jogo.tempo * 23.0))
 
 func _faisca(onde: Vector3) -> void:
 	var p := _particulas(onde, 9, 1.2, BoxMesh.new(), [[0.0, 1.0], [1.0, 0.0]])

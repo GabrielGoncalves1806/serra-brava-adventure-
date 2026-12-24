@@ -2,14 +2,15 @@ extends ObjetoMundo
 class_name Estrutura
 # O que o jogador constrói. Algumas são estação de fabricar.
 # base = células que ocupa; fio = onde o fio prende, a partir da posição; fonte = dá energia; usa = precisa dela;
-# peca = o que guarda dentro, na Fabrica
+# peca = o que guarda dentro, na Fabrica; mastro = o conector só aparece quando tem fio
 
 const ESTRUTURAS := {
 	"cerca": {"nome": "cerca", "vida": 6, "altura": 2, "ferramenta": "axe", "solta": {"cerca": 1}, "caixa": Vector3(.6, 1.1, .6)},
 	"fogueira": {"nome": "fogueira", "vida": 6, "altura": 2, "ferramenta": "axe", "solta": {"fogueira": 1},
 		"caixa": Vector3(.9, .7, .9), "estacao": "fire", "alcance": 4.0},
 	"fornalha": {"nome": "fornalha", "vida": 6, "altura": 2, "ferramenta": "axe", "solta": {"fornalha": 1},
-		"caixa": Vector3(1, 1.4, 1), "estacao": "furn", "alcance": 4.5},
+		"caixa": Vector3(1, 1.4, 1), "estacao": "furn", "alcance": 4.5,
+		"fio": Vector3(-0.42, 2.03, -0.42), "mastro": true, "usa": true, "peca": "maquina"},
 	"oficina": {"nome": "oficina", "vida": 6, "altura": 2, "ferramenta": "axe", "solta": {"oficina": 1},
 		"caixa": Vector3(1, .9, 1), "estacao": "workshop", "alcance": 5.0},
 	"roda_agua": {"nome": "roda d’água", "vida": 10, "base": Vector3i(3, 3, 1), "ferramenta": "axe", "solta": {"roda_agua": 1},
@@ -22,6 +23,7 @@ const ESTRUTURAS := {
 }
 
 var giro := 0  # quartos de volta
+var fogo: Fogo
 var _malha := MeshInstance3D.new()
 const PES_POR_FILEIRA := {"cenoura": 3, "batata": 2, "milho": 2}
 const MEIO_CRESCIDA := 0.4
@@ -74,7 +76,8 @@ func _visual() -> void:
 	if tipo == "fogueira":
 		add_child(Fogo.da_fogueira())
 	elif tipo == "fornalha":
-		_malha.add_child(Fogo.da_fornalha())  # gira junto, com a boca
+		fogo = Fogo.da_fornalha()
+		_malha.add_child(fogo)  # gira junto, com a boca
 
 # Cerca estica a trave pra cada vizinha.
 func ligar_cerca(vizinhas: Array) -> void:
@@ -84,9 +87,9 @@ func ligar_cerca(vizinhas: Array) -> void:
 func texto_acao() -> String:
 	if tipo == "canteiro":
 		return "Colher " + cultura if crescimento() >= 1.0 else ""
-	if dados().has("peca"):
-		return "Abrir " + String(dados()["nome"])
-	return "Usar " + String(dados()["nome"]) if dados().has("estacao") else ""
+	if dados().has("estacao"):
+		return "Usar " + String(dados()["nome"])
+	return "Abrir " + String(dados()["nome"]) if dados().has("peca") else ""
 
 func interagir(quem: Node = null) -> void:
 	if tipo == "canteiro":
@@ -95,10 +98,16 @@ func interagir(quem: Node = null) -> void:
 			Jogo.drops.soltar(StringName("semente_" + cultura), 1, position + Vector3.UP)
 			cultura = ""
 		return
-	if dados().has("peca") and (quem == null or quem == Jogo.jogador):
+	if quem != null and quem != Jogo.jogador:
+		return
+	if dados().has("peca") and not (dados().has("estacao") and _so_a_mao()):
 		Eventos.peca_aberta.emit(self)
-	elif dados().has("estacao") and (quem == null or quem == Jogo.jogador):
+	elif dados().has("estacao"):
 		Eventos.estacao_aberta.emit(StringName(dados()["estacao"]))
+
+# Fornalha sem fio e vazia é a de sempre: só as receitas.
+func _so_a_mao() -> bool:
+	return Jogo.fabrica == null or not Jogo.fabrica.energia.tem_fio(self) and Jogo.fabrica.peca(self).conteudo().is_empty()
 
 func plantar(nova: String, quando: float) -> void:
 	cultura = nova
