@@ -70,6 +70,8 @@ func _ao_mudar_mao() -> void:
 	boneco.equipar(mao())
 
 func _unhandled_input(event: InputEvent) -> void:
+	if Jogo.pausado:
+		return
 	if event is InputEventKey and event.pressed and event.physical_keycode >= KEY_1 and event.physical_keycode <= KEY_6:
 		selecionar(event.physical_keycode - KEY_1)
 	elif event is InputEventMouseButton and event.pressed and not event.shift_pressed:
@@ -80,6 +82,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(dt: float) -> void:
 	if dt <= 0:
+		return
+	if Jogo.pausado:
+		_correndo = false
+		_dir = Vector3.ZERO
+		_folego(false, dt)
+		_de = corpo.position
+		corpo.mover(Vector3.ZERO, dt)
 		return
 	var entrada := Input.get_vector("mover_esquerda", "mover_direita", "mover_frente", "mover_tras")
 	_correndo = _folego(Input.is_action_pressed("correr") and entrada != Vector2.ZERO, dt)

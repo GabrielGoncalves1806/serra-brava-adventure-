@@ -30,6 +30,8 @@ func _ready() -> void:
 	soltar_ou_prender_mouse()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if Jogo.pausado:
+		return
 	if event is InputEventMouseMotion:
 		if modo != Modo.CIMA or Input.is_action_pressed("girar"):
 			girar(event.relative)

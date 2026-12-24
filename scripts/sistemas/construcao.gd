@@ -95,6 +95,8 @@ func _e_cerca(p: Vector3i) -> bool:
 	return _vivas.has(p) and _vivas[p].tipo == "cerca"
 
 func _unhandled_input(event: InputEvent) -> void:
+	if Jogo.pausado:
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R:
 		giro = (giro + 1) % 4
 
