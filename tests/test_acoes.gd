@@ -2,19 +2,25 @@ extends RefCounted
 
 const P := Vector3i(64, 30, 64)
 
+# Um jogador de verdade, do lado do bloco e com o item na mão: ação sem ninguém não existe.
 func _preparar(bloco: int, mao: StringName) -> Acoes:
-	var a := Acoes.new()
-	a.mundo = Mundo.new()
-	a.mundo.definir_bloco(P, bloco)
-	a.mao = mao
-	Jogo.mundo = a.mundo
-	Jogo.jogador = null
+	var m := Mundo.new()
+	m.definir_bloco(P, bloco)
+	var j := Jogador.new()
+	j.montar(m)
+	j.corpo.position = Vector3(P) + Vector3(-1.5, 1, 0.5)
+	Jogo.mundo = m
+	Jogo.jogador = j
 	Jogo.drops = Drops.new()
-	Jogo.inventario = Inventario.new()
-	return a
+	Jogo.inventario = j.inventario
+	if mao != &"":
+		j.inventario.adicionar(mao, 1)
+	return j.acoes
 
 func _limpar(a: Acoes) -> void:
 	Jogo.drops.free()
+	Jogo.jogador.free()
+	Jogo.jogador = null
 	a.mundo.free()
 
 func _alvo() -> Dictionary:
@@ -57,7 +63,7 @@ func test_bloco_parado_recupera() -> bool:
 	return certo
 
 func test_colocar_gasta_um_e_nao_sobrepoe() -> bool:
-	var a := _preparar(Mundo.Bloco.PEDRA, &"terra")
+	var a := _preparar(Mundo.Bloco.PEDRA, &"")
 	Jogo.inventario.adicionar(&"terra", 2)
 	var certo := a.colocar(_alvo()) == "" and a.mundo.bloco(P + Vector3i.UP) == Mundo.Bloco.TERRA
 	certo = certo and a.colocar(_alvo()) != "" and Jogo.inventario.contar(&"terra") == 1

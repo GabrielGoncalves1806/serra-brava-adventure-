@@ -41,9 +41,10 @@ Prova: a segunda pessoa pega um graveto e ele entra na mochila dela, sem aviso n
 Não fazer: pedido.
 
 ## R5 Pedido de quebrar e colocar
+Teste: `tests/test_pedidos.gd`, `tests/test_acoes.gd`
 Pode mexer: `scripts/nucleo/pedidos.gd`, `scripts/jogador/acoes.gd`, `scripts/jogador/jogador.gd`
 Fazer: o clique vira um dicionário simples (`{tipo, celula, face, item, quem}`) entregue a `Pedidos`, que confere o alcance e aplica. Sozinho, aplica na hora. O material só sai da mochila se o pedido deu certo.
-Prova: pedido longe demais ou com item errado é recusado e não gasta nada.
+Prova: pedido longe demais, com item errado ou de ninguém é recusado e não gasta nada. Tudo que a mira aceita hoje continua aceito: o alcance é medido só até o bloco mirado.
 Não fazer: rede, os outros pedidos.
 
 ## R6 Pedido do resto
