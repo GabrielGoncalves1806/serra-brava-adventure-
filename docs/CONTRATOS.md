@@ -146,4 +146,5 @@ Um item por segmento. `var dir: Vector3i`. `func receber(id) -> bool`, `func ava
 WASD mover · Shift correr · clique esq. quebrar/usar item · clique dir. colocar · E interagir · Tab inventário · 1–6 e scroll barra · Shift+scroll zoom (3ª e de cima) · botão do meio girar (de cima) · V câmera · J jornada · Q largar item · R gira a construção · F5 salvar · F6 carregar · Esc fechar/pausar
 
 Controle: analógico esq. mover (apertar = correr) · analógico dir. olhar (apertar = câmera) · RT quebrar/usar · LT colocar · A interagir · B largar · X girar a construção · Y mochila · LB/RB barra · direcional ↑↓ zoom · Back jornada · Start pausar.
-Com o cursor solto: analógico esq. move o cursor, A clica, B fecha, analógico dir. rola. Na visão de cima o analógico dir. move o cursor e LB+analógico dir. gira.
+Na visão de cima: analógico dir. move o cursor, direcional ←→ gira. Nos menus: analógico esq. move o cursor, A clica, B fecha, analógico dir. rola.
+`nucleo/controle.gd` traduz botão pra tecla que já existe; só o que se lê a cada quadro (mover, RT, LT) está no InputMap. Tem que ser o último nó da cena.
