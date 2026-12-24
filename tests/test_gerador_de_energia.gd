@@ -68,7 +68,7 @@ func test_se_alimenta_pela_esteira() -> bool:
 	_por(&"esteira", 59, 60, 1)
 	f.peca(bau).inserir(&"madeira", 3)
 	_andar(5.0)
-	var certo := f.peca(bau).conteudo() == {&"madeira": 3}  # apagado, a esteira não anda
+	var certo: bool = f.peca(bau).conteudo() == {&"madeira": 3}  # apagado, a esteira não anda
 	f.peca(g).inserir(&"madeira", 1)
 	_andar(5.0)
 	certo = certo and f.peca(bau).conteudo().is_empty() and f.peca(g).conteudo() == {&"madeira": 4}
