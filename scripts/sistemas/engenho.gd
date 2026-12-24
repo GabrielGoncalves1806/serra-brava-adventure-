@@ -13,12 +13,12 @@ var _po: CPUParticles3D
 var _mastro: MeshInstance3D  # só de quem já existia sem energia
 
 static func precisa(tipo: String) -> bool:
-	return Modelos.GIRAM.has(tipo) or Estrutura.ESTRUTURAS[tipo].has("fio")
+	return Obras.GIRAM.has(tipo) or Estrutura.ESTRUTURAS[tipo].has("fio")
 
 func _init(dona: Estrutura) -> void:
 	_dona = dona
-	if Modelos.GIRAM.has(dona.tipo):
-		var g := Modelos.girante(StringName(dona.tipo))
+	if Obras.GIRAM.has(dona.tipo):
+		var g := Obras.girante(StringName(dona.tipo))
 		_eixo = g["eixo"]
 		_voltas = g["voltas"]
 		_gira = MeshInstance3D.new()
@@ -31,7 +31,7 @@ func _init(dona: Estrutura) -> void:
 		isolador.position = dona.dados()["fio"] - Vector3(0, ALTURA_DO_ISOLADOR, 0)
 		if dona.dados().has("mastro"):
 			_mastro = MeshInstance3D.new()
-			_mastro.mesh = Modelos.mastro(dona.tipo != "esteira")
+			_mastro.mesh = Obras.mastro(dona.tipo != "esteira")
 			_mastro.position = Vector3(isolador.position.x, 0, isolador.position.z)
 			_mastro.rotation.y = -PI / 4.0
 			isolador.position = Vector3(0, isolador.position.y, 0)

@@ -1,0 +1,105 @@
+extends RefCounted
+class_name Obras
+# Os modelos das construções, montados e do tamanho que elas têm no mundo. Os GLBs vêm de Modelos.
+
+# Construção feita de mais de um GLB, ou maior que ele: [nome, escala, posição, giro em graus (opcional)].
+const OBRAS := {
+	"roda_agua": [["roda_agua", Vector3(2.6, 2.6, 1.28), Vector3(0, 0.05, 0)], ["roda_apoio", Vector3.ONE, Vector3.ZERO]],
+	"serraria": [["serraria", Vector3.ONE * 1.95, Vector3.ZERO], ["mastro", Vector3.ONE, Vector3(-0.78, 0, -0.88), -90.0]],
+	"bomba": [["bomba", Vector3.ONE, Vector3.ZERO]],
+	# a saída é +z, como na reta; o nome diz de que lado o item chega
+	"esteira_da_esquerda": [["esteira_curva_esp", Vector3.ONE, Vector3.ZERO, 90.0]],
+	"esteira_da_direita": [["esteira_curva", Vector3.ONE, Vector3.ZERO, -90.0]],
+}
+# O que gira quando trabalha: peças do primeiro GLB da obra ([] = ele todo), pivô e eixo dentro dele, voltas por segundo.
+const GIRAM := {
+	"roda_agua": [[], Vector3(0, 0.5, 0), Vector3.BACK, 0.13],
+	"serraria": [["disco", "centro"], Vector3(0.1, 0.5, 0), Vector3.BACK, 1.6],
+	"bomba": [["aro", "raio_1", "raio_2", "raio_3", "cubo", "manopla"], Vector3(0.3, 0.55, 0), Vector3.RIGHT, 0.7],
+}
+
+const TERRA_MOLHADA := {"terra_escura": "#33200f", "terra_solta": "#472c1a", "terra_clara": "#593a24"}
+
+static var _prontas: Dictionary = {}
+
+# A construção inteira numa malha só, do tamanho que ela tem no mundo.
+static func obra(id: StringName) -> ArrayMesh:
+	if id == &"calha":
+		return calha([Vector3i.LEFT, Vector3i.RIGHT])
+	if not OBRAS.has(String(id)):
+		return Modelos.malha(String(id))
+	var chave := "obra " + id
+	if not _prontas.has(chave):
+		_prontas[chave] = Modelos._juntar(_partes_da_obra(id))
+	return _prontas[chave]
+
+static func _partes_da_obra(id: StringName) -> Array:
+	return OBRAS[String(id)].map(func(p: Array) -> Array:
+		return [p[0], Transform3D(Basis(Vector3.UP, deg_to_rad(p[3] if p.size() > 3 else 0.0)) * Basis.from_scale(p[1]), p[2]), {}])
+
+# A obra sem a peça que gira, e só ela: {malha, pivo, eixo, voltas}.
+static func fixa(id: StringName) -> ArrayMesh:
+	if not GIRAM.has(String(id)):
+		return obra(id)
+	var chave := "fixa " + id
+	if not _prontas.has(chave):
+		var pecas := _partes_da_obra(id)
+		var solta: Array = GIRAM[String(id)][0]
+		if solta.is_empty():
+			pecas.remove_at(0)
+		else:
+			pecas[0].append(func(peca: String) -> bool: return not solta.has(peca))
+		_prontas[chave] = Modelos._juntar(pecas)
+	return _prontas[chave]
+
+# Sem escora quando não tem nada do lado pra ela apoiar.
+static func mastro(com_escora: bool) -> ArrayMesh:
+	if com_escora:
+		return Modelos.malha("mastro")
+	if not _prontas.has("mastro liso"):
+		_prontas["mastro liso"] = Modelos._juntar([["mastro", Transform3D(), {}, func(peca: String) -> bool: return peca != "escora"]])
+	return _prontas["mastro liso"]
+
+static func girante(id: StringName) -> Dictionary:
+	var g: Array = GIRAM[String(id)]
+	var parte: Array = _partes_da_obra(id)[0]
+	var onde: Transform3D = parte[1]
+	var chave := "girante " + id
+	if not _prontas.has(chave):
+		_prontas[chave] = Modelos._juntar([[parte[0], Transform3D(onde.basis, onde.basis * -(g[1] as Vector3)), {},
+			func(peca: String) -> bool: return g[0].is_empty() or g[0].has(peca)]])
+	return {"malha": _prontas[chave], "pivo": onde * (g[1] as Vector3), "eixo": g[2], "voltas": g[3]}
+
+# Miolo com braço pra cada lado ligado e tábua fechando os outros. Sozinha, é reta.
+static func calha(vizinhas: Array) -> ArrayMesh:
+	var chave := "calha %s" % [vizinhas]
+	if not _prontas.has(chave):
+		var pecas := [["calha_meio", Transform3D()]]
+		for d: Vector3i in Energia.LADOS:
+			pecas.append(["calha_braco" if vizinhas.has(d) else "calha_tampa", Transform3D(_pro_lado(d), Vector3.ZERO)])
+		_prontas[chave] = Modelos._juntar(pecas)
+	return _prontas[chave]
+
+static func _pro_lado(d: Vector3i) -> Basis:  # leva +x pra d
+	return Basis(Vector3.UP, atan2(-d.z, d.x))
+
+# O espelho d'água dela, e a cascatinha nos lados em que desce um degrau.
+static func agua_da_calha(vizinhas: Array, desce: Array) -> ArrayMesh:
+	var chave := "agua %s %s" % [vizinhas, desce]
+	if not _prontas.has(chave):
+		var m := Malha.new()
+		var azul := Color("#4aa8dc")
+		var y := 0.2
+		var quadro := func(d: Vector3i, p: Array, cor: Color) -> void:
+			for k: Array in [[0, 1, 2], [0, 2, 3]]:
+				m.triangulo(_pro_lado(d) * p[k[0]], _pro_lado(d) * p[k[1]], _pro_lado(d) * p[k[2]], cor)
+		quadro.call(Vector3i.RIGHT, [Vector3(-.2, y, -.2), Vector3(.2, y, -.2), Vector3(.2, y, .2), Vector3(-.2, y, .2)], azul)
+		for d: Vector3i in vizinhas:
+			quadro.call(d, [Vector3(.2, y, -.17), Vector3(.5, y, -.17), Vector3(.5, y, .17), Vector3(.2, y, .17)], azul.lightened(0.08))
+		for d: Vector3i in desce:
+			quadro.call(d, [Vector3(.5, y, -.17), Vector3(.56, y - 1.0, -.2), Vector3(.56, y - 1.0, .2), Vector3(.5, y, .17)], azul.lightened(0.3))
+		_prontas[chave] = m.fechar(null, Malha.material_polido())
+	return _prontas[chave]
+
+static func canteiro(molhado: bool) -> ArrayMesh:
+	return Modelos.tingida("canteiro", TERRA_MOLHADA) if molhado else Modelos.malha("canteiro")

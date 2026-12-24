@@ -8,6 +8,7 @@ const LADOS: Array[Vector3i] = [Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD,
 
 var _fios: Dictionary = {}     # célula -> {célula da outra ponta: true}, anotado dos dois lados
 var _ligadas: Dictionary = {}  # célula de quem tem energia agora
+var _molhadas: Dictionary = {} # célula de calha e canteiro com água
 
 # "" = pode.
 func pode_ligar(a: Estrutura, b: Estrutura) -> String:
@@ -75,6 +76,7 @@ func fios() -> Array[Array]:
 func limpar() -> void:
 	_fios.clear()
 	_ligadas.clear()
+	_molhadas.clear()
 
 # Sai de cada fonte e anda pelos fios, e de esteira em esteira, até acabar.
 func recalcular(todas: Array) -> void:
@@ -94,6 +96,37 @@ func recalcular(todas: Array) -> void:
 			if outra != null and not _ligadas.has(outra.celula):
 				_ligadas[outra.celula] = true
 				fila.append(outra)
+	_regar(todas, em)
+
+# Da bomba ligada, de calha em calha, até os canteiros. Canteiro não passa água adiante.
+func _regar(todas: Array, em: Dictionary) -> void:
+	_molhadas.clear()
+	var fila: Array = todas.filter(func(e: Estrutura) -> bool: return e.tipo == "bomba" and energizado(e))
+	while not fila.is_empty():
+		var e: Estrutura = fila.pop_back()
+		for d in LADOS:
+			var outra := calha_ao_lado(em, e.celula, d)
+			if outra == null and e.tipo == "calha" and em.get(e.celula + d) != null and em[e.celula + d].tipo == "canteiro":
+				_molhadas[e.celula + d] = true
+			elif outra != null and not _molhadas.has(outra.celula):
+				_molhadas[outra.celula] = true
+				fila.append(outra)
+
+# A calha ligada na célula por aquele lado: no mesmo nível, ou um degrau pra cima ou pra baixo.
+static func calha_ao_lado(em: Dictionary, c: Vector3i, d: Vector3i) -> Estrutura:
+	for y: Vector3i in [Vector3i.ZERO, Vector3i.UP, Vector3i.DOWN]:
+		var outra: Estrutura = em.get(c + d + y) as Estrutura
+		if outra != null and outra.tipo == "calha":
+			var canto := c + y if y == Vector3i.UP else c + d  # por onde a água passa de um nível pro outro
+			if y == Vector3i.ZERO or not Jogo.mundo.solido(canto):
+				return outra
+	return null
+
+func molhado(e: Estrutura) -> bool:
+	return _molhadas.has(e.celula)
+
+func molhadas() -> Array:
+	return _molhadas.keys()
 
 # Esteira passa energia por contato, pra outra esteira e pra máquina, e recebe também.
 func _encostadas(e: Estrutura, em: Dictionary) -> Array:

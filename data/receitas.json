@@ -420,6 +420,32 @@
     "desc": "Leva itens de uma máquina ou baú pra outro. A seta mostra o sentido"
   },
   {
+    "id": "bomba",
+    "saida": "bomba",
+    "qtd": 1,
+    "custo": {
+      "tabua": 2,
+      "lingote_cobre": 3,
+      "engrenagem": 1
+    },
+    "estacao": "workshop",
+    "requer_objetivo": "obj_08",
+    "exige": null,
+    "desc": "Encostada na água e com energia, enche as calhas"
+  },
+  {
+    "id": "calha",
+    "saida": "calha",
+    "qtd": 4,
+    "custo": {
+      "tabua": 3
+    },
+    "estacao": "workshop",
+    "requer_objetivo": "obj_08",
+    "exige": null,
+    "desc": "Leva a água da bomba até a horta. Canteiro encostado cresce bem mais rápido"
+  },
+  {
     "id": "fio_cobre",
     "saida": "fio_cobre",
     "qtd": 2,

@@ -34,6 +34,10 @@ func encaixe(id: StringName, mirada: Vector3i, dir: int, de: Vector3) -> Diction
 		if _mundo.bloco(mirada) == Mundo.Bloco.AR and _mundo.bloco(mirada + Vector3i.DOWN) == Mundo.Bloco.AGUA:
 			mirada += Vector3i.DOWN
 		dir = maxi(0, GIRO_DO_RIO.find(_mundo.correnteza(mirada)))
+	elif Estrutura.ESTRUTURAS[String(id)].has("na_beira"):
+		for giro_dela in 4:
+			if _tem_agua(mirada - Esteira.DIRECOES[giro_dela]):  # o cano que puxa fica atrás
+				dir = giro_dela
 	var t := Estrutura.tamanho(id, dir)
 	for e: int in [0, 2]:
 		if t[e] % 2 == 1:
@@ -42,10 +46,16 @@ func encaixe(id: StringName, mirada: Vector3i, dir: int, de: Vector3) -> Diction
 			mirada[e] -= t[e] - 1
 	return {"p": mirada, "dir": dir}
 
+# Água do lado, no nível do pé ou rente à margem.
+func _tem_agua(c: Vector3i) -> bool:
+	return _mundo.bloco(c) == Mundo.Bloco.AGUA or _mundo.bloco(c + Vector3i.DOWN) == Mundo.Bloco.AGUA and not _mundo.solido(c)
+
 # "" = pode. p é o menor canto.
 func pode_colocar(id: StringName, p: Vector3i, dir := 0) -> String:
 	var t := Estrutura.tamanho(id, dir)
 	var na_agua: bool = Estrutura.ESTRUTURAS[String(id)].has("na_agua")
+	if Estrutura.ESTRUTURAS[String(id)].has("na_beira") and not LADOS.any(func(d: Vector3i) -> bool: return _tem_agua(p + d)):
+		return "Precisa ficar encostada na água"
 	for x in t.x:
 		for z in t.z:
 			var pe := p + Vector3i(x, 0, z)
@@ -88,8 +98,7 @@ func _erguer(id: StringName, p: Vector3i, dir: int) -> void:
 	e.destruido.connect(_ao_destruir)
 	_vivas[p] = e
 	add_child(e)
-	_ligar_cercas(p)
-	_curvar_esteiras(p)
+	Emendas.refazer(self, p)
 	_anotar_fogueiras()
 	entrou.emit(e)
 
@@ -122,31 +131,10 @@ func _anotar_fogueiras() -> void:
 
 func _ao_destruir(o: ObjetoMundo) -> void:
 	_vivas.erase(o.celula)
-	_ligar_cercas(o.celula)
-	_curvar_esteiras(o.celula)
+	o.arrancar()  # larga as células antes de acertar as vizinhas
+	Emendas.refazer(self, o.celula)
 	_anotar_fogueiras()
 	saiu.emit(o as Estrutura, true)
-
-func _ligar_cercas(p: Vector3i) -> void:
-	for c: Vector3i in [p] + LADOS.map(func(d: Vector3i) -> Vector3i: return p + d):
-		if _e_cerca(c):
-			_vivas[c].ligar_cerca(LADOS.filter(func(d: Vector3i) -> bool: return _e_cerca(c + d)))
-
-# Esteira que só recebe de um lado vira curva. Vindo de trás, ou dos dois lados, é reta.
-func _curvar_esteiras(p: Vector3i) -> void:
-	for c: Vector3i in [p] + LADOS.map(func(d: Vector3i) -> Vector3i: return p + d):
-		if _vivas.has(c) and _vivas[c].tipo == "esteira":
-			var frente: Vector3i = Esteira.DIRECOES[_vivas[c].giro]
-			var esquerda := Vector3i(-frente.z, 0, frente.x)
-			var chega := func(de: Vector3i) -> bool:
-				var outra: Estrutura = _vivas.get(c + de)
-				return outra != null and outra.tipo == "esteira" and Esteira.DIRECOES[outra.giro] == -de
-			var atras: bool = chega.call(-frente) or em(c - frente) != null and em(c - frente).dados().get("peca", "") in ["maquina", "bau"]
-			var lados := [chega.call(esquerda), chega.call(-esquerda)]
-			_vivas[c].curvar(&"esteira" if atras or lados[0] == lados[1] else (&"esteira_da_esquerda" if lados[0] else &"esteira_da_direita"))
-
-func _e_cerca(p: Vector3i) -> bool:
-	return _vivas.has(p) and _vivas[p].tipo == "cerca"
 
 func _unhandled_input(event: InputEvent) -> void:
 	if Jogo.pausado:
@@ -164,7 +152,7 @@ func _process(_dt: float) -> void:
 	var onde := encaixe(id, j.alvo["bloco"] + j.alvo["normal"], giro, j.corpo.position)
 	var t := Estrutura.tamanho(id, onde["dir"])
 	_fantasma.visible = true
-	_fantasma.mesh = Modelos.obra(id)
+	_fantasma.mesh = Obras.obra(id)
 	_fantasma.position = Vector3(onde["p"]) + Vector3(t.x / 2.0, 0.01, t.z / 2.0)
 	_fantasma.rotation.y = onde["dir"] * PI / 2.0
 	_tinta.albedo_color = Color(0.3, 1, 0.4, 0.45) if pode_colocar(id, onde["p"], onde["dir"]) == "" else Color(1, 0.25, 0.2, 0.45)

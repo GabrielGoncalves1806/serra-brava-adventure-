@@ -124,6 +124,14 @@
     "n": "Baú",
     "place": 1
   },
+  "bomba": {
+    "n": "Bomba d’água",
+    "place": 1
+  },
+  "calha": {
+    "n": "Calha",
+    "place": 1
+  },
   "oficina": {
     "n": "Oficina mecânica",
     "place": 1

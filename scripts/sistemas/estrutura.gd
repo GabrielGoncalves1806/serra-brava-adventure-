@@ -23,6 +23,9 @@ const ESTRUTURAS := {
 		"caixa": Vector3(.9, .75, .7), "peca": "bau"},
 	"esteira": {"nome": "esteira", "vida": 4, "ferramenta": "axe", "solta": {"esteira": 1},
 		"caixa": Vector3(.9, .4, 1), "fio": Vector3(-0.46, 2.03, -0.46), "mastro": true, "usa": true, "peca": "esteira"},
+	"bomba": {"nome": "bomba", "vida": 6, "altura": 1, "ferramenta": "axe", "solta": {"bomba": 1},
+		"caixa": Vector3(.9, 1.15, .9), "na_beira": true, "fio": Vector3(0, 1.38, 0), "usa": true},
+	"calha": {"nome": "calha", "vida": 3, "ferramenta": "axe", "solta": {"calha": 1}, "caixa": Vector3(1, .32, 1)},
 	"canteiro": {"nome": "canteiro", "vida": 3, "ferramenta": "hoe", "solta": {}, "caixa": Vector3(1, .3, 1)},
 }
 
@@ -34,6 +37,7 @@ const MEIO_CRESCIDA := 0.4
 var cultura := ""  # "" = canteiro vazio
 var plantado_em := 0.0
 var _planta: MeshInstance3D
+var _agua: MeshInstance3D  # a que corre na calha
 var _estagio := 0  # 1 = broto, 2 = meio, 3 = pronta
 
 func dados() -> Dictionary:
@@ -71,7 +75,7 @@ func ponta() -> Vector3:
 	return position + Basis(Vector3.UP, giro * PI / 2.0) * (dados().get("fio", Vector3.ZERO) as Vector3)
 
 func _visual() -> void:
-	_malha.mesh = Modelos.fixa(StringName(tipo))
+	_malha.mesh = Obras.fixa(StringName(tipo))
 	if Engenho.precisa(tipo):
 		_malha.add_child(Engenho.new(self))  # gira junto com ela
 	if tipo == "esteira":
@@ -90,8 +94,17 @@ func ligar_cerca(vizinhas: Array) -> void:
 	_malha.rotation.y = 0.0
 	_malha.mesh = Modelos.cerca(vizinhas)
 
+func ligar_calha(vizinhas: Array, desce: Array) -> void:
+	_malha.rotation.y = 0.0
+	_malha.mesh = Obras.calha(vizinhas)
+	if _agua == null:
+		_agua = MeshInstance3D.new()
+		_agua.visible = false
+		add_child(_agua)
+	_agua.mesh = Obras.agua_da_calha(vizinhas, desce)
+
 func curvar(modelo: StringName) -> void:
-	_malha.mesh = Modelos.obra(modelo)
+	_malha.mesh = Obras.obra(modelo)
 
 func texto_acao() -> String:
 	if tipo == "esteira":
@@ -166,3 +179,7 @@ func _process(dt: float) -> void:
 	super(dt)
 	if _planta != null:
 		_mostrar_planta()
+	if tipo == "calha" and _agua != null:
+		_agua.visible = Jogo.fabrica != null and Jogo.fabrica.energia.molhado(self)
+	elif tipo == "canteiro":
+		_malha.mesh = Obras.canteiro(Jogo.fabrica != null and Jogo.fabrica.energia.molhado(self))

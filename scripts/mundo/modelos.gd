@@ -26,72 +26,12 @@ const ITENS := {
 	"picareta4": ["picareta_metal", {}],
 }
 
-# Construção feita de mais de um GLB, ou maior que ele: [nome, escala, posição, giro em graus (opcional)].
-const OBRAS := {
-	"roda_agua": [["roda_agua", Vector3(2.6, 2.6, 1.28), Vector3(0, 0.05, 0)], ["roda_apoio", Vector3.ONE, Vector3.ZERO]],
-	"serraria": [["serraria", Vector3.ONE * 1.95, Vector3.ZERO], ["mastro", Vector3.ONE, Vector3(-0.78, 0, -0.88), -90.0]],
-	# a saída é +z, como na reta; o nome diz de que lado o item chega
-	"esteira_da_esquerda": [["esteira_curva_esp", Vector3.ONE, Vector3.ZERO, 90.0]],
-	"esteira_da_direita": [["esteira_curva", Vector3.ONE, Vector3.ZERO, -90.0]],
-}
-# O que gira quando trabalha: peças do primeiro GLB da obra ([] = ele todo), pivô e eixo dentro dele, voltas por segundo.
-const GIRAM := {
-	"roda_agua": [[], Vector3(0, 0.5, 0), Vector3.BACK, 0.13],
-	"serraria": [["disco", "centro"], Vector3(0.1, 0.5, 0), Vector3.BACK, 1.6],
-}
-
 static var _prontos: Dictionary = {}
 
 static func malha(nome: String) -> ArrayMesh:
 	if not _prontos.has(nome):
 		_prontos[nome] = _juntar([[nome, Transform3D()]])
 	return _prontos[nome]
-
-# A construção inteira numa malha só, do tamanho que ela tem no mundo.
-static func obra(id: StringName) -> ArrayMesh:
-	if not OBRAS.has(String(id)):
-		return malha(String(id))
-	var chave := "obra " + id
-	if not _prontos.has(chave):
-		_prontos[chave] = _juntar(_partes_da_obra(id))
-	return _prontos[chave]
-
-static func _partes_da_obra(id: StringName) -> Array:
-	return OBRAS[String(id)].map(func(p: Array) -> Array:
-		return [p[0], Transform3D(Basis(Vector3.UP, deg_to_rad(p[3] if p.size() > 3 else 0.0)) * Basis.from_scale(p[1]), p[2]), {}])
-
-# A obra sem a peça que gira, e só ela: {malha, pivo, eixo, voltas}.
-static func fixa(id: StringName) -> ArrayMesh:
-	if not GIRAM.has(String(id)):
-		return obra(id)
-	var chave := "fixa " + id
-	if not _prontos.has(chave):
-		var pecas := _partes_da_obra(id)
-		var solta: Array = GIRAM[String(id)][0]
-		if solta.is_empty():
-			pecas.remove_at(0)
-		else:
-			pecas[0].append(func(peca: String) -> bool: return not solta.has(peca))
-		_prontos[chave] = _juntar(pecas)
-	return _prontos[chave]
-
-# Sem escora quando não tem nada do lado pra ela apoiar.
-static func mastro(com_escora: bool) -> ArrayMesh:
-	if com_escora:
-		return malha("mastro")
-	if not _prontos.has("mastro liso"):
-		_prontos["mastro liso"] = _juntar([["mastro", Transform3D(), {}, func(peca: String) -> bool: return peca != "escora"]])
-	return _prontos["mastro liso"]
-
-static func girante(id: StringName) -> Dictionary:
-	var g: Array = GIRAM[String(id)]
-	var parte: Array = _partes_da_obra(id)[0]
-	var onde: Transform3D = parte[1]
-	var chave := "girante " + id
-	if not _prontos.has(chave):
-		_prontos[chave] = _juntar([[parte[0], Transform3D(onde.basis, onde.basis * -(g[1] as Vector3)), {},
-			func(peca: String) -> bool: return g[0].is_empty() or g[0].has(peca)]])
-	return {"malha": _prontos[chave], "pivo": onde * (g[1] as Vector3), "eixo": g[2], "voltas": g[3]}
 
 # O mesmo modelo com outras cores: {material do GLB: cor}.
 static func tingida(nome: String, cores: Dictionary) -> ArrayMesh:
@@ -103,6 +43,8 @@ static func tingida(nome: String, cores: Dictionary) -> ArrayMesh:
 static func item(id: StringName) -> ArrayMesh:
 	if id == &"cerca":  # poste sozinho parece estaca
 		return cerca([Vector3i.LEFT, Vector3i.RIGHT])
+	if id == &"calha":
+		return Obras.calha([Vector3i.LEFT, Vector3i.RIGHT])
 	var chave := "item " + id
 	if not _prontos.has(chave):
 		var forma: Array = ITENS.get(String(id), [String(id), {}])

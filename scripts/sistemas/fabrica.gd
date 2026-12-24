@@ -2,6 +2,8 @@ extends Node
 class_name Fabrica
 # O único lugar que faz a produção andar. O desenho só lê daqui.
 
+const IRRIGADA := 1.8  # vezes mais rápido
+
 signal rede_mudou  # fio novo, fio solto ou energia que chegou ou acabou
 
 var energia := Energia.new()
@@ -36,6 +38,10 @@ func passo(dt: float) -> void:
 			_levar(c, _pecas[c], dt)
 	if not _fila.is_empty():
 		_apanhar_do_chao()
+	for c: Vector3i in energia.molhadas():
+		var e := _construcao.em(c)
+		if e != null and e.cultura != "" and e.crescimento() < 1.0:
+			e.plantado_em -= (IRRIGADA - 1.0) * dt
 
 func _levar(c: Vector3i, e: Esteira, dt: float) -> void:
 	e.avancar(dt)
