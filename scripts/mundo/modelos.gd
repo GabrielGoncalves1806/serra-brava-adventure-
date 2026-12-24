@@ -81,14 +81,35 @@ static func _juntar(modelos: Array) -> ArrayMesh:
 		cena.free()
 	return acesa.fechar(polida.fechar(fosca.fechar(), Malha.material_polido()), Malha.material_aceso())
 
+# Modelo de bicho, com as peças soltas pra animar: {nome: {malha, pivo}}.
+static func partes(nome: String) -> Dictionary:
+	var chave := "partes " + nome
+	if not _prontos.has(chave):
+		var cena: Node = load("res://assets/modelos/%s.glb" % nome).instantiate()
+		var pecas := {}
+		for grupo: Node3D in cena.find_child(nome, true, false).get_children():
+			var onde := _na_cena(grupo)
+			var fosca := Malha.new()
+			var polida := Malha.new()
+			var acesa := Malha.new()
+			_somar(grupo, onde.affine_inverse(), {}, fosca, polida, acesa)
+			pecas[String(grupo.name)] = {"pivo": onde.origin,
+				"malha": acesa.fechar(polida.fechar(fosca.fechar(), Malha.material_polido()), Malha.material_aceso())}
+		cena.free()
+		_prontos[chave] = pecas
+	return _prontos[chave]
+
+static func _na_cena(no: Node3D) -> Transform3D:
+	var onde := no.transform
+	var pai := no.get_parent()
+	while pai is Node3D:
+		onde = (pai as Node3D).transform * onde
+		pai = pai.get_parent()
+	return onde
+
 static func _somar(cena: Node, base: Transform3D, cores: Dictionary, fosca: Malha, polida: Malha, acesa: Malha) -> void:
 	for peca: MeshInstance3D in cena.find_children("*", "MeshInstance3D", true, false):
-		var onde := peca.transform
-		var pai := peca.get_parent()
-		while pai is Node3D:
-			onde = (pai as Node3D).transform * onde
-			pai = pai.get_parent()
-		onde = base * onde
+		var onde := base * _na_cena(peca)
 		for s in peca.mesh.get_surface_count():
 			var mat: BaseMaterial3D = peca.mesh.surface_get_material(s)
 			var destino := acesa if mat.emission_enabled else (polida if mat.roughness < 0.6 else fosca)

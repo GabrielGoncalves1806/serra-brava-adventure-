@@ -1,0 +1,99 @@
+extends Node3D
+class_name Fauna
+# Quem nasce, quem some e quem está perto de quem.
+
+const MAXIMO := 10
+const SOME_A := 45.0
+const SORTEIO := ["coelho", "coelho", "cervo", "javali"]
+
+var bichos: Array[Animal] = []
+var sorte := RandomNumberGenerator.new()
+var _mundo: Mundo
+var _nasce_em := 0.0
+var _bandos := 0
+
+func montar(mundo: Mundo) -> void:
+	_mundo = mundo
+
+func criar(especie: String, onde: Vector3) -> Animal:
+	return _entrar(Animal.new(), especie, onde)
+
+func _entrar(a: Animal, especie: String, onde: Vector3) -> Animal:
+	a.configurar(especie, onde, self, _mundo)
+	a.morreu.connect(func(quem: Animal) -> void: bichos.erase(quem))
+	bichos.append(a)
+	add_child(a)
+	return a
+
+func _physics_process(dt: float) -> void:
+	if Jogo.jogador == null:
+		return
+	for a: Animal in bichos.duplicate():
+		if _distancia(a.corpo.position, Jogo.jogador.corpo.position) > SOME_A:
+			sumir(a)
+	_nasce_em -= dt
+	if _nasce_em <= 0:
+		_nasce_em = sorte.randf_range(8.0, 15.0)
+		if bichos.size() < MAXIMO - 2:
+			_nascer_bando(SORTEIO[sorte.randi() % SORTEIO.size()])
+
+func sumir(a: Animal) -> void:
+	bichos.erase(a)
+	a.queue_free()
+
+func _nascer_bando(especie: String) -> void:
+	var primeiro: Variant = lugar(Jogo.jogador.corpo.position, 10.0, 32.0, 5.0)
+	if primeiro == null:
+		return
+	_bandos += 1
+	for i in 2 if especie == "javali" else sorte.randi_range(2, 3):
+		var onde: Variant = primeiro if i == 0 else lugar(primeiro, 1.4, 3.6, 5.0)
+		if onde != null and bichos.size() < MAXIMO:
+			var a := criar(especie, onde)
+			a.bando = _bandos
+			a.lider = i == 0
+
+# Um canto livre em volta de `centro`, em terra e longe de fogueira; null se não achou.
+func lugar(centro: Vector3, de: float, ate: float, longe_do_fogo: float) -> Variant:
+	for tentativa in 24:
+		var giro := sorte.randf() * TAU
+		var p := centro + Vector3(cos(giro), 0, sin(giro)) * sorte.randf_range(de, ate)
+		var c := Vector3i(floori(p.x), 0, floori(p.z))
+		if c.x < 1 or c.z < 1 or c.x > Mundo.TAM.x - 2 or c.z > Mundo.TAM.z - 2 or _mundo.bloco(Vector3i(c.x, Mundo.NIVEL_AGUA, c.z)) == Mundo.Bloco.AGUA:
+			continue
+		var chao := _mundo.altura(c.x, c.z)
+		var livre := not _mundo.barra(Vector3i(c.x, chao, c.z)) and absf(chao - centro.y) <= 4.0
+		if livre and fogo_perto(Vector3(p.x, chao, p.z), longe_do_fogo) == null:
+			return Vector3(c.x + 0.5, chao, c.z + 0.5)
+	return null
+
+func fogo_perto(p: Vector3, raio: float) -> Variant:
+	for f: Vector3 in Jogo.construcao.fogueiras() if Jogo.construcao != null else []:
+		if _distancia(f, p) < raio:
+			return f
+	return null
+
+# De quem um bicho arisco foge agora, ou null.
+func perigo_perto(a: Animal) -> Variant:
+	if Jogo.jogador != null and _distancia(a.corpo.position, Jogo.jogador.corpo.position) < Animal.MEDO:
+		return Jogo.jogador.corpo.position
+	return null
+
+func lider_de(a: Animal) -> Animal:
+	if a.bando != 0 and not a.lider:
+		for outro in bichos:
+			if outro.bando == a.bando and outro.lider:
+				return outro
+	return null
+
+# O primeiro bicho que o raio acerta: {bicho, distancia}, ou {}.
+func no_raio(origem: Vector3, dir: Vector3, alcance: float) -> Dictionary:
+	var melhor := {}
+	for a in bichos:
+		var ponto: Variant = a.caixa().intersects_ray(origem, dir)
+		if ponto != null and origem.distance_to(ponto) < (melhor["distancia"] if not melhor.is_empty() else alcance):
+			melhor = {"bicho": a, "distancia": origem.distance_to(ponto)}
+	return melhor
+
+static func _distancia(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()

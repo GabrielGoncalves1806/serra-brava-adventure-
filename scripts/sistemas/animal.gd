@@ -1,0 +1,215 @@
+extends Node3D
+class_name Animal
+# Bicho solto pela ilha: anda com o mesmo corpo do jogador, decide o que fazer e apanha.
+
+signal morreu(animal: Animal)
+
+enum Estado { PASTA, ANDA, FOGE, ATACA }
+
+const MEDO := 5.8        # a que distância coelho e cervo disparam
+const SOSSEGA := 11.0    # e a que distância param de correr
+const BRABEZA_S := 12.0  # quanto dura a raiva do javali
+const EMPURRAO_S := 0.18
+const PARTES := ["corpo", "cabeca", "perna_1", "perna_2", "perna_3", "perna_4"]
+# passeio e corrida em m/s; arisco = foge do jogador; carne = quantas solta
+const ESPECIES := {
+	"coelho": {"arisco": true, "passeio": 1.45, "corrida": 4.2, "carne": 1, "caixa": Vector3(.45, .6, .65), "pulo": .14},
+	"cervo": {"arisco": true, "passeio": 1.45, "corrida": 5.3, "carne": 2, "caixa": Vector3(.8, 1.8, 1.4), "pulo": .05},
+	"javali": {"arisco": false, "passeio": 1.15, "corrida": 3.7, "carne": 1, "caixa": Vector3(.8, 1.05, 1.4), "pulo": .03,
+		"dano": 7.0, "intervalo": 1.4, "bote": 1.35},
+}
+
+var especie: String
+var vida := 1.0
+var estado := Estado.PASTA
+var corpo := CorpoVoxel.new()
+var bando := 0
+var lider := false
+var foge_de := Vector3.ZERO
+var fauna: Fauna
+var _destino := Vector3.ZERO
+var _pensa_em := 0.0
+var _brabo := 0.0
+var _morde_em := 0.0
+var _empurrao := 0.0
+var _empurra_de := Vector3.ZERO
+var _desvio := 0.0       # segundos contornando o que está na frente
+var _lado := 1.0
+var _de := Vector3.ZERO
+var _modelo := Node3D.new()
+var _partes: Dictionary = {}
+var _passo := 0.0
+var _ritmo := 0.0        # 0 = parado, 1 = correndo
+var _treme := 0.0
+
+func dados() -> Dictionary:
+	return ESPECIES[especie]
+
+func vida_cheia() -> float:
+	return Dados.const_("animais_vida")[especie]
+
+func configurar(nova: String, onde: Vector3, da_fauna: Fauna, mundo: Mundo) -> void:
+	especie = nova
+	fauna = da_fauna
+	vida = vida_cheia()
+	var caixa_dele: Vector3 = dados()["caixa"]
+	corpo.mundo = mundo
+	corpo.largura = minf(caixa_dele.x, 0.8)
+	corpo.altura = minf(caixa_dele.y, 1.8)
+	corpo.position = onde
+	corpo.top_level = true
+	add_child(corpo)
+	add_child(_modelo)
+	for nome: String in PARTES:
+		var peca: Dictionary = Modelos.partes(especie)[nome]
+		var m := MeshInstance3D.new()
+		m.mesh = peca["malha"]
+		m.position = peca["pivo"]
+		_modelo.add_child(m)
+		_partes[nome] = m
+	_de = onde
+	position = onde
+	_modelo.rotation.y = fauna.sorte.randf() * TAU
+	_pensa_em = fauna.sorte.randf() * 2.0
+
+func caixa() -> AABB:
+	var t: Vector3 = dados()["caixa"]
+	var lado := maxf(t.x, t.z * 0.75)  # ele gira; a caixa não
+	return AABB(corpo.position - Vector3(lado / 2, 0, lado / 2), Vector3(lado, t.y, lado))
+
+func _physics_process(dt: float) -> void:
+	_pensa_em -= dt
+	_morde_em -= dt
+	_brabo = maxf(0.0, _brabo - dt)
+	var quer := _decidir(dt)
+	if _empurrao > 0:
+		_empurrao -= dt
+		quer = _longe_de(_empurra_de) * 7.0
+	quer = _desviar(quer, dt)
+	_de = corpo.position
+	corpo.mover(quer, dt)
+	var andou := Vector2(corpo.position.x - _de.x, corpo.position.z - _de.z).length()
+	if quer.length() > 0.5 and andou < quer.length() * dt * 0.3 and _desvio <= 0:
+		_desvio = 0.7
+		_lado = -1.0 if fauna.sorte.randf() < 0.5 else 1.0
+	_ritmo = lerpf(_ritmo, clampf(quer.length() / 4.0, 0.0, 1.0), minf(1.0, dt * 8.0))
+	if quer.length() > 0.1:
+		_virar(quer, dt)
+
+# Devolve a velocidade desejada. Lobo tem a dele.
+func _decidir(_dt: float) -> Vector3:
+	if dados()["arisco"]:
+		var perigo: Variant = fauna.perigo_perto(self)
+		if perigo != null:
+			assustar(perigo)
+		if estado == Estado.FOGE:
+			if _ate(foge_de).length() < SOSSEGA:
+				return _longe_de(foge_de) * dados()["corrida"]
+			_pastar()
+	elif _brabo > 0 and Jogo.jogador != null and _ate(Jogo.jogador.corpo.position).length() < 9.0:
+		estado = Estado.ATACA
+		return _investir()
+	elif estado == Estado.ATACA:
+		_pastar()
+	return _passear()
+
+func _passear() -> Vector3:
+	if _pensa_em <= 0:
+		_pensa_em = fauna.sorte.randf_range(1.8, 4.8)
+		if fauna.sorte.randf() < 0.38:
+			estado = Estado.PASTA
+		else:
+			var giro := fauna.sorte.randf() * TAU
+			_ir_pra(corpo.position + Vector3(cos(giro), 0, sin(giro)) * fauna.sorte.randf_range(2.0, 7.0))
+	var chefe := fauna.lider_de(self)
+	if chefe != null and _ate(chefe.corpo.position).length() > 2.8:
+		_ir_pra(chefe.corpo.position + Vector3(fauna.sorte.randf_range(-0.9, 0.9), 0, fauna.sorte.randf_range(-0.9, 0.9)))
+	if estado != Estado.ANDA:
+		return Vector3.ZERO
+	var falta := _ate(_destino)
+	if falta.length() < 0.45:
+		_pastar()
+		return Vector3.ZERO
+	return falta.normalized() * dados()["passeio"]
+
+func _investir() -> Vector3:
+	var alvo: Vector3 = Jogo.jogador.corpo.position
+	var falta := _ate(alvo)
+	if falta.length() < dados()["bote"]:
+		if _morde_em <= 0 and absf(alvo.y - corpo.position.y) < 1.5:
+			_morde_em = dados()["intervalo"]
+			Jogo.jogador.ferir(dados()["dano"])
+		return Vector3.ZERO
+	return falta.normalized() * dados()["corrida"]
+
+func assustar(de: Vector3, espalhar := true) -> void:
+	estado = Estado.FOGE
+	foge_de = de
+	if espalhar and bando != 0:
+		for outro: Animal in fauna.bichos:
+			if outro != self and outro.bando == bando and outro.estado != Estado.FOGE and _ate(outro.corpo.position).length() < 8.0:
+				outro.assustar(de, false)
+
+func apanhar(dano: float, de: Vector3) -> void:
+	vida -= dano
+	_empurrao = EMPURRAO_S
+	_empurra_de = de
+	_treme = 0.25
+	Lascas.do_objeto(get_parent(), especie, corpo.position + Vector3(0, dados()["caixa"].y * 0.6, 0), _longe_de(de), vida <= 0)
+	if vida <= 0:
+		Jogo.drops.soltar(&"carne", dados()["carne"], corpo.position + Vector3(0, 0.4, 0))
+		morreu.emit(self)
+		queue_free()
+	elif dados()["arisco"]:
+		assustar(de)
+	else:
+		_brabo = BRABEZA_S
+
+func _pastar() -> void:
+	estado = Estado.PASTA
+
+func _ir_pra(p: Vector3) -> void:
+	estado = Estado.ANDA
+	_destino = p
+
+func _ate(p: Vector3) -> Vector3:
+	return Vector3(p.x - corpo.position.x, 0, p.z - corpo.position.z)
+
+func _longe_de(p: Vector3) -> Vector3:
+	var d := -_ate(p)
+	return d.normalized() if d.length() > 0.01 else Vector3(cos(_passo), 0, sin(_passo))
+
+# Bateu em parede, água ou beirada do mapa: contorna por um tempinho.
+func _desviar(quer: Vector3, dt: float) -> Vector3:
+	_desvio -= dt
+	if quer == Vector3.ZERO:
+		return quer
+	if _desvio > 0:
+		quer = quer.rotated(Vector3.UP, _lado * 1.3)
+	for tentativa: float in [0.0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4, PI]:
+		var dir := quer.rotated(Vector3.UP, tentativa * _lado)
+		# o passo de agora e um pouco à frente: só o de longe deixa cortar quina de lago
+		if not _molha(corpo.position + dir * dt) and not _molha(corpo.position + dir * dt * 1.5 + dir.normalized() * 0.5):
+			return dir
+	return Vector3.ZERO
+
+func _molha(p: Vector3) -> bool:
+	var c := Vector3i(floori(p.x), Mundo.NIVEL_AGUA, floori(p.z))
+	return not Mundo.dentro(c) or corpo.mundo.bloco(c) == Mundo.Bloco.AGUA
+
+func _virar(pra: Vector3, dt: float) -> void:
+	_modelo.rotation.y = lerp_angle(_modelo.rotation.y, atan2(pra.x, pra.z), minf(1.0, dt * 8.0))
+
+# Desenho: entre dois passos da física, como o jogador.
+func _process(dt: float) -> void:
+	var onde := _de.lerp(corpo.position, Engine.get_physics_interpolation_fraction())
+	position = Vector3(onde.x, lerpf(position.y, onde.y, 1.0 - exp(-14.0 * dt)), onde.z)
+	_passo += dt * lerpf(5.0, 17.0, _ritmo)
+	var abre := sin(_passo) * 0.75 * minf(1.0, _ritmo * 2.2)
+	for i in 4:
+		_partes[PARTES[i + 2]].rotation.x = abre if i == 0 or i == 3 else -abre
+	_modelo.position.y = absf(sin(_passo)) * dados()["pulo"] * _ritmo * 2.0
+	var baixa := 0.75 + 0.1 * sin(_passo * 0.8) if estado == Estado.PASTA else -0.08
+	_partes["cabeca"].rotation.x = lerpf(_partes["cabeca"].rotation.x, baixa, minf(1.0, dt * 4.0))
+	_treme = maxf(0.0, _treme - dt)
+	_modelo.rotation.z = sin(_treme * 60.0) * _treme * 0.8

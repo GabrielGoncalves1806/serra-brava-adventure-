@@ -7,6 +7,7 @@ var jogador: Jogador
 var inventario: Inventario
 var drops: Drops
 var construcao: Construcao
+var fauna: Fauna
 var concluidos: Array = []  # ids de objetivos; até o M6 existir, todos contam como feitos
 var pausado := false
 

@@ -21,8 +21,11 @@ var interacao := Interacao.new(self)
 var contorno := Contorno.new()
 var alvo: Dictionary = {}:  # o que está na mira, no formato de Mira.raio
 	get:
-		var o: Variant = alvo.get("objeto")
-		return {} if typeof(o) == TYPE_OBJECT and not is_instance_valid(o) else alvo
+		for chave: String in ["objeto", "bicho"]:
+			var o: Variant = alvo.get(chave)
+			if typeof(o) == TYPE_OBJECT and not is_instance_valid(o):
+				return {}
+		return alvo
 var selecionado := 0
 var estamina := 14.0
 var status := Status.new()
@@ -122,7 +125,24 @@ func _mirar() -> void:
 		var centro := Vector3(alvo["bloco"]) + Vector3.ONE * 0.5
 		if centro.distance_to(corpo.position + Vector3.UP) > ALCANCE:
 			alvo = {}
+	_mirar_bicho(raio["origem"], raio["dir"], ALCANCE + recuo * 1.5)
 	contorno.mostrar(alvo)
+
+# Bicho na frente do bloco ganha dele. Longe demais pra arma, não vira alvo, mas também não deixa cavar o que está atrás.
+func _mirar_bicho(origem: Vector3, dir: Vector3, alcance: float) -> void:
+	if Jogo.fauna == null:
+		return
+	if not alvo.is_empty():
+		var parede: AABB = alvo["objeto"].caixa() if alvo["objeto"] != null else AABB(Vector3(alvo["bloco"]), Vector3.ONE)
+		var ponto: Variant = parede.intersects_ray(origem, dir)
+		alcance = origem.distance_to(ponto) if ponto != null else alcance
+	var visto := Jogo.fauna.no_raio(origem, dir, alcance)
+	if visto.is_empty():
+		return
+	var bicho: Animal = visto["bicho"]
+	var falta := bicho.corpo.position - corpo.position
+	var perto := Vector2(falta.x, falta.z).length() - bicho.corpo.largura / 2.0 <= Acoes.alcance_em_bicho(mao())
+	alvo = {"bloco": Vector3i(bicho.corpo.position.floor()), "normal": Vector3i.ZERO, "objeto": null, "bicho": bicho} if perto else {}
 
 func _agir(dt: float) -> void:
 	_espera_golpe = maxf(0, _espera_golpe - dt)
@@ -205,6 +225,10 @@ func carregar(d: Dictionary) -> void:
 	estamina = d["estamina"]
 	selecionado = int(d["selecionado"])
 	inventario.carregar(d["inventario"])
+
+func ferir(dano: float) -> void:
+	status.vida = maxf(0.0, status.vida - dano)
+	Eventos.ferido.emit(dano)
 
 func renascer() -> void:
 	_pular_pra(Vector3(64.5, corpo.mundo.altura(64, 64), 64.5))

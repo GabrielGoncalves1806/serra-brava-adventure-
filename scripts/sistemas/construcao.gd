@@ -6,6 +6,7 @@ const LADOS: Array[Vector3i] = [Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD,
 var giro := 0
 var _mundo: Mundo
 var _vivas: Dictionary = {}  # Vector3i -> Estrutura
+var _fogueiras: Array[Vector3] = []
 var _fantasma := MeshInstance3D.new()
 var _tinta := StandardMaterial3D.new()
 
@@ -43,6 +44,7 @@ func colocar(id: StringName, p: Vector3i, dir: int) -> void:
 	_vivas[p] = e
 	add_child(e)
 	_ligar_cercas(p)
+	_anotar_fogueiras()
 	Eventos.construido.emit(id, p)
 
 # Tira do mundo e devolve o item no chão.
@@ -61,9 +63,19 @@ func estacoes_perto(pos: Vector3) -> Array[StringName]:
 			perto.append(StringName(e.dados()["estacao"]))
 	return perto
 
+func fogueiras() -> Array[Vector3]:
+	return _fogueiras
+
+func _anotar_fogueiras() -> void:
+	_fogueiras.clear()
+	for e: Estrutura in _vivas.values():
+		if e.tipo == "fogueira":
+			_fogueiras.append(e.position)
+
 func _ao_destruir(o: ObjetoMundo) -> void:
 	_vivas.erase(o.celula)
 	_ligar_cercas(o.celula)
+	_anotar_fogueiras()
 
 func _ligar_cercas(p: Vector3i) -> void:
 	for c: Vector3i in [p] + LADOS.map(func(d: Vector3i) -> Vector3i: return p + d):
@@ -105,6 +117,7 @@ func carregar(d: Dictionary) -> void:
 	for e: Estrutura in _vivas.values():
 		e.arrancar()
 	_vivas.clear()
+	_anotar_fogueiras()
 	for c: Array in d.get("lista", []):
 		if conhece(StringName(c[0])):
 			colocar(StringName(c[0]), Vector3i(int(c[1]), int(c[2]), int(c[3])), int(c[4]))

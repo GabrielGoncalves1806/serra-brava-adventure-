@@ -13,9 +13,15 @@ var _barra_vida := Medidor.new(Dados.icone(&"ui_vida"), Color("#ee4b5e"))
 var _barra_fome := Medidor.new(Dados.icone(&"assada"), Color("#f5a03a"))
 var _barra_folego := Medidor.new(Dados.icone(&"ui_folego"), Color("#5fcf74"))
 var _some_em := 0.0
+var _dor := ColorRect.new()
 
 func montar(dono: Jogador) -> void:
 	jogador = dono
+	_dor.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_dor.color = Color(0.85, 0.05, 0.08, 0.0)
+	_dor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_dor)
+	Eventos.ferido.connect(func(dano: float) -> void: _dor.color.a = clampf(dano * 0.05, 0.15, 0.45))
 	_mira.text = "+"
 	_mira.add_theme_font_size_override("font_size", 26)
 	_vida.custom_minimum_size = Vector2(120, 8)
@@ -68,6 +74,7 @@ func avisar(texto: String) -> void:
 
 func _process(dt: float) -> void:
 	_some_em -= dt
+	_dor.color.a = move_toward(_dor.color.a, 0.0, dt * 0.9)
 	mensagem.visible = _some_em > 0
 	var no := jogador.interacao.alvo()
 	acao.visible = no != null

@@ -43,6 +43,9 @@ func _ready() -> void:
 	add_child(jogador)
 	Jogo.jogador = jogador
 	Jogo.inventario = jogador.inventario
+	Jogo.fauna = Fauna.new()
+	Jogo.fauna.montar(visao.mundo)
+	add_child(Jogo.fauna)
 	barra = Barra.new()
 	barra.montar(jogador)
 	add_child(barra)
@@ -65,6 +68,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _exit_tree() -> void:
 	Salvar.automatico = false
 	Jogo.jogador = null
+	Jogo.fauna = null
 	Jogo.pausar(false)
 
 func _luz() -> void:

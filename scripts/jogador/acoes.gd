@@ -3,6 +3,7 @@ class_name Acoes
 # Quebrar e colocar. Devolvem "" quando deu certo ou o motivo, pra mostrar na tela.
 
 const RECUPERA_S := 5.0
+const SEM_FOLEGO := 0.7  # abaixo disto, metade do dano em bicho
 # vida, item que solta, quantos, tier mínimo de picareta
 const BLOCOS := {
 	Mundo.Bloco.GRAMA: [3, &"terra", 1, 0],
@@ -22,9 +23,22 @@ var _ultimo := 0.0
 func golpear(alvo: Dictionary) -> String:
 	if alvo.is_empty():
 		return ""
+	if alvo.has("bicho"):
+		var cansado: bool = Jogo.jogador.estamina < SEM_FOLEGO
+		(alvo["bicho"] as Animal).apanhar(dano_em_bicho(mao) * (0.5 if cansado else 1.0), Jogo.jogador.corpo.position)
+		return ""
 	if alvo["objeto"] != null:
 		return (alvo["objeto"] as ObjetoMundo).golpear(mao)
 	return _golpear_bloco(alvo["bloco"], alvo["normal"])
+
+static func dano_em_bicho(id: StringName) -> float:
+	var info := Dados.item(id)
+	if info.get("tool", "") == "spear":
+		return 4.0
+	return 1.0 + int(info.get("tier", 0)) * 0.5
+
+static func alcance_em_bicho(id: StringName) -> float:
+	return 3.1 if Dados.item(id).get("tool", "") == "spear" else 2.3
 
 func _golpear_bloco(p: Vector3i, face: Vector3i) -> String:
 	var id := mundo.bloco(p)
@@ -60,6 +74,8 @@ func _agua_entra(p: Vector3i) -> bool:
 func vida_restante(alvo: Dictionary) -> float:
 	if alvo.is_empty():
 		return 1.0
+	if alvo.has("bicho"):
+		return alvo["bicho"].vida / alvo["bicho"].vida_cheia()
 	if alvo["objeto"] != null:
 		return (alvo["objeto"] as ObjetoMundo).vida_restante()
 	if alvo["bloco"] != _bloco or _dano == 0 or Jogo.tempo - _ultimo >= RECUPERA_S:

@@ -14,6 +14,9 @@ const DE_OBJETO := {
 	"fogueira": ["#8f949b", "#553521", "#ff8a2e"],
 	"fornalha": PEDRA,
 	"canteiro": ["#6b472c", "#83593a", "#4f3420"],
+	"coelho": ["#b99b78", "#eee0ce"],
+	"cervo": ["#a5764a", "#ecdcc0"],
+	"javali": ["#5d483c", "#352822"],
 }
 const DE_BLOCO := {
 	Mundo.Bloco.GRAMA: ["#6f9e4c", "#7a5232", "#5a3a22"],
