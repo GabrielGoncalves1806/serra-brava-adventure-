@@ -10,6 +10,10 @@ const ESTRUTURAS := {
 		"caixa": Vector3(1, 1.4, 1), "estacao": "furn", "alcance": 4.5},
 	"oficina": {"nome": "oficina", "vida": 6, "altura": 2, "ferramenta": "axe", "solta": {"oficina": 1},
 		"caixa": Vector3(1, .9, 1), "estacao": "workshop", "alcance": 5.0},
+	"roda_agua": {"nome": "roda d’água", "vida": 10, "base": Vector3i(3, 3, 1), "ferramenta": "axe", "solta": {"roda_agua": 1},
+		"caixa": Vector3(2.7, 2.7, .9), "na_agua": true},
+	"serraria": {"nome": "serraria", "vida": 10, "base": Vector3i(2, 2, 2), "ferramenta": "axe", "solta": {"serraria": 1},
+		"caixa": Vector3(1.9, 1.5, 1.7)},
 	"canteiro": {"nome": "canteiro", "vida": 3, "ferramenta": "hoe", "solta": {}, "caixa": Vector3(1, .3, 1)},
 }
 
@@ -25,8 +29,35 @@ var _estagio := 0  # 1 = broto, 2 = meio, 3 = pronta
 func dados() -> Dictionary:
 	return ESTRUTURAS[tipo]
 
+# Células que ela ocupa, já girada.
+static func tamanho(id: StringName, dir: int) -> Vector3i:
+	var dela: Dictionary = ESTRUTURAS[String(id)]
+	var t: Vector3i = dela.get("base", Vector3i(1, dela.get("altura", 1), 1))
+	return Vector3i(t.z, t.y, t.x) if dir % 2 == 1 else t
+
+func configurar(novo_tipo: String, onde: Vector3i) -> void:
+	super(novo_tipo, onde)
+	var t := tamanho(StringName(tipo), giro)
+	solido = solido or dados().has("base")
+	position = Vector3(onde) + Vector3(t.x, 0, t.z) / 2.0
+
+func celulas() -> Array[Vector3i]:
+	var lista: Array[Vector3i] = []
+	var t := tamanho(StringName(tipo), giro)
+	for x in t.x:
+		for y in t.y:
+			for z in t.z:
+				lista.append(celula + Vector3i(x, y, z))
+	return lista
+
+func caixa() -> AABB:
+	var t: Vector3 = dados()["caixa"]
+	if giro % 2 == 1:
+		t = Vector3(t.z, t.y, t.x)
+	return AABB(position - Vector3(t.x / 2, 0, t.z / 2), t)
+
 func _visual() -> void:
-	_malha.mesh = Modelos.malha(tipo)
+	_malha.mesh = Modelos.obra(StringName(tipo))
 	_malha.rotation.y = giro * PI / 2.0
 	add_child(_malha)
 	add_to_group("construcao")

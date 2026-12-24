@@ -2,6 +2,7 @@ extends Node3D
 class_name Construcao
 
 const LADOS: Array[Vector3i] = [Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.BACK]
+const GIRO_DO_RIO: Array[Vector3i] = [Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.LEFT, Vector3i.BACK]  # pra onde o +x aponta em cada giro
 
 var giro := 0
 var _mundo: Mundo
@@ -23,19 +24,47 @@ func montar(mundo: Mundo) -> void:
 static func conhece(id: StringName) -> bool:
 	return Estrutura.ESTRUTURAS.has(String(id))
 
-# "" = pode.
-func pode_colocar(id: StringName, p: Vector3i) -> String:
-	if not _mundo.solido(p + Vector3i.DOWN):
-		return "Precisa de chão embaixo"
-	for y in int(Estrutura.ESTRUTURAS[String(id)].get("altura", 1)):
-		var c := p + Vector3i(0, y, 0)
-		if not Mundo.dentro(c) or _mundo.bloco(c) != Mundo.Bloco.AR or _mundo.ocupados.has(c):
-			return "Não cabe aqui"
-		if Jogo.jogador != null and Jogo.jogador.ocupa(c):
-			return "Você está em cima"
-		for pessoa: Pessoa in Jogo.pessoas:
-			if is_instance_valid(pessoa) and pessoa.ocupa(c):
-				return "Tem alguém em cima"
+# Quem mirou numa célula quer a construção onde? Grande cresce pro lado oposto de quem coloca;
+# a de água desce até o rio e se vira pra correnteza. Devolve {p: menor canto, dir}.
+func encaixe(id: StringName, mirada: Vector3i, dir: int, de: Vector3) -> Dictionary:
+	if Estrutura.ESTRUTURAS[String(id)].has("na_agua"):
+		if _mundo.bloco(mirada) == Mundo.Bloco.AR and _mundo.bloco(mirada + Vector3i.DOWN) == Mundo.Bloco.AGUA:
+			mirada += Vector3i.DOWN
+		dir = maxi(0, GIRO_DO_RIO.find(_mundo.correnteza(mirada)))
+	var t := Estrutura.tamanho(id, dir)
+	for e: int in [0, 2]:
+		if t[e] % 2 == 1:
+			mirada[e] -= t[e] / 2
+		elif de[e] > mirada[e] + 0.5:
+			mirada[e] -= t[e] - 1
+	return {"p": mirada, "dir": dir}
+
+# "" = pode. p é o menor canto.
+func pode_colocar(id: StringName, p: Vector3i, dir := 0) -> String:
+	var t := Estrutura.tamanho(id, dir)
+	var na_agua: bool = Estrutura.ESTRUTURAS[String(id)].has("na_agua")
+	for x in t.x:
+		for z in t.z:
+			var pe := p + Vector3i(x, 0, z)
+			if na_agua and _mundo.correnteza(pe) == Vector3i.ZERO:
+				return "Só gira na correnteza do rio"
+			if not _mundo.solido(pe + Vector3i.DOWN):
+				return "Precisa de chão embaixo" if t.x * t.z == 1 else "Precisa de chão plano embaixo dela toda"
+			for y in t.y:
+				var problema := _celula_livre(pe + Vector3i(0, y, 0), na_agua)
+				if problema != "":
+					return problema
+	return ""
+
+func _celula_livre(c: Vector3i, na_agua: bool) -> String:
+	var vazia := _mundo.bloco(c) == Mundo.Bloco.AR or na_agua and _mundo.bloco(c) == Mundo.Bloco.AGUA
+	if not Mundo.dentro(c) or not vazia or _mundo.ocupados.has(c):
+		return "Não cabe aqui"
+	if Jogo.jogador != null and Jogo.jogador.ocupa(c):
+		return "Você está em cima"
+	for pessoa: Pessoa in Jogo.pessoas:
+		if is_instance_valid(pessoa) and pessoa.ocupa(c):
+			return "Tem alguém em cima"
 	return ""
 
 func todas() -> Array:
@@ -58,12 +87,14 @@ func _erguer(id: StringName, p: Vector3i, dir: int) -> void:
 
 # Tira do mundo e devolve o item no chão.
 func quebrar(p: Vector3i) -> void:
-	if _vivas.has(p):
-		_vivas[p].vida = 1
-		_vivas[p].golpear(&"")
+	var e := em(p)
+	if e != null:
+		e.vida = 1
+		e.golpear(&"")
 
+# Vale qualquer célula dela.
 func em(p: Vector3i) -> Estrutura:
-	return _vivas.get(p)
+	return _mundo.ocupados.get(p) as Estrutura
 
 func estacoes_perto(pos: Vector3) -> Array[StringName]:
 	var perto: Array[StringName] = []
@@ -107,13 +138,13 @@ func _process(_dt: float) -> void:
 	if j == null or not conhece(j.mao()) or j.alvo.is_empty() or j.alvo["normal"] == Vector3i.ZERO:
 		return
 	var id := j.mao()
-	var p: Vector3i = j.alvo["bloco"] + j.alvo["normal"]
+	var onde := encaixe(id, j.alvo["bloco"] + j.alvo["normal"], giro, j.corpo.position)
+	var t := Estrutura.tamanho(id, onde["dir"])
 	_fantasma.visible = true
-	_fantasma.mesh = Modelos.malha(String(id))
-	_fantasma.position = Vector3(p) + Vector3(0.5, 0.01, 0.5)
-	_fantasma.rotation.y = giro * PI / 2.0
-	_fantasma.scale = Vector3.ONE * Estrutura.ESTRUTURAS[String(id)].get("escala", 1.0)
-	_tinta.albedo_color = Color(0.3, 1, 0.4, 0.45) if pode_colocar(id, p) == "" else Color(1, 0.25, 0.2, 0.45)
+	_fantasma.mesh = Modelos.obra(id)
+	_fantasma.position = Vector3(onde["p"]) + Vector3(t.x / 2.0, 0.01, t.z / 2.0)
+	_fantasma.rotation.y = onde["dir"] * PI / 2.0
+	_tinta.albedo_color = Color(0.3, 1, 0.4, 0.45) if pode_colocar(id, onde["p"], onde["dir"]) == "" else Color(1, 0.25, 0.2, 0.45)
 
 func id_save() -> StringName:
 	return &"construcoes"

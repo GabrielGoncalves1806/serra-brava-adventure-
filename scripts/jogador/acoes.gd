@@ -95,7 +95,7 @@ func colocar(alvo: Dictionary, quem: Jogador = null) -> String:
 	var item := quem.mao() if quem != null else mao
 	return Pedidos.aplicar({
 		"tipo": &"colocar", "celula": alvo["bloco"], "face": alvo["normal"],
-		"item": item, "quem": autor
+		"item": item, "quem": autor, "giro": Jogo.construcao.giro if Jogo.construcao != null else 0
 	}, _aplicar_pedido)
 
 func _aplicar_pedido(pedido: Dictionary) -> String:
@@ -112,16 +112,17 @@ func _aplicar_pedido(pedido: Dictionary) -> String:
 	var face: Vector3i = pedido["face"]
 	if pedido["tipo"] == &"quebrar":
 		return _golpear_bloco(celula, face, item)
-	return _colocar(celula + face, item, autor)
+	return _colocar(celula + face, item, autor, pedido["giro"])
 
-func _colocar(p: Vector3i, item: StringName, autor: Jogador) -> String:
+func _colocar(p: Vector3i, item: StringName, autor: Jogador, giro: int) -> String:
 	var construir := Construcao.conhece(item)
 	if item != &"terra" and not construir:
 		return ""
 	if construir:
-		var problema: String = Jogo.construcao.pode_colocar(item, p)
+		var onde: Dictionary = Jogo.construcao.encaixe(item, p, giro, autor.corpo.position)
+		var problema: String = Jogo.construcao.pode_colocar(item, onde["p"], onde["dir"])
 		if problema == "" and autor.inventario.remover(item, 1):
-			Jogo.construcao.colocar(item, p, Jogo.construcao.giro)
+			Jogo.construcao.colocar(item, onde["p"], onde["dir"])
 		return problema
 	if not Mundo.dentro(p) or mundo.solido(p) or mundo.ocupados.has(p):
 		return "Não cabe aqui"

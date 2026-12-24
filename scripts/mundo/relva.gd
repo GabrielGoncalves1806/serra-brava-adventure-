@@ -23,7 +23,9 @@ func montar(mundo: Mundo, semente: int) -> void:
 		_malhas.append(Modelos.tingida("flor", {f[0]: f[1]}))
 	_refazer_tudo()
 	Eventos.bloco_mudou.connect(_sujar)
-	Eventos.construido.connect(func(_id: StringName, p: Vector3i) -> void: _sujar(p))
+	Eventos.construido.connect(func(_id: StringName, p: Vector3i) -> void:
+		_sujar(p)
+		_sujar((p + Vector3i(2, 0, 2)).min(Mundo.TAM - Vector3i.ONE)))  # a maior ocupa 3
 	mundo.recarregado.connect(func() -> void:
 		for c: Vector2i in _tufos:
 			_sujos[c] = true)

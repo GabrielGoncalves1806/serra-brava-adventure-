@@ -26,12 +26,28 @@ const ITENS := {
 	"picareta4": ["picareta_metal", {}],
 }
 
+# Construção feita de mais de um GLB, ou maior que ele: [nome, escala, posição].
+const OBRAS := {
+	"roda_agua": [["roda_agua", Vector3(2.6, 2.6, 1.28), Vector3(0, 0.05, 0)]],
+	"serraria": [["serraria", Vector3.ONE * 1.95, Vector3.ZERO]],
+}
+
 static var _prontos: Dictionary = {}
 
 static func malha(nome: String) -> ArrayMesh:
 	if not _prontos.has(nome):
 		_prontos[nome] = _juntar([[nome, Transform3D()]])
 	return _prontos[nome]
+
+# A construção inteira numa malha só, do tamanho que ela tem no mundo.
+static func obra(id: StringName) -> ArrayMesh:
+	if not OBRAS.has(String(id)):
+		return malha(String(id))
+	var chave := "obra " + id
+	if not _prontos.has(chave):
+		_prontos[chave] = _juntar(OBRAS[String(id)].map(func(p: Array) -> Array:
+			return [p[0], Transform3D(Basis.from_scale(p[1]), p[2])]))
+	return _prontos[chave]
 
 # O mesmo modelo com outras cores: {material do GLB: cor}.
 static func tingida(nome: String, cores: Dictionary) -> ArrayMesh:
