@@ -42,7 +42,7 @@ Etapa 1, preparo, antes do M7:
 - [x] (R1) Pessoa: o que todo boneco tem, separado do jogador desta máquina.
 - [x] (R2, R3) Bicho, item no chão e construção enxergam todo mundo.
 - [x] (R4) Toda ação sabe quem fez.
-- [ ] (R5, R6) O clique vira pedido, e um lugar só muda o mundo.
+- [x] (R5, R6) O clique vira pedido, e um lugar só muda o mundo.
 - [ ] (R7) Menu aberto não é jogo parado.
 
 Etapa 2, rede, depois do M7:

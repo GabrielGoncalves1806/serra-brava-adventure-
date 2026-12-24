@@ -59,10 +59,16 @@ Prova: um teste por tipo de pedido.
 Não fazer: rede; mudar alcance, dano ou mensagem.
 
 ## R7 Menu aberto não é jogo parado
-Pode mexer: `scripts/nucleo/Jogo.gd`, `scripts/ui/mochila.gd`, `scripts/ui/pausa.gd`, `scripts/ui/jornada.gd`, `scripts/ui/painel_objetivo.gd`, `scripts/ui/dicas.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/camera_rig.gd`, `scripts/nucleo/controle.gd`
-Fazer: separar "estou num menu" (boneco parado, cursor solto) de "o tempo parou". Sozinho, as duas coisas juntas, como hoje. Uma chave liga o modo em que só a primeira vale.
+Ler: CONTRATOS §Autoloads.
+Teste: `tests/test_menu_aberto.gd`
+Pode mexer: `scripts/nucleo/Jogo.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/camera_rig.gd`, `scripts/sistemas/construcao.gd`
+Fazer:
+- `Jogo.em_rede` (começa falso) é a chave. `Jogo.pausado` passa a significar "estou num menu": quem já lê `pausado` (mochila, pausa, jornada, dicas, controle) continua certo e **não muda**.
+- Sozinho (`em_rede` falso): igual a hoje, menu aberto para tudo.
+- Com `em_rede`: menu aberto não para a árvore nem `Jogo.tempo`. O corpo continua no mundo (cai, recupera fôlego, sente fome, apanha), mas não obedece: não anda, não corre, não age.
+- Com menu aberto, tecla e mouse não chegam no jogo: 1 a 6, scroll, V, R e girar a câmera.
 Prova: com a chave ligada, mochila aberta e o relógio andando.
-Não fazer: mudar a pausa de quem joga sozinho.
+Não fazer: ligar a chave em algum lugar (é da R8); mudar texto da tela de pausa.
 
 # Etapa 2: rede (depois do M7)
 
