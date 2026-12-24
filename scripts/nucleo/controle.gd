@@ -1,0 +1,154 @@
+extends Node
+class_name Controle
+# Controle (gamepad). Botão vira a tecla que já existe; câmera e cursor, que são analógicos, são tratados aqui.
+# Tem que ser o último nó da cena: recebe o botão antes da interface, que tem ideias próprias pro A, o B e o direcional.
+
+const ZONA_MORTA := 0.18
+const GIRO := 850.0        # do analógico no máximo, em pixels de mouse por segundo
+const CURSOR := 950.0
+const ROLA_CADA_S := 0.06
+const NO_JOGO := {
+	JOY_BUTTON_A: KEY_E, JOY_BUTTON_B: KEY_Q, JOY_BUTTON_X: KEY_R, JOY_BUTTON_Y: KEY_TAB,
+	JOY_BUTTON_BACK: KEY_J, JOY_BUTTON_START: KEY_ESCAPE, JOY_BUTTON_RIGHT_STICK: KEY_V,
+}
+const NO_MENU := {JOY_BUTTON_B: KEY_ESCAPE, JOY_BUTTON_START: KEY_ESCAPE, JOY_BUTTON_Y: KEY_TAB, JOY_BUTTON_BACK: KEY_J}
+
+static var usando := false  # o último toque foi no controle? As dicas mudam de botão por aqui
+
+var _qual := 0
+var _parado := 0.0  # segundos sem mexer no controle
+var _apertados: Dictionary = {}  # botão -> evento que ele virou, pra soltar o mesmo
+var _correndo := false
+var _rola_em := 0.0
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+func _exit_tree() -> void:
+	for b: int in _apertados.keys():
+		_botao(b, false)
+	_parar_de_correr()
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton:
+		_acordar(event.device)
+		_botao(event.button_index, event.pressed)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventJoypadMotion:
+		if absf(event.axis_value) > ZONA_MORTA:
+			_acordar(event.device)
+		get_viewport().set_input_as_handled()
+	elif (event is InputEventKey or event is InputEventMouse) and _parado > 0.3:
+		usando = false  # antes disso é a tecla ou o cursor que o próprio controle mexeu
+
+func _acordar(aparelho: int) -> void:
+	usando = true
+	_qual = aparelho
+	_parado = 0.0
+
+func _process(dt: float) -> void:
+	_parado += dt
+	if not usando:
+		return
+	var esquerdo := _analogico(JOY_AXIS_LEFT_X)
+	var direito := _analogico(JOY_AXIS_RIGHT_X)
+	if esquerdo != Vector2.ZERO or direito != Vector2.ZERO:
+		_parado = 0.0  # parado num canto, o analógico não manda evento novo
+	if _no_menu():
+		_mover_cursor(esquerdo * CURSOR * dt)
+		_rolar(direito.y, dt)
+	elif Jogo.jogador.camera_rig.modo == CameraRig.Modo.CIMA:
+		_mover_cursor(direito * CURSOR * dt)
+		var lado := int(Input.is_joy_button_pressed(_qual, JOY_BUTTON_DPAD_RIGHT)) - int(Input.is_joy_button_pressed(_qual, JOY_BUTTON_DPAD_LEFT))
+		Jogo.jogador.camera_rig.girar(Vector2(lado, 0) * GIRO * 0.7 * dt)
+	else:
+		Jogo.jogador.camera_rig.girar(direito * GIRO * dt)
+	if _correndo and (_no_menu() or esquerdo == Vector2.ZERO):
+		_parar_de_correr()
+
+func _no_menu() -> bool:
+	return Jogo.jogador == null or Jogo.pausado
+
+# Fino perto do centro, rápido na ponta.
+func _analogico(eixo: int) -> Vector2:
+	var v := Vector2(Input.get_joy_axis(_qual, eixo), Input.get_joy_axis(_qual, eixo + 1)).limit_length()
+	if v.length() < ZONA_MORTA:
+		return Vector2.ZERO
+	var forca := inverse_lerp(ZONA_MORTA, 1.0, v.length())
+	return v.normalized() * forca * forca
+
+func _botao(b: int, apertou: bool) -> void:
+	if not apertou:
+		if _apertados.has(b):
+			var solta: InputEvent = _apertados[b].duplicate()
+			_apertados.erase(b)
+			solta.pressed = false
+			if solta is InputEventMouseButton:
+				_por_no_cursor(solta)
+			Input.parse_input_event(solta)
+		return
+	var teclas := NO_MENU if _no_menu() else NO_JOGO
+	if _no_menu() and b == JOY_BUTTON_A:
+		var clique := InputEventMouseButton.new()
+		clique.button_index = MOUSE_BUTTON_LEFT
+		_por_no_cursor(clique)
+		_apertar(b, clique)
+	elif teclas.has(b):
+		var tecla := InputEventKey.new()
+		tecla.keycode = teclas[b]
+		tecla.physical_keycode = teclas[b]
+		_apertar(b, tecla)
+	elif not _no_menu():
+		var j := Jogo.jogador
+		match b:
+			JOY_BUTTON_LEFT_SHOULDER:
+				j.selecionar(j.selecionado - 1)
+			JOY_BUTTON_RIGHT_SHOULDER:
+				j.selecionar(j.selecionado + 1)
+			JOY_BUTTON_DPAD_UP:
+				j.camera_rig.aproximar(1)
+			JOY_BUTTON_DPAD_DOWN:
+				j.camera_rig.aproximar(-1)
+			JOY_BUTTON_LEFT_STICK:  # corre até soltar o analógico
+				_correndo = true
+				Input.action_press("correr")
+
+func _apertar(b: int, e: InputEvent) -> void:
+	e.pressed = true
+	_apertados[b] = e
+	Input.parse_input_event(e)
+
+func _parar_de_correr() -> void:
+	if _correndo:
+		_correndo = false
+		Input.action_release("correr")
+
+func _mover_cursor(quanto: Vector2) -> void:
+	if quanto == Vector2.ZERO:
+		return
+	var antes := get_viewport().get_mouse_position()
+	var pra := (antes + quanto).clamp(Vector2.ZERO, get_viewport().get_visible_rect().size - Vector2.ONE)
+	Input.warp_mouse(pra)
+	var e := InputEventMouseMotion.new()
+	e.position = pra
+	e.global_position = pra
+	e.relative = pra - antes
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT if _apertados.get(JOY_BUTTON_A) is InputEventMouseButton else 0  # arrastar barra de volume
+	Input.parse_input_event(e)
+
+func _rolar(quanto: float, dt: float) -> void:
+	_rola_em -= dt
+	if quanto == 0.0 or _rola_em > 0:
+		return
+	_rola_em = ROLA_CADA_S
+	for apertado: bool in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_WHEEL_DOWN if quanto > 0 else MOUSE_BUTTON_WHEEL_UP
+		e.factor = absf(quanto)
+		e.pressed = apertado
+		_por_no_cursor(e)
+		Input.parse_input_event(e)
+
+func _por_no_cursor(e: InputEventMouseButton) -> void:
+	e.position = get_viewport().get_mouse_position()
+	e.global_position = e.position

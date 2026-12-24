@@ -63,6 +63,7 @@ func _ready() -> void:
 	add_child(Relogio.new())
 	add_child(Sons.new())
 	add_child(Musica.new())
+	add_child(Controle.new())  # por último: recebe o botão antes de todo mundo
 	Salvar.carregar()
 	Salvar.automatico = DisplayServer.get_name() != "headless"
 

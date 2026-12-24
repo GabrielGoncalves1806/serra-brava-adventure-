@@ -4,15 +4,20 @@ class_name Dicas
 
 const OLHA_A_CADA := 0.3
 const LONGE_DO_FOGO := 5.0
-# id, texto. A condição de cada uma está em _cumpriu.
+# id, texto no teclado, texto no controle. A condição de cada uma está em _cumpriu.
 const PASSOS := [
-	["andar", "WASD anda, o mouse olha e Shift corre"],
-	["catar", "Cate graveto, cipó e pedrinha do chão com E"],
-	["fabricar", "Tab abre a mochila. Na aba Oficina, fabrique um machado primitivo"],
-	["cortar", "Com o machado na mão, segure o clique numa árvore"],
-	["fogueira", "Faça uma fogueira antes de anoitecer. Clique direito coloca, R gira"],
-	["visao", "V troca a visão: 1ª pessoa, 3ª pessoa e de cima"],
-	["jornada", "J mostra a jornada inteira e o que cada objetivo libera"],
+	["andar", "WASD anda, o mouse olha e Shift corre",
+		"O analógico esquerdo anda (aperte pra correr) e o direito olha"],
+	["catar", "Cate graveto, cipó e pedrinha do chão com E", "Cate graveto, cipó e pedrinha do chão com A"],
+	["fabricar", "Tab abre a mochila. Na aba Oficina, fabrique um machado primitivo",
+		"Y abre a mochila. Na aba Oficina, fabrique um machado primitivo"],
+	["cortar", "Com o machado na mão, segure o clique numa árvore", "Com o machado na mão, segure RT numa árvore"],
+	["fogueira", "Faça uma fogueira antes de anoitecer. Clique direito coloca, R gira",
+		"Faça uma fogueira antes de anoitecer. LT coloca, X gira"],
+	["visao", "V troca a visão: 1ª pessoa, 3ª pessoa e de cima",
+		"Aperte o analógico direito pra trocar a visão: 1ª pessoa, 3ª pessoa e de cima"],
+	["jornada", "J mostra a jornada inteira e o que cada objetivo libera",
+		"Back mostra a jornada inteira e o que cada objetivo libera"],
 ]
 const NOITE := "Os lobos têm medo de fogo. Fique perto de uma fogueira"
 
@@ -60,7 +65,7 @@ func _qual() -> String:
 		if Jogo.progressao.feito("dica:" + p[0]):
 			continue
 		if not _cumpriu(p[0]):
-			return p[1]
+			return p[2] if Controle.usando else p[1]
 		Jogo.progressao.marcar("dica:" + p[0])
 	return ""
 

@@ -81,7 +81,7 @@ func _process(dt: float) -> void:
 	var no := jogador.interacao.alvo()
 	acao.visible = no != null
 	if no != null:
-		acao.text = "E · " + no.texto_acao()
+		acao.text = ("A · " if Controle.usando else "E · ") + no.texto_acao()
 	var vida := jogador.acoes.vida_restante(jogador.alvo)
 	_vida.visible = vida < 1.0
 	_vida.value = vida

@@ -48,6 +48,7 @@ func _ready() -> void:
 	var musica := Musica.new()
 	musica._falta = 1.0
 	add_child(musica)
+	add_child(Controle.new())
 	_mostrar(_inicio)
 
 func _unhandled_input(event: InputEvent) -> void:
