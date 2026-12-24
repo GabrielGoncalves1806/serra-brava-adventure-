@@ -1,0 +1,77 @@
+extends PanelContainer
+class_name TelaOpcoes
+# Usada na pausa e no menu. Cada mudança vale na hora; guarda ao sair.
+
+signal fechou
+
+# chave, nome, mínimo, máximo, passo, como mostrar o número
+const BARRAS := [
+	["geral", "Volume geral", 0.0, 1.0, 0.05, "%d%%"],
+	["efeitos", "Efeitos", 0.0, 1.0, 0.05, "%d%%"],
+	["musica", "Música", 0.0, 1.0, 0.05, "%d%%"],
+	["sensibilidade", "Sensibilidade", 0.2, 3.0, 0.1, "%d%%"],
+	["campo_visao", "Campo de visão", 50.0, 100.0, 1.0, "%d°"],
+]
+
+var _grade := GridContainer.new()
+
+func _init() -> void:
+	custom_minimum_size.x = 460
+	add_theme_stylebox_override("panel", Jornada.caixa(false))
+	var coluna := VBoxContainer.new()
+	coluna.add_theme_constant_override("separation", 14)
+	add_child(coluna)
+	var titulo := Label.new()
+	titulo.text = "Opções"
+	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	titulo.add_theme_font_size_override("font_size", 24)
+	coluna.add_child(titulo)
+	_grade.columns = 3
+	_grade.add_theme_constant_override("h_separation", 14)
+	_grade.add_theme_constant_override("v_separation", 10)
+	coluna.add_child(_grade)
+	for b: Array in BARRAS:
+		_barra(b)
+	_texto("Inverter Y")
+	var inverter := CheckButton.new()
+	inverter.button_pressed = Opcoes.pegar("inverter_y")
+	inverter.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	inverter.toggled.connect(func(ligado: bool) -> void: Opcoes.mudar("inverter_y", ligado))
+	_grade.add_child(inverter)
+	var voltar := Button.new()
+	voltar.text = "Voltar"
+	voltar.pressed.connect(fechar)
+	coluna.add_child(voltar)
+
+func fechar() -> void:
+	Opcoes.guardar()
+	visible = false
+	fechou.emit()
+
+func _barra(b: Array) -> void:
+	_texto(b[1])
+	var barra := HSlider.new()
+	barra.min_value = b[2]
+	barra.max_value = b[3]
+	barra.step = b[4]
+	barra.value = Opcoes.pegar(b[0])
+	barra.custom_minimum_size.x = 220
+	barra.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	barra.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_grade.add_child(barra)
+	var numero := _texto("")
+	numero.custom_minimum_size.x = 52
+	numero.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var mostrar := func(v: float) -> void: numero.text = b[5] % roundi(v * 100.0 if b[3] <= 3.0 else v)
+	mostrar.call(barra.value)
+	barra.value_changed.connect(func(v: float) -> void:
+		Opcoes.mudar(b[0], v)
+		mostrar.call(v)
+		if b[0] == "campo_visao" and Jogo.jogador != null:
+			Jogo.jogador.camera_rig.ajustar_lente())
+
+func _texto(oque: String) -> Label:
+	var l := Label.new()
+	l.text = oque
+	_grade.add_child(l)
+	return l

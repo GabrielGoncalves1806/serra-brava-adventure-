@@ -8,7 +8,6 @@ const INCLINA := {Modo.PRIMEIRA: 0.0, Modo.TERCEIRA: -0.25, Modo.CIMA: -1.15}  #
 const LIMITE := {Modo.PRIMEIRA: Vector2(-1.5, 1.5), Modo.TERCEIRA: Vector2(-1.3, 0.5)}
 const ACIMA_DA_CABECA := 0.5  # na 3ª, a mira passa por cima do boneco
 
-@export var fov := 60.0
 @export var fov_cima := 40.0
 @export var sensibilidade := 0.003
 
@@ -24,7 +23,7 @@ func _init() -> void:
 	add_child(camera)
 
 func _ready() -> void:
-	camera.fov = fov
+	ajustar_lente()
 	camera.near = 0.05
 	camera.far = 400.0
 	camera.make_current()
@@ -43,9 +42,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		alternar()
 
 func girar(delta: Vector2) -> void:
-	_yaw = wrapf(_yaw - delta.x * sensibilidade, -PI, PI)
+	delta *= sensibilidade * Opcoes.pegar("sensibilidade")
+	if Opcoes.pegar("inverter_y"):
+		delta.y = -delta.y
+	_yaw = wrapf(_yaw - delta.x, -PI, PI)
 	if modo != Modo.CIMA:  # de cima o ângulo é fixo
-		_pitch = clampf(_pitch - delta.y * sensibilidade, LIMITE[modo].x, LIMITE[modo].y)
+		_pitch = clampf(_pitch - delta.y, LIMITE[modo].x, LIMITE[modo].y)
 
 func aproximar(passos: int) -> void:
 	if modo == Modo.TERCEIRA:
@@ -59,9 +61,13 @@ func alternar() -> void:
 func usar(novo: int) -> void:
 	modo = novo as Modo
 	_pitch = INCLINA[modo]
-	camera.fov = fov_cima if modo == Modo.CIMA else fov
+	ajustar_lente()
 	camera.v_offset = ACIMA_DA_CABECA if modo == Modo.TERCEIRA else 0.0
 	soltar_ou_prender_mouse()
+
+# De cima a lente é fixa: o zoom é que aproxima.
+func ajustar_lente() -> void:
+	camera.fov = fov_cima if modo == Modo.CIMA else float(Opcoes.pegar("campo_visao"))
 
 # O cursor só fica solto na visão de cima e com o jogo pausado.
 func soltar_ou_prender_mouse() -> void:

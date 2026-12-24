@@ -2,6 +2,8 @@ extends CanvasLayer
 class_name Pausa
 # Esc com nada aberto.
 
+var opcoes := TelaOpcoes.new()
+var _coluna := VBoxContainer.new()
 var _mundo_novo_btn: Button
 var _mundo_novo_confirmando := false
 
@@ -16,25 +18,30 @@ func _ready() -> void:
 	var centro := CenterContainer.new()
 	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(centro)
-	var coluna := VBoxContainer.new()
-	coluna.custom_minimum_size.x = 240
-	centro.add_child(coluna)
+	_coluna.custom_minimum_size.x = 240
+	centro.add_child(_coluna)
+	opcoes.visible = false
+	opcoes.fechou.connect(func() -> void: _coluna.visible = true)
+	centro.add_child(opcoes)
 	var titulo := Label.new()
 	titulo.text = "Pausado"
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	titulo.add_theme_font_size_override("font_size", 28)
-	coluna.add_child(titulo)
-	for par: Array in [["Continuar", alternar], ["Mundo novo", _mundo_novo], ["Salvar e sair", _sair]]:
+	_coluna.add_child(titulo)
+	for par: Array in [["Continuar", alternar], ["Opções", _abrir_opcoes], ["Mundo novo", _mundo_novo], ["Salvar e sair", _sair]]:
 		var b := Button.new()
 		b.text = par[0]
 		b.pressed.connect(par[1])
 		if par[0] == "Mundo novo":
 			_mundo_novo_btn = b
-		coluna.add_child(b)
+		_coluna.add_child(b)
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and (visible or not Jogo.pausado):
-		alternar()
+		if opcoes.visible:
+			opcoes.fechar()
+		else:
+			alternar()
 		get_viewport().set_input_as_handled()
 
 func alternar() -> void:
@@ -43,6 +50,10 @@ func alternar() -> void:
 	_mundo_novo_confirmando = false
 	if _mundo_novo_btn != null:
 		_mundo_novo_btn.text = "Mundo novo"
+
+func _abrir_opcoes() -> void:
+	_coluna.visible = false
+	opcoes.visible = true
 
 func _mundo_novo() -> void:
 	if _mundo_novo_confirmando:
