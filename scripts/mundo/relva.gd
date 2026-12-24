@@ -1,11 +1,12 @@
 extends Node3D
 class_name Relva
-# Capim e flores em cima do chão de grama. Só enfeite: não ocupa célula, não colide e sai sempre igual no mesmo mundo.
+# Capim e flores em cima do chão de grama, junco na beira do rio e nenúfar na nascente. Só enfeite: não ocupa célula, não colide e sai sempre igual no mesmo mundo.
 
 const LADO := Mundo.CHUNK
 const CAMADA := Mundo.TAM.x * Mundo.TAM.z
 const POR_BLOCO := 3      # tufos num bloco de mato fechado
 const FLORES := [["petala", "#f4f1e6"], ["petala", "#f3c53f"], ["petala", "#b48ae0"]]  # uma cor por canteiro natural
+const LADOS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 const LONGE := 90.0       # o shader já encolheu tudo antes disto
 
 var _mundo: Mundo
@@ -21,6 +22,8 @@ func montar(mundo: Mundo, semente: int) -> void:
 	_vento.shader = load("res://scripts/mundo/relva.gdshader")
 	for f: Array in FLORES:
 		_malhas.append(Modelos.tingida("flor", {f[0]: f[1]}))
+	_malhas.append(Modelos.malha("junco"))
+	_malhas.append(Modelos.malha("nenufar"))
 	_refazer_tudo()
 	Eventos.bloco_mudou.connect(_sujar)
 	Eventos.construido.connect(func(_id: StringName, p: Vector3i) -> void:
@@ -52,6 +55,7 @@ func _refazer(c: Vector2i) -> void:
 			var y := _chao(x, z)
 			if y >= 0:
 				_plantar(x, y, z, lugares)
+			_enfeitar_rio(x, y, z, lugares)
 	if not _tufos.has(c):
 		_tufos[c] = _malhas.map(_novo_grupo)
 	for i in _malhas.size():
@@ -93,6 +97,23 @@ func _plantar(x: int, y: int, z: int, lugares: Array[Array]) -> void:
 	if sorte.randf() < 0.008 + 0.38 * florido:
 		var cor := int(Gerador._noise(_semente + 31, x / 16.0, z / 16.0) * 2.99)
 		lugares[1 + cor].append(_lugar(x, y, z, sorte))
+
+# Junco em touceiras, na terra encostada no rio; nenúfar onde a água do poço está parada.
+func _enfeitar_rio(x: int, y: int, z: int, lugares: Array[Array]) -> void:
+	var c := Vector2i(x, z)
+	var sorte := RandomNumberGenerator.new()
+	sorte.seed = hash(Vector3i(z, _semente + 5, x))
+	if y < 0:
+		var agua := Vector3i(x, Mundo.NIVEL_AGUA, z)
+		if _mundo.rio.get(c, Vector2i.ONE) == Vector2i.ZERO and _mundo.bloco(agua) == Mundo.Bloco.AGUA and not _mundo.ocupados.has(agua) and sorte.randf() < 0.3:
+			var folha := _lugar(x, Mundo.NIVEL_AGUA, z, sorte)
+			folha.origin.y += MalhaChunk.ALTURA_AGUA + 0.03
+			lugares[_malhas.size() - 1].append(folha)
+	elif y == Mundo.NIVEL_AGUA + 1 and LADOS.any(func(d: Vector2i) -> bool: return _mundo.rio.has(c + d)):
+		var touceira := smoothstep(0.5, 0.8, Gerador._noise(_semente + 43, x / 5.0, z / 5.0))
+		for k in 2:
+			if sorte.randf() < 0.05 + 0.75 * touceira:
+				lugares[_malhas.size() - 2].append(_lugar(x, y, z, sorte))
 
 func _lugar(x: int, y: int, z: int, sorte: RandomNumberGenerator) -> Transform3D:
 	var tamanho := sorte.randf_range(0.75, 1.3)

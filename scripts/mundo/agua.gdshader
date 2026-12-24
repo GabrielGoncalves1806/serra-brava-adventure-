@@ -52,15 +52,19 @@ float onda(vec2 p) {
 	return 0.55 * ruido(p * 1.1 + TIME * vec2(0.30, 0.14)) + 0.45 * ruido(p * 2.3 - TIME * vec2(0.18, 0.34));
 }
 
-// Onda esticada no sentido do rio e levada por ele. São duas cópias se revezando: uma volta ao começo
+// Onda borrada no sentido do rio e levada por ele. São duas cópias se revezando: uma volta ao começo
 // enquanto só a outra aparece, senão a curva do rio rasgava o desenho com o tempo.
 float corredeira(vec2 p, vec2 rumo) {
-	vec2 q = vec2(dot(p, rumo) * 0.45, dot(p, vec2(-rumo.y, rumo.x)) * 1.7);
 	float a = fract(TIME * 0.45);
 	float b = fract(a + 0.5);
-	float na = 0.6 * ruido(q * 1.5 - vec2(a * 2.4, 0.0)) + 0.4 * ruido(q * 3.1 - vec2(a * 5.0, 0.0));
-	float nb = 0.6 * ruido(q * 1.5 - vec2(b * 2.4 - 7.3, 3.1)) + 0.4 * ruido(q * 3.1 - vec2(b * 5.0 - 2.7, 5.9));
-	return mix(na, nb, abs(a * 2.0 - 1.0));
+	float na = 0.0;
+	float nb = 0.0;
+	for (int k = 0; k < 4; k++) {
+		vec2 q = p + rumo * (float(k) - 1.5) * 0.34;
+		na += ruido((q - rumo * a * 2.0) * 2.9);
+		nb += ruido((q - rumo * b * 2.0) * 2.9 + vec2(17.3, 9.1));
+	}
+	return clamp((mix(na, nb, abs(a * 2.0 - 1.0)) * 0.25 - 0.5) * 1.9 + 0.5, 0.0, 1.0);
 }
 
 float superficie(vec2 p, vec2 rumo, float corre) {

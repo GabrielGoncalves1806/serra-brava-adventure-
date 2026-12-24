@@ -1,4 +1,5 @@
 shader_type spatial;
+render_mode cull_disabled;
 // Capim e flor: balançam com o vento, que passa pela ilha em ondas, e somem encolhendo de longe.
 
 const float ALTURA = 0.4;
@@ -11,7 +12,7 @@ void vertex() {
 	vec3 pe = MODEL_MATRIX[3].xyz;
 	float onda = dot(pe.xz, VENTO);
 	float sopro = 0.45 + 0.55 * sin(TIME * 1.3 - onda * 0.35) + 0.30 * sin(TIME * 3.4 + pe.x * 1.9 + pe.z * 2.7);
-	float ponta = VERTEX.y / ALTURA;
+	float ponta = min(VERTEX.y / ALTURA, 1.3);  // o junco é bem mais alto que o capim
 	vec3 empurra = vec3(VENTO.x, 0.0, VENTO.y) * sopro * ponta * ponta * FORCA;
 	VERTEX *= 1.0 - smoothstep(ENCOLHE_DE, ENCOLHE_ATE, distance(pe, CAMERA_POSITION_WORLD));
 	VERTEX += (inverse(MODEL_MATRIX) * vec4(empurra, 0.0)).xyz;
