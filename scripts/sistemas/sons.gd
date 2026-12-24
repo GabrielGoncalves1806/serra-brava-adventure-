@@ -8,6 +8,7 @@ const LISTA := {
 	"golpe_madeira": [3, 0, 0.07, 40], "golpe_pedra": [3, -2, 0.07, 40], "golpe_metal": [2, -2, 0.06, 40],
 	"golpe_terra": [2, -1, 0.09, 30], "golpe_bicho": [2, -1, 0.09, 30],
 	"quebra_madeira": [1, 2, 0.08, 45], "quebra_pedra": [1, 1, 0.08, 45], "quebra_terra": [1, -1, 0.10, 30],
+	"arvore_cai": [1, -4, 0.06, 50], "arvore_bate": [1, 2, 0.06, 60],
 	"mordida": [1, 0, 0.10, 30], "uivo": [1, -6, 0.08, 120], "lobo": [1, -4, 0.10, 40], "javali": [1, -1, 0.10, 40],
 	"coelho": [1, -10, 0.12, 30], "cervo": [1, -3, 0.08, 40],
 	"pegar": [1, -9, 0.10, 20], "colocar": [1, -2, 0.08, 25], "comer": [1, -4, 0.08, 20], "ferido": [1, -4, 0.06, 20],

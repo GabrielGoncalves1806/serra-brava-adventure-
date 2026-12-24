@@ -136,6 +136,8 @@ func golpear(item: StringName) -> String:
 		for id: String in dados()["solta"]:
 			Jogo.drops.soltar(StringName(id), dados()["solta"][id], position + Vector3(0, 0.6, 0))
 			Eventos.extraiu.emit(StringName(id))
+		if tipo == "arvore" and is_inside_tree():
+			ArvoreCaindo.tombar(self, _pancada, _mundo)
 		destruido.emit(self)
 		arrancar()
 	return ""

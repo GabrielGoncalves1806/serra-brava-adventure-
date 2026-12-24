@@ -122,6 +122,21 @@ def quebra_madeira(v): return quebra(golpe_madeira, 700, 5000, .006, 30)
 def quebra_pedra(v): return quebra(golpe_pedra, 900, 6500, .006, 42)
 def quebra_terra(v): return quebra(golpe_terra, 400, 3000, .008, 36)
 
+def arvore_cai(v):
+    """Rangido que acelera e a copa cortando o ar."""
+    s = 1.25
+    t = tempo(s)
+    x = np.zeros(len(t))
+    em = 0.0
+    while em < .95:
+        por(x, ressoa(.07, [(480, .012, 1), (1050, .008, .7), (1850, .005, .4)]), em, sorte.uniform(.35, .8))
+        em += np.interp(em, [0, .95], [.075, .018]) * sorte.uniform(.7, 1.3)
+    return x + ruido(s, 350, 2600) * np.interp(t, [0, .4, 1.1, 1.25], [0, .08, .75, 0])
+
+def arvore_bate(v):
+    folhas = ruido(.9, 1300, 6000) * cai(.9, .16)
+    return soma(1.1, (ressoa(.6, [(54, .13, 1), (97, .07, .6)]), 0, 1.1), (golpe_madeira(2), .01, .5), (folhas, .02, .55), (graos(.9, 40, 1200, 5500, .006), .05, .5))
+
 # ---------- bichos ----------
 def rouco(s, tom, faixas, sopro):
     """Garganta: pulsos no tom, passando por faixas de ressonância."""
@@ -224,7 +239,7 @@ def noite(v):
 
 
 EFEITOS = {passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2,
-    quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, mordida: 1, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
+    quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
     pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1}
 LACOS = [fogo, agua, noite]
 
