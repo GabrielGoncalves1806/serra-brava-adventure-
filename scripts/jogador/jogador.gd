@@ -17,6 +17,7 @@ var inventario := Inventario.new()
 var acoes := Acoes.new()
 var interacao := Interacao.new(self)
 var contorno := Contorno.new()
+var fiacao := Fiacao.new(self)
 var alvo: Dictionary = {}:  # o que está na mira, no formato de Mira.raio
 	get:
 		for chave: String in ["objeto", "bicho"]:
@@ -42,7 +43,7 @@ func montar(mundo: Mundo) -> void:
 	camera_rig.mundo = mundo
 	_mira.mundo = mundo
 	acoes.mundo = mundo
-	for no: Node in [camera_rig, contorno, _tocha]:
+	for no: Node in [camera_rig, contorno, _tocha, fiacao]:
 		add_child(no)
 	camera_rig.seguir(corpo.position + OLHOS, 1.0)
 	Eventos.inventario_mudou.connect(_ao_mudar_mao)
@@ -168,6 +169,8 @@ func _agir(dt: float) -> void:
 		_espera_golpe = ENTRE_GOLPES
 		_golpe = 1.0
 		problema = acoes.golpear(alvo, self)
+	elif mao() == Fiacao.FIO and Input.is_action_just_pressed("colocar"):
+		problema = fiacao.clicar()
 	elif _espera_bloco <= 0 and Input.is_action_pressed("colocar"):
 		_espera_bloco = ENTRE_BLOCOS
 		problema = acoes.colocar(alvo, self)

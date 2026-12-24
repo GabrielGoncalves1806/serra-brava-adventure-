@@ -28,8 +28,13 @@ const ITENS := {
 
 # Construção feita de mais de um GLB, ou maior que ele: [nome, escala, posição].
 const OBRAS := {
-	"roda_agua": [["roda_agua", Vector3(2.6, 2.6, 1.28), Vector3(0, 0.05, 0)]],
+	"roda_agua": [["roda_agua", Vector3(2.6, 2.6, 1.28), Vector3(0, 0.05, 0)], ["roda_apoio", Vector3.ONE, Vector3.ZERO]],
 	"serraria": [["serraria", Vector3.ONE * 1.95, Vector3.ZERO]],
+}
+# O que gira quando trabalha: peças do primeiro GLB da obra ([] = ele todo), pivô e eixo dentro dele, voltas por segundo.
+const GIRAM := {
+	"roda_agua": [[], Vector3(0, 0.5, 0), Vector3.BACK, 0.13],
+	"serraria": [["disco", "centro"], Vector3(0.1, 0.5, 0), Vector3.BACK, 1.6],
 }
 
 static var _prontos: Dictionary = {}
@@ -45,9 +50,36 @@ static func obra(id: StringName) -> ArrayMesh:
 		return malha(String(id))
 	var chave := "obra " + id
 	if not _prontos.has(chave):
-		_prontos[chave] = _juntar(OBRAS[String(id)].map(func(p: Array) -> Array:
-			return [p[0], Transform3D(Basis.from_scale(p[1]), p[2])]))
+		_prontos[chave] = _juntar(_partes_da_obra(id))
 	return _prontos[chave]
+
+static func _partes_da_obra(id: StringName) -> Array:
+	return OBRAS[String(id)].map(func(p: Array) -> Array: return [p[0], Transform3D(Basis.from_scale(p[1]), p[2]), {}])
+
+# A obra sem a peça que gira, e só ela: {malha, pivo, eixo, voltas}.
+static func fixa(id: StringName) -> ArrayMesh:
+	if not GIRAM.has(String(id)):
+		return obra(id)
+	var chave := "fixa " + id
+	if not _prontos.has(chave):
+		var pecas := _partes_da_obra(id)
+		var solta: Array = GIRAM[String(id)][0]
+		if solta.is_empty():
+			pecas.remove_at(0)
+		else:
+			pecas[0].append(func(peca: String) -> bool: return not solta.has(peca))
+		_prontos[chave] = _juntar(pecas)
+	return _prontos[chave]
+
+static func girante(id: StringName) -> Dictionary:
+	var g: Array = GIRAM[String(id)]
+	var parte: Array = _partes_da_obra(id)[0]
+	var onde: Transform3D = parte[1]
+	var chave := "girante " + id
+	if not _prontos.has(chave):
+		_prontos[chave] = _juntar([[parte[0], Transform3D(onde.basis, onde.basis * -(g[1] as Vector3)), {},
+			func(peca: String) -> bool: return g[0].is_empty() or g[0].has(peca)]])
+	return {"malha": _prontos[chave], "pivo": onde * (g[1] as Vector3), "eixo": g[2], "voltas": g[3]}
 
 # O mesmo modelo com outras cores: {material do GLB: cor}.
 static func tingida(nome: String, cores: Dictionary) -> ArrayMesh:
@@ -93,14 +125,14 @@ static func horta(nome: String, por_fileira: int, variante: int) -> ArrayMesh:
 
 # O GLB vem em várias peças, cada uma com seu material e uma paletinha de tons.
 # Vira uma malha só, com a cor no vértice: desenha de uma vez e repete barato pela ilha.
-# modelos: [nome do GLB, Transform3D, cores trocadas (opcional)], um ou vários.
+# modelos: [nome do GLB, Transform3D, cores trocadas (opcional), quais peças entram (opcional)], um ou vários.
 static func _juntar(modelos: Array) -> ArrayMesh:
 	var fosca := Malha.new()
 	var polida := Malha.new()
 	var acesa := Malha.new()
 	for m: Array in modelos:
 		var cena: Node = load("res://assets/modelos/%s.glb" % m[0]).instantiate()
-		_somar(cena, m[1], m[2] if m.size() > 2 else {}, fosca, polida, acesa)
+		_somar(cena, m[1], m[2] if m.size() > 2 else {}, fosca, polida, acesa, m[3] if m.size() > 3 else Callable())
 		cena.free()
 	return acesa.fechar(polida.fechar(fosca.fechar(), Malha.material_polido()), Malha.material_aceso())
 
@@ -130,8 +162,10 @@ static func _na_cena(no: Node3D) -> Transform3D:
 		pai = pai.get_parent()
 	return onde
 
-static func _somar(cena: Node, base: Transform3D, cores: Dictionary, fosca: Malha, polida: Malha, acesa: Malha) -> void:
+static func _somar(cena: Node, base: Transform3D, cores: Dictionary, fosca: Malha, polida: Malha, acesa: Malha, entra := Callable()) -> void:
 	for peca: MeshInstance3D in cena.find_children("*", "MeshInstance3D", true, false):
+		if entra.is_valid() and not entra.call(String(peca.name)):
+			continue
 		var onde := base * _na_cena(peca)
 		for s in peca.mesh.get_surface_count():
 			var mat: BaseMaterial3D = peca.mesh.surface_get_material(s)

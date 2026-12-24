@@ -12,11 +12,11 @@ const ESTRUTURAS := {
 	"oficina": {"nome": "oficina", "vida": 6, "altura": 2, "ferramenta": "axe", "solta": {"oficina": 1},
 		"caixa": Vector3(1, .9, 1), "estacao": "workshop", "alcance": 5.0},
 	"roda_agua": {"nome": "roda d’água", "vida": 10, "base": Vector3i(3, 3, 1), "ferramenta": "axe", "solta": {"roda_agua": 1},
-		"caixa": Vector3(2.7, 2.7, .9), "na_agua": true, "fio": Vector3(0, 1.87, 0.65), "fonte": true},
+		"caixa": Vector3(2.7, 2.7, .9), "na_agua": true, "fio": Vector3(0, 1.92, 0.65), "fonte": true},
 	"poste": {"nome": "poste", "vida": 6, "altura": 3, "ferramenta": "axe", "solta": {"poste": 1},
 		"caixa": Vector3(.5, 3, .5), "fio": Vector3(0, 3, 0)},
 	"serraria": {"nome": "serraria", "vida": 10, "base": Vector3i(2, 2, 2), "ferramenta": "axe", "solta": {"serraria": 1},
-		"caixa": Vector3(1.9, 1.5, 1.7), "fio": Vector3(-0.75, 1.75, -0.6), "usa": true},
+		"caixa": Vector3(1.9, 1.5, 1.7), "fio": Vector3(-0.75, 1.3, -0.6), "usa": true},
 	"canteiro": {"nome": "canteiro", "vida": 3, "ferramenta": "hoe", "solta": {}, "caixa": Vector3(1, .3, 1)},
 }
 
@@ -64,7 +64,9 @@ func ponta() -> Vector3:
 	return position + Basis(Vector3.UP, giro * PI / 2.0) * (dados().get("fio", Vector3.ZERO) as Vector3)
 
 func _visual() -> void:
-	_malha.mesh = Modelos.obra(StringName(tipo))
+	_malha.mesh = Modelos.fixa(StringName(tipo))
+	if Engenho.precisa(tipo):
+		_malha.add_child(Engenho.new(self))  # gira junto com ela
 	_malha.rotation.y = giro * PI / 2.0
 	add_child(_malha)
 	add_to_group("construcao")

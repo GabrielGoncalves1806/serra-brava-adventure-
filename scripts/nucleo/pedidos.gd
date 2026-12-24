@@ -7,12 +7,14 @@ static func aplicar(pedido: Dictionary, executar: Callable) -> String:
 	if not is_instance_valid(quem) or not quem is Jogador or quem.corpo == null:
 		return "Jogador inválido"
 	var tipo: StringName = pedido.get("tipo", &"")
-	if tipo not in [&"quebrar", &"colocar", &"golpear", &"interagir", &"arar", &"semear", &"largar"]:
+	if tipo not in [&"quebrar", &"colocar", &"golpear", &"interagir", &"arar", &"semear", &"largar", &"ligar"]:
 		return "Pedido inválido"
 	if typeof(pedido.get("item")) != TYPE_STRING_NAME or pedido["item"] != quem.mao():
 		return "Item errado"
 	if tipo == &"largar":
 		return String(executar.call(pedido))
+	if tipo == &"ligar":
+		return _conferir_fio(pedido, quem, executar)
 	var alvo: Dictionary = pedido.get("alvo", {})
 	var celula: Variant = pedido.get("celula")
 	var face: Variant = pedido.get("face")
@@ -47,4 +49,15 @@ static func aplicar(pedido: Dictionary, executar: Callable) -> String:
 			return "Pedido inválido"
 		if objeto.position.distance_to(quem.corpo.position) >= Interacao.ALCANCE:
 			return "Longe demais"
+	return String(executar.call(pedido))
+
+# celula e ate são as duas pontas. Só a segunda precisa estar perto: a primeira ficou presa lá atrás.
+static func _conferir_fio(pedido: Dictionary, quem: Jogador, executar: Callable) -> String:
+	for chave: String in ["celula", "ate"]:
+		if typeof(pedido.get(chave)) != TYPE_VECTOR3I or Jogo.construcao.em(pedido[chave]) == null:
+			return "Pedido inválido"
+	if pedido["item"] != Fiacao.FIO:
+		return "Item errado"
+	if Jogo.construcao.em(pedido["ate"]).position.distance_to(quem.corpo.position) > Jogador.ALCANCE + 1.0:
+		return "Longe demais"
 	return String(executar.call(pedido))
