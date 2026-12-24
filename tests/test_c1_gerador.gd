@@ -21,7 +21,7 @@ func _coluna_certa(blocos: PackedByteArray, x: int, z: int) -> bool:
 	while topo > 0 and _id(blocos, x, topo, z) == Mundo.Bloco.AR:
 		topo -= 1
 	var no_mar := _id(blocos, x, topo, z) == Mundo.Bloco.AGUA
-	if no_mar and topo != Mundo.NIVEL_AGUA or not no_mar and topo <= Mundo.NIVEL_AGUA:
+	if no_mar and topo != Mundo.NIVEL_AGUA or not no_mar and topo < Mundo.NIVEL_AGUA:  # a margem do rio fica rente à água
 		print("Altura errada em x=", x, " z=", z, ": ", topo)
 		return false
 	for y in range(topo + 1):

@@ -16,8 +16,8 @@ Explorar → coletar → construir a base → automatizar → entrar na dungeon 
 |---|---|---|---|
 | Primitiva | coleta, fogueira, plantio | Ruína rasa | primeiras páginas do diário |
 | Metalurgia | fornalha, cobre, bronze, ferro | Mina antiga (≈1800) | peça 1: Moldura |
-| Mecânica | eixos, engrenagens, esteiras | Fábrica abandonada | peça 2: Regulador |
-| Industrial | eletricidade, linhas automáticas | Laboratório do futuro | peça 3: Núcleo |
+| Mecânica | roda d'água, fio e poste, serraria, esteiras | Fábrica abandonada | peça 2: Regulador |
+| Industrial | gerador, linhas automáticas | Laboratório do futuro | peça 3: Núcleo |
 
 ## Regras de design
 - Progressão por ação real no mundo, não por botão de desbloqueio.
@@ -33,4 +33,4 @@ Explorar → coletar → construir a base → automatizar → entrar na dungeon 
 ## Propostas minhas que você pode vetar
 - Árvore e arbusto renascem depois de 3 dias (T3.3).
 - Item largado só volta a ser puxado após 2 s (Drop).
-- Máquina só liga conectada por eixo ou fio, sem raio de energia (M7).
+- Fornalha funde à mão sem energia, e sozinha com ela (A6).

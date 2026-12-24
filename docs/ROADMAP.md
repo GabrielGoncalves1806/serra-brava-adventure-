@@ -55,15 +55,16 @@ Etapa 2, rede, depois do M7:
 - [ ] (R19) Máquinas.
 - [ ] (R20, R21) Pela internet, inclusive a ruim.
 
-## M7 Automatizar (os modelos 3D já existem)
+## M7 Automatizar (tarefas em `tarefas/A.md`)
 Por causa do co-op: a conta de energia, máquina e esteira fica num lugar só, separada do desenho.
-- [ ] Rio (novo como tarefa própria): a roda d'água pede água corrente, e a ilha não tem.
-- [ ] Construção que ocupa mais de uma célula (novo): na POC as máquinas são 2×2.
-- [ ] Energia: roda d'água, eixo, máquina ligada por contato.
-- [ ] Serraria, depois fornalha automática.
-- [ ] Esteira e baú.
-- [ ] Bomba e calha: planta irrigada cresce 1,8×.
-- [ ] Gerador, fio e motor.
+- [ ] (A1) Rio (novo): a roda d'água pede água corrente, e a ilha não tinha.
+- [ ] (A2) Construção que ocupa mais de uma célula (novo).
+- [ ] (A3, A4) Energia: roda d'água, poste e fio esticado de poste em poste.
+- [ ] (A5, A6) Serraria, depois fornalha automática.
+- [ ] (A7) Baú e esteira.
+- [ ] (A8) Bomba e calha: planta irrigada cresce 1,8×.
+- [ ] (A9) Gerador: energia longe do rio.
+- [ ] (A10, A11) Jornada e som.
 - [ ] Algo que só a automação dá conta (novo): `JOGO.md` promete e não tem mecanismo.
 
 ## M8 Cavar
@@ -89,8 +90,8 @@ Por causa do co-op: a conta de energia, máquina e esteira fica num lugar só, s
 |---|---|---|
 | decidido em 24/12/2026 | O que se perde ao desmaiar? | **metade de cada pilha cai onde você desmaiou e dá pra buscar; ferramenta nunca** |
 | decidido em 24/12/2026 | Multiplayer? | **co-op, mais pra frente** (marco Co-op) |
-| antes do M7 | A etapa 1 do co-op entra antes? | sim: máquina nova já nasce no jeito certo |
-| antes do M7 | Máquina ligada por contato ou por raio, como na POC? | por contato |
+| decidido em 24/12/2026 | Como a energia chega na máquina? | **fio esticado de poste em poste, como no Immersive Engineering** |
+| antes do M8 | O que só a automação dá conta? | – |
 | antes da R16 | Jornada e receitas são da ilha ou de cada um? | da ilha |
 | antes da R15 | Amigo machuca amigo? | não |
 | antes do M8 | Veio minerado volta? | não volta: a caverna repõe |

@@ -46,12 +46,14 @@ Som novo = uma linha em `LISTA` e `assets/sons/<nome>_1.wav` (até `_n`, sortead
     func solido(p: Vector3i) -> bool        # AR e AGUA não são sólidos
     func barra(p: Vector3i) -> bool         # o corpo não passa: sólido, objeto sólido ou borda do mapa
     var ocupados: Dictionary                # Vector3i -> ObjetoMundo fincado ali
+    func correnteza(p: Vector3i) -> Vector3i   # pra onde o rio corre ali; ZERO = água parada ou não é água
     func altura(x: int, z: int) -> int      # y do primeiro ar acima do sólido mais alto
 Save: só os blocos diferentes do gerado.
 
 ## Gerador (`mundo/gerador.gd`)
     static func gerar(semente: int) -> PackedByteArray        # índice = x + z*128 + y*128*128
     static func objetos(semente: int, blocos: PackedByteArray) -> Array[Dictionary]  # {tipo, pos: Vector3i}
+    static func rio(semente: int) -> Dictionary               # Vector2i(x, z) -> Vector2i da correnteza (ZERO = nascente)
 Mesma semente = mesmo resultado. Proibido `randi()` global.
 
 ## MalhaChunk (`mundo/malha_chunk.gd`)
@@ -85,7 +87,7 @@ Bicho novo = uma linha em `Animal.ESPECIES` e o GLB com as partes `corpo`, `cabe
 ## Pessoa (`jogador/pessoa.gd`) e Pedidos (`nucleo/pedidos.gd`)
 `Pessoa` é todo boneco de gente: `nome`, `corpo`, `boneco`, `status`, `ocupa(p)`, `ferir(dano)`. `Jogador extends Pessoa`: câmera, tecla, mira e mochila.
     static func aplicar(pedido: Dictionary, executar: Callable) -> String   # "" ou o motivo; recusado não executa
-Todo clique que muda o mundo vira `{tipo, quem, item, celula, face, alvo}` e passa por aqui. Sozinho, é atendido na hora.
+Todo clique que muda o mundo vira `{tipo, quem, item, celula, face, alvo}` e passa por aqui. Sozinho, é atendido na hora. Na fiação, `ate` é a outra ponta; na tela de máquina, `guardar` e `retirar` levam `que` e `n`.
 
 ## Interagivel (qualquer nó no grupo `interagivel`)
     func texto_acao() -> String     # "" = nada a fazer agora
@@ -119,33 +121,40 @@ Tudo que fica fincado numa célula. Tipo novo = uma linha em `TIPOS` (natureza) 
     func golpear(item: StringName, quem: Jogador = null) -> String   # "" ou o motivo de não funcionar; null = o jogador desta máquina
 
 ## Construcao (`sistemas/construcao.gd`)
-    func pode_colocar(id: StringName, p: Vector3i) -> String   # "" = pode
+    func pode_colocar(id: StringName, p: Vector3i, dir := 0) -> String   # "" = pode
     func colocar(id: StringName, p: Vector3i, dir: int) -> void
-    func quebrar(p: Vector3i) -> void
+    func quebrar(p: Vector3i) -> void        # qualquer célula dela
+    func em(p: Vector3i) -> Estrutura        # qualquer célula dela
+    func encaixe(id: StringName, mirada: Vector3i, dir: int, de: Vector3) -> Dictionary   # {p, dir} de quem mirou ali
+    signal entrou(e: Estrutura)
+    signal saiu(e: Estrutura, quebrada: bool)   # false = o save foi recarregado
+`p` é sempre o menor canto da construção (x, y, z). Na linha de `ESTRUTURAS`: `base` (tamanho em células, giro 0), `escala`, `na_agua`.
     func estacoes_perto(pos: Vector3) -> Array[StringName]
 
 ## Drop (`itens/drop.gd`)
     func configurar(id: StringName, n: int, atraso_coleta: float) -> void
 Ímã só num raio de 1,5 m. Item largado pelo jogador: atraso 2 s. Item em esteira não é puxado. Drops são salvos.
 
-## Energia (`sistemas/energia.gd`)
-    func registrar(m: Node3D) -> void
-    func remover(m: Node3D) -> void
-    func recalcular() -> void              # só quando algo é colocado ou quebrado
-    func energizado(m: Node3D) -> bool
-Fonte → eixo/fio adjacente → máquina. Sem "raio mágico".
+## Fabrica (`sistemas/fabrica.gd`, Node)
+O único lugar que faz a produção andar: energia, máquina, esteira e irrigação, nesta ordem, a cada passo.
+    var energia: Energia
+    func peca(e: Estrutura) -> RefCounted    # Maquina, Bau, Esteira ou null
+Salva como `fabrica`: os fios e o conteúdo de cada peça, pela célula. Quebrou, o conteúdo e os fios caem no chão.
 
-## Maquina (`sistemas/maquina.gd`, extends Node3D)
-    var entrada: Dictionary   # id -> n
-    var saida: Dictionary
-    func aceita(id: StringName) -> bool
-    func inserir(id: StringName, n: int) -> int     # devolve a sobra
-    func retirar() -> Dictionary                    # {id, n} ou {}
-    func processar(dt: float) -> void               # só com energia (se exigir) e ingrediente
-    func frente() -> Vector3i
+## Energia (`sistemas/energia.gd`, RefCounted)
+    const ALCANCE := 12.0
+    func pode_ligar(a: Estrutura, b: Estrutura) -> String   # "" = pode
+    func ligar(a: Estrutura, b: Estrutura) -> void
+    func soltar(a: Estrutura, b: Estrutura) -> bool         # tinha fio?
+    func recalcular(todas: Array) -> void    # só quando algo entra, sai, liga ou muda de estado
+    func energizado(e: Estrutura) -> bool
+    func molhado(e: Estrutura) -> bool
+Fonte → fio → máquina. Sem "raio mágico". Tem ponta de fio quem tem `fio` (Vector3, a partir da posição) em `ESTRUTURAS`. Esteira passa energia por contato.
 
-## Esteira (`sistemas/esteira.gd`)
-Um item por segmento. `var dir: Vector3i`. `func receber(id) -> bool`, `func avancar(dt)`. Entrega para esteira ou máquina à frente; se não couber, espera.
+## Maquina (`sistemas/maquina.gd`, RefCounted), Bau (`sistemas/bau.gd`) e Esteira (`sistemas/esteira.gd`)
+Os três têm: `aceita(id) -> bool`, `inserir(id, n) -> int` (a sobra), `tirar(id, n) -> int` (quantos saíram), `proximo() -> StringName` (o que uma esteira levaria, ou &""), `conteudo() -> Dictionary` (id -> n), `salvar() -> Dictionary`, `carregar(d)`.
+    Maquina: var entrada: Dictionary, var saida: Dictionary, func processar(dt: float, ligada: bool) -> bool, func motivo(ligada: bool) -> String   # "" = trabalhando
+    Esteira: var item: StringName, var andou: float (0..1), var dir: Vector3i. Um item por segmento.
 
 ## Teclas (InputMap)
 WASD mover · Shift correr · clique esq. quebrar/usar item · clique dir. colocar · E interagir · Tab inventário · 1–6 e scroll barra · Shift+scroll zoom (3ª e de cima) · botão do meio girar (de cima) · V câmera · J jornada · Q largar item · R gira a construção · F5 salvar · F6 carregar · Esc fechar/pausar

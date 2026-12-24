@@ -1,0 +1,98 @@
+# A – M7 (Automatizar)
+
+Água vira energia, energia vira produção. **A energia anda por fio esticado de poste em poste** (decisão do dono, 24/12/2026, no estilo do Immersive Engineering). Substitui o `M7.md`.
+
+**Regra do co-op:** a conta (energia, máquina, esteira) mora em classes sem nó, tocadas só pela `Fabrica`. O desenho lê a conta e nunca decide nada.
+**Visual:** low poly de facetas, como o resto. Modelo novo em `assets/modelos/`, spec em `referencia/modelos/`.
+
+## A1 Rio
+Ler: CONTRATOS §Mundo, §Gerador.
+Teste: `tests/test_rio.gd`, `tests/test_c1_gerador.gd`
+Pode mexer: `scripts/mundo/gerador.gd`, `scripts/mundo/mundo.gd`, `scripts/mundo/visao_mundo.gd`, `scripts/mundo/agua.gdshader`
+Fazer:
+- Toda ilha tem um rio de uns 3 blocos de largura: nasce num poço, passa a uns 15 m do centro e deságua no mar. Mesma semente, mesmo rio.
+- Margem plana de 3 blocos, um tico acima da água, e daí sobe 1 por vez: dá pra entrar, sair e construir do lado.
+- `Mundo.correnteza(p)` diz pra onde a água anda. Mar, poço e água represada = zero.
+- A água do rio corre na tela, no sentido da correnteza.
+Na mão: siga o rio do poço até o mar, entre e saia dele.
+Não fazer: cachoeira, rio que arrasta gente ou item.
+
+## A1b Beira do rio
+Pode mexer: `scripts/mundo/relva.gd`, `scripts/mundo/modelos.gd`, `referencia/modelos/junco.json`, `referencia/modelos/nenufar.json`, `assets/modelos/junco.glb`, `assets/modelos/junco.glb.import`, `assets/modelos/nenufar.glb`, `assets/modelos/nenufar.glb.import`
+Fazer: touceira de junco na margem e nenúfar na água parada do poço. Só enfeite, como a grama.
+Na mão: olhe a nascente de perto.
+Não fazer: colher.
+
+## A2 Construção grande
+Ler: CONTRATOS §Construcao.
+Teste: `tests/test_construcao_grande.gd`
+Pode mexer: `scripts/sistemas/construcao.gd`, `scripts/sistemas/estrutura.gd`, `scripts/jogador/acoes.gd`, `scripts/mundo/relva.gd`
+Fazer: a linha de `ESTRUTURAS` ganha `base` (células em x, y, z com giro 0), `escala` e `na_agua`. Construção grande ocupa tudo ou não entra, cresce pro lado oposto de quem coloca, e quebrar qualquer pedaço tira ela inteira.
+- `na_agua` = só entra na água corrente e se vira sozinha pra correnteza.
+Pronto quando: serraria 2×2×2 e roda d'água 3×3×1 entram, giram, salvam e saem sem deixar célula presa.
+Não fazer: energia.
+
+## A3 Energia
+Ler: CONTRATOS §Energia, §Fabrica.
+Teste: `tests/test_energia.gd`
+Pode mexer: `scripts/sistemas/energia.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/construcao.gd`, `scripts/nucleo/Jogo.gd`, `scripts/nucleo/principal.gd`, `scripts/nucleo/Eventos.gd`, `data/itens.json`
+Fazer: fonte → fio → máquina. Poste, roda e máquina têm ponta de fio; um rolo liga duas pontas a até 12 m, sem chão no meio.
+Pronto quando: ligar, quebrar o poste do meio (desliga) e religar. Quebrar devolve o fio. Salva e volta igual.
+Não fazer: watts, sobrecarga, perda na distância.
+
+## A4 Esticar o fio
+Ler: CONTRATOS §Pedidos.
+Teste: `tests/test_fio_na_mao.gd`
+Pode mexer: `scripts/jogador/fiacao.gd`, `scripts/jogador/jogador.gd`, `scripts/nucleo/pedidos.gd`, `scripts/sistemas/fios.gd`, `scripts/sistemas/energia.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/estrutura.gd`, `scripts/mundo/modelos.gd`, `scripts/mundo/mira.gd`, `referencia/modelos/poste.json`, `referencia/modelos/isolador.json`, `referencia/modelos/roda_apoio.json`, `assets/modelos/poste.glb`, `assets/modelos/poste.glb.import`, `assets/modelos/isolador.glb`, `assets/modelos/isolador.glb.import`, `assets/modelos/roda_apoio.glb`, `assets/modelos/roda_apoio.glb.import`
+Fazer: com o fio na mão, clique direito numa ponta e depois na outra. O fio acompanha a mão até o segundo clique, verde ou vermelho, com o motivo. Repetir numa ligação que já existe solta o fio e devolve o rolo. O fio pende com barriga. A roda gira na correnteza.
+Na mão: leve energia da roda até longe do rio com 3 postes.
+Não fazer: choque, tirar fio com ferramenta.
+
+## A5 Serraria
+Ler: CONTRATOS §Maquina, §Pedidos.
+Teste: `tests/test_maquina.gd`
+Pode mexer: `scripts/sistemas/maquina.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/estrutura.gd`, `scripts/ui/tela_maquina.gd`, `scripts/ui/slot.gd`, `scripts/nucleo/pedidos.gd`, `scripts/nucleo/principal.gd`, `scripts/nucleo/Eventos.gd`, `scripts/mundo/modelos.gd`, `scripts/ui/mochila.gd`, `scripts/ui/jornada.gd`, `scripts/itens/craft.gd`, `data/receitas.json`
+Fazer: 3 madeiras viram 5 tábuas em 2,5 s, com energia. E abre a tela: o que entra, o que sai, a mochila, e uma linha dizendo por que está parada.
+Pronto quando: sem energia não processa; saída cheia não perde item; quebrar solta o que tinha dentro.
+Na mão: encha de madeira, feche e veja o disco girar.
+Não fazer: fila de receitas.
+
+## A6 Fornalha automática
+Teste: `tests/test_fornalha_automatica.gd`
+Pode mexer: `scripts/sistemas/maquina.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/fabrica.gd`, `scripts/ui/tela_maquina.gd`
+Fazer: com energia, a fornalha funde sozinha o que tiver dentro (as receitas dela, 4 s cada, madeira é o combustível). Sem energia continua à mão, como sempre.
+Não fazer: fornalha nova.
+
+## A7 Baú e esteira
+Ler: CONTRATOS §Bau, §Esteira.
+Teste: `tests/test_esteira.gd`
+Pode mexer: `scripts/sistemas/bau.gd`, `scripts/sistemas/esteira.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/energia.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/construcao.gd`, `scripts/ui/tela_maquina.gd`, `scripts/mundo/modelos.gd`, `data/itens.json`, `data/receitas.json`, `referencia/modelos/bau.json`, `referencia/modelos/esteira_curva.json`, `referencia/modelos/esteira_curva_esp.json`, `assets/modelos/bau.glb`, `assets/modelos/bau.glb.import`, `assets/modelos/esteira_curva.glb`, `assets/modelos/esteira_curva.glb.import`, `assets/modelos/esteira_curva_esp.glb`, `assets/modelos/esteira_curva_esp.glb.import`
+Fazer:
+- Um item por segmento. A que **sai** da máquina ou do baú leva o que tem lá; a que **chega** entrega. Sem lugar na frente, segura o item.
+- Item largado em cima da esteira anda com ela.
+- Esteira encostada em esteira ou em máquina ligada recebe a energia dela: um fio basta pra linha inteira.
+Pronto quando: linha de 5 com curva leva tábua da serraria ao baú sem perder nem duplicar item.
+Não fazer: esteira que sobe, divisor, filtro.
+
+## A8 Bomba e calha
+Teste: `tests/test_irrigacao.gd`
+Pode mexer: `scripts/sistemas/energia.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/construcao.gd`, `scripts/mundo/modelos.gd`, `data/itens.json`, `data/receitas.json`, `referencia/modelos/bomba.json`, `referencia/modelos/calha_meio.json`, `referencia/modelos/calha_braco.json`, `referencia/modelos/calha_tampa.json`, `assets/modelos/bomba.glb`, `assets/modelos/bomba.glb.import`, `assets/modelos/calha_meio.glb`, `assets/modelos/calha_meio.glb.import`, `assets/modelos/calha_braco.glb`, `assets/modelos/calha_braco.glb.import`, `assets/modelos/calha_tampa.glb`, `assets/modelos/calha_tampa.glb.import`
+Fazer: bomba encostada na água e com energia enche as calhas ligadas nela. Canteiro encostado em calha com água cresce 1,8× mais rápido.
+Não fazer: secar, encher balde.
+
+## A9 Gerador
+Teste: `tests/test_gerador_de_energia.gd`
+Pode mexer: `scripts/sistemas/maquina.gd`, `scripts/sistemas/energia.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/estrutura.gd`, `scripts/ui/tela_maquina.gd`
+Fazer: queima madeira e dá energia em qualquer lugar da ilha, longe do rio. Aceita madeira por esteira.
+Não fazer: outros combustíveis.
+
+## A10 Jornada da automação
+Teste: `tests/test_paridade.gd`, `tests/test_progressao.gd`, `tests/test_mochila.gd`
+Pode mexer: `data/objetivos.json`, `data/receitas.json`, `scripts/sistemas/progressao.gd`, `scripts/sistemas/fabrica.gd`, `scripts/nucleo/Eventos.gd`
+Fazer: os objetivos 8, 9 e 10 deixam de ser "em breve" e contam ação de verdade. O fio e o poste liberam junto da roda. O minério de uma ilha dá pra linha inteira.
+Não fazer: objetivo novo.
+
+## A11 Som das máquinas
+Pode mexer: `referencia/sons/gerar.py`, `scripts/sistemas/sons.gd`, `scripts/sistemas/estrutura.gd`, `assets/sons/serra.ogg`, `assets/sons/serra.ogg.import`, `assets/sons/roda.ogg`, `assets/sons/roda.ogg.import`, `assets/sons/motor.ogg`, `assets/sons/motor.ogg.import`, `assets/sons/fio_1.wav`, `assets/sons/fio_1.wav.import`
+Fazer: roda rangendo na água, serra, motor do gerador e da bomba, e o estalo de prender o fio. Só soa trabalhando.
+Na mão: de fone, ande em volta da linha de produção.
