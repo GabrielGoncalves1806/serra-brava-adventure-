@@ -22,11 +22,11 @@ Revisto em 24/12/2026, com o levantamento da POC, dos documentos e do código. O
 - [x] (N6) Tocha na mão (novo): a POC tinha uma luz que seguia o jogador de noite. Adianta a T8.3.
 
 ## M6 Progredir
-- [ ] Objetivos contam ação de verdade. Faltam os sinais de extrair e plantar.
-- [ ] Receita liberada por objetivo: o código existe, mas `Jogo.concluidos` nasce com tudo feito.
-- [ ] Objetivo atual na tela e tela de jornada.
-- [ ] Primeiros passos (novo): dicas que somem quando a pessoa aprende.
-- [ ] Teste de paridade com a POC, menos as máquinas.
+- [ ] (P1) Objetivos contam ação de verdade. Faltam os sinais de extrair e plantar.
+- [ ] (P1) Receita liberada por objetivo: o código existe, mas `Jogo.concluidos` nasce com tudo feito.
+- [ ] (P2) Objetivo atual na tela e tela de jornada.
+- [ ] (P3) Primeiros passos (novo): dicas que somem quando a pessoa aprende.
+- [ ] (P1) Teste de paridade com a POC, menos as máquinas.
 
 ## M6b Cara de jogo (novo; cada item é solto e pode adiantar)
 - [x] Visão de cima como terceiro modo do V, sem tirar a 1ª nem a 3ª (N1, `docs/tarefas/N.md`).

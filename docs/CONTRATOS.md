@@ -9,9 +9,9 @@ Leia só as seções que a tarefa citar. 1 bloco = 1 unidade = 1 m. Y é pra cim
 ## Autoloads (só estes quatro)
 No `project.godot` o caminho leva `*` na frente; sem ele o nome não vira global.
 - `Eventos` – só sinais:
-  `bloco_mudou(p: Vector3i)`, `inventario_mudou()`, `aviso(texto: String)`, `item_fabricado(id: StringName)`, `construido(id: StringName, p: Vector3i)`, `dia_mudou(dia: int)`, `estacao_aberta(estacao: StringName)`, `ferido(dano: float)`
+  `bloco_mudou(p: Vector3i)`, `inventario_mudou()`, `aviso(texto: String)`, `item_fabricado(id: StringName)`, `construido(id: StringName, p: Vector3i)`, `dia_mudou(dia: int)`, `estacao_aberta(estacao: StringName)`, `ferido(dano: float)`, `extraiu(id: StringName)`, `plantou(cultura: String)`, `objetivo_concluido(id: String)`, `jornada_mudou()`
 - `Dados` – `item(id: StringName) -> Dictionary`, `receitas() -> Array`, `objetivos() -> Array`, `const_(chave: String) -> Variant`, `nome(id) -> String`, `icone(id) -> Texture2D`
-- `Jogo` – `semente: int`, `mundo: Mundo`, `jogador: Jogador`, `inventario: Inventario`, `drops: Drops`, `construcao: Construcao`, `fauna: Fauna`, `tempo: float` (segundos jogados), `concluidos: Array` (ids de objetivo; todos liberados até o M6), `pausado: bool`, `pausar(valor: bool)`
+- `Jogo` – `semente: int`, `mundo: Mundo`, `jogador: Jogador`, `inventario: Inventario`, `drops: Drops`, `construcao: Construcao`, `fauna: Fauna`, `tempo: float` (segundos jogados), `concluidos: Array` (ids de objetivo; quem escreve é a `Progressao`), `progressao: Progressao`, `pausado: bool`, `pausar(valor: bool)`
 - `Salvar` – `salvar() -> Error`, `carregar() -> bool`, `novo(semente: int) -> void`
 
 ## Persistência
@@ -89,6 +89,13 @@ Bicho novo = uma linha em `Animal.ESPECIES` e o GLB com as partes `corpo`, `cabe
     static func fabricar(receita: Dictionary, inv: Inventario, estacoes_perto: Array = []) -> bool   # tudo ou nada
 Receita: `{id, saida, qtd, custo:{id:n}, estacao, requer_objetivo}`. Libera por **id** de objetivo, nunca por posição na lista.
 
+## Progressao (`sistemas/progressao.gd`)
+    func marcar(condicao: String) -> void         # "fabricou:machado1", "plantou"...
+    func feito(condicao: String) -> bool
+    func passo_feito(obj_id: String, n: int) -> bool
+    func atual() -> Dictionary                    # objetivo em andamento; {} = acabou o que existe
+    static func libera(obj_id: String) -> Array   # ids de receita
+
 ## ObjetoMundo (`mundo/objeto_mundo.gd`) e Estrutura (`sistemas/estrutura.gd`)
 Tudo que fica fincado numa célula. Tipo novo = uma linha em `TIPOS` (natureza) ou `ESTRUTURAS` (construção) e o modelo em `mundo/modelos.gd`.
     func golpear(item: StringName) -> String   # "" ou o motivo de não funcionar
@@ -123,4 +130,4 @@ Fonte → eixo/fio adjacente → máquina. Sem "raio mágico".
 Um item por segmento. `var dir: Vector3i`. `func receber(id) -> bool`, `func avancar(dt)`. Entrega para esteira ou máquina à frente; se não couber, espera.
 
 ## Teclas (InputMap)
-WASD mover · Shift correr · clique esq. quebrar/usar item · clique dir. colocar · E interagir · Tab inventário · 1–6 e scroll barra · Shift+scroll zoom (3ª e de cima) · botão do meio girar (de cima) · V câmera · Q largar item · R gira a construção · F5 salvar · F6 carregar · Esc fechar/pausar
+WASD mover · Shift correr · clique esq. quebrar/usar item · clique dir. colocar · E interagir · Tab inventário · 1–6 e scroll barra · Shift+scroll zoom (3ª e de cima) · botão do meio girar (de cima) · V câmera · J jornada · Q largar item · R gira a construção · F5 salvar · F6 carregar · Esc fechar/pausar

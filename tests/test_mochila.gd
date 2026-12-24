@@ -8,6 +8,9 @@ func _abrir_jogo() -> void:
 	Engine.get_main_loop().root.add_child(p)
 	await _quadros(3)
 
+func _liberar_tudo() -> void:
+	Jogo.concluidos = Dados.objetivos().map(func(o: Dictionary) -> String: return o["id"])
+
 func _quadros(n: int) -> void:
 	for i in n:
 		await Engine.get_main_loop().process_frame
@@ -69,6 +72,9 @@ func test_digitar_na_busca_nao_dispara_atalho() -> bool:
 	certo = certo and p.jogador.inventario.contar(&"pedra") == 5 and Jogo.construcao.giro == 0
 	p.mochila.busca.text = "picareta"
 	p.mochila._refazer_lista()
+	certo = certo and p.mochila.cartoes.size() == 1  # só a primitiva, até liberar as outras
+	_liberar_tudo()
+	p.mochila._refazer_lista()
 	certo = certo and p.mochila.cartoes.size() == 4
 	if not certo:
 		print("busca='", p.mochila.busca.text, "' cartoes=", p.mochila.cartoes.size())
@@ -105,6 +111,7 @@ func test_estacao_mostra_so_as_receitas_dela() -> bool:
 	_cartao("assada").botao.pressed.emit()
 	certo = certo and p.jogador.inventario.contar(&"assada") == 1
 	p.mochila.fechar()
+	_liberar_tudo()
 	p.mochila.abrir()
 	certo = certo and p.mochila.cartoes.size() > 15 and _cartao("serraria") == null  # máquina é do M7
 	p.free()

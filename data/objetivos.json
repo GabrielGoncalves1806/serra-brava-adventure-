@@ -7,6 +7,10 @@
     "passos": [
       "Fabricar um machado primitivo",
       "Fabricar uma picareta primitiva"
+    ],
+    "condicoes": [
+      "fabricou:machado1",
+      "fabricou:picareta1"
     ]
   },
   {
@@ -17,6 +21,10 @@
     "passos": [
       "Fabricar uma fogueira",
       "Colocar a fogueira no mundo"
+    ],
+    "condicoes": [
+      "fabricou:fogueira",
+      "construiu:fogueira"
     ]
   },
   {
@@ -28,6 +36,11 @@
       "Fabricar uma enxada",
       "Preparar um canteiro",
       "Plantar uma semente"
+    ],
+    "condicoes": [
+      "fabricou:enxada",
+      "construiu:canteiro",
+      "plantou"
     ]
   },
   {
@@ -38,6 +51,10 @@
     "passos": [
       "Fabricar uma picareta de pedra",
       "Construir uma fornalha"
+    ],
+    "condicoes": [
+      "fabricou:picareta2",
+      "construiu:fornalha"
     ]
   },
   {
@@ -49,6 +66,11 @@
       "Extrair minério de cobre",
       "Fundir lingotes de cobre",
       "Fabricar uma ferramenta de cobre"
+    ],
+    "condicoes": [
+      "extraiu:cobre",
+      "fabricou:lingote_cobre",
+      "fabricou:machado3|fabricou:picareta3"
     ]
   },
   {
@@ -60,6 +82,11 @@
       "Extrair minério de estanho",
       "Fundir bronze na fornalha",
       "Construir uma oficina mecânica"
+    ],
+    "condicoes": [
+      "extraiu:estanho",
+      "fabricou:bronze",
+      "construiu:oficina"
     ]
   },
   {
@@ -71,6 +98,11 @@
       "Encontrar minério de ferro",
       "Fundir lingotes de ferro",
       "Fabricar uma ferramenta de ferro"
+    ],
+    "condicoes": [
+      "extraiu:ferro",
+      "fabricou:lingote_ferro",
+      "fabricou:machado4|fabricou:picareta4"
     ]
   },
   {
@@ -82,6 +114,11 @@
       "Produzir tábuas na oficina",
       "Fabricar um eixo de madeira",
       "Fabricar uma engrenagem de bronze"
+    ],
+    "condicoes": [
+      "fabricou:tabua",
+      "fabricou:eixo",
+      "fabricou:engrenagem"
     ]
   },
   {
@@ -93,7 +130,13 @@
       "Construir uma roda d’água junto à água",
       "Construir uma serraria próxima à fonte de energia",
       "Serrar madeira na serraria energizada"
-    ]
+    ],
+    "condicoes": [
+      "construiu:roda_agua",
+      "construiu:serraria",
+      "serrou"
+    ],
+    "em_breve": true
   },
   {
     "id": "obj_09",
@@ -105,7 +148,14 @@
       "Construir uma esteira perto de energia",
       "Transportar um recurso solto pela esteira",
       "Produzir tábuas automaticamente na serraria"
-    ]
+    ],
+    "condicoes": [
+      "fabricou:correia",
+      "construiu:esteira",
+      "transportou",
+      "serrou_sozinha"
+    ],
+    "em_breve": true
   },
   {
     "id": "obj_10",
@@ -117,6 +167,13 @@
       "Fabricar um motor",
       "Construir um gerador",
       "Fundir minério automaticamente em uma fornalha energizada"
-    ]
+    ],
+    "condicoes": [
+      "fabricou:fio_cobre",
+      "fabricou:motor",
+      "construiu:gerador",
+      "fundiu_sozinha"
+    ],
+    "em_breve": true
   }
 ]
