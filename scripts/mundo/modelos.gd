@@ -30,6 +30,9 @@ const ITENS := {
 const OBRAS := {
 	"roda_agua": [["roda_agua", Vector3(2.6, 2.6, 1.28), Vector3(0, 0.05, 0)], ["roda_apoio", Vector3.ONE, Vector3.ZERO]],
 	"serraria": [["serraria", Vector3.ONE * 1.95, Vector3.ZERO], ["mastro", Vector3.ONE, Vector3(-0.78, 0, -0.88), -90.0]],
+	# a saída é +z, como na reta; o nome diz de que lado o item chega
+	"esteira_da_esquerda": [["esteira_curva_esp", Vector3.ONE, Vector3.ZERO, 90.0]],
+	"esteira_da_direita": [["esteira_curva", Vector3.ONE, Vector3.ZERO, -90.0]],
 }
 # O que gira quando trabalha: peças do primeiro GLB da obra ([] = ele todo), pivô e eixo dentro dele, voltas por segundo.
 const GIRAM := {
@@ -71,6 +74,14 @@ static func fixa(id: StringName) -> ArrayMesh:
 			pecas[0].append(func(peca: String) -> bool: return not solta.has(peca))
 		_prontos[chave] = _juntar(pecas)
 	return _prontos[chave]
+
+# Sem escora quando não tem nada do lado pra ela apoiar.
+static func mastro(com_escora: bool) -> ArrayMesh:
+	if com_escora:
+		return malha("mastro")
+	if not _prontos.has("mastro liso"):
+		_prontos["mastro liso"] = _juntar([["mastro", Transform3D(), {}, func(peca: String) -> bool: return peca != "escora"]])
+	return _prontos["mastro liso"]
 
 static func girante(id: StringName) -> Dictionary:
 	var g: Array = GIRAM[String(id)]

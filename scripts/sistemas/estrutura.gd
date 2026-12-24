@@ -19,6 +19,10 @@ const ESTRUTURAS := {
 		"caixa": Vector3(.5, 3, .5), "fio": Vector3(0, 3, 0)},
 	"serraria": {"nome": "serraria", "vida": 10, "base": Vector3i(2, 2, 2), "ferramenta": "axe", "solta": {"serraria": 1},
 		"caixa": Vector3(1.9, 1.5, 1.7), "fio": Vector3(-0.78, 2.03, -0.88), "usa": true, "peca": "maquina"},
+	"bau": {"nome": "baú", "vida": 6, "altura": 1, "ferramenta": "axe", "solta": {"bau": 1},
+		"caixa": Vector3(.9, .75, .7), "peca": "bau"},
+	"esteira": {"nome": "esteira", "vida": 4, "ferramenta": "axe", "solta": {"esteira": 1},
+		"caixa": Vector3(.9, .4, 1), "fio": Vector3(-0.46, 2.03, -0.46), "mastro": true, "usa": true, "peca": "esteira"},
 	"canteiro": {"nome": "canteiro", "vida": 3, "ferramenta": "hoe", "solta": {}, "caixa": Vector3(1, .3, 1)},
 }
 
@@ -70,6 +74,8 @@ func _visual() -> void:
 	_malha.mesh = Modelos.fixa(StringName(tipo))
 	if Engenho.precisa(tipo):
 		_malha.add_child(Engenho.new(self))  # gira junto com ela
+	if tipo == "esteira":
+		add_child(Carga.new(self))
 	_malha.rotation.y = giro * PI / 2.0
 	add_child(_malha)
 	add_to_group("construcao")
@@ -84,7 +90,13 @@ func ligar_cerca(vizinhas: Array) -> void:
 	_malha.rotation.y = 0.0
 	_malha.mesh = Modelos.cerca(vizinhas)
 
+func curvar(modelo: StringName) -> void:
+	_malha.mesh = Modelos.obra(modelo)
+
 func texto_acao() -> String:
+	if tipo == "esteira":
+		var em_cima: StringName = Jogo.fabrica.peca(self).item if Jogo.fabrica != null else &""
+		return "Pegar " + Dados.nome(em_cima).to_lower() if em_cima != &"" else ""
 	if tipo == "canteiro":
 		return "Colher " + cultura if crescimento() >= 1.0 else ""
 	if dados().has("estacao"):
@@ -98,12 +110,24 @@ func interagir(quem: Node = null) -> void:
 			Jogo.drops.soltar(StringName("semente_" + cultura), 1, position + Vector3.UP)
 			cultura = ""
 		return
+	if tipo == "esteira":
+		_pegar_de_cima(quem as Jogador if quem != null else Jogo.jogador)
+		return
 	if quem != null and quem != Jogo.jogador:
 		return
 	if dados().has("peca") and not (dados().has("estacao") and _so_a_mao()):
 		Eventos.peca_aberta.emit(self)
 	elif dados().has("estacao"):
 		Eventos.estacao_aberta.emit(StringName(dados()["estacao"]))
+
+func _pegar_de_cima(autor: Jogador) -> void:
+	var e: Esteira = Jogo.fabrica.peca(self)
+	if autor.inventario.adicionar(e.item, 1) == 0:
+		e.tirar(e.item, 1)
+		if autor == Jogo.jogador:
+			Sons.tocar("pegar")
+	elif autor == Jogo.jogador:
+		Eventos.aviso.emit("Mochila cheia")
 
 # Fornalha sem fio e vazia é a de sempre: só as receitas.
 func _so_a_mao() -> bool:

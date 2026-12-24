@@ -70,6 +70,9 @@ func _celula_livre(c: Vector3i, na_agua: bool) -> String:
 			return "Tem alguém em cima"
 	return ""
 
+func mundo() -> Mundo:
+	return _mundo
+
 func todas() -> Array:
 	return _vivas.values()
 
@@ -86,6 +89,7 @@ func _erguer(id: StringName, p: Vector3i, dir: int) -> void:
 	_vivas[p] = e
 	add_child(e)
 	_ligar_cercas(p)
+	_curvar_esteiras(p)
 	_anotar_fogueiras()
 	entrou.emit(e)
 
@@ -119,6 +123,7 @@ func _anotar_fogueiras() -> void:
 func _ao_destruir(o: ObjetoMundo) -> void:
 	_vivas.erase(o.celula)
 	_ligar_cercas(o.celula)
+	_curvar_esteiras(o.celula)
 	_anotar_fogueiras()
 	saiu.emit(o as Estrutura, true)
 
@@ -126,6 +131,19 @@ func _ligar_cercas(p: Vector3i) -> void:
 	for c: Vector3i in [p] + LADOS.map(func(d: Vector3i) -> Vector3i: return p + d):
 		if _e_cerca(c):
 			_vivas[c].ligar_cerca(LADOS.filter(func(d: Vector3i) -> bool: return _e_cerca(c + d)))
+
+# Esteira que só recebe de um lado vira curva. Vindo de trás, ou dos dois lados, é reta.
+func _curvar_esteiras(p: Vector3i) -> void:
+	for c: Vector3i in [p] + LADOS.map(func(d: Vector3i) -> Vector3i: return p + d):
+		if _vivas.has(c) and _vivas[c].tipo == "esteira":
+			var frente: Vector3i = Esteira.DIRECOES[_vivas[c].giro]
+			var esquerda := Vector3i(-frente.z, 0, frente.x)
+			var chega := func(de: Vector3i) -> bool:
+				var outra: Estrutura = _vivas.get(c + de)
+				return outra != null and outra.tipo == "esteira" and Esteira.DIRECOES[outra.giro] == -de
+			var atras: bool = chega.call(-frente) or em(c - frente) != null and em(c - frente).dados().get("peca", "") in ["maquina", "bau"]
+			var lados := [chega.call(esquerda), chega.call(-esquerda)]
+			_vivas[c].curvar(&"esteira" if atras or lados[0] == lados[1] else (&"esteira_da_esquerda" if lados[0] else &"esteira_da_direita"))
 
 func _e_cerca(p: Vector3i) -> bool:
 	return _vivas.has(p) and _vivas[p].tipo == "cerca"

@@ -4,6 +4,7 @@ class_name Energia
 
 const ALCANCE := 12.0
 const PEDACOS := 12
+const LADOS: Array[Vector3i] = [Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.BACK]
 
 var _fios: Dictionary = {}     # célula -> {célula da outra ponta: true}, anotado dos dois lados
 var _ligadas: Dictionary = {}  # célula de quem tem energia agora
@@ -75,20 +76,34 @@ func limpar() -> void:
 	_fios.clear()
 	_ligadas.clear()
 
-# Sai de cada fonte e anda pelos fios até acabar.
+# Sai de cada fonte e anda pelos fios, e de esteira em esteira, até acabar.
 func recalcular(todas: Array) -> void:
 	_ligadas.clear()
-	var fila: Array[Vector3i] = []
+	var em := {}  # qualquer célula -> Estrutura
+	var fila: Array[Estrutura] = []
 	for e: Estrutura in todas:
+		for c in e.celulas():
+			em[c] = e
 		if e.dados().has("fonte"):
 			_ligadas[e.celula] = true
-			fila.append(e.celula)
+			fila.append(e)
 	while not fila.is_empty():
-		var c: Vector3i = fila.pop_back()
-		for outra: Vector3i in _fios.get(c, {}):
-			if not _ligadas.has(outra):
-				_ligadas[outra] = true
+		var e: Estrutura = fila.pop_back()
+		var vizinhas: Array = _fios.get(e.celula, {}).keys().map(func(c: Vector3i) -> Estrutura: return em.get(c))
+		for outra: Estrutura in vizinhas + _encostadas(e, em):
+			if outra != null and not _ligadas.has(outra.celula):
+				_ligadas[outra.celula] = true
 				fila.append(outra)
+
+# Esteira passa energia por contato, pra outra esteira e pra máquina, e recebe também.
+func _encostadas(e: Estrutura, em: Dictionary) -> Array:
+	var lista: Array = []
+	for c in e.celulas():
+		for d in LADOS:
+			var outra: Estrutura = em.get(c + d)
+			if outra != null and outra != e and (e.tipo == "esteira" and outra.dados().has("usa") or outra.tipo == "esteira" and e.dados().has("usa")):
+				lista.append(outra)
+	return lista
 
 func energizado(e: Estrutura) -> bool:
 	return _ligadas.has(e.celula)

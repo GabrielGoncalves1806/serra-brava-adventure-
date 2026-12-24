@@ -120,6 +120,10 @@
     "n": "Poste",
     "place": 1
   },
+  "bau": {
+    "n": "Baú",
+    "place": 1
+  },
   "oficina": {
     "n": "Oficina mecânica",
     "place": 1

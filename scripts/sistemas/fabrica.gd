@@ -6,7 +6,8 @@ signal rede_mudou  # fio novo, fio solto ou energia que chegou ou acabou
 
 var energia := Energia.new()
 var _construcao: Construcao
-var _pecas: Dictionary = {}  # célula -> Maquina
+var _pecas: Dictionary = {}      # célula -> Maquina, Bau ou Esteira
+var _fila: Array[Vector3i] = []  # as esteiras, da ponta pro começo: quem está na frente anda primeiro
 var _refazer := true  # alguém entrou, saiu, ligou ou soltou: a energia tem que ser contada de novo
 
 func montar(construcao: Construcao) -> void:
@@ -25,10 +26,57 @@ func passo(dt: float) -> void:
 	if _refazer:
 		_refazer = false
 		energia.recalcular(_construcao.todas())
+		_ordenar_esteiras()
 		rede_mudou.emit()
 	for c: Vector3i in _pecas:
 		if _pecas[c] is Maquina:
 			_pecas[c].processar(dt, energia.energizado(_construcao.em(c)))
+	for c in _fila:
+		if energia.energizado(_construcao.em(c)):
+			_levar(c, _pecas[c], dt)
+	if not _fila.is_empty():
+		_apanhar_do_chao()
+
+func _levar(c: Vector3i, e: Esteira, dt: float) -> void:
+	e.avancar(dt)
+	if e.proximo() != &"":
+		var frente := _construcao.em(c + e.dir)
+		if frente == null and not _construcao.mundo().solido(c + e.dir):
+			frente = _construcao.em(c + e.dir + Vector3i.DOWN)  # cai no degrau de baixo
+		var destino := peca(frente) if frente != null else null
+		if destino != null and not (destino is Esteira and destino.dir == -e.dir) and destino.inserir(e.item, 1) == 0:
+			e.tirar(e.item, 1)
+			if destino is Esteira:
+				destino.veio = -e.dir
+	if e.item == &"":
+		var atras := _construcao.em(c - e.dir)
+		var origem := peca(atras) if atras != null else null
+		if origem != null and not origem is Esteira and origem.proximo() != &"":
+			var id: StringName = origem.proximo()
+			e.inserir(id, origem.tirar(id, 1))
+
+# Item solto em cima de uma esteira livre sobe nela, um por vez.
+func _apanhar_do_chao() -> void:
+	for d in Jogo.drops.lista():
+		var e: Variant = _pecas.get(Vector3i(d.position.floor()))
+		if e is Esteira and e.item == &"" and energia.energizado(_construcao.em(Vector3i(d.position.floor()))):
+			e.inserir(d.id, 1)
+			d.n -= 1
+			if d.n <= 0:
+				d.queue_free()
+
+func _ordenar_esteiras() -> void:
+	var falta := {}  # quantos segmentos até a ponta
+	for c: Vector3i in _pecas:
+		if _pecas[c] is Esteira:
+			var visto := {}
+			var a := c
+			while _pecas.get(a) is Esteira and not visto.has(a):
+				visto[a] = true
+				a += _pecas[a].dir
+			falta[c] = visto.size()
+	_fila.assign(falta.keys())
+	_fila.sort_custom(func(a: Vector3i, b: Vector3i) -> bool: return falta[a] < falta[b])
 
 func ligar(a: Estrutura, b: Estrutura) -> void:
 	energia.ligar(a, b)
@@ -48,8 +96,13 @@ func trabalhando(e: Estrutura) -> bool:
 
 func _ao_entrar(e: Estrutura) -> void:
 	_refazer = true
-	if e.dados().get("peca", "") == "maquina":
-		_pecas[e.celula] = Maquina.new(e.tipo)
+	match e.dados().get("peca", ""):
+		"maquina":
+			_pecas[e.celula] = Maquina.new(e.tipo)
+		"bau":
+			_pecas[e.celula] = Bau.new()
+		"esteira":
+			_pecas[e.celula] = Esteira.new(e.giro)
 
 func _ao_sair(e: Estrutura, quebrada: bool) -> void:
 	var soltos := energia.tirar(e)
@@ -61,6 +114,7 @@ func _ao_sair(e: Estrutura, quebrada: bool) -> void:
 		for id: StringName in tudo:
 			Jogo.drops.soltar(id, tudo[id], e.position + Vector3(randf_range(-0.6, 0.6), 0.8, randf_range(-0.6, 0.6)))
 	_pecas.erase(e.celula)
+	_fila.erase(e.celula)
 	_refazer = true
 
 func id_save() -> StringName:

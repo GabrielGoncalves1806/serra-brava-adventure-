@@ -83,11 +83,14 @@ func abrir(e: Estrutura) -> void:
 		c.queue_free()
 	dentro.clear()
 	_ids.clear()
-	_montar_lado("Entra", Maquina.lista(e.tipo, "entra"))
-	var seta := _rotulo("→")
-	seta.add_theme_font_size_override("font_size", 34)
-	_miolo.add_child(seta)
-	_montar_lado("Sai", Maquina.lista(e.tipo, "sai"))
+	if Jogo.fabrica.peca(e) is Bau:
+		_montar_bau()
+	else:
+		_montar_lado("Entra", Maquina.lista(e.tipo, "entra"))
+		var seta := _rotulo("→")
+		seta.add_theme_font_size_override("font_size", 34)
+		_miolo.add_child(seta)
+		_montar_lado("Sai", Maquina.lista(e.tipo, "sai"))
 	a_mao.visible = e.dados().has("estacao")
 	visible = true
 	Jogo.pausar(true)
@@ -105,6 +108,16 @@ func _montar_lado(titulo: String, ids: Array[StringName]) -> void:
 		linha.add_child(s)
 	coluna.add_child(linha)
 	_miolo.add_child(coluna)
+
+func _montar_bau() -> void:
+	var grade := GridContainer.new()
+	grade.columns = Inventario.BARRA * 2
+	for i in Inventario.TAMANHO:
+		var s := Slot.new(60)
+		s.pressed.connect(_retirar_do_bau.bind(i))
+		dentro.append(s)
+		grade.add_child(s)
+	_miolo.add_child(grade)
 
 func fechar() -> void:
 	visible = false
@@ -133,6 +146,11 @@ func _retirar(id: StringName) -> void:
 	if Jogo.fabrica.peca(_estrutura).conteudo().has(id):
 		_avisar(jogador.interacao.retirar(_estrutura, id, Inventario.PILHA))
 
+func _retirar_do_bau(i: int) -> void:
+	var s: Variant = (Jogo.fabrica.peca(_estrutura) as Bau).slots.slots[i]
+	if s != null:
+		_avisar(jogador.interacao.retirar(_estrutura, s["id"], s["n"]))
+
 func _avisar(problema: String) -> void:
 	_atualizar()
 	if problema != "":
@@ -147,6 +165,12 @@ func _atualizar() -> void:
 		return
 	for i in mochila.size():
 		mochila[i].mostrar(jogador.inventario.slots[i], false)
+	if Jogo.fabrica.peca(_estrutura) is Bau:
+		var bau: Bau = Jogo.fabrica.peca(_estrutura)
+		for i in dentro.size():
+			dentro[i].mostrar(bau.slots.slots[i], false)
+		_dizer("Clique num item pra passar pro outro lado", Color(1, 1, 1, 0.65))
+		return
 	var m: Maquina = Jogo.fabrica.peca(_estrutura)
 	var entram := Maquina.lista(m.tipo, "entra").size()
 	for i in dentro.size():

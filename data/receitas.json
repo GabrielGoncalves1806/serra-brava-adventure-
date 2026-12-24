@@ -393,18 +393,31 @@
     "desc": "Consome 3 madeiras próximas e produz 5 tábuas; a saída pode alimentar uma esteira"
   },
   {
-    "id": "esteira",
-    "saida": "esteira",
+    "id": "bau",
+    "saida": "bau",
     "qtd": 1,
     "custo": {
+      "tabua": 8,
+      "cipo": 2
+    },
+    "estacao": "workshop",
+    "requer_objetivo": "obj_06",
+    "exige": null,
+    "desc": "Guarda tanto quanto a mochila. Esteira tira e põe coisas nele"
+  },
+  {
+    "id": "esteira",
+    "saida": "esteira",
+    "qtd": 5,
+    "custo": {
       "tabua": 4,
-      "engrenagem": 2,
+      "engrenagem": 1,
       "correia": 2
     },
     "estacao": "workshop",
     "requer_objetivo": "obj_08",
     "exige": null,
-    "desc": "Transporta itens soltos entre segmentos alinhados, desde que a linha esteja energizada"
+    "desc": "Leva itens de uma máquina ou baú pra outro. A seta mostra o sentido"
   },
   {
     "id": "fio_cobre",
