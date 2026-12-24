@@ -11,9 +11,10 @@ var _mar := ShaderMaterial.new()
 
 func montar(semente: int = 12345) -> void:
 	mundo = Mundo.new()
-	mundo.iniciar(Gerador.gerar(semente))
+	mundo.iniciar(Gerador.gerar(semente), Gerador.rio(semente))
 	add_child(mundo)
 	_mar.shader = load("res://scripts/mundo/agua.gdshader")
+	_mapear_correnteza()
 	_mapear_agua()
 	for x in CHUNKS:
 		for z in CHUNKS:
@@ -61,6 +62,19 @@ func _mapear_agua() -> void:
 	var camada := mundo.blocos.slice(Mundo.NIVEL_AGUA * area, (Mundo.NIVEL_AGUA + 1) * area)
 	_mar.set_shader_parameter("mapa", ImageTexture.create_from_image(
 		Image.create_from_data(Mundo.TAM.x, Mundo.TAM.z, false, Image.FORMAT_R8, camada)))
+
+# Pra onde cada bloco de água corre; 0 = parado. Borrado, pra curva do rio não virar emenda.
+func _mapear_correnteza() -> void:
+	var mapa := Image.create(Mundo.TAM.x, Mundo.TAM.z, false, Image.FORMAT_RGF)
+	mapa.fill(Color(0, 0, 0))
+	for c: Vector2i in mundo.rio:
+		var soma := Vector2.ZERO
+		for x in range(-2, 3):
+			for z in range(-2, 3):
+				soma += Vector2(mundo.rio.get(c + Vector2i(x, z), Vector2i.ZERO))
+		var d := soma.normalized() if mundo.rio[c] != Vector2i.ZERO else Vector2.ZERO
+		mapa.set_pixelv(c, Color(d.x, d.y, 0))
+	_mar.set_shader_parameter("correnteza", ImageTexture.create_from_image(mapa))
 
 # O mapa acaba em 128 m; daqui pra fora é só água de enfeite.
 func _mar_em_volta() -> void:

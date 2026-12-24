@@ -2,6 +2,7 @@ shader_type spatial;
 // Água pixelada: ondinha, raso transparente e espuma na margem. Vale pro mapa e pro mar em volta.
 
 uniform sampler2D mapa : filter_nearest, repeat_disable;  // id do bloco no nível da água, 1 pixel por bloco
+uniform sampler2D correnteza : filter_linear, repeat_disable;  // pra onde o rio corre, 1 pixel por bloco
 const int AR = 0;
 const int AGUA = 4;
 const float LADO = 128.0;
@@ -51,6 +52,22 @@ float onda(vec2 p) {
 	return 0.55 * ruido(p * 1.1 + TIME * vec2(0.30, 0.14)) + 0.45 * ruido(p * 2.3 - TIME * vec2(0.18, 0.34));
 }
 
+// Onda esticada no sentido do rio e levada por ele. São duas cópias se revezando: uma volta ao começo
+// enquanto só a outra aparece, senão a curva do rio rasgava o desenho com o tempo.
+float corredeira(vec2 p, vec2 rumo) {
+	vec2 q = vec2(dot(p, rumo) * 0.45, dot(p, vec2(-rumo.y, rumo.x)) * 1.7);
+	float a = fract(TIME * 0.45);
+	float b = fract(a + 0.5);
+	float na = 0.6 * ruido(q * 1.5 - vec2(a * 2.4, 0.0)) + 0.4 * ruido(q * 3.1 - vec2(a * 5.0, 0.0));
+	float nb = 0.6 * ruido(q * 1.5 - vec2(b * 2.4 - 7.3, 3.1)) + 0.4 * ruido(q * 3.1 - vec2(b * 5.0 - 2.7, 5.9));
+	return mix(na, nb, abs(a * 2.0 - 1.0));
+}
+
+float superficie(vec2 p, vec2 rumo, float corre) {
+	float o = onda(p);
+	return corre > 0.01 ? mix(o, corredeira(p, rumo), corre) : o;
+}
+
 void vertex() {
 	lugar = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	// na beirada do mapa tudo assenta, pra emendar com o mar de fora, que é uma placa só
@@ -65,11 +82,14 @@ void fragment() {
 	vec2 p = (floor(grade) + 0.5) / 16.0;
 	vec2 fino = fwidth(grade);
 	float perto = 1.0 - smoothstep(0.6, 2.5, max(fino.x, fino.y));
-	float o = onda(p);
+	vec2 rumo = texture(correnteza, lugar.xz / LADO).rg;
+	float corre = clamp(length(rumo) * 1.4, 0.0, 1.0);
+	rumo = corre > 0.01 ? normalize(rumo) : vec2(1.0, 0.0);
+	float o = superficie(p, rumo, corre);
 	vec3 cor = mix(COR_FUNDO, COR_RASO, raso) * mix(1.0, 0.86 + 0.28 * o, perto);
 	float opaco = mix(1.0, 0.62, raso);
-	float crista = step(abs(o - 0.62), 0.018) * perto;
-	cor += crista * 0.10;
+	float crista = step(abs(o - 0.62), mix(0.018, 0.035, corre)) * perto;
+	cor += crista * mix(0.10, 0.22, corre);
 
 	float d = margem(p, 1);
 	float larga = 0.10 + 0.09 * sin(TIME * 1.1 + ruido(p * 0.6) * 6.0) + 0.16 * (o - 0.4);
@@ -77,7 +97,7 @@ void fragment() {
 	cor = mix(cor, vec3(0.93, 0.97, 1.0), espuma * 0.85);
 	opaco = max(opaco, espuma * 0.95);
 
-	vec3 inclina = vec3(onda(p + vec2(0.0625, 0.0)) - o, 0.0, onda(p + vec2(0.0, 0.0625)) - o) * perto;
+	vec3 inclina = vec3(superficie(p + vec2(0.0625, 0.0), rumo, corre) - o, 0.0, superficie(p + vec2(0.0, 0.0625), rumo, corre) - o) * perto;
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(-inclina.x * 1.2, 1.0, -inclina.z * 1.2)), 0.0)).xyz);
 	ALBEDO = pow(clamp(cor, 0.0, 1.0), vec3(2.2));
 	ALPHA = opaco;

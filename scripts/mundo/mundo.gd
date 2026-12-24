@@ -13,6 +13,7 @@ enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA }
 var blocos := PackedByteArray()
 var diferencas: Dictionary = {}  # índice -> id, só o que não é igual ao gerado
 var ocupados: Dictionary = {}    # Vector3i -> ObjetoMundo (árvore, cerca, graveto...)
+var rio: Dictionary = {}         # Vector2i(x, z) -> Vector2i da correnteza, como o gerador fez
 var _base := PackedByteArray()
 
 func _init() -> void:
@@ -23,7 +24,8 @@ func _ready() -> void:
 	if is_inside_tree():
 		add_to_group("persistente")
 
-func iniciar(gerado: PackedByteArray) -> void:
+func iniciar(gerado: PackedByteArray, novo_rio := {}) -> void:
+	rio = novo_rio
 	_base = gerado
 	blocos = gerado.duplicate()
 	diferencas.clear()
@@ -57,6 +59,13 @@ func definir_bloco(p: Vector3i, id: int) -> void:
 func solido(p: Vector3i) -> bool:
 	var id := bloco(p)
 	return id != Bloco.AR and id != Bloco.AGUA
+
+# Pra onde o rio corre aqui. ZERO = água parada (mar, nascente, vala) ou não é água.
+func correnteza(p: Vector3i) -> Vector3i:
+	if p.y != NIVEL_AGUA or bloco(p) != Bloco.AGUA:
+		return Vector3i.ZERO
+	var d: Vector2i = rio.get(Vector2i(p.x, p.z), Vector2i.ZERO)
+	return Vector3i(d.x, 0, d.y)
 
 # O que o corpo não atravessa: bloco sólido, objeto sólido ou a borda do mapa.
 func barra(p: Vector3i) -> bool:
