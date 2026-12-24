@@ -26,8 +26,8 @@ Não fazer: colher.
 ## A2 Construção grande
 Ler: CONTRATOS §Construcao.
 Teste: `tests/test_construcao_grande.gd`
-Pode mexer: `scripts/sistemas/construcao.gd`, `scripts/sistemas/estrutura.gd`, `scripts/jogador/acoes.gd`, `scripts/mundo/relva.gd`
-Fazer: a linha de `ESTRUTURAS` ganha `base` (células em x, y, z com giro 0), `escala` e `na_agua`. Construção grande ocupa tudo ou não entra, cresce pro lado oposto de quem coloca, e quebrar qualquer pedaço tira ela inteira.
+Pode mexer: `scripts/sistemas/construcao.gd`, `scripts/sistemas/estrutura.gd`, `scripts/jogador/acoes.gd`, `scripts/mundo/relva.gd`, `scripts/mundo/modelos.gd`, `scripts/mundo/objeto_mundo.gd`
+Fazer: a linha de `ESTRUTURAS` ganha `base` (células em x, y, z com giro 0) e `na_agua`; o modelo montado e em escala sai de `Modelos.obra(id)`. Construção grande ocupa tudo ou não entra, cresce pro lado oposto de quem coloca, e quebrar qualquer pedaço tira ela inteira.
 - `na_agua` = só entra na água corrente e se vira sozinha pra correnteza.
 Pronto quando: serraria 2×2×2 e roda d'água 3×3×1 entram, giram, salvam e saem sem deixar célula presa.
 Não fazer: energia.

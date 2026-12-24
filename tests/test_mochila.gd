@@ -113,6 +113,6 @@ func test_estacao_mostra_so_as_receitas_dela() -> bool:
 	p.mochila.fechar()
 	_liberar_tudo()
 	p.mochila.abrir()
-	certo = certo and p.mochila.cartoes.size() > 15 and _cartao("serraria") == null  # máquina é do M7
+	certo = certo and p.mochila.cartoes.size() > 15 and _cartao("gerador") == null  # ainda não faz nada (A9)
 	p.free()
 	return certo

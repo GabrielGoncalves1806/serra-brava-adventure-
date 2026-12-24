@@ -128,7 +128,7 @@ Tudo que fica fincado numa célula. Tipo novo = uma linha em `TIPOS` (natureza) 
     func encaixe(id: StringName, mirada: Vector3i, dir: int, de: Vector3) -> Dictionary   # {p, dir} de quem mirou ali
     signal entrou(e: Estrutura)
     signal saiu(e: Estrutura, quebrada: bool)   # false = o save foi recarregado
-`p` é sempre o menor canto da construção (x, y, z). Na linha de `ESTRUTURAS`: `base` (tamanho em células, giro 0), `escala`, `na_agua`.
+`p` é sempre o menor canto da construção (x, y, z). Na linha de `ESTRUTURAS`: `base` (tamanho em células, giro 0), `na_agua` (só na correnteza). Modelo montado: `Modelos.obra(id)`.
     func estacoes_perto(pos: Vector3) -> Array[StringName]
 
 ## Drop (`itens/drop.gd`)
