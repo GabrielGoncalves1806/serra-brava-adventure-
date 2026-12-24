@@ -6,6 +6,7 @@ signal destruido(objeto: ObjetoMundo)
 
 const DANO := [1, 2, 4, 6, 10]  # por tier; 0 = mão
 const FRUTA_VOLTA_S := 80.0
+const TREME_S := 0.3
 # ferramenta = a que rende; exige = sem ela nem arranha; tier = o mínimo dela; pega = item que E recolhe
 const TIPOS := {
 	"arvore": {"nome": "árvore", "vida": 24, "altura": 4, "ferramenta": "axe", "solta": {"madeira": 5, "cipo": 1}, "caixa": Vector3(1, 3.8, 1)},
@@ -27,6 +28,8 @@ var solido := false
 var fruta_em := 0.0  # Jogo.tempo em que a fruta volta
 var _mundo: Mundo
 var _frutas: MeshInstance3D
+var _treme := 0.0      # segundos que faltam
+var _pancada := Vector3.ZERO  # pra onde o golpe empurra; o tamanho é a força
 
 func configurar(novo_tipo: String, onde: Vector3i) -> void:
 	tipo = novo_tipo
@@ -82,6 +85,11 @@ func caixa() -> AABB:
 func _process(_dt: float) -> void:
 	if _frutas != null:
 		_frutas.visible = Jogo.tempo >= fruta_em
+	if _treme > 0:
+		_treme = maxf(0.0, _treme - _dt)
+		var passou := 1.0 - _treme / TREME_S
+		var balanco := sin(passou * TAU * 1.75) * (1.0 - passou)
+		rotation = Vector3(_pancada.z, 0, -_pancada.x) * balanco
 
 func texto_acao() -> String:
 	if tipo == "arbusto":
@@ -115,14 +123,31 @@ func golpear(item: StringName) -> String:
 	var certa: bool = info.get("tool", "") == dados()["ferramenta"]
 	var minimo := int(dados().get("tier", 0))
 	if dados().get("exige", false) and (not certa or int(info["tier"]) < minimo):
+		_apanhar(0.02)
 		return "Precisa de " + (Dados.nome(StringName("picareta%d" % minimo)).to_lower() if minimo > 0 else "uma picareta na mão")
 	vida -= DANO[int(info.get("tier", 0))] if certa else 1
+	_apanhar(0.035 if tipo == "arvore" else 0.075)
+	Lascas.do_objeto(get_parent(), tipo, _onde_bateu(), -_pancada.normalized(), vida <= 0)
 	if vida <= 0:
 		for id: String in dados()["solta"]:
 			Jogo.drops.soltar(StringName(id), dados()["solta"][id], position + Vector3(0, 0.6, 0))
 		destruido.emit(self)
 		arrancar()
 	return ""
+
+func _apanhar(forca: float) -> void:
+	_treme = TREME_S
+	_pancada = Vector3.FORWARD * forca
+	if Jogo.jogador != null:
+		var dele := position - Jogo.jogador.corpo.position
+		if dele.x != 0 or dele.z != 0:
+			_pancada = Vector3(dele.x, 0, dele.z).normalized() * forca
+
+# A casca do objeto, do lado de quem bate, na altura do golpe.
+func _onde_bateu() -> Vector3:
+	var t: Vector3 = dados()["caixa"]
+	var altura := 0.5 if tipo == "arvore" else t.y * 0.6  # na árvore, embaixo da copa
+	return position - _pancada.normalized() * t.x * 0.42 + Vector3(0, altura, 0)
 
 func vida_restante() -> float:
 	return float(vida) / dados().get("vida", 1)

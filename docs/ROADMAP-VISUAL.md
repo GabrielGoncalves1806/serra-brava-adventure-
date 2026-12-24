@@ -28,7 +28,7 @@ Uma tarefa por vez, nesta ordem. Os detalhes estão em `docs/tarefas/V.md`.
 - [x] V8c Ícones em 3D
 
 ## Marco 5: Resposta
-- [ ] V9 Golpe com impacto
+- [x] V9 Golpe com impacto
 - [ ] V10 Barras de vida, fome e fôlego
 
 ## Marco 6: Volta pro roadmap grande

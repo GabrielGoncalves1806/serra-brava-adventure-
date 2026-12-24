@@ -24,9 +24,9 @@ func golpear(alvo: Dictionary) -> String:
 		return ""
 	if alvo["objeto"] != null:
 		return (alvo["objeto"] as ObjetoMundo).golpear(mao)
-	return _golpear_bloco(alvo["bloco"])
+	return _golpear_bloco(alvo["bloco"], alvo["normal"])
 
-func _golpear_bloco(p: Vector3i) -> String:
+func _golpear_bloco(p: Vector3i, face: Vector3i) -> String:
 	var id := mundo.bloco(p)
 	if not Mundo.dentro(p) or not BLOCOS.has(id):
 		return ""
@@ -41,7 +41,10 @@ func _golpear_bloco(p: Vector3i) -> String:
 	_bloco = p
 	_ultimo = Jogo.tempo
 	_dano += ObjetoMundo.DANO[picareta]
-	if _dano >= BLOCOS[id][0]:
+	var meio := Vector3(p) + Vector3.ONE * 0.5
+	var quebrou: bool = _dano >= BLOCOS[id][0]
+	Lascas.do_bloco(mundo, id, meio + Vector3(face) * (0.35 if quebrou else 0.52), Vector3(face), quebrou)
+	if quebrou:
 		_dano = 0
 		mundo.definir_bloco(p, Mundo.Bloco.AGUA if _agua_entra(p) else Mundo.Bloco.AR)
 		Jogo.drops.soltar(BLOCOS[id][1], BLOCOS[id][2], Vector3(p) + Vector3(0.5, 0.3, 0.5))
