@@ -27,7 +27,7 @@ Não fazer: colher.
 Ler: CONTRATOS §Construcao.
 Teste: `tests/test_construcao_grande.gd`
 Pode mexer: `scripts/sistemas/construcao.gd`, `scripts/sistemas/estrutura.gd`, `scripts/jogador/acoes.gd`, `scripts/mundo/relva.gd`, `scripts/mundo/modelos.gd`, `scripts/mundo/objeto_mundo.gd`
-Fazer: a linha de `ESTRUTURAS` ganha `base` (células em x, y, z com giro 0) e `na_agua`; o modelo montado e em escala sai de `Modelos.obra(id)`. Construção grande ocupa tudo ou não entra, cresce pro lado oposto de quem coloca, e quebrar qualquer pedaço tira ela inteira.
+Fazer: a linha de `ESTRUTURAS` ganha `base` (células em x, y, z com giro 0) e `na_agua`; o modelo montado e em escala sai de `Obras.obra(id)`. Construção grande ocupa tudo ou não entra, cresce pro lado oposto de quem coloca, e quebrar qualquer pedaço tira ela inteira.
 - `na_agua` = só entra na água corrente e se vira sozinha pra correnteza.
 Pronto quando: serraria 2×2×2 e roda d'água 3×3×1 entram, giram, salvam e saem sem deixar célula presa.
 Não fazer: energia.
@@ -77,7 +77,7 @@ Não fazer: esteira que sobe, divisor, filtro.
 
 ## A8 Bomba e calha
 Teste: `tests/test_irrigacao.gd`
-Pode mexer: `scripts/sistemas/energia.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/construcao.gd`, `scripts/mundo/modelos.gd`, `data/itens.json`, `data/receitas.json`, `assets/icones/bomba.png`, `assets/icones/bomba.png.import`, `assets/icones/calha.png`, `assets/icones/calha.png.import`, `referencia/modelos/bomba.json`, `referencia/modelos/calha_meio.json`, `referencia/modelos/calha_braco.json`, `referencia/modelos/calha_tampa.json`, `assets/modelos/bomba.glb`, `assets/modelos/bomba.glb.import`, `assets/modelos/calha_meio.glb`, `assets/modelos/calha_meio.glb.import`, `assets/modelos/calha_braco.glb`, `assets/modelos/calha_braco.glb.import`, `assets/modelos/calha_tampa.glb`, `assets/modelos/calha_tampa.glb.import`
+Pode mexer: `scripts/sistemas/energia.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/construcao.gd`, `scripts/sistemas/emendas.gd`, `scripts/sistemas/engenho.gd`, `scripts/mundo/modelos.gd`, `scripts/mundo/obras.gd`, `data/itens.json`, `data/receitas.json`, `assets/icones/bomba.png`, `assets/icones/bomba.png.import`, `assets/icones/calha.png`, `assets/icones/calha.png.import`, `referencia/modelos/bomba.json`, `referencia/modelos/calha_meio.json`, `referencia/modelos/calha_braco.json`, `referencia/modelos/calha_tampa.json`, `assets/modelos/bomba.glb`, `assets/modelos/bomba.glb.import`, `assets/modelos/calha_meio.glb`, `assets/modelos/calha_meio.glb.import`, `assets/modelos/calha_braco.glb`, `assets/modelos/calha_braco.glb.import`, `assets/modelos/calha_tampa.glb`, `assets/modelos/calha_tampa.glb.import`
 Fazer: bomba encostada na água e com energia enche as calhas ligadas nela. A água sobe e desce um degrau por vez, com cascatinha. Canteiro encostado em calha com água cresce 1,8× mais rápido, e a terra escurece.
 Não fazer: secar, encher balde.
 

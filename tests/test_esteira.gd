@@ -224,12 +224,12 @@ func test_a_curva_se_desenha() -> bool:
 	var alvo := _por(&"esteira", 60, 60, PRA_Z)
 	var certo := alvo._malha.mesh == reta
 	var lado := _por(&"esteira", 59, 60, PRA_X)
-	certo = certo and alvo._malha.mesh == Modelos.obra(&"esteira_da_esquerda") and lado._malha.mesh == reta
+	certo = certo and alvo._malha.mesh == Obras.obra(&"esteira_da_esquerda") and lado._malha.mesh == reta
 	_por(&"esteira", 60, 59, PRA_Z)  # agora também vem uma de trás: cruzamento é reto
 	certo = certo and alvo._malha.mesh == reta
 	c.quebrar(Vector3i(60, Y, 59))
 	c.quebrar(lado.celula)
 	_por(&"esteira", 61, 60, 3)
-	certo = certo and alvo._malha.mesh == Modelos.obra(&"esteira_da_direita")
+	certo = certo and alvo._malha.mesh == Obras.obra(&"esteira_da_direita")
 	_limpar()
 	return certo
