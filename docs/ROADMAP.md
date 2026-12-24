@@ -5,16 +5,15 @@ Revisto em 24/12/2026, com o levantamento da POC, dos documentos e do código. O
 
 | Marco | Entrega jogável | Depende |
 |---|---|---|
-| M0 a M4 | base, mundo, jogador, mexer, fabricar | feito |
-| **M5 Viver** | a noite dá medo e a carne existe | – |
-| **M6 Progredir** | o jogo diz pra onde ir | M5 |
+| M0 a M5 | base, mundo, jogador, mexer, fabricar, viver | feito |
+| **M6 Progredir** | o jogo diz pra onde ir | – |
 | **M6b Cara de jogo** (novo) | som, menu, opções, visão de cima | – |
 | **M7 Automatizar** | água vira energia, energia vira produção | M6 |
 | **M8 Cavar** | caverna, escuro, veio rico | M6 |
 | **M9 Ruínas** | dungeons e bolhas de tempo | M7, M8 e decisão de combate |
 | **M10 Final** | portal, escolha, exportar | M7, M9 |
 
-## M5 Viver (já existe: vida, fome, fôlego, céu, plantio, desmaio)
+## M5 Viver (feito em 24/12/2026, tarefas em `tarefas/N.md`)
 - [x] (N2) Relógio: `e_noite()`, "Dia 3 · Entardecer" na tela, aviso de amanhecer. O sinal `dia_mudou` existe e ninguém emite.
 - [x] (N3) Combate com bicho (novo): a lança hoje não serve pra nada. POC: lança 4 de dano a 3,1 m, ferramenta `1 + tier × 0,5` a 2,3 m, mão 1, metade se cansado.
 - [x] (N3) Coelho, cervo e javali, em grupo, low poly. Soltam carne (novo): sem isso a carne assada é impossível.
