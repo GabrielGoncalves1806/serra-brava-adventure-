@@ -51,6 +51,7 @@ func _ready() -> void:
 	mochila = Mochila.new()  # depois da pausa: recebe o Esc primeiro
 	mochila.montar(jogador)
 	add_child(mochila)
+	add_child(Relogio.new())
 	Salvar.carregar()
 	Salvar.automatico = DisplayServer.get_name() != "headless"
 
