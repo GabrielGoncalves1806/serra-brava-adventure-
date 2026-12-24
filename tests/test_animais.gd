@@ -125,11 +125,13 @@ func test_dez_minutos_sem_enlouquecer() -> bool:
 			if not p.is_finite() or p.y < 33.5 or p.y > 40 or Jogo.mundo.bloco(Vector3i(floori(p.x), 32, floori(p.z))) == Mundo.Bloco.AGUA:
 				print(a.especie, " foi parar em ", p, " aos ", i / 10.0, " s")
 				certo = false
-		maximo = maxi(maximo, fauna.bichos.size())
+		var lobos := fauna.bichos.filter(func(a: Animal) -> bool: return a is Lobo).size()
+		maximo = maxi(maximo, fauna.bichos.size() - lobos)
+		certo = certo and lobos <= 6
 		if not certo:
 			break
 	if maximo < 4 or maximo > 10:
-		print("máximo de bichos: ", maximo)
+		print("máximo de animais, sem contar lobo: ", maximo)
 		certo = false
 	_limpar()
 	return certo
