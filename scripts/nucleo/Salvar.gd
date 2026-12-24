@@ -1,17 +1,22 @@
 extends Node
-# Junta o estado de todo nó do grupo "persistente" num JSON só.
+# Junta o estado de todo nó do grupo "persistente" num JSON só. Cada partida tem o seu arquivo.
 
 const VERSAO := 1
 const AUTOSAVE_S := 30.0
 
-var caminho := "user://save.json"
+var antigo := "user://save.json"  # de antes das partidas; vale como mais uma
+var pasta := "user://partidas"
+var caminho := antigo  # o da partida aberta
+var nome := ""
 var automatico := false  # Principal liga; sem janela (testes) fica desligado
 var _bloqueado := false  # save de versão mais nova: não sobrescrever
 var _desde_o_ultimo := 0.0
 
 func _ready() -> void:
 	if DisplayServer.get_name() == "headless":
-		caminho = "user://save_teste_%d.json" % OS.get_process_id()  # nunca o save de verdade
+		antigo = "user://save_teste_%d.json" % OS.get_process_id()  # nunca o save de verdade
+		pasta = "user://partidas_teste_%d" % OS.get_process_id()
+		caminho = antigo
 
 func _process(dt: float) -> void:
 	_desde_o_ultimo += dt
@@ -36,7 +41,7 @@ func salvar() -> Error:
 	if f == null:
 		Eventos.aviso.emit("Não consegui salvar")
 		return FileAccess.get_open_error()
-	var gravou := f.store_string(JSON.stringify({"versao": VERSAO, "semente": Jogo.semente, "sistemas": sistemas}))
+	var gravou := f.store_string(JSON.stringify({"versao": VERSAO, "nome": nome, "semente": Jogo.semente, "sistemas": sistemas}))
 	f.close()
 	if not gravou:
 		Eventos.aviso.emit("Não consegui salvar")
@@ -55,28 +60,76 @@ func carregar() -> bool:
 		no.carregar(d["sistemas"].get(String(no.id_save()), {}))
 	return true
 
-# Guarda o save atual ao lado e começa outro mundo.
-func novo(semente: int) -> void:
-	if FileAccess.file_exists(caminho):
-		_guardar_copia("anterior")
+# Todas as que existem, da última jogada pra mais velha. Só lê: quebrada ou de outra versão vem com serve = false.
+func partidas() -> Array[Dictionary]:
+	var lista: Array[Dictionary] = []
+	var arquivos: Array[String] = []
+	if FileAccess.file_exists(antigo):
+		arquivos.append(antigo)
+	for f in DirAccess.get_files_at(pasta) if DirAccess.dir_exists_absolute(pasta) else PackedStringArray():
+		if f.ends_with(".json") and not f.ends_with("_quebrado.json"):
+			arquivos.append(pasta + "/" + f)
+	for a in arquivos:
+		var d := _decifrar(a)
+		var serve := not d.is_empty() and int(d["versao"]) == VERSAO
+		var tempo: float = d["sistemas"].get("jogo", {}).get("tempo", 0.0) if serve else 0.0
+		lista.append({"caminho": a, "nome": _nome_de(d), "dia": int(tempo / Dados.const_("dia_segundos")) + 1,
+			"quando": FileAccess.get_modified_time(a), "serve": serve})
+	lista.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["quando"] > b["quando"])
+	return lista
+
+# Mundo novo, num arquivo que ainda não existe. Só grava quando o jogo salvar.
+func comecar(novo_nome: String, semente: int) -> void:
+	DirAccess.make_dir_recursive_absolute(pasta)
+	var n := 1
+	while FileAccess.file_exists("%s/ilha_%d.json" % [pasta, n]):
+		n += 1
+	caminho = "%s/ilha_%d.json" % [pasta, n]
+	nome = novo_nome
 	_bloqueado = false
 	Jogo.semente = semente
 	Jogo.tempo = 0.0
 
-func _ler() -> Dictionary:
+# Aponta pra partida; quem lê o resto é carregar(), com o mundo montado.
+func abrir(qual: String) -> bool:
+	var d := _decifrar(qual)
+	if d.is_empty() or int(d["versao"]) != VERSAO:
+		return false
+	caminho = qual
+	nome = _nome_de(d)
 	_bloqueado = false
-	if not FileAccess.file_exists(caminho):
+	Jogo.semente = int(d["semente"])
+	return true
+
+# Vai pra lixeira do sistema, pra dar pra buscar se foi sem querer.
+func apagar(qual: String) -> void:
+	var inteiro := ProjectSettings.globalize_path(qual)
+	if DisplayServer.get_name() == "headless" or OS.move_to_trash(inteiro) != OK:
+		DirAccess.remove_absolute(inteiro)
+
+func _nome_de(d: Dictionary) -> String:
+	var n := String(d.get("nome", ""))
+	return n if n != "" else "Primeira ilha"
+
+# O conteúdo do arquivo, ou {} se não dá pra entender. Não mexe em nada.
+func _decifrar(qual: String) -> Dictionary:
+	if not FileAccess.file_exists(qual):
 		return {}
 	var json := JSON.new()
-	var ok := json.parse(FileAccess.get_file_as_string(caminho)) == OK
-	if not ok or not json.data is Dictionary or not json.data.has_all(["versao", "semente", "sistemas"]):
-		_guardar_copia("quebrado")
-		return {}
-	if int(json.data["versao"]) != VERSAO:
+	var ok := json.parse(FileAccess.get_file_as_string(qual)) == OK
+	return json.data if ok and json.data is Dictionary and json.data.has_all(["versao", "semente", "sistemas"]) else {}
+
+func _ler() -> Dictionary:
+	_bloqueado = false
+	var d := _decifrar(caminho)
+	if d.is_empty():
+		if FileAccess.file_exists(caminho):
+			_guardar_copia("quebrado")
+	elif int(d["versao"]) != VERSAO:
 		_bloqueado = true
 		return {}
-	return json.data
+	return d
 
-func _guardar_copia(nome: String) -> void:
+func _guardar_copia(fim: String) -> void:
 	DirAccess.rename_absolute(ProjectSettings.globalize_path(caminho),
-		ProjectSettings.globalize_path("%s_%s.json" % [caminho.get_basename(), nome]))
+		ProjectSettings.globalize_path("%s_%s.json" % [caminho.get_basename(), fim]))

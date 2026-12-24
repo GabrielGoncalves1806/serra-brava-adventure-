@@ -57,7 +57,7 @@ func _abrir_opcoes() -> void:
 
 func _mundo_novo() -> void:
 	if _mundo_novo_confirmando:
-		Salvar.novo(randi_range(1, 99999))
+		Salvar.comecar("", randi_range(1, 99999))
 		Jogo.pausar(false)
 		get_tree().reload_current_scene()
 	else:
