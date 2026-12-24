@@ -26,6 +26,7 @@ func _input(event: InputEvent) -> void:
 	elif _mochila.visible or not Jogo.pausado:
 		_mochila.abrir()
 		_mochila.abas.current_tab = ABA
+		Jogo.progressao.marcar("dica:jornada")
 	else:
 		return
 	get_viewport().set_input_as_handled()

@@ -53,6 +53,7 @@ func montar(dono: Jogador) -> void:
 		y += 30
 		add_child(m)
 	add_child(PainelObjetivo.new())
+	add_child(Dicas.new(jogador))
 	Eventos.inventario_mudou.connect(atualizar)
 	Eventos.aviso.connect(avisar)
 	atualizar()

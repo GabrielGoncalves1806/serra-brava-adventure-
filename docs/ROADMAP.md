@@ -5,8 +5,7 @@ Revisto em 24/12/2026, com o levantamento da POC, dos documentos e do código. O
 
 | Marco | Entrega jogável | Depende |
 |---|---|---|
-| M0 a M5 | base, mundo, jogador, mexer, fabricar, viver | feito |
-| **M6 Progredir** | o jogo diz pra onde ir | – |
+| M0 a M6 | base, mundo, jogador, mexer, fabricar, viver, progredir | feito |
 | **M6b Cara de jogo** (novo) | som, menu, opções, visão de cima | – |
 | **M7 Automatizar** | água vira energia, energia vira produção | M6 |
 | **M8 Cavar** | caverna, escuro, veio rico | M6 |
@@ -21,11 +20,11 @@ Revisto em 24/12/2026, com o levantamento da POC, dos documentos e do código. O
 - [x] (N5) Desmaio com consequência (ver Decisões).
 - [x] (N6) Tocha na mão (novo): a POC tinha uma luz que seguia o jogador de noite. Adianta a T8.3.
 
-## M6 Progredir
+## M6 Progredir (feito em 24/12/2026, tarefas em `tarefas/P.md`)
 - [x] (P1) Objetivos contam ação de verdade. Faltam os sinais de extrair e plantar.
 - [x] (P1) Receita liberada por objetivo: o código existe, mas `Jogo.concluidos` nasce com tudo feito.
 - [x] (P2) Objetivo atual na tela e tela de jornada.
-- [ ] (P3) Primeiros passos (novo): dicas que somem quando a pessoa aprende.
+- [x] (P3) Primeiros passos (novo): dicas que somem quando a pessoa aprende.
 - [x] (P1) Teste de paridade com a POC, menos as máquinas.
 
 ## M6b Cara de jogo (novo; cada item é solto e pode adiantar)

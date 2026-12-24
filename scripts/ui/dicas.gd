@@ -1,0 +1,94 @@
+extends PanelContainer
+class_name Dicas
+# Primeiros passos: uma dica por vez, que some quando a pessoa faz. Fica anotado na jornada, então não volta.
+
+const OLHA_A_CADA := 0.3
+const LONGE_DO_FOGO := 5.0
+# id, texto. A condição de cada uma está em _cumpriu.
+const PASSOS := [
+	["andar", "WASD anda, o mouse olha e Shift corre"],
+	["catar", "Cate graveto, cipó e pedrinha do chão com E"],
+	["fabricar", "Tab abre a mochila. Na aba Oficina, fabrique um machado primitivo"],
+	["cortar", "Com o machado na mão, segure o clique numa árvore"],
+	["fogueira", "Faça uma fogueira antes de anoitecer. Clique direito coloca, R gira"],
+	["visao", "V troca a visão: 1ª pessoa, 3ª pessoa e de cima"],
+	["jornada", "J mostra a jornada inteira e o que cada objetivo libera"],
+]
+const NOITE := "Os lobos têm medo de fogo. Fique perto de uma fogueira"
+
+var jogador: Jogador
+var _texto := Jornada.texto("", 17, Color.WHITE)
+var _olhar_em := 0.0
+var _comeco := Vector3.INF
+
+func _init(dono: Jogador) -> void:
+	jogador = dono
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	set_anchors_preset(Control.PRESET_CENTER_TOP)
+	grow_horizontal = Control.GROW_DIRECTION_BOTH
+	offset_top = 14
+	add_theme_stylebox_override("panel", Jornada.caixa(false))
+	_texto.autowrap_mode = TextServer.AUTOWRAP_OFF
+	add_child(_texto)
+	visible = false
+
+func _process(dt: float) -> void:
+	if Jogo.pausado or Jogo.progressao == null:
+		visible = false
+		return
+	_olhar_em -= dt
+	if _olhar_em <= 0:
+		_olhar_em = OLHA_A_CADA
+		_mostrar(_qual())
+
+func _mostrar(dica: String) -> void:
+	visible = dica != ""
+	if visible and _texto.text != dica:
+		_texto.text = dica
+		offset_left = 0.0  # largura zero no centro: cresce igual pros dois lados até caber o texto
+		offset_right = 0.0
+		modulate.a = 0.0
+		create_tween().tween_property(self, "modulate:a", 1.0, 0.35)
+
+func _qual() -> String:
+	if _comeco == Vector3.INF:
+		_comeco = jogador.corpo.position
+	if _de_noite_no_escuro():
+		return NOITE
+	for p: Array in PASSOS:
+		if Jogo.progressao.feito("dica:" + p[0]):
+			continue
+		if not _cumpriu(p[0]):
+			return p[1]
+		Jogo.progressao.marcar("dica:" + p[0])
+	return ""
+
+func _cumpriu(id: String) -> bool:
+	var pr := Jogo.progressao
+	var inv := jogador.inventario
+	match id:
+		"andar":
+			return jogador.corpo.position.distance_to(_comeco) > 5.0 or pr.feito("fabricou:machado1")
+		"catar":
+			return pr.feito("fabricou:machado1") or inv.contar(&"graveto") >= 3 and inv.contar(&"cipo") >= 2 and inv.contar(&"pedra") >= 2
+		"fabricar":
+			return pr.feito("fabricou:machado1")
+		"cortar":
+			return pr.feito("extraiu:madeira") or pr.feito("fabricou:fogueira")
+		"fogueira":
+			return pr.feito("construiu:fogueira")
+		"visao":
+			return jogador.camera_rig.modo != CameraRig.Modo.PRIMEIRA
+	return pr.feito("dica:" + id)  # "jornada": quem marca é a própria aba
+
+# Só na primeira noite; aprendeu quando chegou perto do fogo ou viu amanhecer.
+func _de_noite_no_escuro() -> bool:
+	if Jogo.progressao.feito("dica:noite"):
+		return false
+	var perto := Jogo.fauna != null and Jogo.fauna.fogo_perto(jogador.corpo.position, LONGE_DO_FOGO) != null
+	if Relogio.e_noite() and not perto:
+		return true
+	if Relogio.e_noite() or Relogio.dia() > 1:
+		Jogo.progressao.marcar("dica:noite")
+	return false
