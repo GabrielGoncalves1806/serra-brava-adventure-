@@ -131,6 +131,7 @@ func golpear(item: StringName) -> String:
 	if vida <= 0:
 		for id: String in dados()["solta"]:
 			Jogo.drops.soltar(StringName(id), dados()["solta"][id], position + Vector3(0, 0.6, 0))
+			Eventos.extraiu.emit(StringName(id))
 		destruido.emit(self)
 		arrancar()
 	return ""

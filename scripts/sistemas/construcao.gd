@@ -35,7 +35,14 @@ func pode_colocar(id: StringName, p: Vector3i) -> String:
 			return "Você está em cima"
 	return ""
 
+func todas() -> Array:
+	return _vivas.values()
+
 func colocar(id: StringName, p: Vector3i, dir: int) -> void:
+	_erguer(id, p, dir)
+	Eventos.construido.emit(id, p)
+
+func _erguer(id: StringName, p: Vector3i, dir: int) -> void:
 	var e := Estrutura.new()
 	e.giro = dir
 	e.configurar(String(id), p)
@@ -45,7 +52,6 @@ func colocar(id: StringName, p: Vector3i, dir: int) -> void:
 	add_child(e)
 	_ligar_cercas(p)
 	_anotar_fogueiras()
-	Eventos.construido.emit(id, p)
 
 # Tira do mundo e devolve o item no chão.
 func quebrar(p: Vector3i) -> void:
@@ -120,6 +126,6 @@ func carregar(d: Dictionary) -> void:
 	_anotar_fogueiras()
 	for c: Array in d.get("lista", []):
 		if conhece(StringName(c[0])):
-			colocar(StringName(c[0]), Vector3i(int(c[1]), int(c[2]), int(c[3])), int(c[4]))
+			_erguer(StringName(c[0]), Vector3i(int(c[1]), int(c[2]), int(c[3])), int(c[4]))
 			if c.size() > 5 and c[5] != "":
 				em(Vector3i(int(c[1]), int(c[2]), int(c[3]))).plantar(c[5], float(c[6]))

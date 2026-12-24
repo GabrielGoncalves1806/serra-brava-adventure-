@@ -46,6 +46,8 @@ func _ready() -> void:
 	Jogo.fauna = Fauna.new()
 	Jogo.fauna.montar(visao.mundo)
 	add_child(Jogo.fauna)
+	Jogo.progressao = Progressao.new()  # por último entre quem salva: deduz pelo que os outros carregaram
+	add_child(Jogo.progressao)
 	barra = Barra.new()
 	barra.montar(jogador)
 	add_child(barra)
@@ -69,6 +71,7 @@ func _exit_tree() -> void:
 	Salvar.automatico = false
 	Jogo.jogador = null
 	Jogo.fauna = null
+	Jogo.progressao = null
 	Jogo.pausar(false)
 
 func _luz() -> void:

@@ -48,4 +48,5 @@ func semear() -> String:
 		return "Já tem planta aqui"
 	canteiro.plantar(Dados.item(jogador.mao())["seed"], Jogo.tempo)
 	jogador.tirar_da_mao()
+	Eventos.plantou.emit(canteiro.cultura)
 	return ""

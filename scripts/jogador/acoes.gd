@@ -62,6 +62,7 @@ func _golpear_bloco(p: Vector3i, face: Vector3i) -> String:
 		_dano = 0
 		mundo.definir_bloco(p, Mundo.Bloco.AGUA if _agua_entra(p) else Mundo.Bloco.AR)
 		Jogo.drops.soltar(BLOCOS[id][1], BLOCOS[id][2], Vector3(p) + Vector3(0.5, 0.3, 0.5))
+		Eventos.extraiu.emit(BLOCOS[id][1])
 	return ""
 
 func _agua_entra(p: Vector3i) -> bool:
