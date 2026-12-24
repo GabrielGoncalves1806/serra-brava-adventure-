@@ -45,14 +45,14 @@ func texto_acao() -> String:
 		return "Colher " + cultura if crescimento() >= 1.0 else ""
 	return "Usar " + String(dados()["nome"]) if dados().has("estacao") else ""
 
-func interagir(_jogador: Node) -> void:
+func interagir(quem: Node = null) -> void:
 	if tipo == "canteiro":
 		if crescimento() >= 1.0:
 			Jogo.drops.soltar(StringName(cultura), int(Dados.const_("colheita")[cultura]), position + Vector3.UP)
 			Jogo.drops.soltar(StringName("semente_" + cultura), 1, position + Vector3.UP)
 			cultura = ""
 		return
-	if dados().has("estacao"):
+	if dados().has("estacao") and (quem == null or quem == Jogo.jogador):
 		Eventos.estacao_aberta.emit(StringName(dados()["estacao"]))
 
 func plantar(nova: String, quando: float) -> void:

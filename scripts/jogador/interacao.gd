@@ -10,16 +10,17 @@ func _init(dono: Jogador) -> void:
 	jogador = dono
 
 # O interagível sob a mira e perto, ou null.
-func alvo() -> Node:
-	var no: Node3D = jogador.alvo.get("objeto")
+func alvo(quem: Jogador = null) -> Node:
+	var autor := quem if quem != null else jogador
+	var no: Node3D = autor.alvo.get("objeto")
 	if no == null or not no.is_in_group("interagivel") or no.texto_acao() == "":
 		return null
-	return no if no.position.distance_to(jogador.corpo.position) < ALCANCE else null
+	return no if no.position.distance_to(autor.corpo.position) < ALCANCE else null
 
-func interagir() -> void:
-	var no := alvo()
+func interagir(quem: Jogador = null) -> void:
+	var no := alvo(quem)
 	if no != null:
-		no.interagir(jogador)
+		no.interagir(quem if quem != null else jogador)
 
 # Q: joga 1 do item na mão pra frente.
 func largar() -> void:

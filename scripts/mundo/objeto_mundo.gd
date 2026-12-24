@@ -103,7 +103,12 @@ func texto_acao() -> String:
 		return "Colher frutas" if Jogo.tempo >= fruta_em else ""
 	return "Pegar " + String(dados()["nome"]) if dados().has("pega") else ""
 
-func interagir(_jogador: Node) -> void:
+func interagir(quem: Node = null) -> void:
+	if quem != null and not quem is Jogador:
+		return
+	var autor: Jogador = quem as Jogador if quem != null else Jogo.jogador
+	var mochila := autor.inventario if quem != null and autor != null else Jogo.inventario
+	var local := quem == null or quem == Jogo.jogador
 	if texto_acao() == "":
 		return
 	if tipo == "arbusto":
@@ -114,29 +119,33 @@ func interagir(_jogador: Node) -> void:
 			Jogo.drops.soltar([&"semente_cenoura", &"semente_batata", &"semente_milho"].pick_random(), 1, position + Vector3.UP)
 		return
 	var item := StringName(dados()["pega"])
-	if Jogo.inventario.adicionar(item, 1) > 0:
-		Eventos.aviso.emit("Mochila cheia")
+	if mochila == null:
 		return
-	Sons.tocar("pegar")
+	if mochila.adicionar(item, 1) > 0:
+		if local:
+			Eventos.aviso.emit("Mochila cheia")
+		return
+	if local:
+		Sons.tocar("pegar")
 	destruido.emit(self)
 	arrancar()
 
 # Devolve "" ou o motivo de não ter funcionado.
-func golpear(item: StringName) -> String:
+func golpear(item: StringName, quem: Jogador = null) -> String:
 	var info := Dados.item(item)
 	if texto_acao() != "" and not dados().has("vida"):
-		interagir(null)
+		interagir(quem)
 		return ""
 	if not dados().has("vida"):
 		return ""
 	var certa: bool = info.get("tool", "") == dados()["ferramenta"]
 	var minimo := int(dados().get("tier", 0))
 	if dados().get("exige", false) and (not certa or int(info["tier"]) < minimo):
-		_apanhar(0.02)
+		_apanhar(0.02, quem)
 		Sons.golpe(tipo, position, false)
 		return "Precisa de " + (Dados.nome(StringName("picareta%d" % minimo)).to_lower() if minimo > 0 else "uma picareta na mão")
 	vida -= DANO[int(info.get("tier", 0))] if certa else 1
-	_apanhar(0.035 if tipo == "arvore" else 0.075)
+	_apanhar(0.035 if tipo == "arvore" else 0.075, quem)
 	Lascas.do_objeto(get_parent(), tipo, _onde_bateu(), -_pancada.normalized(), vida <= 0)
 	Sons.golpe(tipo, position, vida <= 0)
 	if vida <= 0:
@@ -149,11 +158,12 @@ func golpear(item: StringName) -> String:
 		arrancar()
 	return ""
 
-func _apanhar(forca: float) -> void:
+func _apanhar(forca: float, quem: Jogador = null) -> void:
 	_treme = TREME_S
 	_pancada = Vector3.FORWARD * forca
-	if Jogo.jogador != null:
-		var dele := position - Jogo.jogador.corpo.position
+	var autor := quem if quem != null else Jogo.jogador
+	if autor != null:
+		var dele := position - autor.corpo.position
 		if dele.x != 0 or dele.z != 0:
 			_pancada = Vector3(dele.x, 0, dele.z).normalized() * forca
 

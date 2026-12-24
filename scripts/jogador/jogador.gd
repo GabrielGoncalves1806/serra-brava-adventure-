@@ -157,12 +157,12 @@ func _agir(dt: float) -> void:
 	elif _espera_golpe <= 0 and Input.is_action_pressed("quebrar"):
 		_espera_golpe = ENTRE_GOLPES
 		_golpe = 1.0
-		problema = acoes.golpear(alvo)
+		problema = acoes.golpear(alvo, self)
 	elif _espera_bloco <= 0 and Input.is_action_pressed("colocar"):
 		_espera_bloco = ENTRE_BLOCOS
-		problema = acoes.colocar(alvo)
+		problema = acoes.colocar(alvo, self)
 	if Input.is_action_just_pressed("interagir"):
-		interacao.interagir()
+		interacao.interagir(self)
 	if Input.is_action_just_pressed("largar"):
 		interacao.largar()
 	if problema != "":
