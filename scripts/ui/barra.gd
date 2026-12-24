@@ -76,7 +76,7 @@ func _process(dt: float) -> void:
 	var vida := jogador.acoes.vida_restante(jogador.alvo)
 	_vida.visible = vida < 1.0
 	_vida.value = vida
-	_mira.visible = jogador.camera_rig.modo == CameraRig.Modo.PRIMEIRA
+	_mira.visible = jogador.camera_rig.modo != CameraRig.Modo.CIMA
 	_dia.text = "Dia %d" % (int(Jogo.tempo / Dados.const_("dia_segundos")) + 1)
 	_barra_vida.value = jogador.status.vida
 	_barra_fome.value = jogador.status.fome

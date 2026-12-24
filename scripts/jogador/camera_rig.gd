@@ -1,16 +1,20 @@
 extends Node3D
 class_name CameraRig
 
-enum Modo { PRIMEIRA, TERCEIRA }
+enum Modo { PRIMEIRA, TERCEIRA, CIMA }
 
-const DIST_MIN := 6.0
-const DIST_MAX := 24.0
+const ZOOM := {Modo.TERCEIRA: Vector2(3, 12), Modo.CIMA: Vector2(12, 44)}
+const INCLINA := {Modo.PRIMEIRA: 0.0, Modo.TERCEIRA: -0.25, Modo.CIMA: -1.15}  # ao entrar no modo
+const LIMITE := {Modo.PRIMEIRA: Vector2(-1.5, 1.5), Modo.TERCEIRA: Vector2(-1.3, 0.5)}
+const ACIMA_DA_CABECA := 0.5  # na 3ª, a mira passa por cima do boneco
 
 @export var fov := 60.0
+@export var fov_cima := 40.0
 @export var sensibilidade := 0.003
 
 var modo := Modo.PRIMEIRA
-var distancia := 10.0
+var distancia := 5.0        # da 3ª pessoa
+var distancia_cima := 20.0
 var mundo: Mundo
 var camera := Camera3D.new()
 var _yaw := 0.0
@@ -28,7 +32,7 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
-		if modo == Modo.PRIMEIRA or Input.is_action_pressed("girar"):
+		if modo != Modo.CIMA or Input.is_action_pressed("girar"):
 			girar(event.relative)
 	elif event is InputEventMouseButton and event.pressed and event.shift_pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
@@ -40,47 +44,59 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func girar(delta: Vector2) -> void:
 	_yaw = wrapf(_yaw - delta.x * sensibilidade, -PI, PI)
-	var limite := Vector2(-1.5, 1.5) if modo == Modo.PRIMEIRA else Vector2(-1.4, -0.1)
-	_pitch = clampf(_pitch - delta.y * sensibilidade, limite.x, limite.y)
+	if modo != Modo.CIMA:  # de cima o ângulo é fixo
+		_pitch = clampf(_pitch - delta.y * sensibilidade, LIMITE[modo].x, LIMITE[modo].y)
 
 func aproximar(passos: int) -> void:
 	if modo == Modo.TERCEIRA:
-		distancia = clampf(distancia - passos * 2.0, DIST_MIN, DIST_MAX)
+		distancia = clampf(distancia - passos, ZOOM[modo].x, ZOOM[modo].y)
+	elif modo == Modo.CIMA:
+		distancia_cima = clampf(distancia_cima - passos * 3.0, ZOOM[modo].x, ZOOM[modo].y)
 
 func alternar() -> void:
-	modo = Modo.TERCEIRA if modo == Modo.PRIMEIRA else Modo.PRIMEIRA
-	_pitch = -0.6 if modo == Modo.TERCEIRA else 0.0
+	usar((modo + 1) % Modo.size())
+
+func usar(novo: int) -> void:
+	modo = novo as Modo
+	_pitch = INCLINA[modo]
+	camera.fov = fov_cima if modo == Modo.CIMA else fov
+	camera.v_offset = ACIMA_DA_CABECA if modo == Modo.TERCEIRA else 0.0
 	soltar_ou_prender_mouse()
 
-# Mouse preso só em 1ª pessoa e com o jogo rodando.
+# O cursor só fica solto na visão de cima e com o jogo pausado.
 func soltar_ou_prender_mouse() -> void:
-	var preso := modo == Modo.PRIMEIRA and not Jogo.pausado
+	var preso := modo != Modo.CIMA and not Jogo.pausado
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if preso else Input.MOUSE_MODE_VISIBLE
 
 # (0,-1) = frente da câmera; (1,0) = direita.
 func direcao(entrada: Vector2) -> Vector3:
 	return (Basis(Vector3.UP, _yaw) * Vector3(entrada.x, 0, entrada.y)).normalized()
 
-# Pra onde o jogador aponta: centro da tela em 1ª pessoa, mouse em 3ª.
+# Pra onde o jogador aponta: o cursor na visão de cima, o centro da tela nas outras.
 func raio_mira() -> Dictionary:
-	if modo == Modo.TERCEIRA and DisplayServer.get_name() != "headless":
+	if modo == Modo.CIMA and DisplayServer.get_name() != "headless":
 		var mouse := get_viewport().get_mouse_position()
 		return {"origem": camera.project_ray_origin(mouse), "dir": camera.project_ray_normal(mouse)}
-	return {"origem": camera.global_position, "dir": -camera.global_basis.z}
+	var dir := -camera.global_basis.z
+	# na 3ª começa junto do jogador, senão a mira pega o que está atrás dele
+	return {"origem": camera.get_camera_transform().origin + dir * camera.position.z, "dir": dir}
 
 func seguir(olhos: Vector3, dt: float) -> void:
 	# a altura chega suave, pra subir bloco não dar tranco
 	var y := lerpf(position.y, olhos.y, 1.0 - exp(-18.0 * dt)) if absf(position.y - olhos.y) < 2.0 else olhos.y
 	position = Vector3(olhos.x, y, olhos.z)
 	rotation = Vector3(_pitch, _yaw, 0)
-	camera.position.z = _recuo() if modo == Modo.TERCEIRA else 0.0
+	camera.position.z = _recuo() if modo != Modo.PRIMEIRA else 0.0
+
+func _longe() -> float:
+	return distancia_cima if modo == Modo.CIMA else distancia
 
 # Bloco entre a câmera e o jogador: a câmera chega mais perto.
 func _recuo() -> float:
 	var tras := Basis.from_euler(rotation).z
 	var d := 0.5
-	while mundo != null and d < distancia:
+	while mundo != null and d < _longe():
 		if mundo.solido(Vector3i((position + tras * (d + 0.4)).floor())):
 			return d
 		d += 0.25
-	return distancia
+	return _longe()

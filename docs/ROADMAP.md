@@ -30,7 +30,7 @@ Revisto em 24/12/2026, com o levantamento da POC, dos documentos e do código. O
 - [ ] Teste de paridade com a POC, menos as máquinas.
 
 ## M6b Cara de jogo (novo; cada item é solto e pode adiantar)
-- [ ] Visão de cima como terceiro modo do V, sem tirar a 1ª nem a 3ª (N1, `docs/tarefas/N.md`).
+- [x] Visão de cima como terceiro modo do V, sem tirar a 1ª nem a 3ª (N1, `docs/tarefas/N.md`).
 - [ ] Som: passos, golpe por material, fogo, água, noite, bicho. Depois, música.
 - [ ] Menu inicial com várias partidas salvas.
 - [ ] Opções: volume, sensibilidade, inverter Y, campo de visão.

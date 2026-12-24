@@ -109,7 +109,7 @@ func _process(dt: float) -> void:
 	var onde := _de.lerp(corpo.position, Engine.get_physics_interpolation_fraction())
 	camera_rig.seguir(onde + OLHOS, dt)
 	_mover_boneco(onde, dt)
-	boneco.visible = camera_rig.modo == CameraRig.Modo.TERCEIRA
+	boneco.visible = camera_rig.modo != CameraRig.Modo.PRIMEIRA
 	if status.vida <= 0:
 		renascer()
 
@@ -129,8 +129,8 @@ func _agir(dt: float) -> void:
 	_espera_bloco = maxf(0, _espera_bloco - dt)
 	_golpe = maxf(0, _golpe - dt / 0.35)
 	var problema := ""
-	# em 3ª pessoa o mouse é livre: clique na barra não é golpe
-	if camera_rig.modo == CameraRig.Modo.TERCEIRA and get_viewport().gui_get_hovered_control() != null:
+	# de cima o mouse é livre: clique na barra não é golpe
+	if camera_rig.modo == CameraRig.Modo.CIMA and get_viewport().gui_get_hovered_control() != null:
 		return
 	if _espera_golpe <= 0 and Input.is_action_pressed("quebrar") and Dados.item(mao()).has("food"):
 		_espera_golpe = 0.9
@@ -199,8 +199,7 @@ func carregar(d: Dictionary) -> void:
 	if d.is_empty():
 		return
 	_pular_pra(Vector3(d["pos"][0], d["pos"][1], d["pos"][2]))
-	if camera_rig.modo != int(d["camera"]):
-		camera_rig.alternar()
+	camera_rig.usar(int(d["camera"]))
 	camera_rig._yaw = d["olhar"][0]
 	camera_rig._pitch = d["olhar"][1]
 	estamina = d["estamina"]
