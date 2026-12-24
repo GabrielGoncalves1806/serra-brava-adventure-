@@ -4,6 +4,7 @@ shader_type sky;
 uniform vec3 alto : source_color;
 uniform vec3 horizonte : source_color;
 uniform vec3 brasa : source_color;
+uniform vec3 neblina : source_color;
 uniform vec3 sol;             // direção até o sol
 uniform float poente = 0.0;   // 1 = nascendo ou se pondo
 uniform float noite = 0.0;
@@ -33,6 +34,7 @@ void sky() {
 	vec3 cor = mix(horizonte, alto, 1.0 - exp(-h * 3.2));
 	float lado = max(dot(normalize(EYEDIR.xz + vec2(0.0001)), normalize(sol.xz + vec2(0.0001))), 0.0);
 	cor = mix(cor, brasa, poente * exp(-h * 4.5) * (0.35 + 0.65 * lado * lado));
+	cor = mix(neblina, cor, smoothstep(0.0, 0.09, EYEDIR.y));  // o mar ao longe já é só neblina: encosta nela sem linha
 	cor += estrelas(EYEDIR) * noite * smoothstep(0.02, 0.25, EYEDIR.y);
 	float frente = dot(EYEDIR, sol);
 	if (frente > 0.0) {

@@ -105,11 +105,14 @@ func _process(_dt: float) -> void:
 	_sol.basis = Basis(Vector3.UP, -0.6) * Basis(Vector3.BACK, 0.5) * Basis(Vector3.RIGHT, -lerpf(SOL_BAIXO, PI - SOL_BAIXO, giro))
 	_sol.light_color = Color("#fff1d6").lerp(Color("#ffb476"), poente)
 	_sol.light_energy = lerpf(0.05, 0.95 + 0.25 * poente, claro)
+	_sol.light_specular = 0.5 * claro  # senão o sol escondido brilha no mar a noite toda
 	_ambiente.ambient_light_color = Color("#8ea6dc").lerp(Color("#cfe3ee").lerp(Color("#ecd3c6"), poente * 0.6), claro)
 	_ambiente.ambient_light_energy = lerpf(0.26, 0.6, claro)
 	var horizonte := CEU_NOITE.lerp(CEU, claro)
-	_ambiente.fog_light_color = horizonte.lerp(BRASA, poente * 0.45)
+	# mistura em cor linear, igual o shader do céu faz; senão a neblina fica cinza no fim do entardecer
+	_ambiente.fog_light_color = horizonte.srgb_to_linear().lerp(BRASA.srgb_to_linear(), poente * 0.6).linear_to_srgb()
 	_ceu.set_shader_parameter("horizonte", horizonte)
+	_ceu.set_shader_parameter("neblina", _ambiente.fog_light_color)
 	_ceu.set_shader_parameter("alto", CEU_NOITE_ALTO.lerp(CEU_ALTO, claro))
 	_ceu.set_shader_parameter("brasa", BRASA)
 	_ceu.set_shader_parameter("sol", _sol.basis.z)
