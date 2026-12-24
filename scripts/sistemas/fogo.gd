@@ -1,0 +1,93 @@
+extends Node3D
+class_name Fogo
+# Luz que treme e fumaça. A fogueira tem também chama e faísca.
+
+var _luz := OmniLight3D.new()
+var _forca := 1.0
+
+static func da_fogueira() -> Fogo:
+	var f := Fogo.new()
+	f._acender(Vector3(0, 0.8, 0), 1.0, 7.0)
+	var chama := MeshInstance3D.new()
+	chama.mesh = Modelos.malha("chama")
+	chama.material_override = ShaderMaterial.new()
+	chama.material_override.shader = load("res://scripts/sistemas/fogo.gdshader")
+	chama.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	chama.position.y = 0.05
+	chama.scale = Vector3(0.74, 0.88, 0.74)  # mais estreita que a roda de pedra, pra lenha aparecer
+	f.add_child(chama)
+	f._faisca(Vector3(0, 0.35, 0))
+	f._fumaca(Vector3(0, 0.85, 0))
+	return f
+
+static func da_fornalha() -> Fogo:
+	var f := Fogo.new()
+	f._acender(Vector3(0, 0.45, 0.75), 0.7, 3.0)
+	f._fumaca(Vector3(0, 1.45, -0.06))
+	return f
+
+func _acender(onde: Vector3, forca: float, alcance: float) -> void:
+	_forca = forca
+	_luz.position = onde
+	_luz.light_color = Color("#ffb060")
+	_luz.omni_range = alcance
+	add_child(_luz)
+
+func _process(_dt: float) -> void:
+	_luz.light_energy = _forca * (1.0 + 0.2 * sin(Jogo.tempo * 11.0) + 0.1 * sin(Jogo.tempo * 23.0))
+
+func _faisca(onde: Vector3) -> void:
+	var p := _particulas(onde, 9, 1.2, BoxMesh.new(), [[0.0, 1.0], [1.0, 0.0]])
+	p.mesh.size = Vector3.ONE * 0.022
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.12
+	p.spread = 25.0
+	p.gravity = Vector3(0, 0.9, 0)
+	p.initial_velocity_min = 0.4
+	p.initial_velocity_max = 1.0
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(3.0, 1.3, 0.35)
+	p.mesh.material = mat
+
+# Muitas bolinhas bem transparentes, uma por cima da outra: juntas viram uma coluna.
+func _fumaca(onde: Vector3) -> void:
+	var p := _particulas(onde, 22, 3.0, SphereMesh.new(), [[0.0, 0.45], [1.0, 1.9]])
+	p.mesh.radius = 0.10
+	p.mesh.height = 0.17
+	p.mesh.radial_segments = 6
+	p.mesh.rings = 3
+	p.scale_amount_min = 0.6
+	p.scale_amount_max = 1.2
+	p.angle_max = 360.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.05
+	p.spread = 9.0
+	p.gravity = Vector3(0.12, 0.10, 0.05)
+	p.initial_velocity_min = 0.28
+	p.initial_velocity_max = 0.42
+	p.color_ramp = Gradient.new()
+	p.color_ramp.offsets = PackedFloat32Array([0.0, 0.12, 1.0])
+	p.color_ramp.colors = PackedColorArray([Color(0.45, 0.44, 0.44, 0.0), Color(0.45, 0.44, 0.44, 0.13), Color(0.6, 0.6, 0.62, 0.0)])
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.vertex_color_use_as_albedo = true
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	p.mesh.material = mat
+
+# tamanho: pontos [momento da vida, escala]
+func _particulas(onde: Vector3, quantas: int, vida: float, malha: PrimitiveMesh, tamanho: Array) -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.position = onde
+	p.amount = quantas
+	p.lifetime = vida
+	p.preprocess = vida
+	p.direction = Vector3.UP
+	p.mesh = malha
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.scale_amount_curve = Curve.new()
+	p.scale_amount_curve.max_value = 2.0
+	for t: Array in tamanho:
+		p.scale_amount_curve.add_point(Vector2(t[0], t[1]))
+	add_child(p)
+	return p

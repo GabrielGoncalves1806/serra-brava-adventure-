@@ -4,6 +4,7 @@ class_name Malha
 
 static var _material: StandardMaterial3D
 static var _polido: StandardMaterial3D
+static var _aceso: StandardMaterial3D
 
 var _vertices := PackedVector3Array()
 var _normais := PackedVector3Array()
@@ -24,6 +25,14 @@ static func material_polido() -> StandardMaterial3D:
 		_polido = material().duplicate()
 		_polido.roughness = 0.35
 	return _polido
+
+# Brasa: não depende de luz e passa do branco, pra pegar o brilho (glow) do ambiente.
+static func material_aceso() -> StandardMaterial3D:
+	if _aceso == null:
+		_aceso = material().duplicate()
+		_aceso.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_aceso.albedo_color = Color(2.0, 2.0, 2.0)
+	return _aceso
 
 func triangulo(a: Vector3, b: Vector3, c: Vector3, cor: Color) -> void:
 	var normal := (c - a).cross(b - a).normalized()

@@ -23,7 +23,7 @@ Uma tarefa por vez, nesta ordem. Os detalhes estão em `docs/tarefas/V.md`.
 - [x] V6 Natureza: árvore, pedra, arbusto, graveto, pedrinha e cipó
 - [x] V6b Metade dos veios
 - [x] V7 Cada planta da horta com sua cara
-- [ ] V8 Construções e fogo: fogueira, fornalha, oficina, cerca e canteiro
+- [x] V8 Construções e fogo: fogueira, fornalha, oficina, cerca e canteiro
 - [ ] V8b Boneco e ferramentas
 
 ## Marco 5: Resposta

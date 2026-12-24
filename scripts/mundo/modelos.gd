@@ -1,29 +1,24 @@
 extends RefCounted
 class_name Modelos
-# Low poly em assets/modelos/<nome>.glb. O que ainda não tem GLB usa as caixas da POC:
-# [largura, altura, fundo, x, y, z, cor, giro].
-
-const PARTES := {
-	"cerca": [[.16, 1.1, .16, 0, .55, 0, "#7a5230"]],
-	"fogueira": [[1, .18, .22, 0, .1, 0, "#6d4a30", .78], [1, .18, .22, 0, .14, 0, "#6d4a30", -.78], [.4, .6, .4, 0, .45, 0, "#ff9b2e"],
-		[.26, .2, .26, .6, .1, 0, "#8b9094"], [.26, .2, .26, .3, .1, .52, "#8b9094", 1], [.26, .2, .26, -.3, .1, .52, "#8b9094", 2],
-		[.26, .2, .26, -.6, .1, 0, "#8b9094", 3], [.26, .2, .26, -.3, .1, -.52, "#8b9094", 4], [.26, .2, .26, .3, .1, -.52, "#8b9094", 5]],
-	"fornalha": [[1.5, .5, 1.5, 0, .25, 0, "#6d7377"], [1.35, .8, 1.35, 0, .9, 0, "#8b9094"], [1.5, .2, 1.5, 0, 1.4, 0, "#6d7377"],
-		[.45, .7, .45, -.35, 1.8, -.35, "#5f6468"], [.62, .5, .06, 0, .72, .69, "#2b1a10"], [.42, .2, .08, 0, .6, .7, "#ff8a2e"]],
-	"oficina": [[1.7, .35, 1.1, 0, .2, 0, "#765238"], [1.6, .12, 1, 0, .48, 0, "#bd8a54"], [.22, .8, .22, -.55, .92, -.3, "#795438"],
-		[.22, .8, .22, .55, .92, -.3, "#795438"], [.22, .8, .22, -.55, .92, .3, "#795438"], [.22, .8, .22, .55, .92, .3, "#795438"],
-		[.9, .12, .7, 0, .95, 0, "#9da5a3"]],
-	"canteiro": [[1, .12, 1, 0, .06, 0, "#5a3d26"], [.9, .06, .14, 0, .14, -.3, "#6d4a30"],
-		[.9, .06, .14, 0, .14, 0, "#6d4a30"], [.9, .06, .14, 0, .14, .3, "#6d4a30"]],
-}
+# Low poly em assets/modelos/<nome>.glb.
 
 static var _prontos: Dictionary = {}
 
 static func malha(nome: String) -> ArrayMesh:
 	if not _prontos.has(nome):
-		var glb := "res://assets/modelos/%s.glb" % nome
-		_prontos[nome] = _juntar([[nome, Transform3D()]]) if ResourceLoader.exists(glb) else Malha.voxels(PARTES[nome])
+		_prontos[nome] = _juntar([[nome, Transform3D()]])
 	return _prontos[nome]
+
+# Poste com duas travas pra cada lado que tem outra cerca.
+static func cerca(vizinhas: Array) -> ArrayMesh:
+	var chave := "cerca %s" % [vizinhas]
+	if not _prontos.has(chave):
+		var pecas := [["cerca", Transform3D()]]
+		for d: Vector3i in vizinhas:
+			for y: float in [0.41, 0.83]:
+				pecas.append(["cerca_trave", Transform3D(Basis(Vector3.UP, atan2(-d.z, d.x)), Vector3(0, y, 0))])
+		_prontos[chave] = _juntar(pecas)
+	return _prontos[chave]
 
 # Canteiro plantado: 3 fileiras do mesmo pé, cada um com seu giro e tamanho.
 static func horta(nome: String, por_fileira: int, variante: int) -> ArrayMesh:
@@ -46,13 +41,14 @@ static func horta(nome: String, por_fileira: int, variante: int) -> ArrayMesh:
 static func _juntar(modelos: Array) -> ArrayMesh:
 	var fosca := Malha.new()
 	var polida := Malha.new()
+	var acesa := Malha.new()
 	for m: Array in modelos:
 		var cena: Node = load("res://assets/modelos/%s.glb" % m[0]).instantiate()
-		_somar(cena, m[1], fosca, polida)
+		_somar(cena, m[1], fosca, polida, acesa)
 		cena.free()
-	return polida.fechar(fosca.fechar(), Malha.material_polido())
+	return acesa.fechar(polida.fechar(fosca.fechar(), Malha.material_polido()), Malha.material_aceso())
 
-static func _somar(cena: Node, base: Transform3D, fosca: Malha, polida: Malha) -> void:
+static func _somar(cena: Node, base: Transform3D, fosca: Malha, polida: Malha, acesa: Malha) -> void:
 	for peca: MeshInstance3D in cena.find_children("*", "MeshInstance3D", true, false):
 		var onde := peca.transform
 		var pai := peca.get_parent()
@@ -62,6 +58,7 @@ static func _somar(cena: Node, base: Transform3D, fosca: Malha, polida: Malha) -
 		onde = base * onde
 		for s in peca.mesh.get_surface_count():
 			var mat: BaseMaterial3D = peca.mesh.surface_get_material(s)
+			var destino := acesa if mat.emission_enabled else (polida if mat.roughness < 0.6 else fosca)
 			var tons: Image = mat.albedo_texture.get_image() if mat.albedo_texture != null else null
 			var arr := peca.mesh.surface_get_arrays(s)
 			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
@@ -73,4 +70,4 @@ static func _somar(cena: Node, base: Transform3D, fosca: Malha, polida: Malha) -
 					var meio: Vector2 = (uv[idx[t]] + uv[idx[t + 1]] + uv[idx[t + 2]]) / 3.0
 					var px := Vector2i((meio * Vector2(tons.get_size())).floor()).clamp(Vector2i.ZERO, tons.get_size() - Vector2i.ONE)
 					cor = (cor.srgb_to_linear() * tons.get_pixelv(px).srgb_to_linear()).linear_to_srgb()
-				(polida if mat.roughness < 0.6 else fosca).triangulo(onde * v[idx[t]], onde * v[idx[t + 1]], onde * v[idx[t + 2]], cor)
+				destino.triangulo(onde * v[idx[t]], onde * v[idx[t + 1]], onde * v[idx[t + 2]], cor)
