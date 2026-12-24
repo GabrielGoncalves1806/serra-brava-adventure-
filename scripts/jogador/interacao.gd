@@ -18,36 +18,58 @@ func alvo(quem: Jogador = null) -> Node:
 	return no if no.position.distance_to(autor.corpo.position) < ALCANCE else null
 
 func interagir(quem: Jogador = null) -> void:
-	var no := alvo(quem)
-	if no != null:
-		no.interagir(quem if quem != null else jogador)
+	_pedir(&"interagir", quem if quem != null else jogador)
 
-# Q: joga 1 do item na mão pra frente.
 func largar() -> void:
-	var id := jogador.mao()
-	if id == &"" or not jogador.tirar_da_mao():
-		return
-	var frente := jogador.camera_rig.direcao(Vector2(0, -1))
-	var onde := jogador.corpo.position + Vector3(0, 1.0, 0)
-	if not jogador.corpo.mundo.solido(Vector3i((onde + frente).floor())):
-		onde += frente
-	Jogo.drops.soltar(id, 1, onde, ATRASO_LARGADO)
+	_pedir(&"largar", jogador)
 
 func arar() -> String:
-	var chao: Vector3i = jogador.alvo["bloco"]
-	if not jogador.corpo.mundo.bloco(chao) in [Mundo.Bloco.TERRA, Mundo.Bloco.GRAMA]:
-		return "Só dá pra plantar na terra"
-	var p := chao + Vector3i.UP
-	var problema: String = Jogo.construcao.pode_colocar(&"canteiro", p)
-	if problema == "":
-		Jogo.construcao.colocar(&"canteiro", p, 0)
-	return problema
+	return _pedir(&"arar", jogador)
 
 func semear() -> String:
-	var canteiro: Estrutura = jogador.alvo["objeto"]
-	if canteiro.cultura != "":
-		return "Já tem planta aqui"
-	canteiro.plantar(Dados.item(jogador.mao())["seed"], Jogo.tempo)
-	jogador.tirar_da_mao()
-	Eventos.plantou.emit(canteiro.cultura)
+	return _pedir(&"semear", jogador)
+
+func _pedir(tipo: StringName, autor: Jogador) -> String:
+	return Pedidos.aplicar({
+		"tipo": tipo, "celula": autor.alvo.get("bloco"), "face": autor.alvo.get("normal"),
+		"alvo": autor.alvo, "item": autor.mao(), "quem": autor
+	}, _aplicar_pedido)
+
+func _aplicar_pedido(pedido: Dictionary) -> String:
+	var autor: Jogador = pedido["quem"]
+	match pedido["tipo"]:
+		&"interagir":
+			var no: Node3D = pedido["alvo"].get("objeto")
+			if no.is_in_group("interagivel") and no.texto_acao() != "":
+				no.interagir(autor)
+		&"largar":
+			var id := autor.mao()
+			if id == &"" or not autor.tirar_da_mao():
+				return ""
+			var frente := autor.camera_rig.direcao(Vector2(0, -1))
+			var onde := autor.corpo.position + Vector3(0, 1.0, 0)
+			if not autor.corpo.mundo.solido(Vector3i((onde + frente).floor())):
+				onde += frente
+			Jogo.drops.soltar(id, 1, onde, ATRASO_LARGADO)
+		&"arar":
+			var chao: Vector3i = pedido["celula"]
+			if autor.corpo.mundo.bloco(chao) not in [Mundo.Bloco.TERRA, Mundo.Bloco.GRAMA]:
+				return "Só dá pra plantar na terra"
+			var p := chao + Vector3i.UP
+			var problema: String = Jogo.construcao.pode_colocar(&"canteiro", p)
+			if problema == "":
+				Jogo.construcao.colocar(&"canteiro", p, 0)
+			return problema
+		&"semear":
+			var canteiro: Estrutura = pedido["alvo"].get("objeto") as Estrutura
+			if canteiro == null or canteiro.tipo != "canteiro":
+				return "Não dá pra plantar aqui"
+			if canteiro.cultura != "":
+				return "Já tem planta aqui"
+			var semente: Variant = Dados.item(autor.mao()).get("seed")
+			if semente == null:
+				return "Precisa de semente"
+			canteiro.plantar(semente, Jogo.tempo)
+			autor.tirar_da_mao()
+			Eventos.plantou.emit(canteiro.cultura)
 	return ""

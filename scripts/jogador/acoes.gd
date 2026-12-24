@@ -25,14 +25,11 @@ func golpear(alvo: Dictionary, quem: Jogador = null) -> String:
 	var item := quem.mao() if quem != null else mao
 	if alvo.is_empty():
 		return ""
-	if alvo.has("bicho"):
-		if autor == null:
-			return ""
-		var cansado := autor.estamina < SEM_FOLEGO
-		(alvo["bicho"] as Animal).apanhar(dano_em_bicho(item) * (0.5 if cansado else 1.0), autor.corpo.position)
-		return ""
-	if alvo["objeto"] != null:
-		return (alvo["objeto"] as ObjetoMundo).golpear(item, quem)
+	if alvo.has("bicho") or alvo.get("objeto") != null:
+		return Pedidos.aplicar({
+			"tipo": &"golpear", "celula": alvo.get("bloco"), "alvo": alvo,
+			"item": item, "quem": autor
+		}, _aplicar_pedido)
 	return Pedidos.aplicar({
 		"tipo": &"quebrar", "celula": alvo["bloco"], "face": alvo["normal"],
 		"item": item, "quem": autor
@@ -102,10 +99,17 @@ func colocar(alvo: Dictionary, quem: Jogador = null) -> String:
 	}, _aplicar_pedido)
 
 func _aplicar_pedido(pedido: Dictionary) -> String:
-	var celula: Vector3i = pedido["celula"]
-	var face: Vector3i = pedido["face"]
 	var item: StringName = pedido["item"]
 	var autor: Jogador = pedido["quem"]
+	if pedido["tipo"] == &"golpear":
+		var alvo: Dictionary = pedido["alvo"]
+		if alvo.has("bicho"):
+			var cansado := autor.estamina < SEM_FOLEGO
+			(alvo["bicho"] as Animal).apanhar(dano_em_bicho(item) * (0.5 if cansado else 1.0), autor.corpo.position)
+			return ""
+		return (alvo["objeto"] as ObjetoMundo).golpear(item, autor)
+	var celula: Vector3i = pedido["celula"]
+	var face: Vector3i = pedido["face"]
 	if pedido["tipo"] == &"quebrar":
 		return _golpear_bloco(celula, face, item)
 	return _colocar(celula + face, item, autor)

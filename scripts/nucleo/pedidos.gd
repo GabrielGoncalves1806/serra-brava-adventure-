@@ -6,22 +6,45 @@ static func aplicar(pedido: Dictionary, executar: Callable) -> String:
 	var quem: Variant = pedido.get("quem")
 	if not is_instance_valid(quem) or not quem is Jogador or quem.corpo == null:
 		return "Jogador inválido"
-	if pedido.get("tipo") not in [&"quebrar", &"colocar"]:
-		return "Pedido inválido"
-	if typeof(pedido.get("celula")) != TYPE_VECTOR3I or typeof(pedido.get("face")) != TYPE_VECTOR3I:
+	var tipo: StringName = pedido.get("tipo", &"")
+	if tipo not in [&"quebrar", &"colocar", &"golpear", &"interagir", &"arar", &"semear", &"largar"]:
 		return "Pedido inválido"
 	if typeof(pedido.get("item")) != TYPE_STRING_NAME or pedido["item"] != quem.mao():
 		return "Item errado"
-	var celula: Vector3i = pedido["celula"]
-	var face: Vector3i = pedido["face"]
-	if not Mundo.dentro(celula) or absi(face.x) + absi(face.y) + absi(face.z) != 1:
-		return "Pedido inválido"
-	var centro := Vector3(celula) + Vector3.ONE * 0.5
-	var origem: Vector3 = quem.corpo.position + Vector3.UP
-	if origem.distance_to(centro) > Jogador.ALCANCE:
-		return "Longe demais"
-	if pedido["tipo"] == &"colocar":
-		var destino := celula + face
-		if not Mundo.dentro(destino):
+	if tipo == &"largar":
+		return String(executar.call(pedido))
+	var alvo: Dictionary = pedido.get("alvo", {})
+	var celula: Variant = pedido.get("celula")
+	var face: Variant = pedido.get("face")
+	if tipo in [&"quebrar", &"colocar", &"arar"]:
+		if typeof(celula) != TYPE_VECTOR3I or typeof(face) != TYPE_VECTOR3I:
+			return "Pedido inválido"
+		if absi(face.x) + absi(face.y) + absi(face.z) != 1:
+			return "Pedido inválido"
+		if tipo == &"arar" and face != Vector3i.UP:
+			return "Só dá pra plantar na terra"
+		if not Mundo.dentro(celula):
+			return "Pedido inválido"
+		if tipo == &"colocar" and not Mundo.dentro(celula + face):
+			return "Longe demais"
+		if (Vector3(celula) + Vector3.ONE * 0.5).distance_to(quem.corpo.position + Vector3.UP) > Jogador.ALCANCE:
+			return "Longe demais"
+	elif tipo == &"golpear" and alvo.has("bicho"):
+		var bicho: Animal = alvo["bicho"]
+		if not is_instance_valid(bicho) or bicho.is_queued_for_deletion():
+			return "Pedido inválido"
+		var falta: Vector3 = bicho.corpo.position - quem.corpo.position
+		if Vector2(falta.x, falta.z).length() - bicho.corpo.largura / 2.0 > Acoes.alcance_em_bicho(pedido["item"]):
+			return "Longe demais"
+	elif tipo in [&"golpear", &"semear"]:
+		if not is_instance_valid(alvo.get("objeto")) or typeof(celula) != TYPE_VECTOR3I or not Mundo.dentro(celula):
+			return "Pedido inválido"
+		if (Vector3(celula) + Vector3.ONE * 0.5).distance_to(quem.corpo.position + Vector3.UP) > Jogador.ALCANCE:
+			return "Longe demais"
+	else:
+		var objeto: Node3D = alvo.get("objeto")
+		if not is_instance_valid(objeto) or objeto.is_queued_for_deletion():
+			return "Pedido inválido"
+		if objeto.position.distance_to(quem.corpo.position) >= Interacao.ALCANCE:
 			return "Longe demais"
 	return String(executar.call(pedido))
