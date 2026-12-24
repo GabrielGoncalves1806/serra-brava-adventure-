@@ -10,11 +10,16 @@ const ESTRUTURAS := {
 		"caixa": Vector3(1, 1.4, 1), "estacao": "furn", "alcance": 4.5, "escala": .65},
 	"oficina": {"nome": "oficina", "vida": 6, "altura": 2, "ferramenta": "axe", "solta": {"oficina": 1},
 		"caixa": Vector3(1, .9, 1), "estacao": "workshop", "alcance": 5.0, "escala": .6},
+	"canteiro": {"nome": "canteiro", "vida": 3, "ferramenta": "hoe", "solta": {}, "caixa": Vector3(1, .3, 1)},
 }
 
 var giro := 0  # quartos de volta
 var _malha := MeshInstance3D.new()
 var _luz: OmniLight3D
+const COR_PLANTA := {"cenoura": "#e8803a", "batata": "#c9a66b", "milho": "#ffd23f"}
+var cultura := ""  # "" = canteiro vazio
+var plantado_em := 0.0
+var _planta: MeshInstance3D
 
 func dados() -> Dictionary:
 	return ESTRUTURAS[tipo]
@@ -42,13 +47,38 @@ func ligar_cerca(vizinhas: Array) -> void:
 	_malha.mesh = Malha.voxels(partes)
 
 func texto_acao() -> String:
+	if tipo == "canteiro":
+		return "Colher " + cultura if crescimento() >= 1.0 else ""
 	return "Usar " + String(dados()["nome"]) if dados().has("estacao") else ""
 
 func interagir(_jogador: Node) -> void:
+	if tipo == "canteiro":
+		if crescimento() >= 1.0:
+			Jogo.drops.soltar(StringName(cultura), int(Dados.const_("colheita")[cultura]), position + Vector3.UP)
+			Jogo.drops.soltar(StringName("semente_" + cultura), 1, position + Vector3.UP)
+			cultura = ""
+		return
 	if dados().has("estacao"):
 		Eventos.estacao_aberta.emit(StringName(dados()["estacao"]))
+
+func plantar(nova: String, quando: float) -> void:
+	cultura = nova
+	plantado_em = quando
+	if _planta == null:
+		_planta = MeshInstance3D.new()
+		add_child(_planta)
+	_planta.mesh = Malha.voxels([[.12, .5, .12, 0, .35, 0, "#4c9044"], [.5, .1, .12, 0, .4, 0, "#5fa850"], [.22, .24, .22, 0, .66, 0, COR_PLANTA[cultura]]])
+
+# 0 = acabou de plantar, 1 = pronto pra colher
+func crescimento() -> float:
+	if cultura == "":
+		return 0.0
+	return clampf((Jogo.tempo - plantado_em) / float(Dados.const_("cultura_segundos")[cultura]), 0.0, 1.0)
 
 func _process(dt: float) -> void:
 	super(dt)
 	if _luz != null:
 		_luz.light_energy = 1.0 + 0.2 * sin(Jogo.tempo * 11.0) + 0.1 * sin(Jogo.tempo * 23.0)
+	if _planta != null:
+		_planta.visible = cultura != ""
+		_planta.scale = Vector3.ONE * lerpf(0.25, 1.0, crescimento())

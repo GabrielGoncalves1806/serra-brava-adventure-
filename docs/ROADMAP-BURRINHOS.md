@@ -9,14 +9,16 @@ Micro tarefas, uma por vez e nesta ordem. Os detalhes estão em `docs/tarefas/B.
 - [x] B5 Conta de vida e fome
 - [x] B6 Barras de vida e fome (precisa da B5)
 - [x] B7 Comer (precisa da B6)
-- [ ] B8 Desmaiar e acordar
-- [ ] B9 Barriga vazia anda devagar
-- [ ] B10 Barra de fôlego
-- [ ] B11 Canteiro existe
-- [ ] B12 Enxada faz canteiro (precisa da B11)
-- [ ] B13 Planta que cresce e fica salva (precisa da B11)
-- [ ] B14 Semear (precisa da B12 e da B13)
-- [ ] B15 Colher (precisa da B14)
+- [x] B8 Desmaiar e acordar
+- [x] B9 Barriga vazia anda devagar
+- [x] B10 Barra de fôlego
+- [x] B11 Canteiro existe
+- [x] B12 Enxada faz canteiro (precisa da B11)
+- [x] B13 Planta que cresce e fica salva (precisa da B11)
+- [x] B14 Semear (precisa da B12 e da B13)
+- [x] B15 Colher (precisa da B14)
+
+B8 a B15 foram marcadas com a trava verde e o jogo simulado; **falta o teste na mão do dono**.
 
 ## Como rodar cada uma
 1. `git status` tem que estar limpo.

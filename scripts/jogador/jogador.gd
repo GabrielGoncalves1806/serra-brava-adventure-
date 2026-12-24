@@ -90,8 +90,11 @@ func _physics_process(dt: float) -> void:
 		return
 	var entrada := Input.get_vector("mover_esquerda", "mover_direita", "mover_frente", "mover_tras")
 	var correndo := _folego(Input.is_action_pressed("correr") and entrada != Vector2.ZERO, dt)
+	var velocidade := velocidade_correr if correndo else velocidade_andar
+	if status.fome <= 0:
+		velocidade *= 0.7
 	var dir := camera_rig.direcao(entrada)
-	corpo.mover(dir * (velocidade_correr if correndo else velocidade_andar), dt)
+	corpo.mover(dir * velocidade, dt)
 	if boneco != null:
 		_mirar()
 		_agir(dt)
@@ -100,6 +103,8 @@ func _physics_process(dt: float) -> void:
 func _process(dt: float) -> void:
 	camera_rig.seguir(corpo.position + OLHOS, dt)
 	boneco.visible = camera_rig.modo == CameraRig.Modo.TERCEIRA
+	if status.vida <= 0:
+		renascer()
 
 # O alcance conta a partir do jogador, não da câmera.
 func _mirar() -> void:
@@ -125,6 +130,14 @@ func _agir(dt: float) -> void:
 		problema = status.comer(mao())
 		if problema == "":
 			tirar_da_mao()
+	elif _espera_golpe <= 0 and Input.is_action_pressed("quebrar") and mao() == &"enxada" and alvo.get("normal") == Vector3i.UP:
+		_espera_golpe = ENTRE_GOLPES
+		_golpe = 1.0
+		problema = interacao.arar()
+	elif _espera_golpe <= 0 and Input.is_action_pressed("quebrar") and Dados.item(mao()).has("seed") \
+			and alvo.get("objeto") is Estrutura and alvo["objeto"].tipo == "canteiro":
+		_espera_golpe = ENTRE_GOLPES
+		problema = interacao.semear()
 	elif _espera_golpe <= 0 and Input.is_action_pressed("quebrar"):
 		_espera_golpe = ENTRE_GOLPES
 		_golpe = 1.0
@@ -180,3 +193,10 @@ func carregar(d: Dictionary) -> void:
 	estamina = d["estamina"]
 	selecionado = int(d["selecionado"])
 	inventario.carregar(d["inventario"])
+
+func renascer() -> void:
+	corpo.position = Vector3(64.5, corpo.mundo.altura(64, 64), 64.5)
+	corpo.velocidade_y = 0.0
+	status.vida = 100.0
+	status.fome = 50.0
+	Eventos.aviso.emit("Você desmaiou e acordou no centro da ilha")

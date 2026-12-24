@@ -26,7 +26,7 @@ static func conhece(id: StringName) -> bool:
 func pode_colocar(id: StringName, p: Vector3i) -> String:
 	if not _mundo.solido(p + Vector3i.DOWN):
 		return "Precisa de chão embaixo"
-	for y in int(Estrutura.ESTRUTURAS[String(id)]["altura"]):
+	for y in int(Estrutura.ESTRUTURAS[String(id)].get("altura", 1)):
 		var c := p + Vector3i(0, y, 0)
 		if not Mundo.dentro(c) or _mundo.bloco(c) != Mundo.Bloco.AR or _mundo.ocupados.has(c):
 			return "Não cabe aqui"
@@ -98,7 +98,7 @@ func id_save() -> StringName:
 func salvar() -> Dictionary:
 	var lista: Array = []
 	for e: Estrutura in _vivas.values():
-		lista.append([e.tipo, e.celula.x, e.celula.y, e.celula.z, e.giro])
+		lista.append([e.tipo, e.celula.x, e.celula.y, e.celula.z, e.giro, e.cultura, e.plantado_em])
 	return {"lista": lista}
 
 func carregar(d: Dictionary) -> void:
@@ -108,3 +108,5 @@ func carregar(d: Dictionary) -> void:
 	for c: Array in d.get("lista", []):
 		if conhece(StringName(c[0])):
 			colocar(StringName(c[0]), Vector3i(int(c[1]), int(c[2]), int(c[3])), int(c[4]))
+			if c.size() > 5 and c[5] != "":
+				em(Vector3i(int(c[1]), int(c[2]), int(c[3]))).plantar(c[5], float(c[6]))

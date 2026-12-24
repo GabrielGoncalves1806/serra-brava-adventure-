@@ -11,6 +11,7 @@ var _vida := ProgressBar.new()
 var _dia := Label.new()
 var _barra_vida := ProgressBar.new()
 var _barra_fome := ProgressBar.new()
+var _barra_folego := ProgressBar.new()
 var _some_em := 0.0
 
 func montar(dono: Jogador) -> void:
@@ -48,6 +49,13 @@ func montar(dono: Jogador) -> void:
 	_barra_fome.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_barra_fome.modulate = Color("#ffb347")
 	add_child(_barra_fome)
+	_barra_folego.position = Vector2(16, 88)
+	_barra_folego.custom_minimum_size = Vector2(180, 16)
+	_barra_folego.show_percentage = false
+	_barra_folego.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_barra_folego.modulate = Color("#7bd88f")
+	_barra_folego.max_value = jogador.estamina_max
+	add_child(_barra_folego)
 	Eventos.inventario_mudou.connect(atualizar)
 	Eventos.aviso.connect(avisar)
 	atualizar()
@@ -82,3 +90,4 @@ func _process(dt: float) -> void:
 	_dia.text = "Dia %d" % (int(Jogo.tempo / Dados.const_("dia_segundos")) + 1)
 	_barra_vida.value = jogador.status.vida
 	_barra_fome.value = jogador.status.fome
+	_barra_folego.value = jogador.estamina

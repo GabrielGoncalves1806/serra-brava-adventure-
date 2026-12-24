@@ -31,3 +31,21 @@ func largar() -> void:
 	if not jogador.corpo.mundo.solido(Vector3i((onde + frente).floor())):
 		onde += frente
 	Jogo.drops.soltar(id, 1, onde, ATRASO_LARGADO)
+
+func arar() -> String:
+	var chao: Vector3i = jogador.alvo["bloco"]
+	if not jogador.corpo.mundo.bloco(chao) in [Mundo.Bloco.TERRA, Mundo.Bloco.GRAMA]:
+		return "Só dá pra plantar na terra"
+	var p := chao + Vector3i.UP
+	var problema: String = Jogo.construcao.pode_colocar(&"canteiro", p)
+	if problema == "":
+		Jogo.construcao.colocar(&"canteiro", p, 0)
+	return problema
+
+func semear() -> String:
+	var canteiro: Estrutura = jogador.alvo["objeto"]
+	if canteiro.cultura != "":
+		return "Já tem planta aqui"
+	canteiro.plantar(Dados.item(jogador.mao())["seed"], Jogo.tempo)
+	jogador.tirar_da_mao()
+	return ""
