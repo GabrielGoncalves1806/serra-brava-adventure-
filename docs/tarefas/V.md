@@ -45,25 +45,38 @@ Fazer: ondinha leve, transparência no raso, espuma na margem. O mar de fora usa
 Na mão: olhe a praia nas duas câmeras, de dia e de noite.
 Não fazer: nadar, reflexo em tempo real.
 
-## V6 Natureza: árvore, pedra e arbusto
-Pode mexer: `scripts/mundo/modelos.gd`, `scripts/mundo/objeto_mundo.gd`
-Fazer: mais detalhe em cada modelo e variação de tamanho e tom pela célula (sempre igual no mesmo lugar).
+## V3c Minério low poly e carregador de GLB
+Pode mexer: `scripts/mundo/modelos.gd`, `scripts/mundo/malha.gd`, `project.godot`, `assets/modelos/veio_cobre.glb`, `assets/modelos/veio_cobre.glb.import`, `referencia/modelos/veio_cobre.json`, `assets/modelos/veio_estanho.glb`, `assets/modelos/veio_estanho.glb.import`, `referencia/modelos/veio_estanho.json`, `assets/modelos/veio_ferro.glb`, `assets/modelos/veio_ferro.glb.import`, `referencia/modelos/veio_ferro.json`
+Fazer: `Modelos.malha(nome)` usa `assets/modelos/<nome>.glb` se existir, junto numa malha só com a cor no vértice. Parte polida (rugosidade abaixo de 0.6) ganha brilho. Os três veios saem das caixas.
+Pronto quando: `tests/test_veios.gd` continua passando e cada veio tem menos de 600 triângulos.
+Na mão: cada minério se reconhece pela forma: pepitas, cristais ou lajes.
+Não fazer: mexer em vida, caixa ou quantidade.
+
+## V6 Natureza: árvore, pedra, arbusto, graveto, pedrinha e cipó
+Pode mexer: `scripts/mundo/modelos.gd`, `scripts/mundo/objeto_mundo.gd`, `assets/modelos/arvore.glb`, `assets/modelos/arvore.glb.import`, `referencia/modelos/arvore.json`, `assets/modelos/arvore_2.glb`, `assets/modelos/arvore_2.glb.import`, `referencia/modelos/arvore_2.json`, `assets/modelos/pedra.glb`, `assets/modelos/pedra.glb.import`, `referencia/modelos/pedra.json`, `assets/modelos/pedra_2.glb`, `assets/modelos/pedra_2.glb.import`, `referencia/modelos/pedra_2.json`, `assets/modelos/arbusto.glb`, `assets/modelos/arbusto.glb.import`, `referencia/modelos/arbusto.json`, `assets/modelos/frutas.glb`, `assets/modelos/frutas.glb.import`, `referencia/modelos/frutas.json`, `assets/modelos/graveto.glb`, `assets/modelos/graveto.glb.import`, `referencia/modelos/graveto.json`, `assets/modelos/pedrinha.glb`, `assets/modelos/pedrinha.glb.import`, `referencia/modelos/pedrinha.json`, `assets/modelos/cipo.glb`, `assets/modelos/cipo.glb.import`, `referencia/modelos/cipo.json`
+Fazer: os GLB no lugar das caixas. Giro, tamanho e variante pela célula (sempre igual no mesmo lugar).
 Na mão: a mata não parece carimbo, e o contorno da mira ainda bate com o objeto.
 Não fazer: mudar `caixa`, `altura` ou o que cada um solta.
 
-## V7 Cada planta com sua cara
+## V7 Cada planta da horta com sua cara
 Hoje: cenoura, batata e milho são o mesmo modelo com um cubo de cor diferente.
-Pode mexer: `scripts/mundo/modelos.gd`, `scripts/sistemas/estrutura.gd`
-Fazer: modelo próprio pra cada cultura, em 3 estágios (broto, meio, pronta).
+Falta preparar: `Pode mexer` sai quando os GLB estiverem escolhidos.
+Fazer: modelo low poly próprio pra cada cultura, em 3 estágios (broto, meio, pronta).
 Pronto quando: `tests/test_plantacao.gd` continua passando.
 Na mão: dá pra saber o que é e se está pronta sem mirar.
 Não fazer: mudar tempo de crescer ou colheita.
 
-## V8 Fogo de verdade
-Pode mexer: `scripts/mundo/modelos.gd`, `scripts/sistemas/estrutura.gd`
-Fazer: a fogueira troca o cubo laranja por chamas, com faísca e fumaça leve. A boca da fornalha brilha.
-Na mão: bonito de dia e de noite; a luz continua tremendo.
+## V8 Construções e fogo
+Falta preparar: `Pode mexer` sai quando os GLB estiverem escolhidos.
+Fazer: fogueira com chama, faísca e fumaça leve; fornalha com a boca brilhando; oficina, cerca e canteiro em low poly.
+Na mão: bonito de dia e de noite; a luz continua tremendo; a cerca ainda emenda na vizinha.
 Não fazer: som, combustível.
+
+## V8b Boneco e ferramentas
+Falta preparar: `Pode mexer` sai quando os GLB estiverem escolhidos.
+Fazer: boneco e ferramentas da mão em low poly, com as mesmas juntas e animações.
+Na mão: andar, correr e bater continuam naturais em 3ª pessoa.
+Não fazer: roupa trocável.
 
 ## V9 Golpe com impacto
 Pode mexer: `scripts/mundo/objeto_mundo.gd`, `scripts/jogador/acoes.gd`

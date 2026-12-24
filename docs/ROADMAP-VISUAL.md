@@ -1,6 +1,8 @@
 # Roadmap visual
 
-Deixar o jogo mais bonito e liso **sem trocar o estilo**: continua voxel, de caixas, com as mesmas cores de base.
+**Direção de arte (decisão do dono, 23/12/2026):** o chão fica em blocos, estilo Minecraft, por enquanto. Todo o resto é **low poly**, de facetas, nunca de bloquinho.
+
+Modelo novo: GLB em `assets/modelos/<nome>.glb`, feito ou pego na galeria da Bigorna, com `"sombra": 0` (o jogo já faz a sombra dos cantos). A spec fica em `referencia/modelos/<nome>.json`. O jogo usa o arquivo no lugar das caixas de `modelos.gd`.
 Uma tarefa por vez, nesta ordem. Os detalhes estão em `docs/tarefas/V.md`.
 
 ## Marco 1: Fechar os burrinhos
@@ -16,10 +18,12 @@ Uma tarefa por vez, nesta ordem. Os detalhes estão em `docs/tarefas/V.md`.
 - [x] V4 Céu, luz e sombra nos cantos
 - [x] V5 Água viva
 
-## Marco 4: Modelos
-- [ ] V6 Natureza: árvore, pedra e arbusto
-- [ ] V7 Cada planta com sua cara
-- [ ] V8 Fogo de verdade
+## Marco 4: Low poly
+- [ ] V3c Minério low poly e carregador de GLB
+- [ ] V6 Natureza: árvore, pedra, arbusto, graveto, pedrinha e cipó
+- [ ] V7 Cada planta da horta com sua cara
+- [ ] V8 Construções e fogo: fogueira, fornalha, oficina, cerca e canteiro
+- [ ] V8b Boneco e ferramentas
 
 ## Marco 5: Resposta
 - [ ] V9 Golpe com impacto
