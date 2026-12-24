@@ -27,10 +27,11 @@ func criar(especie: String, onde: Vector3) -> Animal:
 	return a
 
 func _physics_process(dt: float) -> void:
-	if Jogo.jogador == null:
+	if Jogo.mais_perto(Vector3.ZERO) == null:
 		return
 	for a: Animal in bichos.duplicate():
-		if _distancia(a.corpo.position, Jogo.jogador.corpo.position) > SOME_A:
+		var perto := Jogo.mais_perto(a.corpo.position)
+		if perto == null or _distancia(a.corpo.position, perto.corpo.position) > SOME_A:
 			sumir(a)
 	_nasce_em -= dt
 	if _nasce_em <= 0:
@@ -40,7 +41,8 @@ func _physics_process(dt: float) -> void:
 	_lobo_em -= dt
 	if Relogio.e_noite() and _lobo_em <= 0 and _lobos() < mini(1 + Relogio.dia(), LOBOS_MAX):
 		_lobo_em = Dados.const_("lobo_surge_cada_s")
-		var onde: Variant = lugar(Jogo.jogador.corpo.position, 14.0, 18.0, 9.0)
+		var pessoa := _pessoa_para_nascer()
+		var onde: Variant = lugar(pessoa.corpo.position, 14.0, 18.0, 9.0, 14.0)
 		if onde != null:
 			criar("lobo", onde)
 			Sons.tocar("uivo", onde)
@@ -53,19 +55,30 @@ func sumir(a: Animal) -> void:
 	a.queue_free()
 
 func _nascer_bando(especie: String) -> void:
-	var primeiro: Variant = lugar(Jogo.jogador.corpo.position, 10.0, 32.0, 5.0)
+	var pessoa := _pessoa_para_nascer()
+	var primeiro: Variant = lugar(pessoa.corpo.position, 10.0, 32.0, 5.0, 10.0)
 	if primeiro == null:
 		return
 	_bandos += 1
 	for i in 2 if especie == "javali" else sorte.randi_range(2, 3):
-		var onde: Variant = primeiro if i == 0 else lugar(primeiro, 1.4, 3.6, 5.0)
+		var onde: Variant = primeiro if i == 0 else lugar(primeiro, 1.4, 3.6, 5.0, 10.0)
 		if onde != null and bichos.size() - _lobos() < MAXIMO:
 			var a := criar(especie, onde)
 			a.bando = _bandos
 			a.lider = i == 0
 
+# Distribui os bandos sem aumentar o limite total de bichos.
+func _pessoa_para_nascer() -> Pessoa:
+	var validas: Array[Pessoa] = []
+	for pessoa: Pessoa in Jogo.pessoas:
+		if is_instance_valid(pessoa) and not pessoa.is_queued_for_deletion() and pessoa.corpo != null:
+			validas.append(pessoa)
+	if validas.is_empty():
+		return Jogo.mais_perto(Vector3.ZERO)
+	return validas[0] if validas.size() == 1 else validas[sorte.randi_range(0, validas.size() - 1)]
+
 # Um canto livre em volta de `centro`, em terra e longe de fogueira; null se não achou.
-func lugar(centro: Vector3, de: float, ate: float, longe_do_fogo: float) -> Variant:
+func lugar(centro: Vector3, de: float, ate: float, longe_do_fogo: float, longe_das_pessoas := 0.0) -> Variant:
 	for tentativa in 24:
 		var giro := sorte.randf() * TAU
 		var p := centro + Vector3(cos(giro), 0, sin(giro)) * sorte.randf_range(de, ate)
@@ -74,8 +87,13 @@ func lugar(centro: Vector3, de: float, ate: float, longe_do_fogo: float) -> Vari
 			continue
 		var chao := _mundo.altura(c.x, c.z)
 		var livre := not _mundo.barra(Vector3i(c.x, chao, c.z)) and absf(chao - centro.y) <= 4.0
+		var nascimento := Vector3(c.x + 0.5, chao, c.z + 0.5)
+		if longe_das_pessoas > 0 and Jogo.pessoas.size() > 1:
+			var perto := Jogo.mais_perto(nascimento)
+			if perto != null and _distancia(nascimento, perto.corpo.position) < longe_das_pessoas:
+				continue
 		if livre and fogo_perto(Vector3(p.x, chao, p.z), longe_do_fogo) == null:
-			return Vector3(c.x + 0.5, chao, c.z + 0.5)
+			return nascimento
 	return null
 
 func fogo_perto(p: Vector3, raio: float) -> Variant:
@@ -86,8 +104,9 @@ func fogo_perto(p: Vector3, raio: float) -> Variant:
 
 # De quem um bicho arisco foge agora, ou null.
 func perigo_perto(a: Animal) -> Variant:
-	if Jogo.jogador != null and _distancia(a.corpo.position, Jogo.jogador.corpo.position) < Animal.MEDO:
-		return Jogo.jogador.corpo.position
+	var pessoa := Jogo.mais_perto(a.corpo.position)
+	if pessoa != null and _distancia(a.corpo.position, pessoa.corpo.position) < Animal.MEDO:
+		return pessoa.corpo.position
 	for outro in bichos:
 		if outro is Lobo and _distancia(a.corpo.position, outro.corpo.position) < MEDO_DE_LOBO:
 			return outro.corpo.position

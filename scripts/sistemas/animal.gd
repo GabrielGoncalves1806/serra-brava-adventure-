@@ -108,7 +108,7 @@ func _decidir(_dt: float) -> Vector3:
 			if _ate(foge_de).length() < SOSSEGA:
 				return _longe_de(foge_de) * dados()["corrida"]
 			_pastar()
-	elif _brabo > 0 and Jogo.jogador != null and _ate(Jogo.jogador.corpo.position).length() < 9.0:
+	elif _brabo > 0 and Jogo.mais_perto(corpo.position) != null and _ate(Jogo.mais_perto(corpo.position).corpo.position).length() < 9.0:
 		estado = Estado.ATACA
 		return _investir()
 	elif estado == Estado.ATACA:
@@ -135,13 +135,16 @@ func _passear() -> Vector3:
 	return falta.normalized() * dados()["passeio"]
 
 func _investir() -> Vector3:
-	var alvo: Vector3 = Jogo.jogador.corpo.position
+	var pessoa := Jogo.mais_perto(corpo.position)
+	if pessoa == null:
+		return Vector3.ZERO
+	var alvo := pessoa.corpo.position
 	var falta := _ate(alvo)
 	if falta.length() < dados()["bote"]:
 		if _morde_em <= 0 and absf(alvo.y - corpo.position.y) < 1.5:
 			_morde_em = dados()["intervalo"]
 			Sons.tocar("mordida", corpo.position)
-			Jogo.jogador.ferir(dados()["dano"])
+			pessoa.ferir(dados()["dano"])
 		return Vector3.ZERO
 	return falta.normalized() * dados()["corrida"]
 

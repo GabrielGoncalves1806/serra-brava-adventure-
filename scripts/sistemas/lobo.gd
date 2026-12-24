@@ -13,7 +13,10 @@ const MORDE_PRESA := 1.25
 var _presa: Animal
 
 func _decidir(_dt: float) -> Vector3:
-	var jogador := Jogo.jogador.corpo.position
+	var pessoa := Jogo.mais_perto(corpo.position)
+	if pessoa == null:
+		return Vector3.ZERO
+	var jogador := pessoa.corpo.position
 	if not Relogio.e_noite():
 		estado = Estado.FOGE
 		foge_de = jogador

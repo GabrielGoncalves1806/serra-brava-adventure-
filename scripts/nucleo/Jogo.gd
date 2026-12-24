@@ -4,6 +4,7 @@ var semente := 0
 var tempo := 0.0  # segundos jogados; um dia tem dia_segundos (constantes.json)
 var mundo: Mundo
 var jogador: Jogador
+var pessoas: Array[Pessoa] = []
 var inventario: Inventario
 var drops: Drops
 var construcao: Construcao
@@ -11,6 +12,25 @@ var fauna: Fauna
 var progressao: Progressao
 var concluidos: Array = []  # ids de objetivos; quem escreve é a Progressao
 var pausado := false
+
+# A fauna mede distância no chão, sem considerar a altura.
+func mais_perto(p: Vector3) -> Pessoa:
+	var melhor: Pessoa = null
+	var distancia := INF
+	# Partidas e testes que montam só o jogador local ainda têm uma pessoa.
+	if is_instance_valid(jogador) and not jogador.is_queued_for_deletion() and jogador.corpo != null:
+		var falta := jogador.corpo.position - p
+		distancia = Vector2(falta.x, falta.z).length_squared()
+		melhor = jogador
+	for pessoa: Pessoa in pessoas:
+		if not is_instance_valid(pessoa) or pessoa.is_queued_for_deletion() or pessoa.corpo == null:
+			continue
+		var falta := pessoa.corpo.position - p
+		var d := Vector2(falta.x, falta.z).length_squared()
+		if d < distancia:
+			distancia = d
+			melhor = pessoa
+	return melhor
 
 func _ready() -> void:
 	add_to_group("persistente")
