@@ -47,7 +47,7 @@ Não fazer: tela de morte, marcador no mapa.
 
 ## N6 Tocha
 Teste: `tests/test_dados.gd`
-Pode mexer: `data/itens.json`, `data/receitas.json`, `scripts/jogador/jogador.gd`, `scripts/jogador/boneco.gd`, `scripts/sistemas/fogo.gd`, `assets/icones/tocha.png`, `assets/icones/tocha.png.import`, `assets/modelos/tocha.glb`, `assets/modelos/tocha.glb.import`, `referencia/modelos/tocha.json`
+Pode mexer: `data/itens.json`, `data/receitas.json`, `scripts/ui/mochila.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/boneco.gd`, `scripts/sistemas/fogo.gd`, `assets/icones/tocha.png`, `assets/icones/tocha.png.import`, `assets/modelos/tocha.glb`, `assets/modelos/tocha.glb.import`, `referencia/modelos/tocha.json`
 Fazer: 1 graveto e 1 cipó fazem 2 tochas, sem estação. Na mão, ilumina 11 m em volta, nas três visões.
 Na mão: ande de noite com e sem ela.
 Não fazer: fincar no chão, apagar com o tempo, espantar lobo.
