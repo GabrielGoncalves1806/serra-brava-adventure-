@@ -6,7 +6,9 @@ Revisto em 24/12/2026, com o levantamento da POC, dos documentos e do código. O
 | Marco | Entrega jogável | Depende |
 |---|---|---|
 | M0 a M6b | base, mundo, jogador, mexer, fabricar, viver, progredir, cara de jogo | feito |
+| **Co-op, etapa 1** (novo) | nada muda na tela; o código deixa de achar que só tem um jogador | M6b |
 | **M7 Automatizar** | água vira energia, energia vira produção | M6 |
+| **Co-op, etapa 2** (novo) | amigos na mesma ilha | etapa 1 e M7 |
 | **M8 Cavar** | caverna, escuro, veio rico | M6 |
 | **M9 Ruínas** | dungeons e bolhas de tempo | M7, M8 e decisão de combate |
 | **M10 Final** | portal, escolha, exportar | M7, M9 |
@@ -35,7 +37,25 @@ Revisto em 24/12/2026, com o levantamento da POC, dos documentos e do código. O
 - [x] (Q7, Q8) Grama e flores no chão; árvore fica transparente quando esconde o jogador.
 - [x] (Q9) Controle (gamepad).
 
+## Co-op (novo; tarefas em `tarefas/R.md`)
+Etapa 1, preparo, antes do M7:
+- [ ] (R1) Pessoa: o que todo boneco tem, separado do jogador desta máquina.
+- [ ] (R2, R3) Bicho, item no chão e construção enxergam todo mundo.
+- [ ] (R4) Toda ação sabe quem fez.
+- [ ] (R5, R6) O clique vira pedido, e um lugar só muda o mundo.
+- [ ] (R7) Menu aberto não é jogo parado.
+
+Etapa 2, rede, depois do M7:
+- [ ] (R8, R9) Conectar, e a tela de jogar junto.
+- [ ] (R10, R11) Receber a ilha e ver o amigo.
+- [ ] (R12, R13, R14) Bloco, árvore, construção, horta e item no chão.
+- [ ] (R15, R16) Bicho, tempo e jornada.
+- [ ] (R17, R18) Mochila guardada, desmaio e queda de conexão.
+- [ ] (R19) Máquinas.
+- [ ] (R20, R21) Pela internet, inclusive a ruim.
+
 ## M7 Automatizar (os modelos 3D já existem)
+Por causa do co-op: a conta de energia, máquina e esteira fica num lugar só, separada do desenho.
 - [ ] Rio (novo como tarefa própria): a roda d'água pede água corrente, e a ilha não tem.
 - [ ] Construção que ocupa mais de uma célula (novo): na POC as máquinas são 2×2.
 - [ ] Energia: roda d'água, eixo, máquina ligada por contato.
@@ -67,8 +87,11 @@ Revisto em 24/12/2026, com o levantamento da POC, dos documentos e do código. O
 | Quando | Pergunta | Sugestão |
 |---|---|---|
 | decidido em 24/12/2026 | O que se perde ao desmaiar? | **metade de cada pilha cai onde você desmaiou e dá pra buscar; ferramenta nunca** |
-| decidido em 24/12/2026 | Multiplayer? | **co-op, mais pra frente**; o cuidado que o M7 precisa ter está em `IDEIAS.md` |
+| decidido em 24/12/2026 | Multiplayer? | **co-op, mais pra frente** (marco Co-op) |
+| antes do M7 | A etapa 1 do co-op entra antes? | sim: máquina nova já nasce no jeito certo |
 | antes do M7 | Máquina ligada por contato ou por raio, como na POC? | por contato |
+| antes da R16 | Jornada e receitas são da ilha ou de cada um? | da ilha |
+| antes da R15 | Amigo machuca amigo? | não |
 | antes do M8 | Veio minerado volta? | não volta: a caverna repõe |
 | antes do M9 | Peso do combate nas dungeons | – |
 | antes do M10 | "Voltar" é pra qual época? | – |
