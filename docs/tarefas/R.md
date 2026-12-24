@@ -51,7 +51,7 @@ Não fazer: rede, os outros pedidos.
 Teste: `tests/test_pedidos_resto.gd`
 Pode mexer: `scripts/nucleo/pedidos.gd`, `scripts/jogador/acoes.gd`, `scripts/jogador/interacao.gd`, `scripts/jogador/jogador.gd`
 Fazer: bater em objeto e em bicho, pegar, colher, arar, semear e largar passam por `Pedidos`. Depois desta, nada fora dele muda o mundo por causa de um clique.
-- Cada ação mantém o alcance que tem hoje. Bloco e objeto: `Jogador.ALCANCE` até a **célula mirada** (`alvo["bloco"]`), não até o pé do objeto. Bicho: a conta de `Jogador._mirar_bicho`. Pegar, colher e usar: `Interacao.ALCANCE`.
+- Cada ação mantém o alcance que tem hoje. Bloco e objeto: `Jogador.ALCANCE` até a **célula mirada** (`alvo["bloco"]`), não até o pé do objeto. Arar e semear também. Bicho: a conta de `Jogador._mirar_bicho`. Só pegar, colher e usar (tecla E) ficam em `Interacao.ALCANCE`.
 - `face` só é exigida em quebrar, colocar e arar.
 - Ficam os nomes `golpear(alvo, quem)`, `interagir(quem)`, `arar()`, `semear()` e `largar()`: os testes usam.
 - Comer não entra: não muda o mundo.

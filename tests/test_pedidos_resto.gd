@@ -118,6 +118,21 @@ func test_arar_semear_e_colher() -> bool:
 	_limpar(j)
 	return certo
 
+# Arar e semear vão até onde a mira alcança, não só até onde a mão pega.
+func test_arar_e_semear_a_5_metros() -> bool:
+	var j := _preparar(&"semente_milho")
+	var onde := PE + Vector3i(5, 0, 0)
+	_mirar(j, onde + Vector3i.DOWN, null, Vector3i.UP)
+	var arou := j.interacao.arar()
+	var canteiro: Estrutura = Jogo.construcao.em(onde)
+	_mirar(j, onde, canteiro)
+	var semeou := j.interacao.semear()
+	var certo := arou == "" and semeou == "" and canteiro.cultura == "milho" and j.inventario.contar(&"semente_milho") == 0
+	if not certo:
+		print("a 5 m: arar '%s', semear '%s'" % [arou, semeou])
+	_limpar(j)
+	return certo
+
 func test_arar_e_semear_longe_nao_gastam() -> bool:
 	var j := _preparar(&"semente_milho")
 	_mirar(j, PE + LONGE + Vector3i.DOWN, null, Vector3i.UP)
