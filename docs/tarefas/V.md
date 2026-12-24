@@ -26,7 +26,7 @@ Na mão: grama, terra, pedra e os 3 minérios se distinguem de perto e de longe,
 Não fazer: arquivo de imagem, mexer no gerador.
 
 ## V4 Céu, luz e sombra nos cantos
-Pode mexer: `scripts/nucleo/principal.gd`
+Pode mexer: `scripts/nucleo/principal.gd`, `scripts/nucleo/ceu.gdshader`
 Fazer: céu em degradê com sol, laranja no amanhecer e no entardecer, estrelas à noite; sombra nos cantos (SSAO); brilho leve no fogo (glow).
 Na mão: passe um dia inteiro. A neblina combina com o céu e de noite ainda se enxerga o chão.
 Não fazer: nuvem, chuva, mudar a duração do dia.
