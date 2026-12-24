@@ -17,6 +17,8 @@ const ESPECIES := {
 	"cervo": {"arisco": true, "passeio": 1.45, "corrida": 5.3, "carne": 2, "caixa": Vector3(.8, 1.8, 1.4), "pulo": .05},
 	"javali": {"arisco": false, "passeio": 1.15, "corrida": 3.7, "carne": 1, "caixa": Vector3(.8, 1.05, 1.4), "pulo": .03,
 		"dano": 7.0, "intervalo": 1.4, "bote": 1.35},
+	"lobo": {"arisco": false, "passeio": 1.6, "corrida": 3.1, "cacando": 5.6, "carne": 1, "caixa": Vector3(.6, 1.15, 1.5), "pulo": .05,
+		"dano": 9.0, "intervalo": 1.3, "bote": 1.25},
 }
 
 var especie: String

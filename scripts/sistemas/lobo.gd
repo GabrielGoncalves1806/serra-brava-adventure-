@@ -1,0 +1,53 @@
+extends Animal
+class_name Lobo
+# Só anda de noite: caça coelho e cervo, ataca o jogador e tem pavor de fogueira.
+
+const FARO := 15.0
+const DESISTE := 23.0
+const BEIRA_DA_LUZ := 6.8  # daqui pra dentro ele contorna em vez de entrar
+const VOLTA := 1.6
+const FOGE_DO_DIA := 5.0
+const SOME_DE_DIA := 18.0
+const MORDE_PRESA := 1.25
+
+var _presa: Animal
+
+func _decidir(_dt: float) -> Vector3:
+	var jogador := Jogo.jogador.corpo.position
+	if not Relogio.e_noite():
+		estado = Estado.FOGE
+		foge_de = jogador
+		if _ate(jogador).length() > SOME_DE_DIA:
+			fauna.sumir(self)
+		return _longe_de(jogador) * FOGE_DO_DIA
+	_farejar()
+	var fogo: Variant = fauna.fogo_perto(corpo.position, BEIRA_DA_LUZ)
+	if fogo != null and _ate(fogo).length() < Dados.const_("fogueira_afasta_lobo_m"):
+		estado = Estado.FOGE
+		foge_de = fogo
+		_presa = null
+		return _longe_de(fogo) * dados()["corrida"]
+	estado = Estado.ATACA
+	var quer := _cacar() if _presa != null else _investir()
+	if fogo != null and quer.normalized().dot(_longe_de(fogo)) < 0.3:
+		quer = _longe_de(fogo).rotated(Vector3.UP, PI / 2.0 * _lado) * VOLTA
+	return quer
+
+func _farejar() -> void:
+	if _presa != null and (not is_instance_valid(_presa) or _presa.vida <= 0 or _ate(_presa.corpo.position).length() > DESISTE):
+		_presa = null
+	if _presa == null:
+		var perto := FARO
+		for a: Animal in fauna.bichos:
+			if a.dados()["arisco"] and _ate(a.corpo.position).length() < perto:
+				perto = _ate(a.corpo.position).length()
+				_presa = a
+
+func _cacar() -> Vector3:
+	var falta := _ate(_presa.corpo.position)
+	if falta.length() < dados()["bote"]:
+		if _morde_em <= 0:
+			_morde_em = dados()["intervalo"]
+			_presa.apanhar(MORDE_PRESA, corpo.position)
+		return Vector3.ZERO
+	return falta.normalized() * dados()["cacando"]

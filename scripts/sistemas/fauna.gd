@@ -4,21 +4,22 @@ class_name Fauna
 
 const MAXIMO := 10
 const SOME_A := 45.0
+const LOBOS_MAX := 6
+const MEDO_DE_LOBO := 7.5
 const SORTEIO := ["coelho", "coelho", "cervo", "javali"]
 
 var bichos: Array[Animal] = []
 var sorte := RandomNumberGenerator.new()
 var _mundo: Mundo
 var _nasce_em := 0.0
+var _lobo_em := 0.0
 var _bandos := 0
 
 func montar(mundo: Mundo) -> void:
 	_mundo = mundo
 
 func criar(especie: String, onde: Vector3) -> Animal:
-	return _entrar(Animal.new(), especie, onde)
-
-func _entrar(a: Animal, especie: String, onde: Vector3) -> Animal:
+	var a: Animal = Lobo.new() if especie == "lobo" else Animal.new()
 	a.configurar(especie, onde, self, _mundo)
 	a.morreu.connect(func(quem: Animal) -> void: bichos.erase(quem))
 	bichos.append(a)
@@ -34,8 +35,17 @@ func _physics_process(dt: float) -> void:
 	_nasce_em -= dt
 	if _nasce_em <= 0:
 		_nasce_em = sorte.randf_range(8.0, 15.0)
-		if bichos.size() < MAXIMO - 2:
+		if bichos.size() - _lobos() < MAXIMO - 2:
 			_nascer_bando(SORTEIO[sorte.randi() % SORTEIO.size()])
+	_lobo_em -= dt
+	if Relogio.e_noite() and _lobo_em <= 0 and _lobos() < mini(1 + Relogio.dia(), LOBOS_MAX):
+		_lobo_em = Dados.const_("lobo_surge_cada_s")
+		var onde: Variant = lugar(Jogo.jogador.corpo.position, 14.0, 18.0, 9.0)
+		if onde != null:
+			criar("lobo", onde)
+
+func _lobos() -> int:
+	return bichos.filter(func(a: Animal) -> bool: return a is Lobo).size()
 
 func sumir(a: Animal) -> void:
 	bichos.erase(a)
@@ -48,7 +58,7 @@ func _nascer_bando(especie: String) -> void:
 	_bandos += 1
 	for i in 2 if especie == "javali" else sorte.randi_range(2, 3):
 		var onde: Variant = primeiro if i == 0 else lugar(primeiro, 1.4, 3.6, 5.0)
-		if onde != null and bichos.size() < MAXIMO:
+		if onde != null and bichos.size() - _lobos() < MAXIMO:
 			var a := criar(especie, onde)
 			a.bando = _bandos
 			a.lider = i == 0
@@ -77,6 +87,9 @@ func fogo_perto(p: Vector3, raio: float) -> Variant:
 func perigo_perto(a: Animal) -> Variant:
 	if Jogo.jogador != null and _distancia(a.corpo.position, Jogo.jogador.corpo.position) < Animal.MEDO:
 		return Jogo.jogador.corpo.position
+	for outro in bichos:
+		if outro is Lobo and _distancia(a.corpo.position, outro.corpo.position) < MEDO_DE_LOBO:
+			return outro.corpo.position
 	return null
 
 func lider_de(a: Animal) -> Animal:

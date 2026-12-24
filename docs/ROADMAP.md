@@ -18,7 +18,7 @@ Revisto em 24/12/2026, com o levantamento da POC, dos documentos e do código. O
 - [x] (N2) Relógio: `e_noite()`, "Dia 3 · Entardecer" na tela, aviso de amanhecer. O sinal `dia_mudou` existe e ninguém emite.
 - [x] (N3) Combate com bicho (novo): a lança hoje não serve pra nada. POC: lança 4 de dano a 3,1 m, ferramenta `1 + tier × 0,5` a 2,3 m, mão 1, metade se cansado.
 - [x] (N3) Coelho, cervo e javali, em grupo, low poly. Soltam carne (novo): sem isso a carne assada é impossível.
-- [ ] (N4) Lobos: só de noite, caçam presa e jogador, fogem de fogueira.
+- [x] (N4) Lobos: só de noite, caçam presa e jogador, fogem de fogueira.
 - [ ] (N5) Desmaio com consequência (ver Decisões).
 - [ ] (N6) Tocha na mão (novo): a POC tinha uma luz que seguia o jogador de noite. Adianta a T8.3.
 
