@@ -10,8 +10,8 @@ const CALCA := "#8d7450"
 const CALCA2 := "#75603f"
 const COURO := "#4a3524"
 const CABELO := "#4d3424"
-const CABO := [.09, .09, .85, 0, 0, .3, "#8a6038"]
-const COR_TIER := ["", "#8d8f86", "#aeb4b8", "#e8803a", "#eef2f5"]
+# O modelo da ferramenta fica em pé (cabo no +Y, lâmina no +X); na mão o cabo aponta pra frente e a lâmina pra baixo.
+const PEGADA := Basis(Vector3(0, -1, 0), Vector3(0, 0, 1), Vector3(-1, 0, 0))
 
 var corpo: Node3D
 var tronco: Node3D
@@ -85,19 +85,9 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float) -> void:
 	mao.rotation.x = -cotovelos[1].rotation.x * .7
 
 func equipar(id: StringName) -> void:
-	var item: Dictionary = Dados.item(id)
-	var cor: String = COR_TIER[int(item.get("tier", 0))]
-	match item.get("tool", ""):
-		"axe":
-			ferramenta.mesh = Malha.voxels([CABO, [.1, .42, .26, 0, -.12, .66, cor]])
-		"pick":
-			ferramenta.mesh = Malha.voxels([CABO, [.1, .72, .14, 0, 0, .7, cor]])
-		"hoe":
-			ferramenta.mesh = Malha.voxels([CABO, [.12, .12, .65, 0, -.02, .78, "#aeb4b8"]])
-		"spear":
-			ferramenta.mesh = Malha.voxels([[.08, .08, 1.4, 0, 0, .45, "#8a6038"], [.16, .1, .34, 0, 0, 1.25, "#aeb4b8"]])
-		_:
-			ferramenta.mesh = null
+	var tipo: String = Dados.item(id).get("tool", "")
+	ferramenta.mesh = Modelos.item(id) if tipo != "" else null
+	ferramenta.transform = Transform3D(PEGADA, Vector3(0, 0, -0.45 if tipo == "spear" else -0.125))
 
 func _junta(pai: Node3D, x: float, y: float, partes := []) -> Node3D:
 	var no := Node3D.new()

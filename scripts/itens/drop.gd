@@ -3,24 +3,31 @@ class_name Drop
 
 const RAIO_IMA := 1.5
 const VELOCIDADE_IMA := 7.0
+const TAMANHO := 0.42  # a maior medida do modelo no chão
 
 var id: StringName
 var n := 1
 var atraso := 0.0
 var _queda := 0.0
-var _visual := Sprite3D.new()
+var _visual := Node3D.new()
 
 func configurar(novo_id: StringName, quantos: int, atraso_coleta: float) -> void:
 	id = novo_id
 	n = quantos
 	atraso = atraso_coleta
-	_visual.texture = Dados.icone(id)
-	_visual.pixel_size = 0.028
-	_visual.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	_visual.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	_visual.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	_visual.position.y = 0.4
+	var m := MeshInstance3D.new()
+	m.mesh = Modelos.item(id)
+	var caixa := m.mesh.get_aabb()
+	m.scale = Vector3.ONE * TAMANHO / caixa.get_longest_axis_size()
+	m.position = -caixa.get_center() * m.scale  # gira em volta do meio
+	_visual.add_child(m)
+	_visual.rotation.y = randf() * TAU
 	add_child(_visual)
+
+# Flutua e gira devagar, pra chamar o olho.
+func _process(dt: float) -> void:
+	_visual.rotation.y += dt * 1.1
+	_visual.position.y = 0.32 + 0.05 * sin(Jogo.tempo * 2.4 + position.x * 3.0)
 
 func _physics_process(dt: float) -> void:
 	atraso = maxf(0, atraso - dt)

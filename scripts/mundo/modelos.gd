@@ -2,12 +2,43 @@ extends RefCounted
 class_name Modelos
 # Low poly em assets/modelos/<nome>.glb.
 
+# Item sem GLB próprio usa o de outro, com outras cores: {material do GLB: cor}.
+const ITENS := {
+	"pedra": ["pedrinha", {}],
+	"cobre": ["minerio", {}],
+	"ferro": ["minerio", {"rocha": "#74727a", "metal": "#e0a386", "metal_claro": "#fbdccb"}],
+	"estanho": ["minerio_cristal", {}],
+	"lingote_cobre": ["lingote", {}],
+	"lingote_ferro": ["lingote", {"metal": "#a3abb2", "metal_claro": "#dfe5e9"}],
+	"lingote_estanho": ["lingote", {"metal": "#a9ccd8", "metal_claro": "#e4f4f9"}],
+	"bronze": ["lingote", {"metal": "#b98232", "metal_claro": "#e8bd68"}],
+	"semente_cenoura": ["semente", {}],
+	"semente_batata": ["semente", {"fita": "#a77b45", "grao": "#dcb882"}],
+	"semente_milho": ["semente", {"fita": "#f2bd2c", "grao": "#ffdc6b"}],
+	"assada": ["carne", {"carne": "#8b4a29", "gordura": "#c98c56"}],
+	"machado1": ["machado_pedra", {}],
+	"machado2": ["machado_pedra", {"cabo": "#7d4f2e", "metal": "#b9c0c6"}],
+	"machado3": ["machado_metal", {"metal": "#dd7a35", "metal_claro": "#ffb47c"}],
+	"machado4": ["machado_metal", {}],
+	"picareta1": ["picareta_pedra", {}],
+	"picareta2": ["picareta_pedra", {"cabo": "#7d4f2e", "metal": "#b9c0c6"}],
+	"picareta3": ["picareta_metal", {"metal": "#dd7a35", "metal_claro": "#ffb47c"}],
+	"picareta4": ["picareta_metal", {}],
+}
+
 static var _prontos: Dictionary = {}
 
 static func malha(nome: String) -> ArrayMesh:
 	if not _prontos.has(nome):
 		_prontos[nome] = _juntar([[nome, Transform3D()]])
 	return _prontos[nome]
+
+static func item(id: StringName) -> ArrayMesh:
+	var chave := "item " + id
+	if not _prontos.has(chave):
+		var forma: Array = ITENS.get(String(id), [String(id), {}])
+		_prontos[chave] = _juntar([[forma[0], Transform3D(), forma[1]]])
+	return _prontos[chave]
 
 # Poste com duas travas pra cada lado que tem outra cerca.
 static func cerca(vizinhas: Array) -> ArrayMesh:
@@ -37,18 +68,18 @@ static func horta(nome: String, por_fileira: int, variante: int) -> ArrayMesh:
 
 # O GLB vem em várias peças, cada uma com seu material e uma paletinha de tons.
 # Vira uma malha só, com a cor no vértice: desenha de uma vez e repete barato pela ilha.
-# modelos: [nome do GLB, Transform3D], um ou vários.
+# modelos: [nome do GLB, Transform3D, cores trocadas (opcional)], um ou vários.
 static func _juntar(modelos: Array) -> ArrayMesh:
 	var fosca := Malha.new()
 	var polida := Malha.new()
 	var acesa := Malha.new()
 	for m: Array in modelos:
 		var cena: Node = load("res://assets/modelos/%s.glb" % m[0]).instantiate()
-		_somar(cena, m[1], fosca, polida, acesa)
+		_somar(cena, m[1], m[2] if m.size() > 2 else {}, fosca, polida, acesa)
 		cena.free()
 	return acesa.fechar(polida.fechar(fosca.fechar(), Malha.material_polido()), Malha.material_aceso())
 
-static func _somar(cena: Node, base: Transform3D, fosca: Malha, polida: Malha, acesa: Malha) -> void:
+static func _somar(cena: Node, base: Transform3D, cores: Dictionary, fosca: Malha, polida: Malha, acesa: Malha) -> void:
 	for peca: MeshInstance3D in cena.find_children("*", "MeshInstance3D", true, false):
 		var onde := peca.transform
 		var pai := peca.get_parent()
@@ -64,8 +95,9 @@ static func _somar(cena: Node, base: Transform3D, fosca: Malha, polida: Malha, a
 			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 			var uv: Variant = arr[Mesh.ARRAY_TEX_UV]
 			var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+			var tinta := Color(cores.get(mat.resource_name, mat.albedo_color))
 			for t in range(0, idx.size(), 3):
-				var cor := mat.albedo_color
+				var cor := tinta
 				if tons != null and uv != null:
 					var meio: Vector2 = (uv[idx[t]] + uv[idx[t + 1]] + uv[idx[t + 2]]) / 3.0
 					var px := Vector2i((meio * Vector2(tons.get_size())).floor()).clamp(Vector2i.ZERO, tons.get_size() - Vector2i.ONE)
