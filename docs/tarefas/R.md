@@ -48,9 +48,15 @@ Prova: pedido longe demais, com item errado ou de ninguém é recusado e não ga
 Não fazer: rede, os outros pedidos.
 
 ## R6 Pedido do resto
+Teste: `tests/test_pedidos_resto.gd`
 Pode mexer: `scripts/nucleo/pedidos.gd`, `scripts/jogador/acoes.gd`, `scripts/jogador/interacao.gd`, `scripts/jogador/jogador.gd`
 Fazer: bater em objeto e em bicho, pegar, colher, arar, semear e largar passam por `Pedidos`. Depois desta, nada fora dele muda o mundo por causa de um clique.
+- Cada ação mantém o alcance que tem hoje. Bloco e objeto: `Jogador.ALCANCE` até a **célula mirada** (`alvo["bloco"]`), não até o pé do objeto. Bicho: a conta de `Jogador._mirar_bicho`. Pegar, colher e usar: `Interacao.ALCANCE`.
+- `face` só é exigida em quebrar, colocar e arar.
+- Ficam os nomes `golpear(alvo, quem)`, `interagir(quem)`, `arar()`, `semear()` e `largar()`: os testes usam.
+- Comer não entra: não muda o mundo.
 Prova: um teste por tipo de pedido.
+Não fazer: rede; mudar alcance, dano ou mensagem.
 
 ## R7 Menu aberto não é jogo parado
 Pode mexer: `scripts/nucleo/Jogo.gd`, `scripts/ui/mochila.gd`, `scripts/ui/pausa.gd`, `scripts/ui/jornada.gd`, `scripts/ui/painel_objetivo.gd`, `scripts/ui/dicas.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/camera_rig.gd`, `scripts/nucleo/controle.gd`
