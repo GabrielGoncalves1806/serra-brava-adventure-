@@ -33,6 +33,13 @@ static func malha(nome: String) -> ArrayMesh:
 		_prontos[nome] = _juntar([[nome, Transform3D()]])
 	return _prontos[nome]
 
+# O mesmo modelo com outras cores: {material do GLB: cor}.
+static func tingida(nome: String, cores: Dictionary) -> ArrayMesh:
+	var chave := "%s %s" % [nome, cores]
+	if not _prontos.has(chave):
+		_prontos[chave] = _juntar([[nome, Transform3D(), cores]])
+	return _prontos[chave]
+
 static func item(id: StringName) -> ArrayMesh:
 	if id == &"cerca":  # poste sozinho parece estaca
 		return cerca([Vector3i.LEFT, Vector3i.RIGHT])

@@ -34,6 +34,9 @@ func _ready() -> void:
 	objetos = Objetos.new()
 	objetos.montar(visao.mundo, Jogo.semente)
 	add_child(objetos)
+	var relva := Relva.new()  # depois dos objetos: não nasce mato embaixo deles
+	relva.montar(visao.mundo, Jogo.semente)
+	add_child(relva)
 	Jogo.drops = Drops.new()
 	add_child(Jogo.drops)
 	Jogo.construcao = Construcao.new()
