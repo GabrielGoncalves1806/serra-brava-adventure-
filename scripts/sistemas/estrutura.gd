@@ -16,10 +16,12 @@ const ESTRUTURAS := {
 var giro := 0  # quartos de volta
 var _malha := MeshInstance3D.new()
 var _luz: OmniLight3D
-const COR_PLANTA := {"cenoura": "#e8803a", "batata": "#c9a66b", "milho": "#ffd23f"}
+const PES_POR_FILEIRA := {"cenoura": 3, "batata": 2, "milho": 2}
+const MEIO_CRESCIDA := 0.4
 var cultura := ""  # "" = canteiro vazio
 var plantado_em := 0.0
 var _planta: MeshInstance3D
+var _estagio := 0  # 1 = broto, 2 = meio, 3 = pronta
 
 func dados() -> Dictionary:
 	return ESTRUTURAS[tipo]
@@ -67,7 +69,22 @@ func plantar(nova: String, quando: float) -> void:
 	if _planta == null:
 		_planta = MeshInstance3D.new()
 		add_child(_planta)
-	_planta.mesh = Malha.voxels([[.12, .5, .12, 0, .35, 0, "#4c9044"], [.5, .1, .12, 0, .4, 0, "#5fa850"], [.22, .24, .22, 0, .66, 0, COR_PLANTA[cultura]]])
+	_estagio = 0
+	_mostrar_planta()
+
+func _mostrar_planta() -> void:
+	_planta.visible = cultura != ""
+	if cultura == "":
+		return
+	var c := crescimento()
+	var estagio := 1 if c < MEIO_CRESCIDA else (2 if c < 1.0 else 3)
+	if estagio != _estagio:
+		_estagio = estagio
+		var nome := "broto" if estagio == 1 else "%s_%d" % [cultura, estagio]
+		_planta.mesh = Modelos.horta(nome, PES_POR_FILEIRA[cultura], hash(celula) % 4)
+	# dentro do estágio ela ainda estica um pouco, pra não crescer só aos pulos
+	var dentro := c / MEIO_CRESCIDA if estagio == 1 else (c - MEIO_CRESCIDA) / (1.0 - MEIO_CRESCIDA)
+	_planta.scale.y = lerpf(0.7, 1.0, dentro)
 
 # 0 = acabou de plantar, 1 = pronto pra colher
 func crescimento() -> float:
@@ -80,5 +97,4 @@ func _process(dt: float) -> void:
 	if _luz != null:
 		_luz.light_energy = 1.0 + 0.2 * sin(Jogo.tempo * 11.0) + 0.1 * sin(Jogo.tempo * 23.0)
 	if _planta != null:
-		_planta.visible = cultura != ""
-		_planta.scale = Vector3.ONE * lerpf(0.25, 1.0, crescimento())
+		_mostrar_planta()

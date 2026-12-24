@@ -22,7 +22,7 @@ Uma tarefa por vez, nesta ordem. Os detalhes estão em `docs/tarefas/V.md`.
 - [x] V3c Minério low poly e carregador de GLB
 - [x] V6 Natureza: árvore, pedra, arbusto, graveto, pedrinha e cipó
 - [x] V6b Metade dos veios
-- [ ] V7 Cada planta da horta com sua cara
+- [x] V7 Cada planta da horta com sua cara
 - [ ] V8 Construções e fogo: fogueira, fornalha, oficina, cerca e canteiro
 - [ ] V8b Boneco e ferramentas
 

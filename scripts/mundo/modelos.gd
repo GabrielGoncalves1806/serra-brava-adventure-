@@ -22,21 +22,44 @@ static var _prontos: Dictionary = {}
 static func malha(nome: String) -> ArrayMesh:
 	if not _prontos.has(nome):
 		var glb := "res://assets/modelos/%s.glb" % nome
-		_prontos[nome] = _juntar(load(glb)) if ResourceLoader.exists(glb) else Malha.voxels(PARTES[nome])
+		_prontos[nome] = _juntar([[nome, Transform3D()]]) if ResourceLoader.exists(glb) else Malha.voxels(PARTES[nome])
 	return _prontos[nome]
+
+# Canteiro plantado: 3 fileiras do mesmo pé, cada um com seu giro e tamanho.
+static func horta(nome: String, por_fileira: int, variante: int) -> ArrayMesh:
+	var chave := "%s x%d #%d" % [nome, por_fileira, variante]
+	if not _prontos.has(chave):
+		var sorte := RandomNumberGenerator.new()
+		sorte.seed = variante
+		var pes := []
+		for z: float in [-0.3, 0.0, 0.3]:
+			for i in por_fileira:
+				var x := (i + 0.5) / por_fileira - 0.5 + sorte.randf_range(-0.04, 0.04)
+				var giro := Basis(Vector3.UP, sorte.randf() * TAU).scaled(Vector3.ONE * sorte.randf_range(0.85, 1.15))
+				pes.append([nome, Transform3D(giro, Vector3(x, 0.14, z))])
+		_prontos[chave] = _juntar(pes)
+	return _prontos[chave]
 
 # O GLB vem em várias peças, cada uma com seu material e uma paletinha de tons.
 # Vira uma malha só, com a cor no vértice: desenha de uma vez e repete barato pela ilha.
-static func _juntar(glb: PackedScene) -> ArrayMesh:
-	var cena := glb.instantiate()
+# modelos: [nome do GLB, Transform3D], um ou vários.
+static func _juntar(modelos: Array) -> ArrayMesh:
 	var fosca := Malha.new()
 	var polida := Malha.new()
+	for m: Array in modelos:
+		var cena: Node = load("res://assets/modelos/%s.glb" % m[0]).instantiate()
+		_somar(cena, m[1], fosca, polida)
+		cena.free()
+	return polida.fechar(fosca.fechar(), Malha.material_polido())
+
+static func _somar(cena: Node, base: Transform3D, fosca: Malha, polida: Malha) -> void:
 	for peca: MeshInstance3D in cena.find_children("*", "MeshInstance3D", true, false):
 		var onde := peca.transform
 		var pai := peca.get_parent()
 		while pai is Node3D:
 			onde = (pai as Node3D).transform * onde
 			pai = pai.get_parent()
+		onde = base * onde
 		for s in peca.mesh.get_surface_count():
 			var mat: BaseMaterial3D = peca.mesh.surface_get_material(s)
 			var tons: Image = mat.albedo_texture.get_image() if mat.albedo_texture != null else null
@@ -51,5 +74,3 @@ static func _juntar(glb: PackedScene) -> ArrayMesh:
 					var px := Vector2i((meio * Vector2(tons.get_size())).floor()).clamp(Vector2i.ZERO, tons.get_size() - Vector2i.ONE)
 					cor = (cor.srgb_to_linear() * tons.get_pixelv(px).srgb_to_linear()).linear_to_srgb()
 				(polida if mat.roughness < 0.6 else fosca).triangulo(onde * v[idx[t]], onde * v[idx[t + 1]], onde * v[idx[t + 2]], cor)
-	cena.free()
-	return polida.fechar(fosca.fechar(), Malha.material_polido())
