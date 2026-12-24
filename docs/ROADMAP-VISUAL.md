@@ -29,7 +29,7 @@ Uma tarefa por vez, nesta ordem. Os detalhes estão em `docs/tarefas/V.md`.
 
 ## Marco 5: Resposta
 - [x] V9 Golpe com impacto
-- [ ] V10 Barras de vida, fome e fôlego
+- [x] V10 Barras de vida, fome e fôlego
 
 ## Marco 6: Volta pro roadmap grande
 - [ ] T5.4 Animais e T5.5 Lobos (`docs/tarefas/M5.md`, ainda sem preparar)

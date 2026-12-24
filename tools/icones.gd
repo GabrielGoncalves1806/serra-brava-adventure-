@@ -30,17 +30,17 @@ func _ready() -> void:
 	tela.add_child(camera)
 	var item := MeshInstance3D.new()
 	tela.add_child(item)
-	for id: String in Dados.itens:
+	for id: String in Dados.itens.keys() + ["ui_vida", "ui_folego"]:
 		item.mesh = Modelos.item(StringName(id))
 		var ferramenta: bool = Dados.item(StringName(id)).has("tool")
-		_enquadrar(camera, item.mesh, FERRAMENTA if ferramenta else DE_LADO, -PI / 4.0 if ferramenta else 0.0)
+		_enquadrar(camera, item.mesh, FERRAMENTA if ferramenta or id.begins_with("ui_") else DE_LADO, -PI / 4.0 if ferramenta else 0.0)
 		for i in 3:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		var foto := tela.get_texture().get_image()
 		foto.resize(LADO, LADO, Image.INTERPOLATE_LANCZOS)
 		foto.save_png("res://assets/icones/%s.png" % id)
-	print("Ícones gravados: ", Dados.itens.size())
+	print("Ícones gravados")
 	get_tree().quit()
 
 # Gira a câmera e acha a menor moldura quadrada em que o modelo inteiro cabe.

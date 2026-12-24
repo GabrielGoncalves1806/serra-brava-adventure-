@@ -9,9 +9,9 @@ var mensagem := Label.new()
 var _mira := Label.new()
 var _vida := ProgressBar.new()
 var _dia := Label.new()
-var _barra_vida := ProgressBar.new()
-var _barra_fome := ProgressBar.new()
-var _barra_folego := ProgressBar.new()
+var _barra_vida := Medidor.new(Dados.icone(&"ui_vida"), Color("#ee4b5e"))
+var _barra_fome := Medidor.new(Dados.icone(&"assada"), Color("#f5a03a"))
+var _barra_folego := Medidor.new(Dados.icone(&"ui_folego"), Color("#5fcf74"))
 var _some_em := 0.0
 
 func montar(dono: Jogador) -> void:
@@ -22,6 +22,7 @@ func montar(dono: Jogador) -> void:
 	_vida.show_percentage = false
 	_vida.max_value = 1.0
 	_vida.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Medidor.pintar(_vida, Color("#ffd166"))
 	acao.focus_mode = Control.FOCUS_NONE
 	acao.pressed.connect(func() -> void: jogador.interacao.interagir())
 	var linha := HBoxContainer.new()
@@ -35,27 +36,16 @@ func montar(dono: Jogador) -> void:
 	_por(acao, Control.PRESET_CENTER, 70)
 	_por(mensagem, Control.PRESET_CENTER_BOTTOM, -105)
 	_por(linha, Control.PRESET_CENTER_BOTTOM, -20)
-	_dia.position = Vector2(16, 12)
+	_dia.position = Vector2(16, 10)
+	_dia.add_theme_constant_override("outline_size", 5)
+	_dia.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
 	add_child(_dia)
-	_barra_vida.position = Vector2(16, 44)
-	_barra_vida.custom_minimum_size = Vector2(180, 16)
-	_barra_vida.show_percentage = false
-	_barra_vida.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_barra_vida.modulate = Color("#ff6b6b")
-	add_child(_barra_vida)
-	_barra_fome.position = Vector2(16, 66)
-	_barra_fome.custom_minimum_size = Vector2(180, 16)
-	_barra_fome.show_percentage = false
-	_barra_fome.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_barra_fome.modulate = Color("#ffb347")
-	add_child(_barra_fome)
-	_barra_folego.position = Vector2(16, 88)
-	_barra_folego.custom_minimum_size = Vector2(180, 16)
-	_barra_folego.show_percentage = false
-	_barra_folego.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_barra_folego.modulate = Color("#7bd88f")
 	_barra_folego.max_value = jogador.estamina_max
-	add_child(_barra_folego)
+	var y := 46
+	for m: Medidor in [_barra_vida, _barra_fome, _barra_folego]:
+		m.position = Vector2(48, y)
+		y += 30
+		add_child(m)
 	Eventos.inventario_mudou.connect(atualizar)
 	Eventos.aviso.connect(avisar)
 	atualizar()
