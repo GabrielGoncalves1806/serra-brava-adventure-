@@ -51,7 +51,7 @@ Não fazer: choque, tirar fio com ferramenta.
 ## A5 Serraria
 Ler: CONTRATOS §Maquina, §Pedidos.
 Teste: `tests/test_maquina.gd`
-Pode mexer: `scripts/sistemas/maquina.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/estrutura.gd`, `scripts/ui/tela_maquina.gd`, `scripts/ui/slot.gd`, `scripts/jogador/interacao.gd`, `scripts/sistemas/engenho.gd`, `scripts/nucleo/pedidos.gd`, `scripts/nucleo/principal.gd`, `scripts/nucleo/Eventos.gd`, `scripts/mundo/modelos.gd`, `scripts/ui/mochila.gd`, `scripts/ui/jornada.gd`, `scripts/itens/craft.gd`, `data/receitas.json`
+Pode mexer: `scripts/sistemas/maquina.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/estrutura.gd`, `scripts/ui/tela_maquina.gd`, `scripts/ui/slot.gd`, `scripts/jogador/interacao.gd`, `scripts/sistemas/engenho.gd`, `scripts/nucleo/pedidos.gd`, `scripts/nucleo/principal.gd`, `scripts/nucleo/Eventos.gd`, `scripts/mundo/modelos.gd`, `scripts/ui/mochila.gd`, `scripts/ui/jornada.gd`, `scripts/itens/craft.gd`, `data/receitas.json`, `referencia/modelos/mastro.json`, `assets/modelos/mastro.glb`, `assets/modelos/mastro.glb.import`
 Fazer: 3 madeiras viram 5 tábuas em 2,5 s, com energia. E abre a tela: o que entra, o que sai, a mochila, e uma linha dizendo por que está parada.
 Pronto quando: sem energia não processa; saída cheia não perde item; quebrar solta o que tinha dentro.
 Na mão: encha de madeira, feche e veja o disco girar.
