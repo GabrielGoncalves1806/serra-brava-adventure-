@@ -99,3 +99,29 @@ func test_save_antigo_nao_deixa_veio_flutuando() -> bool:
 		and _primeiro(o, "veio_cobre") != null
 	_limpar(o)
 	return certo
+
+# Save de quando a ilha tinha mais veios: o minerado pode ser um que não nasce mais.
+func test_save_com_veio_que_nao_existe_mais() -> bool:
+	var o := _montar()
+	var total := o._vivos.size()
+	var fantasma := Mundo.indice(Vector3i(64, 60, 64))
+	o.carregar({"removidos": [[fantasma, 0.0]], "frutas": []})
+	Jogo.tempo += 10 * 240
+	o.renascer()
+	var certo := not o._removidos.has(fantasma) and o._vivos.size() == total
+	Jogo.tempo = 0.0
+	_limpar(o)
+	return certo
+
+func test_toda_ilha_tem_os_tres_e_sem_exagero() -> bool:
+	var certo := true
+	for semente: int in [1, 2, 3, 777, 12345, 99147, 99999]:
+		var conta := {Mundo.Bloco.COBRE: 0, Mundo.Bloco.ESTANHO: 0, Mundo.Bloco.FERRO: 0}
+		for v: Dictionary in Gerador.objetos(semente, PackedByteArray()):
+			if v["tipo"] is int:
+				conta[v["tipo"]] += 1
+		var soma: int = conta.values().reduce(func(a: int, b: int) -> int: return a + b)
+		if conta.values().min() < 5 or soma < 70 or soma > 150:
+			print("Semente ", semente, ": ", conta)
+			certo = false
+	return certo

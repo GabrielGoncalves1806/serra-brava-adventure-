@@ -58,6 +58,13 @@ Fazer: os GLB no lugar das caixas. Giro, tamanho e variante pela célula (sempre
 Na mão: a mata não parece carimbo, e o contorno da mira ainda bate com o objeto.
 Não fazer: mudar `caixa`, `altura` ou o que cada um solta.
 
+## V6b Metade dos veios
+Teste: `tests/test_veios.gd`
+Pode mexer: `scripts/mundo/gerador.gd`, `scripts/mundo/objetos.gd`
+Fazer: nasce metade dos veios; os que ficam continuam no mesmo lugar. Save com veio minerado que não existe mais abre normal.
+Pronto quando: toda ilha ainda tem os três minérios.
+Não fazer: veio pobre ou rico (está em `docs/IDEIAS.md`), mexer nos outros objetos.
+
 ## V7 Cada planta da horta com sua cara
 Hoje: cenoura, batata e milho são o mesmo modelo com um cubo de cor diferente.
 Falta preparar: `Pode mexer` sai quando os GLB estiverem escolhidos.
