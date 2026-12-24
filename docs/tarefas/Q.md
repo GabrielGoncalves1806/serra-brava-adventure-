@@ -1,6 +1,6 @@
 # Q – M6b (Cara de jogo)
 
-Os sons e as músicas saem de `referencia/sons/gerar.py` (sintetizados, sem licença de ninguém). Trocar um som = trocar o arquivo de mesmo nome.
+Os sons e as músicas saem de `referencia/sons/` (sintetizados, sem licença de ninguém). Trocar um som = trocar o arquivo de mesmo nome.
 
 ## Q1 Opções
 Ler: CONTRATOS §Opcoes.
@@ -23,7 +23,7 @@ Na mão: jogue um dia e uma noite de fone.
 Não fazer: música, som de dia, som de botão.
 
 ## Q3 Música
-Pode mexer: `referencia/sons/gerar.py`, `scripts/sistemas/musica.gd`, `scripts/nucleo/principal.gd`, `assets/musica/dia_1.ogg`, `assets/musica/dia_1.ogg.import`, `assets/musica/dia_2.ogg`, `assets/musica/dia_2.ogg.import`, `assets/musica/noite_1.ogg`, `assets/musica/noite_1.ogg.import`
+Pode mexer: `referencia/sons/musica.py`, `scripts/sistemas/musica.gd`, `scripts/nucleo/principal.gd`, `assets/musica/dia_1.ogg`, `assets/musica/dia_1.ogg.import`, `assets/musica/dia_2.ogg`, `assets/musica/dia_2.ogg.import`, `assets/musica/noite_1.ogg`, `assets/musica/noite_1.ogg.import`
 Fazer: duas de dia e uma de noite, calmas, com silêncio entre uma e outra. Continua na pausa.
 Na mão: jogue 5 minutos e veja se cansa.
 Não fazer: música de luta.
