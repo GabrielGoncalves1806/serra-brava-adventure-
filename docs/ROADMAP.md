@@ -30,7 +30,7 @@ Revisto em 24/12/2026, com o levantamento da POC, dos documentos e do código. O
 ## M6b Cara de jogo (novo; tarefas em `tarefas/Q.md`)
 - [x] Visão de cima como terceiro modo do V, sem tirar a 1ª nem a 3ª (N1, `docs/tarefas/N.md`).
 - [x] (Q2, Q3) Som: passos, golpe por material, fogo, água, noite, bicho. Depois, música.
-- [ ] (Q4, Q5) Menu inicial com várias partidas salvas.
+- [x] (Q4, Q5) Menu inicial com várias partidas salvas.
 - [x] (Q1) Opções: volume, sensibilidade, inverter Y, campo de visão.
 - [x] (Q6) Árvore tomba ao ser cortada.
 - [x] (Q7, Q8) Grama e flores no chão; árvore fica transparente quando esconde o jogador.

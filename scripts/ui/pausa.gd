@@ -2,10 +2,13 @@ extends CanvasLayer
 class_name Pausa
 # Esc com nada aberto.
 
+const MENU := "Salvar e ir pro menu"
+const SAIR := "Salvar e sair do jogo"
+
 var opcoes := TelaOpcoes.new()
 var _coluna := VBoxContainer.new()
-var _mundo_novo_btn: Button
-var _mundo_novo_confirmando := false
+var _saidas: Dictionary = {}  # texto -> Button
+var _avisado := false  # já disse que não salvou
 
 func _ready() -> void:
 	layer = 2
@@ -28,12 +31,11 @@ func _ready() -> void:
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	titulo.add_theme_font_size_override("font_size", 28)
 	_coluna.add_child(titulo)
-	for par: Array in [["Continuar", alternar], ["Opções", _abrir_opcoes], ["Mundo novo", _mundo_novo], ["Salvar e sair", _sair]]:
+	for par: Array in [["Continuar", alternar], ["Opções", _abrir_opcoes], [MENU, _sair.bind(MENU)], [SAIR, _sair.bind(SAIR)]]:
 		var b := Button.new()
 		b.text = par[0]
 		b.pressed.connect(par[1])
-		if par[0] == "Mundo novo":
-			_mundo_novo_btn = b
+		_saidas[par[0]] = b
 		_coluna.add_child(b)
 
 func _input(event: InputEvent) -> void:
@@ -47,23 +49,21 @@ func _input(event: InputEvent) -> void:
 func alternar() -> void:
 	visible = not visible
 	Jogo.pausar(visible)
-	_mundo_novo_confirmando = false
-	if _mundo_novo_btn != null:
-		_mundo_novo_btn.text = "Mundo novo"
+	_avisado = false
+	for texto: String in _saidas:
+		_saidas[texto].text = texto
 
 func _abrir_opcoes() -> void:
 	_coluna.visible = false
 	opcoes.visible = true
 
-func _mundo_novo() -> void:
-	if _mundo_novo_confirmando:
-		Salvar.comecar("", randi_range(1, 99999))
-		Jogo.pausar(false)
-		get_tree().reload_current_scene()
+# Não conseguiu salvar: avisa e só sai no segundo clique.
+func _sair(pra: String) -> void:
+	if Salvar.salvar() != OK and not _avisado:
+		_avisado = true
+		_saidas[pra].text = "Não salvou! Sair mesmo assim?"
+	elif pra == SAIR:
+		get_tree().quit()
 	else:
-		_mundo_novo_confirmando = true
-		_mundo_novo_btn.text = "Clique de novo pra confirmar"
-
-func _sair() -> void:
-	Salvar.salvar()
-	get_tree().quit()
+		Jogo.pausar(false)
+		get_tree().change_scene_to_file("res://scenes/menu.tscn")
