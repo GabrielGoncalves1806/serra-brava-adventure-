@@ -33,7 +33,7 @@ Revisto em 24/12/2026, com o levantamento da POC, dos documentos e do código. O
 - [ ] (Q4, Q5) Menu inicial com várias partidas salvas.
 - [x] (Q1) Opções: volume, sensibilidade, inverter Y, campo de visão.
 - [x] (Q6) Árvore tomba ao ser cortada.
-- [ ] (Q7, Q8) Grama e flores no chão; árvore fica transparente quando esconde o jogador.
+- [x] (Q7, Q8) Grama e flores no chão; árvore fica transparente quando esconde o jogador.
 - [ ] (Q9) Controle (gamepad).
 
 ## M7 Automatizar (os modelos 3D já existem)

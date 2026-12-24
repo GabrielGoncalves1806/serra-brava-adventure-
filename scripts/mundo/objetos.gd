@@ -4,6 +4,7 @@ class_name Objetos
 
 const DIAS_PRA_RENASCER := 3
 const LONGE_DE_CONSTRUCAO := 12.0
+const COPA := AABB(Vector3(-1.1, 0.4, -1.1), Vector3(2.2, 3.9, 2.2))  # o que a árvore tapa, a partir do pé
 const VEIOS := {Mundo.Bloco.COBRE: "veio_cobre", Mundo.Bloco.ESTANHO: "veio_estanho", Mundo.Bloco.FERRO: "veio_ferro"}
 
 var _mundo: Mundo
@@ -11,6 +12,7 @@ var _originais: Dictionary = {}  # índice da célula -> {tipo, pos}
 var _vivos: Dictionary = {}      # índice -> ObjetoMundo
 var _removidos: Dictionary = {}  # índice -> Jogo.tempo da remoção
 var _checar_em := 0.0
+var _na_frente: Dictionary = {}  # árvores transparentes agora, ou voltando ao normal
 
 func montar(mundo: Mundo, semente: int) -> void:
 	_mundo = mundo
@@ -40,10 +42,28 @@ func _ao_destruir(o: ObjetoMundo) -> void:
 	_vivos.erase(i)
 	_removidos[i] = Jogo.tempo
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
+	_abrir_visao(dt)
 	if Jogo.tempo >= _checar_em:
 		_checar_em = Jogo.tempo + 2.0
 		renascer()
+
+# Árvore entre a câmera e o jogador fica transparente. Na 1ª pessoa não tem o que tapar.
+func _abrir_visao(dt: float) -> void:
+	var j := Jogo.jogador
+	if j == null:
+		return
+	var camera := j.camera_rig.camera.global_position
+	var peito := j.corpo.position + Vector3.UP
+	if j.camera_rig.modo != CameraRig.Modo.PRIMEIRA:
+		for o: ObjetoMundo in _vivos.values():
+			if o.tipo == "arvore" and AABB(COPA.position + o.position, COPA.size).intersects_segment(camera, peito) != null:
+				_na_frente[o] = true
+	for o: Variant in _na_frente.keys():
+		if not is_instance_valid(o) or o.is_queued_for_deletion() or not o.clarear(_na_frente[o], dt):
+			_na_frente.erase(o)
+		else:
+			_na_frente[o] = false  # quem ainda tapa se anota de novo no próximo quadro
 
 # Árvore volta depois de 3 dias, se o lugar ainda serve e não tem construção por perto.
 func renascer() -> void:

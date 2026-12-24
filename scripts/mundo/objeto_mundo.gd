@@ -7,6 +7,7 @@ signal destruido(objeto: ObjetoMundo)
 const DANO := [1, 2, 4, 6, 10]  # por tier; 0 = mão
 const FRUTA_VOLTA_S := 80.0
 const TREME_S := 0.3
+const TRANSPARENTE := 0.72
 # ferramenta = a que rende; exige = sem ela nem arranha; tier = o mínimo dela; pega = item que E recolhe
 const TIPOS := {
 	"arvore": {"nome": "árvore", "vida": 24, "altura": 4, "ferramenta": "axe", "solta": {"madeira": 5, "cipo": 1}, "caixa": Vector3(1, 3.8, 1)},
@@ -90,6 +91,12 @@ func _process(_dt: float) -> void:
 		var passou := 1.0 - _treme / TREME_S
 		var balanco := sin(passou * TAU * 1.75) * (1.0 - passou)
 		rotation = Vector3(_pancada.z, 0, -_pancada.x) * balanco
+
+# Devolve false quando já voltou a ser opaca de todo.
+func clarear(tapa: bool, dt: float) -> bool:
+	var m: GeometryInstance3D = get_child(0)
+	m.transparency = move_toward(m.transparency, TRANSPARENTE if tapa else 0.0, dt * 4.0)
+	return m.transparency > 0.0
 
 func texto_acao() -> String:
 	if tipo == "arbusto":
