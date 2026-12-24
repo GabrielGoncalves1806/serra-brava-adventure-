@@ -5,8 +5,7 @@ Revisto em 24/12/2026, com o levantamento da POC, dos documentos e do código. O
 
 | Marco | Entrega jogável | Depende |
 |---|---|---|
-| M0 a M6 | base, mundo, jogador, mexer, fabricar, viver, progredir | feito |
-| **M6b Cara de jogo** (novo) | som, menu, opções, visão de cima | – |
+| M0 a M6b | base, mundo, jogador, mexer, fabricar, viver, progredir, cara de jogo | feito |
 | **M7 Automatizar** | água vira energia, energia vira produção | M6 |
 | **M8 Cavar** | caverna, escuro, veio rico | M6 |
 | **M9 Ruínas** | dungeons e bolhas de tempo | M7, M8 e decisão de combate |
@@ -27,14 +26,14 @@ Revisto em 24/12/2026, com o levantamento da POC, dos documentos e do código. O
 - [x] (P3) Primeiros passos (novo): dicas que somem quando a pessoa aprende.
 - [x] (P1) Teste de paridade com a POC, menos as máquinas.
 
-## M6b Cara de jogo (novo; tarefas em `tarefas/Q.md`)
+## M6b Cara de jogo (feito em 24/12/2026, tarefas em `tarefas/Q.md`)
 - [x] Visão de cima como terceiro modo do V, sem tirar a 1ª nem a 3ª (N1, `docs/tarefas/N.md`).
 - [x] (Q2, Q3) Som: passos, golpe por material, fogo, água, noite, bicho. Depois, música.
 - [x] (Q4, Q5) Menu inicial com várias partidas salvas.
 - [x] (Q1) Opções: volume, sensibilidade, inverter Y, campo de visão.
 - [x] (Q6) Árvore tomba ao ser cortada.
 - [x] (Q7, Q8) Grama e flores no chão; árvore fica transparente quando esconde o jogador.
-- [ ] (Q9) Controle (gamepad).
+- [x] (Q9) Controle (gamepad).
 
 ## M7 Automatizar (os modelos 3D já existem)
 - [ ] Rio (novo como tarefa própria): a roda d'água pede água corrente, e a ilha não tem.
@@ -74,7 +73,7 @@ Revisto em 24/12/2026, com o levantamento da POC, dos documentos e do código. O
 | antes do M10 | "Voltar" é pra qual época? | – |
 
 ## Funções dos agentes e frases prontas
-Ver `docs/FLUXO.md`. Rode **um agente de cada vez**. Seguir do M5.
+Ver `docs/FLUXO.md`. Rode **um agente de cada vez**. Seguir do M7.
 
 ## Teu papel
 Testar na mão o item "Na mão" de cada tarefa, decidir o que está em aberto e criar a tag do marco (`git tag m1`). `git init` e `git tag m0` ao fechar o M0.
