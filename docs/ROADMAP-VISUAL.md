@@ -25,7 +25,7 @@ Uma tarefa por vez, nesta ordem. Os detalhes estão em `docs/tarefas/V.md`.
 - [x] V7 Cada planta da horta com sua cara
 - [x] V8 Construções e fogo: fogueira, fornalha, oficina, cerca e canteiro
 - [x] V8b Itens em 3D: no chão e na mão
-- [ ] V8c Ícones em 3D
+- [x] V8c Ícones em 3D
 
 ## Marco 5: Resposta
 - [ ] V9 Golpe com impacto

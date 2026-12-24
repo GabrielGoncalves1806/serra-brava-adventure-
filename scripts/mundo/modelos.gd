@@ -16,11 +16,11 @@ const ITENS := {
 	"semente_batata": ["semente", {"fita": "#a77b45", "grao": "#dcb882"}],
 	"semente_milho": ["semente", {"fita": "#f2bd2c", "grao": "#ffdc6b"}],
 	"assada": ["carne", {"carne": "#8b4a29", "gordura": "#c98c56"}],
-	"machado1": ["machado_pedra", {}],
+	"machado1": ["machado_pedra", {"metal": "#84786a"}],
 	"machado2": ["machado_pedra", {"cabo": "#7d4f2e", "metal": "#b9c0c6"}],
 	"machado3": ["machado_metal", {"metal": "#dd7a35", "metal_claro": "#ffb47c"}],
 	"machado4": ["machado_metal", {}],
-	"picareta1": ["picareta_pedra", {}],
+	"picareta1": ["picareta_pedra", {"metal": "#84786a"}],
 	"picareta2": ["picareta_pedra", {"cabo": "#7d4f2e", "metal": "#b9c0c6"}],
 	"picareta3": ["picareta_metal", {"metal": "#dd7a35", "metal_claro": "#ffb47c"}],
 	"picareta4": ["picareta_metal", {}],
@@ -34,6 +34,8 @@ static func malha(nome: String) -> ArrayMesh:
 	return _prontos[nome]
 
 static func item(id: StringName) -> ArrayMesh:
+	if id == &"cerca":  # poste sozinho parece estaca
+		return cerca([Vector3i.LEFT, Vector3i.RIGHT])
 	var chave := "item " + id
 	if not _prontos.has(chave):
 		var forma: Array = ITENS.get(String(id), [String(id), {}])

@@ -11,7 +11,7 @@ func _init(lado := 60) -> void:
 	_icone.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
 	_icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_icone.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_icone.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_icone.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_conta.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 4)
 	_conta.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

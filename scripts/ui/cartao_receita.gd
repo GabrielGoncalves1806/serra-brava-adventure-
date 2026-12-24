@@ -60,6 +60,6 @@ func _icone(id: StringName, lado: int) -> TextureRect:
 	t.custom_minimum_size = Vector2(lado, lado)
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return t
