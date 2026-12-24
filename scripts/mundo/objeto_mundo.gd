@@ -18,6 +18,7 @@ const TIPOS := {
 	"pedrinha": {"nome": "pedra", "pega": "pedra", "caixa": Vector3(.7, .35, .7)},
 	"cipo": {"nome": "cipó", "pega": "cipo", "caixa": Vector3(.8, .6, .8)},
 }
+const VARIANTES := {"arvore": ["arvore", "arvore_2"], "pedra": ["pedra", "pedra_2"]}
 
 var tipo: String
 var celula: Vector3i
@@ -39,15 +40,22 @@ func configurar(novo_tipo: String, onde: Vector3i) -> void:
 func dados() -> Dictionary:
 	return TIPOS[tipo]
 
+# Variante, giro e tamanho saem da célula: variado pela ilha, mas sempre igual no mesmo lugar.
 func _visual() -> void:
+	var sorte := RandomNumberGenerator.new()
+	sorte.seed = hash(celula)
+	var opcoes: Array = VARIANTES.get(tipo, [tipo])
 	var m := MeshInstance3D.new()
-	m.mesh = Modelos.malha(tipo)
-	m.rotation.y = fmod(celula.x * 2.1 + celula.z * 3.7, TAU) if tipo != "pedra" else 0.0
+	m.mesh = Modelos.malha(opcoes[sorte.randi() % opcoes.size()])
+	m.rotation.y = sorte.randf() * TAU
+	var folga := 0.14 if tipo == "arvore" else 0.07
+	m.scale = Vector3.ONE * sorte.randf_range(1.0 - folga, 1.0 + folga)
+	m.scale.y *= sorte.randf_range(1.0 - folga, 1.0 + folga / 2.0)
 	add_child(m)
 	if tipo == "arbusto":
 		_frutas = MeshInstance3D.new()
 		_frutas.mesh = Modelos.malha("frutas")
-		add_child(_frutas)
+		m.add_child(_frutas)
 
 func celulas() -> Array[Vector3i]:
 	var lista: Array[Vector3i] = []
