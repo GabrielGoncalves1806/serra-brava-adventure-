@@ -67,17 +67,18 @@ Não fazer: veio pobre ou rico (está em `docs/IDEIAS.md`), mexer nos outros obj
 
 ## V7 Cada planta da horta com sua cara
 Hoje: cenoura, batata e milho são o mesmo modelo com um cubo de cor diferente.
-Falta preparar: `Pode mexer` sai quando os GLB estiverem escolhidos.
-Fazer: modelo low poly próprio pra cada cultura, em 3 estágios (broto, meio, pronta).
+Pode mexer: `scripts/mundo/modelos.gd`, `scripts/sistemas/estrutura.gd`, `assets/modelos/broto.glb`, `assets/modelos/broto.glb.import`, `referencia/modelos/broto.json`, `assets/modelos/cenoura_2.glb`, `assets/modelos/cenoura_2.glb.import`, `referencia/modelos/cenoura_2.json`, `assets/modelos/cenoura_3.glb`, `assets/modelos/cenoura_3.glb.import`, `referencia/modelos/cenoura_3.json`, `assets/modelos/batata_2.glb`, `assets/modelos/batata_2.glb.import`, `referencia/modelos/batata_2.json`, `assets/modelos/batata_3.glb`, `assets/modelos/batata_3.glb.import`, `referencia/modelos/batata_3.json`, `assets/modelos/milho_2.glb`, `assets/modelos/milho_2.glb.import`, `referencia/modelos/milho_2.json`, `assets/modelos/milho_3.glb`, `assets/modelos/milho_3.glb.import`, `referencia/modelos/milho_3.json`
+Fazer: 3 estágios (broto até 40%, meio, pronta). O GLB é um pé só; o jogo planta as 3 fileiras, com giro e tamanho variados.
 Pronto quando: `tests/test_plantacao.gd` continua passando.
 Na mão: dá pra saber o que é e se está pronta sem mirar.
 Não fazer: mudar tempo de crescer ou colheita.
 
 ## V8 Construções e fogo
-Falta preparar: `Pode mexer` sai quando os GLB estiverem escolhidos.
-Fazer: fogueira com chama, faísca e fumaça leve; fornalha com a boca brilhando; oficina, cerca e canteiro em low poly.
+Pode mexer: `scripts/mundo/modelos.gd`, `scripts/mundo/malha.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/fogo.gd`, `scripts/sistemas/fogo.gdshader`, `assets/modelos/fogueira.glb`, `assets/modelos/fogueira.glb.import`, `referencia/modelos/fogueira.json`, `assets/modelos/chama.glb`, `assets/modelos/chama.glb.import`, `referencia/modelos/chama.json`, `assets/modelos/fornalha.glb`, `assets/modelos/fornalha.glb.import`, `referencia/modelos/fornalha.json`, `assets/modelos/oficina.glb`, `assets/modelos/oficina.glb.import`, `referencia/modelos/oficina.json`, `assets/modelos/cerca.glb`, `assets/modelos/cerca.glb.import`, `referencia/modelos/cerca.json`, `assets/modelos/cerca_trave.glb`, `assets/modelos/cerca_trave.glb.import`, `referencia/modelos/cerca_trave.json`, `assets/modelos/canteiro.glb`, `assets/modelos/canteiro.glb.import`, `referencia/modelos/canteiro.json`
+Fazer: fogueira com chama, faísca e fumaça leve; fornalha com a boca acesa; oficina, cerca e canteiro em low poly. As caixas de `modelos.gd` acabam.
+Pronto quando: `tests/test_construcao.gd` continua passando.
 Na mão: bonito de dia e de noite; a luz continua tremendo; a cerca ainda emenda na vizinha.
-Não fazer: som, combustível.
+Não fazer: som, combustível, mudar `caixa`, vida ou alcance.
 
 ## V8b Boneco e ferramentas
 Falta preparar: `Pode mexer` sai quando os GLB estiverem escolhidos.
