@@ -337,19 +337,19 @@
     "estacao": "workshop",
     "requer_objetivo": "obj_06",
     "exige": null,
-    "desc": "Componente para transmitir movimento"
+    "desc": "Peça da roda d’água"
   },
   {
     "id": "engrenagem",
     "saida": "engrenagem",
-    "qtd": 1,
+    "qtd": 2,
     "custo": {
       "bronze": 2
     },
     "estacao": "workshop",
     "requer_objetivo": "obj_06",
     "exige": null,
-    "desc": "Engrenagem de bronze feita na oficina"
+    "desc": "Duas engrenagens de bronze, peça de quase toda máquina"
   },
   {
     "id": "correia",
@@ -362,7 +362,7 @@
     "estacao": "workshop",
     "requer_objetivo": "obj_06",
     "exige": null,
-    "desc": ""
+    "desc": "Peça da esteira"
   },
   {
     "id": "roda_agua",
@@ -376,7 +376,32 @@
     "estacao": "",
     "requer_objetivo": "obj_06",
     "exige": null,
-    "desc": "Gera energia mecânica quando instalada ao lado da água"
+    "desc": "Gira na correnteza do rio e dá energia. Dela, leve o fio até a máquina"
+  },
+  {
+    "id": "fio_cobre",
+    "saida": "fio_cobre",
+    "qtd": 3,
+    "custo": {
+      "lingote_cobre": 1
+    },
+    "estacao": "workshop",
+    "requer_objetivo": "obj_06",
+    "exige": null,
+    "desc": "Com ele na mão, clique direito em duas pontas: roda, poste ou máquina. Cada rolo vai até 12 m"
+  },
+  {
+    "id": "poste",
+    "saida": "poste",
+    "qtd": 2,
+    "custo": {
+      "madeira": 3,
+      "pedra": 2
+    },
+    "estacao": "workshop",
+    "requer_objetivo": "obj_06",
+    "exige": null,
+    "desc": "Segura o fio no alto, pra levar a energia longe"
   },
   {
     "id": "serraria",
@@ -385,12 +410,12 @@
     "custo": {
       "tabua": 6,
       "engrenagem": 2,
-      "bronze": 2
+      "bronze": 1
     },
     "estacao": "workshop",
     "requer_objetivo": "obj_07",
     "exige": null,
-    "desc": "Consome 3 madeiras próximas e produz 5 tábuas; a saída pode alimentar uma esteira"
+    "desc": "Com energia, três madeiras viram cinco tábuas"
   },
   {
     "id": "bau",
@@ -425,7 +450,7 @@
     "qtd": 1,
     "custo": {
       "tabua": 2,
-      "lingote_cobre": 3,
+      "lingote_cobre": 2,
       "engrenagem": 1
     },
     "estacao": "workshop",
@@ -446,30 +471,18 @@
     "desc": "Leva a água da bomba até a horta. Canteiro encostado cresce bem mais rápido"
   },
   {
-    "id": "fio_cobre",
-    "saida": "fio_cobre",
-    "qtd": 2,
-    "custo": {
-      "lingote_cobre": 1
-    },
-    "estacao": "workshop",
-    "requer_objetivo": "obj_09",
-    "exige": null,
-    "desc": ""
-  },
-  {
     "id": "motor",
     "saida": "motor",
     "qtd": 1,
     "custo": {
-      "lingote_ferro": 3,
+      "lingote_ferro": 2,
       "engrenagem": 2,
       "fio_cobre": 2
     },
     "estacao": "workshop",
     "requer_objetivo": "obj_09",
     "exige": null,
-    "desc": "Motor elétrico para ampliar a rede de energia"
+    "desc": "Peça do gerador"
   },
   {
     "id": "gerador",
@@ -477,12 +490,12 @@
     "qtd": 1,
     "custo": {
       "tabua": 4,
-      "lingote_ferro": 4,
+      "lingote_ferro": 2,
       "motor": 1
     },
     "estacao": "workshop",
     "requer_objetivo": "obj_09",
     "exige": null,
-    "desc": "Cria uma área de energia industrial para serrarias e fornalhas automatizadas"
+    "desc": "Queima madeira e dá energia em qualquer lugar, longe do rio"
   }
 ]

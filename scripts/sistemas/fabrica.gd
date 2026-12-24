@@ -38,6 +38,8 @@ func passo(dt: float) -> void:
 			_pecas[c].processar(dt, _pode_andar(e))
 			if e.dados().has("fonte") and _pecas[c].trabalhando != antes:
 				_refazer = true
+			if _pecas[c].terminou:
+				_contar(_pecas[c])
 	for c in _fila:
 		if energia.energizado(_construcao.em(c)):
 			_levar(c, _pecas[c], dt)
@@ -56,6 +58,15 @@ func _pode_andar(e: Estrutura) -> bool:
 func motivo(e: Estrutura) -> String:
 	return peca(e).motivo(_pode_andar(e))
 
+# Pra jornada.
+func _contar(m: Maquina) -> void:
+	if m.tipo == "serraria":
+		Eventos.automatizou.emit("serrou")
+		if m.pela_esteira:
+			Eventos.automatizou.emit("serrou_sozinha")
+	elif m.tipo == "fornalha":
+		Eventos.automatizou.emit("fundiu_sozinha")
+
 func _levar(c: Vector3i, e: Esteira, dt: float) -> void:
 	e.avancar(dt)
 	if e.proximo() != &"":
@@ -67,6 +78,10 @@ func _levar(c: Vector3i, e: Esteira, dt: float) -> void:
 			e.tirar(e.item, 1)
 			if destino is Esteira:
 				destino.veio = -e.dir
+			else:
+				Eventos.automatizou.emit("transportou")
+				if destino is Maquina:
+					destino.pela_esteira = true
 	if e.item == &"":
 		var atras := _construcao.em(c - e.dir)
 		var origem := peca(atras) if atras != null else null

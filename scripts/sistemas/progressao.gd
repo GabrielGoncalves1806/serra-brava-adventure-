@@ -10,6 +10,7 @@ func _enter_tree() -> void:
 	Eventos.construido.connect(func(id: StringName, _p: Vector3i) -> void: marcar("construiu:" + id))
 	Eventos.extraiu.connect(func(id: StringName) -> void: marcar("extraiu:" + id))
 	Eventos.plantou.connect(func(_cultura: String) -> void: marcar("plantou"))
+	Eventos.automatizou.connect(marcar)
 	_recontar()
 
 func marcar(condicao: String) -> void:

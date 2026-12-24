@@ -125,55 +125,50 @@
     "id": "obj_08",
     "era": "Era Mecânica",
     "name": "Aproveitar a força da água",
-    "desc": "Instale uma roda d’água ao lado de um curso de água e use sua energia.",
+    "desc": "Ponha uma roda d’água na correnteza do rio e leve a energia pelo fio até onde você precisa.",
     "passos": [
-      "Construir uma roda d’água junto à água",
-      "Construir uma serraria próxima à fonte de energia",
-      "Serrar madeira na serraria energizada"
+      "Construir uma roda d’água no rio",
+      "Construir uma serraria",
+      "Levar o fio até a serraria e serrar madeira"
     ],
     "condicoes": [
       "construiu:roda_agua",
       "construiu:serraria",
       "serrou"
-    ],
-    "em_breve": true
+    ]
   },
   {
     "id": "obj_09",
     "era": "Era Mecânica",
     "name": "Iniciar uma linha de produção",
-    "desc": "Construa segmentos de esteira e estabeleça a base para transportar materiais entre máquinas.",
+    "desc": "Ligue baús e máquinas com esteiras, pra uma alimentar a outra sem você carregar nada.",
     "passos": [
       "Fabricar correias",
-      "Construir uma esteira perto de energia",
-      "Transportar um recurso solto pela esteira",
-      "Produzir tábuas automaticamente na serraria"
+      "Construir uma esteira",
+      "Entregar um item num baú ou máquina pela esteira",
+      "Serrar madeira que chegou pela esteira"
     ],
     "condicoes": [
       "fabricou:correia",
       "construiu:esteira",
       "transportou",
       "serrou_sozinha"
-    ],
-    "em_breve": true
+    ]
   },
   {
     "id": "obj_10",
     "era": "Era Industrial",
     "name": "Eletrificar a produção",
-    "desc": "Use cobre e ferro para criar um motor e montar um gerador.",
+    "desc": "Leve a energia pra longe do rio com um gerador e deixe a fornalha trabalhar por você.",
     "passos": [
-      "Produzir fios de cobre",
       "Fabricar um motor",
       "Construir um gerador",
-      "Fundir minério automaticamente em uma fornalha energizada"
+      "Fundir minério numa fornalha com energia"
     ],
     "condicoes": [
-      "fabricou:fio_cobre",
       "fabricou:motor",
       "construiu:gerador",
       "fundiu_sozinha"
-    ],
-    "em_breve": true
+    ]
   }
 ]

@@ -10,6 +10,8 @@ var tipo: String
 var entrada: Dictionary = {}  # StringName -> int
 var saida: Dictionary = {}
 var trabalhando := false
+var terminou := false         # acabou uma receita neste passo
+var pela_esteira := false     # já recebeu alguma coisa por esteira
 var _andou := 0.0             # segundos na receita de agora
 var _fazendo := -1            # qual é ela; o ingrediente só é gasto no fim
 var _receitas: Array = []
@@ -72,6 +74,7 @@ func conteudo() -> Dictionary:
 	return tudo
 
 func processar(dt: float, ligada: bool) -> void:
+	terminou = false
 	var qual := _pronta_pra_fazer()
 	if qual != _fazendo:
 		_fazendo = qual
@@ -84,6 +87,7 @@ func processar(dt: float, ligada: bool) -> void:
 	if _andou < r["s"]:
 		return
 	_andou -= r["s"]
+	terminou = true
 	for id: String in r["entra"]:
 		_gastar(entrada, StringName(id), int(r["entra"][id]))
 	for id: String in r["sai"]:
