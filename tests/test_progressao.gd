@@ -41,7 +41,7 @@ func test_alternativa_e_em_breve() -> bool:
 		if not o.get("em_breve", false):
 			for c: String in o["condicoes"]:
 				pr.marcar(c.get_slice("|", 0))
-	certo = certo and pr.atual().is_empty() and Jogo.concluidos.size() == 8
+	certo = certo and pr.atual().is_empty() and Jogo.concluidos.size() == Dados.objetivos().size()
 	_limpar()
 	return certo
 

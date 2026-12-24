@@ -63,7 +63,7 @@ Por causa do co-op: a conta de energia, máquina e esteira fica num lugar só, s
 - [x] (A5, A6) Serraria, depois fornalha automática.
 - [x] (A7) Baú e esteira.
 - [x] (A8) Bomba e calha: planta irrigada cresce 1,8×.
-- [ ] (A9) Gerador: energia longe do rio.
+- [x] (A9) Gerador: energia longe do rio.
 - [ ] (A10, A11) Jornada e som.
 - [ ] Algo que só a automação dá conta (novo): `JOGO.md` promete e não tem mecanismo.
 

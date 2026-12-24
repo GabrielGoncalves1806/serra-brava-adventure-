@@ -88,9 +88,9 @@ Fazer: queima madeira e dá energia em qualquer lugar da ilha, longe do rio. Ace
 Não fazer: outros combustíveis.
 
 ## A10 Jornada da automação
-Teste: `tests/test_paridade.gd`, `tests/test_progressao.gd`, `tests/test_mochila.gd`
-Pode mexer: `data/objetivos.json`, `data/receitas.json`, `scripts/sistemas/progressao.gd`, `scripts/sistemas/fabrica.gd`, `scripts/nucleo/Eventos.gd`
-Fazer: os objetivos 8, 9 e 10 deixam de ser "em breve" e contam ação de verdade. O fio e o poste liberam junto da roda. O minério de uma ilha dá pra linha inteira.
+Teste: `tests/test_paridade.gd`, `tests/test_progressao.gd`, `tests/test_automacao_na_jornada.gd`
+Pode mexer: `data/objetivos.json`, `data/receitas.json`, `scripts/sistemas/progressao.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/maquina.gd`, `scripts/nucleo/Eventos.gd`
+Fazer: os objetivos 8, 9 e 10 deixam de ser "em breve" e contam ação de verdade. O fio e o poste liberam junto da roda. O minério de uma ilha dá pra linha inteira com folga: uma de cada coisa gasta até 2/3 dele (com os números da POC, uma linha só levava todo o cobre).
 Não fazer: objetivo novo.
 
 ## A11 Som das máquinas

@@ -37,7 +37,7 @@ func test_do_zero_ao_fim_sem_travar() -> bool:
 		for r: Dictionary in Dados.receitas():
 			var saida: String = r["saida"]
 			var estacao: String = r["estacao"]
-			if tem.has(saida) or not liberadas.has(r["id"]) or estacao == "saw":
+			if tem.has(saida) or not liberadas.has(r["id"]):
 				continue
 			if estacao != "" and not tem.has(ESTACAO_DE[estacao]) or r["exige"] != null and not tem.has(r["exige"]):
 				continue
@@ -48,17 +48,63 @@ func test_do_zero_ao_fim_sem_travar() -> bool:
 				if Construcao.conhece(StringName(saida)):
 					pr.marcar("construiu:" + saida)
 				mudou = true
+		# o que as máquinas fazem sozinhas, com o que elas precisam pra ligar
+		for m: Array in [["serrou", ["roda_agua", "fio_cobre", "poste", "serraria"]], ["transportou", ["esteira", "bau"]],
+				["serrou_sozinha", ["roda_agua", "fio_cobre", "serraria", "esteira"]], ["fundiu_sozinha", ["fornalha", "fio_cobre", "roda_agua"]]]:
+			if not pr.feito(m[0]) and m[1].all(func(id: String) -> bool: return tem.has(id)):
+				pr.marcar(m[0])
+				mudou = true
 	var certo := true
 	for o: Dictionary in Dados.objetivos():
 		if not o.get("em_breve", false) and not Jogo.concluidos.has(o["id"]):
 			print("travou em ", o["id"], " (", o["name"], "); ordem: ", ordem)
 			certo = false
-	# sobra só o que depende de máquina (M7)
 	for r: Dictionary in Dados.receitas():
-		var espera: bool = r["estacao"] == "saw" or r["requer_objetivo"] in ["obj_08", "obj_09"]
-		if tem.has(r["saida"]) == espera and r["id"] != "tabua_1":
-			print(r["id"], ": conseguiu=", tem.has(r["saida"]), ", esperado=", not espera)
+		if not tem.has(r["saida"]):
+			print("ninguém consegue fazer ", r["id"])
 			certo = false
 	pr.free()
 	Jogo.concluidos = []
+	return certo
+
+# O veio não volta (até as cavernas do M8): a ilha mais pobre tem que dar pra uma fábrica inteira, com folga.
+const UMA_DE_CADA := {"machado3": 1, "picareta3": 1, "machado4": 1, "picareta4": 1, "oficina": 1, "roda_agua": 1, "serraria": 1,
+	"fio_cobre": 6, "poste": 4, "esteira": 10, "bau": 2, "gerador": 1, "bomba": 1, "calha": 8}
+const FABRICA_GRANDE := {"serraria": 1, "esteira": 20, "fio_cobre": 10}
+
+func _gastar(id: String, n: int, sobra: Dictionary, cru: Dictionary) -> void:
+	var receita: Variant = null
+	for r: Dictionary in Dados.receitas():
+		if r["saida"] == id:
+			receita = r
+	if receita == null:
+		cru[id] = cru.get(id, 0) + n
+		return
+	n -= sobra.get(id, 0)
+	sobra[id] = maxi(0, -n)
+	if n > 0:
+		var vezes := ceili(n / float(receita["qtd"]))
+		sobra[id] += vezes * int(receita["qtd"]) - n
+		for k: String in receita["custo"]:
+			_gastar(k, vezes * int(receita["custo"][k]), sobra, cru)
+
+func test_o_minerio_da_ilha_da_pra_fabrica() -> bool:
+	var sobra := {}
+	var cru := {}
+	for id: String in UMA_DE_CADA:
+		_gastar(id, UMA_DE_CADA[id], sobra, cru)
+	var uma := cru.duplicate()
+	for id: String in FABRICA_GRANDE:
+		_gastar(id, FABRICA_GRANDE[id], sobra, cru)
+	var certo := true
+	for semente: int in [1, 2, 3, 777, 12345, 99147, 99999]:
+		var tem := {"cobre": 0, "estanho": 0, "ferro": 0}
+		for o: Dictionary in Gerador.objetos(semente, PackedByteArray()):
+			if o["tipo"] is int:
+				var veio: String = Objetos.VEIOS[o["tipo"]]
+				tem[veio.trim_prefix("veio_")] += int(ObjetoMundo.TIPOS[veio]["solta"].values()[0])
+		for m: String in tem:
+			if uma[m] * 3 > tem[m] * 2 or cru[m] > tem[m]:
+				print("semente ", semente, ", ", m, ": tem ", tem[m], ", uma de cada gasta ", uma[m], ", a fábrica grande ", cru[m])
+				certo = false
 	return certo
