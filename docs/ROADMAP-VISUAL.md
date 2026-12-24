@@ -8,7 +8,7 @@ Uma tarefa por vez, nesta ordem. Os detalhes estão em `docs/tarefas/V.md`.
 
 ## Marco 2: Liso
 - [x] V1 Câmera e boneco sem tremida
-- [ ] V2 Quebrar bloco sem tranco
+- [x] V2 Quebrar bloco sem tranco
 
 ## Marco 3: Chão, céu e água
 - [ ] V3 Textura do chão e minério com cara de minério

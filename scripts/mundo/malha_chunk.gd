@@ -17,6 +17,11 @@ const FACES := [
 # Quanto o índice do bloco anda pra chegar no vizinho de cada face, na ordem de FACES.
 const VIZINHO := [16384, -16384, 1, -1, 128, -128]
 
+const LARGURA := CHUNK + 2
+const TODOS := [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+const PONTAS := [0, CHUNK - 1]
+enum { VAZIA, MISTA, CHEIA }
+
 static func _cor_bloco(id: int, normal: Vector3) -> Color:
 	match id:
 		Mundo.Bloco.GRAMA, Mundo.Bloco.TERRA:
@@ -36,28 +41,62 @@ static func _cor_bloco(id: int, normal: Vector3) -> Color:
 static func construir(mundo: Mundo, c: Vector3i) -> ArrayMesh:
 	var blocos := mundo.blocos
 	var malha := Malha.new()
+	var x0 := c.x * CHUNK
+	var z0 := c.z * CHUNK
+	var faixas := _faixas(blocos, x0, z0)
 	for y in ALTURA:
-		for z in range(c.z * CHUNK, (c.z + 1) * CHUNK):
-			for x in range(c.x * CHUNK, (c.x + 1) * CHUNK):
-				var i := x + z * 128 + y * 16384
-				var id := blocos[i]
-				if id == Mundo.Bloco.AR or id == Mundo.Bloco.AGUA:
+		for z in range(z0, z0 + CHUNK):
+			var n := (y + 1) * LARGURA + z - z0 + 1
+			if faixas[n] == VAZIA:
+				continue
+			var i0 := x0 + z * 128 + y * 16384
+			var xs := TODOS
+			# faixa enterrada só pode aparecer pelas pontas
+			if faixas[n] + faixas[n - 1] + faixas[n + 1] + faixas[n - LARGURA] + faixas[n + LARGURA] == 5 * CHEIA:
+				if x0 > 0 and x0 + CHUNK < 128 and _tapa(blocos[i0 - 1]) and _tapa(blocos[i0 + CHUNK]):
 					continue
+				xs = PONTAS
+			for dx: int in xs:
+				var i := i0 + dx
+				var id := blocos[i]
+				if not _tapa(id):
+					continue
+				var x := x0 + dx
 				var p := Vector3i(x, y, z)
-				# longe da borda do mapa dá pra ler o vizinho direto, bem mais rápido
-				var miolo := x > 0 and x < 127 and z > 0 and z < 127 and y > 0 and y < ALTURA - 1
+				# face que dá pra fora do mapa não tem vizinho pra ler
+				var fora := [y == ALTURA - 1, y == 0, x == 127, x == 0, z == 127, z == 0]
 				for k in 6:
-					if miolo:
+					if fora[k]:
+						if k == 1:  # embaixo do mapa é rocha
+							continue
+					else:
 						var v := blocos[i + VIZINHO[k]]
 						if v != Mundo.Bloco.AR and v != Mundo.Bloco.AGUA:
 							continue
-					elif mundo.solido(p + FACES[k]["offset"]):
-						continue
 					var f: Dictionary = FACES[k]
 					# tom levemente diferente por bloco, senão o chão vira uma mancha só
 					var cor := _cor_bloco(id, f["normal"]).darkened(((x * 7 + z * 13 + y * 5) % 5) * 0.02)
 					malha.face(Vector3(p), Vector3.ONE, f, cor)
 	return malha.fechar()
+
+static func _tapa(id: int) -> bool:
+	return id != Mundo.Bloco.AR and id != Mundo.Bloco.AGUA
+
+# Resumo de cada linha de 16 blocos do chunk, com uma de sobra em volta (y e z).
+# Fora do mapa é vazio, menos embaixo, que é rocha.
+static func _faixas(blocos: PackedByteArray, x0: int, z0: int) -> PackedByteArray:
+	var faixas := PackedByteArray()
+	faixas.resize(LARGURA * (ALTURA + 2))  # tudo VAZIA
+	for n in LARGURA:
+		faixas[n] = CHEIA
+	for y in ALTURA:
+		for z in range(maxi(z0 - 1, 0), mini(z0 + CHUNK + 1, 128)):
+			var i := x0 + z * 128 + y * 16384
+			var linha := blocos.slice(i, i + CHUNK)
+			var furos := linha.count(Mundo.Bloco.AR) + linha.count(Mundo.Bloco.AGUA)
+			if furos < CHUNK:
+				faixas[(y + 1) * LARGURA + z - z0 + 1] = CHEIA if furos == 0 else MISTA
+	return faixas
 
 # Só o espelho d'água: um pouco abaixo do topo do bloco, visível onde tem ar em cima.
 static func construir_agua(mundo: Mundo, c: Vector3i) -> ArrayMesh:
