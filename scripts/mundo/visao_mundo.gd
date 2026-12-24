@@ -10,7 +10,7 @@ var _sujos: Dictionary = {}
 
 func montar(semente: int = 12345) -> void:
 	mundo = Mundo.new()
-	mundo.iniciar(Gerador.gerar_com_veios(semente))
+	mundo.iniciar(Gerador.gerar(semente))
 	add_child(mundo)
 	for x in CHUNKS:
 		for z in CHUNKS:

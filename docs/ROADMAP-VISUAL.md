@@ -12,7 +12,7 @@ Uma tarefa por vez, nesta ordem. Os detalhes estão em `docs/tarefas/V.md`.
 
 ## Marco 3: Chão, céu e água
 - [x] V3 Textura do chão e minério com cara de minério
-- [ ] V3b Minério em 3D
+- [x] V3b Minério em 3D
 - [ ] V4 Céu, luz e sombra nos cantos
 - [ ] V5 Água viva
 

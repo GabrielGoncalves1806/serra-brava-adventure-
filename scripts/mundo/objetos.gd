@@ -4,6 +4,7 @@ class_name Objetos
 
 const DIAS_PRA_RENASCER := 3
 const LONGE_DE_CONSTRUCAO := 12.0
+const VEIOS := {Mundo.Bloco.COBRE: "veio_cobre", Mundo.Bloco.ESTANHO: "veio_estanho", Mundo.Bloco.FERRO: "veio_ferro"}
 
 var _mundo: Mundo
 var _originais: Dictionary = {}  # índice da célula -> {tipo, pos}
@@ -15,8 +16,10 @@ func montar(mundo: Mundo, semente: int) -> void:
 	_mundo = mundo
 	add_to_group("persistente")
 	for o: Dictionary in Gerador.objetos(semente, mundo.blocos):
+		if o["tipo"] is int:  # minério: o gerador dá o bloco do chão, o modelo fica em cima dele
+			o = {"tipo": VEIOS[o["tipo"]], "pos": o["pos"] + Vector3i.UP}
 		var pos: Vector3i = o["pos"]
-		if o["tipo"] is String and Vector2(pos.x - 64, pos.z - 64).length() > 2.5:
+		if Vector2(pos.x - 64, pos.z - 64).length() > 2.5:
 			_originais[Mundo.indice(pos)] = o
 	for i: int in _originais:
 		_criar(i)
@@ -63,6 +66,9 @@ func _lugar_livre(pos: Vector3i) -> bool:
 			return false
 	return true
 
+func _cabe(pos: Vector3i) -> bool:
+	return _mundo.solido(pos + Vector3i.DOWN) and not _mundo.solido(pos)
+
 func id_save() -> StringName:
 	return &"objetos"
 
@@ -85,6 +91,9 @@ func carregar(d: Dictionary) -> void:
 			_vivos[i].arrancar()
 			_vivos.erase(i)
 	for i: int in _originais:
+		# save de quando minério era bloco: já cavaram ali ou tem terra em cima
+		if VEIOS.values().has(_originais[i]["tipo"]) and not _cabe(_originais[i]["pos"]):
+			_removidos[i] = Jogo.tempo
 		if not _removidos.has(i):
 			_criar(i)
 	for par: Array in d.get("frutas", []):

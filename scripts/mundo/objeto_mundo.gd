@@ -6,10 +6,13 @@ signal destruido(objeto: ObjetoMundo)
 
 const DANO := [1, 2, 4, 6, 10]  # por tier; 0 = mão
 const FRUTA_VOLTA_S := 80.0
-# ferramenta = a que rende; exige = sem ela nem arranha; pega = item que E recolhe
+# ferramenta = a que rende; exige = sem ela nem arranha; tier = o mínimo dela; pega = item que E recolhe
 const TIPOS := {
 	"arvore": {"nome": "árvore", "vida": 24, "altura": 4, "ferramenta": "axe", "solta": {"madeira": 5, "cipo": 1}, "caixa": Vector3(1, 3.8, 1)},
 	"pedra": {"nome": "pedra", "vida": 24, "altura": 2, "ferramenta": "pick", "exige": true, "solta": {"pedra": 4}, "caixa": Vector3(1, 1.1, 1)},
+	"veio_cobre": {"nome": "veio de cobre", "vida": 24, "altura": 2, "ferramenta": "pick", "exige": true, "tier": 2, "solta": {"cobre": 3}, "caixa": Vector3(1, 1.1, 1)},
+	"veio_estanho": {"nome": "veio de estanho", "vida": 26, "altura": 2, "ferramenta": "pick", "exige": true, "tier": 2, "solta": {"estanho": 3}, "caixa": Vector3(1, 1.1, 1)},
+	"veio_ferro": {"nome": "veio de ferro", "vida": 30, "altura": 2, "ferramenta": "pick", "exige": true, "tier": 3, "solta": {"ferro": 3}, "caixa": Vector3(1, 1.1, 1)},
 	"arbusto": {"nome": "arbusto", "caixa": Vector3(1, 1, 1)},
 	"graveto": {"nome": "graveto", "pega": "graveto", "caixa": Vector3(.8, .35, .8)},
 	"pedrinha": {"nome": "pedra", "pega": "pedra", "caixa": Vector3(.7, .35, .7)},
@@ -39,7 +42,7 @@ func dados() -> Dictionary:
 func _visual() -> void:
 	var m := MeshInstance3D.new()
 	m.mesh = Modelos.malha(tipo)
-	m.rotation.y = fmod(celula.x * 2.1 + celula.z * 3.7, TAU) if not solido or tipo == "arvore" else 0.0
+	m.rotation.y = fmod(celula.x * 2.1 + celula.z * 3.7, TAU) if tipo != "pedra" else 0.0
 	add_child(m)
 	if tipo == "arbusto":
 		_frutas = MeshInstance3D.new()
@@ -102,8 +105,9 @@ func golpear(item: StringName) -> String:
 	if not dados().has("vida"):
 		return ""
 	var certa: bool = info.get("tool", "") == dados()["ferramenta"]
-	if dados().get("exige", false) and not certa:
-		return "Precisa de uma picareta na mão"
+	var minimo := int(dados().get("tier", 0))
+	if dados().get("exige", false) and (not certa or int(info["tier"]) < minimo):
+		return "Precisa de " + (Dados.nome(StringName("picareta%d" % minimo)).to_lower() if minimo > 0 else "uma picareta na mão")
 	vida -= DANO[int(info.get("tier", 0))] if certa else 1
 	if vida <= 0:
 		for id: String in dados()["solta"]:
