@@ -82,6 +82,7 @@ Por causa do co-op: a conta de energia, máquina e esteira fica num lugar só, s
 - [ ] Virada do tempo.
 
 ## M10 Final
+**Em aberto (24/12/2026):** vai ter um final, mas ainda não se sabe se é o portal, um boss ou outra coisa. O dono planeja depois, junto com magia. Não preparar nada de portal até lá.
 - [ ] Portal e escolha.
 - [ ] Desempenho em PC fraco (novo): só foi medido num M4.
 - [ ] Exportar pra Windows, Linux e macOS.
@@ -92,7 +93,7 @@ Por causa do co-op: a conta de energia, máquina e esteira fica num lugar só, s
 | decidido em 24/12/2026 | O que se perde ao desmaiar? | **metade de cada pilha cai onde você desmaiou e dá pra buscar; ferramenta nunca** |
 | decidido em 24/12/2026 | Multiplayer? | **co-op, mais pra frente** (marco Co-op) |
 | decidido em 24/12/2026 | Como a energia chega na máquina? | **fio esticado de poste em poste, como no Immersive Engineering** |
-| antes do M8 | O que só a automação dá conta? | – |
+| quando o final for planejado | O que só a automação dá conta? | não amarrar no portal |
 | antes da R16 | Jornada e receitas são da ilha ou de cada um? | da ilha |
 | antes da R15 | Amigo machuca amigo? | não |
 | antes do M8 | Veio minerado volta? | não volta: a caverna repõe |
