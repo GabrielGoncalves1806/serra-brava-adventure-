@@ -90,12 +90,12 @@ func test_fogueira_protege_a_noite_toda() -> bool:
 
 func test_caca_coelho_antes_do_jogador() -> bool:
 	_montar(160.0)
-	var coelho := fauna.criar("coelho", MEIO + Vector3(20, 0, 0))
+	fauna.criar("coelho", MEIO + Vector3(20, 0, 0))
 	fauna.criar("lobo", MEIO + Vector3(26, 0, 0))
 	fauna._lobo_em = 99999.0
 	_passar(40.0)
 	var carne := Jogo.drops.lista().filter(func(d: Drop) -> bool: return d.id == &"carne").size()
-	var certo := carne == 1 and not is_instance_valid(coelho) or carne == 1
+	var certo := carne == 1
 	if not certo:
 		print("carne no chão: ", carne)
 	_limpar()
