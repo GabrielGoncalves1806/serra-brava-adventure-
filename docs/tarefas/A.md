@@ -94,6 +94,7 @@ Fazer: os objetivos 8, 9 e 10 deixam de ser "em breve" e contam ação de verdad
 Não fazer: objetivo novo.
 
 ## A11 Som das máquinas
-Pode mexer: `referencia/sons/gerar.py`, `scripts/sistemas/sons.gd`, `scripts/sistemas/estrutura.gd`, `assets/sons/serra.ogg`, `assets/sons/serra.ogg.import`, `assets/sons/roda.ogg`, `assets/sons/roda.ogg.import`, `assets/sons/motor.ogg`, `assets/sons/motor.ogg.import`, `assets/sons/fio_1.wav`, `assets/sons/fio_1.wav.import`
-Fazer: roda rangendo na água, serra, motor do gerador e da bomba, e o estalo de prender o fio. Só soa trabalhando.
+Teste: `tests/test_som_de_tudo.gd`
+Pode mexer: `referencia/sons/gerar.py`, `scripts/sistemas/sons.gd`, `scripts/sistemas/engenho.gd`, `scripts/mundo/lascas.gd`, `scripts/jogador/fiacao.gd`, `assets/sons/serra.ogg`, `assets/sons/serra.ogg.import`, `assets/sons/roda.ogg`, `assets/sons/roda.ogg.import`, `assets/sons/motor.ogg`, `assets/sons/motor.ogg.import`, `assets/sons/fio_1.wav`, `assets/sons/fio_1.wav.import`
+Fazer: roda rangendo na água, serra, motor do gerador e da bomba, e o estalo de prender o fio. Só soa trabalhando. Bater em construção nova soa pelo material dela (hoje dá erro).
 Na mão: de fone, ande em volta da linha de produção.

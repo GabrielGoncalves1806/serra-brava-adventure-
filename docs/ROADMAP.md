@@ -64,7 +64,7 @@ Por causa do co-op: a conta de energia, máquina e esteira fica num lugar só, s
 - [x] (A7) Baú e esteira.
 - [x] (A8) Bomba e calha: planta irrigada cresce 1,8×.
 - [x] (A9) Gerador: energia longe do rio.
-- [ ] (A10, A11) Jornada e som.
+- [ ] (A10 feita, A11) Jornada e som.
 - [ ] Algo que só a automação dá conta (novo): `JOGO.md` promete e não tem mecanismo.
 
 ## M8 Cavar
