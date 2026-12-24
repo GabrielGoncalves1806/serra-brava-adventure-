@@ -3,6 +3,8 @@ class_name Engenho
 # A parte viva de uma construção: o que gira quando ela trabalha e o isolador onde o fio prende.
 
 const ALTURA_DO_ISOLADOR := 0.28
+# laço, volume (dB), até onde se ouve (m), tom
+const SOM := {"roda_agua": ["roda", -7.0, 22.0, 1.0], "serraria": ["serra", -12.0, 22.0, 1.0], "gerador": ["motor", -8.0, 24.0, 1.0], "bomba": ["motor", -15.0, 14.0, 0.72]}
 
 var _dona: Estrutura
 var _gira: MeshInstance3D
@@ -12,6 +14,7 @@ var _embalo := 0.0  # 0 = parada, 1 = no ritmo dela
 var _po: CPUParticles3D
 var _fumaca: Fogo
 var _lampada: MeshInstance3D
+var _som: AudioStreamPlayer3D
 var _mastro: MeshInstance3D  # só de quem já existia sem energia
 
 static func precisa(tipo: String) -> bool:
@@ -42,6 +45,10 @@ func _init(dona: Estrutura) -> void:
 		else:
 			add_child(isolador)
 
+	if SOM.has(dona.tipo):
+		var s: Array = SOM[dona.tipo]
+		_som = Sons.laco(s[0], s[1], s[2])
+		add_child(_som)
 	if dona.tipo == "serraria":
 		_po = _serragem()
 		add_child(_po)
@@ -72,6 +79,10 @@ func _process(dt: float) -> void:
 		_fumaca.soltar_fumaca(trabalha)
 		_lampada.visible = trabalha
 	_embalo = move_toward(_embalo, 1.0 if trabalha else 0.0, dt * 0.8)
+	if _som != null:  # pega embalo e perde junto com o que gira
+		_som.stream_paused = _embalo <= 0
+		_som.pitch_scale = SOM[_dona.tipo][3] * lerpf(0.55, 1.0, _embalo)
+		_som.volume_db = SOM[_dona.tipo][1] + linear_to_db(maxf(_embalo, 0.01))
 	if _embalo > 0:
 		_gira.rotate_object_local(_eixo, _voltas * TAU * _embalo * dt)
 

@@ -193,6 +193,12 @@ def ferido(v):
 def fabricar(v):
     return soma(.75, (golpe_madeira(0), 0, .6), (golpe_madeira(1), .17, .75), (golpe_metal(0), .36, .4))
 
+def fio(v):
+    """Presilha que fecha e o cobre esticando."""
+    estala = lambda: ruido(.05, 1800, 8000) * cai(.05, .004) + ressoa(.05, [(1900, .008, .6), (3100, .005, .4)])
+    corda = desliza(.45, [(0, 520), (.05, 610), (.45, 590)], (1, .5, .3, .15), (17, .012)) * cai(.45, .10)
+    return borda(soma(.6, (estala(), 0, .8), (estala(), .07, 1), (corda, .08, .35)), .001, .08)
+
 def sino(f, s=1.2):
     return borda(ressoa(s, [(f, .42, 1), (f * 2, .24, .35), (f * 3.01, .12, .16), (f * 4.2, .05, .1)]), .004, .1)
 
@@ -237,11 +243,46 @@ def noite(v):
         lados += x[:, None] * [np.sqrt(1 - lado), np.sqrt(lado)]
     return lados + .05 * ruido(s, 90, 420)[:, None]
 
+def roda(v):
+    """Pá batendo na água e madeira rangendo, uma volta de oito pás."""
+    s = 8
+    x = .10 * ruido(s, 300, 1800)
+    for i in range(8):
+        por(x, ruido(.7, 260, 2200) * np.hanning(int(.7 * TAXA)) ** 1.5, i * s / 8 + sorte.uniform(-.04, .04) + .05, sorte.uniform(.35, .55), True)
+        for _ in range(3):
+            f = sorte.uniform(380, 800)
+            por(x, borda(desliza(.06, [(0, f), (.06, f * 1.5)]) * cai(.06, .02)), i * s / 8 + sorte.uniform(.2, .8), .08, True)
+    for em in [1.35, 3.4, 5.45, 7.3]:
+        f = sorte.uniform(150, 210)
+        range_ = desliza(.55, [(0, f), (.3, f * 1.35), (.55, f * 1.1)], (1, .7, .5, .35, .25)) * np.hanning(int(.55 * TAXA))
+        por(x, range_ * (.6 + .4 * np.sign(np.sin(2 * np.pi * 31 * tempo(.55)))), em, .11, True)
+    return x
+
+def serra(v):
+    """Disco girando; os dentes pegam a madeira de tempo em tempo."""
+    s = 5
+    t = tempo(s)
+    pega = np.clip(.5 + .9 * np.sin(2 * np.pi * 2 * t / s - 1), 0, 1)
+    zumbe = sum(a * np.sin(2 * np.pi * f * t) for f, a in [(120, .5), (240, .35), (361, .2), (722, .10)])
+    canta = np.sin(2 * np.pi * 1480 * t + 2.2 * np.sin(2 * np.pi * 24 * t)) * .10
+    return .30 * zumbe + canta * (.4 + pega) + ruido(s, 1400, 5200) * (.10 + .42 * pega) + ruido(s, 200, 700) * .22 * pega
+
+def motor(v):
+    """Pistão lento: batida grave, escape e uma válvula."""
+    s = 4
+    x = .05 * ruido(s, 90, 500)
+    batidas = 28
+    for i in range(batidas):
+        em = i * s / batidas
+        por(x, ressoa(.13, [(62, .045, 1), (118, .03, .5)]) + .5 * ruido(.13, 120, 900) * cai(.13, .03), em, .85 if i % 2 else 1, True)
+        por(x, ruido(.03, 1500, 4500) * cai(.03, .005), em + .06, .16, True)
+    return x
+
 
 EFEITOS = {passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2,
     quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
-    pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1}
-LACOS = [fogo, agua, noite]
+    pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1}
+LACOS = [fogo, agua, noite, roda, serra, motor]
 
 
 def gravar(x, destino, qualidade="4"):

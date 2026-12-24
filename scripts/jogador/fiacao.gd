@@ -27,7 +27,7 @@ func clicar() -> String:
 		return "Aí não tem onde prender o fio"
 	if de == null:
 		de = ate
-		Sons.tocar("colocar", ate.ponta())
+		Sons.tocar("fio", ate.ponta())
 		Eventos.aviso.emit("Preso. Agora clique na outra ponta")
 		return ""
 	if ate == de:
@@ -36,7 +36,7 @@ func clicar() -> String:
 	var problema := Pedidos.aplicar({"tipo": &"ligar", "quem": _jogador, "item": _jogador.mao(), "celula": de.celula, "ate": ate.celula}, atender)
 	if problema == "":
 		de = null
-		Sons.tocar("colocar", ate.ponta())
+		Sons.tocar("fio", ate.ponta())
 	return problema
 
 # Prende ou, se já tinha fio entre as duas, solta e devolve o rolo.

@@ -12,10 +12,12 @@ const LISTA := {
 	"mordida": [1, 0, 0.10, 30], "uivo": [1, -6, 0.08, 120], "lobo": [1, -4, 0.10, 40], "javali": [1, -1, 0.10, 40],
 	"coelho": [1, -10, 0.12, 30], "cervo": [1, -3, 0.08, 40],
 	"pegar": [1, -9, 0.10, 20], "colocar": [1, -2, 0.08, 25], "comer": [1, -4, 0.08, 20], "ferido": [1, -4, 0.06, 20],
-	"fabricar": [1, -4, 0.04, 20], "objetivo": [1, -4, 0.0, 20],
+	"fabricar": [1, -4, 0.04, 20], "fio": [1, -4, 0.08, 25], "objetivo": [1, -4, 0.0, 20],
 }
 const MATERIAL := {
 	"arvore": "madeira", "cerca": "madeira", "oficina": "madeira", "fornalha": "pedra", "fogueira": "pedra", "canteiro": "terra",
+	"roda_agua": "madeira", "poste": "madeira", "serraria": "madeira", "bau": "madeira", "calha": "madeira",
+	"gerador": "metal", "bomba": "metal", "esteira": "metal",
 	"veio_cobre": "metal", "veio_estanho": "metal", "veio_ferro": "metal",
 	"coelho": "bicho", "cervo": "bicho", "javali": "bicho", "lobo": "bicho",
 }
