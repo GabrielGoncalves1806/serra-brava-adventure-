@@ -35,7 +35,7 @@ Não fazer: energia.
 ## A3 Energia
 Ler: CONTRATOS §Energia, §Fabrica.
 Teste: `tests/test_energia.gd`
-Pode mexer: `scripts/sistemas/energia.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/construcao.gd`, `scripts/nucleo/Jogo.gd`, `scripts/nucleo/principal.gd`, `scripts/nucleo/Eventos.gd`, `data/itens.json`
+Pode mexer: `scripts/sistemas/energia.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/construcao.gd`, `scripts/nucleo/Jogo.gd`, `scripts/nucleo/principal.gd`, `data/itens.json`, `referencia/modelos/poste.json`, `assets/modelos/poste.glb`, `assets/modelos/poste.glb.import`
 Fazer: fonte → fio → máquina. Poste, roda e máquina têm ponta de fio; um rolo liga duas pontas a até 12 m, sem chão no meio.
 Pronto quando: ligar, quebrar o poste do meio (desliga) e religar. Quebrar devolve o fio. Salva e volta igual.
 Não fazer: watts, sobrecarga, perda na distância.
@@ -43,7 +43,7 @@ Não fazer: watts, sobrecarga, perda na distância.
 ## A4 Esticar o fio
 Ler: CONTRATOS §Pedidos.
 Teste: `tests/test_fio_na_mao.gd`
-Pode mexer: `scripts/jogador/fiacao.gd`, `scripts/jogador/jogador.gd`, `scripts/nucleo/pedidos.gd`, `scripts/sistemas/fios.gd`, `scripts/sistemas/energia.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/estrutura.gd`, `scripts/mundo/modelos.gd`, `scripts/mundo/mira.gd`, `referencia/modelos/poste.json`, `referencia/modelos/isolador.json`, `referencia/modelos/roda_apoio.json`, `assets/modelos/poste.glb`, `assets/modelos/poste.glb.import`, `assets/modelos/isolador.glb`, `assets/modelos/isolador.glb.import`, `assets/modelos/roda_apoio.glb`, `assets/modelos/roda_apoio.glb.import`
+Pode mexer: `scripts/jogador/fiacao.gd`, `scripts/jogador/jogador.gd`, `scripts/nucleo/pedidos.gd`, `scripts/sistemas/fios.gd`, `scripts/sistemas/energia.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/estrutura.gd`, `scripts/mundo/modelos.gd`, `scripts/sistemas/engenho.gd`, `scripts/sistemas/fio.gdshader`, `referencia/modelos/isolador.json`, `referencia/modelos/roda_apoio.json`, `assets/icones/poste.png`, `assets/icones/poste.png.import`, `assets/modelos/isolador.glb`, `assets/modelos/isolador.glb.import`, `assets/modelos/roda_apoio.glb`, `assets/modelos/roda_apoio.glb.import`
 Fazer: com o fio na mão, clique direito numa ponta e depois na outra. O fio acompanha a mão até o segundo clique, verde ou vermelho, com o motivo. Repetir numa ligação que já existe solta o fio e devolve o rolo. O fio pende com barriga. A roda gira na correnteza.
 Na mão: leve energia da roda até longe do rio com 3 postes.
 Não fazer: choque, tirar fio com ferramenta.

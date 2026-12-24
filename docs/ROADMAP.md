@@ -58,7 +58,7 @@ Etapa 2, rede, depois do M7:
 ## M7 Automatizar (tarefas em `tarefas/A.md`)
 Por causa do co-op: a conta de energia, máquina e esteira fica num lugar só, separada do desenho.
 - [x] (A1) Rio (novo): a roda d'água pede água corrente, e a ilha não tinha.
-- [ ] (A2) Construção que ocupa mais de uma célula (novo).
+- [x] (A2) Construção que ocupa mais de uma célula (novo).
 - [ ] (A3, A4) Energia: roda d'água, poste e fio esticado de poste em poste.
 - [ ] (A5, A6) Serraria, depois fornalha automática.
 - [ ] (A7) Baú e esteira.
