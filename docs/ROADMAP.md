@@ -67,6 +67,7 @@ Revisto em 24/12/2026, com o levantamento da POC, dos documentos e do código. O
 | Quando | Pergunta | Sugestão |
 |---|---|---|
 | decidido em 24/12/2026 | O que se perde ao desmaiar? | **metade de cada pilha cai onde você desmaiou e dá pra buscar; ferramenta nunca** |
+| decidido em 24/12/2026 | Multiplayer? | **co-op, mais pra frente**; o cuidado que o M7 precisa ter está em `IDEIAS.md` |
 | antes do M7 | Máquina ligada por contato ou por raio, como na POC? | por contato |
 | antes do M8 | Veio minerado volta? | não volta: a caverna repõe |
 | antes do M9 | Peso do combate nas dungeons | – |
