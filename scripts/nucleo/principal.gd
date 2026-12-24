@@ -2,8 +2,13 @@ extends Node3D
 class_name Principal
 # Monta a partida inteira por código.
 
+# cor do horizonte (e da neblina) e do alto do céu
 const CEU := Color("#9fc9d8")
-const CEU_NOITE := Color("#0d1526")
+const CEU_ALTO := Color("#4a8fc4")
+const CEU_NOITE := Color("#17223c")
+const CEU_NOITE_ALTO := Color("#070b18")
+const BRASA := Color("#ff9550")
+const SOL_BAIXO := 0.1  # altura do sol, em radianos, ao nascer e ao se pôr
 
 var visao: VisaoMundo
 var objetos: Objetos
@@ -13,6 +18,7 @@ var mochila: Mochila
 var pausa: Pausa
 var _sol: DirectionalLight3D
 var _ambiente: Environment
+var _ceu := ShaderMaterial.new()
 
 func _ready() -> void:
 	_luz()
@@ -62,24 +68,29 @@ func _exit_tree() -> void:
 
 func _luz() -> void:
 	_sol = DirectionalLight3D.new()
-	_sol.rotation = Vector3(-0.95, -0.6, 0)
-	_sol.light_color = Color("#fff1d6")
-	_sol.light_energy = 0.95
 	_sol.shadow_enabled = true
 	_sol.directional_shadow_max_distance = 70.0
 	add_child(_sol)
 	_ambiente = Environment.new()
-	_ambiente.background_mode = Environment.BG_COLOR
-	_ambiente.background_color = CEU
+	_ceu.shader = load("res://scripts/nucleo/ceu.gdshader")
+	_ambiente.background_mode = Environment.BG_SKY
+	_ambiente.sky = Sky.new()
+	_ambiente.sky.sky_material = _ceu
+	_ambiente.sky.radiance_size = Sky.RADIANCE_SIZE_32
+	_ambiente.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	_ambiente.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	_ambiente.ambient_light_color = Color("#cfe3ee")
-	_ambiente.ambient_light_energy = 0.55
+	_ambiente.ssao_enabled = true
+	_ambiente.ssao_radius = 0.9
+	_ambiente.ssao_intensity = 1.8
+	_ambiente.ssao_light_affect = 0.2
+	_ambiente.glow_enabled = true
+	_ambiente.glow_intensity = 0.5
+	_ambiente.glow_hdr_threshold = 1.1
 	_ambiente.fog_enabled = true
 	_ambiente.fog_mode = Environment.FOG_MODE_DEPTH
-	_ambiente.fog_light_color = CEU
 	_ambiente.fog_depth_begin = 50.0
 	_ambiente.fog_depth_end = 140.0
-	_ambiente.fog_sky_affect = 1.0
+	_ambiente.fog_sky_affect = 0.0  # o céu já nasce da cor da neblina no horizonte
 	var no := WorldEnvironment.new()
 	no.environment = _ambiente
 	add_child(no)
@@ -89,8 +100,18 @@ func _process(_dt: float) -> void:
 	var f := fmod(Jogo.tempo, dia) / dia  # 0 = manhã, 0.65 = anoitece, 1 = manhã de novo
 	var claro := 1.0 - smoothstep(0.60, 0.68, f) + smoothstep(0.94, 0.99, f)
 	var giro := f / 0.65 if f < 0.65 else (1.0 if f < 0.8 else 0.0)
-	_sol.rotation.x = lerpf(-0.5, -2.6, giro)
-	_sol.light_energy = lerpf(0.05, 0.95, claro)
-	_ambiente.ambient_light_energy = lerpf(0.2, 0.55, claro)
-	_ambiente.background_color = CEU_NOITE.lerp(CEU, claro)
-	_ambiente.fog_light_color = _ambiente.background_color
+	var poente := 1.0 - smoothstep(0.01, 0.10, f) + smoothstep(0.93, 0.97, f) + smoothstep(0.50, 0.61, f) * (1.0 - smoothstep(0.64, 0.70, f))
+	# o caminho do sol é meio deitado, pra sempre ter sombra e parede iluminada
+	_sol.basis = Basis(Vector3.UP, -0.6) * Basis(Vector3.BACK, 0.5) * Basis(Vector3.RIGHT, -lerpf(SOL_BAIXO, PI - SOL_BAIXO, giro))
+	_sol.light_color = Color("#fff1d6").lerp(Color("#ffb476"), poente)
+	_sol.light_energy = lerpf(0.05, 0.95 + 0.25 * poente, claro)
+	_ambiente.ambient_light_color = Color("#8ea6dc").lerp(Color("#cfe3ee").lerp(Color("#ecd3c6"), poente * 0.6), claro)
+	_ambiente.ambient_light_energy = lerpf(0.26, 0.6, claro)
+	var horizonte := CEU_NOITE.lerp(CEU, claro)
+	_ambiente.fog_light_color = horizonte.lerp(BRASA, poente * 0.45)
+	_ceu.set_shader_parameter("horizonte", horizonte)
+	_ceu.set_shader_parameter("alto", CEU_NOITE_ALTO.lerp(CEU_ALTO, claro))
+	_ceu.set_shader_parameter("brasa", BRASA)
+	_ceu.set_shader_parameter("sol", _sol.basis.z)
+	_ceu.set_shader_parameter("poente", poente)
+	_ceu.set_shader_parameter("noite", 1.0 - claro)
