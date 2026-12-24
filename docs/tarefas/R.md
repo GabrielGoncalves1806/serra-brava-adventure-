@@ -31,9 +31,13 @@ Prova: teste com duas pessoas disputando um item: só uma fica com ele.
 Não fazer: dividir a pilha.
 
 ## R4 Quem fez
-Pode mexer: `scripts/jogador/acoes.gd`, `scripts/jogador/interacao.gd`, `scripts/mundo/objeto_mundo.gd`, `scripts/sistemas/estrutura.gd`
-Fazer: golpear, colocar e interagir recebem quem fez, em vez de ler `Jogo.jogador` e `Jogo.inventario`. Muda a assinatura de `golpear` em CONTRATOS: atualizar ao preparar.
-Prova: a segunda pessoa pega um graveto e ele entra na mochila dela.
+Ler: CONTRATOS §Interagivel, §ObjetoMundo.
+Pode mexer: `scripts/jogador/acoes.gd`, `scripts/jogador/interacao.gd`, `scripts/jogador/jogador.gd`, `scripts/mundo/objeto_mundo.gd`, `scripts/sistemas/estrutura.gd`
+Fazer:
+- `Acoes.golpear(alvo, quem)`, `Acoes.colocar(alvo, quem)`, `ObjetoMundo.golpear(item, quem)` e `interagir(quem)` usam a mochila, o fôlego e a posição de `quem`. `Jogador` passa `self`.
+- `quem` é opcional: `null` = o jogador desta máquina, lendo `Jogo.jogador` e `Jogo.inventario` como hoje. Os testes e `Construcao.quebrar` chamam sem ele e continuam valendo sem mudança.
+- Aviso, som de pegar e tela de estação só aparecem se quem fez é o jogador desta máquina.
+Prova: a segunda pessoa pega um graveto e ele entra na mochila dela, sem aviso na minha tela.
 Não fazer: pedido.
 
 ## R5 Pedido de quebrar e colocar
@@ -43,12 +47,12 @@ Prova: pedido longe demais ou com item errado é recusado e não gasta nada.
 Não fazer: rede, os outros pedidos.
 
 ## R6 Pedido do resto
-Pode mexer: `scripts/nucleo/pedidos.gd`, `scripts/jogador/interacao.gd`, `scripts/jogador/jogador.gd`
+Pode mexer: `scripts/nucleo/pedidos.gd`, `scripts/jogador/acoes.gd`, `scripts/jogador/interacao.gd`, `scripts/jogador/jogador.gd`
 Fazer: bater em objeto e em bicho, pegar, colher, arar, semear e largar passam por `Pedidos`. Depois desta, nada fora dele muda o mundo por causa de um clique.
 Prova: um teste por tipo de pedido.
 
 ## R7 Menu aberto não é jogo parado
-Pode mexer: `scripts/nucleo/Jogo.gd`, `scripts/ui/mochila.gd`, `scripts/ui/pausa.gd`, `scripts/jogador/jogador.gd`, `scripts/nucleo/controle.gd`
+Pode mexer: `scripts/nucleo/Jogo.gd`, `scripts/ui/mochila.gd`, `scripts/ui/pausa.gd`, `scripts/ui/jornada.gd`, `scripts/ui/painel_objetivo.gd`, `scripts/ui/dicas.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/camera_rig.gd`, `scripts/nucleo/controle.gd`
 Fazer: separar "estou num menu" (boneco parado, cursor solto) de "o tempo parou". Sozinho, as duas coisas juntas, como hoje. Uma chave liga o modo em que só a primeira vale.
 Prova: com a chave ligada, mochila aberta e o relógio andando.
 Não fazer: mudar a pausa de quem joga sozinho.

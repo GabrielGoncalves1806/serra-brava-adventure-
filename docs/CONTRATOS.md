@@ -84,7 +84,7 @@ Bicho novo = uma linha em `Animal.ESPECIES` e o GLB com as partes `corpo`, `cabe
 
 ## Interagivel (qualquer nó no grupo `interagivel`)
     func texto_acao() -> String     # "" = nada a fazer agora
-    func interagir(jogador: Node) -> void
+    func interagir(quem: Node) -> void   # null = o jogador desta máquina
 
 ## Inventario (`itens/inventario.gd`, RefCounted)
     const TAMANHO := 24   # 0..5 são a barra rápida
@@ -111,7 +111,7 @@ Receita: `{id, saida, qtd, custo:{id:n}, estacao, requer_objetivo}`. Libera por 
 
 ## ObjetoMundo (`mundo/objeto_mundo.gd`) e Estrutura (`sistemas/estrutura.gd`)
 Tudo que fica fincado numa célula. Tipo novo = uma linha em `TIPOS` (natureza) ou `ESTRUTURAS` (construção) e o modelo em `mundo/modelos.gd`.
-    func golpear(item: StringName) -> String   # "" ou o motivo de não funcionar
+    func golpear(item: StringName, quem: Jogador = null) -> String   # "" ou o motivo de não funcionar; null = o jogador desta máquina
 
 ## Construcao (`sistemas/construcao.gd`)
     func pode_colocar(id: StringName, p: Vector3i) -> String   # "" = pode
