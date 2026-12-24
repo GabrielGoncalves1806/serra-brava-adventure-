@@ -12,14 +12,27 @@ No `project.godot` o caminho leva `*` na frente; sem ele o nome não vira global
   `bloco_mudou(p: Vector3i)`, `inventario_mudou()`, `aviso(texto: String)`, `item_fabricado(id: StringName)`, `construido(id: StringName, p: Vector3i)`, `dia_mudou(dia: int)`, `estacao_aberta(estacao: StringName)`, `ferido(dano: float)`, `extraiu(id: StringName)`, `plantou(cultura: String)`, `objetivo_concluido(id: String)`, `jornada_mudou()`
 - `Dados` – `item(id: StringName) -> Dictionary`, `receitas() -> Array`, `objetivos() -> Array`, `const_(chave: String) -> Variant`, `nome(id) -> String`, `icone(id) -> Texture2D`
 - `Jogo` – `semente: int`, `mundo: Mundo`, `jogador: Jogador`, `inventario: Inventario`, `drops: Drops`, `construcao: Construcao`, `fauna: Fauna`, `tempo: float` (segundos jogados), `concluidos: Array` (ids de objetivo; quem escreve é a `Progressao`), `progressao: Progressao`, `pausado: bool`, `pausar(valor: bool)`
-- `Salvar` – `salvar() -> Error`, `carregar() -> bool`, `novo(semente: int) -> void`
+- `Salvar` – `salvar() -> Error`, `carregar() -> bool`, `partidas() -> Array[Dictionary]`, `comecar(nome: String, semente: int) -> void`, `abrir(qual: String) -> bool`, `apagar(qual: String) -> void`
 
 ## Persistência
 Todo sistema com estado entra no grupo `persistente` e tem:
 `id_save() -> StringName`, `salvar() -> Dictionary`, `carregar(d: Dictionary) -> void`.
-Arquivo `user://save.json`: `{"versao":1,"semente":n,"sistemas":{id_save: dados}}`.
+Um arquivo por partida em `user://partidas/`: `{"versao":1,"nome":s,"semente":n,"sistemas":{id_save: dados}}`. O `user://save.json` de antes das partidas vale como mais uma.
+`partidas()`: `{caminho, nome, dia, quando, serve}`, da última jogada pra mais velha; `serve = false` = quebrada ou de outra versão. Listar nunca mexe em arquivo.
 Quem monta a partida é `nucleo/principal.gd`. Teste usa arquivo próprio, nunca o save de verdade.
 Grava em `save.tmp` e renomeia. Versão desconhecida: não sobrescreve.
+
+## Opcoes (`nucleo/opcoes.gd`, tudo estático)
+    static func pegar(chave: String) -> Variant   # geral, efeitos, musica (0..1), sensibilidade, inverter_y, campo_visao
+    static func mudar(chave: String, valor: Variant) -> void   # vale na hora
+    static func guardar() -> void                 # user://opcoes.cfg, fora do save
+Canais de áudio: `Efeitos` e `Musica`, em `default_bus_layout.tres`.
+
+## Sons (`sistemas/sons.gd`)
+    static func tocar(nome: String, onde := Vector3.INF) -> void   # INF = sem lugar; sem cena montada, não faz nada
+    static func golpe(tipo: String, onde: Vector3, quebrou: bool) -> void   # tipo de objeto, bicho ou material
+    static func laco(nome: String, volume: float, alcance: float) -> AudioStreamPlayer3D   # som contínuo pra pendurar num nó
+Som novo = uma linha em `LISTA` e `assets/sons/<nome>_1.wav` (até `_n`, sorteado).
 
 ## Blocos
 `enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA }`
@@ -131,3 +144,6 @@ Um item por segmento. `var dir: Vector3i`. `func receber(id) -> bool`, `func ava
 
 ## Teclas (InputMap)
 WASD mover · Shift correr · clique esq. quebrar/usar item · clique dir. colocar · E interagir · Tab inventário · 1–6 e scroll barra · Shift+scroll zoom (3ª e de cima) · botão do meio girar (de cima) · V câmera · J jornada · Q largar item · R gira a construção · F5 salvar · F6 carregar · Esc fechar/pausar
+
+Controle: analógico esq. mover (apertar = correr) · analógico dir. olhar (apertar = câmera) · RT quebrar/usar · LT colocar · A interagir · B largar · X girar a construção · Y mochila · LB/RB barra · direcional ↑↓ zoom · Back jornada · Start pausar.
+Com o cursor solto: analógico esq. move o cursor, A clica, B fecha, analógico dir. rola. Na visão de cima o analógico dir. move o cursor e LB+analógico dir. gira.
