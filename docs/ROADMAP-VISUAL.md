@@ -33,6 +33,6 @@ Uma tarefa por vez, nesta ordem. Os detalhes estão em `docs/tarefas/V.md`.
 - [x] V10 Barras de vida, fome e fôlego
 
 ## Marco 6: Volta pro roadmap grande
-- [ ] T5.4 Animais e T5.5 Lobos (`docs/tarefas/M5.md`, ainda sem preparar)
+Segue em `docs/ROADMAP.md`, a partir do M5.
 
 Fechar cada uma: `./tools/checar.sh V1`, teste na mão, `[x]` aqui e commit. Só então a próxima.
