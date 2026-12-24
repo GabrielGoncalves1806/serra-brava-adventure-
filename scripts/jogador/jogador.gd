@@ -36,6 +36,7 @@ var _dir := Vector3.ZERO
 var _correndo := false
 
 func montar(mundo: Mundo) -> void:
+	status.local = true
 	super(mundo)
 	camera_rig = CameraRig.new()
 	camera_rig.mundo = mundo

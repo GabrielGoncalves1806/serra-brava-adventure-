@@ -2,6 +2,7 @@ extends Node
 class_name Status
 # Conta de vida e fome do jogador.
 
+var local := false  # só a máquina dona deste status simula e salva
 var vida := 100.0
 var fome := 100.0
 
@@ -15,7 +16,8 @@ const COMIDA := {
 }
 
 func _ready() -> void:
-	add_to_group("persistente")
+	if local:
+		add_to_group("persistente")
 
 func id_save() -> StringName:
 	return &"status"
@@ -28,7 +30,8 @@ func carregar(d: Dictionary) -> void:
 	fome = d.get("fome", 100.0)
 
 func _process(dt: float) -> void:
-	passar(dt)
+	if local:
+		passar(dt)
 
 func passar(dt: float) -> void:
 	fome = clamp(fome - Dados.const_("fome_por_s") * dt, 0.0, 100.0)

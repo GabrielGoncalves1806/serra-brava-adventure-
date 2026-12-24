@@ -32,4 +32,5 @@ func _pular_pra(p: Vector3) -> void:
 
 func ferir(dano: float) -> void:
 	status.vida = maxf(0.0, status.vida - dano)
-	Eventos.ferido.emit(dano)
+	if self == Jogo.jogador:
+		Eventos.ferido.emit(dano)
