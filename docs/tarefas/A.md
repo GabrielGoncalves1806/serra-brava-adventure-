@@ -77,8 +77,8 @@ Não fazer: esteira que sobe, divisor, filtro.
 
 ## A8 Bomba e calha
 Teste: `tests/test_irrigacao.gd`
-Pode mexer: `scripts/sistemas/energia.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/construcao.gd`, `scripts/mundo/modelos.gd`, `data/itens.json`, `data/receitas.json`, `referencia/modelos/bomba.json`, `referencia/modelos/calha_meio.json`, `referencia/modelos/calha_braco.json`, `referencia/modelos/calha_tampa.json`, `assets/modelos/bomba.glb`, `assets/modelos/bomba.glb.import`, `assets/modelos/calha_meio.glb`, `assets/modelos/calha_meio.glb.import`, `assets/modelos/calha_braco.glb`, `assets/modelos/calha_braco.glb.import`, `assets/modelos/calha_tampa.glb`, `assets/modelos/calha_tampa.glb.import`
-Fazer: bomba encostada na água e com energia enche as calhas ligadas nela. Canteiro encostado em calha com água cresce 1,8× mais rápido.
+Pode mexer: `scripts/sistemas/energia.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/construcao.gd`, `scripts/mundo/modelos.gd`, `data/itens.json`, `data/receitas.json`, `assets/icones/bomba.png`, `assets/icones/bomba.png.import`, `assets/icones/calha.png`, `assets/icones/calha.png.import`, `referencia/modelos/bomba.json`, `referencia/modelos/calha_meio.json`, `referencia/modelos/calha_braco.json`, `referencia/modelos/calha_tampa.json`, `assets/modelos/bomba.glb`, `assets/modelos/bomba.glb.import`, `assets/modelos/calha_meio.glb`, `assets/modelos/calha_meio.glb.import`, `assets/modelos/calha_braco.glb`, `assets/modelos/calha_braco.glb.import`, `assets/modelos/calha_tampa.glb`, `assets/modelos/calha_tampa.glb.import`
+Fazer: bomba encostada na água e com energia enche as calhas ligadas nela. A água sobe e desce um degrau por vez, com cascatinha. Canteiro encostado em calha com água cresce 1,8× mais rápido, e a terra escurece.
 Não fazer: secar, encher balde.
 
 ## A9 Gerador
