@@ -5,7 +5,7 @@ Embaixo da ilha tem salas em três andares, ligadas por túneis em que dá pra a
 ## K1 Cavernas
 Ler: CONTRATOS §Terreno, §Gerador, §Cavernas.
 Teste: `tests/test_cavernas.gd`
-Pode mexer: `scripts/mundo/cavernas.gd`, `scripts/mundo/terreno.gd`, `scripts/mundo/gerador.gd`
+Pode mexer: `scripts/mundo/cavernas.gd`, `scripts/mundo/tuneis.gd`, `scripts/mundo/terreno.gd`, `scripts/mundo/gerador.gd`
 Fazer:
 - De 4 a 6 bocas por ilha, no campo, na mata e na serra. Nenhuma a menos de 16 m do começo, e pelo menos uma a menos de 75 m dele.
 - Três andares de salas (raso, médio, fundo), todas ligadas, com chão que sobe e desce um bloco por vez.

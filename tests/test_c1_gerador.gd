@@ -10,21 +10,24 @@ func test_usa_o_enum_do_mundo() -> bool:
 func test_colunas_sem_buraco() -> bool:
 	for semente in [12345, 777]:
 		var blocos := Gerador.gerar(semente)
+		var vazios := Terreno.da(semente).cavernas.vazios
 		for x in TAM:
 			for z in TAM:
-				if not _coluna_certa(blocos, x, z):
+				if not _coluna_certa(blocos, x, z, vazios, Terreno.da(semente).cavernas.rampas):
 					return false
 	return true
 
-func _coluna_certa(blocos: PackedByteArray, x: int, z: int) -> bool:
+func _coluna_certa(blocos: PackedByteArray, x: int, z: int, vazios: Dictionary, rampas: Dictionary) -> bool:
 	var topo := 63
 	while topo > 0 and _id(blocos, x, topo, z) == Mundo.Bloco.AR:
 		topo -= 1
 	var no_mar := _id(blocos, x, topo, z) == Mundo.Bloco.AGUA
-	if no_mar and topo != Mundo.NIVEL_AGUA or not no_mar and topo < Mundo.NIVEL_AGUA:  # a margem do rio fica rente à água
+	if no_mar and topo != Mundo.NIVEL_AGUA or not no_mar and topo < Mundo.NIVEL_AGUA and not rampas.has(x + z * TAM):  # a margem do rio fica rente à água
 		print("Altura errada em x=", x, " z=", z, ": ", topo)
 		return false
 	for y in range(topo + 1):
+		if vazios.has(Mundo.indice(Vector3i(x, y, z))):
+			continue  # caverna
 		var esperado := Mundo.Bloco.PEDRA
 		if no_mar and y == topo:
 			esperado = Mundo.Bloco.AGUA
