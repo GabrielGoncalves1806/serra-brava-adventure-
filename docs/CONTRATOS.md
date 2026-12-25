@@ -101,6 +101,11 @@ Planejadas pelo `Terreno`, depois das cavernas; o `Gerador` põe os blocos e os 
     static func construir(mundo: Mundo, c: Vector3i, tetos := PackedByteArray(), funda: Malha = null) -> ArrayMesh   # só faces expostas; null se vazio
 Com `tetos` (o topo mais baixo em volta de cada coluna), as faces sem luz do dia vão pra `funda`, e não pra malha devolvida.
 
+## MalhaAgua (`mundo/malha_agua.gd`)
+    static func construir(mundo: Mundo, c: Vector3i, tetos := PackedByteArray(), funda: Malha = null) -> ArrayMesh   # null se não tem
+    static func canto(mundo: Mundo, x: int, y: int, z: int) -> float   # altura da água no canto (x, z) da camada y, 0 a 1
+`tetos` e `funda` como na MalhaChunk. A cor do vértice é recado pro shader: `rg` = pra onde corre, `b` = quanto a onda mexe nele, `a` = 1 fonte, 0,5 corrente na altura do rio, 0 corrente mais embaixo.
+
 ## CorpoVoxel (`jogador/corpo_voxel.gd`, extends Node3D)
     var largura := 0.6
     var altura := 1.8
