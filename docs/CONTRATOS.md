@@ -48,6 +48,7 @@ Som novo = uma linha em `LISTA` e `assets/sons/<nome>_1.wav` (até `_n`, sortead
     func barra(p: Vector3i) -> bool         # o corpo não passa: sólido, objeto sólido ou borda do mapa
     var ocupados: Dictionary                # Vector3i -> ObjetoMundo fincado ali
     func bioma(p: Vector3) -> int           # Terreno.Bioma
+    func fundo(p: Vector3) -> float         # metros de rocha acima; 0 = vê o céu
     func correnteza(p: Vector3i) -> Vector3i   # pra onde o rio corre ali; ZERO = água parada ou não é água
     func altura(x: int, z: int) -> int      # y do primeiro ar acima do sólido mais alto
 Save: só os blocos diferentes do gerado.
