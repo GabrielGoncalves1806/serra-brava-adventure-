@@ -187,6 +187,11 @@ Os três têm: `aceita(id) -> bool`, `inserir(id, n) -> int` (a sobra), `tirar(i
     Maquina: var entrada: Dictionary, var saida: Dictionary, func processar(dt: float, ligada: bool) -> bool, func motivo(ligada: bool) -> String   # "" = trabalhando
     Esteira: var item: StringName, var andou: float (0..1), var dir: Vector3i. Um item por segmento.
 
+## Toque (`ui/toque.gd`)
+`Toque.usando` (estático): no celular, ou no PC com `-- --toque`. `Toque.mira`: o último dedo no mundo, que na visão de cima faz o papel do cursor. `Toque.recuo()`: folga dos lados, por causa do corte da tela.
+`centro(nome) -> Vector2` e `lugar(nome) -> Rect2`: onde está um botão: `direcional`, `agir`, `quebrar`, `girar`, `pular`, `usar`, `mochila`, `camera`, `pausa`, `objetivo`, `slot0` a `slot5`. `a_vista(nome) -> bool`. `arrumar(tela: Vector2)` põe todos no lugar.
+Como o controle, só traduz dedo pra ação ou tecla que já existe. No jogo o dedo não vira mouse; nos menus vira.
+
 ## Teclas (InputMap)
 WASD mover · Espaço pular/nadar · Shift correr · clique esq. quebrar/usar item · clique dir. colocar · E interagir · Tab inventário · 1–6 e scroll barra · Shift+scroll zoom (3ª e de cima) · botão do meio girar (de cima) · V câmera · J jornada · Q largar item · R gira a construção · F5 salvar · F6 carregar · Esc fechar/pausar
 
