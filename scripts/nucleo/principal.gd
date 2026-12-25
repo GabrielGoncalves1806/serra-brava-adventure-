@@ -126,6 +126,7 @@ func desenhar_com(q: Dictionary) -> void:
 	jogador.camera_rig.camera.far = minf(CameraRig.LONGE, _vista + 6.0)
 	objetos.ver_ate(q["miudo"], q["fundo"])
 	relva.ver_ate(q["relva"])
+	Pintura.usar(q["pintura_leve"], visao.material_agua())
 
 func _exit_tree() -> void:
 	get_viewport().scaling_3d_scale = 1.0

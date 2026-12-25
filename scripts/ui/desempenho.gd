@@ -8,6 +8,7 @@ const ARQUIVO := "user://desempenho.txt"
 # nome e o que muda em relação ao Leve
 const PASSOS := [
 	["Leve", {}],
+	["Leve, com a pintura do PC", {"pintura_leve": false}],
 	["Leve, resolução cheia", {"escala": 1.0}],
 	["Leve, sem sombra do sol", {"sombra": 0.0}],
 	["Leve, sem mato", {"relva": 0.0}],

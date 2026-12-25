@@ -40,6 +40,9 @@ func refazer_tudo() -> void:
 	_medir_alturas(_topo)
 	_fila.encher()
 
+func material_agua() -> ShaderMaterial:
+	return _mar
+
 func terminar() -> void:
 	_montar_ate(INF)
 

@@ -1,0 +1,12 @@
+extends RefCounted
+class_name Pintura
+# Troca os shaders do chão, dos modelos, do mato e da água entre os do PC e os de celular. Os materiais são os mesmos.
+
+const DESENHO := "res://assets/chao_leve.png"
+
+static func usar(leve: bool, agua: ShaderMaterial) -> void:
+	for par: Array in [[MalhaChunk.material_chao(), "chao"], [Malha.material(), "modelo"], [Malha.material_polido(), "modelo"], [Relva.material(), "relva"], [agua, "agua"]]:
+		var m: ShaderMaterial = par[0]
+		m.shader = load("res://scripts/mundo/%s%s.gdshader" % [par[1], "_leve" if leve else ""])
+		if leve and par[1] in ["chao", "agua"]:
+			m.set_shader_parameter("camadas", load(DESENHO))
