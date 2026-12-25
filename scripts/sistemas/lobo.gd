@@ -1,13 +1,15 @@
 extends Animal
 class_name Lobo
-# Só anda no escuro, de noite ou na mata fechada: caça coelho e cervo, ataca o jogador e tem pavor de fogueira.
+# De noite anda em todo lugar; de dia, em matilha, na mata e na serra. Caça coelho e cervo, ataca gente e tem pavor de fogueira.
 
 const FARO := 15.0
 const DESISTE := 23.0
 const BEIRA_DA_LUZ := 6.8  # daqui pra dentro ele contorna em vez de entrar
 const VOLTA := 1.6
 const FOGE_DO_DIA := 5.0
-const SOME_DE_DIA := 18.0
+const SOME_DE_DIA := 28.0
+const LARGA := 30.0        # de dia, quem está mais longe que isto escapou
+const PACIENCIA_S := 45.0  # de dia, sem morder ninguém
 const MORDE_PRESA := 1.25
 const MORDE_A_CADA := 1.3
 const BOTE_NA_PRESA := 1.25
@@ -17,6 +19,9 @@ const PERTO_DEMAIS := 8.0  # e nesse tempo só ataca gente daqui pra dentro
 var _presa: Animal
 var _cheio := 0.0
 var _morde_em := 0.0
+var _indo := false         # a matilha foi embora
+var _sem_morder := 0.0
+var _acertos := 0
 
 func _decidir(dt: float) -> Vector3:
 	_cheio = maxf(0.0, _cheio - dt)
@@ -25,7 +30,10 @@ func _decidir(dt: float) -> Vector3:
 	if pessoa == null:
 		return Vector3.ZERO
 	var jogador := pessoa.corpo.position
-	if not fauna.escuro(corpo.position):
+	if _cansou(pessoa, dt):
+		for outro in _matilha():
+			outro._indo = true
+	if _indo or not fauna.terra_de_lobo(corpo.position) or fauna.sobra(self):
 		estado = Estado.FOGE
 		foge_de = jogador
 		if _ate(jogador).length() > SOME_DE_DIA:
@@ -48,6 +56,22 @@ func _decidir(dt: float) -> Vector3:
 		quer = _longe_de(fogo).rotated(Vector3.UP, PI / 2.0 * _lado) * VOLTA
 	return quer
 
+# De dia a caçada tem fim: a pessoa saiu da terra deles, sumiu de vista, ou não deixou morder.
+func _cansou(pessoa: Pessoa, dt: float) -> bool:
+	_sem_morder = 0.0 if ataque.acertos != _acertos or Relogio.e_noite() else _sem_morder + dt
+	_acertos = ataque.acertos
+	if Relogio.e_noite():
+		return false
+	return not fauna.terra_de_lobo(pessoa.corpo.position) or _ate(pessoa.corpo.position).length() > LARGA \
+		or _matilha().all(func(l: Lobo) -> bool: return l._sem_morder > PACIENCIA_S)
+
+func _matilha() -> Array[Lobo]:
+	var lista: Array[Lobo] = [self]
+	for a in fauna.bichos:
+		if a is Lobo and a != self and bando != 0 and a.bando == bando:
+			lista.append(a)
+	return lista
+
 func _farejar() -> void:
 	if _presa != null and (not is_instance_valid(_presa) or _presa.vida <= 0 or _ate(_presa.corpo.position).length() > DESISTE):
 		_presa = null
@@ -65,7 +89,8 @@ func _cacar() -> Vector3:
 			_morde_em = MORDE_A_CADA
 			_presa.apanhar(MORDE_PRESA, corpo.position, 1.0, false)
 			if _presa.vida <= 0:
-				_cheio = CHEIO_S
-				_presa = null
+				for outro in _matilha():
+					outro._cheio = CHEIO_S
+					outro._presa = null
 		return Vector3.ZERO
 	return falta.normalized() * dados()["cacando"]

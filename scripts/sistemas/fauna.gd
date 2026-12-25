@@ -6,7 +6,9 @@ const MAXIMO := 10
 const SOME_A := 45.0
 const LOBOS_MAX := 6
 const MEDO_DE_LOBO := 7.5
-const LOBOS_DE_DIA := 2
+const MATILHA := 3              # de dia, no máximo
+const UIVO_ANTES_S := 4.0       # de dia, uivam e só depois chegam
+const ENTRE_MATILHAS := [100.0, 150.0]  # s sem lobo nenhum até a próxima
 const SORTEIO := {
 	Terreno.Bioma.CAMPO: ["coelho", "coelho", "cervo", "javali"],
 	Terreno.Bioma.MATA: ["cervo", "cervo", "javali"],
@@ -19,6 +21,8 @@ var sorte := RandomNumberGenerator.new()
 var _mundo: Mundo
 var _nasce_em := 0.0
 var _lobo_em := 0.0
+var _matilha_em := 12.0
+var _uivou_de: Variant = null
 var _bandos := 0
 
 func montar(mundo: Mundo) -> void:
@@ -45,20 +49,57 @@ func _physics_process(dt: float) -> void:
 		if bichos.size() - _lobos() < MAXIMO - 2:
 			var tipos: Array = SORTEIO.get(_mundo.bioma(_pessoa_para_nascer().corpo.position), SORTEIO[Terreno.Bioma.CAMPO])
 			_nascer_bando(tipos[sorte.randi() % tipos.size()])
-	_lobo_em -= dt
-	if _lobo_em <= 0 and _lobos() < (mini(1 + Relogio.dia(), LOBOS_MAX) if Relogio.e_noite() else LOBOS_DE_DIA):
-		var pessoa := _pessoa_para_nascer()
-		if not escuro(pessoa.corpo.position):
-			return
-		_lobo_em = Dados.const_("lobo_surge_cada_s") * (1.0 if Relogio.e_noite() else 4.0)
-		var onde: Variant = lugar(pessoa.corpo.position, 14.0, 18.0, 9.0, 14.0)
-		if onde != null and escuro(onde):
-			criar("lobo", onde)
-			Sons.tocar("uivo", onde)
+	if Relogio.e_noite():
+		_lobo_da_noite(dt)
+	else:
+		_matilha_do_dia(dt)
 
-# Onde lobo anda: em qualquer lugar de noite, e na mata fechada sempre.
-func escuro(p: Vector3) -> bool:
-	return Relogio.e_noite() or _mundo.bioma(p) == Terreno.Bioma.MATA
+func _lobo_da_noite(dt: float) -> void:
+	_uivou_de = null
+	_matilha_em = maxf(_matilha_em, 40.0)
+	_lobo_em -= dt
+	if _lobo_em > 0 or _lobos() >= mini(1 + Relogio.dia(), LOBOS_MAX):
+		return
+	_lobo_em = Dados.const_("lobo_surge_cada_s")
+	var onde: Variant = lugar(_pessoa_para_nascer().corpo.position, 14.0, 18.0, 9.0, 14.0)
+	if onde != null:
+		criar("lobo", onde)
+		Sons.tocar("uivo", onde)
+
+# Só conta o tempo com gente na terra deles e nenhum lobo por aí.
+func _matilha_do_dia(dt: float) -> void:
+	var pessoa := _pessoa_para_nascer()
+	if _lobos() > 0 or not terra_de_lobo(pessoa.corpo.position):
+		_uivou_de = null
+		return
+	_matilha_em -= dt
+	if _matilha_em > UIVO_ANTES_S:
+		return
+	if _uivou_de == null:
+		_matilha_em = UIVO_ANTES_S
+		_uivou_de = lugar(pessoa.corpo.position, 16.0, 20.0, 9.0, 16.0)
+		if _uivou_de == null or not terra_de_lobo(_uivou_de):
+			_uivou_de = null
+			_matilha_em += 1.0
+			return
+		Sons.tocar("uivo", _uivou_de)
+	if _matilha_em > 0:
+		return
+	var longe := _distancia(_uivou_de, pessoa.corpo.position)
+	if longe > 12.0 and longe < 26.0:
+		_nascer_bando("lobo", _uivou_de)
+		_matilha_em = sorte.randf_range(ENTRE_MATILHAS[0], ENTRE_MATILHAS[1])
+	else:  # a pessoa andou: procura outro canto
+		_matilha_em = UIVO_ANTES_S
+	_uivou_de = null
+
+# Onde lobo anda: em qualquer lugar de noite, e na mata e na serra sempre.
+func terra_de_lobo(p: Vector3) -> bool:
+	return Relogio.e_noite() or _mundo.bioma(p) in [Terreno.Bioma.MATA, Terreno.Bioma.SERRA]
+
+# Lobo da noite que passou do que cabe de dia.
+func sobra(l: Lobo) -> bool:
+	return not Relogio.e_noite() and bichos.filter(func(a: Animal) -> bool: return a is Lobo).find(l) >= MATILHA
 
 func _lobos() -> int:
 	return bichos.filter(func(a: Animal) -> bool: return a is Lobo).size()
@@ -67,13 +108,13 @@ func sumir(a: Animal) -> void:
 	bichos.erase(a)
 	a.queue_free()
 
-func _nascer_bando(especie: String) -> void:
-	var pessoa := _pessoa_para_nascer()
-	var primeiro: Variant = lugar(pessoa.corpo.position, 10.0, 32.0, 5.0, 10.0)
+func _nascer_bando(especie: String, primeiro: Variant = null) -> void:
+	if primeiro == null:
+		primeiro = lugar(_pessoa_para_nascer().corpo.position, 10.0, 32.0, 5.0, 10.0)
 	if primeiro == null:
 		return
 	_bandos += 1
-	for i in 2 if especie == "javali" else sorte.randi_range(2, 3):
+	for i in 2 if especie == "javali" or especie == "lobo" and Relogio.dia() == 1 else sorte.randi_range(2, 3):
 		var onde: Variant = primeiro if i == 0 else lugar(primeiro, 1.4, 3.6, 5.0, 10.0)
 		if onde != null and bichos.size() - _lobos() < MAXIMO:
 			var a := criar(especie, onde)

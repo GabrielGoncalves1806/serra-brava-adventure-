@@ -15,6 +15,7 @@ var fase := Fase.NADA
 var p := 0.0              # de 0 a 1, dentro da fase
 var rumo := Vector3.ZERO  # pra onde bate, no plano
 var golpe: Dictionary
+var acertos := 0
 var _folga := 0.0
 var _de := Vector3.ZERO   # de onde bateu: a área não anda com o bicho
 var _ja: Array[Pessoa] = []  # quem este golpe já pegou, ou errou rolando
@@ -87,6 +88,7 @@ func _pegar() -> void:
 		if not pessoa.intocavel():
 			Sons.tocar("mordida", _dono.corpo.position)
 			pessoa.ferir(golpe["dano"])
+			acertos += 1
 
 # Está na área, que cresce até o alcance enquanto ele bate, e sem parede no meio.
 func pega(pessoa: Pessoa) -> bool:
