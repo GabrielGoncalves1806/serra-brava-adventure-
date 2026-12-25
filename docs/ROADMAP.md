@@ -88,7 +88,7 @@ Por causa do co-op: a conta de energia, máquina e esteira fica num lugar só, s
 - [ ] Dividir pilha com o dedo; iPhone.
 
 ## Água (pedido em 25/12/2026; tarefas em `tarefas/G.md`)
-- [x] (G1) A água escorre, cai e seca, como no Minecraft. **Falta o dono testar no aparelho.**
+- [x] (G1) A água escorre, cai e seca, como no Minecraft. **Instalado no aparelho do dono em 25/12/2026: 33,6 a 36 quadros por segundo no rio. Falta ele jogar.**
 - [x] (G2) A corrente e a queda desenhadas, no PC e no celular.
 - [x] (G3) O que a água faz: empurra, carrega item e leva tocha.
 - [x] (G4) Som da corrente; junco e nenúfar no lugar certo.
