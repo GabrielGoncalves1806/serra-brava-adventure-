@@ -24,7 +24,8 @@ func _process(dt: float) -> void:
 		salvar()
 
 func _notification(o_que: int) -> void:
-	if o_que == NOTIFICATION_WM_CLOSE_REQUEST and automatico:
+	# no celular o app vai pro fundo e o sistema pode matar sem avisar
+	if o_que in [NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_PAUSED] and automatico:
 		salvar()
 
 func salvar() -> Error:

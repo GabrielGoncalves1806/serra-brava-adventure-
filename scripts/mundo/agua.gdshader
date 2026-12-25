@@ -72,6 +72,12 @@ float superficie(vec2 p, vec2 rumo, float corre) {
 	return corre > 0.01 ? mix(o, corredeira(p, rumo), corre) : o;
 }
 
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+const float GAMA = 1.0;  // no OpenGL a conta de luz é em sRGB
+#else
+const float GAMA = 2.2;
+#endif
+
 void vertex() {
 	lugar = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	// na beirada do mapa tudo assenta, pra emendar com o mar de fora, que é uma placa só
@@ -103,7 +109,7 @@ void fragment() {
 
 	vec3 inclina = vec3(superficie(p + vec2(0.0625, 0.0), rumo, corre) - o, 0.0, superficie(p + vec2(0.0, 0.0625), rumo, corre) - o) * perto;
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(-inclina.x * 1.2, 1.0, -inclina.z * 1.2)), 0.0)).xyz);
-	ALBEDO = pow(clamp(cor, 0.0, 1.0), vec3(2.2));
+	ALBEDO = pow(clamp(cor, 0.0, 1.0), vec3(GAMA));
 	ALPHA = opaco;
 	ROUGHNESS = mix(0.32, 0.9, espuma);
 	SPECULAR = 0.5;

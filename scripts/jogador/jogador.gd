@@ -164,7 +164,7 @@ func _agir(dt: float) -> void:
 	_golpe = maxf(0, _golpe - dt / 0.35)
 	var problema := ""
 	# de cima o mouse é livre: clique na barra não é golpe
-	if camera_rig.modo == CameraRig.Modo.CIMA and get_viewport().gui_get_hovered_control() != null:
+	if camera_rig.modo == CameraRig.Modo.CIMA and not Toque.usando and get_viewport().gui_get_hovered_control() != null:
 		return
 	if _espera_golpe <= 0 and Input.is_action_pressed("quebrar") and Dados.item(mao()).has("food"):
 		_espera_golpe = 0.9

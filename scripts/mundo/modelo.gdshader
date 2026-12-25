@@ -10,7 +10,7 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = mix(pow((COLOR.rgb + 0.055) / 1.055, vec3(2.4)), COLOR.rgb / 12.92, lessThan(COLOR.rgb, vec3(0.04045)));
+	ALBEDO = pra_linear(COLOR.rgb);
 	ROUGHNESS = aspereza;
 	AO = ceu(lugar);
 	AO_LIGHT_AFFECT = 0.0;

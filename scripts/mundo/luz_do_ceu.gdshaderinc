@@ -12,3 +12,12 @@ float ceu(vec3 p) {
 	topo = min(topo, texture(alturas, uv - vec2(0.0, PASSO)).r);
 	return max(1.0 - smoothstep(1.0, 6.5, topo * 255.0 - p.y), 0.05);  // um fiapo, só pra dar vulto
 }
+
+// A cor chega em sRGB. No OpenGL (celular antigo) o Godot faz a conta de luz em sRGB mesmo: converter lá escurece tudo.
+vec3 pra_linear(vec3 c) {
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	return c;
+#else
+	return mix(pow((c + 0.055) / 1.055, vec3(2.4)), c / 12.92, lessThan(c, vec3(0.04045)));
+#endif
+}

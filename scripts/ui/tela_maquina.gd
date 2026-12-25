@@ -181,7 +181,7 @@ func _atualizar() -> void:
 		var bau: Bau = Jogo.fabrica.peca(_estrutura)
 		for i in dentro.size():
 			dentro[i].mostrar(bau.slots.slots[i], false)
-		_dizer("Shift+clique manda direto pro outro lado", Color(1, 1, 1, 0.65))
+		_dizer("Toque pega e larga" if Toque.usando else "Shift+clique manda direto pro outro lado", Color(1, 1, 1, 0.65))
 		return
 	var m: Maquina = Jogo.fabrica.peca(_estrutura)
 	var entram := Maquina.lista(m.tipo, "entra").size()

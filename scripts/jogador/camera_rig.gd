@@ -73,7 +73,7 @@ func ajustar_lente() -> void:
 
 # O cursor só fica solto na visão de cima e com o jogo pausado.
 func soltar_ou_prender_mouse() -> void:
-	var preso := modo != Modo.CIMA and not Jogo.pausado
+	var preso := modo != Modo.CIMA and not Jogo.pausado and not Toque.usando
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if preso else Input.MOUSE_MODE_VISIBLE
 
 # (0,-1) = frente da câmera; (1,0) = direita.
@@ -83,7 +83,7 @@ func direcao(entrada: Vector2) -> Vector3:
 # Pra onde o jogador aponta: o cursor na visão de cima, o centro da tela nas outras.
 func raio_mira() -> Dictionary:
 	if modo == Modo.CIMA and DisplayServer.get_name() != "headless":
-		var mouse := get_viewport().get_mouse_position()
+		var mouse := Toque.mira if Toque.usando else get_viewport().get_mouse_position()
 		return {"origem": camera.project_ray_origin(mouse), "dir": camera.project_ray_normal(mouse)}
 	var dir := -camera.global_basis.z
 	# na 3ª começa junto do jogador, senão a mira pega o que está atrás dele

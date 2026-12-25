@@ -14,6 +14,7 @@ var visao: VisaoMundo
 var objetos: Objetos
 var jogador: Jogador
 var barra: Barra
+var toque: Toque  # só no celular
 var mochila: Mochila
 var tela_maquina: TelaMaquina
 var pausa: Pausa
@@ -21,6 +22,7 @@ var _sol: DirectionalLight3D
 var _ambiente: Environment
 var _ceu := ShaderMaterial.new()
 var _clima := Clima.new()
+var _opengl := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 
 func _ready() -> void:
 	Opcoes.carregar()
@@ -65,6 +67,10 @@ func _ready() -> void:
 	barra = Barra.new()
 	barra.montar(jogador)
 	add_child(barra)
+	if Toque.usando:
+		toque = Toque.new()
+		toque.montar(barra)
+		add_child(toque)
 	pausa = Pausa.new()
 	add_child(pausa)
 	mochila = Mochila.new()  # depois da pausa: recebe o Esc primeiro
@@ -139,6 +145,10 @@ func _process(_dt: float) -> void:
 	_sol.light_specular = 0.5 * claro  # senão o sol escondido brilha no mar a noite toda
 	_ambiente.ambient_light_color = Color("#8ea6dc").lerp(Color("#cfe3ee").lerp(Color("#ecd3c6"), poente * 0.6), claro)
 	_ambiente.ambient_light_energy = lerpf(0.26, 0.6, claro) * _clima.ambiente
+	if _opengl:  # lá as luzes se somam em sRGB: as mesmas forças estourariam no sol e apagariam na sombra
+		var sombra := pow(_ambiente.ambient_light_energy, 1.0 / 2.2)
+		_sol.light_energy = pow(_ambiente.ambient_light_energy + _sol.light_energy, 1.0 / 2.2) - sombra
+		_ambiente.ambient_light_energy = sombra
 	var horizonte := CEU_NOITE.lerp(CEU, claro)
 	# mistura em cor linear, igual o shader do céu faz; senão a neblina fica cinza no fim do entardecer
 	var da_hora := horizonte.srgb_to_linear().lerp(BRASA.srgb_to_linear(), poente * 0.6).linear_to_srgb()

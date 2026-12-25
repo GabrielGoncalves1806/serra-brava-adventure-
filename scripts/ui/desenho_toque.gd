@@ -1,0 +1,66 @@
+extends Control
+class_name DesenhoToque
+# Um botão redondo do Toque: madeira, borda e um desenho, ou a figura do item com o verbo embaixo. Só desenha.
+
+# traços numa folha de 30 × 30
+const TRACOS := {
+	"pular": [[7, 16, 15, 8, 23, 16], [15, 9, 15, 21], [8, 25, 22, 25]],
+	"pausa": [[11, 8, 11, 22], [19, 8, 19, 22]],
+	"camera": [[4, 10, 9, 10, 11, 7, 19, 7, 21, 10, 26, 10, 26, 23, 4, 23, 4, 10], [19, 16, 17, 19.5, 13, 19.5, 11, 16, 13, 12.5, 17, 12.5, 19, 16]],
+	"mochila": [[7, 25, 7, 14, 10, 9, 20, 9, 23, 14, 23, 25, 7, 25], [11, 9, 11, 5, 19, 5, 19, 9], [11, 25, 11, 18, 19, 18, 19, 25]],
+	"girar": [[23, 11, 19, 7.5, 13, 7, 8, 10.5, 6.5, 16, 9, 21.5, 14.5, 23.5, 20, 21.5, 22.5, 17], [23.5, 5, 23, 11, 17, 11]],
+	"direcional": [[13, 4.5, 15, 2.5, 17, 4.5], [13, 25.5, 15, 27.5, 17, 25.5], [4.5, 13, 2.5, 15, 4.5, 17], [25.5, 13, 27.5, 15, 25.5, 17]],
+}
+const FUNDO := Color("#2a1c12cc")
+const FOLEGO := Color("#5fcf74")
+
+var tracos := ""
+var figura: Texture2D
+var texto := ""
+var destaque := false
+var apertado := false
+var pino := Vector2.ZERO  # só o direcional: quanto o dedo empurrou, em pixels
+var folego := 1.0
+var _antes := []
+
+func _init(desenho: String, lado: float, ouro := false) -> void:
+	tracos = desenho
+	destaque = ouro
+	size = Vector2(lado, lado)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+func _process(_dt: float) -> void:
+	var agora := [figura, texto, apertado, pino, snappedf(folego, 0.01)]
+	if agora != _antes:
+		_antes = agora
+		queue_redraw()
+
+func _draw() -> void:
+	var meio := size / 2.0
+	var raio := size.x / 2.0
+	var direcional := tracos == "direcional"
+	draw_circle(meio, raio, Color("#1a120c88") if direcional else (FUNDO.lightened(0.25) if apertado else FUNDO), true, -1.0, true)
+	if direcional:
+		draw_arc(meio, raio - 5.0, 0, TAU, 64, Color("#1a120ccc"), 10.0, true)
+		if folego > 0.005:
+			draw_arc(meio, raio - 5.0, -PI / 2.0, -PI / 2.0 + TAU * folego, 64, FOLEGO, 7.0, true)
+	else:
+		draw_arc(meio, raio - 2.0, 0, TAU, 64, Estilo.OURO if destaque or apertado else Estilo.BORDA, 4.0, true)
+	if TRACOS.has(tracos):
+		var folha := size.x * (0.9 if direcional else 0.56)
+		for linha: Array in TRACOS[tracos]:
+			var pontos := PackedVector2Array()
+			for k in range(0, linha.size(), 2):
+				pontos.append(meio + (Vector2(linha[k], linha[k + 1]) / 30.0 - Vector2(0.5, 0.5)) * folha)
+			draw_polyline(pontos, Color(Estilo.CREME, 0.7 if direcional else 1.0), 4.5, true)
+	if direcional:
+		draw_circle(meio + pino, raio * 0.43, Color("#4a3524"), true, -1.0, true)
+		draw_arc(meio + pino, raio * 0.43, 0, TAU, 48, Estilo.FRACO, 5.0, true)
+	if figura != null:
+		var lado := size.x * 0.52
+		draw_texture_rect(figura, Rect2(meio - Vector2(lado / 2.0, lado * 0.68), Vector2(lado, lado)), false)
+	if texto != "":
+		var letra := 23 if figura != null or destaque else 21
+		var y := size.y * 0.83 if figura != null else meio.y + letra * 0.36
+		draw_string(ThemeDB.fallback_font, Vector2(0, y), texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, letra, Estilo.CREME)

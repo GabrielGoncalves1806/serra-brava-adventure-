@@ -10,6 +10,12 @@ const vec2 VENTO = vec2(0.86, 0.5);
 const float ENCOLHE_DE = 55.0;
 const float ENCOLHE_ATE = 80.0;
 
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+const float GAMA = 1.0;  // no OpenGL a conta de luz é em sRGB
+#else
+const float GAMA = 2.2;
+#endif
+
 varying vec3 tinta;
 
 void vertex() {
@@ -26,7 +32,7 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = pow(COLOR.rgb * tinta, vec3(2.2));
+	ALBEDO = pow(COLOR.rgb * tinta, vec3(GAMA));
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }

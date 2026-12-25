@@ -5,6 +5,7 @@ class_name Barra
 var jogador: Jogador
 var slots: Array[Slot] = []
 var acao := Button.new()
+var painel := PainelObjetivo.new()
 var mensagem := Label.new()
 var _na_mao := Label.new()  # o nome do item que acabou de ir pra mão
 var _mao: StringName = &""
@@ -41,11 +42,13 @@ func montar(dono: Jogador) -> void:
 	Medidor.pintar(_vida, Color("#ffd166"))
 	acao.focus_mode = Control.FOCUS_NONE
 	acao.pressed.connect(func() -> void: jogador.interacao.interagir())
+	var lado := 82 if Toque.usando else 64  # o dedo é mais gordo que o mouse
 	var linha := HBoxContainer.new()
 	linha.add_theme_constant_override("separation", 6)
 	for i in Inventario.BARRA:
-		var s := Slot.new(64)
-		s.numerar(i + 1)
+		var s := Slot.new(lado)
+		if not Toque.usando:
+			s.numerar(i + 1)
 		s.pressed.connect(jogador.selecionar.bind(i))
 		slots.append(s)
 		linha.add_child(s)
@@ -62,19 +65,27 @@ func montar(dono: Jogador) -> void:
 	_por(_mira, Control.PRESET_CENTER, 0)
 	_por(_vida, Control.PRESET_CENTER, 34)
 	_por(acao, Control.PRESET_CENTER, 70)
-	_por(mensagem, Control.PRESET_CENTER_BOTTOM, -136)
-	_por(_na_mao, Control.PRESET_CENTER_BOTTOM, -106)
+	_por(mensagem, Control.PRESET_CENTER_BOTTOM, -72 - lado)
+	_por(_na_mao, Control.PRESET_CENTER_BOTTOM, -42 - lado)
 	_por(moldura, Control.PRESET_CENTER_BOTTOM, -16)
-	_dia.position = Vector2(16, 10)
+	var recuo := Toque.recuo() - 16.0 if Toque.usando else 0.0
+	_dia.position = Vector2(16 + recuo, 10)
 	Estilo.contorno(_dia)
 	add_child(_dia)
 	_barra_folego.max_value = jogador.estamina_max
 	var y := 46
 	for m: Medidor in [_barra_vida, _barra_fome, _barra_folego, _barra_calor]:
-		m.position = Vector2(48, y)
+		m.position = Vector2(48 + recuo, y)
 		y += 30
 		add_child(m)
-	add_child(PainelObjetivo.new())
+	add_child(painel)
+	if Toque.usando:
+		painel.scale = Vector2.ONE * 1.25
+		for m: Medidor in [_barra_vida, _barra_fome, _barra_calor]:
+			m.scale = Vector2.ONE * 1.15
+		_barra_folego.visible = false  # está em volta do direcional
+		_barra_calor.position.y = _barra_folego.position.y
+		painel.offset_right = -recuo - 200.0  # os botões de câmera e pausa ficam no canto
 	add_child(Dicas.new(jogador))
 	Eventos.inventario_mudou.connect(atualizar)
 	Eventos.aviso.connect(avisar)
@@ -109,7 +120,7 @@ func _process(dt: float) -> void:
 	var no := jogador.interacao.alvo()
 	acao.visible = no != null
 	if no != null:
-		acao.text = ("A · " if Controle.usando else "E · ") + no.texto_acao()
+		acao.text = ("" if Toque.usando else "A · " if Controle.usando else "E · ") + no.texto_acao()
 	var vida := jogador.acoes.vida_restante(jogador.alvo)
 	_vida.visible = vida < 1.0
 	_vida.value = vida

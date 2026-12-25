@@ -33,10 +33,6 @@ float mancha(vec2 p) {
 		mix(sorte(ivec3(i + ivec2(0, 1), 9)), sorte(ivec3(i + ivec2(1, 1), 9)), f.x), f.y);
 }
 
-vec3 pra_linear(vec3 c) {
-	return mix(pow((c + 0.055) / 1.055, vec3(2.4)), c / 12.92, lessThan(c, vec3(0.04045)));
-}
-
 void vertex() {
 	lugar = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	lado = NORMAL;
