@@ -1,0 +1,160 @@
+extends Node3D
+class_name MaoDePerto
+# O braço direito e o que está na mão, na 1ª pessoa. Mora na câmera: x pro lado, y pra cima, -z pra frente.
+
+const PERTO := 0.16    # encolhida e colada no olho: parece do mesmo tamanho e não entra na parede
+const LENTE := 60.0   # campo de visão em que os lugares abaixo foram acertados
+const LUGAR := Vector3(0.40, -0.30, -0.74)
+const BRACO := Vector3(0.42, -0.62, 0.66)  # pra onde o antebraço vai, a partir da mão
+const CAMADA := 2     # a luz da tocha de verdade não pega aqui: colada na mão, ela estoura
+const TROCA_S := 0.22
+const POR_S := 0.24
+const COMER_S := 0.75
+# segura = altura do cabo que fica na mão; giro em graus. O cabo do modelo é +Y e a lâmina +X.
+const JEITO := {
+	"axe": {"segura": 0.17, "giro": Vector3(-16, 142, 10), "tam": 0.8},
+	"pick": {"segura": 0.17, "giro": Vector3(-16, 142, 8), "tam": 0.8},
+	"hoe": {"segura": 0.24, "giro": Vector3(-18, 142, 10), "tam": 0.74},
+	"spear": {"segura": 0.14, "giro": Vector3(-64, 0, 14), "tam": 0.6},
+	"tocha": {"segura": 0.24, "giro": Vector3(-14, 20, 8), "tam": 0.62},
+	"lampiao": {"segura": 0.5, "giro": Vector3(0, 25, 0), "tam": 0.54, "sobe": 0.22},
+}
+const NA_PALMA := 0.27  # a maior medida do que não tem cabo
+
+var _raiz := Node3D.new()
+var _braco := Node3D.new()  # a mão e o braço
+var _pulso := Node3D.new()  # o que ela segura gira mais que o braço
+var _luz := OmniLight3D.new()
+var _item := MeshInstance3D.new()
+var _manga: MeshInstance3D
+var _pele: MeshInstance3D
+var _id: StringName = &""
+var _quer: StringName = &""
+var _tipo := ""
+var _sobe := 0.0
+var _troca := 0.0  # 1 = acabou de trocar; 0 = no lugar. Os outros também acabam em 0
+var _pondo := 0.0
+var _comendo := 0.0
+var _passo := 0.0
+var _anda := 0.0
+var _relogio := 0.0
+var _olhar := Vector2.ZERO
+var _atraso := Vector2.ZERO
+
+func _init() -> void:
+	add_child(_raiz)
+	_raiz.add_child(_braco)
+	_braco.add_child(_pulso)
+	var braco := Node3D.new()
+	braco.basis = Basis.looking_at(-BRACO).scaled(Vector3.ONE * 0.82)
+	_braco.add_child(braco)
+	braco.add_child(_peca([[.13, .14, .14, 0, 0, 0, Boneco.SOMBRA], [.05, .06, .11, -.075, .03, -.015, Boneco.PELE], [.115, .125, .26, 0, 0, .19, Boneco.PELE]]))
+	_manga = _peca([[.17, .18, .06, 0, 0, .33, Boneco.CAMISA2], [.15, .16, .6, 0, 0, .65, Boneco.CAMISA]])
+	_pele = _peca([[.18, .19, .07, 0, 0, .11, Boneco.GOLA], [.165, .175, .8, 0, 0, .54, Boneco.PELO]])
+	for no: Node3D in [_manga, _pele]:
+		braco.add_child(no)
+	_item.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_item.layers = CAMADA
+	_pulso.add_child(_item)
+	_luz.light_cull_mask = CAMADA
+	_luz.position = Vector3(-0.08, 0.16, 0.02)
+	_luz.omni_range = 1.5
+	add_child(_luz)
+	agasalhar(false)
+
+func _peca(partes: Array) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.mesh = Malha.voxels(partes)
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.layers = CAMADA
+	return m
+
+func agasalhar(sim: bool) -> void:
+	_pele.visible = sim
+	_manga.visible = not sim
+
+# Só troca quando o gesto acaba: a última comida ainda vai até a boca.
+func equipar(id: StringName) -> void:
+	_quer = id
+
+func por() -> void:
+	if _comendo <= 0:
+		_pondo = 1.0
+
+func comer() -> void:
+	_comendo = 1.0
+
+func _trocar() -> void:
+	_id = _quer
+	_troca = 1.0
+	var dados := Dados.item(_id)
+	_tipo = dados.get("tool", "")
+	_luz.visible = dados.has("light")
+	if _luz.visible:
+		_tipo = String(_id)
+		_luz.light_color = Color("#c9baff") if _tipo == "lampiao" else Color("#ffb060")
+		_luz.light_energy = 0.35 if _tipo == "lampiao" else 0.55
+	_item.mesh = Modelos.item(_id) if _id != &"" else null
+	var jeito: Dictionary = JEITO.get(_tipo, {})
+	_sobe = jeito.get("sobe", 0.0)
+	if _item.mesh == null:
+		return
+	if jeito.is_empty():
+		var caixa := _item.mesh.get_aabb()
+		var base := Basis(Vector3.UP, 0.6).scaled(Vector3.ONE * NA_PALMA / caixa.get_longest_axis_size())
+		var meio := caixa.get_center()
+		_item.transform = Transform3D(base, Vector3(-0.03, 0.06, -0.05) - base * Vector3(meio.x, caixa.position.y, meio.z))
+		return
+	var giro: Vector3 = jeito["giro"] * PI / 180.0
+	var pose := (Basis(Vector3.BACK, giro.z) * Basis(Vector3.RIGHT, giro.x) * Basis(Vector3.UP, giro.y)).scaled(Vector3.ONE * jeito["tam"])
+	_item.transform = Transform3D(pose, -(pose * Vector3(0, jeito["segura"], 0)))
+
+# golpe: 1 no começo, 0 quando terminou. olhar: giro e inclinação da câmera.
+func animar(dt: float, andando: bool, correndo: bool, golpe: float, olhar: Vector2, lente: float) -> void:
+	_pondo = maxf(0.0, _pondo - dt / POR_S)
+	_comendo = maxf(0.0, _comendo - dt / COMER_S)
+	_troca = maxf(0.0, _troca - dt / TROCA_S)
+	if _quer != _id and _comendo <= 0 and _pondo <= 0:
+		_trocar()
+	var abre := tan(deg_to_rad(lente) / 2.0) / tan(deg_to_rad(LENTE) / 2.0)
+	_raiz.scale = Vector3(PERTO * abre, PERTO * abre, PERTO)
+	_relogio += dt
+	_passo += dt * (13.0 if correndo else 9.0) * float(andando)
+	_anda = lerpf(_anda, (1.7 if correndo else 1.0) if andando else 0.0, minf(1.0, dt * 9.0))
+	var virou := Vector2(wrapf(olhar.x - _olhar.x, -PI, PI), olhar.y - _olhar.y)
+	_olhar = olhar
+	_atraso = ((_atraso + virou) * exp(-11.0 * dt)).limit_length(0.3)
+	_raiz.rotation = Vector3(-_atraso.y, -_atraso.x, 0) * 0.35
+	var lugar := LUGAR + Vector3(0, _sobe, 0)
+	lugar += Vector3(sin(_passo) * 0.018, -absf(cos(_passo)) * 0.022, 0) * _anda
+	lugar.y += sin(_relogio * 1.8) * 0.004 - _troca * _troca * 0.45
+	_braco.position = lugar
+	_braco.rotation = Vector3.ZERO
+	_pulso.rotation = Vector3.ZERO
+	_bater(1.0 - golpe)
+	var poe := sin(_pondo * PI)
+	_braco.position += Vector3(-0.1, 0.05, -0.16) * poe
+	_pulso.rotation.x -= poe * 0.4
+	if _comendo > 0:
+		var leva := smoothstep(0.0, 0.25, _comendo) * smoothstep(0.0, 0.25, 1.0 - _comendo)
+		_braco.position = _braco.position.lerp(Vector3(0.06, -0.24 + sin(_comendo * 34.0) * 0.022, -0.5), leva)
+		_pulso.rotation.x += leva * 0.3
+
+# p vai de 0 a 1. Desce depressa e volta devagar.
+func _bater(p: float) -> void:
+	var bate := sin(sqrt(p) * PI)
+	var arma := sin(sqrt(p) * TAU)
+	match _tipo:
+		"spear":
+			_mover(bate, Vector3(-0.2 * bate, 0.08 * bate, -0.4 * bate), Vector3(0.05, 0.12, 0), Vector3(-0.2, 0, 0))
+		"axe":
+			_mover(bate, Vector3(-0.3 * bate, 0.12 * arma, -0.1 * bate), Vector3(-0.12, 0.25, 0.1), Vector3(-0.75, 0, 0.8))
+		"pick", "hoe":
+			_mover(bate, Vector3(-0.24 * bate, 0.18 * arma, -0.12 * bate), Vector3(-0.2, 0.15, 0.05), Vector3(-1.2, 0, 0.3))
+		_:
+			_mover(bate, Vector3(-0.26 * bate, 0.12 * arma, -0.24 * bate), Vector3(-0.2, 0.3, 0.1), Vector3(-0.3, 0, 0.1))
+
+func _mover(quanto: float, anda: Vector3, gira_braco: Vector3, gira_pulso: Vector3) -> void:
+	_braco.position += anda
+	_braco.rotation += gira_braco * quanto
+	_pulso.rotation += gira_pulso * quanto

@@ -18,6 +18,7 @@ var acoes := Acoes.new()
 var interacao := Interacao.new(self)
 var contorno := Contorno.new()
 var fiacao := Fiacao.new(self)
+var de_perto := MaoDePerto.new()
 var alvo: Dictionary = {}:  # o que está na mira, no formato de Mira.raio
 	get:
 		for chave: String in ["objeto", "bicho"]:
@@ -45,6 +46,9 @@ func montar(mundo: Mundo) -> void:
 	acoes.mundo = mundo
 	for no: Node in [camera_rig, contorno, _tocha, fiacao]:
 		add_child(no)
+	camera_rig.camera.add_child(de_perto)
+	for luz: Light3D in _tocha.get_children():
+		luz.light_cull_mask &= ~MaoDePerto.CAMADA
 	camera_rig.seguir(corpo.position + OLHOS, 1.0)
 	Eventos.inventario_mudou.connect(_ao_mudar_mao)
 	add_to_group("persistente")
@@ -60,6 +64,7 @@ func tirar_da_mao() -> bool:
 	s["n"] -= 1
 	if s["n"] <= 0:
 		inventario.slots[selecionado] = null
+	de_perto.por()
 	Eventos.inventario_mudou.emit()
 	return true
 
@@ -71,6 +76,8 @@ func _ao_mudar_mao() -> void:
 	acoes.mao = mao()
 	boneco.equipar(mao())
 	boneco.agasalhar(inventario.contar(&"casaco") > 0)
+	de_perto.equipar(mao())
+	de_perto.agasalhar(boneco.agasalho.visible)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if Jogo.pausado:
@@ -113,9 +120,12 @@ func _process(dt: float) -> void:
 	camera_rig.seguir(onde + OLHOS, dt)
 	_mover_boneco(onde, dt)
 	_tocha.na_mao(mao())
-	_tocha.position = onde + Basis(Vector3.UP, boneco.rotation.y) * Vector3(0.35, 0, 0.35)
-	_tocha.rotation.y = boneco.rotation.y
-	boneco.visible = camera_rig.modo != CameraRig.Modo.PRIMEIRA
+	var primeira := camera_rig.modo == CameraRig.Modo.PRIMEIRA
+	_tocha.rotation.y = camera_rig.rotation.y + PI if primeira else boneco.rotation.y
+	_tocha.position = onde + Basis(Vector3.UP, _tocha.rotation.y) * Vector3(-0.35 if primeira else 0.35, 0, 0.35)
+	boneco.visible = not primeira
+	de_perto.visible = primeira
+	de_perto.animar(dt, _dir != Vector3.ZERO, _correndo, _golpe, Vector2(camera_rig.rotation.y, camera_rig.rotation.x), camera_rig.camera.fov)
 	Frio.passar(self, dt)
 	if status.vida <= 0:
 		renascer()
@@ -160,6 +170,7 @@ func _agir(dt: float) -> void:
 		_espera_golpe = 0.9
 		problema = status.comer(mao())
 		if problema == "":
+			de_perto.comer()
 			tirar_da_mao()
 			Sons.tocar("comer")
 	elif _espera_golpe <= 0 and Input.is_action_pressed("quebrar") and mao() == &"enxada" and alvo.get("normal") == Vector3i.UP:
@@ -178,7 +189,11 @@ func _agir(dt: float) -> void:
 		problema = fiacao.clicar()
 	elif _espera_bloco <= 0 and Input.is_action_pressed("colocar"):
 		_espera_bloco = ENTRE_BLOCOS
+		var id := mao()
+		var tinha := inventario.contar(id)
 		problema = acoes.colocar(alvo, self)
+		if inventario.contar(id) < tinha:
+			de_perto.por()
 	if Input.is_action_just_pressed("interagir"):
 		interacao.interagir(self)
 	if Input.is_action_just_pressed("largar"):
