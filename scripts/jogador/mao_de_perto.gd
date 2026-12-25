@@ -16,6 +16,7 @@ const JEITO := {
 	"pick": {"segura": 0.17, "giro": Vector3(-16, 142, 8), "tam": 0.8},
 	"hoe": {"segura": 0.24, "giro": Vector3(-18, 142, 10), "tam": 0.74},
 	"spear": {"segura": 0.14, "giro": Vector3(-64, 0, 14), "tam": 0.6},
+	"sword": {"segura": 0.15, "giro": Vector3(-24, 150, 14), "tam": 0.72},
 	"tocha": {"segura": 0.24, "giro": Vector3(-14, 20, 8), "tam": 0.62},
 	"lampiao": {"segura": 0.5, "giro": Vector3(0, 25, 0), "tam": 0.54, "sobe": 0.22},
 }

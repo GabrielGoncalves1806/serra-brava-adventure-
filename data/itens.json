@@ -86,12 +86,15 @@
   "lanca": {
     "n": "Lança",
     "tool": "spear",
-    "tier": 1
+    "tier": 1,
+    "dano": 4,
+    "alcance": 3.1
   },
   "enxada": {
     "n": "Enxada",
     "tool": "hoe",
-    "tier": 1
+    "tier": 1,
+    "dano": 1.5
   },
   "tocha": {
     "n": "Tocha",
@@ -180,41 +183,70 @@
   "machado1": {
     "n": "Machado primitivo",
     "tool": "axe",
-    "tier": 1
+    "tier": 1,
+    "dano": 1.5
   },
   "picareta1": {
     "n": "Picareta primitiva",
     "tool": "pick",
-    "tier": 1
+    "tier": 1,
+    "dano": 1.5
   },
   "machado2": {
     "n": "Machado de pedra",
     "tool": "axe",
-    "tier": 2
+    "tier": 2,
+    "dano": 2.0
   },
   "picareta2": {
     "n": "Picareta de pedra",
     "tool": "pick",
-    "tier": 2
+    "tier": 2,
+    "dano": 2.0
   },
   "machado3": {
     "n": "Machado de cobre",
     "tool": "axe",
-    "tier": 3
+    "tier": 3,
+    "dano": 2.5
   },
   "picareta3": {
     "n": "Picareta de cobre",
     "tool": "pick",
-    "tier": 3
+    "tier": 3,
+    "dano": 2.5
   },
   "machado4": {
     "n": "Machado de ferro",
     "tool": "axe",
-    "tier": 4
+    "tier": 4,
+    "dano": 3.0
   },
   "picareta4": {
     "n": "Picareta de ferro",
     "tool": "pick",
-    "tier": 4
+    "tier": 4,
+    "dano": 3.0
+  },
+  "espada_cobre": {
+    "n": "Espada de cobre",
+    "tool": "sword",
+    "tier": 1,
+    "dano": 3,
+    "alcance": 2.6
+  },
+  "espada_bronze": {
+    "n": "Espada de bronze",
+    "tool": "sword",
+    "tier": 2,
+    "dano": 5,
+    "alcance": 2.6
+  },
+  "espada_ferro": {
+    "n": "Espada de ferro",
+    "tool": "sword",
+    "tier": 3,
+    "dano": 7,
+    "alcance": 2.6
   }
 }

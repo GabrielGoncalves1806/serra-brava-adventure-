@@ -40,18 +40,25 @@ func golpear(alvo: Dictionary, quem: Jogador = null) -> String:
 		"item": item, "quem": autor
 	}, _aplicar_pedido)
 
+# Os números de cada arma moram em data/itens.json.
 static func dano_em_bicho(id: StringName) -> float:
-	var info := Dados.item(id)
-	if info.get("tool", "") == "spear":
-		return 4.0
-	return 1.0 + int(info.get("tier", 0)) * 0.5
+	return Dados.item(id).get("dano", 1.0)
 
 static func alcance_em_bicho(id: StringName) -> float:
-	return 3.1 if Dados.item(id).get("tool", "") == "spear" else 2.3
+	return Dados.item(id).get("alcance", 2.3)
+
+# Espada só fere bicho: no resto faz barulho e não tira nada.
+static func so_luta(id: StringName) -> bool:
+	return Dados.item(id).get("tool", "") == "sword"
 
 func _golpear_bloco(p: Vector3i, face: Vector3i, item: StringName) -> String:
 	var id := mundo.bloco(p)
 	if not Mundo.dentro(p) or not BLOCOS.has(id):
+		return ""
+	var meio := Vector3(p) + Vector3.ONE * 0.5
+	if so_luta(item):
+		Lascas.do_bloco(mundo, id, meio + Vector3(face) * 0.52, Vector3(face), false)
+		Sons.golpe(_som(id), meio, false)
 		return ""
 	var em_cima: Variant = mundo.ocupados.get(p + Vector3i.UP)
 	if em_cima != null and not (em_cima is Estrutura and em_cima.giro >= 4):  # tocha de parede não atrapalha
@@ -66,11 +73,9 @@ func _golpear_bloco(p: Vector3i, face: Vector3i, item: StringName) -> String:
 	_ultimo = Jogo.tempo
 	var na_pedra := id == Mundo.Bloco.PEDRA or id == Mundo.Bloco.RUINA
 	_dano += DANO_NA_PEDRA[picareta] if na_pedra else ObjetoMundo.DANO[picareta]
-	var meio := Vector3(p) + Vector3.ONE * 0.5
 	var quebrou: bool = _dano >= BLOCOS[id][0]
 	Lascas.do_bloco(mundo, id, meio + Vector3(face) * (0.35 if quebrou else 0.52), Vector3(face), quebrou)
-	var macio := id <= Mundo.Bloco.TERRA or id in [Mundo.Bloco.NEVE, Mundo.Bloco.LAMA]
-	Sons.golpe("pedra" if id in [Mundo.Bloco.PEDRA, Mundo.Bloco.RUINA] else ("terra" if macio else "metal"), meio, quebrou)
+	Sons.golpe(_som(id), meio, quebrou)
 	if quebrou:
 		_dano = 0
 		mundo.definir_bloco(p, Mundo.Bloco.AR)
@@ -78,6 +83,10 @@ func _golpear_bloco(p: Vector3i, face: Vector3i, item: StringName) -> String:
 			Jogo.drops.soltar(BLOCOS[id][1], BLOCOS[id][2], Vector3(p) + Vector3(0.5, 0.3, 0.5))
 			Eventos.extraiu.emit(BLOCOS[id][1])
 	return ""
+
+static func _som(id: int) -> String:
+	var macio := id <= Mundo.Bloco.TERRA or id in [Mundo.Bloco.NEVE, Mundo.Bloco.LAMA]
+	return "pedra" if id in [Mundo.Bloco.PEDRA, Mundo.Bloco.RUINA] else ("terra" if macio else "metal")
 
 # 1 = inteiro, 0 = quebrou. Pra barrinha na tela.
 func vida_restante(alvo: Dictionary) -> float:
@@ -110,7 +119,12 @@ func _aplicar_pedido(pedido: Dictionary) -> String:
 			var cansado := autor.estamina < SEM_FOLEGO
 			(alvo["bicho"] as Animal).apanhar(dano_em_bicho(item) * (0.5 if cansado else 1.0), autor.corpo.position)
 			return ""
-		return (alvo["objeto"] as ObjetoMundo).golpear(item, autor)
+		var objeto: ObjetoMundo = alvo["objeto"]
+		if so_luta(item) and objeto.dados().has("vida"):
+			objeto._apanhar(0.02, autor)
+			Sons.golpe(objeto.tipo, objeto.position, false)
+			return "Espada não corta nem minera"
+		return objeto.golpear(item, autor)
 	var celula: Vector3i = pedido["celula"]
 	var face: Vector3i = pedido["face"]
 	if pedido["tipo"] == &"quebrar":
