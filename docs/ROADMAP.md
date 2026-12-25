@@ -83,7 +83,7 @@ Por causa do co-op: a conta de energia, máquina e esteira fica num lugar só, s
 - [x] (D5) Pintura barata no Leve: de 18,8 pra 24,4 quadros por segundo no aparelho do dono.
 - [x] (D6) Menos detalhe longe, no Leve: 38,4 no campo, 40,8 na mata, 48,8 na caverna.
 - [x] (D7) Bater e olhar com o mesmo dedo, e dois modos de toque nas opções: split (botões e cruz) e touch (direto na tela). **Falta o dono testar no aparelho.**
-- [ ] (D8) O sol não entra na caverna.
+- [x] (D8) O sol não entra na caverna. **Falta o dono ver no aparelho.**
 - [ ] Dividir pilha com o dedo; iPhone.
 
 ## M7b Biomas (feito em 24/12/2026, **falta o teste na mão do dono**; tarefas em `tarefas/I.md`; decidido em 24/12/2026: vem antes de caverna e ruína, que dependem do tamanho e do bioma)
