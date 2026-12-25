@@ -59,6 +59,7 @@ func _init() -> void:
 	_luz.light_cull_mask = CAMADA
 	_luz.position = Vector3(-0.08, 0.16, 0.02)
 	_luz.omni_range = 1.5
+	_luz.visible = false
 	add_child(_luz)
 	agasalhar(false)
 
