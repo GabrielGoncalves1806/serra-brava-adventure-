@@ -52,8 +52,8 @@ C1 a C5 foram marcados com a trava verde; **falta o teste na mão do dono**.
 - [ ] T8.1 Cavernas
 - [ ] T8.2 Minério por profundidade
 - [ ] T8.3 Escuro e tocha
-- [ ] T9.1 Estruturas
-- [ ] T9.2 Diário
+- [ ] E1 Ruínas (era T9.1)
+- [ ] E2 Diário (era T9.2)
 - [ ] T9.3 Primeira dungeon (Mina antiga)
 - [ ] T9.4 Outras dungeons e virada do tempo
 - [ ] T10.1 Portal
