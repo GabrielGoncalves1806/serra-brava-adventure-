@@ -9,7 +9,7 @@ Leia só as seções que a tarefa citar. 1 bloco = 1 unidade = 1 m. Y é pra cim
 ## Autoloads (só estes quatro)
 No `project.godot` o caminho leva `*` na frente; sem ele o nome não vira global.
 - `Eventos` – só sinais:
-  `bloco_mudou(p: Vector3i)`, `inventario_mudou()`, `aviso(texto: String)`, `item_fabricado(id: StringName)`, `construido(id: StringName, p: Vector3i)`, `dia_mudou(dia: int)`, `estacao_aberta(estacao: StringName)`, `ferido(dano: float)`, `extraiu(id: StringName)`, `plantou(cultura: String)`, `objetivo_concluido(id: String)`, `jornada_mudou()`, `peca_aberta(e: Estrutura)`, `automatizou(condicao: String)`, `pagina_lida(n: int)`
+  `bloco_mudou(p: Vector3i)`, `inventario_mudou()`, `aviso(texto: String)`, `item_fabricado(id: StringName)`, `construido(id: StringName, p: Vector3i)`, `dia_mudou(dia: int)`, `estacao_aberta(estacao: StringName)`, `ferido(dano: float)`, `extraiu(id: StringName)`, `plantou(cultura: String)`, `objetivo_concluido(id: String)`, `jornada_mudou()`, `peca_aberta(e: Estrutura)`, `automatizou(condicao: String)`, `pagina_lida(n: int)`, `qualidade_mudou()`
 - `Dados` – `item(id: StringName) -> Dictionary`, `receitas() -> Array`, `objetivos() -> Array`, `const_(chave: String) -> Variant`, `nome(id) -> String`, `icone(id) -> Texture2D`
 - `Jogo` – `semente: int`, `mundo: Mundo`, `jogador: Jogador` (o desta máquina), `pessoas: Array[Pessoa]` (todas na ilha), `mais_perto(p: Vector3) -> Pessoa` (no plano, sem altura), `inventario: Inventario`, `drops: Drops`, `construcao: Construcao`, `fauna: Fauna`, `tempo: float` (segundos jogados), `concluidos: Array` (ids de objetivo; quem escreve é a `Progressao`), `progressao: Progressao`, `pausado: bool` (estou num menu), `em_rede: bool` (menu aberto não para o mundo), `pausar(valor: bool)`
 - `Salvar` – `salvar() -> Error`, `carregar() -> bool`, `partidas() -> Array[Dictionary]`, `comecar(nome: String, semente: int) -> void`, `abrir(qual: String) -> bool`, `apagar(qual: String) -> void`
@@ -186,6 +186,9 @@ Fonte → fio → máquina. Sem "raio mágico". Tem ponta de fio quem tem `fio` 
 Os três têm: `aceita(id) -> bool`, `inserir(id, n) -> int` (a sobra), `tirar(id, n) -> int` (quantos saíram), `proximo() -> StringName` (o que uma esteira levaria, ou &""), `conteudo() -> Dictionary` (id -> n), `salvar() -> Dictionary`, `carregar(d)`.
     Maquina: var entrada: Dictionary, var saida: Dictionary, func processar(dt: float, ligada: bool) -> bool, func motivo(ligada: bool) -> String   # "" = trabalhando
     Esteira: var item: StringName, var andou: float (0..1), var dir: Vector3i. Um item por segmento.
+
+## Qualidade (`nucleo/qualidade.gd`, tudo estático)
+`Qualidade.LEVE`, `MEDIA`, `ALTA` e `NIVEIS[n]`: `{escala, vista, miudo, relva, sombra, divisoes, brilho, canto}`. `nivel() -> int` e `agora() -> Dictionary` leem a opção `"qualidade"` (-1 = pelo aparelho). Quem muda a opção emite `Eventos.qualidade_mudou`. Quem aplica é a `Principal`: `desenhar_com(q: Dictionary)`.
 
 ## Toque (`ui/toque.gd`)
 `Toque.usando` (estático): no celular, ou no PC com `-- --toque`. `Toque.mira`: o último dedo no mundo, que na visão de cima faz o papel do cursor. `Toque.recuo()`: folga dos lados, por causa do corte da tela.

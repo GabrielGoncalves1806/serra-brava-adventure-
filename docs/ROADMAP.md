@@ -79,7 +79,8 @@ Por causa do co-op: a conta de energia, máquina e esteira fica num lugar só, s
 - [x] (D1) Dedo na tela: direcional, botão que muda com o item, vários dedos.
 - [x] (D2) Objetivo recolhido numa linha.
 - [x] (D3) APK de teste pro Android. **Falta o teste num aparelho de verdade.**
-- [ ] Desempenho em aparelho de verdade; dividir pilha com o dedo; iPhone.
+- [ ] (D4) Qualidade de vídeo: Leve no celular, e medição no aparelho.
+- [ ] Dividir pilha com o dedo; iPhone.
 
 ## M7b Biomas (feito em 24/12/2026, **falta o teste na mão do dono**; tarefas em `tarefas/I.md`; decidido em 24/12/2026: vem antes de caverna e ruína, que dependem do tamanho e do bioma)
 Regra: cada bioma tem algo que só existe nele, senão é troca de cor.
