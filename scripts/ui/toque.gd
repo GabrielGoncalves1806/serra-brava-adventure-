@@ -17,6 +17,7 @@ static var usando := OS.has_feature("mobile") or "--toque" in OS.get_cmdline_use
 static var _voltou_em := -1000  # ms
 static var mira := Vector2.ZERO  # o último dedo no mundo: na visão de cima é pra onde se aponta
 static var apontando := false  # no modo touch, um dedo está mirando
+static var editando := false  # o editor dos botões está aberto
 
 var jogador: Jogador
 var _barra: Barra
@@ -54,9 +55,9 @@ func montar(barra: Barra) -> void:
 	_barra = barra
 	jogador = barra.jogador
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for b: Array in [["direcional", 224], ["agir", 168, true], ["quebrar", 112], ["girar", 112], ["pular", 112], ["rolar", 112], ["mochila", 96], ["camera", 80], ["pausa", 80]]:
-		_nos[b[0]] = DesenhoToque.new(b[0], b[1], b.size() > 2)
-		add_child(_nos[b[0]])
+	for nome: String in LugaresToque.LADOS:
+		_nos[nome] = DesenhoToque.new(nome, LugaresToque.LADOS[nome], nome == "agir")
+		add_child(_nos[nome])
 	_nos["quebrar"].texto = "Quebrar"
 	add_child(_direto)
 	barra.acao.set_anchors_preset(Control.PRESET_TOP_LEFT)
@@ -85,15 +86,10 @@ func _ajeitar() -> void:
 	arrumar(get_viewport().get_visible_rect().size)
 
 func arrumar(tela: Vector2) -> void:
-	var m := recuo()
-	var agir := tela - Vector2(m + 84, 136)
-	var sem := direto()  # os dois que ficam vão pro canto dos que somem
-	for par: Array in [["agir", agir], ["pular", agir if sem else agir + Vector2(-150, -75)],
-			["rolar", agir + (Vector2(-122, -45) if sem else Vector2(-268, -110))],
-			["quebrar", agir + Vector2(-35, -165)], ["girar", agir + (Vector2(0, -135) if sem else Vector2(-165, -205))],
-			["direcional", Vector2(m + 122, tela.y - 164)], ["mochila", Vector2(tela.x / 2.0 + 330, tela.y - 67)],
-			["pausa", Vector2(tela.x - m - 40, 56)], ["camera", Vector2(tela.x - m - 132, 56)]]:
-		_nos[par[0]].position = par[1] - _nos[par[0]].size / 2.0
+	var lugares := LugaresToque.todos(tela, int(direto()))
+	for nome: String in lugares:
+		_nos[nome].position = lugares[nome].position
+		_nos[nome].size = lugares[nome].size
 
 func lugar(nome: String) -> Rect2:
 	if _nos.has(nome):
@@ -247,7 +243,7 @@ func _tecla(qual: Key) -> void:
 
 func _process(dt: float) -> void:
 	visible = not Jogo.pausado
-	var letra := MENU if Jogo.pausado else 1.0
+	var letra := MENU if Jogo.pausado and not editando else 1.0
 	if get_window().content_scale_factor != letra:
 		get_window().content_scale_factor = letra
 	if Jogo.pausado:
@@ -274,8 +270,7 @@ func _process(dt: float) -> void:
 	_nos["direcional"].folego = jogador.estamina / jogador.estamina_max
 	var acao := _barra.acao
 	acao.size = Vector2(maxf(230.0, acao.get_combined_minimum_size().x + 30.0), 68)
-	var acima: String = ("girar" if a_vista("girar") else "pular") if sem else "quebrar" if se_coloca(id) else "agir"
-	acao.position = Vector2(get_viewport().get_visible_rect().size.x - recuo() - acao.size.x, lugar(acima).position.y - 88.0)
+	acao.position = LugaresToque.usar(get_viewport().get_visible_rect().size, int(sem), a_vista("girar") if sem else se_coloca(id), acao.size).position
 
 func _verbo(id: StringName) -> String:
 	var item := Dados.item(id)

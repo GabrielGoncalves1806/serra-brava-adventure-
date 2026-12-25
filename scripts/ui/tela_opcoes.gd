@@ -3,6 +3,7 @@ class_name TelaOpcoes
 # Usada na pausa e no menu. Cada mudança vale na hora; guarda ao sair.
 
 signal fechou
+signal arrumar  # os botões do celular
 
 # chave, nome, mínimo, máximo, passo, como mostrar o número
 const BARRAS := [
@@ -17,6 +18,7 @@ const TOQUES := ["Botões e cruz (split)", "Direto na tela (touch)"]
 
 var _grade := GridContainer.new()
 var _medir := Button.new()
+var _arrumar: Button  # só no celular
 
 func _init() -> void:
 	custom_minimum_size.x = 460
@@ -62,7 +64,10 @@ func _init() -> void:
 			Opcoes.mudar("modo_toque", int(not Toque.direto()))
 			toque.text = TOQUES[int(Toque.direto())])
 		_grade.add_child(toque)
-		_texto("")
+		_arrumar = Button.new()
+		_grade.add_child(_arrumar)
+		_arrumar.text = "Arrumar"
+		_arrumar.pressed.connect(func() -> void: arrumar.emit())
 	_texto("Qualidade")
 	var qual := Button.new()
 	qual.text = Qualidade.NOMES[Qualidade.nivel()]
@@ -82,6 +87,9 @@ func _init() -> void:
 
 func _process(_dt: float) -> void:
 	_medir.visible = Jogo.jogador != null  # no menu não tem ilha pra medir
+	if _arrumar != null:  # nem botão pra arrumar; o lugar na grade fica
+		_arrumar.modulate.a = float(_medir.visible)
+		_arrumar.disabled = not _medir.visible
 
 func fechar() -> void:
 	Opcoes.guardar()

@@ -1,0 +1,84 @@
+extends RefCounted
+class_name LugaresToque
+# Onde fica e que tamanho tem cada botão do celular: o padrão, mais o que a pessoa arrumou no editor.
+# A arrumação mora na opção "botoes": "modo:nome" -> [dx, dy, tamanho], a distância do lugar padrão.
+
+const LADOS := {"direcional": 224.0, "agir": 168.0, "quebrar": 112.0, "girar": 112.0, "pular": 112.0, "rolar": 112.0, "mochila": 96.0, "camera": 80.0, "pausa": 80.0}
+const SO_NO_SPLIT := ["agir", "quebrar"]  # no touch quem faz isso é o dedo no mundo
+const TAMANHO := Vector2(0.7, 1.5)
+const FOLGA := 10.0                        # quanto um pode entrar no outro: de fábrica eles quase se tocam
+const USAR := Vector2(230, 68)            # o "Pegar": cresce pra esquerda com o texto
+
+static func todos(tela: Vector2, modo: int) -> Dictionary:
+	var m := Toque.recuo()
+	var agir := tela - Vector2(m + 84, 136)
+	var touch := modo == 1  # os dois que ficam vão pro canto dos que somem
+	var meio := {"agir": agir, "pular": agir if touch else agir + Vector2(-150, -75),
+		"rolar": agir + (Vector2(-128, -18) if touch else Vector2(-268, -110)),
+		"quebrar": agir + Vector2(-35, -165), "girar": agir + (Vector2(0, -135) if touch else Vector2(-165, -205)),
+		"direcional": Vector2(m + 122, tela.y - 164), "mochila": Vector2(tela.x / 2.0 + 330, tela.y - 67),
+		"pausa": Vector2(tela.x - m - 40, 56), "camera": Vector2(tela.x - m - 132, 56)}
+	var lugares := {}
+	for nome: String in LADOS:
+		if touch and nome in SO_NO_SPLIT:
+			continue
+		var a := ajuste(modo, nome)
+		var lado: float = LADOS[nome] * a[1]
+		lugares[nome] = _na_tela(Rect2(meio[nome] + a[0] - Vector2.ONE * lado / 2.0, Vector2.ONE * lado), tela)
+	return lugares
+
+# O "Pegar" fica em cima do último botão da mão direita, no lugar padrão dele.
+static func usar(tela: Vector2, modo: int, constroi: bool, tamanho := USAR) -> Rect2:
+	var topo := tela.y - 136.0 + ((-135.0 if constroi else 0.0) - 56.0 if modo == 1 else (-165.0 - 56.0 if constroi else -84.0))
+	var onde := Vector2(tela.x - Toque.recuo() - tamanho.x, topo - (88.0 if modo == 1 else 116.0))
+	return _na_tela(Rect2(onde + ajuste(modo, "usar")[0], tamanho), tela)
+
+static func _na_tela(r: Rect2, tela: Vector2) -> Rect2:
+	r.position = r.position.clamp(Vector2.ZERO, tela - r.size)
+	return r
+
+# [distância do padrão, tamanho]. O que vier estragado do arquivo vale como não arrumado.
+static func ajuste(modo: int, nome: String) -> Array:
+	var v: Variant = (Opcoes.pegar("botoes") as Dictionary).get("%d:%s" % [modo, nome])
+	if typeof(v) != TYPE_ARRAY or v.size() != 3 or not v.all(func(x: Variant) -> bool: return (x is float or x is int) and is_finite(x)):
+		return [Vector2.ZERO, 1.0]
+	return [Vector2(v[0], v[1]), clampf(v[2], TAMANHO.x, TAMANHO.y)]
+
+static func arrumar(modo: int, nome: String, distancia: Vector2, tamanho: float) -> void:
+	var novo: Dictionary = (Opcoes.pegar("botoes") as Dictionary).duplicate()
+	novo["%d:%s" % [modo, nome]] = [distancia.x, distancia.y, clampf(tamanho, TAMANHO.x, TAMANHO.y)]
+	Opcoes.mudar("botoes", novo)
+
+static func desarrumar(modo: int) -> void:
+	var novo: Dictionary = (Opcoes.pegar("botoes") as Dictionary).duplicate()
+	for chave: Variant in novo.keys():
+		if str(chave).begins_with("%d:" % modo):
+			novo.erase(chave)
+	Opcoes.mudar("botoes", novo)
+
+static func barra(tela: Vector2) -> Rect2:
+	return Rect2(tela.x / 2.0 - 270.0, tela.y - 118.0, 540.0, 102.0)
+
+# Está em cima de outro botão, do "Pegar" ou da barra de itens?
+static func bate(nome: String, tela: Vector2, modo: int) -> bool:
+	var lugares := todos(tela, modo)
+	var pegar := [usar(tela, modo, false), usar(tela, modo, true)]
+	if nome == "usar":
+		return pegar.any(func(r: Rect2) -> bool:
+			return r.intersects(barra(tela)) or lugares.keys().any(func(n: String) -> bool: return _encosta(lugares[n], r) and _juntos(n, pegar.find(r))))
+	var meu: Rect2 = lugares[nome]
+	if _encosta(meu, barra(tela)):
+		return true
+	for outro: String in lugares:
+		if outro != nome and meu.get_center().distance_to(lugares[outro].get_center()) < (meu.size.x + lugares[outro].size.x) / 2.0 - FOLGA:
+			return true
+	return range(2).any(func(k: int) -> bool: return _encosta(meu, pegar[k]) and _juntos(nome, k))
+
+# Quebrar e girar só aparecem com bloco ou construção na mão, e aí o "Pegar" está mais pra cima.
+static func _juntos(nome: String, constroi: int) -> bool:
+	return constroi == 1 or not nome in ["quebrar", "girar"]
+
+# Botão é redondo.
+static func _encosta(redondo: Rect2, r: Rect2) -> bool:
+	var c := redondo.get_center()
+	return c.distance_to(c.clamp(r.position, r.end)) < redondo.size.x / 2.0 - FOLGA

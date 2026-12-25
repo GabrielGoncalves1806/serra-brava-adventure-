@@ -6,6 +6,7 @@ const MENU := "Salvar e ir pro menu"
 const SAIR := "Salvar e sair do jogo"
 
 var opcoes := TelaOpcoes.new()
+var editor: EditorToque  # aberto por cima das opções; null = fechado
 var _painel := PanelContainer.new()
 var _coluna := VBoxContainer.new()
 var _saidas: Dictionary = {}  # texto -> Button
@@ -28,6 +29,7 @@ func _ready() -> void:
 	centro.add_child(_painel)
 	opcoes.visible = false
 	opcoes.fechou.connect(func() -> void: _painel.visible = true)
+	opcoes.arrumar.connect(_abrir_editor)
 	centro.add_child(opcoes)
 	var titulo := Estilo.titulo("Pausado", 28)
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -57,6 +59,15 @@ func alternar() -> void:
 func _abrir_opcoes() -> void:
 	_painel.visible = false
 	opcoes.visible = true
+
+func _abrir_editor() -> void:
+	visible = false
+	editor = EditorToque.new()
+	editor.fechou.connect(func() -> void:
+		editor.queue_free()
+		editor = null
+		visible = true)
+	get_parent().add_child(editor)
 
 # Não conseguiu salvar: avisa e só sai no segundo clique.
 func _sair(pra: String) -> void:

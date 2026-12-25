@@ -23,11 +23,13 @@ var apertado := false
 var pino := Vector2.ZERO  # só o direcional: quanto o dedo empurrou, em pixels
 var folego := 1.0
 var _antes := []
+var _lado := 0.0  # o de fábrica: a letra acompanha quando a pessoa muda o tamanho
 
 func _init(desenho: String, lado: float, ouro := false) -> void:
 	tracos = desenho
 	destaque = ouro
 	size = Vector2(lado, lado)
+	_lado = lado
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
@@ -62,6 +64,6 @@ func _draw() -> void:
 		var lado := size.x * 0.52
 		draw_texture_rect(figura, Rect2(meio - Vector2(lado / 2.0, lado * 0.68), Vector2(lado, lado)), false)
 	if texto != "":
-		var letra := 23 if figura != null or destaque else 21
+		var letra := roundi((23 if figura != null or destaque else 21) * size.x / _lado)
 		var y := size.y * 0.83 if figura != null else meio.y + letra * 0.36
 		draw_string(ThemeDB.fallback_font, Vector2(0, y), texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, letra, Estilo.CREME)
