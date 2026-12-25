@@ -8,10 +8,11 @@ Revisto em 24/12/2026, com o levantamento da POC, dos documentos e do código. O
 | M0 a M6b | base, mundo, jogador, mexer, fabricar, viver, progredir, cara de jogo | feito |
 | **Co-op, etapa 1** (novo) | nada muda na tela; o código deixa de achar que só tem um jogador | M6b |
 | **M7 Automatizar** | água vira energia, energia vira produção | M6 |
-| **Co-op, etapa 2** (novo) | amigos na mesma ilha | etapa 1 e M7 |
-| **M8 Cavar** | caverna, escuro, veio rico | M6 |
-| **M9 Ruínas** | dungeons e bolhas de tempo | M7, M8 e decisão de combate |
-| **M10 Final** | portal, escolha, exportar | M7, M9 |
+| **M7b Biomas** (novo) | ilha 4× maior, com campo, mata, serra e pântano | M7 |
+| **M8 Cavar** | caverna, escuro, veio rico | M7b |
+| **M9 Ruínas** | dungeons, e talvez magia como prêmio | M8 e decisão de combate |
+| **Co-op, etapa 2** (novo) | amigos na mesma ilha | etapa 1 e M9 |
+| **M10 Final** | boss ou outro final, exportar | co-op |
 
 ## M5 Viver (feito em 24/12/2026, tarefas em `tarefas/N.md`)
 - [x] (N2) Relógio: `e_noite()`, "Dia 3 · Entardecer" na tela, aviso de amanhecer. O sinal `dia_mudou` existe e ninguém emite.
@@ -46,7 +47,7 @@ Etapa 1, preparo, antes do M7:
 - [x] (R7) Menu aberto não é jogo parado.
 - [x] (R7b) A vida do amigo não entra no meu save.
 
-Etapa 2, rede, depois do M7:
+Etapa 2, rede, depois do M9 e antes do boss (decidido em 24/12/2026):
 - [ ] (R8, R9) Conectar, e a tela de jogar junto.
 - [ ] (R10, R11) Receber a ilha e ver o amigo.
 - [ ] (R12, R13, R14) Bloco, árvore, construção, horta e item no chão.
@@ -67,6 +68,15 @@ Por causa do co-op: a conta de energia, máquina e esteira fica num lugar só, s
 - [x] (A9) Gerador: energia longe do rio.
 - [x] (A10, A11) Jornada e som.
 - [ ] Algo que só a automação dá conta (novo): `JOGO.md` promete e não tem mecanismo.
+
+## M7b Biomas (decidido em 24/12/2026: vem antes de caverna e ruína, que dependem do tamanho e do bioma)
+Regra: cada bioma tem algo que só existe nele, senão é troca de cor.
+- [ ] Ilha de 256 × 256 (hoje são 128 × 128, e do centro ao mar dá 15 s andando). O save guarda bloco pela posição no mapa: partida de ilha pequena não pode abrir quebrada.
+- [ ] Campo (o de hoje): começo seguro, horta. O jogador sempre nasce nele.
+- [ ] Mata fechada: muita madeira, mais lobo, escura até de dia.
+- [ ] Serra com neve: ferro, e frio que pede fogueira ou roupa.
+- [ ] Pântano: planta rara, que pode virar ingrediente da magia.
+- [ ] O rio continua passando perto do começo, e o minério continua dando pra uma fábrica (`test_paridade.gd`).
 
 ## M8 Cavar
 - [ ] Cavernas.
@@ -93,6 +103,8 @@ Por causa do co-op: a conta de energia, máquina e esteira fica num lugar só, s
 | decidido em 24/12/2026 | O que se perde ao desmaiar? | **metade de cada pilha cai onde você desmaiou e dá pra buscar; ferramenta nunca** |
 | decidido em 24/12/2026 | Multiplayer? | **co-op, mais pra frente** (marco Co-op) |
 | decidido em 24/12/2026 | Como a energia chega na máquina? | **fio esticado de poste em poste, como no Immersive Engineering** |
+| antes da serra com neve | Como funciona o frio? | – |
+| antes do M9 | O que cada ruína dá, se não for peça do portal? | uma magia ou runa |
 | quando o final for planejado | O que só a automação dá conta? | não amarrar no portal |
 | antes da R16 | Jornada e receitas são da ilha ou de cada um? | da ilha |
 | antes da R15 | Amigo machuca amigo? | não |
@@ -101,7 +113,7 @@ Por causa do co-op: a conta de energia, máquina e esteira fica num lugar só, s
 | antes do M10 | "Voltar" é pra qual época? | – |
 
 ## Funções dos agentes e frases prontas
-Ver `docs/FLUXO.md`. Rode **um agente de cada vez**. Seguir do M7.
+Ver `docs/FLUXO.md`. Rode **um agente de cada vez**. Seguir do M7b.
 
 ## Teu papel
 Testar na mão o item "Na mão" de cada tarefa, decidir o que está em aberto e criar a tag do marco (`git tag m1`). `git init` e `git tag m0` ao fechar o M0.
