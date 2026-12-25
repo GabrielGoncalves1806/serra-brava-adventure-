@@ -113,11 +113,13 @@ Regra: cada bioma tem algo que só existe nele, senão é troca de cor.
 - [x] (K4) Tocha na parede, cristal e lampião (novo).
 - [x] (K5) Estalactite, cogumelo que brilha e arco de pedra na boca.
 
-## Combate e inimigos (pedido em 25/12/2026, vem antes das dungeons; tarefas ainda não preparadas)
+## Combate e inimigos (pedido em 25/12/2026, vem antes das dungeons; tarefas em `tarefas/L.md`)
 O que está decidido está na tabela "Decisões do dono". O que vem com "sugestão" foi dito a ele e ainda não tem o ok item por item.
 - [ ] Pedra mais dura, pra cada picareta nova valer a pena. Hoje: 3, 2, 1 e 1 golpes. Sugestão: 8, 5, 3 e 2.
 - [ ] Receita da ferramenta anterior some da lista enquanto tu tem ela ou uma melhor, e volta se tu perder.
-- [ ] Espada de cobre, bronze e ferro; golpe melhor.
+- [ ] Espada de cobre, bronze e ferro; golpe melhor, com animação nas duas câmeras (pedido dele em 25/12/2026).
+- [ ] Rolar pros lados pra desviar (pedido dele em 25/12/2026).
+- [ ] Todo inimigo avisa antes de bater, pra dar tempo de rolar.
 - [ ] Lobo agressivo também de dia. Sugestão: em matilha na mata e na serra, e o campo do começo calmo de dia.
 - [ ] Goblin. Sugestão: em bando nas cavernas, junto com o minério só em caverna.
 - [ ] Minério só em caverna. A conta fecha (medida em 7 ilhas), mas a serra perde o ferro e precisa de outra coisa só dela. **Perguntar ao dono:** o save guarda só o que mudou e a ilha é refeita ao abrir, então o minério de fora some também das ilhas já criadas; vale nelas ou só em ilha nova?
