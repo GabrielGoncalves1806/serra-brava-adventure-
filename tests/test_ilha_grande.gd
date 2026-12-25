@@ -110,3 +110,24 @@ func test_partida_da_ilha_pequena() -> bool:
 	Salvar.antigo = era
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(arquivo))
 	return certo
+
+# Construiu ou cavou onde uma planta ainda ia aparecer: ela não nasce dentro da parede nem no ar.
+func test_nada_nasce_dentro_de_construcao() -> bool:
+	var m := _mundo()
+	Jogo.construcao = Construcao.new()
+	Jogo.construcao.montar(m)
+	var o := Objetos.new()
+	o.montar(m, 12345, false)
+	var longe: Array = o._originais.values().filter(func(x: Dictionary) -> bool: return not o._vivos.has(Mundo.indice(x["pos"])))
+	var parede: Vector3i = longe[0]["pos"]
+	var buraco: Vector3i = longe[50]["pos"]
+	Jogo.construcao.colocar(&"cerca", parede, 0)
+	m.definir_bloco(buraco + Vector3i.DOWN, Mundo.Bloco.AR)
+	o.terminar()
+	var certo: bool = m.ocupados[parede] is Estrutura and o.em(parede) == null and o.em(buraco) == null
+	certo = certo and o.em(longe[100]["pos"]) != null
+	Jogo.construcao.free()
+	Jogo.construcao = null
+	o.free()
+	_limpar(m)
+	return certo
