@@ -182,6 +182,7 @@ Todo clique que muda o mundo vira `{tipo, quem, item, celula, face, alvo}` e pas
     static func visiveis(concluidos: Array, estacao: StringName) -> Array
     static func motivo(receita: Dictionary, inv: Inventario, estacoes_perto: Array) -> String   # "" = pode
     static func fabricar(receita: Dictionary, inv: Inventario, estacoes_perto: Array = []) -> bool   # tudo ou nada
+    static func superada(receita: Dictionary, inv: Inventario) -> bool   # ferramenta que ele já tem, ou melhor do mesmo tipo (mouse conta): sai da lista
 Receita: `{id, saida, qtd, custo:{id:n}, estacao, requer_objetivo}`. Libera por **id** de objetivo, nunca por posição na lista.
 
 ## Progressao (`sistemas/progressao.gd`)
