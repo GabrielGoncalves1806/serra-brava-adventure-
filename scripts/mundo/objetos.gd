@@ -17,20 +17,30 @@ var _por_chunk: Dictionary = {}  # Vector2i -> índices do que nasce nele
 var _arvores: Dictionary = {}    # Vector2i -> árvores de pé
 var _fila := PertoPrimeiro.new()
 var _checar_em := 0.0
+var bosque := Bosque.new(_vivos_de)
 var _na_frente: Dictionary = {}  # árvores transparentes agora, ou voltando ao normal
 
 func montar(mundo: Mundo, semente: int, tudo := true) -> void:
 	_mundo = mundo
 	add_to_group("persistente")
+	add_child(bosque)
 	for o: Dictionary in Gerador.objetos(semente, mundo.blocos):
 		if o["tipo"] is int:  # minério: o gerador dá o bloco do chão, o modelo fica em cima dele
 			o = {"tipo": VEIOS[o["tipo"]] + o.get("riqueza", ""), "pos": o["pos"] + Vector3i.UP}
 		var pos: Vector3i = o["pos"]
 		if Vector2(pos.x - Mundo.MEIO, pos.z - Mundo.MEIO).length() > 2.5:
+			if not _originais.has(Mundo.indice(pos)):  # dois na mesma célula: vale o último
+				_por_chunk.get_or_add(_chunk(pos), []).append(Mundo.indice(pos))
 			_originais[Mundo.indice(pos)] = o
-			_por_chunk.get_or_add(_chunk(pos), []).append(Mundo.indice(pos))
 	_fila.encher()
 	_montar_ate(INF if tudo else PertoPrimeiro.PERTO)
+
+func ver_ate(miudo: float, fundo: float) -> void:
+	ObjetoMundo.miudo_ate = miudo
+	ObjetoMundo.fundo_ate = fundo
+	for o: ObjetoMundo in _vivos.values():
+		o.ajustar_alcance()
+	bosque.ver_ate(fundo)
 
 func terminar() -> void:
 	_montar_ate(INF)
@@ -53,6 +63,10 @@ func _povoar(c: Vector2i) -> void:
 			_criar(i)
 		else:
 			_removidos[i] = Jogo.tempo  # construíram ou cavaram antes da vez dela
+	bosque.mudou(c)
+
+func _vivos_de(c: Vector2i) -> Array:
+	return _por_chunk.get(c, []).map(func(i: int) -> ObjetoMundo: return _vivos.get(i)).filter(func(o: ObjetoMundo) -> bool: return o != null)
 
 func em(celula: Vector3i) -> ObjetoMundo:
 	return _vivos.get(Mundo.indice(celula))
@@ -60,6 +74,8 @@ func em(celula: Vector3i) -> ObjetoMundo:
 func _criar(i: int) -> void:
 	var o := ObjetoMundo.new()
 	o.virado = _originais[i].get("giro", INF)
+	var pos: Vector3i = _originais[i]["pos"]
+	o.enterrado = _mundo.altura(pos.x, pos.z) > pos.y + 2
 	o.configurar(_originais[i]["tipo"], _originais[i]["pos"])
 	o.fincar(_mundo)
 	o.destruido.connect(_ao_destruir)
@@ -75,6 +91,7 @@ func _ao_destruir(o: ObjetoMundo) -> void:
 	var i := Mundo.indice(o.celula)
 	_vivos.erase(i)
 	_removidos[i] = Jogo.tempo
+	bosque.mudou(_chunk(o.celula))
 	_arvores.get(_chunk(o.celula), []).erase(o)
 
 func _process(dt: float) -> void:
@@ -83,6 +100,8 @@ func _process(dt: float) -> void:
 		if c == PertoPrimeiro.NENHUM:
 			break
 		_povoar(c)
+	if is_instance_valid(Jogo.jogador):
+		bosque.atualizar(_chunk(Vector3i(Jogo.jogador.corpo.position)))
 	_abrir_visao(dt)
 	if Jogo.tempo >= _checar_em:
 		_checar_em = Jogo.tempo + 2.0
@@ -117,6 +136,7 @@ func renascer() -> void:
 			_removidos.erase(i)
 			if not _fila.falta.has(_chunk(_originais[i]["pos"])):  # senão ela nasce quando chegar a vez do chunk
 				_criar(i)
+				bosque.mudou(_chunk(_originais[i]["pos"]))
 
 func _lugar_livre(pos: Vector3i) -> bool:
 	if not _mundo.solido(pos + Vector3i.DOWN):
@@ -163,6 +183,7 @@ func carregar(d: Dictionary) -> void:
 		if _originais.has(int(par[0])):
 			_frutas[int(par[0])] = float(par[1])
 	var ja_tinha_tudo := _fila.falta.is_empty()
+	bosque.limpar()
 	for o: ObjetoMundo in _vivos.values():
 		o.arrancar()
 	_vivos.clear()

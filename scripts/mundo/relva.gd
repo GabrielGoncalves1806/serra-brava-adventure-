@@ -8,7 +8,7 @@ const POR_BLOCO := 3      # tufos num bloco de mato fechado
 const FLORES := [["petala", "#f4f1e6"], ["petala", "#f3c53f"], ["petala", "#b48ae0"]]  # uma cor por canteiro natural
 const LADOS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 enum { CAPIM, FLOR, JUNCO = 4, NENUFAR, SAMAMBAIA }  # posição em _malhas
-const LONGE := 90.0       # o shader já encolheu tudo antes disto
+const SOBRA := 10.0       # o shader já encolheu tudo antes
 
 var _mundo: Mundo
 var _semente := 0
@@ -17,6 +17,7 @@ var _tufos: Dictionary = {}  # Vector2i do chunk -> um MultiMeshInstance3D por m
 var _sujos: Dictionary = {}
 var _fila := PertoPrimeiro.new()
 static var _vento: ShaderMaterial
+static var _ate := 80.0   # até onde tem mato
 
 static func material() -> ShaderMaterial:
 	if _vento == null:
@@ -47,9 +48,16 @@ func _process(_dt: float) -> void:
 	for c: Vector2i in _sujos:
 		_refazer(c)
 	_sujos.clear()
-	var c := _fila.proximo(LONGE + LADO)  # mais longe que isto não se vê
+	var c := _fila.proximo(_ate + SOBRA + LADO)  # mais longe que isto não se vê
 	if c != PertoPrimeiro.NENHUM:
 		_refazer(c)
+
+func ver_ate(metros: float) -> void:
+	_ate = metros
+	material().set_shader_parameter("encolhe_ate", metros)
+	for grupos: Array in _tufos.values():
+		for g: MultiMeshInstance3D in grupos:
+			g.visibility_range_end = metros + SOBRA
 
 func terminar() -> void:
 	_montar_ate(INF)
@@ -86,7 +94,7 @@ func _novo_grupo(malha: ArrayMesh) -> MultiMeshInstance3D:
 	g.multimesh.mesh = malha
 	g.material_override = material()
 	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	g.visibility_range_end = LONGE
+	g.visibility_range_end = _ate + SOBRA
 	add_child(g)
 	return g
 

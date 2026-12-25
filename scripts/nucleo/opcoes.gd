@@ -2,7 +2,8 @@ extends RefCounted
 class_name Opcoes
 # Gostos da pessoa, não da partida: ficam num arquivo próprio, fora do save.
 
-const PADRAO := {"geral": 0.8, "efeitos": 1.0, "musica": 0.6, "sensibilidade": 1.0, "inverter_y": false, "campo_visao": 60.0}
+const PADRAO := {"geral": 0.8, "efeitos": 1.0, "musica": 0.6, "sensibilidade": 1.0, "inverter_y": false, "campo_visao": 60.0,
+	"qualidade": -1, "mostrar_fps": false}  # qualidade -1 = pelo aparelho
 const CANAIS := {"geral": &"Master", "efeitos": &"Efeitos", "musica": &"Musica"}
 
 # sem janela (testes) nunca lê nem grava o arquivo de verdade

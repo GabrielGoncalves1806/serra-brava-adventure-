@@ -14,6 +14,7 @@ const BARRAS := [
 ]
 
 var _grade := GridContainer.new()
+var _medir := Button.new()
 
 func _init() -> void:
 	custom_minimum_size.x = 460
@@ -36,10 +37,33 @@ func _init() -> void:
 	inverter.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	inverter.toggled.connect(func(ligado: bool) -> void: Opcoes.mudar("inverter_y", ligado))
 	_grade.add_child(inverter)
+	_texto("")
+	_texto("Quadros por segundo")
+	var fps := CheckButton.new()
+	fps.button_pressed = Opcoes.pegar("mostrar_fps")
+	fps.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	fps.toggled.connect(func(ligado: bool) -> void: Opcoes.mudar("mostrar_fps", ligado))
+	_grade.add_child(fps)
+	_texto("")
+	_texto("Qualidade")
+	var qual := Button.new()
+	qual.text = Qualidade.NOMES[Qualidade.nivel()]
+	qual.pressed.connect(func() -> void:
+		Opcoes.mudar("qualidade", (Qualidade.nivel() + 1) % Qualidade.NOMES.size())
+		qual.text = Qualidade.NOMES[Qualidade.nivel()]
+		Eventos.qualidade_mudou.emit())
+	_grade.add_child(qual)
+	_texto("")
+	_medir.text = "Medir desempenho (uns 35 s)"
+	_medir.pressed.connect(func() -> void: get_tree().call_group("desempenho", "medir"))
+	coluna.add_child(_medir)
 	var voltar := Button.new()
 	voltar.text = "Voltar"
 	voltar.pressed.connect(fechar)
 	coluna.add_child(voltar)
+
+func _process(_dt: float) -> void:
+	_medir.visible = Jogo.jogador != null  # no menu não tem ilha pra medir
 
 func fechar() -> void:
 	Opcoes.guardar()

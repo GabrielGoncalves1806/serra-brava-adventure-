@@ -15,6 +15,8 @@ var objetos: Objetos
 var jogador: Jogador
 var barra: Barra
 var toque: Toque  # só no celular
+var relva: Relva
+var desempenho: Desempenho
 var mochila: Mochila
 var tela_maquina: TelaMaquina
 var tela_diario: TelaDiario
@@ -23,6 +25,7 @@ var _sol: DirectionalLight3D
 var _ambiente: Environment
 var _ceu := ShaderMaterial.new()
 var _clima := Clima.new()
+var _vista := INF  # a neblina fecha no máximo aqui
 var _opengl := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 
 func _ready() -> void:
@@ -43,7 +46,7 @@ func _ready() -> void:
 	var grutas := Grutas.new()
 	grutas.montar(visao.mundo, Jogo.semente, objetos._originais, false)
 	add_child(grutas)
-	var relva := Relva.new()  # depois dos objetos: não nasce mato embaixo deles
+	relva = Relva.new()  # depois dos objetos: não nasce mato embaixo deles
 	relva.montar(visao.mundo, Jogo.semente, false)
 	add_child(relva)
 	Jogo.drops = Drops.new()
@@ -86,6 +89,11 @@ func _ready() -> void:
 	add_child(_clima)
 	add_child(Sons.new())
 	add_child(Musica.new())
+	desempenho = Desempenho.new()
+	desempenho.montar(self)
+	add_child(desempenho)
+	desenhar_com(Qualidade.agora())
+	Eventos.qualidade_mudou.connect(func() -> void: desenhar_com(Qualidade.agora()))
 	add_child(Controle.new())  # por último: recebe o botão antes de todo mundo
 	if not Salvar.carregar():
 		_encher_baus()
@@ -106,7 +114,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_load"):
 		Eventos.aviso.emit("Jogo carregado" if Salvar.carregar() else "Não tem save pra carregar")
 
+# q: um dos Qualidade.NIVEIS
+func desenhar_com(q: Dictionary) -> void:
+	_vista = q["vista"]
+	get_viewport().scaling_3d_scale = q["escala"]
+	_ambiente.ssao_enabled = q["canto"]
+	_ambiente.glow_enabled = q["brilho"]
+	_sol.shadow_enabled = q["sombra"] > 0
+	_sol.directional_shadow_mode = q["divisoes"]
+	_sol.directional_shadow_max_distance = q["sombra"]
+	jogador.camera_rig.camera.far = minf(CameraRig.LONGE, _vista + 6.0)
+	objetos.ver_ate(q["miudo"], q["fundo"])
+	relva.ver_ate(q["relva"])
+
 func _exit_tree() -> void:
+	get_viewport().scaling_3d_scale = 1.0
 	Salvar.automatico = false
 	Jogo.pessoas.clear()
 	Jogo.jogador = null
@@ -165,8 +187,8 @@ func _process(_dt: float) -> void:
 	# mistura em cor linear, igual o shader do céu faz; senão a neblina fica cinza no fim do entardecer
 	var da_hora := horizonte.srgb_to_linear().lerp(BRASA.srgb_to_linear(), poente * 0.6).linear_to_srgb()
 	_ambiente.fog_light_color = _clima.neblina(da_hora, claro)
-	_ambiente.fog_depth_begin = _clima.nevoa_de
-	_ambiente.fog_depth_end = _clima.nevoa_ate
+	_ambiente.fog_depth_begin = minf(_clima.nevoa_de, _vista * 0.45)
+	_ambiente.fog_depth_end = minf(_clima.nevoa_ate, _vista)
 	_ceu.set_shader_parameter("horizonte", _clima.neblina(horizonte, claro))
 	_ceu.set_shader_parameter("neblina", _ambiente.fog_light_color)
 	_ceu.set_shader_parameter("alto", CEU_NOITE_ALTO.lerp(CEU_ALTO, claro))

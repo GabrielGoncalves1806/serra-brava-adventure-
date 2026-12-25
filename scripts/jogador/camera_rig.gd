@@ -6,6 +6,7 @@ enum Modo { PRIMEIRA, TERCEIRA, CIMA }
 const ZOOM := {Modo.TERCEIRA: Vector2(3, 12), Modo.CIMA: Vector2(12, 44)}
 const INCLINA := {Modo.PRIMEIRA: 0.0, Modo.TERCEIRA: -0.25, Modo.CIMA: -1.15}  # ao entrar no modo
 const LIMITE := {Modo.PRIMEIRA: Vector2(-1.5, 1.5), Modo.TERCEIRA: Vector2(-1.3, 0.5)}
+const LONGE := 400.0
 const ACIMA_DA_CABECA := 0.5  # na 3ª, a mira passa por cima do boneco
 
 @export var fov_cima := 40.0
@@ -25,7 +26,7 @@ func _init() -> void:
 func _ready() -> void:
 	ajustar_lente()
 	camera.near = 0.05
-	camera.far = 400.0
+	camera.far = LONGE
 	camera.make_current()
 	soltar_ou_prender_mouse()
 

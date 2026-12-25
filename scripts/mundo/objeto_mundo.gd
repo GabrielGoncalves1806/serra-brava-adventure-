@@ -49,16 +49,19 @@ const TIPOS := {
 const VARIANTES := {"arvore": ["arvore", "arvore_2"], "pedra": ["pedra", "pedra_2"], "arvore_mata": ["arvore_mata", "arvore_mata_2"],
 	"pinheiro_neve": ["pinheiro_neve", "pinheiro_neve_2"], "arvore_brejo": ["arvore_brejo", "arvore_brejo_2"], "tronco": ["tronco_caido"],
 	"pagina_1": ["pagina"], "pagina_2": ["pagina"], "pagina_3": ["pagina"], "pagina_4": ["pagina"], "pagina_5": ["pagina"], "pagina_6": ["pagina"]}
-const SOME_DE_LONGE := 85.0  # coisa miúda: a essa distância não se vê mesmo
+static var miudo_ate := 85.0  # coisa miúda: a essa distância não se vê mesmo
+static var fundo_ate := 0.0   # a que está dentro da rocha; 0 = sem limite
 
 var tipo: String
 var celula: Vector3i
 var vida := 1
 var solido := false
+var enterrado := false
 var virado := INF    # giro escolhido; INF = sai da célula
 var fruta_em := 0.0  # Jogo.tempo em que a fruta volta
 var _mundo: Mundo
 var _frutas: MeshInstance3D
+var _corpo: MeshInstance3D
 var _treme := 0.0      # segundos que faltam
 var _pancada := Vector3.ZERO  # pra onde o golpe empurra; o tamanho é a força
 
@@ -88,8 +91,8 @@ func _visual() -> void:
 	m.scale = Vector3.ONE * sorte.randf_range(1.0 - folga, 1.0 + folga)
 	m.scale.y *= sorte.randf_range(1.0 - folga, 1.0 + folga / 2.0)
 	add_child(m)
-	if not dados().has("altura"):
-		m.visibility_range_end = SOME_DE_LONGE
+	_corpo = m
+	ajustar_alcance()
 	if tipo == "flor_brejo":
 		m.add_child(_luzinha(Color("#7df0d0"), 0.9, 3.2))
 	elif tipo == "cristal_luz":
@@ -98,6 +101,12 @@ func _visual() -> void:
 		_frutas = MeshInstance3D.new()
 		_frutas.mesh = Modelos.malha("frutas")
 		m.add_child(_frutas)
+
+func ajustar_alcance() -> void:
+	var ate := 0.0 if dados().has("altura") else miudo_ate
+	if enterrado and fundo_ate > 0:
+		ate = fundo_ate
+	_corpo.visibility_range_end = ate
 
 func _luzinha(cor: Color, forca: float, alcance: float) -> OmniLight3D:
 	var luz := OmniLight3D.new()
