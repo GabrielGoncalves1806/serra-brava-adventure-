@@ -120,7 +120,7 @@ O que está decidido está na tabela "Decisões do dono". O que vem com "sugest�
 - [ ] Espada de cobre, bronze e ferro; golpe melhor.
 - [ ] Lobo agressivo também de dia. Sugestão: em matilha na mata e na serra, e o campo do começo calmo de dia.
 - [ ] Goblin. Sugestão: em bando nas cavernas, junto com o minério só em caverna.
-- [ ] Minério só em caverna. A conta fecha (medida em 7 ilhas), mas a serra perde o ferro e precisa de outra coisa só dela.
+- [ ] Minério só em caverna. A conta fecha (medida em 7 ilhas), mas a serra perde o ferro e precisa de outra coisa só dela. **Perguntar ao dono:** o save guarda só o que mudou e a ilha é refeita ao abrir, então o minério de fora some também das ilhas já criadas; vale nelas ou só em ilha nova?
 - [ ] Ogro grande com padrão de ataque. Sugestão: na serra; levanta o porrete, dá tempo de sair, erra e abre a guarda; solta algo só dele.
 - [ ] Armadura.
 - [ ] Um monstro por lugar, cada um com um jeito de lutar. Sugestão: aranha que pula da árvore (mata), sapo gigante que puxa com a língua (pântano), morcego que vem na luz da tocha (caverna), golem que finge ser pedra e só sente picareta (fundo da caverna).
