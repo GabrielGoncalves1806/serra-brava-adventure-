@@ -100,7 +100,7 @@ Regra: cada bioma tem algo que só existe nele, senão é troca de cor.
 
 ## M9 Ruínas (primeira parte em `tarefas/E.md`)
 - [x] (E1) Cinco ruínas pela ilha, com baú e página do diário. **Falta o teste na mão do dono.**
-- [x] (E2) Diário: leitura e aba na mochila. **O texto é rascunho e espera a aprovação do dono.**
+- [x] (E2) Diário: leitura e aba na mochila. Texto aprovado pelo dono em 25/12/2026.
 - [ ] Mina antiga, Fábrica abandonada, Laboratório do futuro.
 - [ ] O prêmio de cada dungeon (**espera decisão**: magia, runa ou outra coisa; as peças do portal estão suspensas).
 - [ ] Virada do tempo.

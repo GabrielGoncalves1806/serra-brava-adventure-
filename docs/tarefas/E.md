@@ -18,5 +18,5 @@ Não fazer: inimigo, armadilha, peça de portal.
 Teste: `tests/test_diario.gd`
 Pode mexer: `data/diario.json`, `scripts/ui/tela_diario.gd`, `scripts/ui/mochila.gd`, `scripts/mundo/objeto_mundo.gd`, `scripts/nucleo/principal.gd`, `scripts/nucleo/Dados.gd`, `scripts/nucleo/Eventos.gd`
 Fazer: E numa página abre a leitura. As achadas ficam numa aba da mochila, pra reler. Cada uma dá uma pista de onde está outra.
-**O texto é rascunho e espera a aprovação do dono.**
+Texto aprovado pelo dono em 25/12/2026.
 Não fazer: voz, tradução.
