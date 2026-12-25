@@ -41,3 +41,15 @@ Fazer:
 - "Medir desempenho", com o jogo aberto: testa uma configuração por vez e mostra a tabela, pra saber no aparelho de verdade o que pesa.
 Na mão: no celular, rode a medição no campo e mande a foto da tabela.
 Não fazer: mudar o visual do PC, mais opções de vídeo.
+
+## D5 Pintura barata no Leve
+Medido no aparelho do dono (Adreno 610), no Leve da D4: 15 quadros por segundo. Em resolução cheia, 4; com a vista em 40 m, os mesmos 15. O peso é pintar cada pixel, não a quantidade de coisas.
+Ler: CONTRATOS §Qualidade.
+Teste: `tests/test_qualidade.gd`
+Pode mexer: `scripts/nucleo/qualidade.gd`, `scripts/nucleo/principal.gd`, `scripts/nucleo/pintura.gd`, `scripts/ui/desempenho.gd`, `scripts/mundo/chao_leve.gdshader`, `scripts/mundo/modelo_leve.gdshader`, `scripts/mundo/relva.gdshader`, `scripts/mundo/relva_leve.gdshader`, `scripts/mundo/relva_corpo.gdshaderinc`, `scripts/mundo/agua_leve.gdshader`, `scripts/mundo/relva.gd`, `scripts/mundo/visao_mundo.gd`, `scripts/mundo/malha_chunk.gd`, `scripts/mundo/malha.gd`, `assets/chao_leve.png`, `assets/chao_leve.png.import`, `referencia/chao_leve.py`
+Fazer:
+- No Leve, o chão usa uma imagem pronta com o mesmo desenho, em vez de sortear a textura a cada pixel. A luz do dia e a cor do bioma são contadas por vértice.
+- Modelos e mato com luz por vértice e sem brilho. Água com uma ondinha só.
+- Média e Alta não mudam.
+Na mão: no celular, medir de novo no mesmo lugar.
+Não fazer: mudar a cara do jogo.

@@ -19,7 +19,11 @@ func _escolher(n: int) -> void:
 func _retrato(p: Principal) -> Array:
 	var a := p._ambiente
 	return [Engine.get_main_loop().root.scaling_3d_scale, a.ssao_enabled, a.glow_enabled, p._sol.shadow_enabled, p._sol.directional_shadow_mode,
-		p._sol.directional_shadow_max_distance, p.jogador.camera_rig.camera.far, snappedf(a.fog_depth_end, 1.0), _miudeza(p)]
+		p._sol.directional_shadow_max_distance, p.jogador.camera_rig.camera.far, snappedf(a.fog_depth_end, 1.0), _miudeza(p),
+		_shader(MalhaChunk.material_chao()), _shader(Malha.material()), _shader(Malha.material_polido()), _shader(Relva.material())]
+
+func _shader(m: ShaderMaterial) -> String:
+	return m.shader.resource_path.get_file()
 
 # até onde aparece um graveto
 func _miudeza(p: Principal) -> float:
@@ -50,7 +54,9 @@ func test_leve_corta_e_a_volta_nao_deixa_resto() -> bool:
 	Opcoes.mudar("qualidade", -1)
 	var no_menu: float = Engine.get_main_loop().root.scaling_3d_scale
 	var certo: bool = depois == antes and no_menu == 1.0 and leve[0] < 0.8 and not leve[1] and not leve[2] and leve[3] \
-		and leve[4] == DirectionalLight3D.SHADOW_ORTHOGONAL and leve[6] < 100.0 and leve[7] < leve[6] and leve[8] < 40.0
+		and leve[4] == DirectionalLight3D.SHADOW_ORTHOGONAL and leve[6] < 100.0 and leve[7] < leve[6] and leve[8] < 40.0 \
+		and antes.slice(9) == ["chao.gdshader", "modelo.gdshader", "modelo.gdshader", "relva.gdshader"] \
+		and leve.slice(9) == ["chao_leve.gdshader", "modelo_leve.gdshader", "modelo_leve.gdshader", "relva_leve.gdshader"]
 	if not certo:
 		print(antes, leve, depois, no_menu)
 	return certo
