@@ -144,10 +144,21 @@ Colisão AABB contra a grade, eixo por eixo; sobe 1 bloco sozinho; gravidade; se
 `Jogador.alvo` tem o mesmo formato e ganha `bicho: Animal` quando há um na frente e ao alcance.
 
 ## Animal (`sistemas/animal.gd`) e Fauna (`sistemas/fauna.gd`)
-    func apanhar(dano: float, de: Vector3) -> void
+    func apanhar(dano: float, de: Vector3, forca := 1.0) -> void   # é jogado pra longe de `de`; forca > 1 no golpe forte
     func caixa() -> AABB
     Fauna: func criar(especie: String, onde: Vector3) -> Animal   # e a lista `bichos`
 Bicho novo = uma linha em `Animal.ESPECIES` e o GLB com as partes `corpo`, `cabeca` e `perna_1` a `perna_4`.
+
+## Golpe (`jogador/golpe.gd`, RefCounted), em `Jogador.golpe`
+O golpe de luta: bicho na mira, espada na mão ou lança no vazio. Quebrar e cortar não passam por aqui.
+    enum Jeito { DIREITA, ESQUERDA, CIMA, ESTOCADA, PANCADA, SOCO }
+    var p: float                  # 0 a 1; a lâmina passa em PASSA, e é aí que o dano sai
+    func ativo() -> bool
+    func parar() -> void          # morre sem bater: trocou de item, abriu menu, desmaiou
+    func rumo() -> Vector3        # pra que lado bate, no plano
+    func pegos() -> Array[Animal] # o mirado e, com `arco`, quem estiver dentro dele sem parede no meio
+Arma nova = uma linha em `data/itens.json`: `tool`, `tier`, `dano`, `alcance`, `ritmo` (s) e `arco` (graus). Sem eles: 1, 2,3 m, 0,42 s e só o mirado.
+As poses moram em `jogador/pose_de_luta.gd`: `CORPO` pra 3ª pessoa e `PERTO` pra 1ª. `Rastro` é a fita da lâmina. A mão da ferramenta é a direita, -X do boneco.
 
 ## Pessoa (`jogador/pessoa.gd`) e Pedidos (`nucleo/pedidos.gd`)
 `Pessoa` é todo boneco de gente: `nome`, `corpo`, `boneco`, `status`, `ocupa(p)`, `ferir(dano)`. `Jogador extends Pessoa`: câmera, tecla, mira e mochila.
