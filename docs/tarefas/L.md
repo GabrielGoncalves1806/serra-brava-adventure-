@@ -106,3 +106,17 @@ Fazer:
 Pronto quando: a trava passa e o vídeo mostra o rolamento nas duas câmeras.
 Na mão: role com espada, com lança e com tocha na segunda mão, andando e parado, nas três câmeras.
 Não fazer: aviso do bicho, golpe novo, esquiva perfeita.
+
+## L7 Caça sem bagunça
+O dono jogou em 25/12/2026: "tá cheio de carne no chão pelo mapa, e tem hora que fica uns 3 lobos dentro de um". O lobo mata sem parar, a presa solta tudo como se a pessoa tivesse caçado, a carne nunca some, e nada separa um bicho do outro.
+Ler: CONTRATOS §Animal.
+Teste: `tests/test_caca.gd`
+Pode mexer: `scripts/sistemas/animal.gd`, `scripts/sistemas/lobo.gd`, `scripts/itens/drop.gd`
+Fazer:
+- Presa que o lobo mata não solta nada: ele comeu. O que a pessoa mata continua soltando carne e pele.
+- Lobo que comeu fica 2 minutos sem caçar, e nesse tempo só ataca gente que chegar a 8 m; de resto, passeia.
+- Bicho não fica dentro de bicho: quem está perto demais se afasta, inclusive mordendo ou parado, sem entrar em parede nem água.
+- Carne crua no chão some depois de 5 minutos de jogo, inclusive a que já estava na partida. Nenhum outro item some.
+Pronto quando: o teste passa.
+Na mão: passe um dia na mata e veja se sobra carne; de noite, deixe a matilha chegar.
+Não fazer: aviso do golpe, matilha nova, lobo de dia fora da mata (é o M4).

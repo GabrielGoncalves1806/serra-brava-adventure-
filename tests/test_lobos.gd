@@ -94,10 +94,9 @@ func test_caca_coelho_antes_do_jogador() -> bool:
 	fauna.criar("lobo", MEIO + Vector3(26, 0, 0))
 	fauna._lobo_em = 99999.0
 	_passar(40.0)
-	var carne := Jogo.drops.lista().filter(func(d: Drop) -> bool: return d.id == &"carne").size()
-	var certo := carne == 1
+	var certo := fauna.bichos.size() == 1 and fauna.bichos[0] is Lobo
 	if not certo:
-		print("carne no chão: ", carne)
+		print("sobraram ", fauna.bichos.map(func(a: Animal) -> String: return a.especie))
 	_limpar()
 	return certo
 
