@@ -15,7 +15,7 @@ Não fazer: lago, lava, bicho de caverna.
 
 ## K2 Escuro de verdade
 Teste: `tests/test_escuro.gd`
-Pode mexer: `scripts/mundo/mundo.gd`, `scripts/mundo/visao_mundo.gd`, `scripts/mundo/chao.gdshader`, `scripts/mundo/malha.gd`, `scripts/mundo/modelo.gdshader`, `scripts/mundo/luz_do_ceu.gdshaderinc`, `scripts/ui/retrato.gd`, `scripts/sistemas/clima.gd`, `scripts/sistemas/sons.gd`, `referencia/sons/gerar.py`, `assets/sons/caverna.ogg`, `assets/sons/caverna.ogg.import`
+Pode mexer: `scripts/mundo/mundo.gd`, `scripts/mundo/visao_mundo.gd`, `scripts/mundo/chao.gdshader`, `scripts/mundo/malha.gd`, `scripts/mundo/modelo.gdshader`, `scripts/mundo/luz_do_ceu.gdshaderinc`, `scripts/ui/retrato.gd`, `scripts/jogador/jogador.gd`, `scripts/sistemas/fogo.gd`, `scripts/sistemas/clima.gd`, `scripts/sistemas/sons.gd`, `referencia/sons/gerar.py`, `assets/sons/caverna.ogg`, `assets/sons/caverna.ogg.import`
 Fazer: a luz do dia não entra na rocha: o que está fundo só aparece com tocha, fogo ou cristal. Vale pro chão, pros objetos, pros bichos e pro boneco. Embaixo da terra o ar é preto e se ouve goteira.
 Na mão: entre sem tocha.
 Não fazer: monstro no escuro.
