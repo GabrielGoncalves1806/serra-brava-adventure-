@@ -90,7 +90,11 @@ func _quanto(p: Vector3i) -> int:
 
 # Célula vazia em que a água pode entrar.
 func _entra(p: Vector3i) -> bool:
-	return Mundo.dentro(p) and _mundo.bloco(p) == Mundo.Bloco.AR and (not _mundo.ocupados.has(p) or _leve(_mundo.ocupados[p]))
+	return Mundo.dentro(p) and _mundo.bloco(p) == Mundo.Bloco.AR and (not _mundo.ocupados.has(p) or _deixa(_mundo.ocupados[p]))
+
+# A roda fica dentro da água sem segurar.
+func _deixa(o: ObjetoMundo) -> bool:
+	return _leve(o) or o is Estrutura and o.dados().has("na_agua")
 
 # Tocha e o que se pega com a mão vão embora com ela; o resto segura.
 func _leve(o: ObjetoMundo) -> bool:

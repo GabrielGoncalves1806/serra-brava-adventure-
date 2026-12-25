@@ -149,8 +149,11 @@ func sombrear(no: Node3D, p: Vector3) -> void:
 func comeco() -> Vector3:
 	return Vector3(MEIO + 0.5, altura(MEIO, MEIO), MEIO + 0.5)
 
-# Pra onde o rio corre aqui. ZERO = água parada (mar, nascente, vala) ou não é água.
+# Pra onde o rio ou a corrente vai aqui, num eixo só. ZERO = água parada (mar, nascente) ou não é água.
 func correnteza(p: Vector3i) -> Vector3i:
+	var vai := rumo(p)
+	if vai != Vector2.ZERO:
+		return Vector3i(int(signf(vai.x)), 0, 0) if absf(vai.x) >= absf(vai.y) else Vector3i(0, 0, int(signf(vai.y)))
 	if p.y != NIVEL_AGUA or bloco(p) != Bloco.AGUA:
 		return Vector3i.ZERO
 	var d: Vector2i = rio.get(Vector2i(p.x, p.z), Vector2i.ZERO)

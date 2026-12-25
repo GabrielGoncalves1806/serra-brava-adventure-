@@ -17,6 +17,8 @@ func montar(construcao: Construcao) -> void:
 	add_to_group("persistente")
 	construcao.entrou.connect(_ao_entrar)
 	construcao.saiu.connect(_ao_sair)
+	construcao.mundo().agua_mudou.connect(_ao_molhar)
+	Eventos.bloco_mudou.connect(_ao_molhar)
 
 func _ready() -> void:
 	add_child(Fios.new(self))
@@ -24,11 +26,18 @@ func _ready() -> void:
 func _physics_process(dt: float) -> void:
 	passo(dt)
 
+# Encheu ou secou do lado de uma roda ou de uma bomba.
+func _ao_molhar(p: Vector3i) -> void:
+	for d: Vector3i in Construcao.LADOS + [Vector3i.ZERO, Vector3i.LEFT + Vector3i.UP, Vector3i.RIGHT + Vector3i.UP, Vector3i.FORWARD + Vector3i.UP, Vector3i.BACK + Vector3i.UP]:
+		var e := _construcao.em(p + d)
+		if e != null and (e.dados().has("na_agua") or e.dados().has("na_beira")):
+			_refazer = true
+
 func passo(dt: float) -> void:
 	if _refazer:
 		_refazer = false
 		energia.recalcular(_construcao.todas(), _construcao.todas().filter(func(e: Estrutura) -> bool:
-			return e.dados().has("fonte") and (peca(e) == null or peca(e).trabalhando)))  # gerador só aceso
+			return e.dados().has("fonte") and _construcao.molhada(e) and (peca(e) == null or peca(e).trabalhando)))  # gerador só aceso
 		_ordenar_esteiras()
 		rede_mudou.emit()
 	for c: Vector3i in _pecas:
@@ -126,7 +135,7 @@ func peca(e: Estrutura) -> RefCounted:
 
 func trabalhando(e: Estrutura) -> bool:
 	var p := peca(e)
-	return p.trabalhando if p is Maquina else energia.energizado(e)
+	return p.trabalhando if p is Maquina else energia.energizado(e) and _construcao.molhada(e)
 
 func _ao_entrar(e: Estrutura) -> void:
 	_refazer = true

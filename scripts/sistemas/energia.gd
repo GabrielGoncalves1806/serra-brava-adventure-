@@ -101,7 +101,7 @@ func recalcular(todas: Array, fontes: Array) -> void:
 # Da bomba ligada, de calha em calha, até os canteiros. Canteiro não passa água adiante.
 func _regar(todas: Array, em: Dictionary) -> void:
 	_molhadas.clear()
-	var fila: Array = todas.filter(func(e: Estrutura) -> bool: return e.tipo == "bomba" and energizado(e))
+	var fila: Array = todas.filter(func(e: Estrutura) -> bool: return e.tipo == "bomba" and energizado(e) and Jogo.construcao.molhada(e))
 	while not fila.is_empty():
 		var e: Estrutura = fila.pop_back()
 		for d in LADOS:

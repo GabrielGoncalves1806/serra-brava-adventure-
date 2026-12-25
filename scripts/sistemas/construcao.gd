@@ -53,6 +53,12 @@ func encaixe(id: StringName, mirada: Vector3i, dir: int, de: Vector3, face := Ve
 func _tem_agua(c: Vector3i) -> bool:
 	return _mundo.bloco(c) == Mundo.Bloco.AGUA or _mundo.bloco(c + Vector3i.DOWN) == Mundo.Bloco.AGUA and not _mundo.solido(c)
 
+# Roda e bomba: ainda têm a água de que precisam? O resto não precisa.
+func molhada(e: Estrutura) -> bool:
+	if e.dados().has("na_agua"):
+		return e.celulas().any(func(c: Vector3i) -> bool: return _mundo.agua(c) > 0)
+	return not e.dados().has("na_beira") or LADOS.any(func(d: Vector3i) -> bool: return _tem_agua(e.celula + d))
+
 # "" = pode. p é o menor canto.
 func pode_colocar(id: StringName, p: Vector3i, dir := 0) -> String:
 	if dir >= 4:  # presa na parede
@@ -65,7 +71,7 @@ func pode_colocar(id: StringName, p: Vector3i, dir := 0) -> String:
 		for z in t.z:
 			var pe := p + Vector3i(x, 0, z)
 			if na_agua and _mundo.correnteza(pe) == Vector3i.ZERO:
-				return "Só gira na correnteza do rio"
+				return "Só gira onde a água corre"
 			if not _mundo.solido(pe + Vector3i.DOWN):
 				return "Precisa de chão embaixo" if t.x * t.z == 1 else "Precisa de chão plano embaixo dela toda"
 			for y in t.y:
