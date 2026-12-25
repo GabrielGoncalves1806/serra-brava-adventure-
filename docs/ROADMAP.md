@@ -115,8 +115,8 @@ Regra: cada bioma tem algo que só existe nele, senão é troca de cor.
 
 ## Combate e inimigos (pedido em 25/12/2026, vem antes das dungeons; tarefas em `tarefas/L.md`)
 O que está decidido está na tabela "Decisões do dono". O que vem com "sugestão" foi dito a ele e ainda não tem o ok item por item.
-- [ ] Pedra mais dura, pra cada picareta nova valer a pena. Hoje: 3, 2, 1 e 1 golpes. Sugestão: 8, 5, 3 e 2.
-- [ ] Receita da ferramenta anterior some da lista enquanto tu tem ela ou uma melhor, e volta se tu perder.
+- [x] (L1) Pedra mais dura, pra cada picareta nova valer a pena: 8, 5, 3 e 2 golpes (antes 3, 2, 1 e 1), e 12 na mão. Ruína: 10, 7, 4 e 3.
+- [x] (L1) Receita da ferramenta anterior some da lista enquanto tu tem ela ou uma melhor, e volta se tu perder.
 - [ ] Espada de cobre, bronze e ferro; golpe melhor, com animação nas duas câmeras (pedido dele em 25/12/2026).
 - [ ] Rolar pros lados pra desviar (pedido dele em 25/12/2026).
 - [ ] Todo inimigo avisa antes de bater, pra dar tempo de rolar.
