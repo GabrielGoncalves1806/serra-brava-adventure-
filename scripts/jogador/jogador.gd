@@ -6,6 +6,8 @@ const FOLEGO_PRA_CORRER := 2.0  # cansou de vez: espera recuperar isto
 const ALCANCE := 6.0
 const ENTRE_GOLPES := 0.42
 const ENTRE_BLOCOS := 0.25
+const ABAIXA := 0.8          # m que a câmera da 1ª pessoa desce rolando
+const INCLINA := Vector2(0.2, 0.32)  # rad, pra frente e pro lado
 
 @export var velocidade_andar := 4.2
 @export var velocidade_correr := 7.0
@@ -49,6 +51,7 @@ func montar(mundo: Mundo) -> void:
 	_mira.mundo = mundo
 	acoes.mundo = mundo
 	boneco.luta = golpe
+	boneco.rola = rolamento
 	de_perto.luta = golpe
 	for no: Node in [camera_rig, contorno, _tocha, fiacao, _rastro]:
 		add_child(no)
@@ -139,16 +142,20 @@ func _physics_process(dt: float) -> void:
 # A física anda a 60 Hz e a tela não: desenha o ponto entre os dois últimos passos.
 func _process(dt: float) -> void:
 	var onde := _de.lerp(corpo.position, Engine.get_physics_interpolation_fraction())
-	camera_rig.seguir(onde + OLHOS, dt)
 	_mover_boneco(onde, dt)
+	var primeira := camera_rig.modo == CameraRig.Modo.PRIMEIRA
+	var embaixo := boneco.cambalhota.embaixo() if primeira else 0.0
+	var inclina: bool = Opcoes.pegar("inclina_camera")
+	camera_rig.seguir(onde + OLHOS + Vector3.DOWN * embaixo * (ABAIXA if inclina else 0.3), dt)
 	# uma luz só: com tocha numa mão e lampião na outra, vale o lampião, que vai mais longe
 	var na_direita := mao() == &"lampiao" or mao() == &"tocha" and segunda() != &"lampiao"
 	_tocha.na_mao(mao() if na_direita else segunda())
-	var primeira := camera_rig.modo == CameraRig.Modo.PRIMEIRA
 	_tocha.rotation.y = camera_rig.rotation.y + PI if primeira else boneco.rotation.y
 	_tocha.position = onde + Basis(Vector3.UP, _tocha.rotation.y) * Vector3(-0.35 if na_direita else 0.35, 0, 0.35)
 	boneco.visible = not primeira
 	de_perto.visible = primeira
+	de_perto.embaixo = embaixo
+	esquerda.embaixo = embaixo
 	esquerda.visible = primeira and segunda() != &""
 	de_perto.animar(dt, _dir != Vector3.ZERO, _correndo, _golpe, Vector2(camera_rig.rotation.y, camera_rig.rotation.x), camera_rig.camera.fov)
 	if esquerda.visible:
@@ -156,6 +163,9 @@ func _process(dt: float) -> void:
 	_rastro.passar(dt, boneco.ferramenta, golpe.riscando() and not primeira)
 	golpe.tranco = move_toward(golpe.tranco, 0.0, dt * 9.0)
 	camera_rig.camera.rotation = Vector3(-0.012, 0, 0.014 if golpe.jeito == Golpe.Jeito.DIREITA else -0.014) * golpe.tranco
+	if inclina and embaixo > 0:
+		var pra := rolamento.dir.rotated(Vector3.UP, -camera_rig._yaw)  # x = direita, -z = frente
+		camera_rig.camera.rotation += Vector3(pra.z * INCLINA.x, 0, -pra.x * INCLINA.y) * embaixo
 	Frio.passar(self, dt)
 	if status.vida <= 0:
 		renascer()
@@ -259,8 +269,10 @@ func _mover_boneco(onde: Vector3, dt: float) -> void:
 		olha = Vector3(alvo["bloco"]) + Vector3.ONE * 0.5 - corpo.position
 	if golpe.ativo():
 		olha = golpe.rumo()
+	if rolamento.ativo():
+		olha = Vector3.ZERO if rolamento.de_costas else rolamento.dir
 	if olha.x != 0 or olha.z != 0:
-		boneco.rotation.y = lerp_angle(boneco.rotation.y, atan2(olha.x, olha.z), minf(1.0, dt * (24.0 if golpe.ativo() else 12.0)))
+		boneco.rotation.y = lerp_angle(boneco.rotation.y, atan2(olha.x, olha.z), minf(1.0, dt * (24.0 if golpe.ativo() or rolamento.ativo() else 12.0)))
 	boneco.animar(dt, _dir != Vector3.ZERO, _correndo, _golpe, not corpo.no_chao)
 
 func intocavel() -> bool:

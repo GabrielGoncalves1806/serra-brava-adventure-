@@ -40,6 +40,13 @@ func _init() -> void:
 	inverter.toggled.connect(func(ligado: bool) -> void: Opcoes.mudar("inverter_y", ligado))
 	_grade.add_child(inverter)
 	_texto("")
+	_texto("Câmera inclina ao rolar")
+	var inclina := CheckButton.new()
+	inclina.button_pressed = Opcoes.pegar("inclina_camera")
+	inclina.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	inclina.toggled.connect(func(ligado: bool) -> void: Opcoes.mudar("inclina_camera", ligado))
+	_grade.add_child(inclina)
+	_texto("")
 	_texto("Quadros por segundo")
 	var fps := CheckButton.new()
 	fps.button_pressed = Opcoes.pegar("mostrar_fps")

@@ -6,7 +6,7 @@ const DURA := 0.5
 const ILESO_S := 0.3       # do começo
 const SAI := 9.0           # m/s no começo
 const CHEGA := 3.8         # e no fim
-const CUSTO := 5.0         # de fôlego
+const CUSTO := 4.5         # de fôlego: o cheio paga três seguidos
 const OFEGA_S := 0.5       # depois de rolar, o fôlego espera isto pra voltar
 const ANTES_S := 0.15      # aperto antes da hora ainda vale
 const BEIRADA := 2         # desce até tantos blocos; mais fundo que isto, para
@@ -58,6 +58,12 @@ func _comecar(anda: Vector3) -> void:
 	_pediu = 0.0
 	_quem.estamina -= CUSTO
 	_quem.golpe.parar()
+	Sons.tocar("rolar", _quem.corpo.position)
+	_poeira(-dir)
+
+func _poeira(pra: Vector3) -> void:
+	var pe := _quem.corpo.position + Vector3(0, 0.1, 0)
+	Lascas.poeira(_quem.corpo.mundo, _quem.corpo.mundo.bloco(Vector3i(pe.floor()) + Vector3i.DOWN), pe, pra)
 
 func _frente() -> Vector3:
 	if _quem.camera_rig.modo == CameraRig.Modo.PRIMEIRA:
@@ -67,6 +73,8 @@ func _frente() -> Vector3:
 # Um passo: a velocidade de agora, já sem o que cairia do barranco ou entraria num bicho.
 func passo(dt: float) -> Vector3:
 	p = minf(1.0, p + dt / DURA)
+	if not ativo() and _quem.corpo.no_chao:
+		_poeira(dir)
 	_parado = 0.0
 	if _quem.corpo.na_agua():
 		parar()

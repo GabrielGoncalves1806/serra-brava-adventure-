@@ -84,3 +84,54 @@ static func _soltar(pai: Node, cores: Array, onde: Vector3, pra_onde: Vector3, q
 	p.finished.connect(p.queue_free)
 	pai.add_child(p)
 	p.emitting = true
+
+static var _fofo: StandardMaterial3D
+
+# Fofos que se abrem rente ao chão quando alguém rola: a cor do bloco, bem clareada, sumindo.
+static func poeira(pai: Node, id: int, onde: Vector3, pra_onde: Vector3) -> void:
+	if pai == null or not pai.is_inside_tree():
+		return
+	if _fofo == null:
+		_fofo = StandardMaterial3D.new()
+		_fofo.vertex_color_use_as_albedo = true
+		_fofo.vertex_color_is_srgb = true
+		_fofo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_fofo.roughness = 1.0
+	var p := CPUParticles3D.new()
+	p.position = onde
+	p.one_shot = true
+	p.explosiveness = 0.9
+	p.amount = 13
+	p.lifetime = 0.45
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(0.28, 0.03, 0.28)
+	p.direction = (pra_onde + Vector3(0, 0.25, 0)).normalized()
+	p.spread = 75.0
+	p.flatness = 0.7
+	p.initial_velocity_min = 0.8
+	p.initial_velocity_max = 2.6
+	p.damping_min = 3.0
+	p.damping_max = 5.0
+	p.gravity = Vector3(0, 0.6, 0)
+	p.scale_amount_min = 0.7
+	p.scale_amount_max = 1.5
+	p.scale_amount_curve = Curve.new()
+	p.scale_amount_curve.add_point(Vector2(0.0, 0.45))
+	p.scale_amount_curve.add_point(Vector2(1.0, 1.0))
+	p.color = Color(DE_BLOCO.get(id, PEDRA)[1]).lerp(Color("#efe6d2"), 0.62)
+	p.color_ramp = Gradient.new()
+	p.color_ramp.set_color(0, Color(1, 1, 1, 0.7))
+	p.color_ramp.set_color(1, Color(1, 1, 1, 0.0))
+	var forma := SphereMesh.new()
+	forma.radius = 0.13
+	forma.height = 0.2
+	forma.radial_segments = 8
+	forma.rings = 3
+	forma.material = _fofo
+	p.mesh = forma
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.finished.connect(p.queue_free)
+	pai.add_child(p)
+	if pai is Mundo:
+		(pai as Mundo).sombrear(p, onde + Vector3.UP)
+	p.emitting = true

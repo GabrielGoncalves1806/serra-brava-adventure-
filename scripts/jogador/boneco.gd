@@ -33,6 +33,8 @@ var _corre := 0.0
 var _voa := 0.0
 var luta: Golpe                   # o de luta de quem é dono do boneco; null = não luta
 var _pose := PoseDeLuta.new(PoseDeLuta.CORPO)
+var rola: Rolamento               # o de quem é dono do boneco; null = não rola
+var cambalhota := PoseDeRolar.new()
 
 func montar() -> void:
 	corpo = _junta(self, 0, 0)
@@ -89,7 +91,10 @@ func agasalhar(sim: bool) -> void:
 # golpe: 1 no começo, 0 quando terminou.
 func animar(dt: float, andando: bool, correndo: bool, golpe: float, no_ar := false) -> void:
 	_relogio += dt
-	if andando:
+	if cambalhota.ativa():
+		corpo.transform = Transform3D.IDENTITY
+	cambalhota.passar(dt, rola)
+	if andando and not cambalhota.ativa():
 		_passo += dt * (13.0 if correndo else 9.0)
 	var k := minf(1.0, dt * 9.0)
 	_anda = lerpf(_anda, 1.0 if andando else 0.0, k)
@@ -132,6 +137,8 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, no_ar := fal
 	_pose.passar(dt, luta)
 	if _pose.peso > 0:
 		_lutar(smoothstep(0.0, 1.0, _pose.peso))
+	if cambalhota.ativa() and is_visible_in_tree():
+		cambalhota.vestir(self)
 
 const BRACO := [.3, .33]
 const PERNA := [.43, .45]

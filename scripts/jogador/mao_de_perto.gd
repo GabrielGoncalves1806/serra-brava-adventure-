@@ -41,6 +41,7 @@ var _anda := 0.0
 var _relogio := 0.0
 var _olhar := Vector2.ZERO
 var _atraso := Vector2.ZERO
+var embaixo := 0.0     # rolando: 1 = a mão some pra baixo
 var luta: Golpe        # o de luta; null na segunda mão
 var _pose := PoseDeLuta.new(PoseDeLuta.PERTO)
 var _rastro := Rastro.new(CAMADA)
@@ -136,6 +137,7 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, olhar: Vecto
 	var lugar := LUGAR + Vector3(0, _sobe, 0)
 	lugar += Vector3(sin(_passo) * 0.018, -absf(cos(_passo)) * 0.022, 0) * _anda
 	lugar.y += sin(_relogio * 1.8) * 0.004 - _troca * _troca * 0.45
+	lugar += Vector3(0.1, -0.5, 0.12) * embaixo
 	_braco.position = lugar
 	_braco.rotation = Vector3.ZERO
 	_pulso.rotation = Vector3.ZERO
