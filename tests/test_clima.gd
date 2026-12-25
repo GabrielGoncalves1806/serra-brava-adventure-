@@ -106,7 +106,6 @@ func test_lobo_nao_sai_da_mata_de_dia() -> bool:
 
 func test_avisa_uma_vez_por_bioma() -> bool:
 	_montar()
-	Jogo.construcao.montar(Jogo.mundo)
 	Jogo.progressao = Progressao.new()
 	Engine.get_main_loop().root.add_child(Jogo.progressao)
 	var avisos := []

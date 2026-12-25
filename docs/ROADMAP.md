@@ -80,7 +80,7 @@ Regra: cada bioma tem algo que só existe nele, senão é troca de cor.
 - [x] Campo (o de hoje): começo seguro, horta. O jogador sempre nasce nele.
 - [ ] (I2, I3) Mata fechada: muita madeira, mais lobo, escura até de dia.
 - [ ] (I4) Serra com neve: ferro, e frio que pede fogueira ou casaco.
-- [x] (I2, I3) Pântano: planta rara, que faz remédio e depois pode virar ingrediente da magia.
+- [x] (I2, I3) Pântano: planta rara, que faz remédio e depois pode virar ingrediente da magia).
 - [ ] O rio continua passando perto do começo, e o minério continua dando pra uma fábrica (`test_paridade.gd`).
 
 ## M8 Cavar
