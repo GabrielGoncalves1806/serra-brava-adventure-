@@ -32,10 +32,11 @@ Não fazer: loja, ícone, iPhone.
 O dono jogou num aparelho de entrada (2201117TG) e sentiu uns 15 quadros por segundo. Medido no PC, no campo: 2.800 chamadas de desenho e 1,1 milhão de triângulos por quadro, porque o jogo desenha objeto até 400 m, com sombra em 4 divisões.
 Ler: CONTRATOS §Qualidade, §Opcoes.
 Teste: `tests/test_qualidade.gd`
-Pode mexer: `scripts/nucleo/qualidade.gd`, `scripts/nucleo/opcoes.gd`, `scripts/nucleo/Eventos.gd`, `scripts/nucleo/principal.gd`, `scripts/ui/tela_opcoes.gd`, `scripts/ui/desempenho.gd`, `scripts/mundo/objetos.gd`, `scripts/mundo/objeto_mundo.gd`, `scripts/mundo/relva.gd`, `scripts/mundo/relva.gdshader`, `scripts/jogador/camera_rig.gd`
+Pode mexer: `scripts/nucleo/qualidade.gd`, `scripts/nucleo/opcoes.gd`, `scripts/nucleo/Eventos.gd`, `scripts/nucleo/principal.gd`, `scripts/ui/tela_opcoes.gd`, `scripts/ui/desempenho.gd`, `scripts/mundo/bosque.gd`, `scripts/mundo/objetos.gd`, `scripts/mundo/objeto_mundo.gd`, `scripts/mundo/relva.gd`, `scripts/mundo/relva.gdshader`, `scripts/jogador/camera_rig.gd`
 Fazer:
 - Três níveis nas opções: Leve, Média e Alta. Alta é o jogo como sempre foi. Sem escolher, o celular usa Leve e o PC usa Alta. Troca na hora, sem reabrir.
 - Leve: 3D em resolução menor, neblina e vista mais curtas, sombra do sol numa divisão só e perto, sem sombra de canto (SSAO) nem brilho, mato e miudezas só de perto.
+- Em qualquer nível: longe do jogador, árvores e pedras de um chunk são desenhadas de uma vez só, sem diferença na tela.
 - Opção de mostrar os quadros por segundo.
 - "Medir desempenho", com o jogo aberto: testa uma configuração por vez e mostra a tabela, pra saber no aparelho de verdade o que pesa.
 Na mão: no celular, rode a medição no campo e mande a foto da tabela.

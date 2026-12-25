@@ -54,3 +54,35 @@ func test_leve_corta_e_a_volta_nao_deixa_resto() -> bool:
 	if not certo:
 		print(antes, leve, depois, no_menu)
 	return certo
+
+# Longe, as árvores do chunk são desenhadas juntas: cada uma tem que aparecer uma vez só, solta ou no monte.
+func test_longe_junta_e_ninguem_some_nem_dobra() -> bool:
+	var p := await _abrir()
+	p.objetos.terminar()
+	await _quadros(120)
+	var certo: bool = _conta_certa(p, "no começo") and p.objetos.bosque.juntos() > 500
+	p.jogador._pular_pra(Vector3(170.5, Jogo.mundo.altura(170, 128), 128.5))
+	await _quadros(120)
+	certo = _conta_certa(p, "depois de andar 40 m") and certo
+	# derrubada longe do jogador: some do monte
+	var longe: ObjetoMundo = p.objetos._vivos.values().filter(func(o: ObjetoMundo) -> bool: return o.tipo == "arvore" and not o._corpo.visible)[0]
+	var tinha: int = p.objetos.bosque.juntos()
+	longe.destruido.emit(longe)
+	longe.queue_free()
+	await _quadros(60)
+	certo = _conta_certa(p, "depois de derrubar uma de longe") and certo and p.objetos.bosque.juntos() < tinha
+	p.free()
+	return certo
+
+func _conta_certa(p: Principal, quando: String) -> bool:
+	var escondidas := 0
+	var perto_escondida := 0
+	for o: ObjetoMundo in p.objetos._vivos.values():
+		if not o._corpo.visible:
+			escondidas += 1
+			perto_escondida += int(o.position.distance_to(p.jogador.corpo.position) < 14.0)
+	var no_monte: int = p.objetos.bosque.juntos()
+	if escondidas != no_monte or perto_escondida > 0:
+		print(quando, ": escondidas ", escondidas, ", no monte ", no_monte, ", perto e escondidas ", perto_escondida)
+		return false
+	return true
