@@ -83,11 +83,12 @@ Regra: cada bioma tem algo que só existe nele, senão é troca de cor.
 - [x] (I2, I3) Pântano: planta rara, que faz remédio e depois pode virar ingrediente da magia).
 - [x] O rio continua passando perto do começo, e o minério continua dando pra uma fábrica (`test_paridade.gd`).
 
-## M8 Cavar
-- [ ] Cavernas.
-- [ ] Minério por profundidade, com a textura da V3.
-- [ ] Veio pobre, normal e rico, que se reconhece pelo modelo (novo, ideia do dono).
-- [ ] Escuro de verdade.
+## M8 Cavar (tarefas em `tarefas/K.md`)
+- [ ] (K1) Cavernas em três andares, com bocas pela ilha.
+- [ ] (K2) Escuro de verdade.
+- [ ] (K3) Minério por profundidade; veio pobre, normal e rico, que se reconhece pelo modelo (ideia do dono).
+- [ ] (K4) Tocha na parede, cristal e lampião (novo).
+- [ ] (K5) Estalactite, cogumelo que brilha e arco de pedra na boca.
 
 ## M9 Ruínas
 - [ ] Ruína rasa da era primitiva (sem tarefa hoje).
@@ -113,7 +114,7 @@ Regra: cada bioma tem algo que só existe nele, senão é troca de cor.
 | quando o final for planejado | O que só a automação dá conta? | não amarrar no portal |
 | antes da R16 | Jornada e receitas são da ilha ou de cada um? | da ilha |
 | antes da R15 | Amigo machuca amigo? | não |
-| antes do M8 | Veio minerado volta? | não volta: a caverna repõe |
+| decidido em 24/12/2026 | Veio minerado volta? | **não volta: a caverna repõe** |
 | antes do M9 | Peso do combate nas dungeons | – |
 | antes do M10 | "Voltar" é pra qual época? | – |
 

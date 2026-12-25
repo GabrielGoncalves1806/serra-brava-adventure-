@@ -66,6 +66,12 @@ Mesma semente = mesmo resultado. Proibido `randi()` global.
     var rio: Dictionary
 `VisaoMundo`, `Objetos` e `Relva` têm `montar(..., tudo := true)`: com `false`, montam o que está perto e terminam aos poucos; `terminar()` faz o resto na hora.
 
+## Cavernas (`mundo/cavernas.gd`)
+Planejadas pelo `Terreno` (que rebaixa o chão nas bocas) e abertas pelo `Gerador`.
+    var vazios: Dictionary        # índice do bloco -> andar (0 raso, 1 médio, 2 fundo)
+    var pisos: Array[Vector3i]    # onde se pisa lá dentro
+    var bocas: Array[Dictionary]  # {pos: Vector3i, rumo: Vector2 (pra dentro)}
+
 ## MalhaChunk (`mundo/malha_chunk.gd`)
     static func construir(mundo: Mundo, c: Vector3i) -> ArrayMesh   # só faces expostas; null se vazio
 
