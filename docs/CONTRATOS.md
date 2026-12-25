@@ -65,7 +65,7 @@ Save: só os blocos diferentes do gerado, e a `corrente`. Pôr bloco com `defini
 ## Agua (`sistemas/agua.gd`, Node)
 A regra da água, como a do Minecraft. Acorda com `bloco_mudou` e anda sozinha até assentar.
     const PASSO_S := 0.25
-    const POR_QUADRO := 160                 # células, no máximo
+    const POR_QUADRO := 24                  # células, no máximo
     func montar(mundo: Mundo) -> void
     func passo() -> void                    # um passo inteiro, na hora
     func parada() -> bool                   # nada por fazer
