@@ -3,7 +3,8 @@ extends RefCounted
 
 const SEMENTES := [1, 2, 3, 777, 12345, 99147, 99999]
 const LADOS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
-const TAM := 128
+const TAM := Mundo.TAM.x
+const COMECO := Vector2i(Mundo.MEIO, Mundo.MEIO)
 
 func _agua(blocos: PackedByteArray, c: Vector2i) -> bool:
 	return blocos[Mundo.indice(Vector3i(c.x, Mundo.NIVEL_AGUA, c.y))] == Mundo.Bloco.AGUA
@@ -17,7 +18,7 @@ func test_nasce_na_ilha_e_chega_no_mar() -> bool:
 		var perto := INF
 		for c: Vector2i in rio:
 			certo = certo and _agua(blocos, c)
-			perto = minf(perto, Vector2(c - Vector2i(64, 64)).length())
+			perto = minf(perto, Vector2(c - COMECO).length())
 			for d in LADOS:
 				no_mar = no_mar or not rio.has(c + d) and _agua(blocos, c + d)
 		# inteiro: dá pra ir de uma célula a qualquer outra sem sair dele
@@ -30,7 +31,7 @@ func test_nasce_na_ilha_e_chega_no_mar() -> bool:
 				if rio.has(a + d) and not visto.has(a + d):
 					visto[a + d] = true
 					fila.append(a + d)
-		if not certo or not no_mar or visto.size() != rio.size() or rio.size() < 120 or perto < 12 or perto > 20:
+		if not certo or not no_mar or visto.size() != rio.size() or rio.size() < 400 or perto < 12 or perto > 22:
 			print("Semente ", semente, ": no mar=", no_mar, " células=", rio.size(), " ligadas=", visto.size(), " do centro=", perto)
 			certo = false
 	return certo
@@ -48,8 +49,8 @@ func test_da_pra_entrar_sair_e_construir_do_lado() -> bool:
 		for i in TAM * TAM:
 			alturas.append(m.altura(i % TAM, i / TAM))
 		m.free()
-		var visto := {Vector2i(64, 64): true}
-		var fila: Array[Vector2i] = [Vector2i(64, 64)]
+		var visto := {COMECO: true}
+		var fila: Array[Vector2i] = [COMECO]
 		while not fila.is_empty():
 			var a: Vector2i = fila.pop_back()
 			for d in LADOS:
@@ -89,7 +90,7 @@ func test_correnteza() -> bool:
 			if m.correnteza(p + d) != Vector3i.ZERO and m.correnteza(p - d) != Vector3i.ZERO:
 				rodas += 1
 		certo = certo and m.correnteza(Vector3i(1, Mundo.NIVEL_AGUA, 1)) == Vector3i.ZERO  # mar
-		certo = certo and m.correnteza(Vector3i(64, Mundo.NIVEL_AGUA, 64)) == Vector3i.ZERO  # terra
+		certo = certo and m.correnteza(Vector3i(COMECO.x, Mundo.NIVEL_AGUA, COMECO.y)) == Vector3i.ZERO  # terra
 		if corre < m.rio.size() * 0.7 or rodas < 60:
 			print("Semente ", semente, ": corre=", corre, " de ", m.rio.size(), " lugares de roda=", rodas)
 			certo = false

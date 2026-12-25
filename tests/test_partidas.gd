@@ -48,7 +48,7 @@ func test_comecar_zera_o_tempo_e_nunca_pega_arquivo_que_ja_existe() -> bool:
 
 func test_o_save_de_antes_das_partidas_continua_valendo() -> bool:
 	_limpar()
-	_escrever(Salvar.antigo, '{"versao":1,"semente":777,"sistemas":{"jogo":{"tempo":500.0}}}')
+	_escrever(Salvar.antigo, '{"versao":2,"semente":777,"sistemas":{"jogo":{"tempo":500.0}}}')
 	var lista := Salvar.partidas()
 	var certo: bool = lista.size() == 1 and lista[0]["caminho"] == Salvar.antigo and lista[0]["dia"] == 3 and lista[0]["nome"] != "" and lista[0]["serve"]
 	certo = certo and Salvar.abrir(Salvar.antigo) and Jogo.semente == 777 and Salvar.carregar() and Jogo.tempo == 500.0

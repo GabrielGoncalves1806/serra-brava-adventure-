@@ -74,12 +74,12 @@ Por causa do co-op: a conta de energia, máquina e esteira fica num lugar só, s
 - [x] (S2) Item preso no mouse, como no Minecraft.
 - [x] (S3) Inventário bonito, barra rápida que se vê, interface que cresce com a janela.
 
-## M7b Biomas (decidido em 24/12/2026: vem antes de caverna e ruína, que dependem do tamanho e do bioma)
+## M7b Biomas (tarefas em `tarefas/I.md`; decidido em 24/12/2026: vem antes de caverna e ruína, que dependem do tamanho e do bioma)
 Regra: cada bioma tem algo que só existe nele, senão é troca de cor.
-- [ ] Ilha de 256 × 256 (hoje são 128 × 128, e do centro ao mar dá 15 s andando). O save guarda bloco pela posição no mapa: partida de ilha pequena não pode abrir quebrada.
+- [ ] (I1) Ilha de 256 × 256 (eram 128 × 128, e do centro ao mar dá 15 s andando). O save guarda bloco pela posição no mapa: partida de ilha pequena não pode abrir quebrada.
 - [ ] Campo (o de hoje): começo seguro, horta. O jogador sempre nasce nele.
 - [ ] Mata fechada: muita madeira, mais lobo, escura até de dia.
-- [ ] Serra com neve: ferro, e frio que pede fogueira ou roupa.
+- [ ] (I4) Serra com neve: ferro, e frio que pede fogueira ou casaco.
 - [ ] Pântano: planta rara, que pode virar ingrediente da magia.
 - [ ] O rio continua passando perto do começo, e o minério continua dando pra uma fábrica (`test_paridade.gd`).
 
@@ -108,7 +108,7 @@ Regra: cada bioma tem algo que só existe nele, senão é troca de cor.
 | decidido em 24/12/2026 | O que se perde ao desmaiar? | **metade de cada pilha cai onde você desmaiou e dá pra buscar; ferramenta nunca** |
 | decidido em 24/12/2026 | Multiplayer? | **co-op, mais pra frente** (marco Co-op) |
 | decidido em 24/12/2026 | Como a energia chega na máquina? | **fio esticado de poste em poste, como no Immersive Engineering** |
-| antes da serra com neve | Como funciona o frio? | – |
+| decidido em 24/12/2026 | Como funciona o frio? | **barra de calor só na neve; tocha, fogueira e casaco de pele** |
 | antes do M9 | O que cada ruína dá, se não for peça do portal? | uma magia ou runa |
 | quando o final for planejado | O que só a automação dá conta? | não amarrar no portal |
 | antes da R16 | Jornada e receitas são da ilha ou de cada um? | da ilha |

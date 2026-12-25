@@ -17,7 +17,7 @@ No `project.godot` o caminho leva `*` na frente; sem ele o nome não vira global
 ## Persistência
 Todo sistema com estado entra no grupo `persistente` e tem:
 `id_save() -> StringName`, `salvar() -> Dictionary`, `carregar(d: Dictionary) -> void`.
-Um arquivo por partida em `user://partidas/`: `{"versao":1,"nome":s,"semente":n,"sistemas":{id_save: dados}}`. O `user://save.json` de antes das partidas vale como mais uma.
+Um arquivo por partida em `user://partidas/`: `{"versao":2,"nome":s,"semente":n,"sistemas":{id_save: dados}}`. O `user://save.json` de antes das partidas vale como mais uma.
 `partidas()`: `{caminho, nome, dia, quando, serve}`, da última jogada pra mais velha; `serve = false` = quebrada ou de outra versão. Listar nunca mexe em arquivo.
 Quem monta a partida é `nucleo/principal.gd`. Teste usa arquivo próprio, nunca o save de verdade.
 Grava em `save.tmp` e renomeia. Versão desconhecida: não sobrescreve.
@@ -35,10 +35,11 @@ Canais de áudio: `Efeitos` e `Musica`, em `default_bus_layout.tres`.
 Som novo = uma linha em `LISTA` e `assets/sons/<nome>_1.wav` (até `_n`, sorteado).
 
 ## Blocos
-`enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA }`
+`enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA, NEVE, LAMA }`
 
 ## Mundo (`mundo/mundo.gd`, class_name Mundo)
-    const TAM := Vector3i(128, 64, 128)
+    const TAM := Vector3i(256, 64, 256)
+    const MEIO := 128                      # x e z do começo
     const CHUNK := 16
     const NIVEL_AGUA := 32
     func bloco(p: Vector3i) -> int          # fora do mapa = AR; y < 0 = PEDRA
@@ -46,15 +47,24 @@ Som novo = uma linha em `LISTA` e `assets/sons/<nome>_1.wav` (até `_n`, sortead
     func solido(p: Vector3i) -> bool        # AR e AGUA não são sólidos
     func barra(p: Vector3i) -> bool         # o corpo não passa: sólido, objeto sólido ou borda do mapa
     var ocupados: Dictionary                # Vector3i -> ObjetoMundo fincado ali
+    func bioma(p: Vector3) -> int           # Terreno.Bioma
     func correnteza(p: Vector3i) -> Vector3i   # pra onde o rio corre ali; ZERO = água parada ou não é água
     func altura(x: int, z: int) -> int      # y do primeiro ar acima do sólido mais alto
 Save: só os blocos diferentes do gerado.
 
 ## Gerador (`mundo/gerador.gd`)
-    static func gerar(semente: int) -> PackedByteArray        # índice = x + z*128 + y*128*128
+    static func gerar(semente: int) -> PackedByteArray        # índice = Mundo.indice(p)
     static func objetos(semente: int, blocos: PackedByteArray) -> Array[Dictionary]  # {tipo, pos: Vector3i}
     static func rio(semente: int) -> Dictionary               # Vector2i(x, z) -> Vector2i da correnteza (ZERO = nascente)
 Mesma semente = mesmo resultado. Proibido `randi()` global.
+
+## Terreno (`mundo/terreno.gd`)
+    enum Bioma { MAR, CAMPO, MATA, SERRA, PANTANO }
+    static func da(semente: int) -> Terreno     # guarda a última
+    var topo: PackedByteArray                   # y do bloco de cima de cada coluna (x + z * 256); 0 = água
+    var bioma: PackedByteArray
+    var rio: Dictionary
+`VisaoMundo`, `Objetos` e `Relva` têm `montar(..., tudo := true)`: com `false`, montam o que está perto e terminam aos poucos; `terminar()` faz o resto na hora.
 
 ## MalhaChunk (`mundo/malha_chunk.gd`)
     static func construir(mundo: Mundo, c: Vector3i) -> ArrayMesh   # só faces expostas; null se vazio

@@ -106,7 +106,7 @@ func test_fabricar_mantem_a_rolagem_e_atualiza_contas() -> bool:
 
 func test_estacao_mostra_so_as_receitas_dela() -> bool:
 	await _abrir_jogo()
-	var perto := Vector3i(64, Jogo.mundo.altura(64, 62), 62)
+	var perto := Vector3i(128, Jogo.mundo.altura(128, 126), 126)
 	Jogo.construcao.colocar(&"fogueira", perto, 0)
 	p.jogador.inventario.adicionar(&"carne", 1)
 	Jogo.construcao.em(perto).interagir(p.jogador)

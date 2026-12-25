@@ -9,8 +9,8 @@ func test_ilha_inteira_e_so_refaz_o_que_mudou() -> bool:
 	if not certo:
 		print("Montar demorou ", ms, " ms")
 	# todo chunk tem chão
-	for x in 8:
-		for z in 8:
+	for x in VisaoMundo.CHUNKS:
+		for z in VisaoMundo.CHUNKS:
 			certo = certo and vm._chao[Vector3i(x, 0, z)].mesh != null
 	vm.mundo.definir_bloco(Vector3i(40, 40, 40), Mundo.Bloco.PEDRA)  # meio do chunk
 	certo = certo and vm.pendentes() == [Vector3i(2, 0, 2)]

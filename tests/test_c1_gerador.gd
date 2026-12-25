@@ -1,12 +1,12 @@
 extends RefCounted
 
-const TAM := 128
+const TAM := Mundo.TAM.x
 
 func test_usa_o_enum_do_mundo() -> bool:
 	var constantes := (load("res://scripts/mundo/gerador.gd") as GDScript).get_script_constant_map()
 	return not constantes.has("Bloco")
 
-# Em terra: 3 de TERRA em cima, PEDRA em tudo abaixo. No mar: AGUA em cima de PEDRA.
+# Em terra: 3 da cobertura do bioma em cima, PEDRA em tudo abaixo. Na água: AGUA em cima de PEDRA.
 func test_colunas_sem_buraco() -> bool:
 	for semente in [12345, 777]:
 		var blocos := Gerador.gerar(semente)
@@ -29,7 +29,9 @@ func _coluna_certa(blocos: PackedByteArray, x: int, z: int) -> bool:
 		if no_mar and y == topo:
 			esperado = Mundo.Bloco.AGUA
 		elif not no_mar and y > topo - 3:
-			esperado = Mundo.Bloco.TERRA
+			if not _id(blocos, x, y, z) in [Mundo.Bloco.TERRA, Mundo.Bloco.PEDRA, Mundo.Bloco.NEVE, Mundo.Bloco.LAMA]:
+				return false
+			continue
 		if _id(blocos, x, y, z) != esperado:
 			print("Bloco errado em ", Vector3i(x, y, z), ": veio ", _id(blocos, x, y, z), ", esperado ", esperado)
 			return false
@@ -47,8 +49,8 @@ func test_ninguem_nasce_preso() -> bool:
 		for i in TAM * TAM:
 			alturas.append(m.altura(i % TAM, i / TAM))
 		m.free()
-		var visto := {Vector2i(64, 64): true}
-		var fila: Array[Vector2i] = [Vector2i(64, 64)]
+		var visto := {Vector2i(Mundo.MEIO, Mundo.MEIO): true}
+		var fila: Array[Vector2i] = [Vector2i(Mundo.MEIO, Mundo.MEIO)]
 		while not fila.is_empty():
 			var a: Vector2i = fila.pop_back()
 			for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:

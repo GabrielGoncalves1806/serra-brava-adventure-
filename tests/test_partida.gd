@@ -35,7 +35,7 @@ func test_da_pra_cruzar_a_ilha() -> bool:
 		var caminho := _caminho_ate_o_mar(mundo, dir)
 		var c := CorpoVoxel.new()
 		c.mundo = mundo
-		c.position = Vector3(64.5, mundo.altura(64, 64), 64.5)
+		c.position = Vector3(128.5, mundo.altura(128, 128), 128.5)
 		var chegou := 0
 		for celula: Vector2i in caminho:
 			var alvo := Vector3(celula.x + 0.5, 0, celula.y + 0.5)
@@ -53,7 +53,7 @@ func test_da_pra_cruzar_a_ilha() -> bool:
 	return certo
 
 func _caminho_ate_o_mar(mundo: Mundo, dir: Vector2i) -> Array[Vector2i]:
-	var inicio := Vector2i(64, 64)
+	var inicio := Vector2i(128, 128)
 	var veio_de := {inicio: inicio}
 	var fila: Array[Vector2i] = [inicio]
 	while not fila.is_empty():
@@ -150,7 +150,7 @@ func test_e_pega_do_chao_so_de_perto_e_q_larga_sem_voltar_na_hora() -> bool:
 func test_cava_e_coloca_pelas_teclas() -> bool:
 	var p := _abrir()
 	await _quadros(3)
-	var chao := Vector3i(64, Jogo.mundo.altura(64, 66) - 1, 66)
+	var chao := Vector3i(128, Jogo.mundo.altura(128, 130) - 1, 130)
 	var antes: int = Jogo.mundo.bloco(chao)
 	var mao: StringName = &"picareta2"
 	p.jogador.inventario.adicionar(mao, 1)
@@ -189,7 +189,7 @@ func test_cata_fabrica_machado_e_coloca_fogueira() -> bool:
 	for i in Inventario.BARRA:
 		if inv.slots[i] != null and inv.slots[i]["id"] == &"fogueira":
 			p.jogador.selecionar(i)
-	p.jogador.corpo.position = Vector3(64.5, Jogo.mundo.altura(64, 64), 64.5)
+	p.jogador.corpo.position = Vector3(128.5, Jogo.mundo.altura(128, 128), 128.5)
 	await _quadros(3)
 	await _olhar(p, p.jogador.corpo.position + Vector3(0, 0, -3))
 	await _apertar("colocar")

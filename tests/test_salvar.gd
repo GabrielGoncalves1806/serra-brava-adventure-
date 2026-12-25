@@ -28,15 +28,16 @@ func test_fecha_abre_e_ta_tudo_la() -> bool:
 	Jogo.semente = 777
 	var p := _abrir()
 	await Engine.get_main_loop().physics_frame
-	var buraco := Vector3i(70, Jogo.mundo.altura(70, 70) - 1, 70)
-	var torre := Vector3i(60, Jogo.mundo.altura(60, 60), 60)
+	var buraco := Vector3i(134, Jogo.mundo.altura(134, 134) - 1, 134)
+	var torre := Vector3i(124, Jogo.mundo.altura(124, 124), 124)
 	Jogo.mundo.definir_bloco(buraco, Mundo.Bloco.AR)
 	Jogo.mundo.definir_bloco(torre, Mundo.Bloco.TERRA)
+	p.objetos.terminar()
 	var arvore: ObjetoMundo = p.objetos._vivos.values().filter(func(o: ObjetoMundo) -> bool: return o.tipo == "arvore")[0]
 	var toco := arvore.celula
 	while p.objetos.em(toco) != null:
 		arvore.golpear(&"machado4")
-	p.jogador.corpo.position = Vector3(66.5, Jogo.mundo.altura(66, 60), 60.5)
+	p.jogador.corpo.position = Vector3(130.5, Jogo.mundo.altura(130, 124), 124.5)
 	p.jogador.inventario.adicionar(&"madeira", 7)
 	p.jogador.inventario.adicionar(&"machado1", 1)
 	p.jogador.selecionar(1)
@@ -51,8 +52,9 @@ func test_fecha_abre_e_ta_tudo_la() -> bool:
 	p = _abrir()
 	certo = certo and Jogo.semente == 777 and Jogo.tempo >= 500.0
 	certo = certo and Jogo.mundo.bloco(buraco) == Mundo.Bloco.AR and Jogo.mundo.bloco(torre) == Mundo.Bloco.TERRA
-	certo = certo and p.visao.pendentes().size() == 64  # vai redesenhar com os blocos salvos
-	certo = certo and p.objetos.em(toco) == null
+	certo = certo and p.visao.pendentes().size() == VisaoMundo.CHUNKS * VisaoMundo.CHUNKS  # vai redesenhar com os blocos salvos
+	p.objetos.terminar()
+	certo = certo and p.objetos.em(toco) == null and p.objetos._vivos.size() > 500
 	certo = certo and p.jogador.corpo.position.is_equal_approx(pos) and p.jogador.mao() == &"machado1"
 	certo = certo and p.jogador.inventario.contar(&"madeira") == 7 and p.jogador.camera_rig.modo == CameraRig.Modo.TERCEIRA
 	var ids := Jogo.drops.lista().map(func(d: Drop) -> String: return "%s:%d" % [d.id, d.n])
@@ -65,7 +67,7 @@ func test_carregar_com_o_jogo_aberto_desfaz() -> bool:
 	_limpar()
 	var p := _abrir()
 	Salvar.salvar()
-	var chao := Vector3i(70, Jogo.mundo.altura(70, 70) - 1, 70)
+	var chao := Vector3i(134, Jogo.mundo.altura(134, 134) - 1, 134)
 	var antes: int = Jogo.mundo.bloco(chao)
 	Jogo.mundo.definir_bloco(chao, Mundo.Bloco.AR)
 	p.jogador.inventario.adicionar(&"pedra", 9)

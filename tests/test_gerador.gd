@@ -19,7 +19,7 @@ func test_diferentes_sementes_bytes_diferentes() -> bool:
 func test_centro_seco_e_plano() -> bool:
 	var blocos := Gerador.gerar(777)
 	var objs := Gerador.objetos(777, blocos)
-	var idx := 64 + 64 * 128 + 34 * 128 * 128
+	var idx := Mundo.indice(Vector3i(Mundo.MEIO, 34, Mundo.MEIO))
 	if blocos[idx] != TERRA:
 		return false
 	if blocos[idx] == AGUA:
@@ -50,7 +50,7 @@ func test_ferro_somente_longe_do_centro() -> bool:
 		var t: Variant = o["tipo"]
 		if typeof(t) == TYPE_INT and t == FERRO:
 			var pos: Vector3i = o["pos"]
-			var d := sqrt(pow(pos.x - 64, 2) + pow(pos.z - 64, 2))
+			var d := Vector2(pos.x - Mundo.MEIO, pos.z - Mundo.MEIO).length()
 			if d <= 40.0:
 				return false
 	return true
