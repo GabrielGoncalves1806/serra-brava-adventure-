@@ -28,3 +28,14 @@ Fazer:
 - Na tela do jogo, a barra ganha moldura, números e o nome do item que foi pra mão.
 Na mão: abra a mochila com a janela pequena e com ela cheia.
 Não fazer: trocar a fonte, tamanho da interface nas opções.
+
+## S4 Mão e ferramenta na primeira pessoa
+Pode mexer: `scripts/jogador/mao_de_perto.gd`, `scripts/jogador/jogador.gd`
+Fazer:
+- Na 1ª pessoa aparecem o braço direito e o que está na mão: ferramenta, tocha, lampião, bloco, comida ou nada. Com casaco, a manga é de pele.
+- Cada tipo tem seu golpe: machado corta de lado, picareta e enxada descem de cima, lança estoca, mão vazia dá soco.
+- Colocar, comer e trocar de item também têm movimento. A mão balança ao andar e atrasa um pouco quando a câmera vira.
+- Nunca entra na parede, e fica igual em qualquer campo de visão.
+- A luz da tocha sai de onde ela aparece.
+Na mão: bata, coloque, coma e troque de item na 1ª pessoa, no campo e na caverna.
+Não fazer: mão esquerda, pernas, mudar tempo ou dano do golpe.

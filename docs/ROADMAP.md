@@ -73,6 +73,7 @@ Por causa do co-op: a conta de energia, máquina e esteira fica num lugar só, s
 - [x] (S1) Pular, e sair da água nadando.
 - [x] (S2) Item preso no mouse, como no Minecraft.
 - [x] (S3) Inventário bonito, barra rápida que se vê, interface que cresce com a janela.
+- [ ] (S4) Mão e ferramenta na primeira pessoa, com animação.
 
 ## M7b Biomas (feito em 24/12/2026, **falta o teste na mão do dono**; tarefas em `tarefas/I.md`; decidido em 24/12/2026: vem antes de caverna e ruína, que dependem do tamanho e do bioma)
 Regra: cada bioma tem algo que só existe nele, senão é troca de cor.
