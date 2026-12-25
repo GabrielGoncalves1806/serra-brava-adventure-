@@ -73,3 +73,36 @@ Fazer:
 Pronto quando: a trava passa e o vídeo mostra o golpe com peso nas duas câmeras.
 Na mão: segure o golpe perto de um lobo, parado e andando, nas três câmeras; olhe o retrato da mochila com tocha na segunda mão.
 Não fazer: rolamento, ataque do bicho, opção nova.
+
+## L5 Rolar pra desviar
+Hoje não há como sair de um golpe a não ser andando. Rolar é o desvio: rápido, curto, custa fôlego e por um instante nada acerta.
+Ler: CONTRATOS §CorpoVoxel, §Golpe, §Pessoa e Pedidos, §Toque, §Teclas.
+Teste: `tests/test_rolar.gd`
+Pode mexer: `project.godot`, `scripts/jogador/rolamento.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/pessoa.gd`, `scripts/nucleo/controle.gd`, `scripts/ui/toque.gd`, `scripts/ui/desenho_toque.gd`, `scripts/ui/dicas.gd`
+Fazer:
+- Um aperto = um rolamento, pra onde o boneco está andando; parado, pra trás. Uns 3 m em 0,5 s, mais rápido no começo. O rumo se decide no aperto e não muda no meio. Segurar não repete.
+- Nos primeiros 0,3 s nada acerta (`Pessoa.intocavel()`, que `ferir()` respeita).
+- Custa 5 de fôlego (o cheio é 14), que só volta a encher 0,5 s depois. Sem os 5, não rola e avisa.
+- Só começa no chão; caiu na água, acaba. Aperto um tantinho antes da hora (até 0,15 s) vale assim que der.
+- No meio não bate, não coloca e não pula. Rolar cancela o golpe que estava saindo. Bater seguro continua quando o rolamento acaba.
+- Anda pelo `CorpoVoxel`: parede segura, degrau de 1 sobe. Para na beirada de 3 blocos ou mais, pra ninguém cair de barranco desviando. Bicho no caminho segura: escorrega pelo lado, não atravessa.
+- Abriu menu, desmaiou: acaba ali.
+- Comandos: ação `rolar` na tecla C (Ctrl com clique vira botão direito no Mac, e o dono joga num). Controle: X rola quando não há construção na mão; com ela, continua girando. Celular: botão `rolar` do lado do pular nos dois modos, apagado sem fôlego.
+- Dica na primeira vez que um bicho vier pra cima, até a pessoa rolar uma vez.
+Pronto quando: o teste passa.
+Na mão: role pros quatro lados, contra parede, na beirada de um barranco, na água e em cima de um javali; no controle e com `-- --toque`.
+Não fazer: animação, câmera, poeira, som, opção nova.
+
+## L6 Rolamento de verdade nas duas câmeras
+Depois da L5 o boneco só desliza em pé.
+Ler: CONTRATOS §Golpe, §Sons, §Opcoes.
+Pode mexer: `scripts/jogador/rolamento.gd`, `scripts/jogador/pose_de_rolar.gd`, `scripts/jogador/boneco.gd`, `scripts/jogador/mao_de_perto.gd`, `scripts/jogador/jogador.gd`, `scripts/mundo/lascas.gd`, `scripts/sistemas/sons.gd`, `scripts/nucleo/opcoes.gd`, `scripts/ui/tela_opcoes.gd`, `referencia/sons/gerar.py`, `assets/sons/rolar_1.wav`, `assets/sons/rolar_1.wav.import`, `assets/sons/rolar_2.wav`, `assets/sons/rolar_2.wav.import`
+Fazer:
+- 3ª pessoa e de cima: o boneco vira pro lado do rolamento, encolhe, dá a volta inteira encostado no chão e levanta. Parado, vai de costas, sem virar. O que está na mão não entra no chão.
+- 1ª pessoa: a câmera abaixa e inclina pro lado do rolamento, sem dar a volta; a mão some pra baixo e volta.
+- Opção "Câmera inclina ao rolar", ligada: desligada, só abaixa um pouco.
+- Poeira da cor do chão quando sai e quando levanta. Som de pano e de corpo no chão.
+- Interrompido no meio, o boneco termina a volta: nunca fica torto.
+Pronto quando: a trava passa e o vídeo mostra o rolamento nas duas câmeras.
+Na mão: role com espada, com lança e com tocha na segunda mão, andando e parado, nas três câmeras.
+Não fazer: aviso do bicho, golpe novo, esquiva perfeita.
