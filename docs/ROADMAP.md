@@ -140,6 +140,10 @@ Regra: cada bioma tem algo que só existe nele, senão é troca de cor.
 | adiado em 25/12/2026 | Peso do combate nas dungeons | ver depois do combate novo |
 | decidido em 25/12/2026 | O que vem antes das dungeons? | **melhorar combate e inimigos, com um pouco de RPG: lobo agressivo também de dia, goblin, e ogro grande com padrão de ataque** |
 | decidido em 25/12/2026 | Onde nasce minério? | **só em caverna** (hoje também nasce na superfície, e o ferro é o que a serra tem de só dela) |
+| decidido em 25/12/2026 | Como o boneco fica mais forte? | **pelo equipamento: espada e armadura** |
+| decidido em 25/12/2026 | Receita de ferramenta que tu já tem | **a versão anterior só aparece se tu não tiver** (hoje aparece sempre) |
+| decidido em 25/12/2026 | Quanto cada ferramenta tira do bloco | **rever: a picareta de cobre quebra pedra num golpe só** |
+| antes dos inimigos novos | Que mobs entram além de lobo, goblin e ogro? | um por lugar: aranha na mata, sapo gigante no pântano, morcego e golem na caverna |
 | antes do M10 | "Voltar" é pra qual época? | – |
 
 ## Funções dos agentes e frases prontas
