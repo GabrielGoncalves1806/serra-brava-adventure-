@@ -11,6 +11,8 @@ const CHUNK := 16
 const NIVEL_AGUA := 32
 const CAINDO := 8  # força da água que vem de cima
 const FONTE := 9   # rio, mar e poço: não acaba
+const LAGO := 10   # parada como a fonte, mas posta pela bomba
+const DE_BOMBA := 16  # somado à força de tudo que veio dela
 
 const ESCURO := 6.5     # metros de rocha em cima: daí pra baixo a luz do dia não chega (é o mesmo do shader)
 const SEM_SOL := 4      # camada de desenho do que está lá: o sol não toca nela, tocha e fogo sim
@@ -20,7 +22,7 @@ enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA, NEVE, 
 # Estado atual, na ordem de indice(). Leitura direta é pra quem percorre muito (malha).
 var blocos := PackedByteArray()
 var diferencas: Dictionary = {}  # índice -> id, só o que não é igual ao gerado
-var corrente: Dictionary = {}    # índice -> força, 1 a CAINDO; água que não está aqui é fonte
+var corrente: Dictionary = {}    # índice -> força, com DE_BOMBA se for o caso; água que não está aqui é fonte
 var ocupados: Dictionary = {}    # Vector3i -> ObjetoMundo (árvore, cerca, graveto...)
 var biomas := PackedByteArray()  # Terreno.Bioma de cada coluna, x + z * TAM.x
 var rio: Dictionary = {}         # Vector2i(x, z) -> Vector2i da correnteza, como o gerador fez
@@ -75,9 +77,13 @@ func _trocar(i: int, id: int) -> void:
 	else:
 		diferencas[i] = id
 
-# A força da água ali: 0 = não tem, 1 (rasa) a 7, CAINDO ou FONTE.
+# A força da água ali: 0 = não tem, 1 (rasa) a 7, CAINDO, FONTE ou LAGO.
 func agua(p: Vector3i) -> int:
-	return corrente.get(indice(p), FONTE) if bloco(p) == Bloco.AGUA else 0
+	return corrente.get(indice(p), FONTE) & ~DE_BOMBA if bloco(p) == Bloco.AGUA else 0
+
+# O lago e o que escorre dele. Não gira roda: senão a roda ligava a bomba que enche o lago que gira a roda.
+func da_bomba(p: Vector3i) -> bool:
+	return bloco(p) == Bloco.AGUA and corrente.get(indice(p), 0) & DE_BOMBA != 0
 
 # Até onde ela sobe dentro da célula.
 func altura_da_agua(p: Vector3i) -> float:
@@ -89,7 +95,7 @@ func altura_da_agua(p: Vector3i) -> float:
 func rumo(p: Vector3i) -> Vector2:
 	var daqui := agua(p)
 	var soma := Vector2.ZERO
-	if daqui == 0 or daqui == FONTE:
+	if daqui == 0 or daqui >= FONTE:
 		return soma
 	for d: Vector3i in [Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.BACK]:
 		var dela := agua(p + d)
@@ -100,12 +106,12 @@ func rumo(p: Vector3i) -> Vector2:
 	return soma.normalized()
 
 # Só em célula sem bloco sólido. 0 seca.
-func por_agua(p: Vector3i, forca: int) -> void:
+func por_agua(p: Vector3i, forca: int, bomba := false) -> void:
 	var i := indice(p)
 	if forca in [0, FONTE]:
 		corrente.erase(i)
 	else:
-		corrente[i] = forca
+		corrente[i] = forca | (DE_BOMBA if bomba else 0)
 	_trocar(i, Bloco.AR if forca == 0 else Bloco.AGUA)
 	agua_mudou.emit(p)
 
@@ -149,8 +155,10 @@ func sombrear(no: Node3D, p: Vector3) -> void:
 func comeco() -> Vector3:
 	return Vector3(MEIO + 0.5, altura(MEIO, MEIO), MEIO + 0.5)
 
-# Pra onde o rio ou a corrente vai aqui, num eixo só. ZERO = água parada (mar, nascente) ou não é água.
+# Pra onde o rio ou a corrente dele vai aqui, num eixo só. ZERO = água parada (mar, nascente, lago), de bomba, ou não é água.
 func correnteza(p: Vector3i) -> Vector3i:
+	if da_bomba(p):
+		return Vector3i.ZERO
 	var vai := rumo(p)
 	if vai != Vector2.ZERO:
 		return Vector3i(int(signf(vai.x)), 0, 0) if absf(vai.x) >= absf(vai.y) else Vector3i(0, 0, int(signf(vai.y)))

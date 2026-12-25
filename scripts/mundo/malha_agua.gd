@@ -50,14 +50,16 @@ static func _tudo_parado(mundo: Mundo, c: Vector3i) -> bool:
 
 static func _celula(malha: Malha, mundo: Mundo, p: Vector3i) -> void:
 	var forca := mundo.agua(p)
+	if forca == Mundo.LAGO and _no_meio(mundo, p):
+		return
 	var cor := PARADA
-	if forca != Mundo.FONTE:
+	if forca != Mundo.FONTE:  # o lago também: parado, mas sem margem no mapa do rio
 		var rumo := mundo.rumo(p)
 		cor = Color(rumo.x * 0.5 + 0.5, rumo.y * 0.5 + 0.5, 0.0, 0.5 if p.y == Mundo.NIVEL_AGUA else 0.0)
 	var altos := {}
 	for k: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1)]:
 		altos[k] = canto(mundo, p.x + k.x, p.y, p.z + k.y)
-	if mundo.agua(p + Vector3i.UP) == 0 and not (forca == Mundo.FONTE and mundo.solido(p + Vector3i.UP)):
+	if mundo.agua(p + Vector3i.UP) == 0 and not (forca >= Mundo.FONTE and mundo.solido(p + Vector3i.UP)):
 		var topo: Array[Vector3] = []
 		for k: Vector2i in altos:
 			topo.append(Vector3(p) + Vector3(k.x, altos[k], k.y))
@@ -73,6 +75,10 @@ static func _celula(malha: Malha, mundo: Mundo, p: Vector3i) -> void:
 		var pe_b := Vector3(p) + Vector3(b.x, 0, b.y)
 		malha.quadro([pe_a + Vector3(0, altos[a], 0), pe_b + Vector3(0, altos[b], 0), pe_b, pe_a], Vector3(l[0]),
 			[_com_onda(cor, altos[a]), _com_onda(cor, altos[b]), _com_onda(cor, 0.0), _com_onda(cor, 0.0)])
+
+# Dentro do lago, com água em cima e sem vazio do lado: nenhuma face aparece.
+static func _no_meio(mundo: Mundo, p: Vector3i) -> bool:
+	return mundo.agua(p + Vector3i.UP) > 0 and PAREDES.all(func(l: Array) -> bool: return mundo.bloco(p + l[0]) != Mundo.Bloco.AR)
 
 # Mesma altura, mesma onda: duas células que dividem o canto mexem juntas. No pé e na coluna cheia, nada mexe.
 static func _com_onda(cor: Color, altura: float) -> Color:

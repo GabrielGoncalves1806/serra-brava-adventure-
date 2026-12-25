@@ -507,7 +507,7 @@
     "estacao": "workshop",
     "requer_objetivo": "obj_08",
     "exige": null,
-    "desc": "Leva a água da bomba até a horta. Canteiro encostado cresce bem mais rápido"
+    "desc": "Leva a água da bomba até a horta. Na beira de um buraco fechado, enche um lago"
   },
   {
     "id": "motor",

@@ -5,12 +5,14 @@ class_name Agua
 
 const PASSO_S := 0.25
 const POR_QUADRO := 24   # células; mais que isto engasga o celular
+const BICA := 3          # força na ponta da calha: rasa, da altura dela
 const PROCURA := 4       # até onde, contando do vizinho, ela enxerga um buraco
 const LADOS: Array[Vector3i] = [Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.BACK]
 
 var _mundo: Mundo
 var _fila: Dictionary = {}          # Vector3i -> true, pro próximo passo
 var _agora: Array[Vector3i] = []    # o que falta deste passo
+var _bocas: Dictionary = {}         # Vector3i -> true, a ponta de cada calha que despeja
 var _espera := 0.0
 
 func montar(mundo: Mundo) -> void:
@@ -49,7 +51,7 @@ func _acordar(p: Vector3i) -> void:
 			_fila[q] = true
 
 func _por(p: Vector3i, forca: int) -> void:
-	_mundo.por_agua(p, forca)
+	_mundo.por_agua(p, forca & ~Mundo.DE_BOMBA, forca & Mundo.DE_BOMBA != 0)
 	if forca > 0 and _mundo.ocupados.has(p):
 		_levar(_mundo.ocupados[p])
 	_acordar(p)
@@ -58,38 +60,64 @@ func _cuidar(p: Vector3i) -> void:
 	var forca := _mundo.agua(p)
 	if forca == 0:
 		return
-	if forca != Mundo.FONTE:
+	if forca < Mundo.FONTE:
 		var nova := _quanto(p)
-		if nova != forca:
+		if nova != forca | _marca(p):
 			_por(p, nova)
-			forca = nova
+			forca = nova & ~Mundo.DE_BOMBA
 		if forca == 0:
 			return
 	var baixo := p + Vector3i.DOWN
-	if _entra(baixo):
+	if entra(baixo):
 		_por(baixo, _quanto(baixo))
-	elif forca > 1 and (forca == Mundo.FONTE or _mundo.agua(baixo) == 0):
+	elif forca > 1 and (forca >= Mundo.FONTE or _mundo.agua(baixo) == 0):
 		for d in _rumos(p):
-			if _entra(p + d):
+			if entra(p + d):
 				_por(p + d, _quanto(p + d))
 
-# A força que a célula merece pelas vizinhas de agora.
+# A força que a célula merece pelas vizinhas de agora, com DE_BOMBA se a água dela vem de lá. No empate, vale a do rio.
 func _quanto(p: Vector3i) -> int:
+	if _bocas.has(p):
+		return BICA | Mundo.DE_BOMBA
 	var fontes := 0
+	var lagos := 0
 	var maior := 0
+	var veio := 0
 	for d in LADOS:
 		var f := _mundo.agua(p + d)
-		fontes += 1 if f == Mundo.FONTE else 0
-		maior = maxi(maior, mini(f, Mundo.CAINDO))
+		if f == 0:
+			continue
+		fontes += 1 if f >= Mundo.FONTE else 0
+		lagos += 1 if f == Mundo.LAGO else 0
+		f = mini(f, Mundo.CAINDO)
+		if f > maior or f == maior and veio != 0:
+			veio = _marca(p + d)
+		maior = maxi(maior, f)
 	var baixo := p + Vector3i.DOWN
-	if fontes >= 2 and (_mundo.solido(baixo) or _mundo.agua(baixo) == Mundo.FONTE):
-		return Mundo.FONTE
+	if fontes >= 2 and (_mundo.solido(baixo) or _mundo.agua(baixo) >= Mundo.FONTE):
+		return Mundo.LAGO | Mundo.DE_BOMBA if lagos > 0 else Mundo.FONTE
 	if _mundo.agua(p + Vector3i.UP) > 0:
-		return Mundo.CAINDO
-	return maxi(maior - 1, 0)
+		return Mundo.CAINDO | _marca(p + Vector3i.UP)
+	return maior - 1 | veio if maior > 1 else 0
+
+func _marca(p: Vector3i) -> int:
+	return Mundo.DE_BOMBA if _mundo.da_bomba(p) else 0
+
+# A ponta da calha despejando ali, enquanto estiver aberta. Embaixo é buraco, então ela cai.
+func boca(p: Vector3i, aberta: bool) -> void:
+	if not aberta:
+		_bocas.erase(p)
+		_fila[p] = true
+	elif not _bocas.has(p):
+		_bocas[p] = true
+		if entra(p):
+			_por(p, _quanto(p))
+
+func encher(p: Vector3i) -> void:
+	_por(p, Mundo.LAGO | Mundo.DE_BOMBA)
 
 # Célula vazia em que a água pode entrar.
-func _entra(p: Vector3i) -> bool:
+func entra(p: Vector3i) -> bool:
 	return Mundo.dentro(p) and _mundo.bloco(p) == Mundo.Bloco.AR and (not _mundo.ocupados.has(p) or _deixa(_mundo.ocupados[p]))
 
 # A roda fica dentro da água sem segurar.
@@ -108,16 +136,16 @@ func _levar(o: ObjetoMundo) -> void:
 	o.arrancar()
 
 func _cai(p: Vector3i) -> bool:
-	return _entra(p) or _mundo.agua(p) > 0
+	return entra(p) or _mundo.agua(p) > 0
 
 # Pra que lados espalha: os do buraco mais perto, ou todos se não tem nenhum por perto.
 func _rumos(p: Vector3i) -> Array[Vector3i]:
-	if not LADOS.any(func(d: Vector3i) -> bool: return _entra(p + d)):
+	if not LADOS.any(func(d: Vector3i) -> bool: return entra(p + d)):
 		return []
 	var veio := {}  # célula -> bits dos lados por onde se chega nela
 	for k in 4:
 		var q := p + LADOS[k]
-		if _entra(q) or _mundo.agua(q) in range(1, Mundo.FONTE):
+		if entra(q) or _mundo.agua(q) in range(1, Mundo.FONTE):
 			veio[q] = 1 << k
 	var vistas := {p: true}
 	for longe in PROCURA + 1:
@@ -136,7 +164,7 @@ func _rumos(p: Vector3i) -> Array[Vector3i]:
 		for q: Vector3i in veio:
 			for d in LADOS:
 				var r := q + d
-				if not vistas.has(r) and (_entra(r) or _mundo.agua(r) in range(1, Mundo.FONTE)):
+				if not vistas.has(r) and (entra(r) or _mundo.agua(r) in range(1, Mundo.FONTE)):
 					adiante[r] = adiante.get(r, 0) | veio[q]
 		veio = adiante
 	return LADOS
@@ -154,5 +182,6 @@ func salvar() -> Dictionary:
 func carregar(d: Dictionary) -> void:
 	_fila.clear()
 	_agora.clear()
+	_bocas.clear()
 	for i: Variant in d.get("fila", []) + _mundo.corrente.keys():
 		_fila[Mundo.lugar(int(i))] = true

@@ -99,7 +99,7 @@ func lugar(centro: Vector3, de: float, ate: float, longe_do_fogo: float, longe_d
 		if c.x < 1 or c.z < 1 or c.x > Mundo.TAM.x - 2 or c.z > Mundo.TAM.z - 2 or _mundo.bloco(Vector3i(c.x, Mundo.NIVEL_AGUA, c.z)) == Mundo.Bloco.AGUA:
 			continue
 		var chao := _mundo.altura(c.x, c.z)
-		var livre := not _mundo.barra(Vector3i(c.x, chao, c.z)) and absf(chao - centro.y) <= 4.0
+		var livre := not _mundo.barra(Vector3i(c.x, chao, c.z)) and _mundo.agua(Vector3i(c.x, chao, c.z)) == 0 and absf(chao - centro.y) <= 4.0
 		var nascimento := Vector3(c.x + 0.5, chao, c.z + 0.5)
 		if longe_das_pessoas > 0 and Jogo.pessoas.size() > 1:
 			var perto := Jogo.mais_perto(nascimento)

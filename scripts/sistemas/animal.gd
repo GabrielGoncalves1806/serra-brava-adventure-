@@ -203,7 +203,8 @@ func _desviar(quer: Vector3, dt: float) -> Vector3:
 
 func _molha(p: Vector3) -> bool:
 	var c := Vector3i(floori(p.x), Mundo.NIVEL_AGUA, floori(p.z))
-	return not Mundo.dentro(c) or corpo.mundo.bloco(c) == Mundo.Bloco.AGUA
+	var pe := Vector3i(floori(p.x), floori(corpo.position.y + 0.1), floori(p.z))
+	return not Mundo.dentro(c) or corpo.mundo.bloco(c) == Mundo.Bloco.AGUA or maxi(corpo.mundo.agua(pe), corpo.mundo.agua(pe + Vector3i.DOWN)) >= Mundo.CAINDO
 
 func _virar(pra: Vector3, dt: float) -> void:
 	_modelo.rotation.y = lerp_angle(_modelo.rotation.y, atan2(pra.x, pra.z), minf(1.0, dt * 8.0))

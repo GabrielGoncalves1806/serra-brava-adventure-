@@ -60,6 +60,9 @@ func _ready() -> void:
 	Jogo.fabrica = Fabrica.new()  # depois da construção: o save dela fala das que já voltaram
 	Jogo.fabrica.montar(Jogo.construcao)
 	add_child(Jogo.fabrica)
+	var lago := Lago.new()
+	lago.montar(visao.mundo, agua, Jogo.construcao, Jogo.fabrica)
+	add_child(lago)
 	jogador = Jogador.new()
 	jogador.montar(visao.mundo)
 	add_child(jogador)
