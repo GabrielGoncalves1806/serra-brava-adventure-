@@ -39,7 +39,7 @@ const DE_BLOCO := {
 }
 
 static func do_objeto(pai: Node, tipo: String, onde: Vector3, pra_onde: Vector3, quebrou: bool) -> void:
-	_soltar(pai, DE_OBJETO.get(tipo, MADEIRA), onde, pra_onde, quebrou)
+	_soltar(pai, DE_OBJETO.get(tipo.trim_suffix("_pobre").trim_suffix("_rico"), MADEIRA), onde, pra_onde, quebrou)
 
 static func do_bloco(pai: Node, id: int, onde: Vector3, pra_onde: Vector3, quebrou: bool) -> void:
 	_soltar(pai, DE_BLOCO.get(id, PEDRA), onde, pra_onde, quebrou)

@@ -24,7 +24,7 @@ func montar(mundo: Mundo, semente: int, tudo := true) -> void:
 	add_to_group("persistente")
 	for o: Dictionary in Gerador.objetos(semente, mundo.blocos):
 		if o["tipo"] is int:  # minério: o gerador dá o bloco do chão, o modelo fica em cima dele
-			o = {"tipo": VEIOS[o["tipo"]], "pos": o["pos"] + Vector3i.UP}
+			o = {"tipo": VEIOS[o["tipo"]] + o.get("riqueza", ""), "pos": o["pos"] + Vector3i.UP}
 		var pos: Vector3i = o["pos"]
 		if Vector2(pos.x - Mundo.MEIO, pos.z - Mundo.MEIO).length() > 2.5:
 			_originais[Mundo.indice(pos)] = o
@@ -168,7 +168,7 @@ func carregar(d: Dictionary) -> void:
 	_arvores.clear()
 	for i: int in _originais:
 		# save de quando minério era bloco: já cavaram ali ou tem terra em cima
-		if VEIOS.values().has(_originais[i]["tipo"]) and not _cabe(_originais[i]["pos"]):
+		if String(_originais[i]["tipo"]).begins_with("veio_") and not _cabe(_originais[i]["pos"]):
 			_removidos[i] = Jogo.tempo
 	_fila.encher()
 	if ja_tinha_tudo and not is_inside_tree():

@@ -23,6 +23,13 @@ const NATUREZA := {
 	Terreno.Bioma.SERRA: [0.04, [[0.35, "arvore"], [0.75, "pedra"], [1.0, "pedrinha"]]],
 	Terreno.Bioma.PANTANO: [0.06, [[0.50, "arvore_brejo"], [0.56, "flor_brejo"], [0.76, "graveto"], [1.0, "cipo"]]],
 }
+# Embaixo da terra, por andar: [chance numa sala, no túnel], metal, riqueza.
+const VEIOS_NO_FUNDO := [
+	[[0.040, 0.012], [[0.65, "veio_cobre"], [1.0, "veio_estanho"]], [[0.25, "_pobre"], [0.85, ""], [1.0, "_rico"]]],
+	[[0.040, 0.012], [[0.50, "veio_estanho"], [0.70, "veio_cobre"], [1.0, "veio_ferro"]], [[0.10, "_pobre"], [0.65, ""], [1.0, "_rico"]]],
+	[[0.045, 0.014], [[0.65, "veio_ferro"], [0.85, "veio_estanho"], [1.0, "veio_cobre"]], [[0.40, ""], [1.0, "_rico"]]],
+]
+const POBRE_FORA := 0.75  # na superfície, quase todo veio é pobre
 const NA_NEVE := {"arvore": "pinheiro_neve", "pedra": "pedra_neve"}
 
 static var _semente_pronta := -1
@@ -116,14 +123,30 @@ static func objetos(semente: int, _blocos_da_ilha: PackedByteArray) -> Array:
 				continue
 			var veio: Array = VEIOS[t.bioma[i]]
 			if _hash(semente, x, z) < veio[0]:
-				resultado.append({"tipo": _sortear(veio[1], _hash(semente, x + 1000, z + 1000)), "pos": Vector3i(x, y, z)})
+				resultado.append({"tipo": _sortear(veio[1], _hash(semente, x + 1000, z + 1000)), "pos": Vector3i(x, y, z),
+					"riqueza": "_pobre" if _hash(semente, x + 3000, z + 3000) < POBRE_FORA else ""})
 			var planta: Array = NATUREZA[t.bioma[i]]
 			if _hash(semente, x + 500, z + 500) < planta[0]:
 				var tipo: String = _sortear(planta[1], _hash(semente, x + 2000, z + 2000))
 				if NA_NEVE.has(tipo) and _capa(t.bioma[i], y - NIVEL, i).x == Mundo.Bloco.NEVE:
 					tipo = NA_NEVE[tipo]
 				resultado.append({"tipo": tipo, "pos": Vector3i(x, y + 1, z)})
+	_encher_cavernas(semente, t.cavernas, resultado)
 	return resultado
+
+# Dentro da sala, em qualquer canto; no túnel, só encostado na parede, pra não entupir.
+static func _encher_cavernas(semente: int, c: Cavernas, resultado: Array) -> void:
+	for p in c.pisos:
+		var i := p.x + p.z * TAM + p.y * AREA
+		var andar: int = c.vazios[i]
+		var sorte := _hash(semente + p.y, p.x + 5000, p.z + 5000)
+		var chance: Array = VEIOS_NO_FUNDO[andar][0]
+		if sorte > chance[0] or not c.vazios.has(i + 2 * AREA):
+			continue
+		if c.na_sala(p) or sorte < chance[1] and c.encostado(i):
+			var qual: String = _sortear(VEIOS_NO_FUNDO[andar][1], _hash(semente + p.y, p.x + 6000, p.z + 6000)) \
+				+ _sortear(VEIOS_NO_FUNDO[andar][2], _hash(semente + p.y, p.x + 7000, p.z + 7000))
+			resultado.append({"tipo": qual, "pos": p})
 
 static func _sortear(tabela: Array, sorte: float) -> Variant:
 	for linha: Array in tabela:

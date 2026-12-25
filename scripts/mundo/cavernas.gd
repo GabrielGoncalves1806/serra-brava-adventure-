@@ -200,3 +200,11 @@ func inteira() -> bool:
 # Pra subir ou descer um degrau, precisa de 3 de altura no lado de baixo.
 func _cabe_em_pe(i: int) -> bool:
 	return vazios.has(i + 2 * AREA) or i / AREA + 2 > terreno.topo[i % AREA]
+
+# No miolo de uma sala, onde sobra espaço pra passar em volta.
+func na_sala(p: Vector3i) -> bool:
+	return salas[vazios[p.x + p.z * TAM + p.y * AREA]].any(func(s: Dictionary) -> bool:
+		return Vector2(p.x + 0.5 - s["pos"].x, p.z + 0.5 - s["pos"].z).length() < s["raio"] - 0.5 and p.y <= s["pos"].y + 1)
+
+func encostado(i: int) -> bool:
+	return not vazios.has(i + 1) or not vazios.has(i - 1) or not vazios.has(i + TAM) or not vazios.has(i - TAM)
