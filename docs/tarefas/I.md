@@ -30,7 +30,7 @@ Não fazer: magia.
 ## I3 Clima
 Teste: `tests/test_clima.gd`
 Pode mexer: `scripts/sistemas/clima.gd`, `scripts/nucleo/principal.gd`, `scripts/sistemas/lobo.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/relogio.gd`
-Fazer: a luz, a neblina e o ar mudam devagar conforme o bioma em que se está. Mata escura até de dia, e com lobo de dia; neve caindo na serra; névoa e vaga-lume no pântano.
+Fazer: a luz, a neblina e o ar mudam devagar conforme o bioma em que se está. Mata escura até de dia, e com lobo de dia; neve caindo na serra; névoa e vaga-lume no pântano. Na primeira vez em cada bioma, um aviso diz o que esperar.
 Não fazer: chuva, estação do ano.
 
 ## I4 Frio

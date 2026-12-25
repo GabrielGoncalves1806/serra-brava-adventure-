@@ -77,10 +77,10 @@ Por causa do co-op: a conta de energia, máquina e esteira fica num lugar só, s
 ## M7b Biomas (tarefas em `tarefas/I.md`; decidido em 24/12/2026: vem antes de caverna e ruína, que dependem do tamanho e do bioma)
 Regra: cada bioma tem algo que só existe nele, senão é troca de cor.
 - [x] (I1) Ilha de 256 × 256 (eram 128 × 128, e do centro ao mar dá 15 s andando). O save guarda bloco pela posição no mapa: partida de ilha pequena não pode abrir quebrada.
-- [ ] Campo (o de hoje): começo seguro, horta. O jogador sempre nasce nele.
-- [ ] Mata fechada: muita madeira, mais lobo, escura até de dia.
+- [x] Campo (o de hoje): começo seguro, horta. O jogador sempre nasce nele.
+- [ ] (I2, I3) Mata fechada: muita madeira, mais lobo, escura até de dia.
 - [ ] (I4) Serra com neve: ferro, e frio que pede fogueira ou casaco.
-- [ ] Pântano: planta rara, que pode virar ingrediente da magia.
+- [x] (I2, I3) Pântano: planta rara, que faz remédio e depois pode virar ingrediente da magia.
 - [ ] O rio continua passando perto do começo, e o minério continua dando pra uma fábrica (`test_paridade.gd`).
 
 ## M8 Cavar
