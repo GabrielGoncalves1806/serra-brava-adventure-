@@ -30,7 +30,7 @@ func _ready() -> void:
 	tela.add_child(camera)
 	var item := MeshInstance3D.new()
 	tela.add_child(item)
-	for id: String in Dados.itens.keys() + ["ui_vida", "ui_folego"]:
+	for id: String in Dados.itens.keys() + ["ui_vida", "ui_folego", "ui_calor"]:
 		item.mesh = Modelos.item(StringName(id))
 		var ferramenta: bool = Dados.item(StringName(id)).has("tool")
 		_enquadrar(camera, item.mesh, FERRAMENTA if ferramenta or id.begins_with("ui_") else DE_LADO, -PI / 4.0 if ferramenta else 0.0)
