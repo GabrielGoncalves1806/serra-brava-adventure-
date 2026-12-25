@@ -7,6 +7,7 @@ const SEGURA_S := 0.55  # segurando um item da barra, larga um a cada tanto
 const GIRO := 1.5
 const PINCA := 45.0     # pixels de pinça por passo de zoom
 const CORRE := 1.12     # passou da borda do direcional
+const FOLGA := 18.0     # tremida de dedo parado, em pixels: ainda não é arrastar
 const MENU := 1.15      # as telas crescem: letra de PC fica miúda no aparelho
 const VERBOS := {"axe": "Cortar", "pick": "Minerar", "hoe": "Arar", "spear": "Atacar"}
 const TECLAS := {"girar": KEY_R, "mochila": KEY_TAB, "camera": KEY_V, "pausa": KEY_ESCAPE}
@@ -15,11 +16,13 @@ const ANDAR := {"mover_esquerda": Vector2.LEFT, "mover_direita": Vector2.RIGHT, 
 static var usando := OS.has_feature("mobile") or "--toque" in OS.get_cmdline_user_args()
 static var _voltou_em := -1000  # ms
 static var mira := Vector2.ZERO  # o último dedo no mundo: na visão de cima é pra onde se aponta
+static var apontando := false  # no modo touch, um dedo está mirando
 
 var jogador: Jogador
 var _barra: Barra
 var _nos: Dictionary = {}    # nome -> DesenhoToque
-var _dedos: Dictionary = {}  # qual dedo -> {nome, onde, acao}; nome "" = olhando em volta
+var _dedos: Dictionary = {}  # qual dedo -> {nome, onde, acao, de, girando}; nome "" = no mundo
+var _direto := ToqueDireto.new(self)
 var _no_vidro: Dictionary = {}
 var _larga_em := 0.0
 var _pinca := 0.0
@@ -32,6 +35,10 @@ static func recuo() -> float:
 	var livre := Rect2(DisplayServer.get_display_safe_area())
 	var corte := maxf(livre.position.x, tela.x - livre.end.x)
 	return maxf(40.0, corte * maxf(1280.0 / tela.x, 720.0 / tela.y))
+
+# O modo touch: sem cruz nem botão de bater, a mira é o dedo.
+static func direto() -> bool:
+	return usando and Opcoes.pegar("modo_toque") == 1
 
 # É o botão voltar do Android? Ele avisa duas vezes por aperto; só a primeira vale.
 static func voltou(oque: int) -> bool:
@@ -51,6 +58,7 @@ func montar(barra: Barra) -> void:
 		_nos[b[0]] = DesenhoToque.new(b[0], b[1], b.size() > 2)
 		add_child(_nos[b[0]])
 	_nos["quebrar"].texto = "Quebrar"
+	add_child(_direto)
 	barra.acao.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	barra.acao.add_theme_font_size_override("font_size", 24)
 	barra.acao.add_theme_stylebox_override("normal", Estilo.caixa(Color("#2a1c12e6"), Estilo.OURO, 3, 34))
@@ -79,7 +87,9 @@ func _ajeitar() -> void:
 func arrumar(tela: Vector2) -> void:
 	var m := recuo()
 	var agir := tela - Vector2(m + 84, 136)
-	for par: Array in [["agir", agir], ["pular", agir + Vector2(-150, -75)], ["quebrar", agir + Vector2(-35, -165)], ["girar", agir + Vector2(-165, -205)],
+	var sem := direto()  # os dois que ficam vão pro canto dos que somem
+	for par: Array in [["agir", agir], ["pular", agir if sem else agir + Vector2(-150, -75)],
+			["quebrar", agir + Vector2(-35, -165)], ["girar", agir + (Vector2(0, -135) if sem else Vector2(-165, -205))],
 			["direcional", Vector2(m + 122, tela.y - 164)], ["mochila", Vector2(tela.x / 2.0 + 330, tela.y - 67)],
 			["pausa", Vector2(tela.x - m - 40, 56)], ["camera", Vector2(tela.x - m - 132, 56)]]:
 		_nos[par[0]].position = par[1] - _nos[par[0]].size / 2.0
@@ -125,6 +135,8 @@ func _input(event: InputEvent) -> void:
 		if toque.pressed:
 			_encostou(toque.index, toque.position)
 		else:
+			if not toque.canceled:
+				_direto.soltou(toque.index)
 			_soltou(toque.index)
 	elif event is InputEventScreenDrag:
 		_arrastou(event.index, event.position, event.relative)
@@ -135,18 +147,22 @@ func _input(event: InputEvent) -> void:
 func _encostou(i: int, onde: Vector2) -> void:
 	_soltou(i)
 	var nome := _em(onde)
-	_dedos[i] = {"nome": nome, "onde": onde, "acao": ""}
+	var sozinho := _no_mundo().is_empty()
+	_dedos[i] = {"nome": nome, "onde": onde, "acao": "", "de": onde, "girando": nome == "" and not direto()}
 	if _nos.has(nome):
 		_nos[nome].apertado = true
 	match nome:
 		"":
-			mira = onde
+			if direto():
+				_direto.encostou(i, onde, sozinho)
+			else:
+				mira = onde
 		"direcional":
 			_empurrar(onde)
 		"agir":
-			_apertar(i, "colocar" if se_coloca(jogador.mao()) else "quebrar")
+			apertar(i, "colocar" if se_coloca(jogador.mao()) else "quebrar")
 		"quebrar", "pular":
-			_apertar(i, nome)
+			apertar(i, nome)
 		"usar":
 			_barra.acao.pressed.emit()
 		"objetivo":
@@ -158,7 +174,7 @@ func _encostou(i: int, onde: Vector2) -> void:
 			jogador.selecionar(int(nome.trim_prefix("slot")))
 			_larga_em = SEGURA_S
 
-func _apertar(i: int, acao: String) -> void:
+func apertar(i: int, acao: String) -> void:
 	_dedos[i]["acao"] = acao
 	Input.action_press(acao)
 
@@ -179,22 +195,31 @@ func _soltou(i: int) -> void:
 func _soltar_tudo() -> void:
 	for i: int in _dedos.keys():
 		_soltou(i)
+	_direto.parar()
+
+# Os dedos que olham em volta: fora os dos botões e o que está quebrando.
+func _no_mundo() -> Array:
+	return _dedos.keys().filter(func(k: int) -> bool: return _dedos[k]["nome"] == "" and _dedos[k]["acao"] == "")
 
 func _arrastou(i: int, onde: Vector2, quanto: Vector2) -> void:
 	if not _dedos.has(i):
 		return
-	var olhos := _dedos.keys().filter(func(k: int) -> bool: return _dedos[k]["nome"] == "")
+	var d: Dictionary = _dedos[i]
+	var olhos := _no_mundo()
 	var antes: float = _dedos[olhos[0]]["onde"].distance_to(_dedos[olhos[1]]["onde"]) if olhos.size() == 2 else 0.0
-	_dedos[i]["onde"] = onde
-	if _dedos[i]["nome"] == "direcional":
+	d["onde"] = onde
+	if d["nome"] == "direcional":
 		_empurrar(onde)
-	elif _dedos[i]["nome"] == "" and olhos.size() == 1:
-		jogador.camera_rig.girar(quanto * GIRO)
-	elif olhos.size() == 2:
+	elif i in olhos and olhos.size() == 2:
 		_pinca += _dedos[olhos[0]]["onde"].distance_to(_dedos[olhos[1]]["onde"]) - antes
 		if absf(_pinca) > PINCA:
 			jogador.camera_rig.aproximar(int(signf(_pinca)))
 			_pinca = 0.0
+	elif i in olhos and olhos.size() == 1 or d["acao"] in ["quebrar", "colocar"]:  # quem bate também olha
+		d["girando"] = d["girando"] or onde.distance_to(d["de"]) > FOLGA
+		_direto.arrastou(i, onde, d["girando"])
+		if d["girando"]:
+			jogador.camera_rig.girar(quanto * GIRO)
 
 func _empurrar(onde: Vector2) -> void:
 	var raio: float = _nos["direcional"].size.x / 2.0
@@ -235,15 +260,19 @@ func _process(dt: float) -> void:
 		if _larga_em <= 0:
 			jogador.interacao.largar()
 			_larga_em = SEGURA_S
+	var sem := direto()
+	if _nos["agir"].visible == sem:  # trocou de modo nas opções
+		_nos["agir"].visible = not sem
+		_ajeitar()
 	var id := jogador.mao()
 	_nos["agir"].figura = Dados.icone(id) if id != &"" else null
 	_nos["agir"].texto = _verbo(id)
-	_nos["quebrar"].visible = se_coloca(id)
+	_nos["quebrar"].visible = se_coloca(id) and not sem
 	_nos["girar"].visible = Construcao.conhece(id)
 	_nos["direcional"].folego = jogador.estamina / jogador.estamina_max
 	var acao := _barra.acao
 	acao.size = Vector2(maxf(230.0, acao.get_combined_minimum_size().x + 30.0), 68)
-	var acima: String = "quebrar" if se_coloca(id) else "agir"
+	var acima: String = ("girar" if a_vista("girar") else "pular") if sem else "quebrar" if se_coloca(id) else "agir"
 	acao.position = Vector2(get_viewport().get_visible_rect().size.x - recuo() - acao.size.x, lugar(acima).position.y - 88.0)
 
 func _verbo(id: StringName) -> String:

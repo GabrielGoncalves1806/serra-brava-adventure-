@@ -13,6 +13,8 @@ const BARRAS := [
 	["campo_visao", "Campo de visão", 50.0, 100.0, 1.0, "%d°"],
 ]
 
+const TOQUES := ["Botões e cruz (split)", "Direto na tela (touch)"]
+
 var _grade := GridContainer.new()
 var _medir := Button.new()
 
@@ -45,6 +47,15 @@ func _init() -> void:
 	fps.toggled.connect(func(ligado: bool) -> void: Opcoes.mudar("mostrar_fps", ligado))
 	_grade.add_child(fps)
 	_texto("")
+	if Toque.usando:
+		_texto("Toque")
+		var toque := Button.new()
+		toque.text = TOQUES[int(Toque.direto())]
+		toque.pressed.connect(func() -> void:
+			Opcoes.mudar("modo_toque", int(not Toque.direto()))
+			toque.text = TOQUES[int(Toque.direto())])
+		_grade.add_child(toque)
+		_texto("")
 	_texto("Qualidade")
 	var qual := Button.new()
 	qual.text = Qualidade.NOMES[Qualidade.nivel()]

@@ -140,7 +140,8 @@ func _mirar() -> void:
 		if centro.distance_to(corpo.position + Vector3.UP) > ALCANCE:
 			alvo = {}
 	_mirar_bicho(raio["origem"], raio["dir"], ALCANCE + recuo * 1.5)
-	contorno.mostrar(alvo)
+	# no modo touch, sem dedo na tela, só contorna o que o botão de pegar e abrir pega
+	contorno.mostrar({} if Toque.direto() and not Toque.apontando and interacao.alvo() == null else alvo)
 
 # Bicho na frente do bloco ganha dele. Longe demais pra arma, não vira alvo, mas também não deixa cavar o que está atrás.
 func _mirar_bicho(origem: Vector3, dir: Vector3, alcance: float) -> void:

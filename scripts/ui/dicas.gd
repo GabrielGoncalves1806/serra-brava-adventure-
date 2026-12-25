@@ -4,19 +4,20 @@ class_name Dicas
 
 const OLHA_A_CADA := 0.3
 const LONGE_DO_FOGO := 5.0
-# id, texto no teclado, no controle e no dedo. A condição de cada uma está em _cumpriu.
+# id, texto no teclado, no controle, no dedo e, se for outro, no modo touch. A condição de cada uma está em _cumpriu.
 const PASSOS := [
 	["andar", "WASD anda, Shift corre, Espaço pula e o mouse olha",
 		"O analógico esquerdo anda (aperte pra correr), o direito olha e A pula",
 		"O direcional anda, e até a borda corre. Arraste no resto da tela pra olhar"],
 	["catar", "Cate graveto, cipó e pedrinha do chão com E", "Cate graveto, cipó e pedrinha do chão com A",
-		"Mire num graveto, cipó ou pedrinha do chão e toque em Pegar"],
+		"Mire num graveto, cipó ou pedrinha do chão e toque em Pegar", "Chegue perto e toque num graveto, cipó ou pedrinha do chão"],
 	["fabricar", "Tab abre a mochila. Na aba Oficina, fabrique um machado primitivo",
 		"Y abre a mochila. Na aba Oficina, fabrique um machado primitivo", "Abra a mochila. Na aba Oficina, fabrique um machado primitivo"],
 	["cortar", "Com o machado na mão, segure o clique numa árvore", "Com o machado na mão, segure RT numa árvore",
-		"Com o machado na mão, mire numa árvore e segure Cortar"],
+		"Com o machado na mão, mire numa árvore e segure Cortar", "Com o machado na mão, segure o dedo numa árvore"],
 	["fogueira", "Faça uma fogueira antes de anoitecer. Clique direito coloca, R gira",
-		"Faça uma fogueira antes de anoitecer. LT coloca, X gira", "Faça uma fogueira antes de anoitecer. Colocar põe, a seta gira"],
+		"Faça uma fogueira antes de anoitecer. LT coloca, X gira", "Faça uma fogueira antes de anoitecer. Colocar põe, a seta gira",
+		"Faça uma fogueira antes de anoitecer. Toque no chão pra colocar, a seta gira"],
 	["visao", "V troca a visão: 1ª pessoa, 3ª pessoa e de cima",
 		"Aperte o analógico direito pra trocar a visão: 1ª pessoa, 3ª pessoa e de cima",
 		"O botão da câmera troca a visão: 1ª pessoa, 3ª pessoa e de cima"],
@@ -69,7 +70,7 @@ func _qual() -> String:
 		if Jogo.progressao.feito("dica:" + p[0]):
 			continue
 		if not _cumpriu(p[0]):
-			return p[3] if Toque.usando else p[2] if Controle.usando else p[1]
+			return p.back() if Toque.direto() else p[3] if Toque.usando else p[2] if Controle.usando else p[1]
 		Jogo.progressao.marcar("dica:" + p[0])
 	return ""
 

@@ -81,11 +81,15 @@ func soltar_ou_prender_mouse() -> void:
 func direcao(entrada: Vector2) -> Vector3:
 	return (Basis(Vector3.UP, _yaw) * Vector3(entrada.x, 0, entrada.y)).normalized()
 
-# Pra onde o jogador aponta: o cursor na visão de cima, o centro da tela nas outras.
+# Pra onde o jogador aponta: o cursor na visão de cima, o centro da tela nas outras; no modo touch, o dedo em todas.
 func raio_mira() -> Dictionary:
 	if modo == Modo.CIMA and DisplayServer.get_name() != "headless":
 		var mouse := Toque.mira if Toque.usando else get_viewport().get_mouse_position()
 		return {"origem": camera.project_ray_origin(mouse), "dir": camera.project_ray_normal(mouse)}
+	if Toque.apontando:
+		var do_dedo := camera.project_ray_normal(Toque.mira)
+		var ate_ele := camera.position.z / do_dedo.dot(-camera.global_basis.z)
+		return {"origem": camera.project_ray_origin(Toque.mira) + do_dedo * ate_ele, "dir": do_dedo}
 	var dir := -camera.global_basis.z
 	# na 3ª começa junto do jogador, senão a mira pega o que está atrás dele
 	return {"origem": camera.get_camera_transform().origin + dir * camera.position.z, "dir": dir}

@@ -125,7 +125,11 @@ func _process(dt: float) -> void:
 	var vida := jogador.acoes.vida_restante(jogador.alvo)
 	_vida.visible = vida < 1.0
 	_vida.value = vida
-	_mira.visible = jogador.camera_rig.modo != CameraRig.Modo.CIMA
+	if Toque.apontando:  # sem a cruz, a barrinha vai pra cima do dedo
+		_vida.global_position = Toque.mira + Vector2(-_vida.size.x / 2.0, -90)
+	elif Toque.usando:
+		_vida.position = (get_viewport().get_visible_rect().size - _vida.size) / 2.0 + Vector2(0, 34)
+	_mira.visible = jogador.camera_rig.modo != CameraRig.Modo.CIMA and not Toque.direto()
 	_dia.text = "Dia %d · %s" % [Relogio.dia(), Relogio.periodo()]
 	_barra_vida.value = jogador.status.vida
 	_barra_fome.value = jogador.status.fome
