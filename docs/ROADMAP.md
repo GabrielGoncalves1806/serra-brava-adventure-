@@ -93,7 +93,7 @@ Por causa do co-op: a conta de energia, máquina e esteira fica num lugar só, s
 - [x] (G3) O que a água faz: empurra, carrega item e leva tocha.
 - [x] (G4) Som da corrente; junco e nenúfar no lugar certo.
 - [x] (G5) Roda d'água gira na vala cavada, e para se ela seca.
-- [ ] (G7) Bica animada na ponta da calha.
+- [x] (G7) Bica animada na ponta da calha.
 - [x] (G6) Lago: a calha da bomba enche um buraco fechado até a borda.
 
 ## M7b Biomas (feito em 24/12/2026, **falta o teste na mão do dono**; tarefas em `tarefas/I.md`; decidido em 24/12/2026: vem antes de caverna e ruína, que dependem do tamanho e do bioma)
