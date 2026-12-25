@@ -73,6 +73,13 @@ Planejadas pelo `Terreno` (que rebaixa o chão nas bocas) e abertas pelo `Gerado
     var pisos: Array[Vector3i]    # onde se pisa lá dentro
     var bocas: Array[Dictionary]  # {pos: Vector3i, rumo: Vector2 (pra dentro)}
 
+## Ruinas (`mundo/ruinas.gd`)
+Planejadas pelo `Terreno`, depois das cavernas; o `Gerador` põe os blocos e os objetos.
+    var lista: Array[Dictionary]  # {tipo, pos: Vector3i (centro, onde se pisa), raio}
+    var blocos: Dictionary        # índice -> Bloco
+    var objetos: Array[Dictionary]
+    var baus: Array[Dictionary]   # {pos, giro, tem: {id: n}}; só mundo novo recebe
+
 ## MalhaChunk (`mundo/malha_chunk.gd`)
     static func construir(mundo: Mundo, c: Vector3i) -> ArrayMesh   # só faces expostas; null se vazio
 

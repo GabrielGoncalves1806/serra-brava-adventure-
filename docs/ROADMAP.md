@@ -90,11 +90,11 @@ Regra: cada bioma tem algo que só existe nele, senão é troca de cor.
 - [x] (K4) Tocha na parede, cristal e lampião (novo).
 - [x] (K5) Estalactite, cogumelo que brilha e arco de pedra na boca.
 
-## M9 Ruínas
-- [ ] Ruína rasa da era primitiva (sem tarefa hoje).
-- [ ] Diário.
+## M9 Ruínas (primeira parte em `tarefas/E.md`)
+- [ ] (E1) Cinco ruínas pela ilha, com baú e página do diário.
+- [ ] (E2) Diário: texto em rascunho, espera a aprovação do dono.
 - [ ] Mina antiga, Fábrica abandonada, Laboratório do futuro.
-- [ ] Peças do portal: Moldura, Regulador e Núcleo (não existem em `itens.json`).
+- [ ] O prêmio de cada dungeon (**espera decisão**: magia, runa ou outra coisa; as peças do portal estão suspensas).
 - [ ] Virada do tempo.
 
 ## M10 Final
