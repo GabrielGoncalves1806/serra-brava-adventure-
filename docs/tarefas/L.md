@@ -120,3 +120,18 @@ Fazer:
 Pronto quando: o teste passa.
 Na mão: passe um dia na mata e veja se sobra carne; de noite, deixe a matilha chegar.
 Não fazer: aviso do golpe, matilha nova, lobo de dia fora da mata (é o M4).
+
+## L8 Editor dos botões do celular
+Pedido do dono em 25/12/2026: "tem alguma forma de pro celular a gente por um editor de hud? Nas config?"
+Ler: CONTRATOS §Toque, §Opcoes.
+Teste: `tests/test_editor_toque.gd`
+Pode mexer: `scripts/ui/lugares_toque.gd`, `scripts/ui/editor_toque.gd`, `scripts/ui/toque.gd`, `scripts/ui/desenho_toque.gd`, `scripts/ui/tela_opcoes.gd`, `scripts/ui/pausa.gd`, `scripts/nucleo/opcoes.gd`
+Fazer:
+- Pausa, Opções, linha do Toque: botão "Arrumar". Abre por cima do jogo, com os botões do modo escolhido. Só existe no celular e dentro da partida.
+- Arrasta qualquer botão, o direcional e o "Pegar" (que só muda de lugar). Menor e Maior mudam o tamanho do escolhido, de 0,7 a 1,5. "Voltar ao padrão" desfaz tudo daquele modo. "Pronto", ou o voltar do Android, guarda e volta pras opções.
+- Cada modo (split e touch) tem a sua arrumação. Fica na opção `botoes`, como distância do lugar padrão, pra servir em outra tela; nunca sai da tela.
+- Não deixa largar um botão em cima de outro nem da barra de itens: ele volta pra onde estava.
+- Sem arrumar nada, tudo fica exatamente onde está hoje.
+Pronto quando: o teste passa.
+Na mão: `-- --toque`; arrume os dois modos, feche o jogo, abra de novo e jogue.
+Não fazer: esconder botão, transparência, editor da tela do PC, mexer nas barras de vida.
