@@ -10,7 +10,8 @@ Revisto em 24/12/2026, com o levantamento da POC, dos documentos e do código. O
 | **M7 Automatizar** | água vira energia, energia vira produção | M6 |
 | **M7b Biomas** (novo) | ilha 4× maior, com campo, mata, serra e pântano | M7 |
 | **M8 Cavar** | caverna, escuro, veio rico | M7b |
-| **M9 Ruínas** | dungeons, e talvez magia como prêmio | M8 e decisão de combate |
+| **Combate e inimigos** (novo) | inimigo que dá medo, espada e armadura | M8 |
+| **M9 Ruínas** | dungeons | Combate e inimigos |
 | **Co-op, etapa 2** (novo) | amigos na mesma ilha | etapa 1 e M9 |
 | **M10 Final** | boss ou outro final, exportar | co-op |
 
@@ -112,11 +113,24 @@ Regra: cada bioma tem algo que só existe nele, senão é troca de cor.
 - [x] (K4) Tocha na parede, cristal e lampião (novo).
 - [x] (K5) Estalactite, cogumelo que brilha e arco de pedra na boca.
 
+## Combate e inimigos (pedido em 25/12/2026, vem antes das dungeons; tarefas ainda não preparadas)
+O que está decidido está na tabela "Decisões do dono". O que vem com "sugestão" foi dito a ele e ainda não tem o ok item por item.
+- [ ] Pedra mais dura, pra cada picareta nova valer a pena. Hoje: 3, 2, 1 e 1 golpes. Sugestão: 8, 5, 3 e 2.
+- [ ] Receita da ferramenta anterior some da lista enquanto tu tem ela ou uma melhor, e volta se tu perder.
+- [ ] Espada de cobre, bronze e ferro; golpe melhor.
+- [ ] Lobo agressivo também de dia. Sugestão: em matilha na mata e na serra, e o campo do começo calmo de dia.
+- [ ] Goblin. Sugestão: em bando nas cavernas, junto com o minério só em caverna.
+- [ ] Minério só em caverna. A conta fecha (medida em 7 ilhas), mas a serra perde o ferro e precisa de outra coisa só dela.
+- [ ] Ogro grande com padrão de ataque. Sugestão: na serra; levanta o porrete, dá tempo de sair, erra e abre a guarda; solta algo só dele.
+- [ ] Armadura.
+- [ ] Um monstro por lugar, cada um com um jeito de lutar. Sugestão: aranha que pula da árvore (mata), sapo gigante que puxa com a língua (pântano), morcego que vem na luz da tocha (caverna), golem que finge ser pedra e só sente picareta (fundo da caverna).
+- [ ] Medir no aparelho do dono com muitos inimigos juntos, a cada monstro novo.
+
 ## M9 Ruínas (primeira parte em `tarefas/E.md`)
 - [x] (E1) Cinco ruínas pela ilha, com baú e página do diário. **Falta o teste na mão do dono.**
 - [x] (E2) Diário: leitura e aba na mochila. Texto aprovado pelo dono em 25/12/2026.
 - [ ] Mina antiga, Fábrica abandonada, Laboratório do futuro.
-- [ ] O prêmio de cada dungeon (**espera decisão**: magia, runa ou outra coisa; as peças do portal estão suspensas).
+- [ ] O prêmio de cada dungeon (**adiado pelo dono**; as peças do portal estão suspensas). Sugestão: aprender uma máquina nova em cada. Mina: broca que minera sozinha. Fábrica: máquina que monta peças. Laboratório: máquina que acelera o tempo em volta.
 - [ ] Virada do tempo.
 
 ## M10 Final
@@ -143,7 +157,7 @@ Regra: cada bioma tem algo que só existe nele, senão é troca de cor.
 | decidido em 25/12/2026 | Como o boneco fica mais forte? | **pelo equipamento: espada e armadura** |
 | decidido em 25/12/2026 | Receita de ferramenta que tu já tem | **a versão anterior só aparece se tu não tiver** (hoje aparece sempre) |
 | decidido em 25/12/2026 | Quanto cada ferramenta tira do bloco | **rever: a picareta de cobre quebra pedra num golpe só** |
-| antes dos inimigos novos | Que mobs entram além de lobo, goblin e ogro? | um por lugar: aranha na mata, sapo gigante no pântano, morcego e golem na caverna |
+| decidido em 25/12/2026 | Que mobs entram além de lobo, goblin e ogro? | **um monstro diferente por lugar** |
 | antes do M10 | "Voltar" é pra qual época? | – |
 
 ## Funções dos agentes e frases prontas
