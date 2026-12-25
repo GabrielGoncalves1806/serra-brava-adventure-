@@ -95,6 +95,10 @@ func colocar(id: StringName, p: Vector3i, dir: int) -> void:
 	_erguer(id, p, dir)
 	Eventos.construido.emit(id, p)
 
+# Já estava no mundo quando ele começou: não conta como coisa que o jogador construiu.
+func achado(id: StringName, p: Vector3i, dir: int) -> void:
+	_erguer(id, p, dir)
+
 func _erguer(id: StringName, p: Vector3i, dir: int) -> void:
 	var e := Estrutura.new()
 	e.giro = dir

@@ -10,6 +10,7 @@ const TREME_S := 0.3
 const TRANSPARENTE := 0.72
 # copa = árvore: tomba, fica transparente na frente do jogador e volta a nascer; renasce = volta também
 # ferramenta = a que rende; exige = sem ela nem arranha; tier = o mínimo dela; pega = item que E recolhe
+const PAGINA := {"nome": "página", "ler": true, "caixa": Vector3(.6, .35, .6)}
 const TIPOS := {
 	"arvore": {"nome": "árvore", "copa": true, "vida": 24, "altura": 4, "ferramenta": "axe", "solta": {"madeira": 5, "cipo": 1}, "caixa": Vector3(1, 3.8, 1)},
 	"arvore_mata": {"nome": "árvore", "copa": true, "vida": 32, "altura": 4, "ferramenta": "axe", "solta": {"madeira": 7, "cipo": 1}, "caixa": Vector3(1, 4.4, 1)},
@@ -31,18 +32,30 @@ const TIPOS := {
 	"graveto": {"nome": "graveto", "pega": "graveto", "caixa": Vector3(.8, .35, .8)},
 	"pedrinha": {"nome": "pedra", "pega": "pedra", "caixa": Vector3(.7, .35, .7)},
 	"cipo": {"nome": "cipó", "pega": "cipo", "caixa": Vector3(.8, .6, .8)},
+	"menir": {"nome": "pedra antiga", "altura": 3, "caixa": Vector3(1, 3, 1)},
+	"menir_2": {"nome": "pedra antiga", "altura": 2, "caixa": Vector3(1, 2.1, 1)},
+	"altar": {"nome": "altar", "altura": 1, "caixa": Vector3(1.6, .8, 1)},
+	"coluna": {"nome": "coluna", "altura": 3, "caixa": Vector3(.9, 3.2, .9)},
+	"coluna_quebrada": {"nome": "coluna quebrada", "altura": 2, "caixa": Vector3(.9, 1.4, .9)},
+	"tenda_rasgada": {"nome": "barraca velha", "caixa": Vector3(2.2, 1.5, 2)},
+	"fogueira_velha": {"nome": "fogueira apagada", "caixa": Vector3(.9, .3, .9)},
+	"ossada": {"nome": "ossada", "altura": 1, "caixa": Vector3(.9, .85, .9)},
+	"mesa_velha": {"nome": "mesa velha", "altura": 1, "caixa": Vector3(1.1, .75, .7)},
+	"pagina_1": PAGINA, "pagina_2": PAGINA, "pagina_3": PAGINA, "pagina_4": PAGINA, "pagina_5": PAGINA, "pagina_6": PAGINA,
 	"cristal_luz": {"nome": "cristal", "vida": 20, "altura": 1, "ferramenta": "pick", "exige": true, "tier": 2, "solta": {"cristal": 2}, "caixa": Vector3(.9, .9, .9)},
 	"cogumelo": {"nome": "cogumelo", "pega": "cogumelo", "renasce": true, "caixa": Vector3(.6, .4, .6)},
 	"flor_brejo": {"nome": "flor-lanterna", "pega": "flor_brejo", "renasce": true, "caixa": Vector3(.6, .6, .6)},
 }
 const VARIANTES := {"arvore": ["arvore", "arvore_2"], "pedra": ["pedra", "pedra_2"], "arvore_mata": ["arvore_mata", "arvore_mata_2"],
-	"pinheiro_neve": ["pinheiro_neve", "pinheiro_neve_2"], "arvore_brejo": ["arvore_brejo", "arvore_brejo_2"], "tronco": ["tronco_caido"]}
+	"pinheiro_neve": ["pinheiro_neve", "pinheiro_neve_2"], "arvore_brejo": ["arvore_brejo", "arvore_brejo_2"], "tronco": ["tronco_caido"],
+	"pagina_1": ["pagina"], "pagina_2": ["pagina"], "pagina_3": ["pagina"], "pagina_4": ["pagina"], "pagina_5": ["pagina"], "pagina_6": ["pagina"]}
 const SOME_DE_LONGE := 85.0  # coisa miúda: a essa distância não se vê mesmo
 
 var tipo: String
 var celula: Vector3i
 var vida := 1
 var solido := false
+var virado := INF    # giro escolhido; INF = sai da célula
 var fruta_em := 0.0  # Jogo.tempo em que a fruta volta
 var _mundo: Mundo
 var _frutas: MeshInstance3D
@@ -69,6 +82,8 @@ func _visual() -> void:
 	var m := MeshInstance3D.new()
 	m.mesh = Modelos.malha(opcoes[sorte.randi() % opcoes.size()])
 	m.rotation.y = sorte.randf() * TAU
+	if virado != INF:
+		m.rotation.y = virado
 	var folga := 0.14 if dados().has("copa") else 0.07
 	m.scale = Vector3.ONE * sorte.randf_range(1.0 - folga, 1.0 + folga)
 	m.scale.y *= sorte.randf_range(1.0 - folga, 1.0 + folga / 2.0)
@@ -135,6 +150,8 @@ func clarear(tapa: bool, dt: float) -> bool:
 func texto_acao() -> String:
 	if tipo == "arbusto":
 		return "Colher frutas" if Jogo.tempo >= fruta_em else ""
+	if dados().has("ler"):
+		return "Ler a página"
 	return "Pegar " + String(dados()["nome"]) if dados().has("pega") else ""
 
 func interagir(quem: Node = null) -> void:
@@ -151,6 +168,12 @@ func interagir(quem: Node = null) -> void:
 		Jogo.drops.soltar(&"fruta", 3, position + Vector3.UP)
 		if randf() < 0.45:
 			Jogo.drops.soltar([&"semente_cenoura", &"semente_batata", &"semente_milho"].pick_random(), 1, position + Vector3.UP)
+		return
+	if dados().has("ler"):
+		if local:
+			Eventos.pagina_lida.emit(int(tipo.trim_prefix("pagina_")))
+		destruido.emit(self)
+		arrancar()
 		return
 	var item := StringName(dados()["pega"])
 	if mochila == null:

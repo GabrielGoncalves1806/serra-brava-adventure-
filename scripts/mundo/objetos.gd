@@ -59,6 +59,7 @@ func em(celula: Vector3i) -> ObjetoMundo:
 
 func _criar(i: int) -> void:
 	var o := ObjetoMundo.new()
+	o.virado = _originais[i].get("giro", INF)
 	o.configurar(_originais[i]["tipo"], _originais[i]["pos"])
 	o.fincar(_mundo)
 	o.destruido.connect(_ao_destruir)

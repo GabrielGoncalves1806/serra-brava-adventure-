@@ -46,6 +46,8 @@ static func _cor_bloco(id: int, normal: Vector3) -> Color:
 			return Color("#b8c6c8")
 		Mundo.Bloco.FERRO:
 			return Color("#f0d2c0")
+		Mundo.Bloco.RUINA:
+			return Color("#958f82")
 		Mundo.Bloco.NEVE:
 			return Color("#eaf2fa")
 		Mundo.Bloco.LAMA:

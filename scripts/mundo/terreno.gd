@@ -23,6 +23,7 @@ var bioma := PackedByteArray()
 var rio: Dictionary = {}          # Vector2i -> Vector2i da correnteza (ZERO = nascente)
 var margem := PackedFloat32Array() # metros até a água do rio, no máximo VALE
 var cavernas: Cavernas
+var ruinas: Ruinas
 var giro := 0.0                   # onde começa a serra, em volta do centro
 var sentido := 1.0
 
@@ -56,8 +57,8 @@ func _levantar() -> void:
 		topo = sem_boca.duplicate()
 		cavernas = Cavernas.new(self, vez)
 		if cavernas.inteira():
-			return
-	push_warning("Ilha %d: caverna com parte isolada" % semente)
+			break
+	ruinas = Ruinas.new(self)
 
 # Campo no meio e um terço da volta pra cada um dos outros. A divisa entorta, e entre dois biomas passa um corredor de campo.
 func _relevo() -> void:

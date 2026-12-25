@@ -6,6 +6,7 @@ shader_type spatial;
 
 uniform sampler2D tintas : filter_linear, repeat_disable, hint_default_white;  // cor da grama de cada bioma, pela metade
 const float LADO = 256.0;  // Mundo.TAM.x
+const int RUINA = 8;
 const int NEVE = 9;
 const int LAMA = 10;
 const int TERRA_ATE = 2;  // AR, GRAMA e TERRA vêm antes de PEDRA no enum Bloco
@@ -71,6 +72,14 @@ void fragment() {
 				cor = mix(cor, grama * 0.96, clamp((ate - desce) / borda + 0.5, 0.0, 1.0));
 			}
 		}
+	} else if (id == RUINA) {  // tijolo de pedra, fiada sim, fiada não, com musgo
+		ivec2 q = px + ivec2((px.y >> 3) % 2 == 0 ? 0 : 5, 0);
+		bool junta = (px.y & 7) == 0 || q.x % 11 == 0;
+		float tijolo = sorte(ivec3(q.x / 11, px.y >> 3, plano + 9));
+		cor *= 0.86 + 0.26 * tijolo + grao * 0.12;
+		cor *= junta ? mix(1.0, 0.62, perto) : 1.0;
+		float musgo = smoothstep(0.50, 0.78, mancha((em_cima ? lugar.xz : vec2(uv.x, uv.y * 1.3)) / 1.7 + 9.0)) * step(0.35, sorte(ivec3(px >> ivec2(1), plano + 10)));
+		cor = mix(cor, vec3(0.40, 0.50, 0.21) * (1.0 + grao * 0.25), musgo * (em_cima ? 0.8 : 0.55));
 	} else if (id == NEVE) {
 		float brilho = sorte(ivec3(px, plano + 8)) > 0.985 ? 0.06 * perto : 0.0;
 		cor = cor * (0.95 + 0.05 * mancha(lugar.xz / 5.0)) * (1.0 + grao * 0.035 + tufo * 0.045) + brilho;

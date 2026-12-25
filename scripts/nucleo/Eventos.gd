@@ -13,4 +13,5 @@ signal plantou(cultura: String)
 signal objetivo_concluido(id: String)
 signal jornada_mudou()
 signal peca_aberta(e: Estrutura)
+signal pagina_lida(n: int)
 signal automatizou(condicao: String)  # "serrou", "transportou"...

@@ -84,8 +84,17 @@ func _ready() -> void:
 	add_child(Sons.new())
 	add_child(Musica.new())
 	add_child(Controle.new())  # por último: recebe o botão antes de todo mundo
-	Salvar.carregar()
+	if not Salvar.carregar():
+		_encher_baus()
 	Salvar.automatico = DisplayServer.get_name() != "headless"
+
+# Os baús das ruínas, só quando a ilha é nova: depois disso eles estão no save, como o jogador deixou.
+func _encher_baus() -> void:
+	for b: Dictionary in Terreno.da(Jogo.semente).ruinas.baus:
+		Jogo.construcao.achado(&"bau", b["pos"], b["giro"])
+		var bau: Bau = Jogo.fabrica.peca(Jogo.construcao.em(b["pos"]))
+		for id: String in b["tem"]:
+			bau.inserir(StringName(id), b["tem"][id])
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_save"):

@@ -88,6 +88,8 @@ static func gerar(semente: int) -> PackedByteArray:
 		blocos[i + y * AREA] = capa.x
 	for i: int in t.cavernas.vazios:
 		blocos[i] = Mundo.Bloco.AR
+	for i: int in t.ruinas.blocos:
+		blocos[i] = t.ruinas.blocos[i]
 	_blocos = blocos
 	_semente_pronta = semente
 	return blocos
@@ -132,13 +134,17 @@ static func objetos(semente: int, _blocos_da_ilha: PackedByteArray) -> Array:
 				if NA_NEVE.has(tipo) and _capa(t.bioma[i], y - NIVEL, i).x == Mundo.Bloco.NEVE:
 					tipo = NA_NEVE[tipo]
 				resultado.append({"tipo": tipo, "pos": Vector3i(x, y + 1, z)})
-	_encher_cavernas(semente, t.cavernas, resultado)
+	_encher_cavernas(semente, t, resultado)
+	resultado.append_array(t.ruinas.objetos)
 	return resultado
 
 # Dentro da sala, em qualquer canto; no túnel, só encostado na parede, pra não entupir.
-static func _encher_cavernas(semente: int, c: Cavernas, resultado: Array) -> void:
+static func _encher_cavernas(semente: int, t: Terreno, resultado: Array) -> void:
+	var c := t.cavernas
 	for p in c.pisos:
 		var i := p.x + p.z * TAM + p.y * AREA
+		if t.ruinas.reservadas.has(i):
+			continue
 		var andar: int = c.vazios[i]
 		if _hash(semente + p.y, p.x + 8000, p.z + 8000) < CRISTAL[andar] and c.na_sala(p):
 			resultado.append({"tipo": "cristal_luz", "pos": p})
