@@ -138,15 +138,15 @@ func test_sem_conseguir_morder_cansa_e_vai_embora() -> bool:
 func test_a_matilha_come_uma_presa_so() -> bool:
 	_montar(MATA)
 	for i in 3:
-		fauna.criar("lobo", MATA + Vector3(22, 0, i * 2.0)).bando = 9
+		fauna.criar("lobo", MATA + Vector3(13, 0, i * 2.0)).bando = 9
+	var comidos := [0]  # os que correm pra longe somem sozinhos: só conta quem morreu
 	for i in 4:
-		fauna.criar("coelho", MATA + Vector3(26 + i * 2.0, 0, 6)).bando = 10 + i
+		fauna.criar("coelho", MATA + Vector3(16 + i * 2.0, 0, 6)).morreu.connect(func(_a: Animal) -> void: comidos[0] += 1)
 	fauna._matilha_em = 99999.0
 	_passar(40.0)
-	var restam := fauna.bichos.size() - _lobos().size()
 	_limpar()
-	if restam != 3:
-		print("sobraram ", restam, " coelhos de 4")
+	if comidos[0] != 1:
+		print("comeram ", comidos[0], " coelhos de 4")
 		return false
 	return true
 
