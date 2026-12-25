@@ -88,15 +88,18 @@ func _botao(b: int, apertou: bool) -> void:
 			Input.parse_input_event(solta)
 		return
 	var teclas := NO_MENU if _no_menu() else NO_JOGO
-	if _no_menu() and b == JOY_BUTTON_A:
+	if _no_menu() and b in [JOY_BUTTON_A, JOY_BUTTON_X]:
 		var clique := InputEventMouseButton.new()
-		clique.button_index = MOUSE_BUTTON_LEFT
+		clique.button_index = MOUSE_BUTTON_LEFT if b == JOY_BUTTON_A else MOUSE_BUTTON_RIGHT
 		_por_no_cursor(clique)
 		_apertar(b, clique)
 	elif teclas.has(b):
+		var qual: Key = teclas[b]
+		if b == JOY_BUTTON_A and Jogo.jogador.interacao.alvo() == null:
+			qual = KEY_SPACE  # nada pra usar na frente: pula
 		var tecla := InputEventKey.new()
-		tecla.keycode = teclas[b]
-		tecla.physical_keycode = teclas[b]
+		tecla.keycode = qual
+		tecla.physical_keycode = qual
 		_apertar(b, tecla)
 	elif not _no_menu():
 		var j := Jogo.jogador

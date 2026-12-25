@@ -16,7 +16,7 @@ var _dica := Label.new()
 var _lista := VBoxContainer.new()
 var _estacao: StringName = &""
 var _categoria := "Todos"
-var _pego := -1  # slot clicado, esperando o destino
+var _grade: GradeItens
 
 func montar(dono: Jogador) -> void:
 	jogador = dono
@@ -26,9 +26,11 @@ func montar(dono: Jogador) -> void:
 	var fundo := ColorRect.new()
 	fundo.color = Color(0, 0, 0, 0.5)
 	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fundo.gui_input.connect(_fora_do_painel)
 	add_child(fundo)
 	var centro := CenterContainer.new()
 	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	centro.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(centro)
 	var painel := PanelContainer.new()
 	painel.custom_minimum_size = Vector2(720, 560)
@@ -48,6 +50,8 @@ func montar(dono: Jogador) -> void:
 	abas.add_child(_jornada)
 	abas.get_tab_bar().focus_mode = Control.FOCUS_NONE
 	coluna.add_child(abas)
+	abas.tab_changed.connect(func(_i: int) -> void: _guardar_o_preso())
+	add_child(ItemNoMouse.new(dono))
 	Eventos.estacao_aberta.connect(abrir)
 	Eventos.inventario_mudou.connect(_atualizar)
 	Eventos.objetivo_concluido.connect(func(_id: String) -> void: _ao_liberar.call_deferred())
@@ -55,15 +59,11 @@ func montar(dono: Jogador) -> void:
 func _aba_inventario() -> Control:
 	var aba := VBoxContainer.new()
 	aba.name = "Inventário"
-	var grade := GridContainer.new()
-	grade.columns = Inventario.BARRA
-	grade.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	for i in Inventario.TAMANHO:
-		var s := Slot.new(84)
-		s.pressed.connect(_clicar_slot.bind(i))
-		slots.append(s)
-		grade.add_child(s)
-	aba.add_child(grade)
+	_grade = GradeItens.new(jogador)
+	_grade.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_grade.rapido.connect(func(i: int) -> void: jogador.inventario.trocar_de_fileira(i))
+	slots = _grade.slots
+	aba.add_child(_grade)
 	_dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	aba.add_child(_dica)
 	return aba
@@ -108,7 +108,6 @@ func _input(event: InputEvent) -> void:
 
 func abrir(estacao: StringName = &"") -> void:
 	_estacao = estacao
-	_pego = -1
 	_categoria = "Todos"
 	busca.text = ""
 	_titulo.text = "Mochila" if estacao == &"" else Craft.ESTACOES[String(estacao)].trim_prefix("uma ").capitalize()
@@ -120,19 +119,21 @@ func abrir(estacao: StringName = &"") -> void:
 	_atualizar()
 
 func fechar() -> void:
+	_guardar_o_preso()
 	visible = false
 	busca.release_focus()
 	Jogo.pausar(false)
 
-func _clicar_slot(i: int) -> void:
-	if _pego < 0:
-		_pego = i if jogador.inventario.slots[i] != null else -1
-		_atualizar()
-		return
-	var de := _pego
-	_pego = -1
-	jogador.inventario.mover(de, i)
-	_atualizar()
+func _guardar_o_preso() -> void:
+	var sobra := jogador.inventario.devolver_preso()
+	if not sobra.is_empty():
+		Jogo.drops.soltar(sobra["id"], sobra["n"], jogador.corpo.position + Vector3.UP, Interacao.ATRASO_LARGADO)
+
+# Clicar fora joga no chão: esquerdo tudo, direito um.
+func _fora_do_painel(event: InputEvent) -> void:
+	var clique := event as InputEventMouseButton
+	if clique != null and clique.pressed and clique.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		jogador.interacao.largar_do_mouse(clique.button_index == MOUSE_BUTTON_LEFT)
 
 # Concluiu fabricando: a receita nova aparece sem precisar fechar a mochila.
 func _ao_liberar() -> void:
@@ -144,11 +145,8 @@ func _ao_liberar() -> void:
 func _atualizar() -> void:
 	if not visible:
 		return
-	for i in slots.size():
-		slots[i].mostrar(jogador.inventario.slots[i], i == _pego)
-	_dica.text = "A primeira fileira é a sua barra rápida. Clique num item e depois no destino."
-	if _pego >= 0 and jogador.inventario.slots[_pego] != null:
-		_dica.text = Dados.nome(jogador.inventario.slots[_pego]["id"]) + ": clique no destino."
+	_grade.atualizar()
+	_dica.text = "Direito divide a pilha · Shift+clique troca de lado · 1 a 6 põe na barra"
 	var estacoes: Array = Jogo.construcao.estacoes_perto(jogador.corpo.position)
 	for c in cartoes:
 		c.atualizar(jogador.inventario, estacoes)

@@ -1,12 +1,19 @@
 extends Button
 class_name Slot
-# Quadradinho de item, usado na barra e na mochila.
+# Quadradinho de item, usado na barra e nas telas.
+
+signal clicado(direito: bool, com_shift: bool)  # só os que pegam item
 
 var _icone := TextureRect.new()
 var _conta := Label.new()
 
-func _init(lado := 60) -> void:
+var _numero: Label
+
+func _init(lado := 60, pega := false) -> void:
 	custom_minimum_size = Vector2(lado, lado)
+	if pega:
+		add_to_group("slot")
+		gui_input.connect(_ao_mexer)
 	focus_mode = Control.FOCUS_NONE
 	_icone.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
 	_icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -20,6 +27,32 @@ func _init(lado := 60) -> void:
 	_conta.add_theme_color_override("font_outline_color", Color.BLACK)
 	add_child(_icone)
 	add_child(_conta)
+
+# Aperta e já pega, sem esperar soltar. Soltou em cima de outro slot: era arrasto.
+func _ao_mexer(event: InputEvent) -> void:
+	var clique := event as InputEventMouseButton
+	if clique == null or not clique.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		return
+	if clique.pressed:
+		clicado.emit(clique.button_index == MOUSE_BUTTON_RIGHT, clique.shift_pressed)
+	elif Jogo.inventario != null and Jogo.inventario.preso != null:
+		var onde := get_global_transform() * clique.position
+		for s: Slot in get_tree().get_nodes_in_group("slot"):
+			if s != self and s.cobre(onde):
+				s.clicado.emit(clique.button_index == MOUSE_BUTTON_RIGHT, false)
+	accept_event()
+
+func cobre(ponto: Vector2) -> bool:
+	return is_visible_in_tree() and get_global_rect().has_point(ponto)
+
+func numerar(n: int) -> void:
+	_numero = Label.new()
+	_numero.text = str(n)
+	_numero.position = Vector2(6, 2)
+	_numero.modulate.a = 0.6
+	_numero.add_theme_font_size_override("font_size", 12)
+	_numero.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_numero)
 
 # vazio = o item que mora ali quando tem, pra aparecer apagado
 func mostrar(item: Variant, destacado: bool, vazio: StringName = &"") -> void:

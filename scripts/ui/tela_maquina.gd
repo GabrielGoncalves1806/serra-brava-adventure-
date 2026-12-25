@@ -1,6 +1,6 @@
 extends CanvasLayer
 class_name TelaMaquina
-# O que tem dentro da máquina e a mochila, lado a lado. Clicar num item passa ele pro outro lado.
+# O que tem dentro da máquina ou do baú, e a mochila embaixo. O item vai preso no mouse; Shift+clique manda direto.
 
 const AMARELO := Color("#ffd166")
 const VERDE := Color("#8fd694")
@@ -14,6 +14,7 @@ var _ids: Array[StringName] = []  # item de cada slot de `dentro`
 var _titulo := Label.new()
 var _estado := Label.new()
 var _miolo := HBoxContainer.new()
+var _grade: GradeItens
 
 func montar(dono: Jogador) -> void:
 	jogador = dono
@@ -23,9 +24,11 @@ func montar(dono: Jogador) -> void:
 	var fundo := ColorRect.new()
 	fundo.color = Color(0, 0, 0, 0.5)
 	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fundo.gui_input.connect(_fora_do_painel)
 	add_child(fundo)
 	var centro := CenterContainer.new()
 	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	centro.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(centro)
 	var painel := PanelContainer.new()
 	centro.add_child(painel)
@@ -57,15 +60,12 @@ func montar(dono: Jogador) -> void:
 	coluna.add_child(_miolo)
 	_estado.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	coluna.add_child(_estado)
-	coluna.add_child(_rotulo("Sua mochila"))
-	var grade := GridContainer.new()
-	grade.columns = Inventario.BARRA * 2
-	for i in Inventario.TAMANHO:
-		var s := Slot.new(60)
-		s.pressed.connect(_guardar.bind(i))
-		mochila.append(s)
-		grade.add_child(s)
-	coluna.add_child(grade)
+	_grade = GradeItens.new(dono, 56)
+	_grade.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_grade.rapido.connect(_mandar)
+	mochila = _grade.slots
+	coluna.add_child(_grade)
+	add_child(ItemNoMouse.new(dono))
 	Eventos.peca_aberta.connect(abrir)
 	Eventos.inventario_mudou.connect(_atualizar)
 
@@ -103,8 +103,8 @@ func _montar_lado(titulo: String, ids: Array[StringName]) -> void:
 	coluna.add_child(_rotulo(titulo))
 	var linha := HBoxContainer.new()
 	for id in ids:
-		var s := Slot.new(72)
-		s.pressed.connect(_retirar.bind(id))
+		var s := Slot.new(72, true)
+		s.clicado.connect(_na_maquina.bind(id, titulo == "Entra"))
 		dentro.append(s)
 		_ids.append(id)
 		linha.add_child(s)
@@ -115,13 +115,16 @@ func _montar_bau() -> void:
 	var grade := GridContainer.new()
 	grade.columns = Inventario.BARRA * 2
 	for i in Inventario.TAMANHO:
-		var s := Slot.new(60)
-		s.pressed.connect(_retirar_do_bau.bind(i))
+		var s := Slot.new(56, true)
+		s.clicado.connect(_no_bau.bind(i))
 		dentro.append(s)
 		grade.add_child(s)
 	_miolo.add_child(grade)
 
 func fechar() -> void:
+	var sobra := jogador.inventario.devolver_preso()
+	if not sobra.is_empty():
+		Jogo.drops.soltar(sobra["id"], sobra["n"], jogador.corpo.position + Vector3.UP, Interacao.ATRASO_LARGADO)
 	visible = false
 	Jogo.pausar(false)
 
@@ -139,19 +142,35 @@ func _input(event: InputEvent) -> void:
 		await get_tree().physics_frame
 		fechar()
 
-func _guardar(i: int) -> void:
+func _fora_do_painel(event: InputEvent) -> void:
+	var clique := event as InputEventMouseButton
+	if clique != null and clique.pressed and clique.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		jogador.interacao.largar_do_mouse(clique.button_index == MOUSE_BUTTON_LEFT)
+
+# Shift + clique na mochila.
+func _mandar(i: int) -> void:
 	var s: Variant = jogador.inventario.slots[i]
-	if s != null:
+	if s == null:
+		return
+	if Jogo.fabrica.peca(_estrutura) is Bau:
+		_avisar(jogador.interacao.mexer_no_bau(_estrutura, i, &"pro_bau"))
+	else:
 		_avisar(jogador.interacao.guardar(_estrutura, s["id"], s["n"]))
 
-func _retirar(id: StringName) -> void:
-	if Jogo.fabrica.peca(_estrutura).conteudo().has(id):
-		_avisar(jogador.interacao.retirar(_estrutura, id, Inventario.PILHA))
+func _no_bau(direito: bool, com_shift: bool, i: int) -> void:
+	_avisar(jogador.interacao.mexer_no_bau(_estrutura, i, &"pra_mochila" if com_shift else (&"direito" if direito else &"clique")))
 
-func _retirar_do_bau(i: int) -> void:
-	var s: Variant = (Jogo.fabrica.peca(_estrutura) as Bau).slots.slots[i]
-	if s != null:
-		_avisar(jogador.interacao.retirar(_estrutura, s["id"], s["n"]))
+# Com item no mouse, põe (direito, um só). De mão vazia, pega (direito, metade).
+func _na_maquina(direito: bool, com_shift: bool, id: StringName, entra: bool) -> void:
+	var preso: Variant = jogador.inventario.preso
+	var tem: int = Jogo.fabrica.peca(_estrutura).conteudo().get(id, 0)
+	if preso != null:
+		if entra:
+			_avisar(jogador.interacao.guardar(_estrutura, preso["id"], 1 if direito else preso["n"], true))
+	elif tem > 0 and com_shift:
+		_avisar(jogador.interacao.retirar(_estrutura, id, Inventario.PILHA))
+	elif tem > 0:
+		_avisar(jogador.interacao.retirar(_estrutura, id, ceili(tem / 2.0) if direito else tem, true))
 
 func _avisar(problema: String) -> void:
 	_atualizar()
@@ -165,13 +184,12 @@ func _dizer(texto: String, cor: Color) -> void:
 func _atualizar() -> void:
 	if not visible:
 		return
-	for i in mochila.size():
-		mochila[i].mostrar(jogador.inventario.slots[i], false)
+	_grade.atualizar()
 	if Jogo.fabrica.peca(_estrutura) is Bau:
 		var bau: Bau = Jogo.fabrica.peca(_estrutura)
 		for i in dentro.size():
 			dentro[i].mostrar(bau.slots.slots[i], false)
-		_dizer("Clique num item pra passar pro outro lado", Color(1, 1, 1, 0.65))
+		_dizer("Shift+clique manda direto pro outro lado", Color(1, 1, 1, 0.65))
 		return
 	var m: Maquina = Jogo.fabrica.peca(_estrutura)
 	var entram := Maquina.lista(m.tipo, "entra").size()

@@ -1,0 +1,67 @@
+extends VBoxContainer
+class_name GradeItens
+# A mochila do jogador: a grade em cima e a barra rápida separada embaixo. Cuida dos cliques; quem usa diz o que o Shift faz.
+
+signal rapido(i: int)  # Shift + clique
+
+var slots: Array[Slot] = []  # na ordem do inventário: 0..5 são a barra
+var _jogador: Jogador
+
+func _init(dono: Jogador, lado := 64) -> void:
+	_jogador = dono
+	add_theme_constant_override("separation", 8)
+	var barra := _grade()
+	var resto := _grade()
+	for i in Inventario.TAMANHO:
+		var s := Slot.new(lado, true)
+		s.clicado.connect(_clicar.bind(i))
+		slots.append(s)
+		if i < Inventario.BARRA:
+			s.numerar(i + 1)
+			barra.add_child(s)
+		else:
+			resto.add_child(s)
+	add_child(_rotulo("Mochila"))
+	add_child(resto)
+	add_child(_rotulo("Barra rápida"))
+	add_child(barra)
+
+func _grade() -> GridContainer:
+	var g := GridContainer.new()
+	g.columns = Inventario.BARRA
+	g.add_theme_constant_override("h_separation", 6)
+	g.add_theme_constant_override("v_separation", 6)
+	return g
+
+func _rotulo(texto: String) -> Label:
+	var l := Label.new()
+	l.text = texto
+	l.modulate.a = 0.7
+	return l
+
+func _clicar(direito: bool, com_shift: bool, i: int) -> void:
+	if com_shift:
+		rapido.emit(i)
+	else:
+		_jogador.inventario.clicar(i, direito)
+
+func atualizar() -> void:
+	for i in slots.size():
+		slots[i].mostrar(_jogador.inventario.slots[i], i == _jogador.selecionado)
+
+# 1 a 6 com o mouse em cima de um slot: troca com aquele lugar da barra.
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or not event is InputEventKey or not event.pressed or event.echo:
+		return
+	var k: int = event.physical_keycode - KEY_1
+	if k < 0 or k >= Inventario.BARRA:
+		return
+	for i in slots.size():
+		if slots[i].cobre(get_global_mouse_position()) and i != k:
+			var inv := _jogador.inventario
+			if inv.slots[i] == null:
+				inv.mover(k, i)
+			else:
+				inv.mover(i, k)
+			get_viewport().set_input_as_handled()
+			return

@@ -6,6 +6,7 @@ const BARRA := 6
 const PILHA := 99
 
 var slots: Array = []  # null ou {id: StringName, n: int}
+var preso: Variant = null  # {id, n} na ponta do mouse, com uma tela aberta
 
 func _init() -> void:
 	slots.resize(TAMANHO)
@@ -15,19 +16,77 @@ static func pilha(id: StringName) -> int:
 
 # Devolve o que NÃO coube. Completa pilha existente antes de abrir outra.
 func adicionar(id: StringName, n: int) -> int:
+	return _encaixar(id, n, range(TAMANHO))
+
+func _encaixar(id: StringName, n: int, onde: Array) -> int:
 	var resto := n
-	for s: Variant in slots:
-		if s != null and s["id"] == id:
-			var cabe_aqui := mini(resto, pilha(id) - s["n"])
-			s["n"] += cabe_aqui
+	for i: int in onde:
+		if slots[i] != null and slots[i]["id"] == id:
+			var cabe_aqui := mini(resto, pilha(id) - slots[i]["n"])
+			slots[i]["n"] += cabe_aqui
 			resto -= cabe_aqui
-	for i in TAMANHO:
+	for i: int in onde:
 		if resto > 0 and slots[i] == null:
 			slots[i] = {"id": id, "n": mini(resto, pilha(id))}
 			resto -= slots[i]["n"]
 	if resto != n:
 		Eventos.inventario_mudou.emit()
 	return resto
+
+# Um clique num slot, daqui ou de um baú. Esquerdo pega ou larga tudo; direito pega metade ou larga um.
+func clicar(i: int, direito := false, onde: Inventario = self) -> void:
+	var s: Variant = onde.slots[i]
+	if preso == null:
+		if s == null:
+			return
+		preso = {"id": s["id"], "n": ceili(s["n"] / 2.0) if direito else s["n"]}
+		onde._tirar_do_slot(i, preso["n"])
+	elif s == null or s["id"] == preso["id"]:
+		var vai := mini(1 if direito else preso["n"], pilha(preso["id"]) - (0 if s == null else s["n"]))
+		if vai <= 0:
+			return
+		onde.slots[i] = {"id": preso["id"], "n": vai + (0 if s == null else s["n"])}
+		gastar_preso(vai)
+	elif not direito:
+		onde.slots[i] = preso
+		preso = s
+	Eventos.inventario_mudou.emit()
+
+func _tirar_do_slot(i: int, n: int) -> void:
+	slots[i]["n"] -= n
+	if slots[i]["n"] <= 0:
+		slots[i] = null
+
+func gastar_preso(n: int) -> void:
+	preso["n"] -= n
+	if preso["n"] <= 0:
+		preso = null
+
+# Fechou a tela: volta pra mochila. Devolve o que não coube, ou {}.
+func devolver_preso() -> Dictionary:
+	if preso == null:
+		return {}
+	var era: Dictionary = preso
+	preso = null
+	era["n"] = adicionar(era["id"], era["n"])
+	return era if era["n"] > 0 else {}
+
+# Shift + clique: da barra pra mochila, e da mochila pra barra.
+func trocar_de_fileira(i: int) -> void:
+	if slots[i] == null:
+		return
+	var s: Dictionary = slots[i]
+	slots[i] = null
+	var sobra := _encaixar(s["id"], s["n"], range(BARRA, TAMANHO) if i < BARRA else range(BARRA))
+	if sobra > 0:
+		slots[i] = {"id": s["id"], "n": sobra}
+	Eventos.inventario_mudou.emit()
+
+# O slot inteiro pra outro inventário; o que não couber fica.
+func passar(i: int, pra: Inventario) -> void:
+	if slots[i] != null:
+		_tirar_do_slot(i, slots[i]["n"] - pra.adicionar(slots[i]["id"], slots[i]["n"]))
+		Eventos.inventario_mudou.emit()
 
 # Tudo ou nada.
 func remover(id: StringName, n: int) -> bool:
@@ -76,13 +135,17 @@ func mover(de: int, para: int) -> void:
 		slots[para] = a
 	Eventos.inventario_mudou.emit()
 
+# O que está no mouse vai no fim da lista: fechar o jogo com a tela aberta não perde nada.
 func salvar() -> Array:
-	return slots.map(func(s: Variant) -> Variant: return null if s == null else [String(s["id"]), s["n"]])
+	return (slots + ([] if preso == null else [preso])).map(func(s: Variant) -> Variant: return null if s == null else [String(s["id"]), s["n"]])
 
 func carregar(lista: Array) -> void:
 	for i in TAMANHO:
 		var s: Variant = lista[i] if i < lista.size() else null
 		slots[i] = null if s == null else {"id": StringName(s[0]), "n": int(s[1])}
+	preso = null
+	if lista.size() > TAMANHO:
+		adicionar(StringName(lista[TAMANHO][0]), int(lista[TAMANHO][1]))
 	Eventos.inventario_mudou.emit()
 
 func _existe(i: int) -> bool:

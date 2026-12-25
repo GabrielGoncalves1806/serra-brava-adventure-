@@ -30,22 +30,54 @@ func semear() -> String:
 	return _pedir(&"semear", jogador)
 
 # Da mochila pra dentro da máquina, e de volta. "" ou o motivo.
-func guardar(e: Estrutura, que: StringName, n: int) -> String:
-	return Pedidos.aplicar({"tipo": &"guardar", "quem": jogador, "item": jogador.mao(), "celula": e.celula, "que": que, "n": n}, _passar)
+# no_mouse = sai da pilha presa no mouse, ou vai pra ela.
+func guardar(e: Estrutura, que: StringName, n: int, no_mouse := false) -> String:
+	return Pedidos.aplicar({"tipo": &"guardar", "quem": jogador, "item": jogador.mao(), "celula": e.celula, "que": que, "n": n, "no_mouse": no_mouse}, _passar)
 
-func retirar(e: Estrutura, que: StringName, n: int) -> String:
-	return Pedidos.aplicar({"tipo": &"retirar", "quem": jogador, "item": jogador.mao(), "celula": e.celula, "que": que, "n": n}, _passar)
+func retirar(e: Estrutura, que: StringName, n: int, no_mouse := false) -> String:
+	return Pedidos.aplicar({"tipo": &"retirar", "quem": jogador, "item": jogador.mao(), "celula": e.celula, "que": que, "n": n, "no_mouse": no_mouse}, _passar)
+
+# Clique num slot do baú. como: "clique", "direito", "pra_mochila" ou "pro_bau" (aí o slot é da mochila).
+func mexer_no_bau(e: Estrutura, slot: int, como: StringName) -> String:
+	return Pedidos.aplicar({"tipo": &"bau", "quem": jogador, "item": jogador.mao(), "celula": e.celula, "slot": slot, "como": como}, _passar)
+
+# Joga no chão o que está preso no mouse: tudo ou um.
+func largar_do_mouse(tudo: bool) -> void:
+	Pedidos.aplicar({"tipo": &"largar", "quem": jogador, "item": jogador.mao(), "do_mouse": true, "tudo": tudo}, _aplicar_pedido)
 
 func _passar(pedido: Dictionary) -> String:
 	var mochila: Inventario = pedido["quem"].inventario
 	var dentro: Variant = Jogo.fabrica.peca(Jogo.construcao.em(pedido["celula"]))
+	if pedido["tipo"] == &"bau":
+		var bau: Inventario = (dentro as Bau).slots
+		match pedido["como"]:
+			&"pra_mochila":
+				bau.passar(pedido["slot"], mochila)
+			&"pro_bau":
+				mochila.passar(pedido["slot"], bau)
+			_:
+				mochila.clicar(pedido["slot"], pedido["como"] == &"direito", bau)
+		return ""
 	var que: StringName = pedido["que"]
-	var n := mini(pedido["n"], mochila.contar(que))
+	var preso: Variant = mochila.preso
+	var no_mouse: bool = pedido["no_mouse"]
 	if pedido["tipo"] == &"guardar":
+		var tem: int = mochila.contar(que) if not no_mouse else (preso["n"] if preso != null and preso["id"] == que else 0)
+		var n := mini(pedido["n"], tem)
 		var foi: int = n - dentro.inserir(que, n)
-		mochila.remover(que, foi)
+		if foi > 0 and no_mouse:
+			mochila.gastar_preso(foi)
+			Eventos.inventario_mudou.emit()
+		else:
+			mochila.remover(que, foi)
 		return "" if foi > 0 else "Isso não vai aí, ou já está cheio"
-	n = mini(pedido["n"], dentro.conteudo().get(que, 0))
+	var n := mini(pedido["n"], dentro.conteudo().get(que, 0))
+	if no_mouse:
+		if preso != null:
+			return "Largue o que está no mouse primeiro"
+		mochila.preso = {"id": que, "n": dentro.tirar(que, mini(n, Inventario.pilha(que)))} if n > 0 else null
+		Eventos.inventario_mudou.emit()
+		return ""
 	while n > 0 and not mochila.cabe(que, n):
 		n -= 1
 	mochila.adicionar(que, dentro.tirar(que, n))
@@ -66,13 +98,22 @@ func _aplicar_pedido(pedido: Dictionary) -> String:
 				no.interagir(autor)
 		&"largar":
 			var id := autor.mao()
-			if id == &"" or not autor.tirar_da_mao():
+			var n := 1
+			if pedido.get("do_mouse", false):
+				var preso: Variant = autor.inventario.preso
+				if preso == null:
+					return ""
+				id = preso["id"]
+				n = preso["n"] if pedido["tudo"] else 1
+				autor.inventario.gastar_preso(n)
+				Eventos.inventario_mudou.emit()
+			elif id == &"" or not autor.tirar_da_mao():
 				return ""
 			var frente := autor.camera_rig.direcao(Vector2(0, -1))
 			var onde := autor.corpo.position + Vector3(0, 1.0, 0)
 			if not autor.corpo.mundo.solido(Vector3i((onde + frente).floor())):
 				onde += frente
-			Jogo.drops.soltar(id, 1, onde, ATRASO_LARGADO)
+			Jogo.drops.soltar(id, n, onde, ATRASO_LARGADO)
 		&"arar":
 			var chao: Vector3i = pedido["celula"]
 			if autor.corpo.mundo.bloco(chao) not in [Mundo.Bloco.TERRA, Mundo.Bloco.GRAMA]:
