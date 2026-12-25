@@ -49,6 +49,10 @@ Som novo = uma linha em `LISTA` e `assets/sons/<nome>_1.wav` (até `_n`, sortead
     var ocupados: Dictionary                # Vector3i -> ObjetoMundo fincado ali
     func bioma(p: Vector3) -> int           # Terreno.Bioma
     func fundo(p: Vector3) -> float         # metros de rocha acima; 0 = vê o céu
+    const ESCURO := 6.5                     # com tanta rocha em cima, a luz do dia não chega
+    const SEM_SOL := 4                      # camada de desenho do que está lá: o sol não toca nela
+    func camada(p: Vector3) -> int          # SEM_SOL ou 1
+    func sombrear(no: Node3D, p: Vector3) -> void   # dá a camada de p ao que se desenha em `no`; quem se move chama todo quadro
     func correnteza(p: Vector3i) -> Vector3i   # pra onde o rio corre ali; ZERO = água parada ou não é água
     func altura(x: int, z: int) -> int      # y do primeiro ar acima do sólido mais alto
 Save: só os blocos diferentes do gerado.
@@ -81,7 +85,8 @@ Planejadas pelo `Terreno`, depois das cavernas; o `Gerador` põe os blocos e os 
     var baus: Array[Dictionary]   # {pos, giro, tem: {id: n}}; só mundo novo recebe
 
 ## MalhaChunk (`mundo/malha_chunk.gd`)
-    static func construir(mundo: Mundo, c: Vector3i) -> ArrayMesh   # só faces expostas; null se vazio
+    static func construir(mundo: Mundo, c: Vector3i, tetos := PackedByteArray(), funda: Malha = null) -> ArrayMesh   # só faces expostas; null se vazio
+Com `tetos` (o topo mais baixo em volta de cada coluna), as faces sem luz do dia vão pra `funda`, e não pra malha devolvida.
 
 ## CorpoVoxel (`jogador/corpo_voxel.gd`, extends Node3D)
     var largura := 0.6

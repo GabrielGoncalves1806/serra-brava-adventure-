@@ -79,3 +79,15 @@ Fazer:
 - As dicas dos primeiros passos falam do modo em uso.
 Na mão: no aparelho, nos dois modos: cortar uma árvore girando a câmera, abrir baú, colocar bloco, atacar bicho, prender fio.
 Não fazer: mudar PC e controle, tela de escolher tamanho e lugar dos botões, trocar o padrão.
+
+## D8 O sol não entra na caverna
+Pedido do dono em 25/12/2026, jogando no aparelho: "as vezes parece que o sol tá iluminando de fora". Provado com foto, só com o sol aceso: longe, a sombra dele acaba (a 26 m no Leve) e a rocha acende; e no OpenGL, que é o do celular, quem faz sombra de mais de 20 m fora da vista é cortado, e com o sol baixo a parede do lado acende também, em qualquer qualidade.
+Ler: CONTRATOS §Mundo, §MalhaChunk.
+Teste: `tests/test_sol_na_caverna.gd`
+Pode mexer: `scripts/mundo/mundo.gd`, `scripts/mundo/malha_chunk.gd`, `scripts/mundo/visao_mundo.gd`, `scripts/mundo/objeto_mundo.gd`, `scripts/mundo/bosque.gd`, `scripts/mundo/grutas.gd`, `scripts/itens/drop.gd`, `scripts/sistemas/animal.gd`, `scripts/jogador/jogador.gd`, `scripts/nucleo/principal.gd`
+Fazer:
+- O que tem 6,5 m de rocha em cima, onde a luz ambiente já é a mínima, vai pra uma camada de desenho que o sol não toca. Vale pro chão, enfeite, veio, construção, item no chão, bicho, boneco e a mão de perto.
+- Tocha, fogo, cristal e cogumelo continuam iluminando e fazendo sombra lá dentro.
+- No OpenGL, a sombra do sol conta quem está até 100 m fora da vista.
+Na mão: de manhã cedo, entre numa caverna sem tocha e olhe o túnel comprido.
+Não fazer: mudar a luz lá fora, aumentar o alcance da sombra.
