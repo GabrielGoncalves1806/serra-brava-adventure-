@@ -71,3 +71,19 @@ Fazer:
 - Água parada continua não girando nada.
 Na mão: leve a água do rio até a base, ponha a roda, ligue uma serraria, tampe a vala e abra de novo.
 Não fazer: roda de queda, mais energia com mais água.
+
+## G6 Lago com a bomba
+Pedido do dono em 25/12/2026: levar água pra longe só com bomba, e poder fazer um lago, sem complicar pro jogador. Aprovado: cava o buraco, a calha da bomba termina na beira dele, e ele enche sozinho até a borda. Sem peça nova.
+Ler: CONTRATOS §Mundo, §Agua, §Lago, §Energia, §MalhaAgua.
+Teste: `tests/test_lago.gd`
+Pode mexer: `scripts/sistemas/lago.gd`, `scripts/sistemas/agua.gd`, `scripts/mundo/mundo.gd`, `scripts/mundo/malha_agua.gd`, `scripts/nucleo/principal.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/fauna.gd`, `data/receitas.json`
+Fazer:
+- Calha com água que termina na beira de um buraco fechado despeja nele. O lago sobe uma camada por vez, em uns 6 segundos cada, até a borda, que é o nível do chão da calha. Com um lado mais baixo, para nele.
+- Sem buraco fechado, ou maior que 400 blocos numa camada, a calha não despeja: horta antiga num barranco não alaga ao abrir.
+- Cheio, fica pra sempre, mesmo sem a bomba, e em qualquer altura. Bomba parada no meio: o que encheu fica.
+- Um aviso quando enche, e outro quando para num lado mais baixo.
+- O lago é água parada. Aberto do lado, escorre pela regra da G1. Nada que veio de bomba gira roda.
+- Bicho desvia do lago e não nasce dentro dele.
+- A descrição da calha conta que dá pra fazer lago.
+Na mão: um lago perto da base, com a bomba no rio; tire a bomba; abra um lado.
+Não fazer: peça nova, balde, esvaziar o lago com a bomba.

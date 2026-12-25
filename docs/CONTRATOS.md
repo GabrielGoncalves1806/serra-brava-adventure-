@@ -54,10 +54,11 @@ Som novo = uma linha em `LISTA` e `assets/sons/<nome>_1.wav` (até `_n`, sortead
     func camada(p: Vector3) -> int          # SEM_SOL ou 1
     func sombrear(no: Node3D, p: Vector3) -> void   # dá a camada de p ao que se desenha em `no`; quem se move chama todo quadro
     func correnteza(p: Vector3i) -> Vector3i   # pra onde o rio ou a corrente vai ali, num eixo só; ZERO = parada ou sem água
-    const CAINDO := 8; const FONTE := 9
-    var corrente: Dictionary                # índice -> força, 1 (rasa) a 7, ou CAINDO; água que não está aqui é fonte
-    func agua(p: Vector3i) -> int           # 0 = não tem; 1 a 7; CAINDO; FONTE
-    func por_agua(p: Vector3i, forca: int) -> void   # 0 seca; emite agua_mudou, e não bloco_mudou
+    const CAINDO := 8; const FONTE := 9; const LAGO := 10   # LAGO = parada como a fonte, mas posta pela bomba
+    var corrente: Dictionary                # índice -> força (+ 16 se veio de bomba); água que não está aqui é fonte
+    func agua(p: Vector3i) -> int           # 0 = não tem; 1 a 7; CAINDO; FONTE; LAGO
+    func da_bomba(p: Vector3i) -> bool      # o lago e o que escorre dele: não gira roda
+    func por_agua(p: Vector3i, forca: int, bomba := false) -> void   # 0 seca; emite agua_mudou, e não bloco_mudou
     signal agua_mudou(p: Vector3i)
     signal desocupou(p: Vector3i)           # o que estava fincado saiu
     func rumo(p: Vector3i) -> Vector2       # pra onde a corrente vai ali (x, z); ZERO = parada, rio ou sem água
@@ -72,6 +73,16 @@ A regra da água, como a do Minecraft. Acorda com `bloco_mudou` e anda sozinha a
     func montar(mundo: Mundo) -> void
     func passo() -> void                    # um passo inteiro, na hora
     func parada() -> bool                   # nada por fazer
+    func boca(p: Vector3i, aberta: bool) -> void   # a ponta da calha despejando ali
+    func encher(p: Vector3i) -> void        # vira LAGO
+
+## Lago (`sistemas/lago.gd`, Node)
+Enche o buraco fechado na ponta da calha com água. Não salva nada: o lago está na `corrente` do mundo.
+    const PASSO_S := 0.5
+    const MAIOR := 400                      # blocos numa camada
+    func montar(mundo: Mundo, agua: Agua, construcao: Construcao, fabrica: Fabrica) -> void
+    func passo() -> void
+    func enchendo() -> bool
 
 ## Gerador (`mundo/gerador.gd`)
     static func gerar(semente: int) -> PackedByteArray        # índice = Mundo.indice(p)
