@@ -4,7 +4,7 @@ func test_acoes_existem() -> bool:
 	var esperadas = [
 		"mover_frente", "mover_tras", "mover_esquerda", "mover_direita",
 		"correr", "usar", "colocar", "interagir", "inventario",
-		"largar", "camera", "girar",
+		"largar", "camera", "girar", "pular",
 	]
 	for nome in esperadas:
 		if not InputMap.has_action(nome):

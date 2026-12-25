@@ -64,6 +64,8 @@ Mesma semente = mesmo resultado. Proibido `randi()` global.
     var altura := 1.8
     var no_chao: bool
     func mover(desejo: Vector3, dt: float) -> void
+    func pular() -> void     # no chão, pula; na água, nada pra cima; no ar, nada
+    func na_agua() -> bool
 Colisão AABB contra a grade, eixo por eixo; sobe 1 bloco sozinho; gravidade; se nascer ou cair encostado em parede, é empurrado pra fora (nunca fica preso). Jogador e animais usam isto. Sem CharacterBody3D.
 
 ## CameraRig (`jogador/camera_rig.gd`)
@@ -87,7 +89,7 @@ Bicho novo = uma linha em `Animal.ESPECIES` e o GLB com as partes `corpo`, `cabe
 ## Pessoa (`jogador/pessoa.gd`) e Pedidos (`nucleo/pedidos.gd`)
 `Pessoa` é todo boneco de gente: `nome`, `corpo`, `boneco`, `status`, `ocupa(p)`, `ferir(dano)`. `Jogador extends Pessoa`: câmera, tecla, mira e mochila.
     static func aplicar(pedido: Dictionary, executar: Callable) -> String   # "" ou o motivo; recusado não executa
-Todo clique que muda o mundo vira `{tipo, quem, item, celula, face, alvo}` e passa por aqui. Sozinho, é atendido na hora. Na fiação, `ate` é a outra ponta; na tela de máquina, `guardar` e `retirar` levam `que` e `n`.
+Todo clique que muda o mundo vira `{tipo, quem, item, celula, face, alvo}` e passa por aqui. Sozinho, é atendido na hora. Na fiação, `ate` é a outra ponta; na tela de máquina, `guardar` e `retirar` levam `que` e `n`, e `bau` leva o slot clicado.
 
 ## Interagivel (qualquer nó no grupo `interagivel`)
     func texto_acao() -> String     # "" = nada a fazer agora
@@ -102,6 +104,11 @@ Todo clique que muda o mundo vira `{tipo, quem, item, celula, face, alvo}` e pas
     func contar(id: StringName) -> int
     func cabe(id: StringName, n: int) -> bool
     func mover(de: int, para: int) -> void
+    var preso: Variant    # null ou {id, n}: a pilha na ponta do mouse
+    func clicar(i: int, direito := false, onde: Inventario = self) -> void   # slot `i` de `onde`
+    func trocar_de_fileira(i: int) -> void            # barra <-> mochila
+    func passar(i: int, pra: Inventario) -> void      # o slot inteiro pra outro inventário
+    func devolver_preso() -> Dictionary               # o que não coube, ou {}
 
 ## Craft (`itens/craft.gd`)
     static func visiveis(concluidos: Array, estacao: StringName) -> Array
@@ -157,8 +164,8 @@ Os três têm: `aceita(id) -> bool`, `inserir(id, n) -> int` (a sobra), `tirar(i
     Esteira: var item: StringName, var andou: float (0..1), var dir: Vector3i. Um item por segmento.
 
 ## Teclas (InputMap)
-WASD mover · Shift correr · clique esq. quebrar/usar item · clique dir. colocar · E interagir · Tab inventário · 1–6 e scroll barra · Shift+scroll zoom (3ª e de cima) · botão do meio girar (de cima) · V câmera · J jornada · Q largar item · R gira a construção · F5 salvar · F6 carregar · Esc fechar/pausar
+WASD mover · Espaço pular/nadar · Shift correr · clique esq. quebrar/usar item · clique dir. colocar · E interagir · Tab inventário · 1–6 e scroll barra · Shift+scroll zoom (3ª e de cima) · botão do meio girar (de cima) · V câmera · J jornada · Q largar item · R gira a construção · F5 salvar · F6 carregar · Esc fechar/pausar
 
-Controle: analógico esq. mover (apertar = correr) · analógico dir. olhar (apertar = câmera) · RT quebrar/usar · LT colocar · A interagir · B largar · X girar a construção · Y mochila · LB/RB barra · direcional ↑↓ zoom · Back jornada · Start pausar.
-Na visão de cima: analógico dir. move o cursor, direcional ←→ gira. Nos menus: analógico esq. move o cursor, A clica, B fecha, analógico dir. rola.
+Controle: analógico esq. mover (apertar = correr) · analógico dir. olhar (apertar = câmera) · RT quebrar/usar · LT colocar · A interagir, ou pular se não tem com quê · B largar · X girar a construção · Y mochila · LB/RB barra · direcional ↑↓ zoom · Back jornada · Start pausar.
+Na visão de cima: analógico dir. move o cursor, direcional ←→ gira. Nos menus: analógico esq. move o cursor, A clica, X clica com o direito, B fecha, analógico dir. rola.
 `nucleo/controle.gd` traduz botão pra tecla que já existe; só o que se lê a cada quadro (mover, RT, LT) está no InputMap. Tem que ser o último nó da cena.

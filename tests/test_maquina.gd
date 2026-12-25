@@ -158,10 +158,10 @@ func test_tela() -> bool:
 	p.jogador.inventario.adicionar(&"madeira", 8)
 	e.interagir(p.jogador)
 	var certo := p.tela_maquina.visible and Jogo.pausado and e.texto_acao() != ""
-	p.tela_maquina.mochila[0].pressed.emit()
+	p.tela_maquina.mochila[0].clicado.emit(false, true)  # shift + clique manda direto
 	var m: Maquina = Jogo.fabrica.peca(e)
 	certo = certo and m.entrada == {&"madeira": 8} and p.jogador.inventario.contar(&"madeira") == 0
-	p.tela_maquina.dentro[0].pressed.emit()
+	p.tela_maquina.dentro[0].clicado.emit(false, true)
 	certo = certo and m.entrada.is_empty() and p.jogador.inventario.contar(&"madeira") == 8
 	p.tela_maquina.fechar()
 	certo = certo and not p.tela_maquina.visible and not Jogo.pausado

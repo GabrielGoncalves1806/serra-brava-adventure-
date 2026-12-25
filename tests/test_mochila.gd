@@ -46,12 +46,15 @@ func test_tab_abre_pausa_e_fecha() -> bool:
 	p.free()
 	return certo
 
-func test_clicar_em_dois_slots_move() -> bool:
+func test_clicar_pega_e_clicar_larga() -> bool:
 	await _abrir_jogo()
 	p.jogador.inventario.adicionar(&"pedra", 5)
 	p.mochila.abrir()
-	p.mochila.slots[0].pressed.emit()
-	p.mochila.slots[9].pressed.emit()
+	p.mochila.slots[0].clicado.emit(false, false)
+	var preso: Variant = p.jogador.inventario.preso
+	if preso == null or preso["n"] != 5 or p.jogador.inventario.slots[0] != null:
+		print("não ficou preso no mouse: ", preso)
+	p.mochila.slots[9].clicado.emit(false, false)
 	var s := p.jogador.inventario.slots
 	var certo: bool = s[0] == null and s[9]["id"] == &"pedra" and s[9]["n"] == 5
 	p.free()

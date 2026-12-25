@@ -3,7 +3,7 @@ extends RefCounted
 const TECLAS := {
 	"mover_frente": KEY_W, "mover_tras": KEY_S, "mover_esquerda": KEY_A, "mover_direita": KEY_D,
 	"correr": KEY_SHIFT, "interagir": KEY_E, "inventario": KEY_TAB, "largar": KEY_Q,
-	"camera": KEY_V, "ui_save": KEY_F5, "ui_load": KEY_F6,
+	"camera": KEY_V, "pular": KEY_SPACE, "ui_save": KEY_F5, "ui_load": KEY_F6,
 }
 const MOUSE := {
 	"quebrar": MOUSE_BUTTON_LEFT, "usar": MOUSE_BUTTON_LEFT,

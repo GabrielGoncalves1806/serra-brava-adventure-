@@ -69,6 +69,11 @@ Por causa do co-op: a conta de energia, máquina e esteira fica num lugar só, s
 - [x] (A10, A11) Jornada e som.
 - [ ] Algo que só a automação dá conta (novo): `JOGO.md` promete e não tem mecanismo.
 
+## Ajustes do dono (tarefas em `tarefas/S.md`)
+- [ ] (S1) Pular, e sair da água nadando.
+- [ ] (S2) Item preso no mouse, como no Minecraft.
+- [ ] (S3) Inventário bonito, barra rápida que se vê, interface que cresce com a janela.
+
 ## M7b Biomas (decidido em 24/12/2026: vem antes de caverna e ruína, que dependem do tamanho e do bioma)
 Regra: cada bioma tem algo que só existe nele, senão é troca de cor.
 - [ ] Ilha de 256 × 256 (hoje são 128 × 128, e do centro ao mar dá 15 s andando). O save guarda bloco pela posição no mapa: partida de ilha pequena não pode abrir quebrada.
