@@ -85,7 +85,7 @@ func test_lobo_de_dia_so_na_mata() -> bool:
 	_passar(40.0)
 	var no_campo := _lobos().size()
 	_limpar()
-	if na_mata < 1 or na_mata > 2 or fora > 0 or no_campo > 0:
+	if na_mata < 1 or na_mata > 3 or fora > 0 or no_campo > 0:
 		print("de dia: na mata ", na_mata, " (fora dela ", fora, "), no campo ", no_campo)
 		return false
 	return true

@@ -152,3 +152,18 @@ Fazer:
 Pronto quando: o teste passa.
 Na mão: fique parado, ande e role na frente de um lobo e de um javali; deixe a matilha chegar de noite.
 Não fazer: pose, som, lobo de dia fora da mata, inimigo novo.
+
+## L10 Matilha de dia
+Hoje o lobo de dia só existe na mata, sozinho, e a serra é calma. O dono quer lobo agressivo também de dia, mas reclamou de bicho demais caçando (L7): a matilha vem, briga, e vai embora.
+Ler: CONTRATOS §Animal.
+Teste: `tests/test_matilha.gd`, `tests/test_clima.gd`
+Pode mexer: `scripts/sistemas/fauna.gd`, `scripts/sistemas/lobo.gd`, `scripts/sistemas/ataque.gd`
+Fazer:
+- De dia, terra de lobo é a mata e a serra. Quem entra ouve um uivo, e uns 4 s depois chega uma matilha de lá: 2 lobos no primeiro dia, 2 ou 3 depois. Uma por vez, e a próxima só depois de uns 2 minutos sem nenhuma.
+- A matilha vai embora de vez se a pessoa sai da mata e da serra, se fica a mais de 30 m, ou se passam 45 s sem ninguém ser mordido.
+- Um comeu, a matilha inteira está de bucho cheio.
+- Amanheceu: ficam no máximo 3 lobos, só na terra deles; o resto foge e some.
+- De noite, o nascimento fica como é. Fogueira espanta também de dia. O campo continua calmo de dia.
+Pronto quando: o teste passa.
+Na mão: de dia, ande pela mata e pela serra até a matilha chegar; corra pro campo; suba numa torre de 3 blocos e espere.
+Não fazer: pose, som novo, aviso na tela.
