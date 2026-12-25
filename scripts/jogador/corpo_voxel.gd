@@ -10,8 +10,12 @@ var mundo: Mundo = null
 const GRAVIDADE := 24.0
 const QUEDA_MAX := 40.0
 const PASSO_MAX := 0.4  # nenhum passo pula um bloco inteiro
+const PULO := 7.9        # sobe 1 bloco e pouco
+const NADO := 4.0
+const SAI_DA_AGUA := 9.0 # encostado no barranco, sobe os 2 blocos da margem
 
 var velocidade_y := 0.0
+var _encostado := false  # bateu numa parede no último passo
 
 func _colide_em(p: Vector3) -> bool:
 	var m := largura / 2.0
@@ -22,10 +26,21 @@ func _colide_em(p: Vector3) -> bool:
 					return true
 	return false
 
+# Chamar a cada passo enquanto a tecla está apertada, antes de mover.
+func pular() -> void:
+	if na_agua():
+		velocidade_y = SAI_DA_AGUA if _encostado else maxf(velocidade_y, NADO)
+	elif no_chao:
+		velocidade_y = PULO
+
+func na_agua() -> bool:
+	return mundo.bloco(Vector3i((position + Vector3(0, 0.4, 0)).floor())) == Mundo.Bloco.AGUA
+
 func mover(desejo: Vector3, dt: float) -> void:
 	if dt <= 0 or mundo == null:
 		return
 	_desprender()
+	_encostado = false
 	velocidade_y = maxf(velocidade_y - GRAVIDADE * dt, -QUEDA_MAX)
 	var desloc := Vector3(desejo.x, velocidade_y, desejo.z) * dt
 	var passos := ceili(maxf(maxf(absf(desloc.x), absf(desloc.z)), absf(desloc.y)) / PASSO_MAX)
@@ -43,6 +58,8 @@ func _andar(d: Vector3) -> void:
 		position += d
 	elif apoiado and not _colide_em(degrau) and not _colide_em(degrau + d):
 		position = degrau + d
+	else:
+		_encostado = true
 
 func _cair(dy: float) -> void:
 	var alvo := position + Vector3(0, dy, 0)

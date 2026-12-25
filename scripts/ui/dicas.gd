@@ -6,8 +6,8 @@ const OLHA_A_CADA := 0.3
 const LONGE_DO_FOGO := 5.0
 # id, texto no teclado, texto no controle. A condição de cada uma está em _cumpriu.
 const PASSOS := [
-	["andar", "WASD anda, o mouse olha e Shift corre",
-		"O analógico esquerdo anda (aperte pra correr) e o direito olha"],
+	["andar", "WASD anda, Shift corre, Espaço pula e o mouse olha",
+		"O analógico esquerdo anda (aperte pra correr), o direito olha e A pula"],
 	["catar", "Cate graveto, cipó e pedrinha do chão com E", "Cate graveto, cipó e pedrinha do chão com A"],
 	["fabricar", "Tab abre a mochila. Na aba Oficina, fabrique um machado primitivo",
 		"Y abre a mochila. Na aba Oficina, fabrique um machado primitivo"],

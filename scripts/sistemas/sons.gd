@@ -41,6 +41,7 @@ var _noite := AudioStreamPlayer.new()
 var _tem_agua := false
 var _procura_em := 0.0
 var _passadas := 0
+var _no_ar := 0.0  # segundos sem pisar
 var _ultimo: Dictionary = {}
 
 func _enter_tree() -> void:
@@ -152,12 +153,17 @@ func _process(dt: float) -> void:
 
 # O pé encosta no chão quando a perna está mais aberta (ver Boneco.animar).
 func _pisar(j: Jogador) -> void:
+	if _no_ar > 0.25 and j.corpo.no_chao:
+		_som_do_pe(j)  # caiu
+	_no_ar = 0.0 if j.corpo.no_chao else _no_ar + get_process_delta_time()
 	var passadas := floori(j.boneco._passo / PI - 0.5)
 	if passadas == _passadas:
 		return
 	_passadas = passadas
-	if not j.corpo.no_chao:
-		return
+	if j.corpo.no_chao:
+		_som_do_pe(j)
+
+func _som_do_pe(j: Jogador) -> void:
 	var pe := Vector3i((j.corpo.position + Vector3(0, 0.1, 0)).floor())
 	var chao := "grama" if Jogo.mundo.bloco(pe + Vector3i.DOWN) in [Mundo.Bloco.GRAMA, Mundo.Bloco.TERRA] else "pedra"
 	tocar("passo_" + ("agua" if Jogo.mundo.bloco(pe) == Mundo.Bloco.AGUA else chao), j.corpo.position)

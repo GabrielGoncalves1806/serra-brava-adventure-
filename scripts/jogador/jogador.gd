@@ -99,6 +99,8 @@ func _physics_process(dt: float) -> void:
 		velocidade *= 0.7
 	_dir = camera_rig.direcao(entrada)
 	_de = corpo.position
+	if Input.is_action_pressed("pular"):
+		corpo.pular()
 	corpo.mover(_dir * velocidade, dt)
 	if boneco != null:
 		_mirar()
@@ -200,7 +202,7 @@ func _mover_boneco(onde: Vector3, dt: float) -> void:
 		olha = Vector3(alvo["bloco"]) + Vector3.ONE * 0.5 - corpo.position
 	if olha.x != 0 or olha.z != 0:
 		boneco.rotation.y = lerp_angle(boneco.rotation.y, atan2(olha.x, olha.z), minf(1.0, dt * 12.0))
-	boneco.animar(dt, _dir != Vector3.ZERO, _correndo, _golpe)
+	boneco.animar(dt, _dir != Vector3.ZERO, _correndo, _golpe, not corpo.no_chao)
 
 func id_save() -> StringName:
 	return &"jogador"

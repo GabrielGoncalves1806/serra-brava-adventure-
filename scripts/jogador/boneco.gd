@@ -26,6 +26,7 @@ var _relogio := 0.0
 var _passo := 0.0
 var _anda := 0.0
 var _corre := 0.0
+var _voa := 0.0
 
 func montar() -> void:
 	corpo = _junta(self, 0, 0)
@@ -51,7 +52,7 @@ func montar() -> void:
 	mao.add_child(ferramenta)
 
 # golpe: 1 no começo, 0 quando terminou.
-func animar(dt: float, andando: bool, correndo: bool, golpe: float) -> void:
+func animar(dt: float, andando: bool, correndo: bool, golpe: float, no_ar := false) -> void:
 	_relogio += dt
 	if andando:
 		_passo += dt * (13.0 if correndo else 9.0)
@@ -75,6 +76,14 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float) -> void:
 	tronco.rotation = Vector3(_anda * lerpf(.05, .27, _corre), _anda * s * lerpf(.08, .15, _corre), 0)
 	cabeca.rotation = Vector3(-tronco.rotation.x * .6 + q * ar * .015, -tronco.rotation.y, 0)
 	corpo.position.y = _anda * absf(c) * lerpf(.045, .1, _corre)
+	# no ar: uma perna na frente e a outra atrás, braços abertos
+	_voa = lerpf(_voa, 1.0 if no_ar else 0.0, minf(1.0, dt * 12.0))
+	for i in 2:
+		var lado := 1.0 if i == 0 else -1.0
+		pernas[i].rotation.x = lerpf(pernas[i].rotation.x, -0.75 if i == 0 else 0.35, _voa)
+		joelhos[i].rotation.x = lerpf(joelhos[i].rotation.x, 0.95 if i == 0 else 0.55, _voa)
+		bracos[i].rotation.x = lerpf(bracos[i].rotation.x, -0.35, _voa)
+		bracos[i].rotation.z = lerpf(bracos[i].rotation.z, -lado * 0.55, _voa)
 	if ferramenta.mesh != null:
 		bracos[1].rotation.x = bracos[1].rotation.x * .5 - .2
 		cotovelos[1].rotation.x = minf(cotovelos[1].rotation.x, -.6)
