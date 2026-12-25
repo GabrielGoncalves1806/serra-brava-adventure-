@@ -142,7 +142,7 @@ func _lugar_livre(pos: Vector3i) -> bool:
 	if not _mundo.solido(pos + Vector3i.DOWN):
 		return false
 	for y in 4:
-		if _mundo.solido(pos + Vector3i(0, y, 0)) or _mundo.ocupados.has(pos + Vector3i(0, y, 0)):
+		if _mundo.bloco(pos + Vector3i(0, y, 0)) != Mundo.Bloco.AR or _mundo.ocupados.has(pos + Vector3i(0, y, 0)):
 			return false
 	if Jogo.jogador != null and Jogo.jogador.corpo.position.distance_to(Vector3(pos)) < 3.0:
 		return false

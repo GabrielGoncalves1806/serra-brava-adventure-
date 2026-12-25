@@ -12,6 +12,7 @@ const QUEDA_MAX := 40.0
 const PASSO_MAX := 0.4  # nenhum passo pula um bloco inteiro
 const PULO := 7.9        # sobe 1 bloco e pouco
 const NADO := 4.0
+const CORRENTEZA := 1.3  # o quanto a corrente empurra
 const SAI_DA_AGUA := 9.0 # encostado no barranco, sobe os 2 blocos da margem
 
 var velocidade_y := 0.0
@@ -34,7 +35,10 @@ func pular() -> void:
 		velocidade_y = PULO
 
 func na_agua() -> bool:
-	return mundo.bloco(Vector3i((position + Vector3(0, 0.4, 0)).floor())) == Mundo.Bloco.AGUA
+	var p := position + Vector3(0, 0.4, 0)
+	var c := Vector3i(p.floor())
+	var forca := mundo.agua(c)
+	return forca >= Mundo.CAINDO or forca > 0 and p.y - c.y < mundo.altura_da_agua(c)
 
 func mover(desejo: Vector3, dt: float) -> void:
 	if dt <= 0 or mundo == null:
@@ -42,7 +46,8 @@ func mover(desejo: Vector3, dt: float) -> void:
 	_desprender()
 	_encostado = false
 	velocidade_y = maxf(velocidade_y - GRAVIDADE * dt, -QUEDA_MAX)
-	var desloc := Vector3(desejo.x, velocidade_y, desejo.z) * dt
+	var leva := mundo.rumo(Vector3i((position + Vector3(0, 0.1, 0)).floor())) * CORRENTEZA
+	var desloc := Vector3(desejo.x + leva.x, velocidade_y, desejo.z + leva.y) * dt
 	var passos := ceili(maxf(maxf(absf(desloc.x), absf(desloc.z)), absf(desloc.y)) / PASSO_MAX)
 	for i in passos:
 		_andar(Vector3(desloc.x / passos, 0, 0))

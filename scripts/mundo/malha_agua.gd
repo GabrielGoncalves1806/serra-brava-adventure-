@@ -52,7 +52,7 @@ static func _celula(malha: Malha, mundo: Mundo, p: Vector3i) -> void:
 	var forca := mundo.agua(p)
 	var cor := PARADA
 	if forca != Mundo.FONTE:
-		var rumo := _rumo(mundo, p, forca)
+		var rumo := mundo.rumo(p)
 		cor = Color(rumo.x * 0.5 + 0.5, rumo.y * 0.5 + 0.5, 0.0, 0.5 if p.y == Mundo.NIVEL_AGUA else 0.0)
 	var altos := {}
 	for k: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1)]:
@@ -77,18 +77,6 @@ static func _celula(malha: Malha, mundo: Mundo, p: Vector3i) -> void:
 # Mesma altura, mesma onda: duas células que dividem o canto mexem juntas. No pé e na coluna cheia, nada mexe.
 static func _com_onda(cor: Color, altura: float) -> Color:
 	return Color(cor.r, cor.g, altura / CHEIA if altura < 0.99 else 0.0, cor.a)
-
-# Do mais cheio pro mais vazio; onde ela cai, puxa pra lá.
-static func _rumo(mundo: Mundo, p: Vector3i, forca: int) -> Vector2:
-	var soma := Vector2.ZERO
-	for l: Array in PAREDES:
-		var d: Vector3i = l[0]
-		var dela := mundo.agua(p + d)
-		if dela > 0:
-			soma += Vector2(d.x, d.z) * (mini(forca, Mundo.CAINDO) - mini(dela, Mundo.CAINDO))
-		elif mundo.bloco(p + d) == Mundo.Bloco.AR and mundo.agua(p + d + Vector3i.DOWN) > 0:
-			soma += Vector2(d.x, d.z) * Mundo.CAINDO
-	return soma.normalized()
 
 static func canto(mundo: Mundo, x: int, y: int, z: int) -> float:
 	var soma := 0.0

@@ -3,6 +3,7 @@ class_name Mundo
 
 signal recarregado
 signal agua_mudou(p: Vector3i)  # entrou, secou ou mudou de força; o chão não muda
+signal desocupou(p: Vector3i)   # o que estava fincado ali saiu
 
 const TAM := Vector3i(256, 64, 256)
 const MEIO := 128  # x e z do começo
@@ -77,6 +78,26 @@ func _trocar(i: int, id: int) -> void:
 # A força da água ali: 0 = não tem, 1 (rasa) a 7, CAINDO ou FONTE.
 func agua(p: Vector3i) -> int:
 	return corrente.get(indice(p), FONTE) if bloco(p) == Bloco.AGUA else 0
+
+# Até onde ela sobe dentro da célula.
+func altura_da_agua(p: Vector3i) -> float:
+	if agua(p + Vector3i.UP) > 0 and agua(p) > 0:
+		return 1.0
+	return MalhaChunk.ALTURA_AGUA * mini(agua(p), CAINDO) / CAINDO
+
+# Pra onde a corrente vai: do mais cheio pro mais vazio, e pra onde ela cai.
+func rumo(p: Vector3i) -> Vector2:
+	var daqui := agua(p)
+	var soma := Vector2.ZERO
+	if daqui == 0 or daqui == FONTE:
+		return soma
+	for d: Vector3i in [Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.BACK]:
+		var dela := agua(p + d)
+		if dela > 0:
+			soma += Vector2(d.x, d.z) * (daqui - mini(dela, CAINDO))
+		elif bloco(p + d) == Bloco.AR and agua(p + d + Vector3i.DOWN) > 0:
+			soma += Vector2(d.x, d.z) * CAINDO
+	return soma.normalized()
 
 # Só em célula sem bloco sólido. 0 seca.
 func por_agua(p: Vector3i, forca: int) -> void:

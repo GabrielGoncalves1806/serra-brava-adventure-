@@ -53,6 +53,7 @@ func _physics_process(dt: float) -> void:
 			if falta.length() < 0.4:
 				_coletar(melhor.inventario, melhor == Jogo.jogador)
 			return
+	_boiar(dt)
 	_cair(dt)
 
 func _coletar(mochila: Inventario, local: bool) -> void:
@@ -63,6 +64,13 @@ func _coletar(mochila: Inventario, local: bool) -> void:
 	n = sobra
 	if n <= 0:
 		queue_free()
+
+# A corrente carrega até onde ela acaba.
+func _boiar(dt: float) -> void:
+	var leva := Jogo.mundo.rumo(Vector3i((position + Vector3(0, 0.1, 0)).floor())) * CorpoVoxel.CORRENTEZA * dt
+	for passo: Vector3 in [Vector3(leva.x, 0, 0), Vector3(0, 0, leva.y)]:
+		if not Jogo.mundo.barra(Vector3i((position + passo + passo.normalized() * 0.2 + Vector3(0, 0.1, 0)).floor())):
+			position += passo
 
 func _cair(dt: float) -> void:
 	_queda = minf(_queda + 20.0 * dt, 20.0)

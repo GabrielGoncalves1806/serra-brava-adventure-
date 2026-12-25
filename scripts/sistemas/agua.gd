@@ -17,6 +17,7 @@ func montar(mundo: Mundo) -> void:
 	_mundo = mundo
 	add_to_group("persistente")
 	Eventos.bloco_mudou.connect(_acordar)
+	mundo.desocupou.connect(_acordar)
 
 func parada() -> bool:
 	return _fila.is_empty() and _agora.is_empty()
@@ -49,6 +50,8 @@ func _acordar(p: Vector3i) -> void:
 
 func _por(p: Vector3i, forca: int) -> void:
 	_mundo.por_agua(p, forca)
+	if forca > 0 and _mundo.ocupados.has(p):
+		_levar(_mundo.ocupados[p])
 	_acordar(p)
 
 func _cuidar(p: Vector3i) -> void:
@@ -87,7 +90,18 @@ func _quanto(p: Vector3i) -> int:
 
 # Célula vazia em que a água pode entrar.
 func _entra(p: Vector3i) -> bool:
-	return Mundo.dentro(p) and _mundo.bloco(p) == Mundo.Bloco.AR and not _mundo.ocupados.has(p)
+	return Mundo.dentro(p) and _mundo.bloco(p) == Mundo.Bloco.AR and (not _mundo.ocupados.has(p) or _leve(_mundo.ocupados[p]))
+
+# Tocha e o que se pega com a mão vão embora com ela; o resto segura.
+func _leve(o: ObjetoMundo) -> bool:
+	return o.tipo == "tocha" or o.tipo != "" and o.dados().has("pega")
+
+func _levar(o: ObjetoMundo) -> void:
+	if not _leve(o):
+		return  # já tinha água quando puseram, como a roda
+	Jogo.drops.soltar(StringName(o.dados().get("pega", o.tipo)), 1, o.position + Vector3(0, 0.3, 0))
+	o.destruido.emit(o)
+	o.arrancar()
 
 func _cai(p: Vector3i) -> bool:
 	return _entra(p) or _mundo.agua(p) > 0

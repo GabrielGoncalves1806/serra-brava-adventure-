@@ -136,6 +136,7 @@ func arrancar() -> void:
 		for c in celulas():
 			if _mundo.ocupados.get(c) == self:
 				_mundo.ocupados.erase(c)
+				_mundo.desocupou.emit(c)
 	queue_free()
 
 func caixa() -> AABB:
