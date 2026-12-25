@@ -25,7 +25,8 @@ var _bloco := Vector3i(-1, -1, -1)
 var _dano := 0
 var _ultimo := 0.0
 
-func golpear(alvo: Dictionary, quem: Jogador = null) -> String:
+# forca: quanto vale o golpe de luta, em dano e empurrão.
+func golpear(alvo: Dictionary, quem: Jogador = null, forca := 1.0) -> String:
 	var autor := quem if quem != null else Jogo.jogador
 	var item := quem.mao() if quem != null else mao
 	if alvo.is_empty():
@@ -33,7 +34,7 @@ func golpear(alvo: Dictionary, quem: Jogador = null) -> String:
 	if alvo.has("bicho") or alvo.get("objeto") != null:
 		return Pedidos.aplicar({
 			"tipo": &"golpear", "celula": alvo.get("bloco"), "alvo": alvo,
-			"item": item, "quem": autor
+			"item": item, "quem": autor, "forca": clampf(forca, 1.0, Golpe.FORTE)
 		}, _aplicar_pedido)
 	return Pedidos.aplicar({
 		"tipo": &"quebrar", "celula": alvo["bloco"], "face": alvo["normal"],
@@ -117,7 +118,8 @@ func _aplicar_pedido(pedido: Dictionary) -> String:
 		var alvo: Dictionary = pedido["alvo"]
 		if alvo.has("bicho"):
 			var cansado := autor.estamina < SEM_FOLEGO
-			(alvo["bicho"] as Animal).apanhar(dano_em_bicho(item) * (0.5 if cansado else 1.0), autor.corpo.position)
+			var forca: float = pedido["forca"]
+			(alvo["bicho"] as Animal).apanhar(dano_em_bicho(item) * forca * (0.5 if cansado else 1.0), autor.corpo.position, forca)
 			return ""
 		var objeto: ObjetoMundo = alvo["objeto"]
 		if so_luta(item) and objeto.dados().has("vida"):

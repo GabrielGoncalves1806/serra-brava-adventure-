@@ -34,7 +34,8 @@ var _tocha := Fogo.da_tocha()
 var _cansado := false
 var _espera_golpe := 0.0
 var _espera_bloco := 0.0
-var _golpe := 0.0
+var golpe := Golpe.new()  # o de luta
+var _golpe := 0.0         # o de quebrar e cortar: 1 no começo, 0 no fim
 var _dir := Vector3.ZERO
 var _correndo := false
 
@@ -107,6 +108,7 @@ func _physics_process(dt: float) -> void:
 	if Jogo.pausado:
 		_correndo = false
 		_dir = Vector3.ZERO
+		golpe.parar()
 		_folego(false, dt)
 		_de = corpo.position
 		corpo.mover(Vector3.ZERO, dt)
@@ -175,10 +177,42 @@ func _mirar_bicho(origem: Vector3, dir: Vector3, alcance: float) -> void:
 	var perto := Vector2(falta.x, falta.z).length() - bicho.corpo.largura / 2.0 <= Acoes.alcance_em_bicho(mao())
 	alvo = {"bloco": Vector3i(bicho.corpo.position.floor()), "normal": Vector3i.ZERO, "objeto": null, "bicho": bicho} if perto else {}
 
+# Pra que lado a arma vai, no plano: pro bicho mirado ou pra onde ele olha.
+func rumo_do_golpe() -> Vector3:
+	var pra := Vector3.ZERO
+	if is_instance_valid(golpe.mirado):
+		pra = golpe.mirado.corpo.position - corpo.position
+	elif camera_rig.modo == CameraRig.Modo.CIMA:
+		pra = Vector3(alvo["bloco"]) + Vector3.ONE * 0.5 - corpo.position if not alvo.is_empty() else boneco.basis.z
+	elif Toque.apontando:
+		pra = camera_rig.raio_mira()["dir"]
+	pra.y = 0.0
+	return pra.normalized() if pra.length() > 0.05 else Basis(Vector3.UP, camera_rig._yaw) * Vector3.FORWARD
+
+# O golpe de luta e, se não pegou bicho nenhum, o que estava na frente.
+func _lutar(dt: float) -> void:
+	if golpe.ativo() and golpe.item != mao():
+		golpe.parar()
+	if not golpe.andar(dt):
+		return
+	var pegos := golpe.pegos(self)
+	for a in pegos:
+		acoes.golpear({"bloco": Vector3i(a.corpo.position.floor()), "normal": Vector3i.ZERO, "objeto": null, "bicho": a}, self, golpe.forca())
+	if not pegos.is_empty():
+		_espera_golpe += golpe.travar()
+	elif not golpe.em_bicho and not alvo.is_empty() and not alvo.has("bicho"):
+		var problema := acoes.golpear(alvo, self)
+		if problema != "":
+			Eventos.aviso.emit(problema)
+
+func _luta() -> bool:
+	return alvo.has("bicho") or Acoes.so_luta(mao()) or alvo.is_empty() and Dados.item(mao()).get("tool", "") == "spear"
+
 func _agir(dt: float) -> void:
 	_espera_golpe = maxf(0, _espera_golpe - dt)
 	_espera_bloco = maxf(0, _espera_bloco - dt)
 	_golpe = maxf(0, _golpe - dt / 0.35)
+	_lutar(dt)
 	var problema := ""
 	# de cima o mouse é livre: clique na barra não é golpe
 	if camera_rig.modo == CameraRig.Modo.CIMA and not Toque.usando and get_viewport().gui_get_hovered_control() != null:
@@ -198,6 +232,9 @@ func _agir(dt: float) -> void:
 			and alvo.get("objeto") is Estrutura and alvo["objeto"].tipo == "canteiro":
 		_espera_golpe = ENTRE_GOLPES
 		problema = interacao.semear()
+	elif _espera_golpe <= 0 and Input.is_action_pressed("quebrar") and _luta():
+		golpe.comecar(mao(), alvo.get("bicho"))
+		_espera_golpe = golpe.dura
 	elif _espera_golpe <= 0 and Input.is_action_pressed("quebrar"):
 		_espera_golpe = ENTRE_GOLPES
 		_golpe = 1.0
@@ -277,6 +314,7 @@ func _derrubar_metade() -> bool:
 	return caiu
 
 func renascer() -> void:
+	golpe.parar()
 	var caiu := _derrubar_metade()
 	_pular_pra(corpo.mundo.comeco())
 	status.vida = 100.0

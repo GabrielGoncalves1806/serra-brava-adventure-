@@ -88,7 +88,8 @@
     "tool": "spear",
     "tier": 1,
     "dano": 4,
-    "alcance": 3.1
+    "alcance": 3.1,
+    "ritmo": 0.7
   },
   "enxada": {
     "n": "Enxada",
@@ -233,20 +234,26 @@
     "tool": "sword",
     "tier": 1,
     "dano": 3,
-    "alcance": 2.6
+    "alcance": 2.6,
+    "ritmo": 0.45,
+    "arco": 120
   },
   "espada_bronze": {
     "n": "Espada de bronze",
     "tool": "sword",
     "tier": 2,
     "dano": 5,
-    "alcance": 2.6
+    "alcance": 2.6,
+    "ritmo": 0.45,
+    "arco": 120
   },
   "espada_ferro": {
     "n": "Espada de ferro",
     "tool": "sword",
     "tier": 3,
     "dano": 7,
-    "alcance": 2.6
+    "alcance": 2.6,
+    "ritmo": 0.45,
+    "arco": 120
   }
 }

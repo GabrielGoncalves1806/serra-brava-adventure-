@@ -156,9 +156,10 @@ func assustar(de: Vector3, espalhar := true) -> void:
 			if outro != self and outro.bando == bando and outro.estado != Estado.FOGE and _ate(outro.corpo.position).length() < 8.0:
 				outro.assustar(de, false)
 
-func apanhar(dano: float, de: Vector3) -> void:
+# forca: 1, ou mais no golpe forte, que empurra mais longe.
+func apanhar(dano: float, de: Vector3, forca := 1.0) -> void:
 	vida -= dano
-	_empurrao = EMPURRAO_S
+	_empurrao = EMPURRAO_S * forca
 	_empurra_de = de
 	_treme = 0.25
 	Lascas.do_objeto(get_parent(), especie, corpo.position + Vector3(0, dados()["caixa"].y * 0.6, 0), _longe_de(de), vida <= 0)
