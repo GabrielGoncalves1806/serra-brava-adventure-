@@ -127,6 +127,11 @@ Todo clique que muda o mundo vira `{tipo, quem, item, celula, face, alvo}` e pas
 ## Inventario (`itens/inventario.gd`, RefCounted)
     const TAMANHO := 24   # 0..5 são a barra rápida
     const PILHA := 99     # ferramenta não empilha
+    const CASACO := 24; const SEGUNDA := 25   # só em `do_jogador()`; não contam como mochila (contar, cabe, remover, adicionar)
+    static func do_jogador() -> Inventario    # 26 slots; baú usa `new()`, com 24
+    static func limite(i: int, id: StringName) -> int   # quantos deste item cabem no slot `i` vazio; 0 = não é dali
+    func no(i: int) -> StringName      # o id do slot, ou &""
+    func salvar_corpo() -> Array; func carregar_corpo(lista: Variant) -> void   # chave `corpo` do jogador; null = save antigo, veste o casaco
     var slots: Array      # null ou {id: StringName, n: int}
     func adicionar(id: StringName, n: int) -> int     # devolve o que NÃO coube
     func remover(id: StringName, n: int) -> bool      # tudo ou nada

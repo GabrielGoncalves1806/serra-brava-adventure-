@@ -91,3 +91,17 @@ Fazer:
 - No OpenGL, a sombra do sol conta quem está até 100 m fora da vista.
 Na mão: de manhã cedo, entre numa caverna sem tocha e olhe o túnel comprido.
 Não fazer: mudar a luz lá fora, aumentar o alcance da sombra.
+
+## D9 Slot do casaco e segunda mão
+Pedido do dono em 25/12/2026: "um slot pro casaco e segunda mão pra tocha(slot)". A referência dele é o Minecraft.
+Ler: CONTRATOS §Inventario, §Persistência.
+Teste: `tests/test_slots_do_corpo.gd`
+Pode mexer: `scripts/itens/inventario.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/boneco.gd`, `scripts/sistemas/frio.gd`, `scripts/ui/mochila.gd`, `scripts/ui/grade_itens.gd`, `scripts/ui/retrato.gd`, `scripts/ui/barra.gd`, `data/receitas.json`
+Fazer:
+- Na mochila, do lado do boneco, dois slots com o desenho apagado do que vai ali: "Casaco" (um só) e "2ª mão" (uma pilha de tocha ou de lampião). Clicar, arrastar e as teclas 1 a 6 valem neles; o que não é dali não entra. Shift + clique no casaco veste, e num dos dois devolve pra mochila.
+- Só o casaco vestido esquenta e aparece no boneco.
+- Tocha ou lampião na segunda mão ilumina com qualquer coisa na outra; a tocha também segura o frio. Com um em cada mão, vale a luz do lampião. Aparece na mão esquerda, no boneco e na 1ª pessoa, e num slot pequeno do lado da barra.
+- O que está neles não conta como material nem recebe o que se pega do chão. O baú continua com 24.
+- Partida antiga abre com o casaco vestido e não perde item. Desmaiar larga metade da pilha da segunda mão, e o casaco fica no corpo.
+Na mão: na serra, vista e tire o casaco; na caverna, minere com a tocha na segunda mão. Nos dois modos de toque.
+Não fazer: outra peça de roupa, armadura, prender na parede o que está na segunda mão, outro item nela, tecla de trocar de mão.

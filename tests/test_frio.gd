@@ -82,7 +82,8 @@ func test_na_serra_de_verdade() -> bool:
 	for i in 5:
 		await Engine.get_main_loop().process_frame
 	certo = certo and p.barra._barra_calor.visible
-	j.inventario.adicionar(&"casaco", 1)
+	j.inventario.slots[Inventario.CASACO] = {"id": &"casaco", "n": 1}
+	Eventos.inventario_mudou.emit()
 	j.status.calor = 50.0
 	for i in 30:
 		await Engine.get_main_loop().process_frame
