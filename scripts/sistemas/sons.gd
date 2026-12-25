@@ -15,6 +15,7 @@ const LISTA := {
 	"fabricar": [1, -4, 0.04, 20], "fio": [1, -4, 0.08, 25], "objetivo": [1, -4, 0.0, 20],
 }
 const MATERIAL := {
+	"arvore_mata": "madeira", "pinheiro_neve": "madeira", "arvore_brejo": "madeira", "tronco": "madeira", "pedra_neve": "pedra",
 	"arvore": "madeira", "cerca": "madeira", "oficina": "madeira", "fornalha": "pedra", "fogueira": "pedra", "canteiro": "terra",
 	"roda_agua": "madeira", "poste": "madeira", "serraria": "madeira", "bau": "madeira", "calha": "madeira",
 	"gerador": "metal", "bomba": "metal", "esteira": "metal",
@@ -165,7 +166,7 @@ func _pisar(j: Jogador) -> void:
 
 func _som_do_pe(j: Jogador) -> void:
 	var pe := Vector3i((j.corpo.position + Vector3(0, 0.1, 0)).floor())
-	var chao := "grama" if Jogo.mundo.bloco(pe + Vector3i.DOWN) in [Mundo.Bloco.GRAMA, Mundo.Bloco.TERRA] else "pedra"
+	var chao := "pedra" if Jogo.mundo.bloco(pe + Vector3i.DOWN) == Mundo.Bloco.PEDRA else "grama"
 	tocar("passo_" + ("agua" if Jogo.mundo.bloco(pe) == Mundo.Bloco.AGUA else chao), j.corpo.position)
 
 # O barulho da água vem do pedaço de mar mais perto.

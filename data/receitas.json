@@ -250,6 +250,19 @@
     "desc": "Perto da fogueira"
   },
   {
+    "id": "remedio",
+    "saida": "remedio",
+    "qtd": 1,
+    "custo": {
+      "flor_brejo": 2,
+      "fruta": 2
+    },
+    "estacao": "fire",
+    "requer_objetivo": "",
+    "exige": null,
+    "desc": "Cura mais da metade da vida. A flor-lanterna só nasce no pântano"
+  },
+  {
     "id": "lingote_cobre",
     "saida": "lingote_cobre",
     "qtd": 1,

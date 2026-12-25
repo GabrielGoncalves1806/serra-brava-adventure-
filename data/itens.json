@@ -58,6 +58,17 @@
     "n": "Espiga de milho",
     "food": 1
   },
+  "cogumelo": {
+    "n": "Cogumelo",
+    "food": 1
+  },
+  "flor_brejo": {
+    "n": "Flor-lanterna"
+  },
+  "remedio": {
+    "n": "Remédio",
+    "food": 1
+  },
   "carne": {
     "n": "Carne crua",
     "food": 1

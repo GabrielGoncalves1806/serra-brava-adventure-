@@ -5,7 +5,7 @@ class_name Objetos
 const DIAS_PRA_RENASCER := 3
 const LONGE_DE_CONSTRUCAO := 12.0
 const POR_QUADRO := 2  # chunks
-const COPA := AABB(Vector3(-1.1, 0.4, -1.1), Vector3(2.2, 3.9, 2.2))  # o que a árvore tapa, a partir do pé
+const COPA := AABB(Vector3(-1.2, 0.4, -1.2), Vector3(2.4, 5.4, 2.4))  # o que a árvore tapa, a partir do pé
 const VEIOS := {Mundo.Bloco.COBRE: "veio_cobre", Mundo.Bloco.ESTANHO: "veio_estanho", Mundo.Bloco.FERRO: "veio_ferro"}
 
 var _mundo: Mundo
@@ -102,11 +102,12 @@ func _abrir_visao(dt: float) -> void:
 		else:
 			_na_frente[o] = false  # quem ainda tapa se anota de novo no próximo quadro
 
-# Árvore volta depois de 3 dias, se o lugar ainda serve e não tem construção por perto.
+# Árvore, cogumelo e flor voltam depois de 3 dias, se o lugar ainda serve e não tem construção por perto.
 func renascer() -> void:
 	var espera: float = DIAS_PRA_RENASCER * Dados.const_("dia_segundos")
 	for i: int in _removidos.keys():
-		if ObjetoMundo.TIPOS[_originais[i]["tipo"]].has("copa") and Jogo.tempo - _removidos[i] >= espera and _lugar_livre(_originais[i]["pos"]):
+		var info: Dictionary = ObjetoMundo.TIPOS[_originais[i]["tipo"]]
+		if (info.has("copa") or info.has("renasce")) and Jogo.tempo - _removidos[i] >= espera and _lugar_livre(_originais[i]["pos"]):
 			_removidos.erase(i)
 			if not _fila.falta.has(_chunk(_originais[i]["pos"])):  # senão ela nasce quando chegar a vez do chunk
 				_criar(i)

@@ -8,9 +8,15 @@ const DANO := [1, 2, 4, 6, 10]  # por tier; 0 = mão
 const FRUTA_VOLTA_S := 80.0
 const TREME_S := 0.3
 const TRANSPARENTE := 0.72
+# copa = árvore: tomba, fica transparente na frente do jogador e volta a nascer; renasce = volta também
 # ferramenta = a que rende; exige = sem ela nem arranha; tier = o mínimo dela; pega = item que E recolhe
 const TIPOS := {
 	"arvore": {"nome": "árvore", "copa": true, "vida": 24, "altura": 4, "ferramenta": "axe", "solta": {"madeira": 5, "cipo": 1}, "caixa": Vector3(1, 3.8, 1)},
+	"arvore_mata": {"nome": "árvore", "copa": true, "vida": 32, "altura": 4, "ferramenta": "axe", "solta": {"madeira": 7, "cipo": 1}, "caixa": Vector3(1, 4.4, 1)},
+	"pinheiro_neve": {"nome": "pinheiro", "copa": true, "vida": 24, "altura": 4, "ferramenta": "axe", "solta": {"madeira": 5}, "caixa": Vector3(1, 3.6, 1)},
+	"arvore_brejo": {"nome": "árvore retorcida", "copa": true, "vida": 18, "altura": 3, "ferramenta": "axe", "solta": {"madeira": 3, "cipo": 2}, "caixa": Vector3(1, 2.9, 1)},
+	"tronco": {"nome": "tronco caído", "vida": 12, "altura": 1, "ferramenta": "axe", "solta": {"madeira": 3}, "caixa": Vector3(1.2, .6, 1.2)},
+	"pedra_neve": {"nome": "pedra", "vida": 24, "altura": 2, "ferramenta": "pick", "exige": true, "solta": {"pedra": 4}, "caixa": Vector3(1, 1.1, 1)},
 	"pedra": {"nome": "pedra", "vida": 24, "altura": 2, "ferramenta": "pick", "exige": true, "solta": {"pedra": 4}, "caixa": Vector3(1, 1.1, 1)},
 	"veio_cobre": {"nome": "veio de cobre", "vida": 24, "altura": 2, "ferramenta": "pick", "exige": true, "tier": 2, "solta": {"cobre": 3}, "caixa": Vector3(1, 1.1, 1)},
 	"veio_estanho": {"nome": "veio de estanho", "vida": 26, "altura": 2, "ferramenta": "pick", "exige": true, "tier": 2, "solta": {"estanho": 3}, "caixa": Vector3(1, 1.1, 1)},
@@ -19,8 +25,12 @@ const TIPOS := {
 	"graveto": {"nome": "graveto", "pega": "graveto", "caixa": Vector3(.8, .35, .8)},
 	"pedrinha": {"nome": "pedra", "pega": "pedra", "caixa": Vector3(.7, .35, .7)},
 	"cipo": {"nome": "cipó", "pega": "cipo", "caixa": Vector3(.8, .6, .8)},
+	"cogumelo": {"nome": "cogumelo", "pega": "cogumelo", "renasce": true, "caixa": Vector3(.6, .4, .6)},
+	"flor_brejo": {"nome": "flor-lanterna", "pega": "flor_brejo", "renasce": true, "caixa": Vector3(.6, .6, .6)},
 }
-const VARIANTES := {"arvore": ["arvore", "arvore_2"], "pedra": ["pedra", "pedra_2"]}
+const VARIANTES := {"arvore": ["arvore", "arvore_2"], "pedra": ["pedra", "pedra_2"], "arvore_mata": ["arvore_mata", "arvore_mata_2"],
+	"pinheiro_neve": ["pinheiro_neve", "pinheiro_neve_2"], "arvore_brejo": ["arvore_brejo", "arvore_brejo_2"], "tronco": ["tronco_caido"]}
+const SOME_DE_LONGE := 85.0  # coisa miúda: a essa distância não se vê mesmo
 
 var tipo: String
 var celula: Vector3i
@@ -56,10 +66,25 @@ func _visual() -> void:
 	m.scale = Vector3.ONE * sorte.randf_range(1.0 - folga, 1.0 + folga)
 	m.scale.y *= sorte.randf_range(1.0 - folga, 1.0 + folga / 2.0)
 	add_child(m)
+	if not dados().has("altura"):
+		m.visibility_range_end = SOME_DE_LONGE
+	if tipo == "flor_brejo":
+		m.add_child(_luzinha())
 	if tipo == "arbusto":
 		_frutas = MeshInstance3D.new()
 		_frutas.mesh = Modelos.malha("frutas")
 		m.add_child(_frutas)
+
+func _luzinha() -> OmniLight3D:
+	var luz := OmniLight3D.new()
+	luz.position = Vector3(0, 0.55, 0.1)
+	luz.light_color = Color("#7df0d0")
+	luz.light_energy = 0.9
+	luz.omni_range = 3.2
+	luz.distance_fade_enabled = true
+	luz.distance_fade_begin = 22.0
+	luz.distance_fade_length = 8.0
+	return luz
 
 func celulas() -> Array[Vector3i]:
 	var lista: Array[Vector3i] = []

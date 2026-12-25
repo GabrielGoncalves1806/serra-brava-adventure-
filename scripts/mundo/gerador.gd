@@ -18,10 +18,12 @@ const VEIOS := {
 }
 const NATUREZA := {
 	Terreno.Bioma.CAMPO: [0.05, [[0.17, "arvore"], [0.33, "pedra"], [0.50, "arbusto"], [0.67, "graveto"], [0.83, "pedrinha"], [1.0, "cipo"]]],
-	Terreno.Bioma.MATA: [0.13, [[0.62, "arvore"], [0.68, "pedra"], [0.72, "arbusto"], [0.84, "graveto"], [0.87, "pedrinha"], [1.0, "cipo"]]],
+	Terreno.Bioma.MATA: [0.15, [[0.60, "arvore_mata"], [0.64, "pedra"], [0.66, "arbusto"], [0.76, "graveto"], [0.79, "pedrinha"], [0.88, "cipo"],
+		[0.94, "cogumelo"], [1.0, "tronco"]]],
 	Terreno.Bioma.SERRA: [0.04, [[0.35, "arvore"], [0.75, "pedra"], [1.0, "pedrinha"]]],
-	Terreno.Bioma.PANTANO: [0.05, [[0.45, "arvore"], [0.65, "graveto"], [1.0, "cipo"]]],
+	Terreno.Bioma.PANTANO: [0.06, [[0.50, "arvore_brejo"], [0.56, "flor_brejo"], [0.76, "graveto"], [1.0, "cipo"]]],
 }
+const NA_NEVE := {"arvore": "pinheiro_neve", "pedra": "pedra_neve"}
 
 static var _semente_pronta := -1
 static var _blocos := PackedByteArray()
@@ -113,7 +115,10 @@ static func objetos(semente: int, _blocos_da_ilha: PackedByteArray) -> Array:
 				resultado.append({"tipo": _sortear(veio[1], _hash(semente, x + 1000, z + 1000)), "pos": Vector3i(x, y, z)})
 			var planta: Array = NATUREZA[t.bioma[i]]
 			if _hash(semente, x + 500, z + 500) < planta[0]:
-				resultado.append({"tipo": _sortear(planta[1], _hash(semente, x + 2000, z + 2000)), "pos": Vector3i(x, y + 1, z)})
+				var tipo: String = _sortear(planta[1], _hash(semente, x + 2000, z + 2000))
+				if NA_NEVE.has(tipo) and _capa(t.bioma[i], y - NIVEL, i).x == Mundo.Bloco.NEVE:
+					tipo = NA_NEVE[tipo]
+				resultado.append({"tipo": tipo, "pos": Vector3i(x, y + 1, z)})
 	return resultado
 
 static func _sortear(tabela: Array, sorte: float) -> Variant:
