@@ -88,6 +88,16 @@ func _objeto(p: Principal, tipo: String) -> ObjetoMundo:
 			return o
 	return null
 
+# Um ponto do chão a uns 3 m, sem planta em cima nem no caminho.
+func _canto_livre(p: Principal) -> Vector3:
+	var pe := p.jogador.corpo.position
+	for d: Vector3 in [Vector3.FORWARD, Vector3.LEFT, Vector3.RIGHT, Vector3(1, 0, -1), Vector3(-1, 0, -1)]:
+		if range(1, 5).all(func(k: int) -> bool:
+				var c := Vector3i((pe + d * k + Vector3(0, 0.1, 0)).floor())
+				return not Jogo.mundo.barra(c) and not Jogo.mundo.ocupados.has(c) and Jogo.mundo.solido(c + Vector3i.DOWN)):
+			return pe + d * 3.0
+	return pe + Vector3(0, 0, -3)
+
 func _ir_ate(p: Principal, o: ObjetoMundo) -> void:
 	p.jogador.corpo.position = o.position + Vector3(0, 0, 2)
 	await _quadros(3)
@@ -161,7 +171,7 @@ func test_cava_e_coloca_pelas_teclas() -> bool:
 	var certo: bool = antes != Mundo.Bloco.AR and Jogo.mundo.diferencas.size() >= 1
 	p.jogador.inventario.adicionar(&"terra", 5)
 	p.jogador.selecionar(1 if p.jogador.inventario.slots[1] != null and p.jogador.inventario.slots[1]["id"] == &"terra" else 2)
-	await _olhar(p, p.jogador.corpo.position + Vector3(0, 0, -3))
+	await _olhar(p, _canto_livre(p))
 	var lugar: Vector3i = p.jogador.alvo["bloco"] + p.jogador.alvo["normal"]
 	await _apertar("colocar")
 	if Jogo.mundo.bloco(lugar) != Mundo.Bloco.TERRA:
@@ -191,7 +201,7 @@ func test_cata_fabrica_machado_e_coloca_fogueira() -> bool:
 			p.jogador.selecionar(i)
 	p.jogador.corpo.position = Vector3(128.5, Jogo.mundo.altura(128, 128), 128.5)
 	await _quadros(3)
-	await _olhar(p, p.jogador.corpo.position + Vector3(0, 0, -3))
+	await _olhar(p, _canto_livre(p))
 	await _apertar("colocar")
 	certo = certo and inv.contar(&"fogueira") == 0 and Jogo.construcao.estacoes_perto(p.jogador.corpo.position) == [&"fire"]
 	if not certo:

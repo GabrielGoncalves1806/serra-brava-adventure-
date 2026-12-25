@@ -68,7 +68,7 @@ func test_salvar_no_meio_da_montagem() -> bool:
 	b.montar(m, 12345, false)
 	b.carregar(salvo)
 	var de_novo: Dictionary = JSON.parse_string(JSON.stringify(b.salvar()))  # ainda não chegou lá
-	var certo := de_novo["removidos"].size() == salvo["removidos"].size() and de_novo["frutas"].size() == 1
+	var certo: bool = de_novo["removidos"].size() == salvo["removidos"].size() and de_novo["frutas"].size() == 1
 	b.terminar()
 	certo = certo and b.em(longe) == null and b.em(moita) != null and b.em(moita).fruta_em > Jogo.tempo
 	b.free()

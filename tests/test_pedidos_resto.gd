@@ -18,6 +18,7 @@ func _preparar(na_mao: StringName = &"") -> Jogador:
 	Jogo.construcao.montar(m)
 	var j := Jogador.new()
 	j.montar(m)
+	j._pular_pra(Vector3(PE) + Vector3(0.5, 0, 0.5))
 	Jogo.jogador = j
 	Jogo.inventario = j.inventario
 	Jogo.fauna = Fauna.new()
