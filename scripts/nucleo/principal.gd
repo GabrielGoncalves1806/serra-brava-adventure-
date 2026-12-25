@@ -125,7 +125,8 @@ func desenhar_com(q: Dictionary) -> void:
 	_sol.directional_shadow_max_distance = q["sombra"]
 	jogador.camera_rig.camera.far = minf(CameraRig.LONGE, _vista + 6.0)
 	objetos.ver_ate(q["miudo"], q["fundo"])
-	relva.ver_ate(q["relva"])
+	relva.ver_ate(q["relva"], q["mato"])
+	objetos.bosque.mudar_detalhe(q["pintura_leve"])
 	Pintura.usar(q["pintura_leve"], visao.material_agua())
 
 func _exit_tree() -> void:

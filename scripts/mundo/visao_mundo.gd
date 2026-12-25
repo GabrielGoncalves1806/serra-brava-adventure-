@@ -17,6 +17,8 @@ var _fila := PertoPrimeiro.new() # ainda não apareceram, ou o save trocou os bl
 var _mar := ShaderMaterial.new()
 var _alturas: Image  # y do bloco mais alto de cada coluna: até onde a luz do dia desce
 var _luz: ImageTexture
+var _alturas_perto: Image  # o menor topo entre a coluna e as oito em volta, pra pintura leve
+var _luz_perto: ImageTexture
 var _topo := PackedByteArray()  # como a ilha nasceu
 var _mexeu_na_luz := false
 
@@ -62,6 +64,7 @@ func _process(_dt: float) -> void:
 	if _mexeu_na_luz:
 		_mexeu_na_luz = false
 		_luz.update(_alturas)
+		_luz_perto.update(_alturas_perto)
 	for c: Vector3i in _sujos:
 		_refazer(c)
 	_sujos.clear()
@@ -108,8 +111,11 @@ func _medir_alturas(topo: PackedByteArray) -> void:
 			mapa[i] = Mundo.NIVEL_AGUA - 1  # o fundo do mar e do rio
 	_alturas = Image.create_from_data(Mundo.TAM.x, Mundo.TAM.z, false, Image.FORMAT_R8, mapa)
 	_luz = ImageTexture.create_from_image(_alturas)
+	_alturas_perto = Image.create_from_data(Mundo.TAM.x, Mundo.TAM.z, false, Image.FORMAT_R8, _menor_em_volta(mapa))
+	_luz_perto = ImageTexture.create_from_image(_alturas_perto)
 	for mat: ShaderMaterial in [MalhaChunk.material_chao(), Malha.material(), Malha.material_polido()]:
 		mat.set_shader_parameter("alturas", _luz)
+		mat.set_shader_parameter("alturas_perto", _luz_perto)
 	var colunas := {}  # onde o jogador já mexeu
 	for i: int in mundo.diferencas:
 		colunas[i % (Mundo.TAM.x * Mundo.TAM.z)] = true
@@ -119,6 +125,21 @@ func _medir_alturas(topo: PackedByteArray) -> void:
 func _medir_coluna(x: int, z: int) -> void:
 	_alturas.set_pixel(x, z, Color8(maxi(mundo.altura(x, z) - 1, 0), 0, 0))
 	_mexeu_na_luz = true
+	for cx in range(maxi(x - 1, 0), mini(x + 2, Mundo.TAM.x)):
+		for cz in range(maxi(z - 1, 0), mini(z + 2, Mundo.TAM.z)):
+			var menor := 255
+			for vx in range(maxi(cx - 1, 0), mini(cx + 2, Mundo.TAM.x)):
+				for vz in range(maxi(cz - 1, 0), mini(cz + 2, Mundo.TAM.z)):
+					menor = mini(menor, _alturas.get_pixel(vx, vz).r8)
+			_alturas_perto.set_pixel(cx, cz, Color8(menor, 0, 0))
+
+# Primeiro numa direção, depois na outra.
+static func _menor_em_volta(mapa: PackedByteArray) -> PackedByteArray:
+	for passo: int in [1, Mundo.TAM.x]:
+		var de := mapa.duplicate()
+		for i in range(passo, mapa.size() - passo):
+			mapa[i] = mini(de[i], mini(de[i - passo], de[i + passo]))
+	return mapa
 
 # A cor da grama de cada bioma, borrada: um vira o outro em uns 6 m.
 func _pintar_grama() -> void:

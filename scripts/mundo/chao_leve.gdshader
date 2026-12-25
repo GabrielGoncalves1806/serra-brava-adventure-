@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode vertex_lighting, specular_disabled;
 // O chao.gdshader pro celular: o desenho de 16 pixels por bloco vem pronto em assets/chao_leve.png, e o resto da conta é por vértice.
 // Mudou o desenho lá, mude em referencia/chao_leve.py.
-#include "res://scripts/mundo/luz_do_ceu.gdshaderinc"
+#include "res://scripts/mundo/luz_leve.gdshaderinc"
 
 uniform sampler2DArray camadas : filter_nearest_mipmap, repeat_enable, hint_default_white;
 uniform sampler2D tintas : filter_linear, repeat_disable, hint_default_white;  // cor da grama de cada bioma, pela metade
@@ -41,7 +41,7 @@ void vertex() {
 	int id = codigo & 15;
 	bool em_cima = NORMAL.y > 0.5;
 	folha = (eixo.y > 0.5 ? lugar.xz : (eixo.x > 0.5 ? lugar.zy : lugar.xy)) / 8.0;
-	claro = ceu(lugar);
+	claro = ceu_leve(lugar);
 	tinta = COLOR.rgb;
 	verde = tinta;
 	camada = 3.0;

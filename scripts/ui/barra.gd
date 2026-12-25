@@ -114,6 +114,7 @@ func avisar(texto: String) -> void:
 func _process(dt: float) -> void:
 	_some_em -= dt
 	_dor.color.a = move_toward(_dor.color.a, 0.0, dt * 0.9)
+	_dor.visible = _dor.color.a > 0.0  # cobre a tela toda: invisível também custa
 	mensagem.visible = _some_em > 0
 	_nome_some_em -= dt
 	_na_mao.modulate.a = clampf(_nome_some_em * 2.0, 0.0, 1.0)

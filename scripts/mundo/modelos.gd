@@ -27,6 +27,7 @@ const ITENS := {
 	"picareta4": ["picareta_metal", {}],
 }
 
+const CUBINHOS := 7.0  # da maior medida, na versão de longe
 static var _prontos: Dictionary = {}
 
 static func malha(nome: String) -> ArrayMesh:
@@ -50,6 +51,43 @@ static func item(id: StringName) -> ArrayMesh:
 	if not _prontos.has(chave):
 		var forma: Array = ITENS.get(String(id), [String(id), {}])
 		_prontos[chave] = _juntar([[forma[0], Transform3D(), forma[1]]])
+	return _prontos[chave]
+
+# A versão de longe: junta os vértices que caem no mesmo cubinho e joga fora as faces que sumiram. Mesma cor e mesmo tamanho.
+static func rala(cheia: ArrayMesh) -> ArrayMesh:
+	var chave := "rala %d" % cheia.get_instance_id()
+	if _prontos.has(chave):
+		return _prontos[chave]
+	var caixa := cheia.get_aabb()
+	var cubo := maxf(caixa.size.y, maxf(caixa.size.x, caixa.size.z)) / CUBINHOS
+	var saida: ArrayMesh = null
+	for s in cheia.get_surface_count():
+		var arr := cheia.surface_get_arrays(s)
+		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var cores: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+		var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+		var somas := {}  # cubinho -> [soma dos pontos, quantos]
+		for p in v:
+			var e: Array = somas.get_or_add(Vector3i(((p - caixa.position) / cubo).round()), [Vector3.ZERO, 0])
+			e[0] += p
+			e[1] += 1
+		var malha := Malha.new()
+		var ja := {}
+		for t in range(0, idx.size(), 3):
+			var c: Array[Vector3i] = []
+			for k in 3:
+				c.append(Vector3i(((v[idx[t + k]] - caixa.position) / cubo).round()))
+			if c[0] == c[1] or c[1] == c[2] or c[0] == c[2]:
+				continue
+			var igual := c.duplicate()
+			igual.sort()
+			if ja.has(igual):
+				continue
+			ja[igual] = true
+			var q := c.map(func(casa: Vector3i) -> Vector3: return somas[casa][0] / somas[casa][1])
+			malha.triangulo(q[0], q[1], q[2], cores[idx[t]])
+		saida = malha.fechar(saida, cheia.surface_get_material(s))
+	_prontos[chave] = saida if saida != null else cheia
 	return _prontos[chave]
 
 # Poste com duas travas pra cada lado que tem outra cerca.

@@ -6,6 +6,8 @@ class_name Bosque
 const SOLTOS := 1      # chunks em volta do jogador que ficam soltos
 const POR_QUADRO := 2
 
+static var ralo := false  # usa a versão de poucas faces
+
 var _quem: Callable            # (chunk) -> Array de ObjetoMundo vivos nele
 var _montes: Dictionary = {}   # chunk -> Array de MultiMeshInstance3D
 var _membros: Dictionary = {}  # chunk -> Array de ObjetoMundo escondidos
@@ -44,6 +46,14 @@ func limpar() -> void:
 		_soltar(c)
 	_falta.clear()
 
+# Troca o detalhe do que já está montado.
+func mudar_detalhe(pouco: bool) -> void:
+	if ralo == pouco:
+		return
+	ralo = pouco
+	for c: Vector2i in _membros.keys():
+		_juntar(c)
+
 # O que está dentro da rocha tem o seu próprio alcance.
 func ver_ate(fundo: float) -> void:
 	for montes: Array in _montes.values():
@@ -77,7 +87,7 @@ func _juntar(c: Vector2i) -> void:
 		var g := MultiMeshInstance3D.new()
 		g.multimesh = MultiMesh.new()
 		g.multimesh.transform_format = MultiMesh.TRANSFORM_3D
-		g.multimesh.mesh = chave[0]
+		g.multimesh.mesh = Modelos.rala(chave[0]) if ralo else chave[0]
 		g.multimesh.instance_count = grupos[chave].size()
 		for k in grupos[chave].size():
 			var o: ObjetoMundo = grupos[chave][k]

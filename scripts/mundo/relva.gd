@@ -18,6 +18,7 @@ var _sujos: Dictionary = {}
 var _fila := PertoPrimeiro.new()
 static var _vento: ShaderMaterial
 static var _ate := 80.0   # até onde tem mato
+static var _quanto := 1.0 # 1 = todo o mato
 
 static func material() -> ShaderMaterial:
 	if _vento == null:
@@ -52,12 +53,14 @@ func _process(_dt: float) -> void:
 	if c != PertoPrimeiro.NENHUM:
 		_refazer(c)
 
-func ver_ate(metros: float) -> void:
+func ver_ate(metros: float, quanto := 1.0) -> void:
 	_ate = metros
+	_quanto = quanto
 	material().set_shader_parameter("encolhe_ate", metros)
 	for grupos: Array in _tufos.values():
 		for g: MultiMeshInstance3D in grupos:
 			g.visibility_range_end = metros + SOBRA
+			_ralear(g.multimesh)
 
 func terminar() -> void:
 	_montar_ate(INF)
@@ -83,9 +86,24 @@ func _refazer(c: Vector2i) -> void:
 		_tufos[c] = _malhas.map(_novo_grupo)
 	for i in _malhas.size():
 		var mm: MultiMesh = _tufos[c][i].multimesh
+		_embaralhar(lugares[i], c)
 		mm.instance_count = lugares[i].size()
+		_ralear(mm)
 		for k in lugares[i].size():
 			mm.set_instance_transform(k, lugares[i][k])
+
+# Fora de ordem, mostrar só os primeiros tira um pouco de cada canto, e não um pedaço inteiro.
+func _embaralhar(lista: Array, c: Vector2i) -> void:
+	var sorte := RandomNumberGenerator.new()
+	sorte.seed = hash(c)
+	for k in range(lista.size() - 1, 0, -1):
+		var n := sorte.randi_range(0, k)
+		var troca: Variant = lista[k]
+		lista[k] = lista[n]
+		lista[n] = troca
+
+static func _ralear(mm: MultiMesh) -> void:
+	mm.visible_instance_count = -1 if _quanto >= 1.0 else int(mm.instance_count * _quanto)
 
 func _novo_grupo(malha: ArrayMesh) -> MultiMeshInstance3D:
 	var g := MultiMeshInstance3D.new()
