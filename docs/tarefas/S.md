@@ -21,7 +21,7 @@ Fazer, como no Minecraft, na mochila, no baú e na máquina:
 Não fazer: juntar tudo com clique duplo.
 
 ## S3 Visual das telas
-Pode mexer: `project.godot`, `scripts/ui/estilo.gd`, `scripts/ui/retrato.gd`, `scripts/ui/slot.gd`, `scripts/ui/grade_itens.gd`, `scripts/ui/item_no_mouse.gd`, `scripts/ui/mochila.gd`, `scripts/ui/tela_maquina.gd`, `scripts/ui/barra.gd`, `scripts/ui/medidor.gd`, `scripts/ui/cartao_receita.gd`, `scripts/ui/jornada.gd`, `scripts/ui/painel_objetivo.gd`, `scripts/ui/pausa.gd`, `scripts/ui/menu.gd`, `scripts/ui/tela_opcoes.gd`, `scripts/ui/dicas.gd`, `scripts/nucleo/principal.gd`, `scripts/nucleo/controle.gd`
+Pode mexer: `project.godot`, `scripts/ui/estilo.gd`, `scripts/ui/retrato.gd`, `scripts/ui/slot.gd`, `scripts/ui/grade_itens.gd`, `scripts/ui/item_no_mouse.gd`, `scripts/ui/mochila.gd`, `scripts/ui/tela_maquina.gd`, `scripts/ui/barra.gd`, `scripts/ui/medidor.gd`, `scripts/ui/cartao_receita.gd`, `scripts/ui/jornada.gd`, `scripts/ui/painel_objetivo.gd`, `scripts/ui/pausa.gd`, `scripts/ui/menu.gd`, `scripts/ui/tela_opcoes.gd`, `scripts/ui/dicas.gd`, `scripts/nucleo/principal.gd`, `scripts/nucleo/controle.gd`, `scripts/sistemas/maquina.gd`
 Fazer:
 - A interface cresce com a janela, e o jogo abre com a janela cheia.
 - Um estilo só, de madeira e ouro, pra todas as telas. Mochila com o boneco, vida, fome e fôlego, e a barra rápida separada e numerada.
