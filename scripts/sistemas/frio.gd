@@ -18,6 +18,6 @@ static func passar(j: Jogador, dt: float) -> void:
 		var perto := Jogo.construcao.estacoes_perto(j.corpo.position)
 		fogo = perto.has(&"fire") or perto.has(&"furn")
 	var antes := j.status.calor
-	j.status.sentir(dt, frio, Dados.item(j.mao()).has("quente"), fogo, j.inventario.contar(&"casaco") > 0)
+	j.status.sentir(dt, frio, Dados.item(j.mao()).has("quente") or Dados.item(j.segunda()).has("quente"), fogo, j.vestido())
 	if antes >= AVISA_EM and j.status.calor < AVISA_EM:
 		Eventos.aviso.emit("Você está congelando. Acenda uma fogueira ou desça")

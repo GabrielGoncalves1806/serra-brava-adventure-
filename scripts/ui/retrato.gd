@@ -41,8 +41,8 @@ func _init() -> void:
 	_boneco.position = NO_ALTO
 	_tela.add_child(_boneco)
 
-func vestir(mao: StringName, casaco: bool) -> void:
-	_boneco.equipar(mao)
+func vestir(mao: StringName, segunda: StringName, casaco: bool) -> void:
+	_boneco.equipar(mao, segunda)
 	_boneco.agasalhar(casaco)
 
 func _process(dt: float) -> void:

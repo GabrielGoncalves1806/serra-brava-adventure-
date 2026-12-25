@@ -76,8 +76,9 @@ func _aba_inventario() -> Control:
 	lados.alignment = BoxContainer.ALIGNMENT_CENTER
 	lados.add_theme_constant_override("separation", 34)
 	aba.add_child(lados)
-	lados.add_child(_coluna_do_boneco())
 	_grade = GradeItens.new(jogador, 72)
+	lados.add_child(_coluna_do_corpo())
+	lados.add_child(_coluna_do_boneco())
 	_grade.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_grade.rapido.connect(func(i: int) -> void: jogador.inventario.trocar_de_fileira(i))
 	_grade.apontou.connect(_descrever)
@@ -88,6 +89,16 @@ func _aba_inventario() -> Control:
 	_dica.custom_minimum_size.y = 46
 	aba.add_child(_dica)
 	return aba
+
+# O casaco e a segunda mão, na ordem do inventário.
+func _coluna_do_corpo() -> Control:
+	var coluna := VBoxContainer.new()
+	for nome: String in ["Casaco", "2ª mão"]:
+		var rotulo := Estilo.rotulo(nome)
+		rotulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		coluna.add_child(rotulo)
+		coluna.add_child(_grade.novo_slot(72))
+	return coluna
 
 func _coluna_do_boneco() -> Control:
 	var coluna := VBoxContainer.new()
@@ -227,7 +238,7 @@ func _atualizar() -> void:
 		return
 	_grade.atualizar()
 	_descrever(_grade.sobre)
-	_retrato.vestir(jogador.mao(), jogador.inventario.contar(&"casaco") > 0)
+	_retrato.vestir(jogador.mao(), jogador.segunda(), jogador.vestido())
 	_medidores[2].max_value = jogador.estamina_max
 	for par: Array in [[0, jogador.status.vida], [1, jogador.status.fome], [2, jogador.estamina]]:
 		_medidores[par[0]].value = par[1]

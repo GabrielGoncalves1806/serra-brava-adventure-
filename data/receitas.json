@@ -185,7 +185,7 @@
     "estacao": "",
     "requer_objetivo": "",
     "exige": null,
-    "desc": "Ilumina na mão. Clique direito prende no chão ou na parede"
+    "desc": "Ilumina na mão, ou na 2ª mão com a ferramenta na outra. Clique direito prende no chão ou na parede"
   },
   {
     "id": "lampiao",
@@ -198,7 +198,7 @@
     "estacao": "workshop",
     "requer_objetivo": "",
     "exige": null,
-    "desc": "Ilumina bem mais longe que a tocha, na mão ou na parede. O cristal nasce no fundo das cavernas"
+    "desc": "Ilumina bem mais longe que a tocha, em qualquer das mãos ou na parede. O cristal nasce no fundo das cavernas"
   },
   {
     "id": "casaco",
@@ -211,7 +211,7 @@
     "estacao": "",
     "requer_objetivo": "",
     "exige": null,
-    "desc": "Com ele na mochila, a neve da serra não esfria você"
+    "desc": "Vista no slot do casaco, do lado do boneco: a neve da serra não esfria você"
   },
   {
     "id": "fogueira",

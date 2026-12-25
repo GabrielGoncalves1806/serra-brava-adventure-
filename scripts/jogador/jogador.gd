@@ -13,12 +13,13 @@ const ENTRE_BLOCOS := 0.25
 @export var estamina_recupera := 12.0
 
 var camera_rig: CameraRig
-var inventario := Inventario.new()
+var inventario := Inventario.do_jogador()
 var acoes := Acoes.new()
 var interacao := Interacao.new(self)
 var contorno := Contorno.new()
 var fiacao := Fiacao.new(self)
 var de_perto := MaoDePerto.new()
+var esquerda := MaoDePerto.new()  # a segunda mão, com tocha ou lampião
 var alvo: Dictionary = {}:  # o que está na mira, no formato de Mira.raio
 	get:
 		for chave: String in ["objeto", "bicho"]:
@@ -46,7 +47,9 @@ func montar(mundo: Mundo) -> void:
 	acoes.mundo = mundo
 	for no: Node in [camera_rig, contorno, _tocha, fiacao]:
 		add_child(no)
-	camera_rig.camera.add_child(de_perto)
+	esquerda.scale.x = -1.0
+	for no: Node in [de_perto, esquerda]:
+		camera_rig.camera.add_child(no)
 	for luz: Light3D in _tocha.get_children():
 		luz.light_cull_mask &= ~MaoDePerto.CAMADA
 	camera_rig.seguir(corpo.position + OLHOS, 1.0)
@@ -56,6 +59,12 @@ func montar(mundo: Mundo) -> void:
 func mao() -> StringName:
 	var s: Variant = inventario.slots[selecionado]
 	return &"" if s == null else s["id"]
+
+func segunda() -> StringName:
+	return inventario.no(Inventario.SEGUNDA)
+
+func vestido() -> bool:
+	return inventario.no(Inventario.CASACO) == &"casaco"
 
 func tirar_da_mao() -> bool:
 	var s: Variant = inventario.slots[selecionado]
@@ -74,10 +83,12 @@ func selecionar(i: int) -> void:
 
 func _ao_mudar_mao() -> void:
 	acoes.mao = mao()
-	boneco.equipar(mao())
-	boneco.agasalhar(inventario.contar(&"casaco") > 0)
+	boneco.equipar(mao(), segunda())
+	boneco.agasalhar(vestido())
 	de_perto.equipar(mao())
-	de_perto.agasalhar(boneco.agasalho.visible)
+	esquerda.equipar(segunda())
+	for m: MaoDePerto in [de_perto, esquerda]:
+		m.agasalhar(vestido())
 
 func _unhandled_input(event: InputEvent) -> void:
 	if Jogo.pausado:
@@ -119,13 +130,18 @@ func _process(dt: float) -> void:
 	var onde := _de.lerp(corpo.position, Engine.get_physics_interpolation_fraction())
 	camera_rig.seguir(onde + OLHOS, dt)
 	_mover_boneco(onde, dt)
-	_tocha.na_mao(mao())
+	# uma luz só: com tocha numa mão e lampião na outra, vale o lampião, que vai mais longe
+	var na_direita := mao() == &"lampiao" or mao() == &"tocha" and segunda() != &"lampiao"
+	_tocha.na_mao(mao() if na_direita else segunda())
 	var primeira := camera_rig.modo == CameraRig.Modo.PRIMEIRA
 	_tocha.rotation.y = camera_rig.rotation.y + PI if primeira else boneco.rotation.y
-	_tocha.position = onde + Basis(Vector3.UP, _tocha.rotation.y) * Vector3(-0.35 if primeira else 0.35, 0, 0.35)
+	_tocha.position = onde + Basis(Vector3.UP, _tocha.rotation.y) * Vector3(-0.35 if primeira == na_direita else 0.35, 0, 0.35)
 	boneco.visible = not primeira
 	de_perto.visible = primeira
+	esquerda.visible = primeira and segunda() != &""
 	de_perto.animar(dt, _dir != Vector3.ZERO, _correndo, _golpe, Vector2(camera_rig.rotation.y, camera_rig.rotation.x), camera_rig.camera.fov)
+	if esquerda.visible:
+		esquerda.animar(dt, _dir != Vector3.ZERO, _correndo, 0.0, Vector2(-camera_rig.rotation.y, camera_rig.rotation.x), camera_rig.camera.fov)
 	Frio.passar(self, dt)
 	if status.vida <= 0:
 		renascer()
@@ -230,7 +246,7 @@ func id_save() -> StringName:
 func salvar() -> Dictionary:
 	var p := corpo.position
 	return {"pos": [p.x, p.y, p.z], "olhar": [camera_rig._yaw, camera_rig._pitch], "camera": camera_rig.modo,
-		"inventario": inventario.salvar(), "selecionado": selecionado, "estamina": estamina}
+		"inventario": inventario.salvar(), "corpo": inventario.salvar_corpo(), "selecionado": selecionado, "estamina": estamina}
 
 func carregar(d: Dictionary) -> void:
 	if d.is_empty():
@@ -242,6 +258,7 @@ func carregar(d: Dictionary) -> void:
 	estamina = d["estamina"]
 	selecionado = int(d["selecionado"])
 	inventario.carregar(d["inventario"])
+	inventario.carregar_corpo(d.get("corpo"))
 
 # Metade de cada pilha fica onde ele caiu; ferramenta nunca. Devolve se caiu alguma coisa.
 func _derrubar_metade() -> bool:

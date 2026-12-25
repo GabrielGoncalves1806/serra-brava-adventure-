@@ -4,6 +4,7 @@ class_name Barra
 
 var jogador: Jogador
 var slots: Array[Slot] = []
+var segunda := Slot.new(56)  # do lado da barra, só quando tem alguma coisa
 var acao := Button.new()
 var painel := PainelObjetivo.new()
 var mensagem := Label.new()
@@ -57,10 +58,13 @@ func montar(dono: Jogador) -> void:
 	placa.set_content_margin_all(7)
 	moldura.add_theme_stylebox_override("panel", placa)
 	moldura.add_child(linha)
+	segunda.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var canto := MarginContainer.new()
+	canto.add_child(segunda)
 	Estilo.contorno(mensagem)
 	Estilo.contorno(_na_mao)
 	_na_mao.add_theme_font_size_override("font_size", 18)
-	for no: Control in [moldura, _na_mao]:  # com uma tela aberta, a barra já está nela
+	for no: Control in [moldura, canto, _na_mao]:  # com uma tela aberta, a barra já está nela
 		no.add_to_group("so_jogando")
 	_por(_mira, Control.PRESET_CENTER, 0)
 	_por(_vida, Control.PRESET_CENTER, 34)
@@ -68,6 +72,9 @@ func montar(dono: Jogador) -> void:
 	_por(mensagem, Control.PRESET_CENTER_BOTTOM, -72 - lado)
 	_por(_na_mao, Control.PRESET_CENTER_BOTTOM, -42 - lado)
 	_por(moldura, Control.PRESET_CENTER_BOTTOM, -16)
+	_por(canto, Control.PRESET_CENTER_BOTTOM, -23)
+	canto.offset_left = -(lado + 6) * Inventario.BARRA / 2.0 - 44.0
+	canto.offset_right = canto.offset_left
 	var recuo := Toque.recuo() - 16.0 if Toque.usando else 0.0
 	_dia.position = Vector2(16 + recuo, 10)
 	Estilo.contorno(_dia)
@@ -102,6 +109,8 @@ func _por(no: Control, ancora: Control.LayoutPreset, y: float) -> void:
 func atualizar() -> void:
 	for i in slots.size():
 		slots[i].mostrar(jogador.inventario.slots[i], i == jogador.selecionado)
+	segunda.mostrar(jogador.inventario.slots[Inventario.SEGUNDA], false)
+	segunda.visible = jogador.segunda() != &""
 	if jogador.mao() != _mao:
 		_mao = jogador.mao()
 		_na_mao.text = "" if _mao == &"" else Dados.nome(_mao)

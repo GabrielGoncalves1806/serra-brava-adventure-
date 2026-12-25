@@ -22,6 +22,8 @@ var pernas: Array[Node3D] = []
 var joelhos: Array[Node3D] = []
 var mao: Node3D
 var ferramenta: MeshInstance3D
+var na_esquerda: MeshInstance3D    # a segunda mão
+var _maos: Array[Node3D] = []      # esquerda, direita
 var agasalho := Node3D.new()       # o casaco: caixas por cima do tronco; as mangas vão nos braços
 var _mangas: Array[Node3D] = []
 var _relogio := 0.0
@@ -48,10 +50,13 @@ func montar() -> void:
 		pernas.append(_junta(corpo, k * .11, .88, [[.17, .44, .19, 0, -.21, 0, CALCA], [.02, .13, .12, k * .09, -.2, 0, CALCA2]]))
 		joelhos.append(_junta(pernas[-1], 0, -.43, [[.15, .33, .17, 0, -.16, 0, CALCA], [.18, .15, .2, 0, -.35, .005, COURO],
 			[.18, .09, .11, 0, -.385, .125, COURO], [.19, .035, .32, 0, -.432, .04, "#231811"]]))
-	mao = _junta(cotovelos[1], 0, -.32)
-	mao.position.z = .02
-	ferramenta = MeshInstance3D.new()
-	mao.add_child(ferramenta)
+	for c in cotovelos:
+		_maos.append(_junta(c, 0, -.32))
+		_maos[-1].position.z = .02
+		_maos[-1].add_child(MeshInstance3D.new())
+	mao = _maos[1]
+	na_esquerda = _maos[0].get_child(0)
+	ferramenta = mao.get_child(0)
 	_costurar()
 
 const PELO := "#8a5a38"
@@ -112,24 +117,30 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, no_ar := fal
 		joelhos[i].rotation.x = lerpf(joelhos[i].rotation.x, 0.95 if i == 0 else 0.55, _voa)
 		bracos[i].rotation.x = lerpf(bracos[i].rotation.x, -0.35, _voa)
 		bracos[i].rotation.z = lerpf(bracos[i].rotation.z, -lado * 0.55, _voa)
-	if ferramenta.mesh != null:
-		bracos[1].rotation.x = bracos[1].rotation.x * .5 - .2
-		cotovelos[1].rotation.x = minf(cotovelos[1].rotation.x, -.6)
+	for i in 2:
+		if (_maos[i].get_child(0) as MeshInstance3D).mesh != null:
+			bracos[i].rotation.x = bracos[i].rotation.x * .5 - .2
+			cotovelos[i].rotation.x = minf(cotovelos[i].rotation.x, -.6)
 	if golpe > 0:
 		bracos[1].rotation.x = -2.0 * sin(golpe * 2.6) - .2
 		cotovelos[1].rotation.x = -.2 - sin(golpe * PI) * 1.05
 		tronco.rotation.y += (golpe - .5) * .35
-	mao.rotation.x = -cotovelos[1].rotation.x * .7
+	for i in 2:
+		_maos[i].rotation.x = -cotovelos[i].rotation.x * .7
 
-func equipar(id: StringName) -> void:
+func equipar(id: StringName, segunda: StringName = &"") -> void:
+	_por_na_mao(ferramenta, id)
+	_por_na_mao(na_esquerda, segunda)
+
+func _por_na_mao(o: MeshInstance3D, id: StringName) -> void:
 	var tipo: String = Dados.item(id).get("tool", "")
 	var tocha := Dados.item(id).has("light")
-	ferramenta.mesh = Modelos.item(id) if tipo != "" or tocha else null
-	ferramenta.transform = Transform3D(PEGADA, Vector3(0, 0, -0.45 if tipo == "spear" else -0.125))
+	o.mesh = Modelos.item(id) if tipo != "" or tocha else null
+	o.transform = Transform3D(PEGADA, Vector3(0, 0, -0.45 if tipo == "spear" else -0.125))
 	if id == &"lampiao":  # pendurado pela alça
-		ferramenta.transform = Transform3D(Basis(), Vector3(0, -0.5, 0.05))
+		o.transform = Transform3D(Basis(), Vector3(0, -0.5, 0.05))
 	elif tocha:  # em pé, um pouco inclinada pra frente
-		ferramenta.transform = Transform3D(Basis(Vector3.RIGHT, 0.5), Vector3(0, -0.2, -0.06))
+		o.transform = Transform3D(Basis(Vector3.RIGHT, 0.5), Vector3(0, -0.2, -0.06))
 
 func _junta(pai: Node3D, x: float, y: float, partes := []) -> Node3D:
 	var no := Node3D.new()

@@ -2,6 +2,8 @@ extends VBoxContainer
 class_name GradeItens
 # A mochila do jogador: a grade em cima e a barra rápida separada embaixo. Cuida dos cliques; quem usa diz o que o Shift faz.
 
+const VAZIOS := {Inventario.CASACO: &"casaco", Inventario.SEGUNDA: &"tocha"}  # o desenho apagado de cada um
+
 signal rapido(i: int)  # Shift + clique
 signal apontou(id: StringName)  # o mouse está em cima deste item; &"" = nenhum
 
@@ -15,11 +17,7 @@ func _init(dono: Jogador, lado := 64) -> void:
 	var barra := _grade()
 	var resto := _grade()
 	for i in Inventario.TAMANHO:
-		var s := Slot.new(lado, true)
-		s.clicado.connect(_clicar.bind(i))
-		s.mouse_entered.connect(_passou_por.bind(i))
-		s.mouse_exited.connect(func() -> void: _dizer(&""))
-		slots.append(s)
+		var s := novo_slot(lado)
 		if i < Inventario.BARRA:
 			s.numerar(i + 1)
 			barra.add_child(s)
@@ -29,6 +27,16 @@ func _init(dono: Jogador, lado := 64) -> void:
 	add_child(resto)
 	add_child(Estilo.rotulo("Barra rápida"))
 	add_child(barra)
+
+# O próximo slot do inventário. Depois da mochila vêm os do corpo, que quem chama põe onde quiser.
+func novo_slot(lado: int) -> Slot:
+	var i := slots.size()
+	var s := Slot.new(lado, true)
+	s.clicado.connect(_clicar.bind(i))
+	s.mouse_entered.connect(_passou_por.bind(i))
+	s.mouse_exited.connect(func() -> void: _dizer(&""))
+	slots.append(s)
+	return s
 
 func _grade() -> GridContainer:
 	var g := GridContainer.new()
@@ -53,7 +61,7 @@ func _clicar(direito: bool, com_shift: bool, i: int) -> void:
 
 func atualizar() -> void:
 	for i in slots.size():
-		slots[i].mostrar(_jogador.inventario.slots[i], i == _jogador.selecionado)
+		slots[i].mostrar(_jogador.inventario.slots[i], i == _jogador.selecionado, VAZIOS.get(i, &""))
 
 # 1 a 6 com o mouse em cima de um slot: troca com aquele lugar da barra.
 func _unhandled_key_input(event: InputEvent) -> void:
