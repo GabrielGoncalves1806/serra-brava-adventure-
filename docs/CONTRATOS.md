@@ -23,7 +23,7 @@ Quem monta a partida é `nucleo/principal.gd`. Teste usa arquivo próprio, nunca
 Grava em `save.tmp` e renomeia. Versão desconhecida: não sobrescreve.
 
 ## Opcoes (`nucleo/opcoes.gd`, tudo estático)
-    static func pegar(chave: String) -> Variant   # geral, efeitos, musica (0..1), sensibilidade, inverter_y, campo_visao, modo_toque
+    static func pegar(chave: String) -> Variant   # geral, efeitos, musica (0..1), sensibilidade, inverter_y, campo_visao, modo_toque, inclina_camera
     static func mudar(chave: String, valor: Variant) -> void   # vale na hora
     static func guardar() -> void                 # user://opcoes.cfg, fora do save
 Canais de áudio: `Efeitos` e `Musica`, em `default_bus_layout.tres`.
@@ -160,8 +160,18 @@ O golpe de luta: bicho na mira, espada na mão ou lança no vazio. Quebrar e cor
 Arma nova = uma linha em `data/itens.json`: `tool`, `tier`, `dano`, `alcance`, `ritmo` (s) e `arco` (graus). Sem eles: 1, 2,3 m, 0,42 s e só o mirado.
 As poses moram em `jogador/pose_de_luta.gd`: `CORPO` pra 3ª pessoa e `PERTO` pra 1ª. `Rastro` é a fita da lâmina. A mão da ferramenta é a direita, -X do boneco.
 
+## Rolamento (`jogador/rolamento.gd`, RefCounted), em `Jogador.rolamento`
+O desvio: um aperto, uns 3 m em `DURA` (0,5 s) pra onde se anda, ou pra trás. Custa `CUSTO` (4,5) de fôlego.
+    var p: float                  # 0 a 1; 1 = acabou
+    var dir: Vector3              # pra onde vai, no plano
+    func ativo() -> bool          # não bate, não coloca e não pula
+    func ileso() -> bool          # os primeiros `ILESO_S` (0,3 s): nada acerta
+    func pode() -> bool           # tem fôlego e não está na água
+    func parar() -> void          # abriu menu, desmaiou, caiu na água
+Para na beirada de 3 blocos ou mais e não atravessa bicho. A cambalhota do boneco é `jogador/pose_de_rolar.gd`, em `Boneco.cambalhota`: tem relógio próprio e sempre termina a volta.
+
 ## Pessoa (`jogador/pessoa.gd`) e Pedidos (`nucleo/pedidos.gd`)
-`Pessoa` é todo boneco de gente: `nome`, `corpo`, `boneco`, `status`, `ocupa(p)`, `ferir(dano)`. `Jogador extends Pessoa`: câmera, tecla, mira e mochila.
+`Pessoa` é todo boneco de gente: `nome`, `corpo`, `boneco`, `status`, `ocupa(p)`, `ferir(dano)`, `intocavel()` (rolando, `ferir` não tira nada). `Jogador extends Pessoa`: câmera, tecla, mira e mochila.
     static func aplicar(pedido: Dictionary, executar: Callable) -> String   # "" ou o motivo; recusado não executa
 Todo clique que muda o mundo vira `{tipo, quem, item, celula, face, alvo}` e passa por aqui. Sozinho, é atendido na hora. Na fiação, `ate` é a outra ponta; na tela de máquina, `guardar` e `retirar` levam `que` e `n`, e `bau` leva o slot clicado.
 
@@ -249,12 +259,12 @@ Os três têm: `aceita(id) -> bool`, `inserir(id, n) -> int` (a sobra), `tirar(i
 ## Toque (`ui/toque.gd`)
 `Toque.usando` (estático): no celular, ou no PC com `-- --toque`. `Toque.mira`: o último dedo no mundo, que na visão de cima faz o papel do cursor. `Toque.recuo()`: folga dos lados, por causa do corte da tela.
 `Toque.direto()` (estático): o modo touch está ligado (opção `modo_toque`: 0 = split, 1 = touch). `Toque.apontando` (estático): no modo touch, há um dedo mirando, e aí a mira é `Toque.mira` em qualquer visão; sem dedo, é o centro.
-`centro(nome) -> Vector2` e `lugar(nome) -> Rect2`: onde está um botão: `direcional`, `agir`, `quebrar`, `girar`, `pular`, `usar`, `mochila`, `camera`, `pausa`, `objetivo`, `slot0` a `slot5`. `a_vista(nome) -> bool`. `arrumar(tela: Vector2)` põe todos no lugar.
+`centro(nome) -> Vector2` e `lugar(nome) -> Rect2`: onde está um botão: `direcional`, `agir`, `quebrar`, `girar`, `pular`, `rolar`, `usar`, `mochila`, `camera`, `pausa`, `objetivo`, `slot0` a `slot5`. `a_vista(nome) -> bool`. `arrumar(tela: Vector2)` põe todos no lugar.
 Como o controle, só traduz dedo pra ação ou tecla que já existe. No jogo o dedo não vira mouse; nos menus vira.
 
 ## Teclas (InputMap)
-WASD mover · Espaço pular/nadar · Shift correr · clique esq. quebrar/usar item · clique dir. colocar · E interagir · Tab inventário · 1–6 e scroll barra · Shift+scroll zoom (3ª e de cima) · botão do meio girar (de cima) · V câmera · J jornada · Q largar item · R gira a construção · F5 salvar · F6 carregar · Esc fechar/pausar
+WASD mover · Espaço pular/nadar · Shift correr · C rolar · clique esq. quebrar/usar item · clique dir. colocar · E interagir · Tab inventário · 1–6 e scroll barra · Shift+scroll zoom (3ª e de cima) · botão do meio girar (de cima) · V câmera · J jornada · Q largar item · R gira a construção · F5 salvar · F6 carregar · Esc fechar/pausar
 
-Controle: analógico esq. mover (apertar = correr) · analógico dir. olhar (apertar = câmera) · RT quebrar/usar · LT colocar · A interagir, ou pular se não tem com quê · B largar · X girar a construção · Y mochila · LB/RB barra · direcional ↑↓ zoom · Back jornada · Start pausar.
+Controle: analógico esq. mover (apertar = correr) · analógico dir. olhar (apertar = câmera) · RT quebrar/usar · LT colocar · A interagir, ou pular se não tem com quê · B largar · X rolar, ou girar a construção se há uma na mão · Y mochila · LB/RB barra · direcional ↑↓ zoom · Back jornada · Start pausar.
 Na visão de cima: analógico dir. move o cursor, direcional ←→ gira. Nos menus: analógico esq. move o cursor, A clica, X clica com o direito, B fecha, analógico dir. rola.
 `nucleo/controle.gd` traduz botão pra tecla que já existe; só o que se lê a cada quadro (mover, RT, LT) está no InputMap. Tem que ser o último nó da cena.

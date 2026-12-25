@@ -82,7 +82,7 @@ Pode mexer: `project.godot`, `scripts/jogador/rolamento.gd`, `scripts/jogador/jo
 Fazer:
 - Um aperto = um rolamento, pra onde o boneco está andando; parado, pra trás. Uns 3 m em 0,5 s, mais rápido no começo. O rumo se decide no aperto e não muda no meio. Segurar não repete.
 - Nos primeiros 0,3 s nada acerta (`Pessoa.intocavel()`, que `ferir()` respeita).
-- Custa 5 de fôlego (o cheio é 14), que só volta a encher 0,5 s depois. Sem os 5, não rola e avisa.
+- Custa 4,5 de fôlego (o cheio é 14, então dá três seguidos), que só volta a encher 0,5 s depois. Sem isso, não rola e avisa.
 - Só começa no chão; caiu na água, acaba. Aperto um tantinho antes da hora (até 0,15 s) vale assim que der.
 - No meio não bate, não coloca e não pula. Rolar cancela o golpe que estava saindo. Bater seguro continua quando o rolamento acaba.
 - Anda pelo `CorpoVoxel`: parede segura, degrau de 1 sobe. Para na beirada de 3 blocos ou mais, pra ninguém cair de barranco desviando. Bicho no caminho segura: escorrega pelo lado, não atravessa.

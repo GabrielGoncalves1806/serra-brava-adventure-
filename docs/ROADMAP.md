@@ -118,7 +118,7 @@ O que está decidido está na tabela "Decisões do dono". O que vem com "sugest�
 - [x] (L1) Pedra mais dura, pra cada picareta nova valer a pena: 8, 5, 3 e 2 golpes (antes 3, 2, 1 e 1), e 12 na mão. Ruína: 10, 7, 4 e 3.
 - [x] (L1) Receita da ferramenta anterior some da lista enquanto tu tem ela ou uma melhor, e volta se tu perder.
 - [x] (L2, L3, L4) Espada de cobre, bronze e ferro; golpe em sequência, com o dano na hora em que a lâmina passa, arco na espada e o corpo inteiro animado nas duas câmeras. **Falta o teste na mão do dono.**
-- [ ] (L5, L6) Rolar pros lados pra desviar (pedido dele em 25/12/2026).
+- [x] (L5, L6) Rolar pra desviar (pedido dele em 25/12/2026): pra onde se anda, custa fôlego, e no começo nada acerta. No teclado, no controle e nos dois modos de toque. **Falta o teste na mão do dono.**
 - [ ] Todo inimigo avisa antes de bater, pra dar tempo de rolar.
 - [ ] Lobo agressivo também de dia. Sugestão: em matilha na mata e na serra, e o campo do começo calmo de dia.
 - [ ] Goblin. Sugestão: em bando nas cavernas, junto com o minério só em caverna.
