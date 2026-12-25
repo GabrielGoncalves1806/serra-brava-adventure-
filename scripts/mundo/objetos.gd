@@ -46,8 +46,13 @@ static func _chunk(p: Vector3i) -> Vector2i:
 
 func _povoar(c: Vector2i) -> void:
 	for i: int in _por_chunk.get(c, []):
-		if not _removidos.has(i) and not _vivos.has(i):
+		if _removidos.has(i) or _vivos.has(i):
+			continue
+		var pos: Vector3i = _originais[i]["pos"]
+		if _cabe(pos) and not _mundo.ocupados.get(pos) is Estrutura:
 			_criar(i)
+		else:
+			_removidos[i] = Jogo.tempo  # construíram ou cavaram antes da vez dela
 
 func em(celula: Vector3i) -> ObjetoMundo:
 	return _vivos.get(Mundo.indice(celula))
