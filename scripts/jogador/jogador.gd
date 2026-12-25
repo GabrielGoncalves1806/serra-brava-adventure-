@@ -36,6 +36,7 @@ var _cansado := false
 var _espera_golpe := 0.0
 var _espera_bloco := 0.0
 var golpe := Golpe.new(self)  # o de luta
+var rolamento := Rolamento.new(self)
 var _golpe := 0.0         # o de quebrar e cortar: 1 no começo, 0 no fim
 var _dir := Vector3.ZERO
 var _correndo := false
@@ -112,20 +113,25 @@ func _physics_process(dt: float) -> void:
 		_correndo = false
 		_dir = Vector3.ZERO
 		golpe.parar()
+		rolamento.parar()
 		_folego(false, dt)
 		_de = corpo.position
 		corpo.mover(Vector3.ZERO, dt)
 		return
 	var entrada := Input.get_vector("mover_esquerda", "mover_direita", "mover_frente", "mover_tras")
-	_correndo = _folego(Input.is_action_pressed("correr") and entrada != Vector2.ZERO, dt)
+	_dir = camera_rig.direcao(entrada)
+	rolamento.ouvir(_dir, dt)
+	_correndo = _folego(Input.is_action_pressed("correr") and entrada != Vector2.ZERO and not rolamento.ativo(), dt)
 	var velocidade := velocidade_correr if _correndo else velocidade_andar
 	if status.fome <= 0:
 		velocidade *= 0.7
-	_dir = camera_rig.direcao(entrada)
 	_de = corpo.position
-	if Input.is_action_pressed("pular"):
-		corpo.pular()
-	corpo.mover(_dir * velocidade, dt)
+	if rolamento.ativo():
+		corpo.mover(rolamento.passo(dt), dt)
+	else:
+		if Input.is_action_pressed("pular"):
+			corpo.pular()
+		corpo.mover(_dir * velocidade, dt)
 	if boneco != null:
 		_mirar()
 		_agir(dt)
@@ -188,6 +194,8 @@ func _agir(dt: float) -> void:
 	_espera_bloco = maxf(0, _espera_bloco - dt)
 	_golpe = maxf(0, _golpe - dt / 0.35)
 	_espera_golpe += golpe.agir(dt)
+	if rolamento.ativo():
+		return
 	var problema := ""
 	# de cima o mouse é livre: clique na barra não é golpe
 	if camera_rig.modo == CameraRig.Modo.CIMA and not Toque.usando and get_viewport().gui_get_hovered_control() != null:
@@ -238,7 +246,8 @@ func _folego(quer_correr: bool, dt: float) -> bool:
 	if quer_correr and not _cansado:
 		estamina = maxf(0, estamina - dt)
 		return true
-	estamina = minf(estamina_max, estamina + estamina_recupera * dt)
+	if not rolamento.ofegante():
+		estamina = minf(estamina_max, estamina + estamina_recupera * dt)
 	return false
 
 func _mover_boneco(onde: Vector3, dt: float) -> void:
@@ -253,6 +262,9 @@ func _mover_boneco(onde: Vector3, dt: float) -> void:
 	if olha.x != 0 or olha.z != 0:
 		boneco.rotation.y = lerp_angle(boneco.rotation.y, atan2(olha.x, olha.z), minf(1.0, dt * (24.0 if golpe.ativo() else 12.0)))
 	boneco.animar(dt, _dir != Vector3.ZERO, _correndo, _golpe, not corpo.no_chao)
+
+func intocavel() -> bool:
+	return rolamento.ileso()
 
 func id_save() -> StringName:
 	return &"jogador"
@@ -292,6 +304,7 @@ func _derrubar_metade() -> bool:
 
 func renascer() -> void:
 	golpe.parar()
+	rolamento.parar()
 	var caiu := _derrubar_metade()
 	_pular_pra(corpo.mundo.comeco())
 	status.vida = 100.0

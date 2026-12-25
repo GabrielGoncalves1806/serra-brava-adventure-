@@ -54,7 +54,7 @@ func montar(barra: Barra) -> void:
 	_barra = barra
 	jogador = barra.jogador
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for b: Array in [["direcional", 224], ["agir", 168, true], ["quebrar", 112], ["girar", 112], ["pular", 112], ["mochila", 96], ["camera", 80], ["pausa", 80]]:
+	for b: Array in [["direcional", 224], ["agir", 168, true], ["quebrar", 112], ["girar", 112], ["pular", 112], ["rolar", 112], ["mochila", 96], ["camera", 80], ["pausa", 80]]:
 		_nos[b[0]] = DesenhoToque.new(b[0], b[1], b.size() > 2)
 		add_child(_nos[b[0]])
 	_nos["quebrar"].texto = "Quebrar"
@@ -89,6 +89,7 @@ func arrumar(tela: Vector2) -> void:
 	var agir := tela - Vector2(m + 84, 136)
 	var sem := direto()  # os dois que ficam vão pro canto dos que somem
 	for par: Array in [["agir", agir], ["pular", agir if sem else agir + Vector2(-150, -75)],
+			["rolar", agir + (Vector2(-122, -45) if sem else Vector2(-268, -110))],
 			["quebrar", agir + Vector2(-35, -165)], ["girar", agir + (Vector2(0, -135) if sem else Vector2(-165, -205))],
 			["direcional", Vector2(m + 122, tela.y - 164)], ["mochila", Vector2(tela.x / 2.0 + 330, tela.y - 67)],
 			["pausa", Vector2(tela.x - m - 40, 56)], ["camera", Vector2(tela.x - m - 132, 56)]]:
@@ -161,7 +162,7 @@ func _encostou(i: int, onde: Vector2) -> void:
 			_empurrar(onde)
 		"agir":
 			apertar(i, "colocar" if se_coloca(jogador.mao()) else "quebrar")
-		"quebrar", "pular":
+		"quebrar", "pular", "rolar":
 			apertar(i, nome)
 		"usar":
 			_barra.acao.pressed.emit()
@@ -269,6 +270,7 @@ func _process(dt: float) -> void:
 	_nos["agir"].texto = _verbo(id)
 	_nos["quebrar"].visible = se_coloca(id) and not sem
 	_nos["girar"].visible = Construcao.conhece(id)
+	_nos["rolar"].modulate.a = 1.0 if jogador.rolamento.pode() else 0.45
 	_nos["direcional"].folego = jogador.estamina / jogador.estamina_max
 	var acao := _barra.acao
 	acao.size = Vector2(maxf(230.0, acao.get_combined_minimum_size().x + 30.0), 68)

@@ -24,6 +24,10 @@ const PASSOS := [
 	["jornada", "J mostra a jornada inteira e o que cada objetivo libera",
 		"Back mostra a jornada inteira e o que cada objetivo libera", "Toque no objetivo, no alto da tela, pra ver os passos. Na mochila, a aba Jornada mostra todos"],
 ]
+# igual às de cima, mas só aparece com um bicho vindo pra cima
+const ROLAR := ["rolar", "C rola pro lado em que tu anda. No começo nada te acerta", "X rola pro lado em que tu anda. No começo nada te acerta",
+	"O botão do lado do pular rola pro lado em que tu anda. No começo nada te acerta"]
+const PERIGO := 9.0
 const NOITE := "Os lobos têm medo de fogo. Fique perto de uma fogueira"
 
 var jogador: Jogador
@@ -64,15 +68,30 @@ func _mostrar(dica: String) -> void:
 func _qual() -> String:
 	if _comeco == Vector3.INF:
 		_comeco = jogador.corpo.position
+	if _bicho_vindo():
+		return _nas_palavras_de(ROLAR)
 	if _de_noite_no_escuro():
 		return NOITE
 	for p: Array in PASSOS:
 		if Jogo.progressao.feito("dica:" + p[0]):
 			continue
 		if not _cumpriu(p[0]):
-			return p.back() if Toque.direto() else p[3] if Toque.usando else p[2] if Controle.usando else p[1]
+			return _nas_palavras_de(p)
 		Jogo.progressao.marcar("dica:" + p[0])
 	return ""
+
+func _nas_palavras_de(p: Array) -> String:
+	return p.back() if Toque.direto() else p[3] if Toque.usando else p[2] if Controle.usando else p[1]
+
+# Até rolar uma vez.
+func _bicho_vindo() -> bool:
+	if Jogo.fauna == null or Jogo.progressao.feito("dica:rolar"):
+		return false
+	if jogador.rolamento.numero > 0:
+		Jogo.progressao.marcar("dica:rolar")
+		return false
+	return Jogo.fauna.bichos.any(func(a: Animal) -> bool:
+		return a.estado == Animal.Estado.ATACA and a.corpo.position.distance_to(jogador.corpo.position) < PERIGO)
 
 func _cumpriu(id: String) -> bool:
 	var pr := Jogo.progressao

@@ -30,7 +30,13 @@ func _pular_pra(p: Vector3) -> void:
 	_de = p
 	boneco.position = p
 
+# No começo de um rolamento nada acerta.
+func intocavel() -> bool:
+	return false
+
 func ferir(dano: float) -> void:
+	if intocavel():
+		return
 	status.vida = maxf(0.0, status.vida - dano)
 	if self == Jogo.jogador:
 		Eventos.ferido.emit(dano)

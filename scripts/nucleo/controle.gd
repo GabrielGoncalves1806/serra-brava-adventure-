@@ -97,6 +97,8 @@ func _botao(b: int, apertou: bool) -> void:
 		var qual: Key = teclas[b]
 		if b == JOY_BUTTON_A and Jogo.jogador.interacao.alvo() == null:
 			qual = KEY_SPACE  # nada pra usar na frente: pula
+		elif b == JOY_BUTTON_X and not Construcao.conhece(Jogo.jogador.mao()):
+			qual = KEY_C  # nada pra girar: rola
 		var tecla := InputEventKey.new()
 		tecla.keycode = qual
 		tecla.physical_keycode = qual
