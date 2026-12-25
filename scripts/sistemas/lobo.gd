@@ -1,6 +1,6 @@
 extends Animal
 class_name Lobo
-# Só anda de noite: caça coelho e cervo, ataca o jogador e tem pavor de fogueira.
+# Só anda no escuro, de noite ou na mata fechada: caça coelho e cervo, ataca o jogador e tem pavor de fogueira.
 
 const FARO := 15.0
 const DESISTE := 23.0
@@ -17,7 +17,7 @@ func _decidir(_dt: float) -> Vector3:
 	if pessoa == null:
 		return Vector3.ZERO
 	var jogador := pessoa.corpo.position
-	if not Relogio.e_noite():
+	if not fauna.escuro(corpo.position):
 		estado = Estado.FOGE
 		foge_de = jogador
 		if _ate(jogador).length() > SOME_DE_DIA:

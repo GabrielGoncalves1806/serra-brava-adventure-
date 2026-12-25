@@ -6,7 +6,13 @@ const MAXIMO := 10
 const SOME_A := 45.0
 const LOBOS_MAX := 6
 const MEDO_DE_LOBO := 7.5
-const SORTEIO := ["coelho", "coelho", "cervo", "javali"]
+const LOBOS_DE_DIA := 2
+const SORTEIO := {
+	Terreno.Bioma.CAMPO: ["coelho", "coelho", "cervo", "javali"],
+	Terreno.Bioma.MATA: ["cervo", "cervo", "javali"],
+	Terreno.Bioma.SERRA: ["cervo", "coelho"],
+	Terreno.Bioma.PANTANO: ["javali", "coelho"],
+}
 
 var bichos: Array[Animal] = []
 var sorte := RandomNumberGenerator.new()
@@ -37,15 +43,22 @@ func _physics_process(dt: float) -> void:
 	if _nasce_em <= 0:
 		_nasce_em = sorte.randf_range(8.0, 15.0)
 		if bichos.size() - _lobos() < MAXIMO - 2:
-			_nascer_bando(SORTEIO[sorte.randi() % SORTEIO.size()])
+			var tipos: Array = SORTEIO.get(_mundo.bioma(_pessoa_para_nascer().corpo.position), SORTEIO[Terreno.Bioma.CAMPO])
+			_nascer_bando(tipos[sorte.randi() % tipos.size()])
 	_lobo_em -= dt
-	if Relogio.e_noite() and _lobo_em <= 0 and _lobos() < mini(1 + Relogio.dia(), LOBOS_MAX):
-		_lobo_em = Dados.const_("lobo_surge_cada_s")
+	if _lobo_em <= 0 and _lobos() < (mini(1 + Relogio.dia(), LOBOS_MAX) if Relogio.e_noite() else LOBOS_DE_DIA):
 		var pessoa := _pessoa_para_nascer()
+		if not escuro(pessoa.corpo.position):
+			return
+		_lobo_em = Dados.const_("lobo_surge_cada_s") * (1.0 if Relogio.e_noite() else 4.0)
 		var onde: Variant = lugar(pessoa.corpo.position, 14.0, 18.0, 9.0, 14.0)
-		if onde != null:
+		if onde != null and escuro(onde):
 			criar("lobo", onde)
 			Sons.tocar("uivo", onde)
+
+# Onde lobo anda: em qualquer lugar de noite, e na mata fechada sempre.
+func escuro(p: Vector3) -> bool:
+	return Relogio.e_noite() or _mundo.bioma(p) == Terreno.Bioma.MATA
 
 func _lobos() -> int:
 	return bichos.filter(func(a: Animal) -> bool: return a is Lobo).size()

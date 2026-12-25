@@ -1,0 +1,108 @@
+extends Node3D
+class_name Clima
+# O ar do lugar onde o jogador está: luz, neblina e o que flutua. Muda devagar de um bioma pro outro. Só desenho e aviso.
+
+const DEMORA_S := 2.2
+const NEVE_DE := 39.0      # altura em que começa a nevar
+const NEVE_ATE := 43.0
+# sol e ambiente multiplicam a luz da hora; névoa em metros; tom = pra onde puxa a cor dela, e quanto
+const AR := {
+	Terreno.Bioma.CAMPO: {"sol": 1.0, "ambiente": 1.0, "de": 60.0, "ate": 185.0, "tom": Color("#9fc9d8"), "puxa": 0.0},
+	Terreno.Bioma.MATA: {"sol": 0.45, "ambiente": 0.62, "de": 10.0, "ate": 90.0, "tom": Color("#5f8a70"), "puxa": 0.75},
+	Terreno.Bioma.SERRA: {"sol": 1.0, "ambiente": 1.0, "de": 60.0, "ate": 185.0, "tom": Color("#9fc9d8"), "puxa": 0.0},
+	Terreno.Bioma.PANTANO: {"sol": 0.72, "ambiente": 0.85, "de": 6.0, "ate": 80.0, "tom": Color("#a3ab86"), "puxa": 0.8},
+}
+const NEVANDO := {"sol": 0.85, "ambiente": 1.05, "de": 14.0, "ate": 105.0, "tom": Color("#dfe9f3"), "puxa": 0.85}
+const AVISOS := {
+	Terreno.Bioma.MATA: ["mata", "Mata fechada. Aqui tem lobo até de dia"],
+	Terreno.Bioma.SERRA: ["serra", "Serra. O ferro está aqui, e lá em cima faz frio"],
+	Terreno.Bioma.PANTANO: ["pantano", "Pântano. Procure a flor que brilha"],
+}
+
+var sol := 1.0
+var ambiente := 1.0
+var nevoa_de := 60.0
+var nevoa_ate := 185.0
+var tom := Color("#9fc9d8")
+var puxa := 0.0
+var neve := 0.0            # 0..1
+var _chegou := false
+var _bioma := -1
+var _ha := 0.0             # segundos neste bioma
+var _flocos: CPUParticles3D
+var _vagalumes: CPUParticles3D
+var _poeira: CPUParticles3D
+
+func _ready() -> void:
+	_flocos = _solto(700, 7.0, 0.085, Color(0.93, 0.96, 1.0), Vector3(14, 3, 14), Vector3(0, 8, 0))
+	_flocos.gravity = Vector3(-0.35, -1.1, 0.2)
+	_flocos.direction = Vector3(-0.4, -1, 0.2)
+	_flocos.initial_velocity_min = 0.6
+	_flocos.initial_velocity_max = 1.5
+	_vagalumes = _solto(80, 5.0, 0.06, Color(2.6, 3.0, 0.8), Vector3(11, 1.3, 11), Vector3(0, 1.5, 0))
+	_poeira = _solto(90, 8.0, 0.045, Color(0.95, 1.05, 0.7), Vector3(9, 2.2, 9), Vector3(0, 2.2, 0))
+	for p: CPUParticles3D in [_vagalumes, _poeira]:  # nascem e somem encolhendo, vagando à toa
+		p.gravity = Vector3.ZERO
+		p.spread = 180.0
+		p.initial_velocity_min = 0.1
+		p.initial_velocity_max = 0.5
+		p.scale_amount_curve = Curve.new()
+		for ponto: Vector2 in [Vector2(0, 0), Vector2(0.25, 1), Vector2(0.5, 0.35), Vector2(0.75, 1), Vector2(1, 0)]:
+			p.scale_amount_curve.add_point(ponto)
+
+func _solto(quantos: int, vida: float, tamanho: float, cor: Color, area: Vector3, onde: Vector3) -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.amount = quantos
+	p.lifetime = vida
+	p.preprocess = vida
+	p.position = onde
+	p.emitting = false
+	p.local_coords = false  # não anda junto com o jogador depois de nascer
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = area
+	p.scale_amount_min = 0.5
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var gema := PrismMesh.new()
+	gema.size = Vector3.ONE * tamanho
+	gema.material = StandardMaterial3D.new()
+	gema.material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	gema.material.albedo_color = cor
+	p.mesh = gema
+	add_child(p)
+	return p
+
+func _process(dt: float) -> void:
+	passar(dt)
+	if Jogo.jogador == null:
+		return
+	position = Jogo.jogador.corpo.position
+	_flocos.emitting = neve > 0.25
+	_vagalumes.emitting = _bioma == Terreno.Bioma.PANTANO and Relogio.fracao() > 0.56
+	_poeira.emitting = _bioma == Terreno.Bioma.MATA and not Relogio.e_noite()
+
+func passar(dt: float) -> void:
+	var j := Jogo.jogador
+	if j == null or j.corpo == null:
+		return
+	var onde := j.corpo.position
+	var aqui := Jogo.mundo.bioma(onde)
+	var alvo: Dictionary = AR.get(aqui, AR[Terreno.Bioma.CAMPO])
+	var frio := smoothstep(NEVE_DE, NEVE_ATE, onde.y) if aqui == Terreno.Bioma.SERRA else 0.0
+	var k := 1.0 - exp(-dt / DEMORA_S * 1.6) if _chegou else 1.0  # abriu a partida: já nasce certo
+	_chegou = true
+	neve = lerpf(neve, frio, k)
+	sol = lerpf(sol, lerpf(alvo["sol"], NEVANDO["sol"], frio), k)
+	ambiente = lerpf(ambiente, lerpf(alvo["ambiente"], NEVANDO["ambiente"], frio), k)
+	nevoa_de = lerpf(nevoa_de, lerpf(alvo["de"], NEVANDO["de"], frio), k)
+	nevoa_ate = lerpf(nevoa_ate, lerpf(alvo["ate"], NEVANDO["ate"], frio), k)
+	tom = tom.lerp((alvo["tom"] as Color).lerp(NEVANDO["tom"], frio), k)
+	puxa = lerpf(puxa, lerpf(alvo["puxa"], NEVANDO["puxa"], frio), k)
+	_ha = _ha + dt if aqui == _bioma else 0.0
+	_bioma = aqui
+	if _ha > 1.5 and AVISOS.has(aqui) and Jogo.progressao != null and not Jogo.progressao.feito("viu:" + AVISOS[aqui][0]):
+		Jogo.progressao.marcar("viu:" + AVISOS[aqui][0])
+		Eventos.aviso.emit(AVISOS[aqui][1])
+
+# A neblina da hora, puxada pro tom do lugar. De noite o tom escurece junto.
+func neblina(da_hora: Color, claro: float) -> Color:
+	return da_hora.lerp(tom * lerpf(0.13, 1.0, claro), puxa)

@@ -20,6 +20,7 @@ var pausa: Pausa
 var _sol: DirectionalLight3D
 var _ambiente: Environment
 var _ceu := ShaderMaterial.new()
+var _clima := Clima.new()
 
 func _ready() -> void:
 	Opcoes.carregar()
@@ -70,6 +71,7 @@ func _ready() -> void:
 	tela_maquina.montar(jogador)
 	add_child(tela_maquina)
 	add_child(Relogio.new())
+	add_child(_clima)
 	add_child(Sons.new())
 	add_child(Musica.new())
 	add_child(Controle.new())  # por último: recebe o botão antes de todo mundo
@@ -130,14 +132,17 @@ func _process(_dt: float) -> void:
 	# o caminho do sol é meio deitado, pra sempre ter sombra e parede iluminada
 	_sol.basis = Basis(Vector3.UP, -0.6) * Basis(Vector3.BACK, 0.5) * Basis(Vector3.RIGHT, -lerpf(SOL_BAIXO, PI - SOL_BAIXO, giro))
 	_sol.light_color = Color("#fff1d6").lerp(Color("#ffb476"), poente)
-	_sol.light_energy = lerpf(0.05, 0.95 + 0.25 * poente, claro)
+	_sol.light_energy = lerpf(0.05, 0.95 + 0.25 * poente, claro) * _clima.sol
 	_sol.light_specular = 0.5 * claro  # senão o sol escondido brilha no mar a noite toda
 	_ambiente.ambient_light_color = Color("#8ea6dc").lerp(Color("#cfe3ee").lerp(Color("#ecd3c6"), poente * 0.6), claro)
-	_ambiente.ambient_light_energy = lerpf(0.26, 0.6, claro)
+	_ambiente.ambient_light_energy = lerpf(0.26, 0.6, claro) * _clima.ambiente
 	var horizonte := CEU_NOITE.lerp(CEU, claro)
 	# mistura em cor linear, igual o shader do céu faz; senão a neblina fica cinza no fim do entardecer
-	_ambiente.fog_light_color = horizonte.srgb_to_linear().lerp(BRASA.srgb_to_linear(), poente * 0.6).linear_to_srgb()
-	_ceu.set_shader_parameter("horizonte", horizonte)
+	var da_hora := horizonte.srgb_to_linear().lerp(BRASA.srgb_to_linear(), poente * 0.6).linear_to_srgb()
+	_ambiente.fog_light_color = _clima.neblina(da_hora, claro)
+	_ambiente.fog_depth_begin = _clima.nevoa_de
+	_ambiente.fog_depth_end = _clima.nevoa_ate
+	_ceu.set_shader_parameter("horizonte", _clima.neblina(horizonte, claro))
 	_ceu.set_shader_parameter("neblina", _ambiente.fog_light_color)
 	_ceu.set_shader_parameter("alto", CEU_NOITE_ALTO.lerp(CEU_ALTO, claro))
 	_ceu.set_shader_parameter("brasa", BRASA)
