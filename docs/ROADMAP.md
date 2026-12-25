@@ -119,6 +119,8 @@ O que está decidido está na tabela "Decisões do dono". O que vem com "sugest�
 - [x] (L1) Receita da ferramenta anterior some da lista enquanto tu tem ela ou uma melhor, e volta se tu perder.
 - [x] (L2, L3, L4) Espada de cobre, bronze e ferro; golpe em sequência, com o dano na hora em que a lâmina passa, arco na espada e o corpo inteiro animado nas duas câmeras. **Falta o teste na mão do dono.**
 - [x] (L5, L6) Rolar pra desviar (pedido dele em 25/12/2026): pra onde se anda, custa fôlego, e no começo nada acerta. No teclado, no controle e nos dois modos de toque. **Falta o teste na mão do dono.**
+- [x] (L7) Caça sem bagunça: presa do lobo não solta carne, lobo de bucho cheio descansa, bicho não entra em bicho, carne no chão estraga.
+- [x] (L8) Editor dos botões do celular, em Opções.
 - [ ] Todo inimigo avisa antes de bater, pra dar tempo de rolar.
 - [ ] Lobo agressivo também de dia. Sugestão: em matilha na mata e na serra, e o campo do começo calmo de dia.
 - [ ] Goblin. Sugestão: em bando nas cavernas, junto com o minério só em caverna.

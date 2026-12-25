@@ -23,7 +23,7 @@ Quem monta a partida é `nucleo/principal.gd`. Teste usa arquivo próprio, nunca
 Grava em `save.tmp` e renomeia. Versão desconhecida: não sobrescreve.
 
 ## Opcoes (`nucleo/opcoes.gd`, tudo estático)
-    static func pegar(chave: String) -> Variant   # geral, efeitos, musica (0..1), sensibilidade, inverter_y, campo_visao, modo_toque, inclina_camera
+    static func pegar(chave: String) -> Variant   # geral, efeitos, musica (0..1), sensibilidade, inverter_y, campo_visao, modo_toque, inclina_camera, botoes
     static func mudar(chave: String, valor: Variant) -> void   # vale na hora
     static func guardar() -> void                 # user://opcoes.cfg, fora do save
 Canais de áudio: `Efeitos` e `Musica`, em `default_bus_layout.tres`.
@@ -144,9 +144,10 @@ Colisão AABB contra a grade, eixo por eixo; sobe 1 bloco sozinho; gravidade; se
 `Jogador.alvo` tem o mesmo formato e ganha `bicho: Animal` quando há um na frente e ao alcance.
 
 ## Animal (`sistemas/animal.gd`) e Fauna (`sistemas/fauna.gd`)
-    func apanhar(dano: float, de: Vector3, forca := 1.0) -> void   # é jogado pra longe de `de`; forca > 1 no golpe forte
+    func apanhar(dano: float, de: Vector3, forca := 1.0, rende := true) -> void   # é jogado pra longe de `de`; forca > 1 no golpe forte; rende = false: morto por outro bicho, não solta nada
     func caixa() -> AABB
     Fauna: func criar(especie: String, onde: Vector3) -> Animal   # e a lista `bichos`
+Bicho não fica dentro de bicho (`Animal.ESPACO`). Carne crua no chão some em 5 minutos (`Drop.ESTRAGA`); o resto fica.
 Bicho novo = uma linha em `Animal.ESPECIES` e o GLB com as partes `corpo`, `cabeca` e `perna_1` a `perna_4`.
 
 ## Golpe (`jogador/golpe.gd`, RefCounted), em `Jogador.golpe`
@@ -260,6 +261,7 @@ Os três têm: `aceita(id) -> bool`, `inserir(id, n) -> int` (a sobra), `tirar(i
 `Toque.usando` (estático): no celular, ou no PC com `-- --toque`. `Toque.mira`: o último dedo no mundo, que na visão de cima faz o papel do cursor. `Toque.recuo()`: folga dos lados, por causa do corte da tela.
 `Toque.direto()` (estático): o modo touch está ligado (opção `modo_toque`: 0 = split, 1 = touch). `Toque.apontando` (estático): no modo touch, há um dedo mirando, e aí a mira é `Toque.mira` em qualquer visão; sem dedo, é o centro.
 `centro(nome) -> Vector2` e `lugar(nome) -> Rect2`: onde está um botão: `direcional`, `agir`, `quebrar`, `girar`, `pular`, `rolar`, `usar`, `mochila`, `camera`, `pausa`, `objetivo`, `slot0` a `slot5`. `a_vista(nome) -> bool`. `arrumar(tela: Vector2)` põe todos no lugar.
+Lugar e tamanho de cada um saem de `LugaresToque` (`ui/lugares_toque.gd`, estático): o padrão mais o que a pessoa arrumou no `EditorToque`, guardado na opção `botoes` por modo. Botão novo = uma linha em `LADOS` e outra em `todos()`. `Toque.editando`: o editor está aberto.
 Como o controle, só traduz dedo pra ação ou tecla que já existe. No jogo o dedo não vira mouse; nos menus vira.
 
 ## Teclas (InputMap)
