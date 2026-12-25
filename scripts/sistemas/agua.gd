@@ -5,14 +5,12 @@ class_name Agua
 
 const PASSO_S := 0.25
 const POR_QUADRO := 24   # células; mais que isto engasga o celular
-const BICA := 3          # força na ponta da calha: rasa, da altura dela
 const PROCURA := 4       # até onde, contando do vizinho, ela enxerga um buraco
 const LADOS: Array[Vector3i] = [Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.BACK]
 
 var _mundo: Mundo
 var _fila: Dictionary = {}          # Vector3i -> true, pro próximo passo
 var _agora: Array[Vector3i] = []    # o que falta deste passo
-var _bocas: Dictionary = {}         # Vector3i -> true, a ponta de cada calha que despeja
 var _espera := 0.0
 
 func montar(mundo: Mundo) -> void:
@@ -77,8 +75,6 @@ func _cuidar(p: Vector3i) -> void:
 
 # A força que a célula merece pelas vizinhas de agora, com DE_BOMBA se a água dela vem de lá. No empate, vale a do rio.
 func _quanto(p: Vector3i) -> int:
-	if _bocas.has(p):
-		return BICA | Mundo.DE_BOMBA
 	var fontes := 0
 	var lagos := 0
 	var maior := 0
@@ -102,16 +98,6 @@ func _quanto(p: Vector3i) -> int:
 
 func _marca(p: Vector3i) -> int:
 	return Mundo.DE_BOMBA if _mundo.da_bomba(p) else 0
-
-# A ponta da calha despejando ali, enquanto estiver aberta. Embaixo é buraco, então ela cai.
-func boca(p: Vector3i, aberta: bool) -> void:
-	if not aberta:
-		_bocas.erase(p)
-		_fila[p] = true
-	elif not _bocas.has(p):
-		_bocas[p] = true
-		if entra(p):
-			_por(p, _quanto(p))
 
 func encher(p: Vector3i) -> void:
 	_por(p, Mundo.LAGO | Mundo.DE_BOMBA)
@@ -182,6 +168,5 @@ func salvar() -> Dictionary:
 func carregar(d: Dictionary) -> void:
 	_fila.clear()
 	_agora.clear()
-	_bocas.clear()
 	for i: Variant in d.get("fila", []) + _mundo.corrente.keys():
 		_fila[Mundo.lugar(int(i))] = true

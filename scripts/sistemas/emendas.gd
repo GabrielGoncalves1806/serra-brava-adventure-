@@ -38,7 +38,7 @@ static func _curva(obras: Construcao, e: Estrutura) -> StringName:
 
 # Calha abre pra cada lado que tem calha, bomba ou canteiro.
 static func _abrir(obras: Construcao, e: Estrutura) -> void:
-	var abertos: Array = []
+	var abertos: Array = e.bicas.duplicate()
 	var desce: Array = []
 	for d in LADOS:
 		var outra := Energia.calha_ao_lado(obras.mundo().ocupados, e.celula, d)

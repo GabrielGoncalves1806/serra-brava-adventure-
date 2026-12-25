@@ -62,6 +62,7 @@ func _ready() -> void:
 	add_child(Jogo.fabrica)
 	var lago := Lago.new()
 	lago.montar(visao.mundo, agua, Jogo.construcao, Jogo.fabrica)
+	lago.material = visao.material_agua()
 	add_child(lago)
 	jogador = Jogador.new()
 	jogador.montar(visao.mundo)

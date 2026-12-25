@@ -11,7 +11,8 @@ var _mundo: Mundo
 var _agua: Agua
 var _construcao: Construcao
 var _fabrica: Fabrica
-var _bocas: Dictionary = {}  # célula na ponta da calha -> {falta: Array[Vector3i], de_uma_vez: int, encheu: bool}
+var material: Material
+var _bocas: Dictionary = {}  # célula na ponta da calha -> {falta: Array[Vector3i], de_uma_vez: int, encheu: bool, calha: Vector3i, jorro: Jorro}
 var _rever := true           # mexeram em algo: procura as pontas de novo
 var _espera := 0.0
 
@@ -24,7 +25,9 @@ func montar(mundo: Mundo, agua: Agua, construcao: Construcao, fabrica: Fabrica) 
 	fabrica.rede_mudou.connect(mudou)
 	construcao.entrou.connect(mudou)
 	mundo.desocupou.connect(mudou)
-	mundo.recarregado.connect(func() -> void: _bocas.clear())
+	mundo.recarregado.connect(func() -> void:
+		for q: Vector3i in _bocas.keys():
+			_soltar(q))
 	Eventos.bloco_mudou.connect(mudou)
 
 func enchendo() -> bool:
@@ -50,6 +53,7 @@ func passo() -> void:
 			if _vazio(p):
 				_agua.encher(p)
 				b["encheu"] = true
+		(b["jorro"] as Jorro).bater_em(_onde_bate(q))
 
 func _nova_camada(q: Vector3i) -> bool:
 	var camada := _camada(q)
@@ -62,8 +66,39 @@ func _fechar(q: Vector3i) -> void:
 		Eventos.aviso.emit("O lago encheu")
 	elif _bocas[q]["encheu"]:
 		Eventos.aviso.emit("O lago parou de subir: tem um lado mais baixo")
+	_soltar(q)
+
+# Abre a tampa da calha daquele lado e solta o filete.
+func _despejar(q: Vector3i) -> void:
+	var calha: Vector3i = _bocas[q]["calha"]
+	var jorro := Jorro.new(calha, q - calha, material)
+	jorro.bater_em(_onde_bate(q))
+	add_child(jorro)
+	_mundo.sombrear(jorro, Vector3(q) + Vector3.ONE * 0.5)
+	_bocas[q]["jorro"] = jorro
+	_tampa(calha, q - calha, true)
+
+func _soltar(q: Vector3i) -> void:
+	var b: Dictionary = _bocas[q]
 	_bocas.erase(q)
-	_agua.boca(q, false)
+	(b["jorro"] as Jorro).acabar()
+	_tampa(b["calha"], q - b["calha"], false)
+
+func _tampa(calha: Vector3i, lado: Vector3i, aberta: bool) -> void:
+	var e := _construcao.em(calha)
+	if e == null or e.tipo != "calha":
+		return
+	e.bicas.erase(lado)
+	if aberta:
+		e.bicas.append(lado)
+	Emendas.refazer(_construcao, calha)
+
+# A altura da água ou do chão embaixo da ponta.
+func _onde_bate(q: Vector3i) -> float:
+	var p := q
+	while _agua.entra(p):
+		p += Vector3i.DOWN
+	return p.y + (_mundo.altura_da_agua(p) if _mundo.agua(p) > 0 else 1.0)
 
 func _achar_bocas() -> void:
 	var agora := {}
@@ -73,17 +108,17 @@ func _achar_bocas() -> void:
 			continue
 		for d in Agua.LADOS:
 			if _vazio(c + d) and _vazio(c + d + Vector3i.DOWN):
-				agora[c + d] = true
+				agora[c + d] = c
 	for q: Vector3i in _bocas.keys():
 		if not agora.has(q):  # a calha saiu ou a bomba parou
-			_bocas.erase(q)
-			_agua.boca(q, false)
+			_soltar(q)
 	for q: Vector3i in agora:
-		var encheu: bool = _bocas.has(q) and _bocas[q]["encheu"]
 		var antes := _bocas.has(q)
-		_bocas[q] = {"falta": [], "de_uma_vez": 1, "encheu": encheu}
+		if not antes:
+			_bocas[q] = {"encheu": false, "calha": agora[q]}
 		if _nova_camada(q):
-			_agua.boca(q, true)
+			if not antes:
+				_despejar(q)
 		elif antes:
 			_fechar(q)
 		else:

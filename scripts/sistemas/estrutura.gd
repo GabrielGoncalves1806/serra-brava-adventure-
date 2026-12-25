@@ -42,6 +42,7 @@ var cultura := ""  # "" = canteiro vazio
 var plantado_em := 0.0
 var _planta: MeshInstance3D
 var _agua: MeshInstance3D  # a que corre na calha
+var bicas: Array = []      # os lados em que a calha está despejando num lago
 var _estagio := 0  # 1 = broto, 2 = meio, 3 = pronta
 
 func dados() -> Dictionary:
