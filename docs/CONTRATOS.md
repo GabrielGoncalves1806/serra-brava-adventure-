@@ -23,7 +23,7 @@ Quem monta a partida é `nucleo/principal.gd`. Teste usa arquivo próprio, nunca
 Grava em `save.tmp` e renomeia. Versão desconhecida: não sobrescreve.
 
 ## Opcoes (`nucleo/opcoes.gd`, tudo estático)
-    static func pegar(chave: String) -> Variant   # geral, efeitos, musica (0..1), sensibilidade, inverter_y, campo_visao
+    static func pegar(chave: String) -> Variant   # geral, efeitos, musica (0..1), sensibilidade, inverter_y, campo_visao, modo_toque
     static func mudar(chave: String, valor: Variant) -> void   # vale na hora
     static func guardar() -> void                 # user://opcoes.cfg, fora do save
 Canais de áudio: `Efeitos` e `Musica`, em `default_bus_layout.tres`.
@@ -192,6 +192,7 @@ Os três têm: `aceita(id) -> bool`, `inserir(id, n) -> int` (a sobra), `tirar(i
 
 ## Toque (`ui/toque.gd`)
 `Toque.usando` (estático): no celular, ou no PC com `-- --toque`. `Toque.mira`: o último dedo no mundo, que na visão de cima faz o papel do cursor. `Toque.recuo()`: folga dos lados, por causa do corte da tela.
+`Toque.direto()` (estático): o modo touch está ligado (opção `modo_toque`: 0 = split, 1 = touch). `Toque.apontando` (estático): no modo touch, há um dedo mirando, e aí a mira é `Toque.mira` em qualquer visão; sem dedo, é o centro.
 `centro(nome) -> Vector2` e `lugar(nome) -> Rect2`: onde está um botão: `direcional`, `agir`, `quebrar`, `girar`, `pular`, `usar`, `mochila`, `camera`, `pausa`, `objetivo`, `slot0` a `slot5`. `a_vista(nome) -> bool`. `arrumar(tela: Vector2)` põe todos no lugar.
 Como o controle, só traduz dedo pra ação ou tecla que já existe. No jogo o dedo não vira mouse; nos menus vira.
 

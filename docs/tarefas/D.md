@@ -65,3 +65,17 @@ Fazer:
 - O vermelho de quando apanha só é desenhado quando aparece: hoje cobre a tela inteira o tempo todo, invisível. Vale pro PC também.
 Na mão: no celular, medir no mesmo lugar; andar e ver se incomoda a árvore ganhar detalhe ao chegar perto.
 Não fazer: mudar Média e Alta.
+
+## D7 Bater e olhar com o mesmo dedo, e dois modos de toque
+Pedido do dono em 25/12/2026, depois de jogar no aparelho: quebrar e usar segurando o dedo enquanto mexe a tela, e um modo nas opções em que a cruz some e a mira é o lugar do toque. Os nomes, split e touch, são dele.
+Ler: CONTRATOS §Toque, §Opcoes, §Mira.
+Teste: `tests/test_toque_modos.gd`
+Pode mexer: `scripts/ui/toque.gd`, `scripts/ui/toque_direto.gd`, `scripts/ui/barra.gd`, `scripts/ui/dicas.gd`, `scripts/ui/tela_opcoes.gd`, `scripts/nucleo/opcoes.gd`, `scripts/jogador/camera_rig.gd`, `scripts/jogador/jogador.gd`
+Fazer:
+- Nas opções, só no celular: "Toque", que alterna entre "Botões e cruz (split)", o de sempre e padrão, e "Direto na tela (touch)". Troca na hora.
+- Split: arrastar o dedo que segura o botão grande ou o Quebrar gira a câmera sem soltar a ação. Tremida de dedo não gira.
+- Touch: somem a cruz, o botão grande e o Quebrar. A mira é o dedo, em qualquer visão. Toque rápido usa (abrir, pegar, plantar, arar, prender fio), coloca ou ataca bicho, uma vez só. Segurar parado quebra, ou come com comida na mão; daí arrastar gira a câmera e o golpe segue o dedo. Arrastou antes disso: só olha.
+- Touch sem dedo na tela: a mira volta pro centro, pro botão de pegar e abrir continuar aparecendo, e o contorno só aparece em volta do que esse botão pega.
+- As dicas dos primeiros passos falam do modo em uso.
+Na mão: no aparelho, nos dois modos: cortar uma árvore girando a câmera, abrir baú, colocar bloco, atacar bicho, prender fio.
+Não fazer: mudar PC e controle, tela de escolher tamanho e lugar dos botões, trocar o padrão.
