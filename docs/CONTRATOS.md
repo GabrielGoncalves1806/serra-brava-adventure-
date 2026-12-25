@@ -54,8 +54,21 @@ Som novo = uma linha em `LISTA` e `assets/sons/<nome>_1.wav` (até `_n`, sortead
     func camada(p: Vector3) -> int          # SEM_SOL ou 1
     func sombrear(no: Node3D, p: Vector3) -> void   # dá a camada de p ao que se desenha em `no`; quem se move chama todo quadro
     func correnteza(p: Vector3i) -> Vector3i   # pra onde o rio corre ali; ZERO = água parada ou não é água
+    const CAINDO := 8; const FONTE := 9
+    var corrente: Dictionary                # índice -> força, 1 (rasa) a 7, ou CAINDO; água que não está aqui é fonte
+    func agua(p: Vector3i) -> int           # 0 = não tem; 1 a 7; CAINDO; FONTE
+    func por_agua(p: Vector3i, forca: int) -> void   # 0 seca; emite agua_mudou, e não bloco_mudou
+    signal agua_mudou(p: Vector3i)
     func altura(x: int, z: int) -> int      # y do primeiro ar acima do sólido mais alto
-Save: só os blocos diferentes do gerado.
+Save: só os blocos diferentes do gerado, e a `corrente`. Pôr bloco com `definir_bloco` apaga a força; `AGUA` posta assim é fonte.
+
+## Agua (`sistemas/agua.gd`, Node)
+A regra da água, como a do Minecraft. Acorda com `bloco_mudou` e anda sozinha até assentar.
+    const PASSO_S := 0.25
+    const POR_QUADRO := 160                 # células, no máximo
+    func montar(mundo: Mundo) -> void
+    func passo() -> void                    # um passo inteiro, na hora
+    func parada() -> bool                   # nada por fazer
 
 ## Gerador (`mundo/gerador.gd`)
     static func gerar(semente: int) -> PackedByteArray        # índice = Mundo.indice(p)

@@ -87,6 +87,12 @@ Por causa do co-op: a conta de energia, máquina e esteira fica num lugar só, s
 - [x] (D9) Slot do casaco (só vestido esquenta) e segunda mão pra tocha ou lampião. **Falta o dono testar no aparelho.**
 - [ ] Dividir pilha com o dedo; iPhone.
 
+## Água (pedido em 25/12/2026; tarefas em `tarefas/G.md`)
+- [ ] (G1) A água escorre, cai e seca, como no Minecraft.
+- [ ] (G2) A corrente e a queda desenhadas, no PC e no celular.
+- [ ] (G3) O que a água faz: roda, empurrão, o que ela leva.
+- [ ] (G4) Som da corrente; junco e nenúfar no lugar certo.
+
 ## M7b Biomas (feito em 24/12/2026, **falta o teste na mão do dono**; tarefas em `tarefas/I.md`; decidido em 24/12/2026: vem antes de caverna e ruína, que dependem do tamanho e do bioma)
 Regra: cada bioma tem algo que só existe nele, senão é troca de cor.
 - [x] (I1) Ilha de 256 × 256 (eram 128 × 128, e do centro ao mar dá 15 s andando). O save guarda bloco pela posição no mapa: partida de ilha pequena não pode abrir quebrada.
