@@ -180,17 +180,22 @@ func _som_do_pe(j: Jogador) -> void:
 	var chao := "pedra" if Jogo.mundo.bloco(pe + Vector3i.DOWN) == Mundo.Bloco.PEDRA else "grama"
 	tocar("passo_" + ("agua" if Jogo.mundo.bloco(pe) == Mundo.Bloco.AGUA else chao), j.corpo.position)
 
-# O barulho da água vem do pedaço de mar mais perto.
+# O barulho da água vem do pedaço de rio, mar ou corrente mais perto. O rio não se ouve de dentro da terra; a corrente, sim.
 func _achar_agua(de: Vector3) -> void:
 	var c := Vector3i(floori(de.x), Mundo.NIVEL_AGUA, floori(de.z))
 	var perto := INF
 	var onde := Vector3.ZERO
-	for x in range(-MARGEM, MARGEM + 1):
+	for x in range(-MARGEM, MARGEM + 1) if de.y > Mundo.NIVEL_AGUA - 3 else []:
 		for z in range(-MARGEM, MARGEM + 1):
 			var d := float(x * x + z * z)
 			if d < perto and Jogo.mundo.bloco(c + Vector3i(x, 0, z)) == Mundo.Bloco.AGUA:
 				perto = d
 				onde = Vector3(c + Vector3i(x, 0, z)) + Vector3.ONE * 0.5
-	_tem_agua = perto <= MARGEM * MARGEM and de.y > Mundo.NIVEL_AGUA - 3
+	for i: int in Jogo.mundo.corrente:
+		var p := Vector3(Mundo.lugar(i)) + Vector3.ONE * 0.5
+		if p.distance_squared_to(de) < perto:
+			perto = p.distance_squared_to(de)
+			onde = p
+	_tem_agua = perto <= MARGEM * MARGEM
 	if _tem_agua:
 		_agua.position = onde if _agua.volume_db <= MUDO else _agua.position.lerp(onde, 0.5)

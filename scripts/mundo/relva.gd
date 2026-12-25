@@ -8,6 +8,7 @@ const POR_BLOCO := 3      # tufos num bloco de mato fechado
 const FLORES := [["petala", "#f4f1e6"], ["petala", "#f3c53f"], ["petala", "#b48ae0"]]  # uma cor por canteiro natural
 const LADOS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 enum { CAPIM, FLOR, JUNCO = 4, NENUFAR, SAMAMBAIA }  # posição em _malhas
+const COM_MATO := [Mundo.Bloco.GRAMA, Mundo.Bloco.TERRA, Mundo.Bloco.LAMA]
 const SOBRA := 10.0       # o shader já encolheu tudo antes
 
 var _mundo: Mundo
@@ -15,6 +16,7 @@ var _semente := 0
 var _malhas: Array[ArrayMesh] = [Modelos.malha("capim")]
 var _tufos: Dictionary = {}  # Vector2i do chunk -> um MultiMeshInstance3D por malha
 var _sujos: Dictionary = {}
+var _alagados: Dictionary = {}  # Vector3i com terra embaixo e corrente em cima
 var _fila := PertoPrimeiro.new()
 static var _vento: ShaderMaterial
 static var _ate := 80.0   # até onde tem mato
@@ -36,14 +38,29 @@ func montar(mundo: Mundo, semente: int, tudo := true) -> void:
 	_fila.encher()
 	_montar_ate(INF if tudo else PertoPrimeiro.PERTO)
 	Eventos.bloco_mudou.connect(_sujar)
+	mundo.agua_mudou.connect(_ao_molhar)
 	Eventos.construido.connect(func(_id: StringName, p: Vector3i) -> void:
 		_sujar(p)
 		_sujar((p + Vector3i(2, 0, 2)).min(Mundo.TAM - Vector3i.ONE)))  # a maior ocupa 3
 	mundo.recarregado.connect(func() -> void:
-		_fila.encher())
+		_fila.encher()
+		_alagados.clear()
+		for i: int in mundo.corrente:
+			_ao_molhar(Mundo.lugar(i)))
 
 func _sujar(p: Vector3i) -> void:
 	_sujos[Vector2i(p.x / LADO, p.z / LADO)] = true
+
+# Só quando alaga ou seca de vez: mudar de força não mexe no capim. Vai pela fila, um pedaço por quadro.
+func _ao_molhar(p: Vector3i) -> void:
+	var alagou := _mundo.agua(p) > 0
+	if alagou == _alagados.has(p) or not _mundo.bloco(p + Vector3i.DOWN) in COM_MATO:
+		return
+	if alagou:
+		_alagados[p] = true
+	else:
+		_alagados.erase(p)
+	_fila.falta[Vector2i(p.x / LADO, p.z / LADO)] = true
 
 func _process(_dt: float) -> void:
 	for c: Vector2i in _sujos:
@@ -121,7 +138,7 @@ func _chao(x: int, z: int) -> int:
 	var i := x + z * Mundo.TAM.x + (Mundo.TAM.y - 1) * CAMADA
 	while i >= 0 and _mundo.blocos[i] == Mundo.Bloco.AR:
 		i -= CAMADA
-	if i < 0 or not _mundo.blocos[i] in [Mundo.Bloco.GRAMA, Mundo.Bloco.TERRA, Mundo.Bloco.LAMA]:
+	if i < 0 or not _mundo.blocos[i] in COM_MATO:
 		return -1
 	var y := i / CAMADA + 1
 	return -1 if _mundo.ocupados.has(Vector3i(x, y, z)) else y
@@ -153,11 +170,11 @@ func _enfeitar_rio(x: int, y: int, z: int, lugares: Array[Array]) -> void:
 	if y < 0:
 		var agua := Vector3i(x, Mundo.NIVEL_AGUA, z)
 		var parada: bool = _mundo.rio.get(c, Vector2i.ONE) == Vector2i.ZERO or not _mundo.rio.has(c) and _mundo.bioma(Vector3(agua)) == Terreno.Bioma.PANTANO
-		if parada and _mundo.bloco(agua) == Mundo.Bloco.AGUA and not _mundo.ocupados.has(agua) and sorte.randf() < 0.22:
+		if parada and _mundo.agua(agua) == Mundo.FONTE and not _mundo.ocupados.has(agua) and sorte.randf() < 0.22:
 			var folha := _lugar(x, Mundo.NIVEL_AGUA, z, sorte)
 			folha.origin.y += MalhaChunk.ALTURA_AGUA + 0.03
 			lugares[NENUFAR].append(folha)
-	elif y == Mundo.NIVEL_AGUA + 1 and LADOS.any(func(d: Vector2i) -> bool: return _mundo.bloco(Vector3i(x + d.x, Mundo.NIVEL_AGUA, z + d.y)) == Mundo.Bloco.AGUA):
+	elif y == Mundo.NIVEL_AGUA + 1 and LADOS.any(func(d: Vector2i) -> bool: return _mundo.agua(Vector3i(x + d.x, Mundo.NIVEL_AGUA, z + d.y)) == Mundo.FONTE):
 		var touceira := smoothstep(0.5, 0.8, Gerador._noise(_semente + 43, x / 5.0, z / 5.0))
 		for k in 2:
 			if sorte.randf() < 0.05 + 0.75 * touceira:
