@@ -7,19 +7,22 @@ func test_usa_o_enum_do_mundo() -> bool:
 	return not constantes.has("Bloco")
 
 # Em terra: 3 da cobertura do bioma em cima, PEDRA em tudo abaixo. Na água: AGUA em cima de PEDRA.
+# O tijolo das ruínas vem por cima do terreno: só o que está no plano delas é pulado.
 func test_colunas_sem_buraco() -> bool:
 	for semente in [12345, 777]:
 		var blocos := Gerador.gerar(semente)
 		var vazios := Terreno.da(semente).cavernas.vazios
+		var ruinas := Terreno.da(semente).ruinas.blocos
+		var chao := Terreno.da(semente).topo
 		for x in TAM:
 			for z in TAM:
-				if not _coluna_certa(blocos, x, z, vazios, Terreno.da(semente).cavernas.rampas):
+				if not _coluna_certa(blocos, x, z, vazios, Terreno.da(semente).cavernas.rampas, ruinas, chao[x + z * TAM]):
 					return false
 	return true
 
-func _coluna_certa(blocos: PackedByteArray, x: int, z: int, vazios: Dictionary, rampas: Dictionary) -> bool:
+func _coluna_certa(blocos: PackedByteArray, x: int, z: int, vazios: Dictionary, rampas: Dictionary, ruinas: Dictionary, chao: int) -> bool:
 	var topo := 63
-	while topo > 0 and _id(blocos, x, topo, z) == Mundo.Bloco.AR:
+	while topo > 0 and (_id(blocos, x, topo, z) == Mundo.Bloco.AR or topo > chao and ruinas.has(Mundo.indice(Vector3i(x, topo, z)))):  # parede; o piso fica na altura do chão
 		topo -= 1
 	var no_mar := _id(blocos, x, topo, z) == Mundo.Bloco.AGUA
 	if no_mar and topo != Mundo.NIVEL_AGUA or not no_mar and topo < Mundo.NIVEL_AGUA and not rampas.has(x + z * TAM):  # a margem do rio fica rente à água
@@ -28,6 +31,8 @@ func _coluna_certa(blocos: PackedByteArray, x: int, z: int, vazios: Dictionary, 
 	for y in range(topo + 1):
 		if vazios.has(Mundo.indice(Vector3i(x, y, z))):
 			continue  # caverna
+		if ruinas.has(Mundo.indice(Vector3i(x, y, z))):
+			continue
 		var esperado := Mundo.Bloco.PEDRA
 		if no_mar and y == topo:
 			esperado = Mundo.Bloco.AGUA
