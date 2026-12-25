@@ -12,6 +12,7 @@ var cartoes: Array[CartaoReceita] = []
 var busca := LineEdit.new()
 var rolagem := ScrollContainer.new()
 var abas := TabContainer.new()
+var paginas := VBoxContainer.new()  # a aba do diário
 var _jornada := Jornada.new()
 var _titulo := Label.new()
 var _dica := Label.new()
@@ -58,6 +59,7 @@ func montar(dono: Jogador) -> void:
 	abas.add_child(_aba_oficina())
 	_jornada.montar(self)
 	abas.add_child(_jornada)
+	abas.add_child(_aba_diario())
 	abas.get_tab_bar().focus_mode = Control.FOCUS_NONE
 	coluna.add_child(abas)
 	abas.tab_changed.connect(func(_i: int) -> void: _guardar_o_preso())
@@ -109,6 +111,33 @@ func _descrever(id: StringName) -> void:
 		if r["saida"] == String(id) and r["desc"] != "" and serve == "":
 			serve = r["desc"]
 	_dica.text = Dados.nome(id) + ("" if serve == "" else ". " + serve)
+
+func _aba_diario() -> Control:
+	var aba := ScrollContainer.new()
+	aba.name = "Diário"
+	aba.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	paginas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	paginas.add_theme_constant_override("separation", 8)
+	aba.add_child(paginas)
+	return aba
+
+# Um botão pra cada página achada; as outras só contam quantas faltam.
+func _listar_paginas() -> void:
+	for c in paginas.get_children():
+		paginas.remove_child(c)
+		c.queue_free()
+	var todas := Dados.diario()
+	var faltam := 0
+	for i in todas.size():
+		if not Jogo.progressao.feito("pagina:%d" % (i + 1)):
+			faltam += 1
+			continue
+		var b := _botao("%s\nAchada %s" % [todas[i]["titulo"], todas[i]["onde"]], func() -> void: Eventos.pagina_lida.emit(i + 1))
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.custom_minimum_size.y = 64
+		paginas.add_child(b)
+	var resto := "Você achou todas as páginas." if faltam == 0 else ("Falta uma página." if faltam == 1 else "Faltam %d páginas. Procure nas ruínas da ilha." % faltam)
+	paginas.add_child(Estilo.rotulo(resto))
 
 func _aba_oficina() -> Control:
 	var aba := VBoxContainer.new()
@@ -164,6 +193,7 @@ func abrir(estacao: StringName = &"") -> void:
 	get_tree().set_group("so_jogando", "visible", false)
 	Jogo.pausar(true)
 	_jornada.atualizar()
+	_listar_paginas()
 	_refazer_lista()
 	_atualizar()
 

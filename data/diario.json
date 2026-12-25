@@ -1,0 +1,32 @@
+[
+	{
+		"titulo": "Pedras em roda",
+		"onde": "no círculo de pedras do campo",
+		"texto": "Acordei na grama, sem sapato seco e sem lembrar do caminho. Contei as pedras em volta de mim: sete. Alguém arrumou isso com cuidado, e não foi ontem.\n\nDe noite ouvi lobos. Acendi um fogo e eles ficaram olhando de longe, sem coragem de chegar. Se você também caiu aqui, comece pelo fogo.\n\nDepois procure a mata fechada. Vi fumaça saindo de lá, e fumaça quer dizer telhado."
+	},
+	{
+		"titulo": "A casa na mata",
+		"onde": "na casa caída da mata",
+		"texto": "Levantei esta casa com as mãos. Faz três invernos, eu acho. Aqui a conta dos dias escorrega.\n\nOntem achei uma moeda no mato, com uma data que ainda nem chegou. Mostrei pro Anselmo e ele riu. Disse que a dele era do tempo do avô. Nós dois viemos de anos diferentes.\n\nEle subiu a serra pra ver a ilha inteira de uma vez, e disse que ia erguer uma torre na neve. Não voltou. As minhas pernas já não sobem."
+	},
+	{
+		"titulo": "Do alto da torre",
+		"onde": "na torre quebrada da serra",
+		"texto": "Daqui dá pra ver tudo, e depois do mar não tem nada. Nem barco, nem luz, nem outra terra. Só a ilha, redonda como um prato.\n\nMas vi uma coisa. No brejo tem colunas de pé, retas demais pra ser árvore. Gente muito mais velha que nós passou por ali.\n\nAmanhã eu desço. Se você vier até aqui, traga casaco. O frio chega antes do medo.\n\nAnselmo"
+	},
+	{
+		"titulo": "O chão que afunda",
+		"onde": "no templo afundado do pântano",
+		"texto": "As colunas já estavam tortas quando cheguei. Quem fez este lugar também caiu aqui, e rezou, e esperou.\n\nNo altar tem riscos, um por dia. Os últimos estão na altura exata da minha mão. Medi duas vezes.\n\nDo templo saem pegadas que vão pra longe de tudo. O passo é igual ao meu. Fui atrás e elas acabam num acampamento, armado do jeito que eu armaria."
+	},
+	{
+		"titulo": "A sua letra",
+		"onde": "no acampamento abandonado",
+		"texto": "Você conhece esta letra. É a sua.\n\nA barraca de costas pro vento, a mesa do lado, o fogo na frente. Você sempre faz assim. Eu também fiz. Não sei quantas vezes já acordamos na grama sem lembrar de nada, mas desta vez escrevi antes de esquecer.\n\nA resposta não está aqui em cima, já procurei em cada canto. Está embaixo da terra, na sala mais funda, longe de qualquer descida. Leve luz. Mais do que você acha que precisa."
+	},
+	{
+		"titulo": "No fundo",
+		"onde": "na sala mais funda das cavernas",
+		"texto": "Aqui embaixo não tem dia nem noite, e é por isso que eu lembro. Lembro da casa, da torre, das colunas. Lembro de todas as vezes.\n\nA ilha junta pedaços de muitos tempos, e nós somos um deles. Eu tenho certeza de que dá pra sair, mas ninguém sai só com as mãos. É preciso mais força do que uma pessoa tem. Faça a água trabalhar. Faça as máquinas trabalharem.\n\nE escreva tudo, a começar pelas pedras em roda, lá no campo. Quem vai ler pode ser você."
+	}
+]

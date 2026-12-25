@@ -4,6 +4,7 @@ var itens: Dictionary = {}
 var receitas_arr: Array = []
 var objetivos_arr: Array = []
 var constantes_arr: Dictionary = {}
+var diario_arr: Array = []
 
 func _ready() -> void:
 	var f := FileAccess.open("res://data/itens.json", FileAccess.READ)
@@ -22,6 +23,10 @@ func _ready() -> void:
 	constantes_arr = JSON.parse_string(f.get_as_text())
 	f.close()
 
+	f = FileAccess.open("res://data/diario.json", FileAccess.READ)
+	diario_arr = JSON.parse_string(f.get_as_text())
+	f.close()
+
 func item(id: StringName) -> Dictionary:
 	return itens.get(id, {})
 
@@ -37,6 +42,10 @@ func receitas() -> Array:
 
 func objetivos() -> Array:
 	return objetivos_arr.duplicate()
+
+# As páginas, na ordem: {titulo, onde, texto}
+func diario() -> Array:
+	return diario_arr.duplicate()
 
 func const_(chave: String) -> Variant:
 	return constantes_arr.get(chave, null)

@@ -17,6 +17,7 @@ var barra: Barra
 var toque: Toque  # só no celular
 var mochila: Mochila
 var tela_maquina: TelaMaquina
+var tela_diario: TelaDiario
 var pausa: Pausa
 var _sol: DirectionalLight3D
 var _ambiente: Environment
@@ -79,6 +80,8 @@ func _ready() -> void:
 	tela_maquina = TelaMaquina.new()
 	tela_maquina.montar(jogador)
 	add_child(tela_maquina)
+	tela_diario = TelaDiario.new()  # depois da mochila: aberta por cima dela, recebe o Esc primeiro
+	add_child(tela_diario)
 	add_child(Relogio.new())
 	add_child(_clima)
 	add_child(Sons.new())
