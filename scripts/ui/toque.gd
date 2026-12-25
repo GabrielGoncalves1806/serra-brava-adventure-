@@ -13,6 +13,7 @@ const TECLAS := {"girar": KEY_R, "mochila": KEY_TAB, "camera": KEY_V, "pausa": K
 const ANDAR := {"mover_esquerda": Vector2.LEFT, "mover_direita": Vector2.RIGHT, "mover_frente": Vector2.UP, "mover_tras": Vector2.DOWN}
 
 static var usando := OS.has_feature("mobile") or "--toque" in OS.get_cmdline_user_args()
+static var _voltou_em := -1000  # ms
 static var mira := Vector2.ZERO  # o último dedo no mundo: na visão de cima é pra onde se aponta
 
 var jogador: Jogador
@@ -31,6 +32,13 @@ static func recuo() -> float:
 	var livre := Rect2(DisplayServer.get_display_safe_area())
 	var corte := maxf(livre.position.x, tela.x - livre.end.x)
 	return maxf(40.0, corte * maxf(1280.0 / tela.x, 720.0 / tela.y))
+
+# É o botão voltar do Android? Ele avisa duas vezes por aperto; só a primeira vale.
+static func voltou(oque: int) -> bool:
+	if oque != NOTIFICATION_WM_GO_BACK_REQUEST or Time.get_ticks_msec() - _voltou_em < 200:
+		return false
+	_voltou_em = Time.get_ticks_msec()
+	return true
 
 static func se_coloca(id: StringName) -> bool:
 	return id == &"terra" or id == Fiacao.FIO or Construcao.conhece(id)
@@ -53,7 +61,6 @@ func montar(barra: Barra) -> void:
 
 func _ready() -> void:
 	Input.emulate_mouse_from_touch = false
-	get_tree().quit_on_go_back = false
 	get_viewport().size_changed.connect(_ajeitar)
 	_ajeitar()
 
@@ -61,10 +68,9 @@ func _exit_tree() -> void:
 	_soltar_tudo()
 	get_window().content_scale_factor = 1.0
 	Input.emulate_mouse_from_touch = true
-	get_tree().quit_on_go_back = true
 
 func _notification(oque: int) -> void:
-	if oque == NOTIFICATION_WM_GO_BACK_REQUEST:
+	if voltou(oque):
 		_tecla(KEY_ESCAPE)
 
 func _ajeitar() -> void:

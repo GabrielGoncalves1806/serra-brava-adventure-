@@ -52,6 +52,13 @@ func _ready() -> void:
 	add_child(Controle.new())
 	_mostrar(_inicio)
 
+func _notification(oque: int) -> void:
+	if Toque.voltou(oque):
+		if _inicio.visible:
+			get_tree().quit()
+		else:
+			_mostrar(_inicio)
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and not _inicio.visible:
 		if opcoes.visible:
