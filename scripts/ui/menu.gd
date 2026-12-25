@@ -15,6 +15,7 @@ var _espera := ColorRect.new()
 
 func _ready() -> void:
 	Opcoes.carregar()
+	Estilo.aplicar()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Jogo.tempo = 0.0  # a música do menu é a de dia
 	_fundo()

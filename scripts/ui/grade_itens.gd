@@ -3,9 +3,11 @@ class_name GradeItens
 # A mochila do jogador: a grade em cima e a barra rápida separada embaixo. Cuida dos cliques; quem usa diz o que o Shift faz.
 
 signal rapido(i: int)  # Shift + clique
+signal apontou(id: StringName)  # o mouse está em cima deste item; &"" = nenhum
 
 var slots: Array[Slot] = []  # na ordem do inventário: 0..5 são a barra
 var _jogador: Jogador
+var sobre: StringName = &""  # item embaixo do mouse
 
 func _init(dono: Jogador, lado := 64) -> void:
 	_jogador = dono
@@ -15,15 +17,17 @@ func _init(dono: Jogador, lado := 64) -> void:
 	for i in Inventario.TAMANHO:
 		var s := Slot.new(lado, true)
 		s.clicado.connect(_clicar.bind(i))
+		s.mouse_entered.connect(_passou_por.bind(i))
+		s.mouse_exited.connect(func() -> void: _dizer(&""))
 		slots.append(s)
 		if i < Inventario.BARRA:
 			s.numerar(i + 1)
 			barra.add_child(s)
 		else:
 			resto.add_child(s)
-	add_child(_rotulo("Mochila"))
+	add_child(Estilo.rotulo("Mochila"))
 	add_child(resto)
-	add_child(_rotulo("Barra rápida"))
+	add_child(Estilo.rotulo("Barra rápida"))
 	add_child(barra)
 
 func _grade() -> GridContainer:
@@ -33,11 +37,13 @@ func _grade() -> GridContainer:
 	g.add_theme_constant_override("v_separation", 6)
 	return g
 
-func _rotulo(texto: String) -> Label:
-	var l := Label.new()
-	l.text = texto
-	l.modulate.a = 0.7
-	return l
+func _passou_por(i: int) -> void:
+	var s: Variant = _jogador.inventario.slots[i]
+	_dizer(&"" if s == null else s["id"])
+
+func _dizer(id: StringName) -> void:
+	sobre = id
+	apontou.emit(id)
 
 func _clicar(direito: bool, com_shift: bool, i: int) -> void:
 	if com_shift:

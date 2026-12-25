@@ -2,6 +2,7 @@ extends CanvasLayer
 class_name Mochila
 # Tab: inventário e todas as receitas. E numa estação: só as receitas dela.
 
+const AJUDA := "Clique pega e larga · Direito divide · Shift+clique troca de lado · 1 a 6 põe na barra"
 const CATEGORIAS := ["Todos", "Ferramentas", "Agricultura", "Construções", "Comida", "Materiais"]
 
 var jogador: Jogador
@@ -13,9 +14,16 @@ var abas := TabContainer.new()
 var _jornada := Jornada.new()
 var _titulo := Label.new()
 var _dica := Label.new()
+var _retrato := Retrato.new()
+var _medidores: Array[Medidor] = [
+	Medidor.new(Dados.icone(&"ui_vida"), Color("#ee4b5e"), Vector2(184, 16)),
+	Medidor.new(Dados.icone(&"assada"), Color("#f5a03a"), Vector2(184, 16)),
+	Medidor.new(Dados.icone(&"ui_folego"), Color("#5fcf74"), Vector2(184, 16)),
+]
 var _lista := VBoxContainer.new()
 var _estacao: StringName = &""
 var _categoria := "Todos"
+var _filtros: Dictionary = {}  # categoria -> Button
 var _grade: GradeItens
 
 func montar(dono: Jogador) -> void:
@@ -33,13 +41,14 @@ func montar(dono: Jogador) -> void:
 	centro.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(centro)
 	var painel := PanelContainer.new()
-	painel.custom_minimum_size = Vector2(720, 560)
+	painel.custom_minimum_size = Vector2(800, 600)
 	centro.add_child(painel)
 	var coluna := VBoxContainer.new()
 	painel.add_child(coluna)
 	var topo := HBoxContainer.new()
 	_titulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_titulo.add_theme_font_size_override("font_size", 22)
+	_titulo.add_theme_font_size_override("font_size", 26)
+	_titulo.add_theme_color_override("font_color", Estilo.OURO)
 	topo.add_child(_titulo)
 	topo.add_child(_botao("Fechar", fechar))
 	coluna.add_child(topo)
@@ -59,14 +68,46 @@ func montar(dono: Jogador) -> void:
 func _aba_inventario() -> Control:
 	var aba := VBoxContainer.new()
 	aba.name = "Inventário"
-	_grade = GradeItens.new(jogador)
+	aba.add_theme_constant_override("separation", 12)
+	var lados := HBoxContainer.new()
+	lados.alignment = BoxContainer.ALIGNMENT_CENTER
+	lados.add_theme_constant_override("separation", 34)
+	aba.add_child(lados)
+	lados.add_child(_coluna_do_boneco())
+	_grade = GradeItens.new(jogador, 72)
 	_grade.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_grade.rapido.connect(func(i: int) -> void: jogador.inventario.trocar_de_fileira(i))
+	_grade.apontou.connect(_descrever)
 	slots = _grade.slots
-	aba.add_child(_grade)
+	lados.add_child(_grade)
 	_dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_dica.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_dica.custom_minimum_size.y = 46
 	aba.add_child(_dica)
 	return aba
+
+func _coluna_do_boneco() -> Control:
+	var coluna := VBoxContainer.new()
+	coluna.add_theme_constant_override("separation", 14)
+	coluna.add_child(_retrato)
+	for m: Medidor in _medidores:
+		var folga := MarginContainer.new()  # o ícone fica pra fora da barra
+		folga.add_theme_constant_override("margin_left", 36)
+		folga.add_child(m)
+		coluna.add_child(folga)
+	return coluna
+
+# O que é o item: a descrição da receita dele, ou pra que serve.
+func _descrever(id: StringName) -> void:
+	if id == &"":
+		_dica.text = AJUDA
+		return
+	var item := Dados.item(id)
+	var serve := "Comida: clique esquerdo com ela na mão" if item.has("food") else ("Plante num canteiro" if item.has("seed") else "")
+	for r: Dictionary in Dados.receitas():
+		if r["saida"] == String(id) and r["desc"] != "" and serve == "":
+			serve = r["desc"]
+	_dica.text = Dados.nome(id) + ("" if serve == "" else ". " + serve)
 
 func _aba_oficina() -> Control:
 	var aba := VBoxContainer.new()
@@ -75,10 +116,15 @@ func _aba_oficina() -> Control:
 	busca.text_changed.connect(func(_t: String) -> void: _refazer_lista())
 	aba.add_child(busca)
 	var filtros := HFlowContainer.new()
+	var grupo := ButtonGroup.new()
 	for c: String in CATEGORIAS:
-		filtros.add_child(_botao(c, func() -> void:
+		var b := _botao(c, func() -> void:
 			_categoria = c
-			_refazer_lista()))
+			_refazer_lista())
+		b.toggle_mode = true
+		b.button_group = grupo
+		_filtros[c] = b
+		filtros.add_child(b)
 	aba.add_child(filtros)
 	rolagem.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -109,10 +155,12 @@ func _input(event: InputEvent) -> void:
 func abrir(estacao: StringName = &"") -> void:
 	_estacao = estacao
 	_categoria = "Todos"
+	_filtros[_categoria].button_pressed = true
 	busca.text = ""
 	_titulo.text = "Mochila" if estacao == &"" else Craft.ESTACOES[String(estacao)].trim_prefix("uma ").capitalize()
 	abas.current_tab = 0 if estacao == &"" else 1
 	visible = true
+	get_tree().set_group("so_jogando", "visible", false)
 	Jogo.pausar(true)
 	_jornada.atualizar()
 	_refazer_lista()
@@ -122,6 +170,7 @@ func fechar() -> void:
 	_guardar_o_preso()
 	visible = false
 	busca.release_focus()
+	get_tree().set_group("so_jogando", "visible", true)
 	Jogo.pausar(false)
 
 func _guardar_o_preso() -> void:
@@ -146,7 +195,11 @@ func _atualizar() -> void:
 	if not visible:
 		return
 	_grade.atualizar()
-	_dica.text = "Direito divide a pilha · Shift+clique troca de lado · 1 a 6 põe na barra"
+	_descrever(_grade.sobre)
+	_retrato.vestir(jogador.mao())
+	_medidores[2].max_value = jogador.estamina_max
+	for par: Array in [[0, jogador.status.vida], [1, jogador.status.fome], [2, jogador.estamina]]:
+		_medidores[par[0]].value = par[1]
 	var estacoes: Array = Jogo.construcao.estacoes_perto(jogador.corpo.position)
 	for c in cartoes:
 		c.atualizar(jogador.inventario, estacoes)

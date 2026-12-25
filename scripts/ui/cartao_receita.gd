@@ -10,6 +10,7 @@ var _materiais: Dictionary = {}  # id -> Label
 
 func _init(r: Dictionary) -> void:
 	receita = r
+	add_theme_stylebox_override("panel", Estilo.placa())
 	var linha := HBoxContainer.new()
 	linha.add_theme_constant_override("separation", 12)
 	linha.add_child(_icone(StringName(r["saida"]), 44))

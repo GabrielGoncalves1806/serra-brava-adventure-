@@ -6,6 +6,9 @@ var jogador: Jogador
 var slots: Array[Slot] = []
 var acao := Button.new()
 var mensagem := Label.new()
+var _na_mao := Label.new()  # o nome do item que acabou de ir pra mão
+var _mao: StringName = &""
+var _nome_some_em := 0.0
 var _mira := Label.new()
 var _vida := ProgressBar.new()
 var _dia := Label.new()
@@ -32,19 +35,31 @@ func montar(dono: Jogador) -> void:
 	acao.focus_mode = Control.FOCUS_NONE
 	acao.pressed.connect(func() -> void: jogador.interacao.interagir())
 	var linha := HBoxContainer.new()
+	linha.add_theme_constant_override("separation", 6)
 	for i in Inventario.BARRA:
-		var s := Slot.new()
+		var s := Slot.new(64)
+		s.numerar(i + 1)
 		s.pressed.connect(jogador.selecionar.bind(i))
 		slots.append(s)
 		linha.add_child(s)
+	var moldura := PanelContainer.new()
+	var placa := Estilo.placa()
+	placa.set_content_margin_all(7)
+	moldura.add_theme_stylebox_override("panel", placa)
+	moldura.add_child(linha)
+	Estilo.contorno(mensagem)
+	Estilo.contorno(_na_mao)
+	_na_mao.add_theme_font_size_override("font_size", 18)
+	for no: Control in [moldura, _na_mao]:  # com uma tela aberta, a barra já está nela
+		no.add_to_group("so_jogando")
 	_por(_mira, Control.PRESET_CENTER, 0)
 	_por(_vida, Control.PRESET_CENTER, 34)
 	_por(acao, Control.PRESET_CENTER, 70)
-	_por(mensagem, Control.PRESET_CENTER_BOTTOM, -105)
-	_por(linha, Control.PRESET_CENTER_BOTTOM, -20)
+	_por(mensagem, Control.PRESET_CENTER_BOTTOM, -136)
+	_por(_na_mao, Control.PRESET_CENTER_BOTTOM, -106)
+	_por(moldura, Control.PRESET_CENTER_BOTTOM, -16)
 	_dia.position = Vector2(16, 10)
-	_dia.add_theme_constant_override("outline_size", 5)
-	_dia.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
+	Estilo.contorno(_dia)
 	add_child(_dia)
 	_barra_folego.max_value = jogador.estamina_max
 	var y := 46
@@ -69,6 +84,10 @@ func _por(no: Control, ancora: Control.LayoutPreset, y: float) -> void:
 func atualizar() -> void:
 	for i in slots.size():
 		slots[i].mostrar(jogador.inventario.slots[i], i == jogador.selecionado)
+	if jogador.mao() != _mao:
+		_mao = jogador.mao()
+		_na_mao.text = "" if _mao == &"" else Dados.nome(_mao)
+		_nome_some_em = 1.8
 
 func avisar(texto: String) -> void:
 	mensagem.text = texto
@@ -78,6 +97,8 @@ func _process(dt: float) -> void:
 	_some_em -= dt
 	_dor.color.a = move_toward(_dor.color.a, 0.0, dt * 0.9)
 	mensagem.visible = _some_em > 0
+	_nome_some_em -= dt
+	_na_mao.modulate.a = clampf(_nome_some_em * 2.0, 0.0, 1.0)
 	var no := jogador.interacao.alvo()
 	acao.visible = no != null
 	if no != null:

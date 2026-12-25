@@ -2,7 +2,6 @@ extends CanvasLayer
 class_name TelaMaquina
 # O que tem dentro da máquina ou do baú, e a mochila embaixo. O item vai preso no mouse; Shift+clique manda direto.
 
-const AMARELO := Color("#ffd166")
 const VERDE := Color("#8fd694")
 
 var jogador: Jogador
@@ -32,15 +31,12 @@ func montar(dono: Jogador) -> void:
 	add_child(centro)
 	var painel := PanelContainer.new()
 	centro.add_child(painel)
-	var folga := MarginContainer.new()
-	for lado: String in ["left", "right", "top", "bottom"]:
-		folga.add_theme_constant_override("margin_" + lado, 16)
-	painel.add_child(folga)
 	var coluna := VBoxContainer.new()
 	coluna.add_theme_constant_override("separation", 12)
-	folga.add_child(coluna)
+	painel.add_child(coluna)
 	var topo := HBoxContainer.new()
-	_titulo.add_theme_font_size_override("font_size", 22)
+	_titulo.add_theme_font_size_override("font_size", 26)
+	_titulo.add_theme_color_override("font_color", Estilo.OURO)
 	_titulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	topo.add_child(_titulo)
 	a_mao.text = "Fundir à mão"
@@ -69,12 +65,6 @@ func montar(dono: Jogador) -> void:
 	Eventos.peca_aberta.connect(abrir)
 	Eventos.inventario_mudou.connect(_atualizar)
 
-func _rotulo(texto: String) -> Label:
-	var l := Label.new()
-	l.text = texto
-	l.modulate.a = 0.65
-	return l
-
 func abrir(e: Estrutura) -> void:
 	_estrutura = e
 	_titulo.text = String(e.dados()["nome"]).capitalize()
@@ -89,18 +79,19 @@ func abrir(e: Estrutura) -> void:
 		_montar_lado("Entra", Maquina.lista(e.tipo, "entra"))
 		var sai := Maquina.lista(e.tipo, "sai")
 		if not sai.is_empty():
-			var seta := _rotulo("→")
+			var seta := Estilo.rotulo("→")
 			seta.add_theme_font_size_override("font_size", 34)
 			_miolo.add_child(seta)
 			_montar_lado("Sai", sai)
 	a_mao.visible = e.dados().has("estacao")
 	visible = true
+	get_tree().set_group("so_jogando", "visible", false)
 	Jogo.pausar(true)
 	_atualizar()
 
 func _montar_lado(titulo: String, ids: Array[StringName]) -> void:
 	var coluna := VBoxContainer.new()
-	coluna.add_child(_rotulo(titulo))
+	coluna.add_child(Estilo.rotulo(titulo))
 	var linha := HBoxContainer.new()
 	for id in ids:
 		var s := Slot.new(72, true)
@@ -126,6 +117,7 @@ func fechar() -> void:
 	if not sobra.is_empty():
 		Jogo.drops.soltar(sobra["id"], sobra["n"], jogador.corpo.position + Vector3.UP, Interacao.ATRASO_LARGADO)
 	visible = false
+	get_tree().set_group("so_jogando", "visible", true)
 	Jogo.pausar(false)
 
 # Roda antes das outras telas: a mochila não abre por cima desta.
@@ -175,7 +167,7 @@ func _na_maquina(direito: bool, com_shift: bool, id: StringName, entra: bool) ->
 func _avisar(problema: String) -> void:
 	_atualizar()
 	if problema != "":
-		_dizer(problema, AMARELO)
+		_dizer(problema, Estilo.OURO)
 
 func _dizer(texto: String, cor: Color) -> void:
 	_estado.text = texto
@@ -198,4 +190,4 @@ func _atualizar() -> void:
 		dentro[i].mostrar({"id": _ids[i], "n": n} if n > 0 else null, i >= entram and n > 0, _ids[i])
 	var parada := Jogo.fabrica.motivo(_estrutura)
 	var andando := "Dando energia" if _estrutura.dados().has("fonte") else "Trabalhando"
-	_dizer(parada if parada != "" else andando, AMARELO if parada != "" else VERDE)
+	_dizer(parada if parada != "" else andando, Estilo.OURO if parada != "" else VERDE)

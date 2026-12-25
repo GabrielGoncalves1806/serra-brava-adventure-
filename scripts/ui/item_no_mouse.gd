@@ -22,8 +22,7 @@ func _init(dono: Jogador) -> void:
 	_conta.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_conta.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_conta.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	_conta.add_theme_constant_override("outline_size", 6)
-	_conta.add_theme_color_override("font_outline_color", Color.BLACK)
+	Estilo.contorno(_conta)
 	add_child(_figura)
 	add_child(_conta)
 

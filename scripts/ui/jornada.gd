@@ -117,10 +117,4 @@ static func icones(receitas: Array, titulo: String) -> Control:
 	return linha
 
 static func caixa(destaque: bool) -> StyleBoxFlat:
-	var c := StyleBoxFlat.new()
-	c.bg_color = Color(0.1, 0.12, 0.14, 0.75)
-	c.border_color = AMARELO if destaque else Color(1, 1, 1, 0.18)
-	c.set_border_width_all(2 if destaque else 1)
-	c.set_corner_radius_all(6)
-	c.set_content_margin_all(10)
-	return c
+	return Estilo.placa(destaque)

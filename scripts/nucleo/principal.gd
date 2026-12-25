@@ -23,6 +23,7 @@ var _ceu := ShaderMaterial.new()
 
 func _ready() -> void:
 	Opcoes.carregar()
+	Estilo.aplicar()
 	_luz()
 	if Jogo.semente == 0:
 		Jogo.semente = Salvar.semente_salva()

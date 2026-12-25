@@ -23,12 +23,8 @@ func _init(icone: Texture2D, cor: Color, tamanho := Vector2(190, 18)) -> void:
 
 # Mesmo estilo dos quadradinhos da barra de itens.
 static func pintar(barra: ProgressBar, cor: Color) -> void:
-	var fundo := StyleBoxFlat.new()
-	fundo.bg_color = Color(0.1, 0.12, 0.14, 0.75)
-	fundo.border_color = Color(1, 1, 1, 0.18)
-	fundo.set_border_width_all(1)
-	fundo.set_corner_radius_all(5)
-	fundo.set_expand_margin_all(2)
+	var fundo := Estilo.caixa(Estilo.BURACO, Estilo.BORDA_FRACA, 2, 6)
+	fundo.set_expand_margin_all(3)
 	barra.add_theme_stylebox_override("background", fundo)
 	var cheio := StyleBoxFlat.new()
 	cheio.bg_color = cor

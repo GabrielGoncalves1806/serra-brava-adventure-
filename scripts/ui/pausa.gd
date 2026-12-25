@@ -6,6 +6,7 @@ const MENU := "Salvar e ir pro menu"
 const SAIR := "Salvar e sair do jogo"
 
 var opcoes := TelaOpcoes.new()
+var _painel := PanelContainer.new()
 var _coluna := VBoxContainer.new()
 var _saidas: Dictionary = {}  # texto -> Button
 var _avisado := false  # já disse que não salvou
@@ -21,15 +22,15 @@ func _ready() -> void:
 	var centro := CenterContainer.new()
 	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(centro)
-	_coluna.custom_minimum_size.x = 240
-	centro.add_child(_coluna)
+	_coluna.custom_minimum_size.x = 260
+	_coluna.add_theme_constant_override("separation", 10)
+	_painel.add_child(_coluna)
+	centro.add_child(_painel)
 	opcoes.visible = false
-	opcoes.fechou.connect(func() -> void: _coluna.visible = true)
+	opcoes.fechou.connect(func() -> void: _painel.visible = true)
 	centro.add_child(opcoes)
-	var titulo := Label.new()
-	titulo.text = "Pausado"
+	var titulo := Estilo.titulo("Pausado", 28)
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	titulo.add_theme_font_size_override("font_size", 28)
 	_coluna.add_child(titulo)
 	for par: Array in [["Continuar", alternar], ["Opções", _abrir_opcoes], [MENU, _sair.bind(MENU)], [SAIR, _sair.bind(SAIR)]]:
 		var b := Button.new()
@@ -54,7 +55,7 @@ func alternar() -> void:
 		_saidas[texto].text = texto
 
 func _abrir_opcoes() -> void:
-	_coluna.visible = false
+	_painel.visible = false
 	opcoes.visible = true
 
 # Não conseguiu salvar: avisa e só sai no segundo clique.

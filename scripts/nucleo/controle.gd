@@ -131,11 +131,12 @@ func _mover_cursor(quanto: Vector2) -> void:
 		return
 	var antes := get_viewport().get_mouse_position()
 	var pra := (antes + quanto).clamp(Vector2.ZERO, get_viewport().get_visible_rect().size - Vector2.ONE)
-	Input.warp_mouse(pra)
+	get_viewport().warp_mouse(pra)
 	var e := InputEventMouseMotion.new()
-	e.position = pra
-	e.global_position = pra
-	e.relative = pra - antes
+	var escala := get_viewport().get_final_transform()  # o evento fala em pixels da janela
+	e.position = escala * pra
+	e.global_position = e.position
+	e.relative = escala.basis_xform(pra - antes)
 	e.button_mask = MOUSE_BUTTON_MASK_LEFT if _apertados.get(JOY_BUTTON_A) is InputEventMouseButton else 0  # arrastar barra de volume
 	Input.parse_input_event(e)
 
@@ -153,5 +154,5 @@ func _rolar(quanto: float, dt: float) -> void:
 		Input.parse_input_event(e)
 
 func _por_no_cursor(e: InputEventMouseButton) -> void:
-	e.position = get_viewport().get_mouse_position()
+	e.position = get_viewport().get_final_transform() * get_viewport().get_mouse_position()
 	e.global_position = e.position

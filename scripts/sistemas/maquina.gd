@@ -37,7 +37,9 @@ static func receitas(de: String) -> Array:
 # Tudo que pode entrar ("entra") ou sair ("sai"), sem repetir. É o que a tela mostra.
 static func lista(de: String, lado: String) -> Array[StringName]:
 	var ids: Array[StringName] = []
-	for r: Dictionary in receitas(de):
+	var todas := receitas(de)
+	todas.reverse()  # ela prefere a liga; na tela o minério vem primeiro
+	for r: Dictionary in todas:
 		for id: String in r[lado]:
 			if not ids.has(StringName(id)):
 				ids.append(StringName(id))

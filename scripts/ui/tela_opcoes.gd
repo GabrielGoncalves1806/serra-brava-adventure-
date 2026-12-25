@@ -17,14 +17,12 @@ var _grade := GridContainer.new()
 
 func _init() -> void:
 	custom_minimum_size.x = 460
-	add_theme_stylebox_override("panel", Jornada.caixa(false))
+	add_theme_stylebox_override("panel", Estilo.painel())
 	var coluna := VBoxContainer.new()
 	coluna.add_theme_constant_override("separation", 14)
 	add_child(coluna)
-	var titulo := Label.new()
-	titulo.text = "Opções"
+	var titulo := Estilo.titulo("Opções")
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	titulo.add_theme_font_size_override("font_size", 24)
 	coluna.add_child(titulo)
 	_grade.columns = 3
 	_grade.add_theme_constant_override("h_separation", 14)
