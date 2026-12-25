@@ -106,5 +106,5 @@ func test_nada_nasce_dentro_do_rio() -> bool:
 	for semente: int in SEMENTES:
 		var rio := Gerador.rio(semente)
 		for o: Dictionary in Gerador.objetos(semente, PackedByteArray()):
-			certo = certo and not rio.has(Vector2i(o["pos"].x, o["pos"].z))
+			certo = certo and (not rio.has(Vector2i(o["pos"].x, o["pos"].z)) or o["pos"].y < Mundo.NIVEL_AGUA - 3)  # embaixo dele tem caverna
 	return certo
