@@ -80,7 +80,8 @@ Por causa do co-op: a conta de energia, máquina e esteira fica num lugar só, s
 - [x] (D2) Objetivo recolhido numa linha.
 - [x] (D3) APK de teste pro Android. **Falta o teste num aparelho de verdade.**
 - [x] (D4) Qualidade de vídeo: Leve no celular, e medição no aparelho (15 quadros/s no do dono).
-- [ ] (D5) Pintura barata no Leve.
+- [x] (D5) Pintura barata no Leve: de 18,8 pra 24,4 quadros por segundo no aparelho do dono.
+- [x] (D6) Menos detalhe longe, no Leve: 38,4 no campo, 40,8 na mata, 48,8 na caverna. **Falta o dono jogar.**
 - [ ] Dividir pilha com o dedo; iPhone.
 
 ## M7b Biomas (feito em 24/12/2026, **falta o teste na mão do dono**; tarefas em `tarefas/I.md`; decidido em 24/12/2026: vem antes de caverna e ruína, que dependem do tamanho e do bioma)
