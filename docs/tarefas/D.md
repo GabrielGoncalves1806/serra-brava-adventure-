@@ -23,7 +23,7 @@ Pode mexer: `scripts/ui/painel_objetivo.gd`
 Fazer: o painel fica numa linha só, com o nome e quantos passos faltam. Abre sozinho por uns segundos quando algo muda, e depois recolhe. No celular, tocar abre e fecha. Vale no PC também, onde J continua mostrando tudo.
 
 ## D3 APK
-Pode mexer: `project.godot`, `export_presets.cfg`, `scripts/nucleo/Salvar.gd`, `scripts/nucleo/principal.gd`, `scripts/mundo/luz_do_ceu.gdshaderinc`, `scripts/mundo/modelo.gdshader`, `scripts/mundo/chao.gdshader`, `scripts/mundo/relva.gdshader`, `scripts/mundo/agua.gdshader`
+Pode mexer: `project.godot`, `export_presets.cfg`, `scripts/nucleo/Salvar.gd`, `scripts/ui/menu.gd`, `scripts/ui/toque.gd`, `scripts/nucleo/principal.gd`, `scripts/mundo/luz_do_ceu.gdshaderinc`, `scripts/mundo/modelo.gdshader`, `scripts/mundo/chao.gdshader`, `scripts/mundo/relva.gdshader`, `scripts/mundo/agua.gdshader`
 Fazer: gera um APK de teste com um comando, sempre deitado. Sair do app salva. O botão voltar do Android fecha a tela aberta ou pausa. No celular desenha com OpenGL, com a mesma cara do PC.
 Na mão: instale, jogue 10 minutos e veja se esquenta ou engasga.
 Não fazer: loja, ícone, iPhone.
