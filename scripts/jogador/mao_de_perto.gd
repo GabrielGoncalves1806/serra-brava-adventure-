@@ -41,10 +41,15 @@ var _anda := 0.0
 var _relogio := 0.0
 var _olhar := Vector2.ZERO
 var _atraso := Vector2.ZERO
+var luta: Golpe        # o de luta; null na segunda mão
+var _pose := PoseDeLuta.new(PoseDeLuta.PERTO)
+var _rastro := Rastro.new(CAMADA)
+var _em_pe := Quaternion()  # como o item fica no pulso parado
 
 func _init() -> void:
 	add_child(_raiz)
 	_raiz.add_child(_braco)
+	_raiz.add_child(_rastro)
 	_braco.add_child(_pulso)
 	var braco := Node3D.new()
 	braco.basis = Basis.looking_at(-BRACO).scaled(Vector3.ONE * 0.82)
@@ -110,6 +115,7 @@ func _trocar() -> void:
 	var giro: Vector3 = jeito["giro"] * PI / 180.0
 	var pose := (Basis(Vector3.BACK, giro.z) * Basis(Vector3.RIGHT, giro.x) * Basis(Vector3.UP, giro.y)).scaled(Vector3.ONE * jeito["tam"])
 	_item.transform = Transform3D(pose, -(pose * Vector3(0, jeito["segura"], 0)))
+	_em_pe = Quaternion(pose.orthonormalized())
 
 # golpe: 1 no começo, 0 quando terminou. olhar: giro e inclinação da câmera.
 func animar(dt: float, andando: bool, correndo: bool, golpe: float, olhar: Vector2, lente: float) -> void:
@@ -141,6 +147,19 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, olhar: Vecto
 		var leva := smoothstep(0.0, 0.25, _comendo) * smoothstep(0.0, 0.25, 1.0 - _comendo)
 		_braco.position = _braco.position.lerp(Vector3(0.06, -0.24 + sin(_comendo * 34.0) * 0.022, -0.5), leva)
 		_pulso.rotation.x += leva * 0.3
+
+	_pose.passar(dt, luta)
+	if _pose.peso > 0:
+		_lutar(smoothstep(0.0, 1.0, _pose.peso))
+	_rastro.passar(dt, _item, luta != null and luta.riscando())
+
+# O antebraço sai sempre do mesmo cotovelo, fora da tela; a lâmina vai aonde o golpe manda.
+func _lutar(quanto: float) -> void:
+	_braco.position = _braco.position.lerp(_pose.lugares[0], quanto)
+	var pro_cotovelo := LUGAR + BRACO - _braco.position
+	_braco.quaternion = _braco.quaternion.slerp(Quaternion(BRACO.normalized(), pro_cotovelo.normalized()), quanto)
+	if luta.jeito != Golpe.Jeito.SOCO:
+		_pulso.quaternion = _pulso.quaternion.slerp(_braco.quaternion.inverse() * _pose.lamina * _em_pe.inverse(), quanto)
 
 # p vai de 0 a 1. Desce depressa e volta devagar.
 func _bater(p: float) -> void:

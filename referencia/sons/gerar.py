@@ -114,6 +114,20 @@ def golpe_terra(v):
 def golpe_bicho(v):
     return soma(.26, (ruido(.2, 220, 1700) * cai(.2, .022), 0, .9), (desliza(.2, [(0, 150 - 12 * v), (.12, 68)]) * cai(.2, .045), 0, 1))
 
+def vento(v):
+    """A arma cortando o ar: sopro que sobe e desce de tom."""
+    s, k = .26, [1, 1.18, .84][v]
+    t = tempo(s)
+    pico = np.exp(-((t - .1) / .042) ** 2)
+    grave = ruido(s, 300 * k, 1100 * k) * np.exp(-((t - .1) / .06) ** 2)
+    return grave * .7 + ruido(s, 1300 * k, 4200 * k) * pico
+
+def lamina(v):
+    """O fio entrando: raspada curta de metal por cima da pancada."""
+    k = [1, 1.12][v]
+    return soma(.4, (ruido(.09, 2600, 9500) * cai(.09, .016), 0, .8), (ruido(.12, 300, 1500) * cai(.12, .02), .004, .8),
+        (ressoa(.4, [(2650 * k, .07, .4), (4180 * k, .05, .3), (6120 * k, .03, .2)]), 0, .3))
+
 def quebra(golpe, de, ate, tau, farelo):
     x = soma(.85, (golpe(0), 0, 1), (golpe(1), .045, .7), (golpe(0), .11, .5), (graos(.75, farelo, de, ate, tau), .04, .7))
     return x
@@ -293,7 +307,7 @@ def caverna(v):
     return x
 
 
-EFEITOS = {passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2,
+EFEITOS = {passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2, vento: 3, lamina: 2,
     quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
     pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1}
 LACOS = [fogo, agua, noite, roda, serra, motor, caverna]

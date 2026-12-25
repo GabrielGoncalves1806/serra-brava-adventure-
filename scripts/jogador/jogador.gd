@@ -31,10 +31,11 @@ var selecionado := 0
 var estamina := 14.0
 var _mira := Mira.new()
 var _tocha := Fogo.da_tocha()
+var _rastro := Rastro.new()  # o da 3ª pessoa
 var _cansado := false
 var _espera_golpe := 0.0
 var _espera_bloco := 0.0
-var golpe := Golpe.new()  # o de luta
+var golpe := Golpe.new(self)  # o de luta
 var _golpe := 0.0         # o de quebrar e cortar: 1 no começo, 0 no fim
 var _dir := Vector3.ZERO
 var _correndo := false
@@ -46,7 +47,9 @@ func montar(mundo: Mundo) -> void:
 	camera_rig.mundo = mundo
 	_mira.mundo = mundo
 	acoes.mundo = mundo
-	for no: Node in [camera_rig, contorno, _tocha, fiacao]:
+	boneco.luta = golpe
+	de_perto.luta = golpe
+	for no: Node in [camera_rig, contorno, _tocha, fiacao, _rastro]:
 		add_child(no)
 	esquerda.scale.x = -1.0
 	for no: Node in [de_perto, esquerda]:
@@ -137,13 +140,16 @@ func _process(dt: float) -> void:
 	_tocha.na_mao(mao() if na_direita else segunda())
 	var primeira := camera_rig.modo == CameraRig.Modo.PRIMEIRA
 	_tocha.rotation.y = camera_rig.rotation.y + PI if primeira else boneco.rotation.y
-	_tocha.position = onde + Basis(Vector3.UP, _tocha.rotation.y) * Vector3(-0.35 if primeira == na_direita else 0.35, 0, 0.35)
+	_tocha.position = onde + Basis(Vector3.UP, _tocha.rotation.y) * Vector3(-0.35 if na_direita else 0.35, 0, 0.35)
 	boneco.visible = not primeira
 	de_perto.visible = primeira
 	esquerda.visible = primeira and segunda() != &""
 	de_perto.animar(dt, _dir != Vector3.ZERO, _correndo, _golpe, Vector2(camera_rig.rotation.y, camera_rig.rotation.x), camera_rig.camera.fov)
 	if esquerda.visible:
 		esquerda.animar(dt, _dir != Vector3.ZERO, _correndo, 0.0, Vector2(-camera_rig.rotation.y, camera_rig.rotation.x), camera_rig.camera.fov)
+	_rastro.passar(dt, boneco.ferramenta, golpe.riscando() and not primeira)
+	golpe.tranco = move_toward(golpe.tranco, 0.0, dt * 9.0)
+	camera_rig.camera.rotation = Vector3(-0.012, 0, 0.014 if golpe.jeito == Golpe.Jeito.DIREITA else -0.014) * golpe.tranco
 	Frio.passar(self, dt)
 	if status.vida <= 0:
 		renascer()
@@ -177,42 +183,11 @@ func _mirar_bicho(origem: Vector3, dir: Vector3, alcance: float) -> void:
 	var perto := Vector2(falta.x, falta.z).length() - bicho.corpo.largura / 2.0 <= Acoes.alcance_em_bicho(mao())
 	alvo = {"bloco": Vector3i(bicho.corpo.position.floor()), "normal": Vector3i.ZERO, "objeto": null, "bicho": bicho} if perto else {}
 
-# Pra que lado a arma vai, no plano: pro bicho mirado ou pra onde ele olha.
-func rumo_do_golpe() -> Vector3:
-	var pra := Vector3.ZERO
-	if is_instance_valid(golpe.mirado):
-		pra = golpe.mirado.corpo.position - corpo.position
-	elif camera_rig.modo == CameraRig.Modo.CIMA:
-		pra = Vector3(alvo["bloco"]) + Vector3.ONE * 0.5 - corpo.position if not alvo.is_empty() else boneco.basis.z
-	elif Toque.apontando:
-		pra = camera_rig.raio_mira()["dir"]
-	pra.y = 0.0
-	return pra.normalized() if pra.length() > 0.05 else Basis(Vector3.UP, camera_rig._yaw) * Vector3.FORWARD
-
-# O golpe de luta e, se não pegou bicho nenhum, o que estava na frente.
-func _lutar(dt: float) -> void:
-	if golpe.ativo() and golpe.item != mao():
-		golpe.parar()
-	if not golpe.andar(dt):
-		return
-	var pegos := golpe.pegos(self)
-	for a in pegos:
-		acoes.golpear({"bloco": Vector3i(a.corpo.position.floor()), "normal": Vector3i.ZERO, "objeto": null, "bicho": a}, self, golpe.forca())
-	if not pegos.is_empty():
-		_espera_golpe += golpe.travar()
-	elif not golpe.em_bicho and not alvo.is_empty() and not alvo.has("bicho"):
-		var problema := acoes.golpear(alvo, self)
-		if problema != "":
-			Eventos.aviso.emit(problema)
-
-func _luta() -> bool:
-	return alvo.has("bicho") or Acoes.so_luta(mao()) or alvo.is_empty() and Dados.item(mao()).get("tool", "") == "spear"
-
 func _agir(dt: float) -> void:
 	_espera_golpe = maxf(0, _espera_golpe - dt)
 	_espera_bloco = maxf(0, _espera_bloco - dt)
 	_golpe = maxf(0, _golpe - dt / 0.35)
-	_lutar(dt)
+	_espera_golpe += golpe.agir(dt)
 	var problema := ""
 	# de cima o mouse é livre: clique na barra não é golpe
 	if camera_rig.modo == CameraRig.Modo.CIMA and not Toque.usando and get_viewport().gui_get_hovered_control() != null:
@@ -232,7 +207,7 @@ func _agir(dt: float) -> void:
 			and alvo.get("objeto") is Estrutura and alvo["objeto"].tipo == "canteiro":
 		_espera_golpe = ENTRE_GOLPES
 		problema = interacao.semear()
-	elif _espera_golpe <= 0 and Input.is_action_pressed("quebrar") and _luta():
+	elif _espera_golpe <= 0 and Input.is_action_pressed("quebrar") and golpe.e_luta():
 		golpe.comecar(mao(), alvo.get("bicho"))
 		_espera_golpe = golpe.dura
 	elif _espera_golpe <= 0 and Input.is_action_pressed("quebrar"):
@@ -273,8 +248,10 @@ func _mover_boneco(onde: Vector3, dt: float) -> void:
 	var olha := _dir
 	if _golpe > 0 and not alvo.is_empty():
 		olha = Vector3(alvo["bloco"]) + Vector3.ONE * 0.5 - corpo.position
+	if golpe.ativo():
+		olha = golpe.rumo()
 	if olha.x != 0 or olha.z != 0:
-		boneco.rotation.y = lerp_angle(boneco.rotation.y, atan2(olha.x, olha.z), minf(1.0, dt * 12.0))
+		boneco.rotation.y = lerp_angle(boneco.rotation.y, atan2(olha.x, olha.z), minf(1.0, dt * (24.0 if golpe.ativo() else 12.0)))
 	boneco.animar(dt, _dir != Vector3.ZERO, _correndo, _golpe, not corpo.no_chao)
 
 func id_save() -> StringName:

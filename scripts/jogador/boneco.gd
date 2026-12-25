@@ -31,6 +31,8 @@ var _passo := 0.0
 var _anda := 0.0
 var _corre := 0.0
 var _voa := 0.0
+var luta: Golpe                   # o de luta de quem é dono do boneco; null = não luta
+var _pose := PoseDeLuta.new(PoseDeLuta.CORPO)
 
 func montar() -> void:
 	corpo = _junta(self, 0, 0)
@@ -44,7 +46,7 @@ func montar() -> void:
 		rosto.append_array([[.03, .17, .2, k * .178, .25, -.05, CABELO], [.075, .048, .012, k * .08, .19, .162, "#f2ece2"],
 			[.036, .048, .012, k * .072, .19, .169, "#2a1c14"], [.095, .022, .012, k * .08, .248, .166, "#3a2418"]])
 	cabeca = _junta(tronco, 0, .64, rosto)
-	for k: int in [-1, 1]:
+	for k: int in [1, -1]:  # a frente é +Z, então a esquerda dele é +X
 		bracos.append(_junta(tronco, k * .285, .52, [[.14, .31, .16, 0, -.13, 0, CAMISA], [.155, .055, .175, 0, -.275, 0, CAMISA2]]))
 		cotovelos.append(_junta(bracos[-1], 0, -.3, [[.11, .27, .125, 0, -.13, 0, PELE], [.12, .11, .135, 0, -.32, .005, SOMBRA]]))
 		pernas.append(_junta(corpo, k * .11, .88, [[.17, .44, .19, 0, -.21, 0, CALCA], [.02, .13, .12, k * .09, -.2, 0, CALCA2]]))
@@ -103,7 +105,7 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, no_ar := fal
 		pernas[i].rotation.x = lado * s * _anda * lerpf(.55, .95, _corre)
 		joelhos[i].rotation.x = _anda * (.05 + maxf(0, -lado * c) * lerpf(.95, 1.7, _corre))
 		bracos[i].rotation.x = lado * (-s * braco + q * sin(_relogio * 1.3) * .045)
-		bracos[i].rotation.z = lado * (-.07 - q * ar * .018)
+		bracos[i].rotation.z = lado * (.07 + q * ar * .018)
 		cotovelos[i].rotation.x = cotovelo - _anda * maxf(0, lado * s) * .35
 	tronco.position.y = .88 + q * ar * .009
 	tronco.rotation = Vector3(_anda * lerpf(.05, .27, _corre), _anda * s * lerpf(.08, .15, _corre), 0)
@@ -116,7 +118,7 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, no_ar := fal
 		pernas[i].rotation.x = lerpf(pernas[i].rotation.x, -0.75 if i == 0 else 0.35, _voa)
 		joelhos[i].rotation.x = lerpf(joelhos[i].rotation.x, 0.95 if i == 0 else 0.55, _voa)
 		bracos[i].rotation.x = lerpf(bracos[i].rotation.x, -0.35, _voa)
-		bracos[i].rotation.z = lerpf(bracos[i].rotation.z, -lado * 0.55, _voa)
+		bracos[i].rotation.z = lerpf(bracos[i].rotation.z, lado * 0.55, _voa)
 	for i in 2:
 		if (_maos[i].get_child(0) as MeshInstance3D).mesh != null:
 			bracos[i].rotation.x = bracos[i].rotation.x * .5 - .2
@@ -126,7 +128,29 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, no_ar := fal
 		cotovelos[1].rotation.x = -.2 - sin(golpe * PI) * 1.05
 		tronco.rotation.y += (golpe - .5) * .35
 	for i in 2:
-		_maos[i].rotation.x = -cotovelos[i].rotation.x * .7
+		_maos[i].rotation = Vector3(-cotovelos[i].rotation.x * .7, 0, 0)
+	_pose.passar(dt, luta)
+	if _pose.peso > 0:
+		_lutar(smoothstep(0.0, 1.0, _pose.peso))
+
+const BRACO := [.3, .33]
+const PERNA := [.43, .45]
+
+# Por cima da pose de andar ou de ficar parado: quanto = 1, só o golpe.
+func _lutar(quanto: float) -> void:
+	var l := _pose.lugares
+	tronco.rotation = tronco.rotation.lerp(l[0], quanto)
+	cabeca.rotation = cabeca.rotation.lerp(Vector3(-l[0].x * .7, -l[0].y * .85, -l[0].z), quanto)  # o olho fica no bicho
+	corpo.position = corpo.position.lerp(l[1], quanto)
+	var no_tronco := (corpo.transform * tronco.transform).affine_inverse()
+	for i in 2:
+		var fora := 1.0 if i == 0 else -1.0
+		PoseDeLuta.alcancar(bracos[i], cotovelos[i], BRACO[0], BRACO[1], no_tronco * (l[3 - i] as Vector3), no_tronco.basis * Vector3(fora * .7, -.6, -.4), -1.0, quanto)
+		# andando, a perna é do passo
+		PoseDeLuta.alcancar(pernas[i], joelhos[i], PERNA[0], PERNA[1], (l[5 - i] as Vector3) - corpo.position, Vector3(fora * .15, 0, 1), 1.0, quanto * (1.0 - _anda) * (1.0 - _voa))
+	corpo.position.z *= 1.0 - _anda
+	var no_pulso := (corpo.transform * tronco.transform * bracos[1].transform * cotovelos[1].transform).basis.orthonormalized().inverse()
+	mao.quaternion = mao.quaternion.slerp(Quaternion(no_pulso * Basis(_pose.lamina) * PEGADA.inverse()), quanto)
 
 func equipar(id: StringName, segunda: StringName = &"") -> void:
 	_por_na_mao(ferramenta, id)

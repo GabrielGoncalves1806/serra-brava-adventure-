@@ -119,7 +119,7 @@ func _aplicar_pedido(pedido: Dictionary) -> String:
 		if alvo.has("bicho"):
 			var cansado := autor.estamina < SEM_FOLEGO
 			var forca: float = pedido["forca"]
-			(alvo["bicho"] as Animal).apanhar(dano_em_bicho(item) * forca * (0.5 if cansado else 1.0), autor.corpo.position, forca)
+			(alvo["bicho"] as Animal).apanhar(dano_em_bicho(item) * forca * (0.5 if cansado else 1.0), autor.golpe.de_onde(), forca)
 			return ""
 		var objeto: ObjetoMundo = alvo["objeto"]
 		if so_luta(item) and objeto.dados().has("vida"):

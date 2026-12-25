@@ -10,6 +10,8 @@ const MEDO := 5.8        # a que distância coelho e cervo disparam
 const SOSSEGA := 11.0    # e a que distância param de correr
 const BRABEZA_S := 12.0  # quanto dura a raiva do javali
 const EMPURRAO_S := 0.18
+const PISCA_S := 0.07
+const INCLINA_S := 0.32
 const PARTES := ["corpo", "cabeca", "perna_1", "perna_2", "perna_3", "perna_4"]
 # passeio e corrida em m/s; arisco = foge do jogador; carne = quantas solta
 const ESPECIES := {
@@ -43,6 +45,11 @@ var _partes: Dictionary = {}
 var _passo := 0.0
 var _ritmo := 0.0        # 0 = parado, 1 = correndo
 var _treme := 0.0
+var _trava := 0.0        # parado junto com a arma que acertou
+var _pisca := 0.0
+var _inclina := 0.0      # 1 = acabou de apanhar
+var _forca := 1.0
+static var _branco: StandardMaterial3D
 
 func dados() -> Dictionary:
 	return ESPECIES[especie]
@@ -80,6 +87,10 @@ func caixa() -> AABB:
 	return AABB(corpo.position - Vector3(lado / 2, 0, lado / 2), Vector3(lado, t.y, lado))
 
 func _physics_process(dt: float) -> void:
+	if _trava > 0:
+		_trava -= dt
+		_de = corpo.position
+		return
 	_pensa_em -= dt
 	_morde_em -= dt
 	_brabo = maxf(0.0, _brabo - dt)
@@ -162,12 +173,17 @@ func apanhar(dano: float, de: Vector3, forca := 1.0) -> void:
 	_empurrao = EMPURRAO_S * forca
 	_empurra_de = de
 	_treme = 0.25
+	_trava = 0.06 * forca
+	_pisca = PISCA_S
+	_inclina = 1.0
+	_forca = forca
 	Lascas.do_objeto(get_parent(), especie, corpo.position + Vector3(0, dados()["caixa"].y * 0.6, 0), _longe_de(de), vida <= 0)
 	Sons.golpe(especie, corpo.position, vida <= 0)
 	if vida <= 0:
 		Jogo.drops.soltar(&"carne", dados()["carne"], corpo.position + Vector3(0, 0.4, 0))
 		Jogo.drops.soltar(&"pele", dados()["pele"], corpo.position + Vector3(0.3, 0.4, 0.2))
 		morreu.emit(self)
+		BichoCaindo.tombar(self, _modelo, _longe_de(de))
 		queue_free()
 	elif dados()["arisco"]:
 		assustar(de)
@@ -223,4 +239,21 @@ func _process(dt: float) -> void:
 	var baixa := 0.75 + 0.1 * sin(_passo * 0.8) if estado == Estado.PASTA else -0.08
 	_partes["cabeca"].rotation.x = lerpf(_partes["cabeca"].rotation.x, baixa, minf(1.0, dt * 4.0))
 	_treme = maxf(0.0, _treme - dt)
-	_modelo.rotation.z = sin(_treme * 60.0) * _treme * 0.8
+	_inclina = maxf(0.0, _inclina - dt / INCLINA_S)
+	var tomba := _longe_de(_empurra_de).rotated(Vector3.UP, -_modelo.rotation.y) * sin(_inclina * PI) * 0.38 * _forca if _inclina > 0 else Vector3.ZERO
+	_modelo.rotation.x = tomba.z
+	_modelo.rotation.z = -tomba.x + sin(_treme * 60.0) * _treme * 0.4
+	_modelo.position.y += sin(_inclina * PI) * 0.12 * _forca
+	_piscar(dt)
+
+func _piscar(dt: float) -> void:
+	if _pisca <= 0:
+		return
+	_pisca -= dt
+	if _branco == null:
+		_branco = StandardMaterial3D.new()
+		_branco.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_branco.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_branco.albedo_color = Color(1, 0.92, 0.75, 0.05)
+	for m: MeshInstance3D in _partes.values():
+		m.material_overlay = _branco if _pisca > 0 else null

@@ -35,7 +35,7 @@ func _init() -> void:
 	_tela.add_child(sol)
 	var camera := Camera3D.new()
 	camera.fov = 32.0
-	camera.position = NO_ALTO + Vector3(0.24, 1.0, 4.4)  # o boneco um pouco pra esquerda: sobra lugar pra ferramenta
+	camera.position = NO_ALTO + Vector3(-0.24, 1.0, 4.4)  # o boneco um pouco pra direita: sobra lugar pra ferramenta
 	_tela.add_child(camera)
 	_boneco.montar()
 	_boneco.position = NO_ALTO
