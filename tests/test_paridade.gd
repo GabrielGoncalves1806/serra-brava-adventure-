@@ -67,7 +67,7 @@ func test_do_zero_ao_fim_sem_travar() -> bool:
 	Jogo.concluidos = []
 	return certo
 
-# O veio não volta (até as cavernas do M8): a ilha mais pobre tem que dar pra uma fábrica inteira, com folga.
+# O veio não volta: a ilha mais pobre, contando as cavernas, tem que dar pra uma fábrica inteira, com folga.
 const UMA_DE_CADA := {"machado3": 1, "picareta3": 1, "machado4": 1, "picareta4": 1, "oficina": 1, "roda_agua": 1, "serraria": 1,
 	"fio_cobre": 6, "poste": 4, "esteira": 10, "bau": 2, "gerador": 1, "bomba": 1, "calha": 8}
 const FABRICA_GRANDE := {"serraria": 1, "esteira": 20, "fio_cobre": 10}
@@ -100,9 +100,10 @@ func test_o_minerio_da_ilha_da_pra_fabrica() -> bool:
 	for semente: int in [1, 2, 3, 777, 12345, 99147, 99999]:
 		var tem := {"cobre": 0, "estanho": 0, "ferro": 0}
 		for o: Dictionary in Gerador.objetos(semente, PackedByteArray()):
-			if o["tipo"] is int:
-				var veio: String = Objetos.VEIOS[o["tipo"]]
-				tem[veio.trim_prefix("veio_")] += int(ObjetoMundo.TIPOS[veio]["solta"].values()[0])
+			var veio: String = Objetos.VEIOS[o["tipo"]] + o.get("riqueza", "") if o["tipo"] is int else o["tipo"]
+			if veio.begins_with("veio_"):
+				var solta: Dictionary = ObjetoMundo.TIPOS[veio]["solta"]
+				tem[solta.keys()[0]] += int(solta.values()[0])
 		for m: String in tem:
 			if uma[m] * 3 > tem[m] * 2 or cru[m] > tem[m]:
 				print("semente ", semente, ", ", m, ": tem ", tem[m], ", uma de cada gasta ", uma[m], ", a fábrica grande ", cru[m])

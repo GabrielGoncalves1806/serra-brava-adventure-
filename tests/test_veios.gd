@@ -66,7 +66,7 @@ func test_picareta_certa_e_golpes_de_antes() -> bool:
 			certo = certo and recusou and v.vida == cheia
 		else:
 			var d: Drop = Jogo.drops.lista()[-1]
-			certo = certo and golpes == caso[2] and d.id == VEIOS[caso[0]] and d.n == 3
+			certo = certo and golpes == caso[2] and d.id == VEIOS[caso[0]] and d.n == 4
 		if not certo:
 			print(caso, " levou ", golpes, ", recusou: ", recusou)
 			break
