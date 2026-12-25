@@ -7,6 +7,8 @@ const TAMANHO := Vector2i(220, 300)
 var _boneco := Boneco.new()
 var _tela := SubViewport.new()
 
+const NO_ALTO := Vector3(0, 90, 0)  # longe do mapa da luz, que apagaria quem está "embaixo da terra"
+
 func _init() -> void:
 	add_theme_stylebox_override("panel", Estilo.slot("normal"))
 	var moldura := SubViewportContainer.new()
@@ -33,9 +35,10 @@ func _init() -> void:
 	_tela.add_child(sol)
 	var camera := Camera3D.new()
 	camera.fov = 32.0
-	camera.position = Vector3(0.24, 1.0, 4.4)  # o boneco um pouco pra esquerda: sobra lugar pra ferramenta
+	camera.position = NO_ALTO + Vector3(0.24, 1.0, 4.4)  # o boneco um pouco pra esquerda: sobra lugar pra ferramenta
 	_tela.add_child(camera)
 	_boneco.montar()
+	_boneco.position = NO_ALTO
 	_tela.add_child(_boneco)
 
 func vestir(mao: StringName, casaco: bool) -> void:

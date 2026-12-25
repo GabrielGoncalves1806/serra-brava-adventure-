@@ -114,6 +114,7 @@ func _process(dt: float) -> void:
 	_mover_boneco(onde, dt)
 	_tocha.visible = Dados.item(mao()).has("light")
 	_tocha.position = onde + Basis(Vector3.UP, boneco.rotation.y) * Vector3(0.35, 0, 0.35)
+	_tocha.rotation.y = boneco.rotation.y
 	boneco.visible = camera_rig.modo != CameraRig.Modo.PRIMEIRA
 	Frio.passar(self, dt)
 	if status.vida <= 0:

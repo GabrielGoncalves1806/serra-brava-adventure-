@@ -15,6 +15,10 @@ var _agua: Dictionary = {}
 var _sujos: Dictionary = {}      # mexeram neles: refaz já
 var _fila := PertoPrimeiro.new() # ainda não apareceram, ou o save trocou os blocos
 var _mar := ShaderMaterial.new()
+var _alturas: Image  # y do bloco mais alto de cada coluna: até onde a luz do dia desce
+var _luz: ImageTexture
+var _topo := PackedByteArray()  # como a ilha nasceu
+var _mexeu_na_luz := false
 
 func montar(semente: int = 12345, tudo := true) -> void:
 	mundo = Mundo.new()
@@ -24,6 +28,7 @@ func montar(semente: int = 12345, tudo := true) -> void:
 	_mapear_correnteza()
 	_mapear_agua()
 	_pintar_grama()
+	_medir_alturas(Terreno.da(semente).topo)
 	_fila.encher()
 	_montar_ate(INF if tudo else PertoPrimeiro.PERTO)
 	_mar_em_volta()
@@ -32,6 +37,7 @@ func montar(semente: int = 12345, tudo := true) -> void:
 
 func refazer_tudo() -> void:
 	_mapear_agua()
+	_medir_alturas(_topo)
 	_fila.encher()
 
 func terminar() -> void:
@@ -50,6 +56,9 @@ func pendentes() -> Array:
 	return todos.keys()
 
 func _process(_dt: float) -> void:
+	if _mexeu_na_luz:
+		_mexeu_na_luz = false
+		_luz.update(_alturas)
 	for c: Vector3i in _sujos:
 		_refazer(c)
 	_sujos.clear()
@@ -61,6 +70,7 @@ func _process(_dt: float) -> void:
 
 # Bloco na borda também muda a face do chunk vizinho.
 func _ao_mudar(p: Vector3i) -> void:
+	_medir_coluna(p.x, p.z)
 	if p.y == Mundo.NIVEL_AGUA:
 		_mapear_agua()
 	for d: Vector3i in [Vector3i.ZERO, Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.BACK]:
@@ -86,6 +96,26 @@ func _mapear_agua() -> void:
 	var camada := mundo.blocos.slice(Mundo.NIVEL_AGUA * area, (Mundo.NIVEL_AGUA + 1) * area)
 	_mar.set_shader_parameter("mapa", ImageTexture.create_from_image(
 		Image.create_from_data(Mundo.TAM.x, Mundo.TAM.z, false, Image.FORMAT_R8, camada)))
+
+func _medir_alturas(topo: PackedByteArray) -> void:
+	_topo = topo
+	var mapa := topo.duplicate()
+	for i in mapa.size():
+		if mapa[i] == 0:
+			mapa[i] = Mundo.NIVEL_AGUA - 1  # o fundo do mar e do rio
+	_alturas = Image.create_from_data(Mundo.TAM.x, Mundo.TAM.z, false, Image.FORMAT_R8, mapa)
+	_luz = ImageTexture.create_from_image(_alturas)
+	for mat: ShaderMaterial in [MalhaChunk.material_chao(), Malha.material(), Malha.material_polido()]:
+		mat.set_shader_parameter("alturas", _luz)
+	var colunas := {}  # onde o jogador já mexeu
+	for i: int in mundo.diferencas:
+		colunas[i % (Mundo.TAM.x * Mundo.TAM.z)] = true
+	for c: int in colunas:
+		_medir_coluna(c % Mundo.TAM.x, c / Mundo.TAM.x)
+
+func _medir_coluna(x: int, z: int) -> void:
+	_alturas.set_pixel(x, z, Color8(maxi(mundo.altura(x, z) - 1, 0), 0, 0))
+	_mexeu_na_luz = true
 
 # A cor da grama de cada bioma, borrada: um vira o outro em uns 6 m.
 func _pintar_grama() -> void:

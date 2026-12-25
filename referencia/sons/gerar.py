@@ -279,10 +279,24 @@ def motor(v):
     return x
 
 
+def caverna(v):
+    """Ar parado, um ronco longe e gotas com eco."""
+    s = 16
+    t = tempo(s)
+    x = .16 * ruido(s, 40, 160) * (.7 + .3 * np.sin(2 * np.pi * 2 * t / s)) + .03 * ruido(s, 300, 900)
+    for em in [1.1, 3.9, 4.35, 7.2, 9.8, 12.1, 12.7, 14.6]:
+        f = sorte.uniform(700, 1500)
+        pingo = borda(desliza(.09, [(0, f), (.03, f * 1.7), (.09, f * 1.5)]) * cai(.09, .018), .001, .02)
+        forca = sorte.uniform(.25, .6)
+        for k in range(6):  # o eco, cada vez mais fraco
+            por(x, pingo, (em + k * .19 + sorte.uniform(0, .02)) % s, forca * .52 ** k, True)
+    return x
+
+
 EFEITOS = {passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2,
     quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
     pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1}
-LACOS = [fogo, agua, noite, roda, serra, motor]
+LACOS = [fogo, agua, noite, roda, serra, motor, caverna]
 
 
 def gravar(x, destino, qualidade="4"):

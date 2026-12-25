@@ -28,6 +28,7 @@ const VOZES_SEM_LUGAR := 4
 const MARGEM := 13        # até quantos metros a água se ouve
 const MAR_DB := -2.0
 const NOITE_DB := -13.0
+const CAVERNA_DB := -7.0
 const MUDO := -70.0
 
 static var _vivo: Sons
@@ -39,6 +40,8 @@ var _vez_plana := 0
 var _ouvido := AudioListener3D.new()
 var _agua := laco("agua", MUDO, MARGEM * 2.0)
 var _noite := AudioStreamPlayer.new()
+var _caverna := AudioStreamPlayer.new()
+var _fundo := 0.0  # metros de rocha acima de quem ouve
 var _tem_agua := false
 var _procura_em := 0.0
 var _passadas := 0
@@ -62,10 +65,11 @@ func _ready() -> void:
 		_planas[i].bus = &"Efeitos"
 		_planas[i].process_mode = Node.PROCESS_MODE_ALWAYS
 		add_child(_planas[i])
-	_noite.stream = _continuo("noite")
-	_noite.bus = &"Efeitos"
-	_noite.volume_db = MUDO
-	add_child(_noite)
+	for par: Array in [[_noite, "noite"], [_caverna, "caverna"]]:
+		par[0].stream = _continuo(par[1])
+		par[0].bus = &"Efeitos"
+		par[0].volume_db = MUDO
+		add_child(par[0])
 	add_child(_agua)
 	add_child(_ouvido)
 	_ouvido.make_current()
@@ -146,11 +150,16 @@ func _process(dt: float) -> void:
 	if _procura_em <= 0:
 		_procura_em = 0.5
 		_achar_agua(j.corpo.position)
+		_fundo = Jogo.mundo.fundo(j.corpo.position + Vector3.UP)
 	_agua.volume_db = move_toward(_agua.volume_db, MAR_DB if _tem_agua else MUDO, dt * 40.0)
 	_agua.max_db = _agua.volume_db
-	_noite.volume_db = move_toward(_noite.volume_db, NOITE_DB if Relogio.e_noite() else MUDO, dt * 12.0)
-	if _noite.playing != (_noite.volume_db > MUDO):
-		_noite.playing = not _noite.playing
+	_continuar(_noite, NOITE_DB if Relogio.e_noite() and _fundo < 3.0 else MUDO, dt * (12.0 if _fundo < 3.0 else 40.0))
+	_continuar(_caverna, CAVERNA_DB if _fundo > 4.0 else MUDO, dt * 30.0)
+
+func _continuar(p: AudioStreamPlayer, volume: float, passo: float) -> void:
+	p.volume_db = move_toward(p.volume_db, volume, passo)
+	if p.playing != (p.volume_db > MUDO):
+		p.playing = not p.playing
 
 # O pé encosta no chão quando a perna está mais aberta (ver Boneco.animar).
 func _pisar(j: Jogador) -> void:
@@ -180,6 +189,6 @@ func _achar_agua(de: Vector3) -> void:
 			if d < perto and Jogo.mundo.bloco(c + Vector3i(x, 0, z)) == Mundo.Bloco.AGUA:
 				perto = d
 				onde = Vector3(c + Vector3i(x, 0, z)) + Vector3.ONE * 0.5
-	_tem_agua = perto <= MARGEM * MARGEM
+	_tem_agua = perto <= MARGEM * MARGEM and de.y > Mundo.NIVEL_AGUA - 3
 	if _tem_agua:
 		_agua.position = onde if _agua.volume_db <= MUDO else _agua.position.lerp(onde, 0.5)

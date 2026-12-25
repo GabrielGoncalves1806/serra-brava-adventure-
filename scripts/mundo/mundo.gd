@@ -70,6 +70,15 @@ func bioma(p: Vector3) -> int:
 		return Terreno.Bioma.CAMPO  # mundo montado à mão, sem ilha
 	return biomas[x + z * TAM.x] if x >= 0 and z >= 0 and x < TAM.x and z < TAM.z else Terreno.Bioma.MAR
 
+# Quantos metros de rocha tem em cima. 0 = vê o céu. A luz entra um pouco pelos lados, como no shader.
+func fundo(p: Vector3) -> float:
+	var menor := INF
+	for d: Vector2 in [Vector2.ZERO, Vector2(1.1, 0), Vector2(-1.1, 0), Vector2(0, 1.1), Vector2(0, -1.1)]:
+		menor = minf(menor, altura(floori(p.x + d.x), floori(p.z + d.y)) - p.y)
+		if menor <= 0.5:
+			return 0.0
+	return menor
+
 # Onde se começa e se acorda.
 func comeco() -> Vector3:
 	return Vector3(MEIO + 0.5, altura(MEIO, MEIO), MEIO + 0.5)

@@ -2,6 +2,8 @@ shader_type spatial;
 // Textura pixelada do chão, calculada pela posição no mundo: 16 pixels por bloco, sem imagem.
 // COLOR.rgb = cor do bloco. COLOR.a = id do bloco, + 16 se não tem bloco em cima.
 
+#include "res://scripts/mundo/luz_do_ceu.gdshaderinc"
+
 uniform sampler2D tintas : filter_linear, repeat_disable, hint_default_white;  // cor da grama de cada bioma, pela metade
 const float LADO = 256.0;  // Mundo.TAM.x
 const int NEVE = 9;
@@ -110,4 +112,6 @@ void fragment() {
 	}
 	ALBEDO = pra_linear(clamp(cor, 0.0, 1.0));
 	ROUGHNESS = aspero;
+	AO = ceu(lugar);
+	AO_LIGHT_AFFECT = 0.0;
 }

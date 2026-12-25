@@ -2,8 +2,8 @@ extends RefCounted
 class_name Malha
 # Junta faces de caixas numa malha só, com cor por vértice. Serve pro chão e pros modelos.
 
-static var _material: StandardMaterial3D
-static var _polido: StandardMaterial3D
+static var _material: ShaderMaterial
+static var _polido: ShaderMaterial
 static var _aceso: StandardMaterial3D
 
 var _vertices := PackedVector3Array()
@@ -11,25 +11,25 @@ var _normais := PackedVector3Array()
 var _cores := PackedColorArray()
 var _indices := PackedInt32Array()
 
-static func material() -> StandardMaterial3D:
+static func material() -> ShaderMaterial:
 	if _material == null:
-		_material = StandardMaterial3D.new()
-		_material.vertex_color_use_as_albedo = true
-		_material.vertex_color_is_srgb = true
-		_material.roughness = 1.0
+		_material = ShaderMaterial.new()
+		_material.shader = load("res://scripts/mundo/modelo.gdshader")
 	return _material
 
 # Cristal, metal e fruta: o mesmo material, com brilho.
-static func material_polido() -> StandardMaterial3D:
+static func material_polido() -> ShaderMaterial:
 	if _polido == null:
 		_polido = material().duplicate()
-		_polido.roughness = 0.35
+		_polido.set_shader_parameter("aspereza", 0.35)
 	return _polido
 
 # Brasa: não depende de luz e passa do branco, pra pegar o brilho (glow) do ambiente.
 static func material_aceso() -> StandardMaterial3D:
 	if _aceso == null:
-		_aceso = material().duplicate()
+		_aceso = StandardMaterial3D.new()
+		_aceso.vertex_color_use_as_albedo = true
+		_aceso.vertex_color_is_srgb = true
 		_aceso.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		_aceso.albedo_color = Color(2.0, 2.0, 2.0)
 	return _aceso
@@ -52,7 +52,7 @@ func face(canto: Vector3, tamanho: Vector3, f: Dictionary, cor: Color, giro := B
 		_indices.push_back(base + i)
 
 # Com `junto`, entra como mais uma superfície da malha que já existe.
-func fechar(junto: ArrayMesh = null, mat := material()) -> ArrayMesh:
+func fechar(junto: ArrayMesh = null, mat: Material = material()) -> ArrayMesh:
 	if _vertices.is_empty():
 		return junto
 	var arrays := []

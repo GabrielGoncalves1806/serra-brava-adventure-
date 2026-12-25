@@ -42,6 +42,12 @@ func soltar_fumaca(sim: bool) -> void:
 static func da_tocha() -> Fogo:
 	var f := Fogo.new()
 	f._acender(Vector3(0, 1.75, 0), 2.3, 11.0)
+	var rebote := OmniLight3D.new()  # a luz que volta das paredes: sem ela, de costas o boneco é um vulto preto
+	rebote.position = Vector3(-0.9, 2.1, -1.5)
+	rebote.light_color = Color("#ffb060")
+	rebote.light_energy = 0.45
+	rebote.omni_range = 3.2
+	f.add_child(rebote)
 	return f
 
 func _acender(onde: Vector3, forca: float, alcance: float) -> void:
