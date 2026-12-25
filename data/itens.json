@@ -95,6 +95,14 @@
   },
   "tocha": {
     "n": "Tocha",
+    "light": 1,
+    "quente": 1
+  },
+  "cristal": {
+    "n": "Cristal"
+  },
+  "lampiao": {
+    "n": "Lampião de cristal",
     "light": 1
   },
   "cerca": {

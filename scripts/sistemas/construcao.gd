@@ -23,13 +23,16 @@ func montar(mundo: Mundo) -> void:
 	_fantasma.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_fantasma.visible = false
 	add_child(_fantasma)
+	Eventos.bloco_mudou.connect(_ao_mudar_bloco)
 
 static func conhece(id: StringName) -> bool:
 	return Estrutura.ESTRUTURAS.has(String(id))
 
 # Quem mirou numa célula quer a construção onde? Grande cresce pro lado oposto de quem coloca;
 # a de água desce até o rio e se vira pra correnteza. Devolve {p: menor canto, dir}.
-func encaixe(id: StringName, mirada: Vector3i, dir: int, de: Vector3) -> Dictionary:
+func encaixe(id: StringName, mirada: Vector3i, dir: int, de: Vector3, face := Vector3i.UP) -> Dictionary:
+	if Estrutura.ESTRUTURAS[String(id)].has("parede"):
+		return {"p": mirada, "dir": 4 + LADOS.find(-face) if face.y == 0 else 0}
 	if Estrutura.ESTRUTURAS[String(id)].has("na_agua"):
 		if _mundo.bloco(mirada) == Mundo.Bloco.AR and _mundo.bloco(mirada + Vector3i.DOWN) == Mundo.Bloco.AGUA:
 			mirada += Vector3i.DOWN
@@ -52,6 +55,8 @@ func _tem_agua(c: Vector3i) -> bool:
 
 # "" = pode. p é o menor canto.
 func pode_colocar(id: StringName, p: Vector3i, dir := 0) -> String:
+	if dir >= 4:  # presa na parede
+		return _celula_livre(p, false) if _mundo.solido(p + LADOS[dir - 4]) else "Precisa de uma parede"
 	var t := Estrutura.tamanho(id, dir)
 	var na_agua: bool = Estrutura.ESTRUTURAS[String(id)].has("na_agua")
 	if Estrutura.ESTRUTURAS[String(id)].has("na_beira") and not LADOS.any(func(d: Vector3i) -> bool: return _tem_agua(p + d)):
@@ -102,6 +107,15 @@ func _erguer(id: StringName, p: Vector3i, dir: int) -> void:
 	_anotar_fogueiras()
 	entrou.emit(e)
 
+# Tocha e lampião caem quando somem com o que segura eles.
+func _ao_mudar_bloco(p: Vector3i) -> void:
+	if _mundo.solido(p):
+		return
+	for d: Vector3i in LADOS + [Vector3i.UP]:
+		var e := em(p + d)
+		if e != null and e.dados().has("parede") and (p == e.celula + LADOS[e.giro - 4] if e.giro >= 4 else d == Vector3i.UP):
+			quebrar(e.celula)
+
 # Tira do mundo e devolve o item no chão.
 func quebrar(p: Vector3i) -> void:
 	var e := em(p)
@@ -149,12 +163,11 @@ func _process(_dt: float) -> void:
 	if j == null or not conhece(j.mao()) or j.alvo.is_empty() or j.alvo["normal"] == Vector3i.ZERO:
 		return
 	var id := j.mao()
-	var onde := encaixe(id, j.alvo["bloco"] + j.alvo["normal"], giro, j.corpo.position)
+	var onde := encaixe(id, j.alvo["bloco"] + j.alvo["normal"], giro, j.corpo.position, j.alvo["normal"])
 	var t := Estrutura.tamanho(id, onde["dir"])
 	_fantasma.visible = true
 	_fantasma.mesh = Obras.obra(id)
-	_fantasma.position = Vector3(onde["p"]) + Vector3(t.x / 2.0, 0.01, t.z / 2.0)
-	_fantasma.rotation.y = onde["dir"] * PI / 2.0
+	_fantasma.transform = Transform3D(Basis(), Vector3(onde["p"]) + Vector3(t.x / 2.0, 0.01, t.z / 2.0)) * Estrutura.pose(id, onde["dir"])
 	_tinta.albedo_color = Color(0.3, 1, 0.4, 0.45) if pode_colocar(id, onde["p"], onde["dir"]) == "" else Color(1, 0.25, 0.2, 0.45)
 
 func id_save() -> StringName:

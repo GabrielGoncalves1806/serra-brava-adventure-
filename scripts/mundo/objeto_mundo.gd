@@ -31,6 +31,7 @@ const TIPOS := {
 	"graveto": {"nome": "graveto", "pega": "graveto", "caixa": Vector3(.8, .35, .8)},
 	"pedrinha": {"nome": "pedra", "pega": "pedra", "caixa": Vector3(.7, .35, .7)},
 	"cipo": {"nome": "cipó", "pega": "cipo", "caixa": Vector3(.8, .6, .8)},
+	"cristal_luz": {"nome": "cristal", "vida": 20, "altura": 1, "ferramenta": "pick", "exige": true, "tier": 2, "solta": {"cristal": 2}, "caixa": Vector3(.9, .9, .9)},
 	"cogumelo": {"nome": "cogumelo", "pega": "cogumelo", "renasce": true, "caixa": Vector3(.6, .4, .6)},
 	"flor_brejo": {"nome": "flor-lanterna", "pega": "flor_brejo", "renasce": true, "caixa": Vector3(.6, .6, .6)},
 }
@@ -75,18 +76,20 @@ func _visual() -> void:
 	if not dados().has("altura"):
 		m.visibility_range_end = SOME_DE_LONGE
 	if tipo == "flor_brejo":
-		m.add_child(_luzinha())
+		m.add_child(_luzinha(Color("#7df0d0"), 0.9, 3.2))
+	elif tipo == "cristal_luz":
+		m.add_child(_luzinha(Color("#8f7bff"), 1.8, 7.0))
 	if tipo == "arbusto":
 		_frutas = MeshInstance3D.new()
 		_frutas.mesh = Modelos.malha("frutas")
 		m.add_child(_frutas)
 
-func _luzinha() -> OmniLight3D:
+func _luzinha(cor: Color, forca: float, alcance: float) -> OmniLight3D:
 	var luz := OmniLight3D.new()
 	luz.position = Vector3(0, 0.55, 0.1)
-	luz.light_color = Color("#7df0d0")
-	luz.light_energy = 0.9
-	luz.omni_range = 3.2
+	luz.light_color = cor
+	luz.light_energy = forca
+	luz.omni_range = alcance
 	luz.distance_fade_enabled = true
 	luz.distance_fade_begin = 22.0
 	luz.distance_fade_length = 8.0

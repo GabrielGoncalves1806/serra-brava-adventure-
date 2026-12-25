@@ -29,6 +29,7 @@ const VEIOS_NO_FUNDO := [
 	[[0.040, 0.012], [[0.50, "veio_estanho"], [0.70, "veio_cobre"], [1.0, "veio_ferro"]], [[0.10, "_pobre"], [0.65, ""], [1.0, "_rico"]]],
 	[[0.045, 0.014], [[0.65, "veio_ferro"], [0.85, "veio_estanho"], [1.0, "veio_cobre"]], [[0.40, ""], [1.0, "_rico"]]],
 ]
+const CRISTAL := [0.0, 0.004, 0.022]  # chance por andar, só nas salas
 const POBRE_FORA := 0.75  # na superfície, quase todo veio é pobre
 const NA_NEVE := {"arvore": "pinheiro_neve", "pedra": "pedra_neve"}
 
@@ -139,6 +140,9 @@ static func _encher_cavernas(semente: int, c: Cavernas, resultado: Array) -> voi
 	for p in c.pisos:
 		var i := p.x + p.z * TAM + p.y * AREA
 		var andar: int = c.vazios[i]
+		if _hash(semente + p.y, p.x + 8000, p.z + 8000) < CRISTAL[andar] and c.na_sala(p):
+			resultado.append({"tipo": "cristal_luz", "pos": p})
+			continue
 		var sorte := _hash(semente + p.y, p.x + 5000, p.z + 5000)
 		var chance: Array = VEIOS_NO_FUNDO[andar][0]
 		if sorte > chance[0] or not c.vazios.has(i + 2 * AREA):

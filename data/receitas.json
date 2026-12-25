@@ -185,7 +185,20 @@
     "estacao": "",
     "requer_objetivo": "",
     "exige": null,
-    "desc": "Ilumina o caminho de noite"
+    "desc": "Ilumina na mão. Clique direito prende no chão ou na parede"
+  },
+  {
+    "id": "lampiao",
+    "saida": "lampiao",
+    "qtd": 1,
+    "custo": {
+      "cristal": 2,
+      "lingote_ferro": 1
+    },
+    "estacao": "workshop",
+    "requer_objetivo": "",
+    "exige": null,
+    "desc": "Ilumina bem mais longe que a tocha, na mão ou na parede. O cristal nasce no fundo das cavernas"
   },
   {
     "id": "casaco",

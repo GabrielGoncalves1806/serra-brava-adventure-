@@ -28,6 +28,8 @@ const ESTRUTURAS := {
 	"bomba": {"nome": "bomba", "vida": 6, "altura": 1, "ferramenta": "axe", "solta": {"bomba": 1},
 		"caixa": Vector3(.9, 1.15, .9), "na_beira": true, "fio": Vector3(0, 1.38, 0), "usa": true},
 	"calha": {"nome": "calha", "vida": 3, "ferramenta": "axe", "solta": {"calha": 1}, "caixa": Vector3(1, .32, 1)},
+	"tocha": {"nome": "tocha", "vida": 1, "ferramenta": "axe", "solta": {"tocha": 1}, "caixa": Vector3(.35, .75, .35), "parede": true},
+	"lampiao": {"nome": "lampião", "vida": 1, "ferramenta": "axe", "solta": {"lampiao": 1}, "caixa": Vector3(.4, .6, .4), "parede": true},
 	"canteiro": {"nome": "canteiro", "vida": 3, "ferramenta": "hoe", "solta": {}, "caixa": Vector3(1, .3, 1)},
 }
 
@@ -44,6 +46,15 @@ var _estagio := 0  # 1 = broto, 2 = meio, 3 = pronta
 
 func dados() -> Dictionary:
 	return ESTRUTURAS[tipo]
+
+# Como o modelo fica dentro da célula. dir 4 a 7 = preso na parede daquele lado, inclinado pra fora.
+static func pose(id: StringName, dir: int) -> Transform3D:
+	if dir < 4:
+		return Transform3D(Basis(Vector3.UP, dir * PI / 2.0), Vector3.ZERO)
+	var parede := Vector3(Construcao.LADOS[dir - 4])
+	if id == &"lampiao":  # pendurado, em pé
+		return Transform3D(Basis(), parede * 0.28 + Vector3(0, 0.3, 0))
+	return Transform3D(Basis(Vector3.UP.cross(-parede).normalized(), 0.45), parede * 0.42 + Vector3(0, 0.18, 0))
 
 # Células que ela ocupa, já girada.
 static func tamanho(id: StringName, dir: int) -> Vector3i:
@@ -82,11 +93,13 @@ func _visual() -> void:
 		_malha.add_child(Engenho.new(self))  # gira junto com ela
 	if tipo == "esteira":
 		add_child(Carga.new(self))
-	_malha.rotation.y = giro * PI / 2.0
+	_malha.transform = pose(StringName(tipo), giro)
 	add_child(_malha)
 	add_to_group("construcao")
 	if tipo == "fogueira":
 		add_child(Fogo.da_fogueira())
+	elif tipo in ["tocha", "lampiao"]:
+		_malha.add_child(Fogo.de_parede(tipo))
 	elif tipo == "fornalha":
 		fogo = Fogo.da_fornalha()
 		_malha.add_child(fogo)  # gira junto, com a boca
@@ -114,6 +127,8 @@ func texto_acao() -> String:
 		return "Pegar " + Dados.nome(em_cima).to_lower() if em_cima != &"" else ""
 	if tipo == "canteiro":
 		return "Colher " + cultura if crescimento() >= 1.0 else ""
+	if dados().has("parede"):
+		return "Pegar " + String(dados()["nome"])
 	if dados().has("estacao"):
 		return "Usar " + String(dados()["nome"])
 	return "Abrir " + String(dados()["nome"]) if dados().has("peca") else ""
@@ -128,12 +143,25 @@ func interagir(quem: Node = null) -> void:
 	if tipo == "esteira":
 		_pegar_de_cima(quem as Jogador if quem != null else Jogo.jogador)
 		return
+	if dados().has("parede"):
+		_recolher(quem as Jogador if quem != null else Jogo.jogador)
+		return
 	if quem != null and quem != Jogo.jogador:
 		return
 	if dados().has("peca") and not (dados().has("estacao") and _so_a_mao()):
 		Eventos.peca_aberta.emit(self)
 	elif dados().has("estacao"):
 		Eventos.estacao_aberta.emit(StringName(dados()["estacao"]))
+
+func _recolher(autor: Jogador) -> void:
+	if autor.inventario.adicionar(StringName(tipo), 1) > 0:
+		if autor == Jogo.jogador:
+			Eventos.aviso.emit("Mochila cheia")
+		return
+	if autor == Jogo.jogador:
+		Sons.tocar("pegar")
+	destruido.emit(self)
+	arrancar()
 
 func _pegar_de_cima(autor: Jogador) -> void:
 	var e: Esteira = Jogo.fabrica.peca(self)

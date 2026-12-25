@@ -18,6 +18,8 @@ const DE_OBJETO := {
 	"veio_ferro": ["#7b7981", "#e8ad8f", "#a8563a"],
 	"fogueira": ["#8f949b", "#553521", "#ff8a2e"],
 	"fornalha": PEDRA,
+	"cristal_luz": ["#8f7bff", "#c3b2ff", "#3a3550"],
+	"lampiao": ["#58626a", "#8f7bff"],
 	"gerador": ["#5f8a78", "#e07a34", "#454d54"],
 	"bomba": ["#5f8a78", "#e07a34", "#454d54"],
 	"esteira": ["#66717a", "#2f3438", "#ffcb3d"],

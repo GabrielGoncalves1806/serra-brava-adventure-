@@ -50,7 +50,8 @@ func _golpear_bloco(p: Vector3i, face: Vector3i, item: StringName) -> String:
 	var id := mundo.bloco(p)
 	if not Mundo.dentro(p) or not BLOCOS.has(id):
 		return ""
-	if mundo.ocupados.has(p + Vector3i.UP):
+	var em_cima: Variant = mundo.ocupados.get(p + Vector3i.UP)
+	if em_cima != null and not (em_cima is Estrutura and em_cima.giro >= 4):  # tocha de parede não atrapalha
 		return "Tem coisa em cima"
 	var info := Dados.item(item)
 	var picareta: int = info.get("tier", 0) if info.get("tool", "") == "pick" else 0
@@ -116,14 +117,14 @@ func _aplicar_pedido(pedido: Dictionary) -> String:
 	var face: Vector3i = pedido["face"]
 	if pedido["tipo"] == &"quebrar":
 		return _golpear_bloco(celula, face, item)
-	return _colocar(celula + face, item, autor, pedido["giro"])
+	return _colocar(celula + face, item, autor, pedido["giro"], face)
 
-func _colocar(p: Vector3i, item: StringName, autor: Jogador, giro: int) -> String:
+func _colocar(p: Vector3i, item: StringName, autor: Jogador, giro: int, face: Vector3i) -> String:
 	var construir := Construcao.conhece(item)
 	if item != &"terra" and not construir:
 		return ""
 	if construir:
-		var onde: Dictionary = Jogo.construcao.encaixe(item, p, giro, autor.corpo.position)
+		var onde: Dictionary = Jogo.construcao.encaixe(item, p, giro, autor.corpo.position, face)
 		var problema: String = Jogo.construcao.pode_colocar(item, onde["p"], onde["dir"])
 		if problema == "" and autor.inventario.remover(item, 1):
 			Jogo.construcao.colocar(item, onde["p"], onde["dir"])

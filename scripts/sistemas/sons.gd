@@ -20,6 +20,7 @@ const MATERIAL := {
 	"roda_agua": "madeira", "poste": "madeira", "serraria": "madeira", "bau": "madeira", "calha": "madeira",
 	"gerador": "metal", "bomba": "metal", "esteira": "metal",
 	"veio_cobre": "metal", "veio_estanho": "metal", "veio_ferro": "metal",
+	"tocha": "madeira", "lampiao": "metal", "cristal_luz": "metal",
 	"veio_cobre_pobre": "metal", "veio_cobre_rico": "metal", "veio_estanho_pobre": "metal", "veio_estanho_rico": "metal", "veio_ferro_pobre": "metal", "veio_ferro_rico": "metal",
 	"coelho": "bicho", "cervo": "bicho", "javali": "bicho", "lobo": "bicho",
 }

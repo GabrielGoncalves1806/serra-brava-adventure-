@@ -4,6 +4,7 @@ class_name Fogo
 
 var _luz := OmniLight3D.new()
 var _forca := 1.0
+var _treme := 1.0  # 0 = luz parada, de cristal
 var _vivo := 1.0  # a fornalha ligada queima mais forte
 
 static func da_fogueira() -> Fogo:
@@ -28,6 +29,30 @@ static func da_fornalha() -> Fogo:
 	f._fumaca(Vector3(0, 1.45, -0.06))
 	f.add_child(Sons.laco("fogo", -6.0, 14.0))
 	return f
+
+# Tocha e lampião colocados. Só os de perto fazem sombra, e os de longe apagam: dá pra encher a caverna deles.
+static func de_parede(tipo: String) -> Fogo:
+	var f := Fogo.new()
+	if tipo == "lampiao":
+		f._acender(Vector3(0, 0.3, 0), 1.7, 14.0)
+		f._luz.light_color = Color("#c3b2ff")
+		f._treme = 0.0
+	else:
+		f._acender(Vector3(0, 0.75, 0), 1.7, 9.5)
+	f._luz.shadow_enabled = true
+	f._luz.distance_fade_enabled = true
+	f._luz.distance_fade_begin = 30.0
+	f._luz.distance_fade_length = 10.0
+	f._luz.distance_fade_shadow = 12.0
+	return f
+
+# A luz na mão muda com o que se segura.
+func na_mao(id: StringName) -> void:
+	visible = Dados.item(id).has("light")
+	var fria := id == &"lampiao"
+	_luz.light_color = Color("#c9baff") if fria else Color("#ffb060")
+	_luz.omni_range = 15.0 if fria else 11.0
+	_treme = 0.0 if fria else 1.0
 
 # Só a fumaça, que acende e apaga junto com o motor.
 static func de_motor(onde: Vector3) -> Fogo:
@@ -61,7 +86,7 @@ func avivar(forte: bool, dt: float) -> void:
 	_vivo = move_toward(_vivo, 2.4 if forte else 1.0, dt * 1.5)
 
 func _process(_dt: float) -> void:
-	_luz.light_energy = _forca * _vivo * (1.0 + 0.2 * sin(Jogo.tempo * 11.0) + 0.1 * sin(Jogo.tempo * 23.0))
+	_luz.light_energy = _forca * _vivo * (1.0 + _treme * (0.2 * sin(Jogo.tempo * 11.0) + 0.1 * sin(Jogo.tempo * 23.0)))
 
 func _faisca(onde: Vector3) -> void:
 	var p := _particulas(onde, 9, 1.2, BoxMesh.new(), [[0.0, 1.0], [1.0, 0.0]])

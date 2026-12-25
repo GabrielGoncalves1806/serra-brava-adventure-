@@ -112,7 +112,7 @@ func _process(dt: float) -> void:
 	var onde := _de.lerp(corpo.position, Engine.get_physics_interpolation_fraction())
 	camera_rig.seguir(onde + OLHOS, dt)
 	_mover_boneco(onde, dt)
-	_tocha.visible = Dados.item(mao()).has("light")
+	_tocha.na_mao(mao())
 	_tocha.position = onde + Basis(Vector3.UP, boneco.rotation.y) * Vector3(0.35, 0, 0.35)
 	_tocha.rotation.y = boneco.rotation.y
 	boneco.visible = camera_rig.modo != CameraRig.Modo.PRIMEIRA
