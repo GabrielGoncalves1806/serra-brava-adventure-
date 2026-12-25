@@ -70,17 +70,11 @@ func _golpear_bloco(p: Vector3i, face: Vector3i, item: StringName) -> String:
 	Sons.golpe("pedra" if id in [Mundo.Bloco.PEDRA, Mundo.Bloco.RUINA] else ("terra" if macio else "metal"), meio, quebrou)
 	if quebrou:
 		_dano = 0
-		mundo.definir_bloco(p, Mundo.Bloco.AGUA if _agua_entra(p) else Mundo.Bloco.AR)
+		mundo.definir_bloco(p, Mundo.Bloco.AR)
 		if BLOCOS[id][2] > 0:
 			Jogo.drops.soltar(BLOCOS[id][1], BLOCOS[id][2], Vector3(p) + Vector3(0.5, 0.3, 0.5))
 			Eventos.extraiu.emit(BLOCOS[id][1])
 	return ""
-
-func _agua_entra(p: Vector3i) -> bool:
-	if p.y != Mundo.NIVEL_AGUA:
-		return false
-	return [Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.BACK].any(
-		func(d: Vector3i) -> bool: return mundo.bloco(p + d) == Mundo.Bloco.AGUA)
 
 # 1 = inteiro, 0 = quebrou. Pra barrinha na tela.
 func vida_restante(alvo: Dictionary) -> float:

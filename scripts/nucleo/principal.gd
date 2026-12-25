@@ -40,6 +40,9 @@ func _ready() -> void:
 	visao.montar(Jogo.semente, false)  # perto primeiro; o resto chega jogando
 	add_child(visao)
 	Jogo.mundo = visao.mundo
+	var agua := Agua.new()  # depois do mundo: o save dela conta com o dele
+	agua.montar(visao.mundo)
+	add_child(agua)
 	objetos = Objetos.new()
 	objetos.montar(visao.mundo, Jogo.semente, false)
 	add_child(objetos)

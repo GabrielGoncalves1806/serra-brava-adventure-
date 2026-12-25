@@ -2,11 +2,14 @@ extends Node
 class_name Mundo
 
 signal recarregado
+signal agua_mudou(p: Vector3i)  # entrou, secou ou mudou de força; o chão não muda
 
 const TAM := Vector3i(256, 64, 256)
 const MEIO := 128  # x e z do começo
 const CHUNK := 16
 const NIVEL_AGUA := 32
+const CAINDO := 8  # força da água que vem de cima
+const FONTE := 9   # rio, mar e poço: não acaba
 
 const ESCURO := 6.5     # metros de rocha em cima: daí pra baixo a luz do dia não chega (é o mesmo do shader)
 const SEM_SOL := 4      # camada de desenho do que está lá: o sol não toca nela, tocha e fogo sim
@@ -16,6 +19,7 @@ enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA, NEVE, 
 # Estado atual, na ordem de indice(). Leitura direta é pra quem percorre muito (malha).
 var blocos := PackedByteArray()
 var diferencas: Dictionary = {}  # índice -> id, só o que não é igual ao gerado
+var corrente: Dictionary = {}    # índice -> força, 1 a CAINDO; água que não está aqui é fonte
 var ocupados: Dictionary = {}    # Vector3i -> ObjetoMundo (árvore, cerca, graveto...)
 var biomas := PackedByteArray()  # Terreno.Bioma de cada coluna, x + z * TAM.x
 var rio: Dictionary = {}         # Vector2i(x, z) -> Vector2i da correnteza, como o gerador fez
@@ -35,12 +39,16 @@ func iniciar(gerado: PackedByteArray, novo_rio := {}, novos_biomas := PackedByte
 	_base = gerado
 	blocos = gerado.duplicate()
 	diferencas.clear()
+	corrente.clear()
 
 static func dentro(p: Vector3i) -> bool:
 	return p.x >= 0 and p.x < TAM.x and p.y >= 0 and p.y < TAM.y and p.z >= 0 and p.z < TAM.z
 
 static func indice(p: Vector3i) -> int:
 	return p.x + p.z * TAM.x + p.y * TAM.x * TAM.z
+
+static func lugar(i: int) -> Vector3i:
+	return Vector3i(i % TAM.x, i / (TAM.x * TAM.z), i / TAM.x % TAM.z)
 
 func bloco(p: Vector3i) -> int:
 	if dentro(p):
@@ -55,12 +63,30 @@ func definir_bloco(p: Vector3i, id: int) -> void:
 	var i := indice(p)
 	if blocos[i] == id:
 		return
+	corrente.erase(i)
+	_trocar(i, id)
+	Eventos.bloco_mudou.emit(p)
+
+func _trocar(i: int, id: int) -> void:
 	blocos[i] = id
 	if _base[i] == id:
 		diferencas.erase(i)
 	else:
 		diferencas[i] = id
-	Eventos.bloco_mudou.emit(p)
+
+# A força da água ali: 0 = não tem, 1 (rasa) a 7, CAINDO ou FONTE.
+func agua(p: Vector3i) -> int:
+	return corrente.get(indice(p), FONTE) if bloco(p) == Bloco.AGUA else 0
+
+# Só em célula sem bloco sólido. 0 seca.
+func por_agua(p: Vector3i, forca: int) -> void:
+	var i := indice(p)
+	if forca in [0, FONTE]:
+		corrente.erase(i)
+	else:
+		corrente[i] = forca
+	_trocar(i, Bloco.AR if forca == 0 else Bloco.AGUA)
+	agua_mudou.emit(p)
 
 func solido(p: Vector3i) -> bool:
 	var id := bloco(p)
@@ -129,13 +155,21 @@ func salvar() -> Dictionary:
 	for i in diferencas:
 		lista.append(i)
 		lista.append(diferencas[i])
-	return {"diferencas": lista}
+	var forcas: Array[int] = []
+	for i in corrente:
+		forcas.append(i)
+		forcas.append(corrente[i])
+	return {"diferencas": lista, "corrente": forcas}
 
 func carregar(d: Dictionary) -> void:
 	blocos = _base.duplicate()
 	diferencas.clear()
+	corrente.clear()
 	var lista: Array = d.get("diferencas", [])
 	for k in range(0, lista.size() - 1, 2):
 		blocos[int(lista[k])] = int(lista[k + 1])
 		diferencas[int(lista[k])] = int(lista[k + 1])
+	var forcas: Array = d.get("corrente", [])
+	for k in range(0, forcas.size() - 1, 2):
+		corrente[int(forcas[k])] = int(forcas[k + 1])
 	recarregado.emit()

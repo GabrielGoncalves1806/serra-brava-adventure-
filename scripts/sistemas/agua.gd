@@ -1,0 +1,140 @@
+extends Node
+class_name Agua
+# A regra da água, como a do Minecraft: cai primeiro, depois espalha até 7 blocos, e seca quando perde a fonte.
+# Só olha quem foi acordado: um bloco que muda acorda as vizinhas, e cada célula que muda acorda as dela.
+
+const PASSO_S := 0.25
+const POR_QUADRO := 160  # células
+const PROCURA := 4       # até onde, contando do vizinho, ela enxerga um buraco
+const LADOS: Array[Vector3i] = [Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.BACK]
+
+var _mundo: Mundo
+var _fila: Dictionary = {}          # Vector3i -> true, pro próximo passo
+var _agora: Array[Vector3i] = []    # o que falta deste passo
+var _espera := 0.0
+
+func montar(mundo: Mundo) -> void:
+	_mundo = mundo
+	add_to_group("persistente")
+	Eventos.bloco_mudou.connect(_acordar)
+
+func parada() -> bool:
+	return _fila.is_empty() and _agora.is_empty()
+
+func passo() -> void:
+	_comecar_passo()
+	_andar(_agora.size())
+
+func _physics_process(dt: float) -> void:
+	if parada():
+		return
+	_espera += dt
+	if _agora.is_empty() and _espera >= PASSO_S:
+		_espera = 0.0
+		_comecar_passo()
+	_andar(POR_QUADRO)
+
+func _comecar_passo() -> void:
+	_agora.append_array(_fila.keys())
+	_fila.clear()
+
+func _andar(quantas: int) -> void:
+	for k in mini(quantas, _agora.size()):
+		_cuidar(_agora.pop_back())
+
+func _acordar(p: Vector3i) -> void:
+	for q: Vector3i in [p, p + Vector3i.UP, p + Vector3i.DOWN, p + LADOS[0], p + LADOS[1], p + LADOS[2], p + LADOS[3]]:
+		if _mundo.agua(q) > 0:
+			_fila[q] = true
+
+func _por(p: Vector3i, forca: int) -> void:
+	_mundo.por_agua(p, forca)
+	_acordar(p)
+
+func _cuidar(p: Vector3i) -> void:
+	var forca := _mundo.agua(p)
+	if forca == 0:
+		return
+	if forca != Mundo.FONTE:
+		var nova := _quanto(p)
+		if nova != forca:
+			_por(p, nova)
+			forca = nova
+		if forca == 0:
+			return
+	var baixo := p + Vector3i.DOWN
+	if _entra(baixo):
+		_por(baixo, _quanto(baixo))
+	elif forca > 1 and (forca == Mundo.FONTE or _mundo.agua(baixo) == 0):
+		for d in _rumos(p):
+			if _entra(p + d):
+				_por(p + d, _quanto(p + d))
+
+# A força que a célula merece pelas vizinhas de agora.
+func _quanto(p: Vector3i) -> int:
+	var fontes := 0
+	var maior := 0
+	for d in LADOS:
+		var f := _mundo.agua(p + d)
+		fontes += 1 if f == Mundo.FONTE else 0
+		maior = maxi(maior, mini(f, Mundo.CAINDO))
+	var baixo := p + Vector3i.DOWN
+	if fontes >= 2 and (_mundo.solido(baixo) or _mundo.agua(baixo) == Mundo.FONTE):
+		return Mundo.FONTE
+	if _mundo.agua(p + Vector3i.UP) > 0:
+		return Mundo.CAINDO
+	return maxi(maior - 1, 0)
+
+# Célula vazia em que a água pode entrar.
+func _entra(p: Vector3i) -> bool:
+	return Mundo.dentro(p) and _mundo.bloco(p) == Mundo.Bloco.AR and not _mundo.ocupados.has(p)
+
+func _cai(p: Vector3i) -> bool:
+	return _entra(p) or _mundo.agua(p) > 0
+
+# Pra que lados espalha: os do buraco mais perto, ou todos se não tem nenhum por perto.
+func _rumos(p: Vector3i) -> Array[Vector3i]:
+	if not LADOS.any(func(d: Vector3i) -> bool: return _entra(p + d)):
+		return []
+	var veio := {}  # célula -> bits dos lados por onde se chega nela
+	for k in 4:
+		var q := p + LADOS[k]
+		if _entra(q) or _mundo.agua(q) in range(1, Mundo.FONTE):
+			veio[q] = 1 << k
+	var vistas := {p: true}
+	for longe in PROCURA + 1:
+		var acertou := 0
+		for q: Vector3i in veio:
+			vistas[q] = true
+			if _cai(q + Vector3i.DOWN):
+				acertou |= veio[q]
+		if acertou != 0:
+			var certos: Array[Vector3i] = []
+			for k in 4:
+				if acertou & (1 << k):
+					certos.append(LADOS[k])
+			return certos
+		var adiante := {}
+		for q: Vector3i in veio:
+			for d in LADOS:
+				var r := q + d
+				if not vistas.has(r) and (_entra(r) or _mundo.agua(r) in range(1, Mundo.FONTE)):
+					adiante[r] = adiante.get(r, 0) | veio[q]
+		veio = adiante
+	return LADOS
+
+func id_save() -> StringName:
+	return &"agua"
+
+func salvar() -> Dictionary:
+	var lista: Array[int] = []
+	for p: Vector3i in _fila.keys() + _agora:
+		lista.append(Mundo.indice(p))
+	return {"fila": lista}
+
+# Vem depois do mundo. A corrente toda acorda: se já estava assentada, nada muda.
+func carregar(d: Dictionary) -> void:
+	_fila.clear()
+	_agora.clear()
+	for i: Variant in d.get("fila", []) + _mundo.corrente.keys():
+		_fila[Mundo.lugar(int(i))] = true
