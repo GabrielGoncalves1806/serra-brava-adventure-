@@ -9,10 +9,14 @@ const VOLTA := 1.6
 const FOGE_DO_DIA := 5.0
 const SOME_DE_DIA := 18.0
 const MORDE_PRESA := 1.25
+const CHEIO_S := 120.0     # depois de comer, sem caçar
+const PERTO_DEMAIS := 8.0  # e nesse tempo só ataca gente daqui pra dentro
 
 var _presa: Animal
+var _cheio := 0.0
 
-func _decidir(_dt: float) -> Vector3:
+func _decidir(dt: float) -> Vector3:
+	_cheio = maxf(0.0, _cheio - dt)
 	var pessoa := Jogo.mais_perto(corpo.position)
 	if pessoa == null:
 		return Vector3.ZERO
@@ -30,6 +34,10 @@ func _decidir(_dt: float) -> Vector3:
 		foge_de = fogo
 		_presa = null
 		return _longe_de(fogo) * dados()["corrida"]
+	if _cheio > 0 and _ate(jogador).length() > PERTO_DEMAIS:
+		if estado == Estado.ATACA or estado == Estado.FOGE:
+			_pastar()
+		return _passear()
 	estado = Estado.ATACA
 	var quer := _cacar() if _presa != null else _investir()
 	if fogo != null and quer.normalized().dot(_longe_de(fogo)) < 0.3:
@@ -39,7 +47,7 @@ func _decidir(_dt: float) -> Vector3:
 func _farejar() -> void:
 	if _presa != null and (not is_instance_valid(_presa) or _presa.vida <= 0 or _ate(_presa.corpo.position).length() > DESISTE):
 		_presa = null
-	if _presa == null:
+	if _presa == null and _cheio <= 0:
 		var perto := FARO
 		for a: Animal in fauna.bichos:
 			if a.dados()["arisco"] and _ate(a.corpo.position).length() < perto:
@@ -51,6 +59,9 @@ func _cacar() -> Vector3:
 	if falta.length() < dados()["bote"]:
 		if _morde_em <= 0:
 			_morde_em = dados()["intervalo"]
-			_presa.apanhar(MORDE_PRESA, corpo.position)
+			_presa.apanhar(MORDE_PRESA, corpo.position, 1.0, false)
+			if _presa.vida <= 0:
+				_cheio = CHEIO_S
+				_presa = null
 		return Vector3.ZERO
 	return falta.normalized() * dados()["cacando"]

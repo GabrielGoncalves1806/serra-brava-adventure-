@@ -3,12 +3,14 @@ class_name Drop
 
 const RAIO_IMA := 1.5
 const VELOCIDADE_IMA := 7.0
+const ESTRAGA := {&"carne": 300.0}  # segundos no chão até sumir; o resto fica pra sempre
 const TAMANHO := 0.42  # a maior medida do modelo no chão
 
 var id: StringName
 var n := 1
 var atraso := 0.0
 var _queda := 0.0
+var _idade := 0.0
 var _visual := Node3D.new()
 
 func configurar(novo_id: StringName, quantos: int, atraso_coleta: float) -> void:
@@ -32,6 +34,10 @@ func _process(dt: float) -> void:
 
 func _physics_process(dt: float) -> void:
 	atraso = maxf(0, atraso - dt)
+	_idade += dt
+	if _idade >= ESTRAGA.get(id, INF):
+		queue_free()
+		return
 	if atraso <= 0:
 		var pessoas: Array[Pessoa] = Jogo.pessoas.duplicate()
 		if is_instance_valid(Jogo.jogador) and not pessoas.has(Jogo.jogador):

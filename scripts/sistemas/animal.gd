@@ -11,6 +11,8 @@ const SOSSEGA := 11.0    # e a que distância param de correr
 const BRABEZA_S := 12.0  # quanto dura a raiva do javali
 const EMPURRAO_S := 0.18
 const PISCA_S := 0.07
+const ESPACO := 1.2     # m que dois bichos deixam entre si, de meio a meio
+const ABRE := 6.0        # m/s com que se afastam
 const INCLINA_S := 0.32
 const PARTES := ["corpo", "cabeca", "perna_1", "perna_2", "perna_3", "perna_4"]
 # passeio e corrida em m/s; arisco = foge do jogador; carne = quantas solta
@@ -100,12 +102,13 @@ func _physics_process(dt: float) -> void:
 		quer = _longe_de(_empurra_de) * 7.0
 	quer = _desviar(quer, dt)
 	_de = corpo.position
-	corpo.mover(quer, dt)
+	var abre := _abrir_espaco()
+	corpo.mover(quer if _molha(corpo.position + abre * 0.2) else quer + abre, dt)
 	var andou := Vector2(corpo.position.x - _de.x, corpo.position.z - _de.z).length()
 	if quer.length() > 0.5 and andou < quer.length() * dt * 0.3 and _desvio <= 0:
 		_desvio = 0.7
 		_lado = -1.0 if fauna.sorte.randf() < 0.5 else 1.0
-	_ritmo = lerpf(_ritmo, clampf(quer.length() / 4.0, 0.0, 1.0), minf(1.0, dt * 8.0))
+	_ritmo = lerpf(_ritmo, clampf(maxf(quer.length(), abre.length()) / 4.0, 0.0, 1.0), minf(1.0, dt * 8.0))
 	if quer.length() > 0.1:
 		_virar(quer, dt)
 
@@ -167,8 +170,8 @@ func assustar(de: Vector3, espalhar := true) -> void:
 			if outro != self and outro.bando == bando and outro.estado != Estado.FOGE and _ate(outro.corpo.position).length() < 8.0:
 				outro.assustar(de, false)
 
-# forca: 1, ou mais no golpe forte, que empurra mais longe.
-func apanhar(dano: float, de: Vector3, forca := 1.0) -> void:
+# forca: 1, ou mais no golpe forte, que empurra mais longe. rende = false: quem matou comeu, não sobra nada.
+func apanhar(dano: float, de: Vector3, forca := 1.0, rende := true) -> void:
 	vida -= dano
 	_empurrao = EMPURRAO_S * forca
 	_empurra_de = de
@@ -180,8 +183,9 @@ func apanhar(dano: float, de: Vector3, forca := 1.0) -> void:
 	Lascas.do_objeto(get_parent(), especie, corpo.position + Vector3(0, dados()["caixa"].y * 0.6, 0), _longe_de(de), vida <= 0)
 	Sons.golpe(especie, corpo.position, vida <= 0)
 	if vida <= 0:
-		Jogo.drops.soltar(&"carne", dados()["carne"], corpo.position + Vector3(0, 0.4, 0))
-		Jogo.drops.soltar(&"pele", dados()["pele"], corpo.position + Vector3(0.3, 0.4, 0.2))
+		if rende:
+			Jogo.drops.soltar(&"carne", dados()["carne"], corpo.position + Vector3(0, 0.4, 0))
+			Jogo.drops.soltar(&"pele", dados()["pele"], corpo.position + Vector3(0.3, 0.4, 0.2))
 		morreu.emit(self)
 		BichoCaindo.tombar(self, _modelo, _longe_de(de))
 		queue_free()
@@ -199,6 +203,19 @@ func _ir_pra(p: Vector3) -> void:
 
 func _ate(p: Vector3) -> Vector3:
 	return Vector3(p.x - corpo.position.x, 0, p.z - corpo.position.z)
+
+# Ninguém fica dentro de ninguém: quanto mais perto do outro, mais força pra sair.
+func _abrir_espaco() -> Vector3:
+	var sai := Vector3.ZERO
+	for outro in fauna.bichos:
+		if outro == self or absf(outro.corpo.position.y - corpo.position.y) > corpo.altura:
+			continue
+		var d := -_ate(outro.corpo.position)
+		if d.length() < 0.01:  # nasceram no mesmo ponto: cada um pra um lado
+			var giro := float(fauna.bichos.find(self)) * 2.4
+			d = Vector3(cos(giro), 0, sin(giro)) * 0.01
+		sai += d.normalized() * maxf(0.0, 1.0 - d.length() / ESPACO)
+	return sai.limit_length() * ABRE
 
 func _longe_de(p: Vector3) -> Vector3:
 	var d := -_ate(p)
