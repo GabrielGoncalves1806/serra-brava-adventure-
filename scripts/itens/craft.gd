@@ -12,6 +12,17 @@ static func visiveis(concluidos: Array, estacao: StringName) -> Array:
 			ids.append(r["id"])
 	return ids
 
+# A ferramenta que a pessoa já tem, ou uma melhor do mesmo tipo, sai da lista. Na ponta do mouse ainda é dela.
+static func superada(receita: Dictionary, inv: Inventario) -> bool:
+	var saida := Dados.item(StringName(receita["saida"]))
+	if not saida.has("tool"):
+		return false
+	return (inv.slots + [inv.preso]).any(func(s: Variant) -> bool:
+		if s == null:
+			return false
+		var item := Dados.item(s["id"])
+		return item.get("tool", "") == saida["tool"] and int(item["tier"]) >= int(saida["tier"]))
+
 # "" = pode fabricar.
 static func motivo(receita: Dictionary, inv: Inventario, estacoes_perto: Array) -> String:
 	var saida := StringName(receita["saida"])

@@ -23,6 +23,7 @@ var _medidores: Array[Medidor] = [
 	Medidor.new(Dados.icone(&"ui_folego"), Color("#5fcf74"), Vector2(184, 16)),
 ]
 var _lista := VBoxContainer.new()
+var _vazio: Label
 var _estacao: StringName = &""
 var _categoria := "Todos"
 var _filtros: Dictionary = {}  # categoria -> Button
@@ -243,7 +244,10 @@ func _atualizar() -> void:
 	for par: Array in [[0, jogador.status.vida], [1, jogador.status.fome], [2, jogador.estamina]]:
 		_medidores[par[0]].value = par[1]
 	var estacoes: Array = Jogo.construcao.estacoes_perto(jogador.corpo.position)
-	for c in cartoes:
+	_vazio.visible = true
+	for c in cartoes:  # esconde em vez de recriar: a ferramenta que ele já tem sai, e a rolagem não pula
+		c.visible = not Craft.superada(c.receita, jogador.inventario)
+		_vazio.visible = _vazio.visible and not c.visible
 		c.atualizar(jogador.inventario, estacoes)
 
 func _refazer_lista() -> void:
@@ -258,10 +262,9 @@ func _refazer_lista() -> void:
 			c.pedido.connect(_fabricar)
 			cartoes.append(c)
 			_lista.add_child(c)
-	if cartoes.is_empty():
-		var vazio := Label.new()
-		vazio.text = "Nenhuma receita aqui."
-		_lista.add_child(vazio)
+	_vazio = Label.new()
+	_vazio.text = "Nenhuma receita aqui."
+	_lista.add_child(_vazio)
 	_atualizar()
 
 func _fabricar(receita: Dictionary) -> void:

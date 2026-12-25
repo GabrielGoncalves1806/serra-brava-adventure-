@@ -8,14 +8,16 @@ const SEM_FOLEGO := 0.7  # abaixo disto, metade do dano em bicho
 const BLOCOS := {
 	Mundo.Bloco.GRAMA: [3, &"terra", 1, 0],
 	Mundo.Bloco.TERRA: [3, &"terra", 1, 0],
-	Mundo.Bloco.PEDRA: [6, &"pedra", 1, 0],
-	Mundo.Bloco.RUINA: [10, &"pedra", 1, 1],
+	Mundo.Bloco.PEDRA: [120, &"pedra", 1, 0],
+	Mundo.Bloco.RUINA: [150, &"pedra", 1, 1],
 	Mundo.Bloco.NEVE: [2, &"", 0, 0],  # derrete na mão
 	Mundo.Bloco.LAMA: [3, &"terra", 1, 0],
 	Mundo.Bloco.COBRE: [24, &"cobre", 3, 2],
 	Mundo.Bloco.ESTANHO: [26, &"estanho", 3, 2],
 	Mundo.Bloco.FERRO: [30, &"ferro", 3, 3],
 }
+# Pedra e ruína têm conta própria, pra cada picareta nova valer: na pedra são 12 golpes sem ela, e 8, 5, 3 e 2 com as quatro.
+const DANO_NA_PEDRA := [10, 15, 24, 40, 60]  # por tier; 0 = sem picareta
 
 var mundo: Mundo
 var mao: StringName = &""  # id do item na mão
@@ -62,7 +64,8 @@ func _golpear_bloco(p: Vector3i, face: Vector3i, item: StringName) -> String:
 		_dano = 0
 	_bloco = p
 	_ultimo = Jogo.tempo
-	_dano += ObjetoMundo.DANO[picareta]
+	var na_pedra := id == Mundo.Bloco.PEDRA or id == Mundo.Bloco.RUINA
+	_dano += DANO_NA_PEDRA[picareta] if na_pedra else ObjetoMundo.DANO[picareta]
 	var meio := Vector3(p) + Vector3.ONE * 0.5
 	var quebrou: bool = _dano >= BLOCOS[id][0]
 	Lascas.do_bloco(mundo, id, meio + Vector3(face) * (0.35 if quebrou else 0.52), Vector3(face), quebrou)
