@@ -13,7 +13,9 @@ var mundo: Mundo
 var _chao: Dictionary = {}   # Vector3i do chunk -> MeshInstance3D
 var _fundo: Dictionary = {}  # as faces em que a luz do dia não chega
 var _agua: Dictionary = {}
+var _agua_funda: Dictionary = {}  # a de dentro da caverna; quase nenhum pedaço tem
 var _sujos: Dictionary = {}      # mexeram neles: refaz já
+var _molhados: Dictionary = {}   # só a água deles mudou
 var _fila := PertoPrimeiro.new() # ainda não apareceram, ou o save trocou os blocos
 var _mar := ShaderMaterial.new()
 var _alturas: Image  # y do bloco mais alto de cada coluna: até onde a luz do dia desce
@@ -22,6 +24,7 @@ var _alturas_perto: Image  # o menor topo entre a coluna e as oito em volta, pra
 var _luz_perto: ImageTexture
 var _topo := PackedByteArray()  # como a ilha nasceu
 var _mexeu_na_luz := false
+var _mexeu_na_margem := false
 
 func montar(semente: int = 12345, tudo := true) -> void:
 	mundo = Mundo.new()
@@ -36,6 +39,7 @@ func montar(semente: int = 12345, tudo := true) -> void:
 	_montar_ate(INF if tudo else PertoPrimeiro.PERTO)
 	_mar_em_volta()
 	Eventos.bloco_mudou.connect(_ao_mudar)
+	mundo.agua_mudou.connect(_ao_molhar)
 	mundo.recarregado.connect(refazer_tudo)
 
 func refazer_tudo() -> void:
@@ -66,9 +70,17 @@ func _process(_dt: float) -> void:
 		_mexeu_na_luz = false
 		_luz.update(_alturas)
 		_luz_perto.update(_alturas_perto)
+	if _mexeu_na_margem:
+		_mexeu_na_margem = false
+		_mapear_agua()
 	for c: Vector3i in _sujos:
 		_refazer(c)
+		_molhados.erase(c)
 	_sujos.clear()
+	if not _molhados.is_empty():  # um por quadro: numa enxurrada são vários a cada passo
+		var c: Vector3i = _molhados.keys()[0]
+		_molhados.erase(c)
+		_refazer_agua(c)
 	for i in POR_QUADRO:
 		var c := _fila.proximo()
 		if c == PertoPrimeiro.NENHUM:
@@ -79,11 +91,19 @@ func _process(_dt: float) -> void:
 func _ao_mudar(p: Vector3i) -> void:
 	_medir_coluna(p.x, p.z)
 	if p.y == Mundo.NIVEL_AGUA:
-		_mapear_agua()
+		_mexeu_na_margem = true
+	_ao_molhar(p)  # o canto da água olha também a diagonal
 	for d: Vector3i in [Vector3i.ZERO, Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.BACK]:
 		var v := p + d
 		if Mundo.dentro(v):
 			_sujos[Vector3i(v.x / Mundo.CHUNK, 0, v.z / Mundo.CHUNK)] = true
+
+func _ao_molhar(p: Vector3i) -> void:
+	for x in range(maxi(p.x - 1, 0) / Mundo.CHUNK, mini(p.x + 1, Mundo.TAM.x - 1) / Mundo.CHUNK + 1):
+		for z in range(maxi(p.z - 1, 0) / Mundo.CHUNK, mini(p.z + 1, Mundo.TAM.z - 1) / Mundo.CHUNK + 1):
+			var c := Vector3i(x, 0, z)
+			if _chao.has(c):  # quem ainda não apareceu nasce certo
+				_molhados[c] = true
 
 func _refazer(c: Vector3i) -> void:
 	_fila.falta.erase(Vector2i(c.x, c.z))
@@ -91,16 +111,30 @@ func _refazer(c: Vector3i) -> void:
 		_chao[c] = MeshInstance3D.new()
 		_fundo[c] = MeshInstance3D.new()
 		_fundo[c].layers = Mundo.SEM_SOL
-		_agua[c] = MeshInstance3D.new()
-		_agua[c].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_agua[c].material_override = _mar
+		_agua[c] = _no_da_agua(1)
 		add_child(_chao[c])
 		add_child(_fundo[c])
-		add_child(_agua[c])
 	var funda := Malha.new()
 	_chao[c].mesh = MalhaChunk.construir(mundo, c, _alturas_perto.get_data(), funda)
 	_fundo[c].mesh = funda.fechar(null, MalhaChunk.material_chao())
-	_agua[c].mesh = MalhaChunk.construir_agua(mundo, c)
+	_refazer_agua(c)
+
+func _no_da_agua(camada: int) -> MeshInstance3D:
+	var no := MeshInstance3D.new()
+	no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	no.material_override = _mar
+	no.layers = camada
+	add_child(no)
+	return no
+
+func _refazer_agua(c: Vector3i) -> void:
+	var funda := Malha.new()
+	_agua[c].mesh = MalhaAgua.construir(mundo, c, _alturas_perto.get_data(), funda)
+	var la_embaixo := funda.fechar()
+	if la_embaixo != null and not _agua_funda.has(c):
+		_agua_funda[c] = _no_da_agua(Mundo.SEM_SOL)
+	if _agua_funda.has(c):
+		_agua_funda[c].mesh = la_embaixo
 
 # O shader da água precisa saber onde tem terra, pro raso e pra espuma.
 func _mapear_agua() -> void:
@@ -119,7 +153,7 @@ func _medir_alturas(topo: PackedByteArray) -> void:
 	_luz = ImageTexture.create_from_image(_alturas)
 	_alturas_perto = Image.create_from_data(Mundo.TAM.x, Mundo.TAM.z, false, Image.FORMAT_R8, _menor_em_volta(mapa))
 	_luz_perto = ImageTexture.create_from_image(_alturas_perto)
-	for mat: ShaderMaterial in [MalhaChunk.material_chao(), Malha.material(), Malha.material_polido()]:
+	for mat: ShaderMaterial in [MalhaChunk.material_chao(), Malha.material(), Malha.material_polido(), _mar]:
 		mat.set_shader_parameter("alturas", _luz)
 		mat.set_shader_parameter("alturas_perto", _luz_perto)
 	var colunas := {}  # onde o jogador já mexeu
@@ -181,7 +215,7 @@ func _mar_em_volta() -> void:
 		Rect2(-longe, 0, longe, lado), Rect2(lado, 0, longe, lado),
 	]:
 		malha.face(Vector3(r.position.x, y - 1, r.position.y), Vector3(r.size.x, 1, r.size.y),
-			MalhaChunk.FACES[0], MalhaChunk._cor_bloco(Mundo.Bloco.AGUA, Vector3.UP))
+			MalhaChunk.FACES[0], MalhaAgua.PARADA)
 	var mar := MeshInstance3D.new()
 	mar.mesh = malha.fechar()
 	mar.material_override = _mar

@@ -4,7 +4,7 @@ class_name Agua
 # Só olha quem foi acordado: um bloco que muda acorda as vizinhas, e cada célula que muda acorda as dela.
 
 const PASSO_S := 0.25
-const POR_QUADRO := 160  # células
+const POR_QUADRO := 24   # células; mais que isto engasga o celular
 const PROCURA := 4       # até onde, contando do vizinho, ela enxerga um buraco
 const LADOS: Array[Vector3i] = [Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.BACK]
 

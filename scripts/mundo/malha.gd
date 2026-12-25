@@ -51,6 +51,16 @@ func face(canto: Vector3, tamanho: Vector3, f: Dictionary, cor: Color, giro := B
 	for i: int in [0, 1, 2, 0, 2, 3]:
 		_indices.push_back(base + i)
 
+# Quatro pontos em volta, na ordem de quem olha de frente, com uma cor em cada.
+func quadro(pontos: Array, normal: Vector3, cores: Array) -> void:
+	var base := _vertices.size()
+	for k in 4:
+		_vertices.push_back(pontos[k])
+		_normais.push_back(normal)
+		_cores.push_back(cores[k])
+	for i: int in [0, 1, 2, 0, 2, 3]:
+		_indices.push_back(base + i)
+
 # Com `junto`, entra como mais uma superfície da malha que já existe.
 func fechar(junto: ArrayMesh = null, mat: Material = material()) -> ArrayMesh:
 	if _vertices.is_empty():

@@ -120,13 +120,3 @@ static func _faixas(blocos: PackedByteArray, x0: int, z0: int) -> PackedByteArra
 			if furos < CHUNK:
 				faixas[(y + 1) * LARGURA + z - z0 + 1] = CHEIA if furos == 0 else MISTA
 	return faixas
-
-# Só o espelho d'água: um pouco abaixo do topo do bloco, visível onde tem ar em cima.
-static func construir_agua(mundo: Mundo, c: Vector3i) -> ArrayMesh:
-	var malha := Malha.new()
-	var y := Mundo.NIVEL_AGUA
-	for z in range(c.z * CHUNK, (c.z + 1) * CHUNK):
-		for x in range(c.x * CHUNK, (c.x + 1) * CHUNK):
-			if mundo.bloco(Vector3i(x, y, z)) == Mundo.Bloco.AGUA and not mundo.solido(Vector3i(x, y + 1, z)):
-				malha.face(Vector3(x, y, z), Vector3(1, ALTURA_AGUA, 1), FACES[0], _cor_bloco(Mundo.Bloco.AGUA, Vector3.UP))
-	return malha.fechar()

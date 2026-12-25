@@ -1,5 +1,7 @@
 shader_type spatial;
 // Água pixelada: ondinha, raso transparente e espuma na margem. Vale pro mapa e pro mar em volta.
+// O recado do MalhaAgua vem na cor: rg = pra onde a corrente vai, b = quanto a onda mexe, a = 1 fonte, 0,5 corrente na altura do rio, 0 mais embaixo.
+#include "res://scripts/mundo/luz_do_ceu.gdshaderinc"
 
 uniform sampler2D mapa : filter_nearest, repeat_disable;  // id do bloco no nível da água, 1 pixel por bloco
 uniform sampler2D correnteza : filter_linear, repeat_disable;  // pra onde o rio corre, 1 pixel por bloco
@@ -12,6 +14,10 @@ const vec3 COR_RASO = vec3(0.30, 0.70, 0.84);
 
 varying vec3 lugar;
 varying float raso;
+varying float claro;
+varying flat vec3 corrente;  // xy = pra onde, z = 1 se é corrente
+varying flat float no_rio;   // na altura do mapa: tem margem pra espuma
+varying flat vec3 lado;      // a normal do mundo
 
 bool terra(ivec2 c) {
 	if (c.x < 0 || c.y < 0 || c.x >= int(LADO) || c.y >= int(LADO)) {
@@ -84,15 +90,22 @@ void vertex() {
 	vec2 ate_borda = min(lugar.xz, LADO - lugar.xz);
 	float dentro = smoothstep(0.0, 3.0, min(ate_borda.x, ate_borda.y));
 	raso = (1.0 - smoothstep(0.0, RASO_ATE, margem(lugar.xz, 3))) * dentro;
-	VERTEX.y += dentro * 0.04 * (sin(lugar.x * 0.9 + TIME * 1.3) + sin(lugar.z * 1.1 - TIME));
+	corrente = vec3(COLOR.rg * 2.0 - 1.0, step(COLOR.a, 0.75));
+	no_rio = step(0.25, COLOR.a);
+	lado = NORMAL;
+	raso = max(raso, clamp((1.0 - COLOR.b) * 2.5, 0.0, 1.0));  // quanto mais rasa, mais clara, sem degrau de cor com o rio
+	claro = ceu(lugar);
+	VERTEX.y += COLOR.b * dentro * 0.04 * (sin(lugar.x * 0.9 + TIME * 1.3) + sin(lugar.z * 1.1 - TIME));
 }
 
 void fragment() {
-	vec2 grade = lugar.xz * 16.0;
+	bool caindo = lado.y < 0.4;  // de lado, o desenho desce
+	vec2 chapa = caindo ? vec2(lugar.x + lugar.z, -lugar.y) : lugar.xz;
+	vec2 grade = chapa * 16.0;
 	vec2 p = (floor(grade) + 0.5) / 16.0;
 	vec2 fino = fwidth(grade);
 	float perto = 1.0 - smoothstep(0.6, 2.5, max(fino.x, fino.y));
-	vec2 rumo = texture(correnteza, lugar.xz / LADO).rg;
+	vec2 rumo = caindo ? vec2(0.0, 1.6) : (corrente.z > 0.5 ? corrente.xy : texture(correnteza, lugar.xz / LADO).rg);
 	float corre = clamp(length(rumo) * 1.4, 0.0, 1.0);
 	rumo = corre > 0.01 ? normalize(rumo) : vec2(1.0, 0.0);
 	float o = superficie(p, rumo, corre);
@@ -101,16 +114,18 @@ void fragment() {
 	float crista = step(abs(o - 0.62), mix(0.018, 0.035, corre)) * perto;
 	cor += crista * mix(0.10, 0.22, corre);
 
-	float d = margem(p, 1);
+	float d = caindo || no_rio < 0.5 ? 9.0 : margem(p, 1);
 	float larga = 0.10 + 0.09 * sin(TIME * 1.1 + ruido(p * 0.6) * 6.0) + 0.16 * (o - 0.4);
 	float espuma = d < larga ? 1.0 : (abs(d - larga - 0.22) < 0.035 && o > 0.42 ? 0.55 : 0.0);
 	cor = mix(cor, vec3(0.93, 0.97, 1.0), espuma * 0.85);
 	opaco = max(opaco, espuma * 0.95);
 
 	vec3 inclina = vec3(superficie(p + vec2(0.0625, 0.0), rumo, corre) - o, 0.0, superficie(p + vec2(0.0, 0.0625), rumo, corre) - o) * perto;
-	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(-inclina.x * 1.2, 1.0, -inclina.z * 1.2)), 0.0)).xyz);
+	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(caindo ? lado : lado + vec3(-inclina.x * 1.2, 0.0, -inclina.z * 1.2)), 0.0)).xyz);
 	ALBEDO = pow(clamp(cor, 0.0, 1.0), vec3(GAMA));
 	ALPHA = opaco;
 	ROUGHNESS = mix(0.32, 0.9, espuma);
 	SPECULAR = 0.5;
+	AO = claro;
+	AO_LIGHT_AFFECT = 0.0;
 }
