@@ -135,3 +135,20 @@ Fazer:
 Pronto quando: o teste passa.
 Na mão: `-- --toque`; arrume os dois modos, feche o jogo, abra de novo e jogue.
 Não fazer: esconder botão, transparência, editor da tela do PC, mexer nas barras de vida.
+
+## L9 O golpe avisado
+Hoje o bicho encosta e a vida some no mesmo instante: não há o que desviar. É a base de todo inimigo que vem depois (goblin, ogro, aranha, sapo, golem).
+Ler: CONTRATOS §Animal, §Golpe, §Rolamento, §Pessoa e Pedidos.
+Teste: `tests/test_aviso.gd`
+Pode mexer: `scripts/sistemas/ataque.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/lobo.gd`, `scripts/jogador/golpe.gd`
+Fazer:
+- O golpe do bicho tem três momentos: avisa (parado, encarando), bate, descansa (parado, de guarda aberta). Os tempos, o dano e o formato ficam em `golpe`, na linha dele em `Animal.ESPECIES`.
+- Dois formatos: `arco` em graus (na frente; 360 = em volta) e `largura` em metros (em linha). `avanca` = quanto o corpo anda batendo.
+- A mira trava um tantinho antes de bater, e a área fica presa no chão: quem saiu dela escapou. Rolando na hora, escapou também, e o golpe não pega depois. Parede no meio segura. Pega todo mundo que estiver na área, uma vez cada.
+- Pancada forte (`forca` > 1) durante o aviso cancela o golpe, menos em quem é `firme` (o javali).
+- Em bando, bate um por vez, e os outros rodeiam de frente pra pessoa. De quatro em diante, dois. Quem acabou de bater dá a vez.
+- Lobo: aviso de 0,65 s e bote em linha. Javali: aviso de 0,8 s, chifrada em arco, descanso maior. O dano continua 9 e 7.
+- O lobo mordendo coelho e cervo fica como está.
+Pronto quando: o teste passa.
+Na mão: fique parado, ande e role na frente de um lobo e de um javali; deixe a matilha chegar de noite.
+Não fazer: pose, som, lobo de dia fora da mata, inimigo novo.
