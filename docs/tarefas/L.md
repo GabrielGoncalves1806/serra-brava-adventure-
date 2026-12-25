@@ -57,3 +57,19 @@ Fazer:
 Pronto quando: o teste passa.
 Na mão: bata num javali com cada arma; bata com a espada no meio de dois bichos; minere e corte.
 Não fazer: animação nova, rastro, som, rolamento.
+
+## L4 Animação do golpe
+Hoje o golpe na 3ª pessoa é só o braço girando, e na 1ª todas as armas batem parecido. Falta peso. E o boneco segura a ferramenta com a mão esquerda, enquanto na 1ª pessoa ela está na direita.
+Ler: CONTRATOS §Animal, §Sons.
+Pode mexer: `scripts/jogador/golpe.gd`, `scripts/jogador/pose_de_luta.gd`, `scripts/jogador/rastro.gd`, `scripts/jogador/boneco.gd`, `scripts/jogador/mao_de_perto.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/acoes.gd`, `scripts/ui/retrato.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/bicho_caindo.gd`, `scripts/sistemas/sons.gd`, `referencia/sons/gerar.py`, `assets/sons/vento_1.wav`, `assets/sons/vento_1.wav.import`, `assets/sons/vento_2.wav`, `assets/sons/vento_2.wav.import`, `assets/sons/vento_3.wav`, `assets/sons/vento_3.wav.import`, `assets/sons/lamina_1.wav`, `assets/sons/lamina_1.wav.import`, `assets/sons/lamina_2.wav`, `assets/sons/lamina_2.wav.import`
+Fazer:
+- 3ª pessoa com o corpo inteiro: o tronco arma e gira, a perna avança com o pé plantado, o quadril baixa. Um jeito pra cada golpe: da direita, da esquerda, de cima, estocada da lança, pancada de machado e picareta, soco. Andando, as pernas continuam andando.
+- 1ª pessoa: a lâmina cruza a tela no mesmo sentido da 3ª.
+- Um golpe emenda no outro sem voltar pro descanso.
+- Rastro curto da lâmina, sopro no ar, som de lâmina no acerto, e a câmera dá um tranco pequeno.
+- O bicho pisca, para com a lâmina, é jogado pro lado em que ela ia e inclina. Morto, tomba e some, em vez de sumir na hora.
+- A ferramenta passa pra mão direita do boneco, no jogo e no retrato da mochila.
+- Quebrar bloco e cortar árvore ficam com a animação de hoje.
+Pronto quando: a trava passa e o vídeo mostra o golpe com peso nas duas câmeras.
+Na mão: segure o golpe perto de um lobo, parado e andando, nas três câmeras; olhe o retrato da mochila com tocha na segunda mão.
+Não fazer: rolamento, ataque do bicho, opção nova.
