@@ -183,9 +183,9 @@ func test_partida_antiga_abre_igual() -> bool:
 	for k in 10:
 		a.passo()
 	certo = _igual("ao abrir", _linha(50, 55), [Mundo.FONTE, Mundo.FONTE, 0, 0, 0, 0]) and certo
-	_abrir(Vector3i(52, N - 1, Z))
+	_abrir(Vector3i(51, N, Z + 1))
 	_assentar()
-	certo = _igual("mexeu do lado", m.agua(Vector3i(52, N - 1, Z)), Mundo.CAINDO) and certo
+	certo = _igual("mexeu do lado", [m.agua(Vector3i(51, N, Z + 1)), m.agua(Vector3i(52, N, Z)), m.agua(Vector3i(53, N, Z))], [7, 7, 6]) and certo
 	_limpar()
 	return certo
 
