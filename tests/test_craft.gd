@@ -43,4 +43,4 @@ func test_ferramenta_repetida_e_melhoria() -> bool:
 
 func test_visiveis_por_objetivo_e_estacao() -> bool:
 	return not Craft.visiveis([], &"").has("machado2") and Craft.visiveis(["obj_02"], &"").has("machado2") \
-		and Craft.visiveis([], &"fire") == ["assada"]
+		and Craft.visiveis([], &"fire") == ["assada", "remedio"]

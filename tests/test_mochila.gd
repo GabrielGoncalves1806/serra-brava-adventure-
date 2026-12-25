@@ -110,7 +110,7 @@ func test_estacao_mostra_so_as_receitas_dela() -> bool:
 	Jogo.construcao.colocar(&"fogueira", perto, 0)
 	p.jogador.inventario.adicionar(&"carne", 1)
 	Jogo.construcao.em(perto).interagir(p.jogador)
-	var certo := p.mochila.visible and p.mochila.abas.current_tab == 1 and p.mochila.cartoes.size() == 1
+	var certo := p.mochila.visible and p.mochila.abas.current_tab == 1 and p.mochila.cartoes.size() == 2
 	_cartao("assada").botao.pressed.emit()
 	certo = certo and p.jogador.inventario.contar(&"assada") == 1
 	p.mochila.fechar()
