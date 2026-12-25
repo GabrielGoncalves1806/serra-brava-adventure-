@@ -132,12 +132,14 @@ Regra: cada bioma tem algo que só existe nele, senão é troca de cor.
 | decidido em 24/12/2026 | Multiplayer? | **co-op, mais pra frente** (marco Co-op) |
 | decidido em 24/12/2026 | Como a energia chega na máquina? | **fio esticado de poste em poste, como no Immersive Engineering** |
 | decidido em 24/12/2026 | Como funciona o frio? | **barra de calor só na neve; tocha, fogueira e casaco de pele** |
-| antes do M9 | O que cada ruína dá, se não for peça do portal? | uma magia ou runa |
+| adiado em 25/12/2026 | O que cada dungeon dá de prêmio? | uma máquina nova em cada (magia só junto com o final) |
 | quando o final for planejado | O que só a automação dá conta? | não amarrar no portal |
 | antes da R16 | Jornada e receitas são da ilha ou de cada um? | da ilha |
 | antes da R15 | Amigo machuca amigo? | não |
 | decidido em 24/12/2026 | Veio minerado volta? | **não volta: a caverna repõe** |
-| antes do M9 | Peso do combate nas dungeons | – |
+| adiado em 25/12/2026 | Peso do combate nas dungeons | ver depois do combate novo |
+| decidido em 25/12/2026 | O que vem antes das dungeons? | **melhorar combate e inimigos, com um pouco de RPG: lobo agressivo também de dia, goblin, e ogro grande com padrão de ataque** |
+| decidido em 25/12/2026 | Onde nasce minério? | **só em caverna** (hoje também nasce na superfície, e o ferro é o que a serra tem de só dela) |
 | antes do M10 | "Voltar" é pra qual época? | – |
 
 ## Funções dos agentes e frases prontas
