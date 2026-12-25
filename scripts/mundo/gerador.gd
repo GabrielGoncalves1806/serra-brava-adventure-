@@ -120,7 +120,7 @@ static func objetos(semente: int, _blocos_da_ilha: PackedByteArray) -> Array:
 		for z in TAM:
 			var i := x + z * TAM
 			var y := t.topo[i]
-			if y == 0 or t.margem[i] < LONGE_DO_RIO or t.cavernas.rampas.has(i):
+			if y == 0 or t.margem[i] < LONGE_DO_RIO or t.cavernas.rampas.has(i) or t.cavernas.limpas.has(i):
 				continue
 			var veio: Array = VEIOS[t.bioma[i]]
 			if _hash(semente, x, z) < veio[0]:

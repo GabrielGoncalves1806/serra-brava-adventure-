@@ -20,6 +20,8 @@ const ONDE_ABRE := [Terreno.Bioma.CAMPO, Terreno.Bioma.CAMPO, Terreno.Bioma.SERR
 var vazios: Dictionary = {}       # índice do bloco -> andar (0 raso, 1 médio, 2 fundo)
 var pisos: Array[Vector3i] = []   # onde se pisa lá dentro
 var bocas: Array[Dictionary] = [] # {pos: Vector3i, rumo: Vector2, pra dentro}
+var tetos: Array[Vector3i] = []   # a célula vazia logo abaixo do teto, onde sobra altura
+var limpas: Dictionary = {}       # colunas em volta das bocas: nada nasce ali
 var rampas: Dictionary = {}       # colunas a céu aberto na frente das bocas
 var salas: Array[Array] = []      # por andar: {pos: Vector3, raio, alto}; pos.y é onde se pisa
 var terreno: Terreno
@@ -163,7 +165,14 @@ func _esvaziar(x: int, z: int, de: int, ate: int, teto := TETO) -> void:
 		vazios[i + y * AREA] = 0 if y >= 19 else (1 if y >= 11 else 2)
 
 func _achar_pisos() -> void:
+	for b: Dictionary in bocas:
+		for x in range(-6, 7):
+			for z in range(-6, 7):
+				if x * x + z * z <= 36:
+					limpas[b["pos"].x + x + (b["pos"].z + z) * TAM] = true
 	for i: int in vazios:
+		if not vazios.has(i + AREA) and vazios.has(i - 2 * AREA) and vazios.has(i - 3 * AREA) and not rampas.has(i % AREA):
+			tetos.append(Vector3i(i % TAM, i / AREA, (i / TAM) % TAM))
 		if not vazios.has(i - AREA) and vazios.has(i + AREA):
 			pisos.append(Vector3i(i % TAM, i / AREA, (i / TAM) % TAM))
 

@@ -83,12 +83,12 @@ Regra: cada bioma tem algo que só existe nele, senão é troca de cor.
 - [x] (I2, I3) Pântano: planta rara, que faz remédio e depois pode virar ingrediente da magia).
 - [x] O rio continua passando perto do começo, e o minério continua dando pra uma fábrica (`test_paridade.gd`).
 
-## M8 Cavar (tarefas em `tarefas/K.md`)
+## M8 Cavar (feito em 25/12/2026, **falta o teste na mão do dono**; tarefas em `tarefas/K.md`)
 - [x] (K1) Cavernas em três andares, com bocas pela ilha.
 - [x] (K2) Escuro de verdade.
 - [x] (K3) Minério por profundidade; veio pobre, normal e rico, que se reconhece pelo modelo (ideia do dono).
-- [ ] (K4) Tocha na parede, cristal e lampião (novo).
-- [ ] (K5) Estalactite, cogumelo que brilha e arco de pedra na boca.
+- [x] (K4) Tocha na parede, cristal e lampião (novo).
+- [x] (K5) Estalactite, cogumelo que brilha e arco de pedra na boca.
 
 ## M9 Ruínas
 - [ ] Ruína rasa da era primitiva (sem tarefa hoje).
