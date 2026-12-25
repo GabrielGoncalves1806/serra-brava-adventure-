@@ -59,6 +59,9 @@ Som novo = uma linha em `LISTA` e `assets/sons/<nome>_1.wav` (até `_n`, sortead
     func agua(p: Vector3i) -> int           # 0 = não tem; 1 a 7; CAINDO; FONTE
     func por_agua(p: Vector3i, forca: int) -> void   # 0 seca; emite agua_mudou, e não bloco_mudou
     signal agua_mudou(p: Vector3i)
+    signal desocupou(p: Vector3i)           # o que estava fincado saiu
+    func rumo(p: Vector3i) -> Vector2       # pra onde a corrente vai ali (x, z); ZERO = parada, rio ou sem água
+    func altura_da_agua(p: Vector3i) -> float   # 0 a 1, dentro da célula
     func altura(x: int, z: int) -> int      # y do primeiro ar acima do sólido mais alto
 Save: só os blocos diferentes do gerado, e a `corrente`. Pôr bloco com `definir_bloco` apaga a força; `AGUA` posta assim é fonte.
 
@@ -112,7 +115,8 @@ Com `tetos` (o topo mais baixo em volta de cada coluna), as faces sem luz do dia
     var no_chao: bool
     func mover(desejo: Vector3, dt: float) -> void
     func pular() -> void     # no chão, pula; na água, nada pra cima; no ar, nada
-    func na_agua() -> bool
+    func na_agua() -> bool   # funda o bastante pra nadar
+    const CORRENTEZA := 1.3   # m/s que a corrente empurra
 Colisão AABB contra a grade, eixo por eixo; sobe 1 bloco sozinho; gravidade; se nascer ou cair encostado em parede, é empurrado pra fora (nunca fica preso). Jogador e animais usam isto. Sem CharacterBody3D.
 
 ## CameraRig (`jogador/camera_rig.gd`)

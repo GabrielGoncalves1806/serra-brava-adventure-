@@ -90,8 +90,9 @@ Por causa do co-op: a conta de energia, máquina e esteira fica num lugar só, s
 ## Água (pedido em 25/12/2026; tarefas em `tarefas/G.md`)
 - [ ] (G1) A água escorre, cai e seca, como no Minecraft.
 - [ ] (G2) A corrente e a queda desenhadas, no PC e no celular.
-- [ ] (G3) O que a água faz: roda, empurrão, o que ela leva.
+- [ ] (G3) O que a água faz: empurra, carrega item e leva tocha.
 - [ ] (G4) Som da corrente; junco e nenúfar no lugar certo.
+- [ ] (G5) Roda d'água na vala e horta do lado da vala (**espera o dono**).
 
 ## M7b Biomas (feito em 24/12/2026, **falta o teste na mão do dono**; tarefas em `tarefas/I.md`; decidido em 24/12/2026: vem antes de caverna e ruína, que dependem do tamanho e do bioma)
 Regra: cada bioma tem algo que só existe nele, senão é troca de cor.

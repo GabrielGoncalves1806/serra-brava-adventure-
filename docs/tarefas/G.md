@@ -32,3 +32,27 @@ Fazer:
 - Rio, mar e poço continuam iguais, em Leve, Média e Alta.
 Na mão: vala, degrau e cachoeira dentro da caverna, em Leve e em Alta.
 Não fazer: respingo, névoa, som.
+
+## G3 O que a corrente faz
+Como no Minecraft, com uma diferença combinada no desenho: horta, esteira, calha, lampião e página do diário seguram a água, pra ninguém perder nada.
+Ler: CONTRATOS §Mundo, §Agua, §CorpoVoxel, §Drop.
+Teste: `tests/test_corrente.gd`
+Pode mexer: `scripts/sistemas/agua.gd`, `scripts/mundo/mundo.gd`, `scripts/mundo/malha_agua.gd`, `scripts/mundo/objeto_mundo.gd`, `scripts/mundo/objetos.gd`, `scripts/jogador/corpo_voxel.gd`, `scripts/itens/drop.gd`
+Fazer:
+- A corrente leva a tocha (do chão ou da parede) e o que se pega com a mão: graveto, pedrinha, cipó, cogumelo e flor. Vira item no chão. O resto segura a água.
+- Tirou o que segurava, ela passa.
+- Empurra devagar quem está nela, gente ou bicho, no sentido em que corre. O rio de nascença não empurra.
+- Item no chão vai junto e para onde ela acaba, sem entrar na parede.
+- Só nada quem está em água funda: corrente rasa não conta. Dentro da queda dá pra subir nadando.
+- Nada renasce em lugar alagado.
+Na mão: ponha uma tocha na vala e abra a água; jogue um item na corrente; suba uma cachoeira nadando.
+Não fazer: roda d'água e horta (G5), afogar.
+
+## G4 Som, junco e nenúfar
+Teste: `tests/test_som_de_tudo.gd`
+Pode mexer: `scripts/sistemas/sons.gd`, `scripts/mundo/relva.gd`
+Fazer:
+- O barulho de água sai também da corrente e da queda mais perto, em qualquer altura, inclusive dentro da caverna.
+- Nenúfar e junco só nascem na água que a ilha já tinha: vala cavada não ganha mato sozinha.
+Na mão: chegue perto da cachoeira da caverna e afaste.
+Não fazer: som novo.
