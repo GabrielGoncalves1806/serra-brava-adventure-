@@ -92,3 +92,24 @@ func _conta_certa(p: Principal, quando: String) -> bool:
 		print(quando, ": escondidas ", escondidas, ", no monte ", no_monte, ", perto e escondidas ", perto_escondida)
 		return false
 	return true
+
+# O modelo de longe tem poucas faces, mas o mesmo tamanho: senão a árvore encolhe quando a gente se afasta.
+func test_modelo_de_longe_e_mais_leve_e_do_mesmo_tamanho() -> bool:
+	var certo := true
+	for nome: String in ["arvore", "arvore_2", "arvore_mata", "arvore_mata_2", "pinheiro_neve", "arvore_brejo", "pedra", "tronco_caido", "coluna", "menir"]:
+		var cheia := Modelos.malha(nome)
+		var rala := Modelos.rala(cheia)
+		var a := cheia.get_aabb().size
+		var b := rala.get_aabb().size
+		var faces: float = float(_faces(rala)) / _faces(cheia)
+		if faces > 0.6 and _faces(cheia) > 90 or _faces(rala) < 8 or absf(a.y - b.y) > a.y * 0.15 or absf(a.x - b.x) > a.x * 0.25 or rala.surface_get_material(0) != cheia.surface_get_material(0):
+			print(nome, ": ", _faces(cheia), " -> ", _faces(rala), " faces, ", a, " -> ", b)
+			certo = false
+	return certo
+
+func _faces(m: ArrayMesh) -> int:
+	var n := 0
+	for s in m.get_surface_count():
+		var i := m.surface_get_array_index_len(s)
+		n += (i if i > 0 else m.surface_get_array_len(s)) / 3
+	return n

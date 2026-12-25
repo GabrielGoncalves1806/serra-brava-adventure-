@@ -53,3 +53,15 @@ Fazer:
 - Média e Alta não mudam.
 Na mão: no celular, medir de novo no mesmo lugar.
 Não fazer: mudar a cara do jogo.
+
+## D6 Menos detalhe longe, no Leve
+Medido no aparelho do dono: com a D5 foi de 18,8 pra 24,4 quadros por segundo. Dos 41 ms de cada quadro, as árvores e pedras custam 12, o chão 7, o mato 5 e a HUD 5.
+Teste: `tests/test_qualidade.gd`
+Pode mexer: `scripts/nucleo/qualidade.gd`, `scripts/nucleo/principal.gd`, `scripts/nucleo/pintura.gd`, `scripts/mundo/bosque.gd`, `scripts/mundo/objetos.gd`, `scripts/mundo/modelos.gd`, `scripts/mundo/relva.gd`, `scripts/mundo/visao_mundo.gd`, `scripts/mundo/luz_leve.gdshaderinc`, `scripts/mundo/chao_leve.gdshader`, `scripts/mundo/modelo_leve.gdshader`, `scripts/ui/barra.gd`, `scripts/ui/desempenho.gd`
+Fazer:
+- Longe do jogador, árvore e pedra usam uma versão com poucas faces, feita na hora a partir do modelo.
+- A luz do dia sai de um mapa já filtrado: uma leitura por vértice, em vez de cinco.
+- Menos mato por metro.
+- O vermelho de quando apanha só é desenhado quando aparece: hoje cobre a tela inteira o tempo todo, invisível. Vale pro PC também.
+Na mão: no celular, medir no mesmo lugar; andar e ver se incomoda a árvore ganhar detalhe ao chegar perto.
+Não fazer: mudar Média e Alta.
