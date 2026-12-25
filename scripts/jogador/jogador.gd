@@ -216,6 +216,7 @@ func _folego(quer_correr: bool, dt: float) -> bool:
 func _mover_boneco(onde: Vector3, dt: float) -> void:
 	# só a altura chega suave, pra subir bloco não dar tranco
 	boneco.position = Vector3(onde.x, lerpf(boneco.position.y, onde.y, 1.0 - exp(-25.0 * dt)), onde.z)
+	corpo.mundo.sombrear(boneco, corpo.position)
 	var olha := _dir
 	if _golpe > 0 and not alvo.is_empty():
 		olha = Vector3(alvo["bloco"]) + Vector3.ONE * 0.5 - corpo.position

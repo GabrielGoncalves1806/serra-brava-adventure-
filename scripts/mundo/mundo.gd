@@ -8,6 +8,9 @@ const MEIO := 128  # x e z do começo
 const CHUNK := 16
 const NIVEL_AGUA := 32
 
+const ESCURO := 6.5     # metros de rocha em cima: daí pra baixo a luz do dia não chega (é o mesmo do shader)
+const SEM_SOL := 4      # camada de desenho do que está lá: o sol não toca nela, tocha e fogo sim
+
 enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA, NEVE, LAMA }
 
 # Estado atual, na ordem de indice(). Leitura direta é pra quem percorre muito (malha).
@@ -78,6 +81,22 @@ func fundo(p: Vector3) -> float:
 		if menor <= 0.5:
 			return 0.0
 	return menor
+
+# A camada de desenho do que fica em p.
+func camada(p: Vector3) -> int:
+	return SEM_SOL if fundo(p) >= ESCURO else 1
+
+# Dá ao que se desenha em `no` a camada do lugar p. Pode chamar sempre: só trabalha quando muda de célula.
+func sombrear(no: Node3D, p: Vector3) -> void:
+	var celula := Vector3i(p.floor())
+	if no.get_meta("celula", Vector3i.MIN) == celula:
+		return
+	no.set_meta("celula", celula)
+	var qual := camada(p)
+	if no.get_meta("camada", 1) != qual:
+		no.set_meta("camada", qual)
+		for g: GeometryInstance3D in no.find_children("*", "GeometryInstance3D", true, false):
+			g.layers = qual
 
 # Onde se começa e se acorda.
 func comeco() -> Vector3:

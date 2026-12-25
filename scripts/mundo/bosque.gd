@@ -75,10 +75,10 @@ func _soltar(c: Vector2i) -> void:
 
 func _juntar(c: Vector2i) -> void:
 	_soltar(c)
-	var grupos := {}  # [malha, enterrado] -> Array de ObjetoMundo
+	var grupos := {}  # [malha, enterrado, camada] -> Array de ObjetoMundo
 	for o: ObjetoMundo in _quem.call(c):
 		if o.dados().has("altura") and o._corpo.get_child_count() == 0:  # miudeza some antes; o que tem luz ou fruta fica solto
-			grupos.get_or_add([o._corpo.mesh, o.enterrado], []).append(o)
+			grupos.get_or_add([o._corpo.mesh, o.enterrado, o._corpo.layers], []).append(o)
 	if grupos.is_empty():
 		return
 	_montes[c] = []
@@ -94,6 +94,7 @@ func _juntar(c: Vector2i) -> void:
 			g.multimesh.set_instance_transform(k, o.transform * o._corpo.transform)
 			o._corpo.visible = false
 			_membros[c].append(o)
+		g.layers = chave[2]
 		if chave[1]:
 			g.set_meta("enterrado", true)
 			g.visibility_range_end = ObjetoMundo.fundo_ate

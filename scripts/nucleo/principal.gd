@@ -142,6 +142,9 @@ func _exit_tree() -> void:
 func _luz() -> void:
 	_sol = DirectionalLight3D.new()
 	_sol.shadow_enabled = true
+	_sol.shadow_caster_mask &= ~Mundo.SEM_SOL
+	if _opengl:  # lá, quem faz sombra de mais longe que isto some, e com 20 (o normal) o sol baixo entrava na caverna
+		_sol.directional_shadow_pancake_size = 100.0
 	_sol.directional_shadow_max_distance = 70.0
 	add_child(_sol)
 	_ambiente = Environment.new()
@@ -176,6 +179,7 @@ func _process(_dt: float) -> void:
 	var poente := 1.0 - smoothstep(0.01, 0.10, f) + smoothstep(0.93, 0.97, f) + smoothstep(0.50, 0.61, f) * (1.0 - smoothstep(0.64, 0.70, f))
 	# o caminho do sol é meio deitado, pra sempre ter sombra e parede iluminada
 	_sol.basis = Basis(Vector3.UP, -0.6) * Basis(Vector3.BACK, 0.5) * Basis(Vector3.RIGHT, -lerpf(SOL_BAIXO, PI - SOL_BAIXO, giro))
+	_sol.light_cull_mask = 1 if Jogo.mundo.camada(jogador.corpo.position + Vector3.UP) == Mundo.SEM_SOL else 1 | MaoDePerto.CAMADA
 	_sol.light_color = Color("#fff1d6").lerp(Color("#ffb476"), poente)
 	_sol.light_energy = lerpf(0.05, 0.95 + 0.25 * poente, claro) * _clima.sol
 	_sol.light_specular = 0.5 * claro  # senão o sol escondido brilha no mar a noite toda

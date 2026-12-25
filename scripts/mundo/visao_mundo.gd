@@ -11,6 +11,7 @@ const TINTAS := {
 
 var mundo: Mundo
 var _chao: Dictionary = {}   # Vector3i do chunk -> MeshInstance3D
+var _fundo: Dictionary = {}  # as faces em que a luz do dia não chega
 var _agua: Dictionary = {}
 var _sujos: Dictionary = {}      # mexeram neles: refaz já
 var _fila := PertoPrimeiro.new() # ainda não apareceram, ou o save trocou os blocos
@@ -88,12 +89,17 @@ func _refazer(c: Vector3i) -> void:
 	_fila.falta.erase(Vector2i(c.x, c.z))
 	if not _chao.has(c):
 		_chao[c] = MeshInstance3D.new()
+		_fundo[c] = MeshInstance3D.new()
+		_fundo[c].layers = Mundo.SEM_SOL
 		_agua[c] = MeshInstance3D.new()
 		_agua[c].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_agua[c].material_override = _mar
 		add_child(_chao[c])
+		add_child(_fundo[c])
 		add_child(_agua[c])
-	_chao[c].mesh = MalhaChunk.construir(mundo, c)
+	var funda := Malha.new()
+	_chao[c].mesh = MalhaChunk.construir(mundo, c, _alturas_perto.get_data(), funda)
+	_fundo[c].mesh = funda.fechar(null, MalhaChunk.material_chao())
 	_agua[c].mesh = MalhaChunk.construir_agua(mundo, c)
 
 # O shader da água precisa saber onde tem terra, pro raso e pra espuma.

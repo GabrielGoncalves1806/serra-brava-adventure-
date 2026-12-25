@@ -129,6 +129,7 @@ func fincar(mundo: Mundo) -> void:
 	_mundo = mundo
 	for c in celulas():
 		mundo.ocupados[c] = self
+	mundo.sombrear(self, position)
 
 func arrancar() -> void:
 	if _mundo != null:

@@ -26,6 +26,7 @@ func configurar(novo_id: StringName, quantos: int, atraso_coleta: float) -> void
 
 # Flutua e gira devagar, pra chamar o olho.
 func _process(dt: float) -> void:
+	Jogo.mundo.sombrear(self, position)
 	_visual.rotation.y += dt * 1.1
 	_visual.position.y = 0.32 + 0.05 * sin(Jogo.tempo * 2.4 + position.x * 3.0)
 

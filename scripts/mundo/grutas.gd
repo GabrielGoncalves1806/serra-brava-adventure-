@@ -70,22 +70,21 @@ func _encher(c: Vector2i) -> bool:
 	if not _por_chunk.has(c):
 		return true
 	var no := Node3D.new()
-	var lugares: Array[Array] = [[], [], [], [], []]
+	var lugares := {}  # [malha, camada] -> Array de Transform3D
 	for e: Array in _por_chunk[c]:
 		if _mundo.solido(e[2]) and not _mundo.solido(e[1]) and not _mundo.ocupados.has(e[1]):
-			lugares[e[0]].append(e[3])
-	for k in MALHAS.size():
-		if lugares[k].is_empty():
-			continue
+			lugares.get_or_add([e[0], _mundo.camada(e[1])], []).append(e[3])
+	for k: Array in lugares:
 		var g := MultiMeshInstance3D.new()
 		g.multimesh = MultiMesh.new()
 		g.multimesh.transform_format = MultiMesh.TRANSFORM_3D
-		g.multimesh.mesh = Modelos.malha(MALHAS[k])
+		g.multimesh.mesh = Modelos.malha(MALHAS[k[0]])
 		g.multimesh.instance_count = lugares[k].size()
 		for n in lugares[k].size():
 			g.multimesh.set_instance_transform(n, lugares[k][n])
-			if k == COGUMELO and n % 3 == 0:
+			if k[0] == COGUMELO and n % 3 == 0:
 				no.add_child(_luz(lugares[k][n].origin))
+		g.layers = k[1]
 		g.visibility_range_end = VE_ATE
 		no.add_child(g)
 	add_child(no)

@@ -212,6 +212,7 @@ func _virar(pra: Vector3, dt: float) -> void:
 func _process(dt: float) -> void:
 	var onde := _de.lerp(corpo.position, Engine.get_physics_interpolation_fraction())
 	position = Vector3(onde.x, lerpf(position.y, onde.y, 1.0 - exp(-14.0 * dt)), onde.z)
+	corpo.mundo.sombrear(_modelo, corpo.position)
 	_passo += dt * lerpf(5.0, 17.0, _ritmo)
 	var abre := sin(_passo) * 0.75 * minf(1.0, _ritmo * 2.2)
 	for i in 4:

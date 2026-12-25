@@ -54,7 +54,8 @@ static func _cor_bloco(id: int, normal: Vector3) -> Color:
 			return Color("#5d5133")
 	return Color(0.7, 0.7, 0.3)
 
-static func construir(mundo: Mundo, c: Vector3i) -> ArrayMesh:
+# Com `tetos` (o topo mais baixo em volta de cada coluna), as faces em que a luz do dia não chega vão pra `funda`.
+static func construir(mundo: Mundo, c: Vector3i, tetos := PackedByteArray(), funda: Malha = null) -> ArrayMesh:
 	var blocos := mundo.blocos
 	var malha := Malha.new()
 	var x0 := c.x * CHUNK
@@ -95,11 +96,11 @@ static func construir(mundo: Mundo, c: Vector3i) -> ArrayMesh:
 					# tom levemente diferente por bloco, senão o chão vira uma mancha só
 					var cor := _cor_bloco(id, f["normal"]).darkened(((x * 7 + z * 13 + y * 5) % 5) * 0.02)
 					cor.a8 = codigo
-					malha.face(Vector3(p), Vector3.ONE, f, cor)
-	var mesh := malha.fechar()
-	if mesh != null:
-		mesh.surface_set_material(0, material_chao())
-	return mesh
+					var qual := malha
+					if funda != null and not fora[k] and tetos[(i + VIZINHO[k]) % CAMADA] - (y + 1) >= Mundo.ESCURO:
+						qual = funda
+					qual.face(Vector3(p), Vector3.ONE, f, cor)
+	return malha.fechar(null, material_chao())
 
 static func _tapa(id: int) -> bool:
 	return id != Mundo.Bloco.AR and id != Mundo.Bloco.AGUA
