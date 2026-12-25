@@ -73,12 +73,12 @@ Por causa do co-op: a conta de energia, máquina e esteira fica num lugar só, s
 - [x] (S1) Pular, e sair da água nadando.
 - [x] (S2) Item preso no mouse, como no Minecraft.
 - [x] (S3) Inventário bonito, barra rápida que se vê, interface que cresce com a janela.
-- [ ] (S4) Mão e ferramenta na primeira pessoa, com animação.
+- [x] (S4) Mão e ferramenta na primeira pessoa, com animação. **Falta o teste na mão do dono.**
 
 ## Celular (pedido em 25/12/2026; tarefas em `tarefas/D.md`)
-- [ ] (D1) Dedo na tela: direcional, botão que muda com o item, vários dedos.
-- [ ] (D2) Objetivo recolhido numa linha.
-- [ ] (D3) APK de teste pro Android.
+- [x] (D1) Dedo na tela: direcional, botão que muda com o item, vários dedos.
+- [x] (D2) Objetivo recolhido numa linha.
+- [x] (D3) APK de teste pro Android. **Falta o teste num aparelho de verdade.**
 - [ ] Desempenho em aparelho de verdade; dividir pilha com o dedo; iPhone.
 
 ## M7b Biomas (feito em 24/12/2026, **falta o teste na mão do dono**; tarefas em `tarefas/I.md`; decidido em 24/12/2026: vem antes de caverna e ruína, que dependem do tamanho e do bioma)
@@ -98,8 +98,8 @@ Regra: cada bioma tem algo que só existe nele, senão é troca de cor.
 - [x] (K5) Estalactite, cogumelo que brilha e arco de pedra na boca.
 
 ## M9 Ruínas (primeira parte em `tarefas/E.md`)
-- [ ] (E1) Cinco ruínas pela ilha, com baú e página do diário.
-- [ ] (E2) Diário: texto em rascunho, espera a aprovação do dono.
+- [x] (E1) Cinco ruínas pela ilha, com baú e página do diário. **Falta o teste na mão do dono.**
+- [x] (E2) Diário: leitura e aba na mochila. **O texto é rascunho e espera a aprovação do dono.**
 - [ ] Mina antiga, Fábrica abandonada, Laboratório do futuro.
 - [ ] O prêmio de cada dungeon (**espera decisão**: magia, runa ou outra coisa; as peças do portal estão suspensas).
 - [ ] Virada do tempo.
