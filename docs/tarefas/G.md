@@ -49,10 +49,12 @@ Na mão: ponha uma tocha na vala e abra a água; jogue um item na corrente; suba
 Não fazer: roda d'água e horta (G5), afogar.
 
 ## G4 Som, junco e nenúfar
-Teste: `tests/test_som_de_tudo.gd`
+Ler: CONTRATOS §Mundo.
+Teste: `tests/test_enfeite_da_agua.gd`
 Pode mexer: `scripts/sistemas/sons.gd`, `scripts/mundo/relva.gd`
 Fazer:
 - O barulho de água sai também da corrente e da queda mais perto, em qualquer altura, inclusive dentro da caverna.
 - Nenúfar e junco só nascem na água que a ilha já tinha: vala cavada não ganha mato sozinha.
+- O capim sai de onde a corrente passa e volta quando ela seca.
 Na mão: chegue perto da cachoeira da caverna e afaste.
 Não fazer: som novo.
