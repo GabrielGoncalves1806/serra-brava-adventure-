@@ -150,11 +150,11 @@ func pegos() -> Array[Animal]:
 			continue
 		var beirada := atan2(a.corpo.largura / 2.0, maxf(0.01, falta.length()))
 		var no_arco := arco > 0 and frente.angle_to(falta) <= arco + beirada and absf(a.corpo.position.y - aqui.y) <= ALTURA
-		if a == mirado or no_arco and _livre(_quem.corpo.mundo, aqui + Vector3.UP, a.caixa().get_center()):
+		if a == mirado or no_arco and livre(_quem.corpo.mundo, aqui + Vector3.UP, a.caixa().get_center()):
 			lista.append(a)
 	return lista
 
-func _livre(mundo: Mundo, de: Vector3, ate: Vector3) -> bool:
+static func livre(mundo: Mundo, de: Vector3, ate: Vector3) -> bool:
 	for i in range(1, 8):
 		if mundo.solido(Vector3i(de.lerp(ate, i / 8.0).floor())):
 			return false

@@ -9,14 +9,18 @@ const VOLTA := 1.6
 const FOGE_DO_DIA := 5.0
 const SOME_DE_DIA := 18.0
 const MORDE_PRESA := 1.25
+const MORDE_A_CADA := 1.3
+const BOTE_NA_PRESA := 1.25
 const CHEIO_S := 120.0     # depois de comer, sem caçar
 const PERTO_DEMAIS := 8.0  # e nesse tempo só ataca gente daqui pra dentro
 
 var _presa: Animal
 var _cheio := 0.0
+var _morde_em := 0.0
 
 func _decidir(dt: float) -> Vector3:
 	_cheio = maxf(0.0, _cheio - dt)
+	_morde_em -= dt
 	var pessoa := Jogo.mais_perto(corpo.position)
 	if pessoa == null:
 		return Vector3.ZERO
@@ -56,9 +60,9 @@ func _farejar() -> void:
 
 func _cacar() -> Vector3:
 	var falta := _ate(_presa.corpo.position)
-	if falta.length() < dados()["bote"]:
+	if falta.length() < BOTE_NA_PRESA:
 		if _morde_em <= 0:
-			_morde_em = dados()["intervalo"]
+			_morde_em = MORDE_A_CADA
 			_presa.apanhar(MORDE_PRESA, corpo.position, 1.0, false)
 			if _presa.vida <= 0:
 				_cheio = CHEIO_S

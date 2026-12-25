@@ -14,15 +14,19 @@ const PISCA_S := 0.07
 const ESPACO := 1.2     # m que dois bichos deixam entre si, de meio a meio
 const ABRE := 6.0        # m/s com que se afastam
 const INCLINA_S := 0.32
+const BANDO_M := 14.0    # de quão longe ainda conta como o mesmo bando brigando
+const UM_A_CADA := 3     # tantos no bando pra cada um que bate ao mesmo tempo
+const RODA_M := 3.9      # a que distância rodeiam os que esperam
+const RODA := 2.3        # m/s
 const PARTES := ["corpo", "cabeca", "perna_1", "perna_2", "perna_3", "perna_4"]
-# passeio e corrida em m/s; arisco = foge do jogador; carne = quantas solta
+# passeio e corrida em m/s; arisco = foge do jogador; carne = quantas solta; golpe: ver Ataque; firme = golpe forte não interrompe o dele
 const ESPECIES := {
 	"coelho": {"arisco": true, "passeio": 1.45, "corrida": 4.2, "carne": 1, "pele": 1, "caixa": Vector3(.45, .6, .65), "pulo": .14},
 	"cervo": {"arisco": true, "passeio": 1.45, "corrida": 5.3, "carne": 2, "pele": 2, "caixa": Vector3(.8, 1.8, 1.4), "pulo": .05},
-	"javali": {"arisco": false, "passeio": 1.15, "corrida": 3.7, "carne": 1, "pele": 1, "caixa": Vector3(.8, 1.05, 1.4), "pulo": .03,
-		"dano": 7.0, "intervalo": 1.4, "bote": 1.35},
-	"lobo": {"arisco": false, "passeio": 1.6, "corrida": 3.1, "cacando": 5.6, "carne": 1, "pele": 2, "caixa": Vector3(.6, 1.15, 1.5), "pulo": .05,
-		"dano": 9.0, "intervalo": 1.3, "bote": 1.25},
+	"javali": {"arisco": false, "passeio": 1.15, "corrida": 3.7, "carne": 1, "pele": 1, "caixa": Vector3(.8, 1.05, 1.4), "pulo": .03, "firme": true,
+		"golpe": {"dano": 7.0, "de": 2.0, "avisa": .8, "bate": .2, "descansa": 1.0, "folga": .3, "alcance": 2.2, "arco": 110.0, "avanca": .9}},
+	"lobo": {"arisco": false, "passeio": 1.6, "corrida": 4.6, "cacando": 5.6, "carne": 1, "pele": 2, "caixa": Vector3(.6, 1.15, 1.5), "pulo": .05,
+		"golpe": {"dano": 9.0, "de": 2.6, "avisa": .65, "bate": .18, "descansa": .6, "folga": .6, "alcance": 2.7, "largura": 1.0, "avanca": 1.9}},
 }
 
 var especie: String
@@ -36,11 +40,13 @@ var fauna: Fauna
 var _destino := Vector3.ZERO
 var _pensa_em := 0.0
 var _brabo := 0.0
-var _morde_em := 0.0
+var ataque := Ataque.new(self)
+var _avanca := false     # é a vez dele de bater
 var _empurrao := 0.0
 var _empurra_de := Vector3.ZERO
 var _desvio := 0.0       # segundos contornando o que está na frente
 var _lado := 1.0
+var _encara := Vector3.ZERO  # rodeando, olha pra pessoa e não pra onde anda
 var _de := Vector3.ZERO
 var _modelo := Node3D.new()
 var _partes: Dictionary = {}
@@ -94,23 +100,29 @@ func _physics_process(dt: float) -> void:
 		_de = corpo.position
 		return
 	_pensa_em -= dt
-	_morde_em -= dt
 	_brabo = maxf(0.0, _brabo - dt)
-	var quer := _decidir(dt)
+	var quer := _atacar(dt) if ataque.ativo() else _decidir(dt)
+	ataque.descansar(dt)
 	if _empurrao > 0:
 		_empurrao -= dt
 		quer = _longe_de(_empurra_de) * 7.0
-	quer = _desviar(quer, dt)
+	if not ataque.ativo():
+		quer = _desviar(quer, dt)
 	_de = corpo.position
 	var abre := _abrir_espaco()
 	corpo.mover(quer if _molha(corpo.position + abre * 0.2) else quer + abre, dt)
 	var andou := Vector2(corpo.position.x - _de.x, corpo.position.z - _de.z).length()
-	if quer.length() > 0.5 and andou < quer.length() * dt * 0.3 and _desvio <= 0:
+	if not ataque.ativo() and quer.length() > 0.5 and andou < quer.length() * dt * 0.3 and _desvio <= 0:
 		_desvio = 0.7
 		_lado = -1.0 if fauna.sorte.randf() < 0.5 else 1.0
 	_ritmo = lerpf(_ritmo, clampf(maxf(quer.length(), abre.length()) / 4.0, 0.0, 1.0), minf(1.0, dt * 8.0))
-	if quer.length() > 0.1:
+	if ataque.ativo():
+		_virar(ataque.rumo, dt)
+	elif _encara != Vector3.ZERO:
+		_virar(_encara + quer * 0.15, dt)
+	elif quer.length() > 0.1:
 		_virar(quer, dt)
+	_encara = Vector3.ZERO
 
 # Devolve a velocidade desejada. Lobo tem a dele.
 func _decidir(_dt: float) -> Vector3:
@@ -148,19 +160,43 @@ func _passear() -> Vector3:
 		return Vector3.ZERO
 	return falta.normalized() * dados()["passeio"]
 
+# Chega perto e começa o golpe; se é a vez de outro do bando, rodeia.
 func _investir() -> Vector3:
 	var pessoa := Jogo.mais_perto(corpo.position)
 	if pessoa == null:
 		return Vector3.ZERO
-	var alvo := pessoa.corpo.position
-	var falta := _ate(alvo)
-	if falta.length() < dados()["bote"]:
-		if _morde_em <= 0 and absf(alvo.y - corpo.position.y) < 1.5:
-			_morde_em = dados()["intervalo"]
-			Sons.tocar("mordida", corpo.position)
-			pessoa.ferir(dados()["dano"])
+	var falta := _ate(pessoa.corpo.position)
+	_avanca = ataque.pronto() and (_avanca or _tem_vez())
+	if not _avanca:
+		return _rodear(falta)
+	var golpe: Dictionary = dados()["golpe"]
+	if falta.length() < golpe["de"]:
+		if absf(pessoa.corpo.position.y - corpo.position.y) < Ataque.ALTURA:
+			ataque.comecar(golpe)
 		return Vector3.ZERO
 	return falta.normalized() * dados()["corrida"]
+
+func _atacar(dt: float) -> Vector3:
+	var quer := ataque.passo(dt)
+	_avanca = ataque.armado()
+	return Vector3.ZERO if _molha(corpo.position + quer * dt + ataque.rumo * 0.3) else quer
+
+# Do bando que está brigando por perto, bate um de cada vez; de quatro em diante, dois.
+func _tem_vez() -> bool:
+	var bando_todo := 1
+	var batendo := 0
+	for outro in fauna.bichos:
+		if outro != self and outro.especie == especie and outro.estado == Estado.ATACA and _ate(outro.corpo.position).length() < BANDO_M:
+			bando_todo += 1
+			batendo += 1 if outro._avanca else 0
+	return batendo < ceili(float(bando_todo) / UM_A_CADA)
+
+func _rodear(falta: Vector3) -> Vector3:
+	if falta.length() > RODA_M * 1.6:
+		return falta.normalized() * dados()["corrida"]
+	_encara = falta.normalized()
+	var volta := _encara.rotated(Vector3.UP, PI / 2.0 * _lado)
+	return (volta + _encara * clampf(falta.length() - RODA_M, -1.0, 1.0)).limit_length() * RODA
 
 func assustar(de: Vector3, espalhar := true) -> void:
 	estado = Estado.FOGE
@@ -180,6 +216,8 @@ func apanhar(dano: float, de: Vector3, forca := 1.0, rende := true) -> void:
 	_pisca = PISCA_S
 	_inclina = 1.0
 	_forca = forca
+	if forca > 1.0 and not dados().get("firme", false):
+		ataque.interromper()
 	Lascas.do_objeto(get_parent(), especie, corpo.position + Vector3(0, dados()["caixa"].y * 0.6, 0), _longe_de(de), vida <= 0)
 	Sons.golpe(especie, corpo.position, vida <= 0)
 	if vida <= 0:

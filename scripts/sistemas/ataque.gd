@@ -1,0 +1,117 @@
+extends RefCounted
+class_name Ataque
+# O golpe de um bicho: avisa, bate onde mirou e descansa de guarda aberta. É só daqui que sai dano em gente.
+# golpe, em Animal.ESPECIES: de = a que distância começa; avisa, bate, descansa e folga (até o próximo) em s;
+# alcance em m; arco em graus (360 = em volta) ou largura em m (em linha); avanca = m que o corpo anda batendo.
+
+enum Fase { NADA, AVISA, BATE, DESCANSA }
+
+const TRAVA := 0.1        # s antes de bater em que a mira para de seguir
+const ALTURA := 1.5       # diferença de chão entre os dois
+const GENTE := 0.3        # meia largura de uma pessoa
+const ENCOSTA := 0.8      # m: batendo, não passa por dentro de ninguém
+
+var fase := Fase.NADA
+var p := 0.0              # de 0 a 1, dentro da fase
+var rumo := Vector3.ZERO  # pra onde bate, no plano
+var golpe: Dictionary
+var _folga := 0.0
+var _de := Vector3.ZERO   # de onde bateu: a área não anda com o bicho
+var _ja: Array[Pessoa] = []  # quem este golpe já pegou, ou errou rolando
+var _dono: Animal
+
+func _init(dono: Animal) -> void:
+	_dono = dono
+
+func ativo() -> bool:
+	return fase != Fase.NADA
+
+# Avisando ou batendo.
+func armado() -> bool:
+	return fase == Fase.AVISA or fase == Fase.BATE
+
+func pronto() -> bool:
+	return not ativo() and _folga <= 0
+
+func comecar(qual: Dictionary) -> void:
+	golpe = qual
+	_ja.clear()
+	_entrar(Fase.AVISA)
+	_mirar()
+
+func interromper() -> void:
+	if fase == Fase.AVISA:
+		_entrar(Fase.DESCANSA)
+
+func descansar(dt: float) -> void:
+	if not ativo():
+		_folga -= dt
+
+# Um passo do golpe; devolve a velocidade do bicho.
+func passo(dt: float) -> Vector3:
+	var dura: float = golpe[["", "avisa", "bate", "descansa"][fase]]
+	p = minf(1.0, p + dt / dura)
+	var anda := Vector3.ZERO
+	match fase:
+		Fase.AVISA:
+			if (1.0 - p) * dura > TRAVA:
+				_mirar()
+		Fase.BATE:
+			_pegar()
+			anda = rumo * golpe.get("avanca", 0.0) / dura
+			var segura := _na_frente.bind(ENCOSTA + anda.length() * dt)
+			if _gente().any(segura) or _dono.fauna.bichos.any(segura):
+				anda = Vector3.ZERO
+	if p >= 1.0:
+		if fase == Fase.AVISA:
+			_de = _dono.corpo.position
+		elif fase == Fase.DESCANSA:
+			_folga = golpe["folga"]
+		_entrar((fase + 1) % Fase.size())
+	return anda
+
+func _entrar(nova: int) -> void:
+	fase = nova as Fase
+	p = 0.0
+
+func _mirar() -> void:
+	var pessoa := Jogo.mais_perto(_dono.corpo.position)
+	if pessoa != null and _plano(pessoa, _dono.corpo.position).length() > 0.05:
+		rumo = _plano(pessoa, _dono.corpo.position).normalized()
+
+func _pegar() -> void:
+	for pessoa in _gente():
+		if _ja.has(pessoa) or not pega(pessoa):
+			continue
+		_ja.append(pessoa)
+		if not pessoa.intocavel():
+			Sons.tocar("mordida", _dono.corpo.position)
+			pessoa.ferir(golpe["dano"])
+
+# Está na área, que cresce até o alcance enquanto ele bate, e sem parede no meio.
+func pega(pessoa: Pessoa) -> bool:
+	var falta := _plano(pessoa, _de)
+	var frente := falta.dot(rumo)
+	if absf(pessoa.corpo.position.y - _dono.corpo.position.y) > ALTURA or falta.length() > golpe["alcance"] * p + GENTE:
+		return false
+	if golpe.has("arco"):
+		if rumo.angle_to(falta) > deg_to_rad(golpe["arco"]) / 2.0:
+			return false
+	elif frente < 0 or (falta - rumo * frente).length() > golpe["largura"] / 2.0 + GENTE:
+		return false
+	return Golpe.livre(_dono.corpo.mundo, _de + Vector3.UP * 0.6, pessoa.corpo.position + Vector3.UP * 0.9)
+
+# quem: Pessoa ou Animal
+func _na_frente(quem: Node3D, perto: float) -> bool:
+	var falta := _plano(quem, _dono.corpo.position)
+	return quem != _dono and falta.length() < perto and falta.dot(rumo) > 0
+
+func _plano(quem: Node3D, de: Vector3) -> Vector3:
+	return Vector3(quem.corpo.position.x - de.x, 0, quem.corpo.position.z - de.z)
+
+func _gente() -> Array[Pessoa]:
+	var todos: Array[Pessoa] = []
+	for pessoa: Pessoa in Jogo.pessoas + [Jogo.jogador]:
+		if is_instance_valid(pessoa) and not pessoa.is_queued_for_deletion() and pessoa.corpo != null and not todos.has(pessoa):
+			todos.append(pessoa)
+	return todos
