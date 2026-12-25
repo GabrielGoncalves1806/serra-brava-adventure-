@@ -71,11 +71,15 @@ static func gerar(semente: int) -> PackedByteArray:
 			blocos[i + NIVEL * AREA] = Mundo.Bloco.AGUA
 			continue
 		var capa := _capa(t.bioma[i], y - NIVEL, i)
+		for k in range(y + 1, FUNDO):  # rampa de caverna mais funda que o mar
+			blocos[i + k * AREA] = Mundo.Bloco.AR
 		for k in range(FUNDO, y - 2):
 			blocos[i + k * AREA] = Mundo.Bloco.PEDRA
 		blocos[i + (y - 2) * AREA] = capa.y
 		blocos[i + (y - 1) * AREA] = capa.y
 		blocos[i + y * AREA] = capa.x
+	for i: int in t.cavernas.vazios:
+		blocos[i] = Mundo.Bloco.AR
 	_blocos = blocos
 	_semente_pronta = semente
 	return blocos
@@ -108,7 +112,7 @@ static func objetos(semente: int, _blocos_da_ilha: PackedByteArray) -> Array:
 		for z in TAM:
 			var i := x + z * TAM
 			var y := t.topo[i]
-			if y == 0 or t.margem[i] < LONGE_DO_RIO:
+			if y == 0 or t.margem[i] < LONGE_DO_RIO or t.cavernas.rampas.has(i):
 				continue
 			var veio: Array = VEIOS[t.bioma[i]]
 			if _hash(semente, x, z) < veio[0]:

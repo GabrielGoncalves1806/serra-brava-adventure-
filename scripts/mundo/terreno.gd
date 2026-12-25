@@ -22,6 +22,7 @@ var topo := PackedByteArray()     # y do bloco de cima; 0 = água
 var bioma := PackedByteArray()
 var rio: Dictionary = {}          # Vector2i -> Vector2i da correnteza (ZERO = nascente)
 var margem := PackedFloat32Array() # metros até a água do rio, no máximo VALE
+var cavernas: Cavernas
 var giro := 0.0                   # onde começa a serra, em volta do centro
 var sentido := 1.0
 
@@ -50,6 +51,13 @@ func _levantar() -> void:
 			topo[i] = mini(topo[i], NIVEL + maxi(0, ceili(margem[i] - MARGEM_PLANA)))
 		if bioma[i] == Bioma.PANTANO and topo[i] == NIVEL and margem[i] > 2.0 and poca[i] > 0.62:
 			topo[i] = 0
+	var sem_boca := topo.duplicate()
+	for vez in 10:  # quase sempre a primeira serve
+		topo = sem_boca.duplicate()
+		cavernas = Cavernas.new(self, vez)
+		if cavernas.inteira():
+			return
+	push_warning("Ilha %d: caverna com parte isolada" % semente)
 
 # Campo no meio e um terço da volta pra cada um dos outros. A divisa entorta, e entre dois biomas passa um corredor de campo.
 func _relevo() -> void:
