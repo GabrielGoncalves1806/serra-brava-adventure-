@@ -41,3 +41,19 @@ A lança mata o lobo em menos golpes que a de cobre, mas na L3 ela fica mais len
 Pronto quando: o teste passa.
 Na mão: fabrique as três em ordem; olhe cada uma na mão, nas duas câmeras, e o ícone na mochila.
 Não fazer: golpe novo, som novo, animação.
+
+## L3 O golpe de luta
+Hoje bater em bicho é igual a quebrar bloco: o dano sai no instante do aperto, sempre igual, e só em quem está no centro da mira.
+Ler: CONTRATOS §Animal, §Pessoa e Pedidos, §Mira.
+Teste: `tests/test_golpe.gd`
+Pode mexer: `data/itens.json`, `scripts/jogador/golpe.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/acoes.gd`, `scripts/sistemas/animal.gd`
+Fazer:
+- Golpe de luta = o alvo é bicho, a espada está na mão, ou a lança bate no vazio. Ele levanta, passa e volta, e o dano só sai quando a lâmina passa, uns 0,15 s depois do aperto. Toque rápido termina o golpe; segurar repete.
+- Espada: da direita, da esquerda e de cima, em sequência. O de cima demora um pouco mais e vale 1,5. Parou um instante, recomeça.
+- `ritmo` (s entre golpes) e `arco` (graus) em `data/itens.json`. Espada 0,45 s e 120 graus; lança 0,7 s; o resto 0,42 s. Com arco, pega todo bicho dentro dele e do alcance, sem atravessar parede. Sem arco, só o mirado.
+- Acertou: o golpe trava uns centésimos.
+- Trocou de item, abriu menu ou desmaiou no meio: o golpe morre ali.
+- Quebrar bloco e bater em árvore, pedra e veio ficam como estão: efeito no aperto e 0,42 s entre golpes.
+Pronto quando: o teste passa.
+Na mão: bata num javali com cada arma; bata com a espada no meio de dois bichos; minere e corte.
+Não fazer: animação nova, rastro, som, rolamento.
