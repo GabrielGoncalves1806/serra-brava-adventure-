@@ -58,3 +58,16 @@ Fazer:
 - O capim sai de onde a corrente passa e volta quando ela seca.
 Na mão: chegue perto da cachoeira da caverna e afaste.
 Não fazer: som novo.
+
+## G5 A roda na vala
+Pedido do dono em 25/12/2026: a roda gira também na vala cavada, com a corrente do Minecraft (cheia na fonte, baixando a cada bloco).
+Ler: CONTRATOS §Mundo, §Construcao, §Fabrica.
+Teste: `tests/test_roda_na_vala.gd`
+Pode mexer: `scripts/mundo/mundo.gd`, `scripts/sistemas/agua.gd`, `scripts/sistemas/construcao.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/energia.gd`
+Fazer:
+- `correnteza` vale na corrente também, em qualquer altura. A roda se vira pro lado que a água corre.
+- A água passa pela roda: ela não segura a corrente nem é levada.
+- Secou embaixo dela, a roda para e a energia acaba; voltou a água, volta a girar. A bomba também só puxa com água do lado.
+- Água parada continua não girando nada.
+Na mão: leve a água do rio até a base, ponha a roda, ligue uma serraria, tampe a vala e abra de novo.
+Não fazer: roda de queda, mais energia com mais água.

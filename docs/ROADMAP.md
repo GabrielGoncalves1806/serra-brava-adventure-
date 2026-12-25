@@ -92,7 +92,7 @@ Por causa do co-op: a conta de energia, máquina e esteira fica num lugar só, s
 - [x] (G2) A corrente e a queda desenhadas, no PC e no celular.
 - [x] (G3) O que a água faz: empurra, carrega item e leva tocha.
 - [x] (G4) Som da corrente; junco e nenúfar no lugar certo.
-- [ ] (G5) Roda d'água na vala e horta do lado da vala (**espera o dono**).
+- [ ] (G5) Roda d'água gira na vala cavada, e para se ela seca.
 
 ## M7b Biomas (feito em 24/12/2026, **falta o teste na mão do dono**; tarefas em `tarefas/I.md`; decidido em 24/12/2026: vem antes de caverna e ruína, que dependem do tamanho e do bioma)
 Regra: cada bioma tem algo que só existe nele, senão é troca de cor.

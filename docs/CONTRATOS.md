@@ -53,7 +53,7 @@ Som novo = uma linha em `LISTA` e `assets/sons/<nome>_1.wav` (até `_n`, sortead
     const SEM_SOL := 4                      # camada de desenho do que está lá: o sol não toca nela
     func camada(p: Vector3) -> int          # SEM_SOL ou 1
     func sombrear(no: Node3D, p: Vector3) -> void   # dá a camada de p ao que se desenha em `no`; quem se move chama todo quadro
-    func correnteza(p: Vector3i) -> Vector3i   # pra onde o rio corre ali; ZERO = água parada ou não é água
+    func correnteza(p: Vector3i) -> Vector3i   # pra onde o rio ou a corrente vai ali, num eixo só; ZERO = parada ou sem água
     const CAINDO := 8; const FONTE := 9
     var corrente: Dictionary                # índice -> força, 1 (rasa) a 7, ou CAINDO; água que não está aqui é fonte
     func agua(p: Vector3i) -> int           # 0 = não tem; 1 a 7; CAINDO; FONTE
@@ -191,7 +191,7 @@ Tudo que fica fincado numa célula. Tipo novo = uma linha em `TIPOS` (natureza) 
     func encaixe(id: StringName, mirada: Vector3i, dir: int, de: Vector3, face := Vector3i.UP) -> Dictionary   # {p, dir} de quem mirou ali
     signal entrou(e: Estrutura)
     signal saiu(e: Estrutura, quebrada: bool)   # false = o save foi recarregado
-`p` é sempre o menor canto da construção (x, y, z). Na linha de `ESTRUTURAS`: `base` (tamanho em células, giro 0), `na_agua` (só na correnteza), `na_beira` (encostada na água), `parede` (vai no chão ou na parede: `dir` 4 a 7 = presa em `LADOS[dir - 4]`). Modelo montado: `Obras.obra(id)`.
+`p` é sempre o menor canto da construção (x, y, z). Na linha de `ESTRUTURAS`: `base` (tamanho em células, giro 0), `na_agua` (só na correnteza; a água passa por ela), `na_beira` (encostada na água), `parede` (vai no chão ou na parede: `dir` 4 a 7 = presa em `LADOS[dir - 4]`). Modelo montado: `Obras.obra(id)`.
     func estacoes_perto(pos: Vector3) -> Array[StringName]
 
 ## Drop (`itens/drop.gd`)
