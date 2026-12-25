@@ -149,10 +149,10 @@ Tudo que fica fincado numa célula. Tipo novo = uma linha em `TIPOS` (natureza) 
     func colocar(id: StringName, p: Vector3i, dir: int) -> void
     func quebrar(p: Vector3i) -> void        # qualquer célula dela
     func em(p: Vector3i) -> Estrutura        # qualquer célula dela
-    func encaixe(id: StringName, mirada: Vector3i, dir: int, de: Vector3) -> Dictionary   # {p, dir} de quem mirou ali
+    func encaixe(id: StringName, mirada: Vector3i, dir: int, de: Vector3, face := Vector3i.UP) -> Dictionary   # {p, dir} de quem mirou ali
     signal entrou(e: Estrutura)
     signal saiu(e: Estrutura, quebrada: bool)   # false = o save foi recarregado
-`p` é sempre o menor canto da construção (x, y, z). Na linha de `ESTRUTURAS`: `base` (tamanho em células, giro 0), `na_agua` (só na correnteza), `na_beira` (encostada na água). Modelo montado: `Obras.obra(id)`.
+`p` é sempre o menor canto da construção (x, y, z). Na linha de `ESTRUTURAS`: `base` (tamanho em células, giro 0), `na_agua` (só na correnteza), `na_beira` (encostada na água), `parede` (vai no chão ou na parede: `dir` 4 a 7 = presa em `LADOS[dir - 4]`). Modelo montado: `Obras.obra(id)`.
     func estacoes_perto(pos: Vector3) -> Array[StringName]
 
 ## Drop (`itens/drop.gd`)

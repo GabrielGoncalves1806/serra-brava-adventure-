@@ -86,7 +86,7 @@ Regra: cada bioma tem algo que só existe nele, senão é troca de cor.
 ## M8 Cavar (tarefas em `tarefas/K.md`)
 - [x] (K1) Cavernas em três andares, com bocas pela ilha.
 - [x] (K2) Escuro de verdade.
-- [ ] (K3) Minério por profundidade; veio pobre, normal e rico, que se reconhece pelo modelo (ideia do dono).
+- [x] (K3) Minério por profundidade; veio pobre, normal e rico, que se reconhece pelo modelo (ideia do dono).
 - [ ] (K4) Tocha na parede, cristal e lampião (novo).
 - [ ] (K5) Estalactite, cogumelo que brilha e arco de pedra na boca.
 
