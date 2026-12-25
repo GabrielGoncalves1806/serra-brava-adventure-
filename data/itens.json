@@ -69,6 +69,12 @@
     "n": "Remédio",
     "food": 1
   },
+  "pele": {
+    "n": "Pele"
+  },
+  "casaco": {
+    "n": "Casaco de pele"
+  },
   "carne": {
     "n": "Carne crua",
     "food": 1

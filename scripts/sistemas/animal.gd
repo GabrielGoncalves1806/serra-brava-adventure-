@@ -13,11 +13,11 @@ const EMPURRAO_S := 0.18
 const PARTES := ["corpo", "cabeca", "perna_1", "perna_2", "perna_3", "perna_4"]
 # passeio e corrida em m/s; arisco = foge do jogador; carne = quantas solta
 const ESPECIES := {
-	"coelho": {"arisco": true, "passeio": 1.45, "corrida": 4.2, "carne": 1, "caixa": Vector3(.45, .6, .65), "pulo": .14},
-	"cervo": {"arisco": true, "passeio": 1.45, "corrida": 5.3, "carne": 2, "caixa": Vector3(.8, 1.8, 1.4), "pulo": .05},
-	"javali": {"arisco": false, "passeio": 1.15, "corrida": 3.7, "carne": 1, "caixa": Vector3(.8, 1.05, 1.4), "pulo": .03,
+	"coelho": {"arisco": true, "passeio": 1.45, "corrida": 4.2, "carne": 1, "pele": 1, "caixa": Vector3(.45, .6, .65), "pulo": .14},
+	"cervo": {"arisco": true, "passeio": 1.45, "corrida": 5.3, "carne": 2, "pele": 2, "caixa": Vector3(.8, 1.8, 1.4), "pulo": .05},
+	"javali": {"arisco": false, "passeio": 1.15, "corrida": 3.7, "carne": 1, "pele": 1, "caixa": Vector3(.8, 1.05, 1.4), "pulo": .03,
 		"dano": 7.0, "intervalo": 1.4, "bote": 1.35},
-	"lobo": {"arisco": false, "passeio": 1.6, "corrida": 3.1, "cacando": 5.6, "carne": 1, "caixa": Vector3(.6, 1.15, 1.5), "pulo": .05,
+	"lobo": {"arisco": false, "passeio": 1.6, "corrida": 3.1, "cacando": 5.6, "carne": 1, "pele": 2, "caixa": Vector3(.6, 1.15, 1.5), "pulo": .05,
 		"dano": 9.0, "intervalo": 1.3, "bote": 1.25},
 }
 
@@ -165,6 +165,7 @@ func apanhar(dano: float, de: Vector3) -> void:
 	Sons.golpe(especie, corpo.position, vida <= 0)
 	if vida <= 0:
 		Jogo.drops.soltar(&"carne", dados()["carne"], corpo.position + Vector3(0, 0.4, 0))
+		Jogo.drops.soltar(&"pele", dados()["pele"], corpo.position + Vector3(0.3, 0.4, 0.2))
 		morreu.emit(self)
 		queue_free()
 	elif dados()["arisco"]:

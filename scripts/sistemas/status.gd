@@ -1,10 +1,14 @@
 extends Node
 class_name Status
-# Conta de vida e fome do jogador.
+# Conta de vida, fome e calor do jogador.
 
 var local := false  # só a máquina dona deste status simula e salva
 var vida := 100.0
 var fome := 100.0
+var calor := 100.0  # só cai na neve; quem chama sentir() é o Frio
+
+const ESFRIA_S := 60.0   # sem nada, de cheio a zero
+const DANO_DO_FRIO := 2.0
 
 const COMIDA := {
 	"assada": {"fome": 45, "vida": 20},
@@ -25,11 +29,12 @@ func id_save() -> StringName:
 	return &"status"
 
 func salvar() -> Dictionary:
-	return {"vida": vida, "fome": fome}
+	return {"vida": vida, "fome": fome, "calor": calor}
 
 func carregar(d: Dictionary) -> void:
 	vida = d.get("vida", 100.0)
 	fome = d.get("fome", 100.0)
+	calor = d.get("calor", 100.0)
 
 func _process(dt: float) -> void:
 	if local:
@@ -42,6 +47,19 @@ func passar(dt: float) -> void:
 	elif fome > 50.0:
 		vida += 0.6 * dt
 	vida = clamp(vida, 0.0, 100.0)
+
+func sentir(dt: float, frio: bool, tocha: bool, fogo: bool, casaco: bool) -> void:
+	if fogo:
+		calor += 25.0 * dt
+	elif not frio:
+		calor += 12.0 * dt
+	elif casaco:
+		calor += 4.0 * dt
+	else:
+		calor -= 100.0 / ESFRIA_S * (0.5 if tocha else 1.0) * dt
+		if calor <= 0.0:
+			vida = maxf(0.0, vida - DANO_DO_FRIO * dt)
+	calor = clampf(calor, 0.0, 100.0)
 
 func comer(id: StringName) -> String:
 	if vida > 95.0 and fome > 95.0:

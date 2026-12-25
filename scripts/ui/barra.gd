@@ -15,6 +15,8 @@ var _dia := Label.new()
 var _barra_vida := Medidor.new(Dados.icone(&"ui_vida"), Color("#ee4b5e"))
 var _barra_fome := Medidor.new(Dados.icone(&"assada"), Color("#f5a03a"))
 var _barra_folego := Medidor.new(Dados.icone(&"ui_folego"), Color("#5fcf74"))
+var _barra_calor := Medidor.new(Dados.icone(&"ui_calor"), Color("#ff8a3c"))  # só aparece no frio
+var _gelo := ColorRect.new()
 var _some_em := 0.0
 var _dor := ColorRect.new()
 
@@ -25,6 +27,11 @@ func montar(dono: Jogador) -> void:
 	_dor.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_dor)
 	Eventos.ferido.connect(func(dano: float) -> void: _dor.color.a = clampf(dano * 0.05, 0.15, 0.45))
+	_gelo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_gelo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_gelo.material = ShaderMaterial.new()
+	_gelo.material.shader = load("res://scripts/ui/gelo.gdshader")
+	add_child(_gelo)
 	_mira.text = "+"
 	_mira.add_theme_font_size_override("font_size", 26)
 	_vida.custom_minimum_size = Vector2(120, 8)
@@ -63,7 +70,7 @@ func montar(dono: Jogador) -> void:
 	add_child(_dia)
 	_barra_folego.max_value = jogador.estamina_max
 	var y := 46
-	for m: Medidor in [_barra_vida, _barra_fome, _barra_folego]:
+	for m: Medidor in [_barra_vida, _barra_fome, _barra_folego, _barra_calor]:
 		m.position = Vector2(48, y)
 		y += 30
 		add_child(m)
@@ -111,3 +118,8 @@ func _process(dt: float) -> void:
 	_barra_vida.value = jogador.status.vida
 	_barra_fome.value = jogador.status.fome
 	_barra_folego.value = jogador.estamina
+	var calor := jogador.status.calor
+	_barra_calor.value = calor
+	_barra_calor.visible = calor < 99.5 or Frio.aqui(jogador.corpo.position)
+	_gelo.visible = calor < 55.0
+	_gelo.material.set_shader_parameter("quanto", clampf((55.0 - calor) / 55.0, 0.0, 1.0))

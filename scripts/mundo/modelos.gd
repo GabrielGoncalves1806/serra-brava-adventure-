@@ -16,6 +16,7 @@ const ITENS := {
 	"semente_batata": ["semente", {"fita": "#a77b45", "grao": "#dcb882"}],
 	"semente_milho": ["semente", {"fita": "#f2bd2c", "grao": "#ffdc6b"}],
 	"assada": ["carne", {"carne": "#8b4a29", "gordura": "#c98c56"}],
+	"ui_calor": ["chama", {}],
 	"machado1": ["machado_pedra", {"metal": "#84786a"}],
 	"machado2": ["machado_pedra", {"cabo": "#7d4f2e", "metal": "#b9c0c6"}],
 	"machado3": ["machado_metal", {"metal": "#dd7a35", "metal_claro": "#ffb47c"}],

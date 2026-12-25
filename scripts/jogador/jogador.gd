@@ -70,6 +70,7 @@ func selecionar(i: int) -> void:
 func _ao_mudar_mao() -> void:
 	acoes.mao = mao()
 	boneco.equipar(mao())
+	boneco.agasalhar(inventario.contar(&"casaco") > 0)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if Jogo.pausado:
@@ -114,6 +115,7 @@ func _process(dt: float) -> void:
 	_tocha.visible = Dados.item(mao()).has("light")
 	_tocha.position = onde + Basis(Vector3.UP, boneco.rotation.y) * Vector3(0.35, 0, 0.35)
 	boneco.visible = camera_rig.modo != CameraRig.Modo.PRIMEIRA
+	Frio.passar(self, dt)
 	if status.vida <= 0:
 		renascer()
 
@@ -244,4 +246,5 @@ func renascer() -> void:
 	_pular_pra(corpo.mundo.comeco())
 	status.vida = 100.0
 	status.fome = 50.0
+	status.calor = 100.0
 	Eventos.aviso.emit("Você desmaiou. Metade das coisas ficou onde você caiu" if caiu else "Você desmaiou e acordou no centro da ilha")

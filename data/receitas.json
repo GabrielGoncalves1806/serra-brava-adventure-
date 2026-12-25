@@ -188,6 +188,19 @@
     "desc": "Ilumina o caminho de noite"
   },
   {
+    "id": "casaco",
+    "saida": "casaco",
+    "qtd": 1,
+    "custo": {
+      "pele": 5,
+      "cipo": 3
+    },
+    "estacao": "",
+    "requer_objetivo": "",
+    "exige": null,
+    "desc": "Com ele na mochila, a neve da serra não esfria você"
+  },
+  {
     "id": "fogueira",
     "saida": "fogueira",
     "qtd": 1,

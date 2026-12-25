@@ -22,6 +22,8 @@ var pernas: Array[Node3D] = []
 var joelhos: Array[Node3D] = []
 var mao: Node3D
 var ferramenta: MeshInstance3D
+var agasalho := Node3D.new()       # o casaco: caixas por cima do tronco; as mangas vão nos braços
+var _mangas: Array[Node3D] = []
 var _relogio := 0.0
 var _passo := 0.0
 var _anda := 0.0
@@ -50,6 +52,32 @@ func montar() -> void:
 	mao.position.z = .02
 	ferramenta = MeshInstance3D.new()
 	mao.add_child(ferramenta)
+	_costurar()
+
+const PELO := "#8a5a38"
+const PELO2 := "#6f4529"
+const GOLA := "#e8d3ae"
+
+func _costurar() -> void:
+	tronco.add_child(agasalho)
+	agasalho.add_child(_peca([[.48, .56, .3, 0, .33, 0, PELO], [.5, .08, .33, 0, .05, 0, GOLA], [.4, .11, .34, 0, .6, .01, GOLA],
+		[.07, .5, .02, 0, .33, .152, PELO2], [.035, .035, .02, .06, .44, .16, "#f2ece2"], [.035, .035, .02, .06, .3, .16, "#f2ece2"]]))
+	for i in 2:
+		for par: Array in [[bracos[i], [[.18, .33, .2, 0, -.13, 0, PELO]]], [cotovelos[i], [[.16, .22, .175, 0, -.1, 0, PELO], [.175, .06, .19, 0, -.22, 0, GOLA]]]]:
+			var manga := _peca(par[1])
+			(par[0] as Node3D).add_child(manga)
+			_mangas.append(manga)
+	agasalhar(false)
+
+func _peca(partes: Array) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.mesh = Malha.voxels(partes)
+	return m
+
+func agasalhar(sim: bool) -> void:
+	agasalho.visible = sim
+	for m in _mangas:
+		m.visible = sim
 
 # golpe: 1 no começo, 0 quando terminou.
 func animar(dt: float, andando: bool, correndo: bool, golpe: float, no_ar := false) -> void:

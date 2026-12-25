@@ -38,8 +38,9 @@ func _init() -> void:
 	_boneco.montar()
 	_tela.add_child(_boneco)
 
-func vestir(mao: StringName) -> void:
+func vestir(mao: StringName, casaco: bool) -> void:
 	_boneco.equipar(mao)
+	_boneco.agasalhar(casaco)
 
 func _process(dt: float) -> void:
 	if not is_visible_in_tree():

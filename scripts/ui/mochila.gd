@@ -196,7 +196,7 @@ func _atualizar() -> void:
 		return
 	_grade.atualizar()
 	_descrever(_grade.sobre)
-	_retrato.vestir(jogador.mao())
+	_retrato.vestir(jogador.mao(), jogador.inventario.contar(&"casaco") > 0)
 	_medidores[2].max_value = jogador.estamina_max
 	for par: Array in [[0, jogador.status.vida], [1, jogador.status.fome], [2, jogador.estamina]]:
 		_medidores[par[0]].value = par[1]
