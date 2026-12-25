@@ -87,3 +87,16 @@ Fazer:
 - A descrição da calha conta que dá pra fazer lago.
 Na mão: um lago perto da base, com a bomba no rio; tire a bomba; abra um lado.
 Não fazer: peça nova, balde, esvaziar o lago com a bomba.
+
+## G7 A bica da calha
+Pedido do dono em 25/12/2026, vendo o vídeo do lago: "só põe animação no final da calha". Até aqui o jorro era um bloco de água, e atravessava a tampa de madeira.
+Ler: CONTRATOS §Lago, §Agua.
+Teste: `tests/test_bica.gd`
+Pode mexer: `scripts/sistemas/jorro.gd`, `scripts/sistemas/lago.gd`, `scripts/sistemas/agua.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/emendas.gd`, `scripts/nucleo/principal.gd`
+Fazer:
+- Enquanto despeja, a ponta da calha fica aberta daquele lado, e dela sai um filete em curva que cai até a água ou o fundo, com respingo onde bate.
+- Começa descendo e termina soltando da calha, sem aparecer nem sumir de repente. Sobe junto com o lago.
+- Encheu ou parou a bomba: o filete acaba e a tampa volta.
+- É só desenho: não põe mais bloco de água na ponta.
+Na mão: veja o lago encher de perto, em Leve e em Alta.
+Não fazer: som novo, bica em calha que não despeja.

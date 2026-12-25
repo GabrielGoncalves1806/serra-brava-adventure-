@@ -73,7 +73,6 @@ A regra da água, como a do Minecraft. Acorda com `bloco_mudou` e anda sozinha a
     func montar(mundo: Mundo) -> void
     func passo() -> void                    # um passo inteiro, na hora
     func parada() -> bool                   # nada por fazer
-    func boca(p: Vector3i, aberta: bool) -> void   # a ponta da calha despejando ali
     func encher(p: Vector3i) -> void        # vira LAGO
 
 ## Lago (`sistemas/lago.gd`, Node)
@@ -83,6 +82,8 @@ Enche o buraco fechado na ponta da calha com água. Não salva nada: o lago est�
     func montar(mundo: Mundo, agua: Agua, construcao: Construcao, fabrica: Fabrica) -> void
     func passo() -> void
     func enchendo() -> bool
+    var material: Material                  # o da água, pra desenhar o jorro
+`Jorro` (`sistemas/jorro.gd`) é só o desenho do filete na ponta da calha. `Estrutura.bicas`: os lados em que a calha está despejando.
 
 ## Gerador (`mundo/gerador.gd`)
     static func gerar(semente: int) -> PackedByteArray        # índice = Mundo.indice(p)
