@@ -2,39 +2,62 @@ extends Node3D
 class_name VisaoMundo
 
 const CHUNKS := Mundo.TAM.x / Mundo.CHUNK
+const POR_QUADRO := 3
+# Quanto cada bioma puxa a cor da grama; 1 = a do campo.
+const TINTAS := {
+	Terreno.Bioma.MAR: Color(1, 1, 1), Terreno.Bioma.CAMPO: Color(1, 1, 1), Terreno.Bioma.MATA: Color(0.60, 0.72, 0.72),
+	Terreno.Bioma.SERRA: Color(1.05, 0.95, 1.35), Terreno.Bioma.PANTANO: Color(0.92, 0.74, 0.62),
+}
 
 var mundo: Mundo
 var _chao: Dictionary = {}   # Vector3i do chunk -> MeshInstance3D
 var _agua: Dictionary = {}
-var _sujos: Dictionary = {}
+var _sujos: Dictionary = {}      # mexeram neles: refaz já
+var _fila := PertoPrimeiro.new() # ainda não apareceram, ou o save trocou os blocos
 var _mar := ShaderMaterial.new()
 
-func montar(semente: int = 12345) -> void:
+func montar(semente: int = 12345, tudo := true) -> void:
 	mundo = Mundo.new()
-	mundo.iniciar(Gerador.gerar(semente), Gerador.rio(semente))
+	mundo.iniciar(Gerador.gerar(semente), Gerador.rio(semente), Terreno.da(semente).bioma)
 	add_child(mundo)
 	_mar.shader = load("res://scripts/mundo/agua.gdshader")
 	_mapear_correnteza()
 	_mapear_agua()
-	for x in CHUNKS:
-		for z in CHUNKS:
-			_refazer(Vector3i(x, 0, z))
+	_pintar_grama()
+	_fila.encher()
+	_montar_ate(INF if tudo else PertoPrimeiro.PERTO)
 	_mar_em_volta()
 	Eventos.bloco_mudou.connect(_ao_mudar)
 	mundo.recarregado.connect(refazer_tudo)
 
 func refazer_tudo() -> void:
 	_mapear_agua()
-	for c: Vector3i in _chao:
-		_sujos[c] = true
+	_fila.encher()
+
+func terminar() -> void:
+	_montar_ate(INF)
+
+func _montar_ate(longe: float) -> void:
+	var c := _fila.proximo(longe)
+	while c != PertoPrimeiro.NENHUM:
+		_refazer(Vector3i(c.x, 0, c.y))
+		c = _fila.proximo(longe)
 
 func pendentes() -> Array:
-	return _sujos.keys()
+	var todos := _sujos.duplicate()
+	for c: Vector2i in _fila.falta:
+		todos[Vector3i(c.x, 0, c.y)] = true
+	return todos.keys()
 
 func _process(_dt: float) -> void:
 	for c: Vector3i in _sujos:
 		_refazer(c)
 	_sujos.clear()
+	for i in POR_QUADRO:
+		var c := _fila.proximo()
+		if c == PertoPrimeiro.NENHUM:
+			return
+		_refazer(Vector3i(c.x, 0, c.y))
 
 # Bloco na borda também muda a face do chunk vizinho.
 func _ao_mudar(p: Vector3i) -> void:
@@ -46,6 +69,7 @@ func _ao_mudar(p: Vector3i) -> void:
 			_sujos[Vector3i(v.x / Mundo.CHUNK, 0, v.z / Mundo.CHUNK)] = true
 
 func _refazer(c: Vector3i) -> void:
+	_fila.falta.erase(Vector2i(c.x, c.z))
 	if not _chao.has(c):
 		_chao[c] = MeshInstance3D.new()
 		_agua[c] = MeshInstance3D.new()
@@ -63,6 +87,16 @@ func _mapear_agua() -> void:
 	_mar.set_shader_parameter("mapa", ImageTexture.create_from_image(
 		Image.create_from_data(Mundo.TAM.x, Mundo.TAM.z, false, Image.FORMAT_R8, camada)))
 
+# A cor da grama de cada bioma, borrada: um vira o outro em uns 6 m.
+func _pintar_grama() -> void:
+	var mapa := Image.create(Mundo.TAM.x, Mundo.TAM.z, false, Image.FORMAT_RGB8)
+	for i in mundo.biomas.size():
+		mapa.set_pixel(i % Mundo.TAM.x, i / Mundo.TAM.x, TINTAS[mundo.biomas[i]] * 0.5)  # o shader dobra
+	mapa.resize(Mundo.TAM.x / 4, Mundo.TAM.z / 4, Image.INTERPOLATE_BILINEAR)
+	var textura := ImageTexture.create_from_image(mapa)
+	MalhaChunk.material_chao().set_shader_parameter("tintas", textura)
+	Relva.material().set_shader_parameter("tintas", textura)
+
 # Pra onde cada bloco de água corre; 0 = parado. Borrado, pra curva do rio não virar emenda.
 func _mapear_correnteza() -> void:
 	var mapa := Image.create(Mundo.TAM.x, Mundo.TAM.z, false, Image.FORMAT_RGF)
@@ -76,7 +110,7 @@ func _mapear_correnteza() -> void:
 		mapa.set_pixelv(c, Color(d.x, d.y, 0))
 	_mar.set_shader_parameter("correnteza", ImageTexture.create_from_image(mapa))
 
-# O mapa acaba em 128 m; daqui pra fora é só água de enfeite.
+# O mapa acaba na beirada; daqui pra fora é só água de enfeite.
 func _mar_em_volta() -> void:
 	var lado := float(Mundo.TAM.x)
 	var longe := 300.0

@@ -10,7 +10,7 @@ const TREME_S := 0.3
 const TRANSPARENTE := 0.72
 # ferramenta = a que rende; exige = sem ela nem arranha; tier = o mínimo dela; pega = item que E recolhe
 const TIPOS := {
-	"arvore": {"nome": "árvore", "vida": 24, "altura": 4, "ferramenta": "axe", "solta": {"madeira": 5, "cipo": 1}, "caixa": Vector3(1, 3.8, 1)},
+	"arvore": {"nome": "árvore", "copa": true, "vida": 24, "altura": 4, "ferramenta": "axe", "solta": {"madeira": 5, "cipo": 1}, "caixa": Vector3(1, 3.8, 1)},
 	"pedra": {"nome": "pedra", "vida": 24, "altura": 2, "ferramenta": "pick", "exige": true, "solta": {"pedra": 4}, "caixa": Vector3(1, 1.1, 1)},
 	"veio_cobre": {"nome": "veio de cobre", "vida": 24, "altura": 2, "ferramenta": "pick", "exige": true, "tier": 2, "solta": {"cobre": 3}, "caixa": Vector3(1, 1.1, 1)},
 	"veio_estanho": {"nome": "veio de estanho", "vida": 26, "altura": 2, "ferramenta": "pick", "exige": true, "tier": 2, "solta": {"estanho": 3}, "caixa": Vector3(1, 1.1, 1)},
@@ -52,7 +52,7 @@ func _visual() -> void:
 	var m := MeshInstance3D.new()
 	m.mesh = Modelos.malha(opcoes[sorte.randi() % opcoes.size()])
 	m.rotation.y = sorte.randf() * TAU
-	var folga := 0.14 if tipo == "arvore" else 0.07
+	var folga := 0.14 if dados().has("copa") else 0.07
 	m.scale = Vector3.ONE * sorte.randf_range(1.0 - folga, 1.0 + folga)
 	m.scale.y *= sorte.randf_range(1.0 - folga, 1.0 + folga / 2.0)
 	add_child(m)
@@ -145,14 +145,14 @@ func golpear(item: StringName, quem: Jogador = null) -> String:
 		Sons.golpe(tipo, position, false)
 		return "Precisa de " + (Dados.nome(StringName("picareta%d" % minimo)).to_lower() if minimo > 0 else "uma picareta na mão")
 	vida -= DANO[int(info.get("tier", 0))] if certa else 1
-	_apanhar(0.035 if tipo == "arvore" else 0.075, quem)
+	_apanhar(0.035 if dados().has("copa") else 0.075, quem)
 	Lascas.do_objeto(get_parent(), tipo, _onde_bateu(), -_pancada.normalized(), vida <= 0)
 	Sons.golpe(tipo, position, vida <= 0)
 	if vida <= 0:
 		for id: String in dados()["solta"]:
 			Jogo.drops.soltar(StringName(id), dados()["solta"][id], position + Vector3(0, 0.6, 0))
 			Eventos.extraiu.emit(StringName(id))
-		if tipo == "arvore" and is_inside_tree():
+		if dados().has("copa") and is_inside_tree():
 			ArvoreCaindo.tombar(self, _pancada, _mundo)
 		destruido.emit(self)
 		arrancar()
@@ -170,7 +170,7 @@ func _apanhar(forca: float, quem: Jogador = null) -> void:
 # A casca do objeto, do lado de quem bate, na altura do golpe.
 func _onde_bateu() -> Vector3:
 	var t: Vector3 = dados()["caixa"]
-	var altura := 0.5 if tipo == "arvore" else t.y * 0.6  # na árvore, embaixo da copa
+	var altura := 0.5 if dados().has("copa") else t.y * 0.6  # na árvore, embaixo da copa
 	return position - _pancada.normalized() * t.x * 0.42 + Vector3(0, altura, 0)
 
 func vida_restante() -> float:

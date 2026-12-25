@@ -10,7 +10,7 @@ var _de := Vector3.ZERO  # onde o corpo estava antes do último passo da física
 func montar(mundo: Mundo) -> void:
 	corpo = CorpoVoxel.new()
 	corpo.mundo = mundo
-	corpo.position = Vector3(64.5, mundo.altura(64, 64), 64.5)
+	corpo.position = mundo.comeco()
 	_de = corpo.position
 	boneco = Boneco.new()
 	boneco.montar()

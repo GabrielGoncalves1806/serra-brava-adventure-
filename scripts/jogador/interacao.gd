@@ -116,7 +116,7 @@ func _aplicar_pedido(pedido: Dictionary) -> String:
 			Jogo.drops.soltar(id, n, onde, ATRASO_LARGADO)
 		&"arar":
 			var chao: Vector3i = pedido["celula"]
-			if autor.corpo.mundo.bloco(chao) not in [Mundo.Bloco.TERRA, Mundo.Bloco.GRAMA]:
+			if autor.corpo.mundo.bloco(chao) not in [Mundo.Bloco.TERRA, Mundo.Bloco.GRAMA, Mundo.Bloco.LAMA]:
 				return "Só dá pra plantar na terra"
 			var p := chao + Vector3i.UP
 			var problema: String = Jogo.construcao.pode_colocar(&"canteiro", p)

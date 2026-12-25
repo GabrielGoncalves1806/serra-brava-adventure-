@@ -1,19 +1,30 @@
 extends Node
 class_name Gerador
+# Vira o Terreno em blocos e espalha o que nasce em cima dele. Mesma semente, mesmo resultado.
 
-const TAM := 128
-const ALTURA := 64
-const NIVEL_AGUA := 32
-const CENTRO := 64
-const RAIO_CENTRO := 8
-const MEIO_RIO := 1.6         # metade da largura do rio
-const POCO := 3.0             # raio da nascente
-const MARGEM_PLANA := 3.5     # contando do último bloco de água
-const LONGE_DO_RIO := 9       # daqui pra fora o rio não muda o terreno
+const TAM := Mundo.TAM.x
+const AREA := TAM * TAM
+const NIVEL := Mundo.NIVEL_AGUA
+const FUNDO := 30         # daqui pra baixo é tudo rocha
+const PEDRA_DE := 6       # na serra, a partir deste degrau acaba a terra
+const NEVE_DE := 9        # e daqui pra cima é neve
+const LONGE_DO_RIO := 2.5 # nada nasce colado na água: ali vai a roda
+# chance de veio por coluna, e o que sai: [até, bloco]
+const VEIOS := {
+	Terreno.Bioma.CAMPO: [0.006, [[0.5, Mundo.Bloco.COBRE], [1.0, Mundo.Bloco.ESTANHO]]],
+	Terreno.Bioma.MATA: [0.004, [[0.5, Mundo.Bloco.COBRE], [1.0, Mundo.Bloco.ESTANHO]]],
+	Terreno.Bioma.SERRA: [0.009, [[0.6, Mundo.Bloco.FERRO], [0.8, Mundo.Bloco.COBRE], [1.0, Mundo.Bloco.ESTANHO]]],
+	Terreno.Bioma.PANTANO: [0.002, [[0.5, Mundo.Bloco.COBRE], [1.0, Mundo.Bloco.ESTANHO]]],
+}
+const NATUREZA := {
+	Terreno.Bioma.CAMPO: [0.05, [[0.17, "arvore"], [0.33, "pedra"], [0.50, "arbusto"], [0.67, "graveto"], [0.83, "pedrinha"], [1.0, "cipo"]]],
+	Terreno.Bioma.MATA: [0.13, [[0.62, "arvore"], [0.68, "pedra"], [0.72, "arbusto"], [0.84, "graveto"], [0.87, "pedrinha"], [1.0, "cipo"]]],
+	Terreno.Bioma.SERRA: [0.04, [[0.35, "arvore"], [0.75, "pedra"], [1.0, "pedrinha"]]],
+	Terreno.Bioma.PANTANO: [0.05, [[0.45, "arvore"], [0.65, "graveto"], [1.0, "cipo"]]],
+}
 
-static var _semente_do_rio := -1
-static var _rio: Dictionary = {}              # Vector2i -> Vector2i da correnteza
-static var _ate_o_rio := PackedFloat32Array()  # distância de cada coluna até a água do rio
+static var _semente_pronta := -1
+static var _blocos := PackedByteArray()
 
 static func _hash(semente: int, x: int, y: int) -> float:
 	var v: int = semente
@@ -29,6 +40,7 @@ static func _sm(t: float) -> float:
 static func _lerp(a: float, b: float, t: float) -> float:
 	return a + (b - a) * t
 
+# De um ponto só. Pro mapa inteiro, Ruido.mapa é bem mais rápido.
 static func _noise(semente: int, x: float, y: float) -> float:
 	var i: int = floor(x)
 	var j: int = floor(y)
@@ -37,166 +49,75 @@ static func _noise(semente: int, x: float, y: float) -> float:
 	return _lerp(_lerp(_hash(semente, i, j), _hash(semente, i + 1, j), u),
 	             _lerp(_hash(semente, i, j + 1), _hash(semente, i + 1, j + 1), u), vv)
 
-static func _dist_centro(x: int, z: int) -> float:
-	return sqrt(pow(x - CENTRO, 2) + pow(z - CENTRO, 2))
-
-# Só a ilha, sem o rio. 0 = mar.
-static func _nivel(semente: int, x: int, z: int) -> int:
-	var d: float = _dist_centro(x, z) / 64.0
-	var n: float = _noise(semente, x / 22.0, z / 22.0) * 0.7 + _noise(semente, x / 10.0 + 40.0, z / 10.0 + 40.0) * 0.3
-	var l: int = int(floor((n - 0.22) * 9) + 1)
-	l = clamp(l, 1, 5)
-	if d > 0.86 + _noise(semente, x / 8.0, z / 8.0) * 0.14:
-		l = 0
-	# Centro plano e, em volta, no máximo 1 degrau por bloco: senão ele nasce cercado de paredão.
-	var degraus := maxi(0, ceili(_dist_centro(x, z)) - RAIO_CENTRO)
-	if degraus < 4:
-		l = clampi(l, 2 - mini(degraus, 1), 2 + degraus)
-	return l
-
-# Nasce num poço, passa do lado do centro e segue pro mar. Mesma semente, mesmo rio.
 static func rio(semente: int) -> Dictionary:
-	if semente != _semente_do_rio:
-		_rio = _cavar_rio(semente)
-		_ate_o_rio = _medir_margem()
-		_semente_do_rio = semente
-	return _rio
+	return Terreno.da(semente).rio
 
-static func _cavar_rio(semente: int) -> Dictionary:
-	var giro := _hash(semente, 7001, 13) * TAU
-	var lado := 1.0 if _hash(semente, 7002, 29) < 0.5 else -1.0
-	var pontos := PackedVector2Array()
-	for p: Array in [[-25, 46], [0, 34], [60, 18], [125, 27], [150, 74], [165, 110]]:  # graus em volta do centro, distância
-		pontos.append(Vector2(CENTRO, CENTRO) + Vector2.from_angle(giro + lado * deg_to_rad(p[0])) * p[1])
-	var caminho := PackedVector2Array()
-	for i in range(1, pontos.size() - 2):
-		for k in 160:
-			var t := k / 160.0
-			var p := pontos[i].cubic_interpolate(pontos[i + 1], pontos[i - 1], pontos[i + 2], t)
-			var de_lado := (pontos[i + 1] - pontos[i]).orthogonal().normalized()
-			caminho.append(p + de_lado * (_noise(semente + 3, caminho.size() / 55.0, 0.5) - 0.5) * 10.0)
-	var leito := {}
-	var corre := Vector2i.ZERO
-	var no_mar := 0
-	for i in caminho.size():
-		var p := caminho[i]
-		var c := Vector2i(p.floor())
-		if c.x < 1 or c.y < 1 or c.x > TAM - 2 or c.y > TAM - 2:
-			break
-		no_mar = no_mar + 1 if _nivel(semente, c.x, c.y) == 0 else 0
-		if no_mar > 12:
-			break
-		# só vira quando o outro eixo ganha com folga, pra correnteza não ziguezaguear na diagonal
-		var rumo := caminho[mini(i + 12, caminho.size() - 1)] - caminho[maxi(i - 12, 0)]
-		if corre == Vector2i.ZERO or (absf(rumo.x) > absf(rumo.y) * 1.3) != (corre.x != 0) and (absf(rumo.y) > absf(rumo.x) * 1.3) != (corre.y != 0):
-			corre = Vector2i(int(signf(rumo.x)), 0) if absf(rumo.x) > absf(rumo.y) else Vector2i(0, int(signf(rumo.y)))
-		var raio := POCO if i == 0 else MEIO_RIO
-		for x in range(floori(p.x - raio), floori(p.x + raio) + 1):
-			for z in range(floori(p.y - raio), floori(p.y + raio) + 1):
-				var aqui := Vector2i(x, z)
-				if Vector2(x + 0.5, z + 0.5).distance_to(p) <= raio and _nivel(semente, x, z) > 0 and not leito.has(aqui):
-					leito[aqui] = Vector2i.ZERO if i == 0 else corre
-	return _so_o_ligado(leito, Vector2i(caminho[0].floor()))
-
-# Na foz a praia pode separar um bloco do resto: esse fica de fora.
-static func _so_o_ligado(leito: Dictionary, nascente: Vector2i) -> Dictionary:
-	var ligado := {nascente: leito[nascente]}
-	var fila: Array[Vector2i] = [nascente]
-	while not fila.is_empty():
-		var c: Vector2i = fila.pop_back()
-		for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-			if leito.has(c + d) and not ligado.has(c + d):
-				ligado[c + d] = leito[c + d]
-				fila.append(c + d)
-	return ligado
-
-static func _medir_margem() -> PackedFloat32Array:
-	var longe := PackedFloat32Array()
-	longe.resize(TAM * TAM)
-	longe.fill(LONGE_DO_RIO)
-	for c: Vector2i in _rio:
-		for x in range(maxi(c.x - LONGE_DO_RIO, 0), mini(c.x + LONGE_DO_RIO, TAM - 1) + 1):
-			for z in range(maxi(c.y - LONGE_DO_RIO, 0), mini(c.y + LONGE_DO_RIO, TAM - 1) + 1):
-				var i := x + z * TAM
-				longe[i] = minf(longe[i], Vector2(c - Vector2i(x, z)).length())
-	return longe
-
-# Bloco de cima da terra, ou -1 onde é água. Perto do rio o chão desce em degraus até ficar rente a ela.
-static func _topo(semente: int, x: int, z: int) -> int:
-	var nivel := _nivel(semente, x, z)
-	rio(semente)
-	var ate := _ate_o_rio[x + z * TAM]
-	if nivel == 0 or ate == 0.0:
-		return -1
-	return NIVEL_AGUA + (nivel if ate >= LONGE_DO_RIO else mini(nivel, maxi(0, ceili(ate - MARGEM_PLANA))))
-
-static func _indice(x: int, y: int, z: int) -> int:
-	return x + z * TAM + y * TAM * TAM
-
+# Quem recebe não pode mexer nele: a mesma ilha é entregue de novo pra quem pedir.
 static func gerar(semente: int) -> PackedByteArray:
+	if semente == _semente_pronta:
+		return _blocos
+	var t := Terreno.da(semente)
 	var blocos := PackedByteArray()
-	blocos.resize(TAM * TAM * ALTURA)  # tudo AR (0)
-	for x in range(TAM):
-		for z in range(TAM):
-			var y_s: int = _topo(semente, x, z)
-			if y_s < 0:
-				blocos[_indice(x, NIVEL_AGUA, z)] = Mundo.Bloco.AGUA
-				for y in range(NIVEL_AGUA):
-					blocos[_indice(x, y, z)] = Mundo.Bloco.PEDRA
-			else:
-				blocos[_indice(x, y_s, z)] = Mundo.Bloco.TERRA
-				blocos[_indice(x, y_s - 1, z)] = Mundo.Bloco.TERRA
-				blocos[_indice(x, y_s - 2, z)] = Mundo.Bloco.TERRA
-				for y in range(y_s - 2):
-					blocos[_indice(x, y, z)] = Mundo.Bloco.PEDRA
+	blocos.resize(AREA * FUNDO)
+	blocos.fill(Mundo.Bloco.PEDRA)
+	blocos.resize(AREA * Mundo.TAM.y)  # o que cresce vem AR
+	for i in AREA:
+		var y := t.topo[i]
+		if y == 0:
+			for k in range(FUNDO, NIVEL):
+				blocos[i + k * AREA] = Mundo.Bloco.PEDRA
+			blocos[i + NIVEL * AREA] = Mundo.Bloco.AGUA
+			continue
+		var capa := _capa(t.bioma[i], y - NIVEL, i)
+		for k in range(FUNDO, y - 2):
+			blocos[i + k * AREA] = Mundo.Bloco.PEDRA
+		blocos[i + (y - 2) * AREA] = capa.y
+		blocos[i + (y - 1) * AREA] = capa.y
+		blocos[i + y * AREA] = capa.x
+	_blocos = blocos
+	_semente_pronta = semente
 	return blocos
+
+# x = o bloco de cima, y = os dois debaixo dele.
+static func _capa(bioma: int, degrau: int, i: int) -> Vector2i:
+	if bioma == Terreno.Bioma.PANTANO:
+		return Vector2i(Mundo.Bloco.LAMA, Mundo.Bloco.TERRA)
+	if bioma == Terreno.Bioma.SERRA:
+		var falha := int(_hash(5, i, 77) * 2.0)  # a linha da neve não é uma régua
+		if degrau >= NEVE_DE + falha:
+			return Vector2i(Mundo.Bloco.NEVE, Mundo.Bloco.PEDRA)
+		if degrau >= PEDRA_DE + falha:
+			return Vector2i(Mundo.Bloco.PEDRA, Mundo.Bloco.PEDRA)
+	return Vector2i(Mundo.Bloco.TERRA, Mundo.Bloco.TERRA)
 
 # Os veios fazem parte do terreno: viram bloco na superfície.
 static func gerar_com_veios(semente: int) -> PackedByteArray:
-	var blocos := gerar(semente)
+	var blocos := gerar(semente).duplicate()
 	for o: Dictionary in objetos(semente, blocos):
 		if o["tipo"] is int:
 			blocos[Mundo.indice(o["pos"])] = o["tipo"]
 	return blocos
 
-static func objetos(semente: int, blocos: PackedByteArray) -> Array:
+# [{tipo, pos}]. Minério vem com o número do bloco; o resto, com o nome.
+static func objetos(semente: int, _blocos_da_ilha: PackedByteArray) -> Array:
+	var t := Terreno.da(semente)
 	var resultado := Array()
-	for x in range(TAM):
-		for z in range(TAM):
-			var y_s: int = _topo(semente, x, z)
-			if y_s < 0 or _ate_o_rio[x + z * TAM] < 2.5:  # nem na água nem colado nela: ali vai a roda
+	for x in TAM:
+		for z in TAM:
+			var i := x + z * TAM
+			var y := t.topo[i]
+			if y == 0 or t.margem[i] < LONGE_DO_RIO:
 				continue
-			var d: float = _dist_centro(x, z)
-			var h: float = _hash(semente, x, z)
-			if h < 0.01:
-				var tipo: int = 0
-				if d > 40.0:
-					var r: float = _hash(semente, x + 1000, z + 1000)
-					if r < 0.33:
-						tipo = Mundo.Bloco.COBRE
-					elif r < 0.66:
-						tipo = Mundo.Bloco.ESTANHO
-					else:
-						tipo = Mundo.Bloco.FERRO
-				else:
-					var r: float = _hash(semente, x + 1000, z + 1000)
-					tipo = Mundo.Bloco.COBRE if r < 0.5 else Mundo.Bloco.ESTANHO
-				resultado.append({"tipo": tipo, "pos": Vector3i(x, y_s, z)})
-			h = _hash(semente, x + 500, z + 500)
-			if h < 0.05:
-				var r: float = _hash(semente, x + 2000, z + 2000)
-				var tipo_s: String = ""
-				if r < 0.17:
-					tipo_s = "arvore"
-				elif r < 0.33:
-					tipo_s = "pedra"
-				elif r < 0.50:
-					tipo_s = "arbusto"
-				elif r < 0.67:
-					tipo_s = "graveto"
-				elif r < 0.83:
-					tipo_s = "pedrinha"
-				else:
-					tipo_s = "cipo"
-				resultado.append({"tipo": tipo_s, "pos": Vector3i(x, y_s + 1, z)})
+			var veio: Array = VEIOS[t.bioma[i]]
+			if _hash(semente, x, z) < veio[0]:
+				resultado.append({"tipo": _sortear(veio[1], _hash(semente, x + 1000, z + 1000)), "pos": Vector3i(x, y, z)})
+			var planta: Array = NATUREZA[t.bioma[i]]
+			if _hash(semente, x + 500, z + 500) < planta[0]:
+				resultado.append({"tipo": _sortear(planta[1], _hash(semente, x + 2000, z + 2000)), "pos": Vector3i(x, y + 1, z)})
 	return resultado
+
+static func _sortear(tabela: Array, sorte: float) -> Variant:
+	for linha: Array in tabela:
+		if sorte < linha[0]:
+			return linha[1]
+	return tabela[-1][1]

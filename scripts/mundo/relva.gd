@@ -14,24 +14,30 @@ var _semente := 0
 var _malhas: Array[ArrayMesh] = [Modelos.malha("capim")]
 var _tufos: Dictionary = {}  # Vector2i do chunk -> um MultiMeshInstance3D por malha
 var _sujos: Dictionary = {}
-var _vento := ShaderMaterial.new()
+var _fila := PertoPrimeiro.new()
+static var _vento: ShaderMaterial
 
-func montar(mundo: Mundo, semente: int) -> void:
+static func material() -> ShaderMaterial:
+	if _vento == null:
+		_vento = ShaderMaterial.new()
+		_vento.shader = load("res://scripts/mundo/relva.gdshader")
+	return _vento
+
+func montar(mundo: Mundo, semente: int, tudo := true) -> void:
 	_mundo = mundo
 	_semente = semente
-	_vento.shader = load("res://scripts/mundo/relva.gdshader")
 	for f: Array in FLORES:
 		_malhas.append(Modelos.tingida("flor", {f[0]: f[1]}))
 	_malhas.append(Modelos.malha("junco"))
 	_malhas.append(Modelos.malha("nenufar"))
-	_refazer_tudo()
+	_fila.encher()
+	_montar_ate(INF if tudo else PertoPrimeiro.PERTO)
 	Eventos.bloco_mudou.connect(_sujar)
 	Eventos.construido.connect(func(_id: StringName, p: Vector3i) -> void:
 		_sujar(p)
 		_sujar((p + Vector3i(2, 0, 2)).min(Mundo.TAM - Vector3i.ONE)))  # a maior ocupa 3
 	mundo.recarregado.connect(func() -> void:
-		for c: Vector2i in _tufos:
-			_sujos[c] = true)
+		_fila.encher())
 
 func _sujar(p: Vector3i) -> void:
 	_sujos[Vector2i(p.x / LADO, p.z / LADO)] = true
@@ -40,13 +46,21 @@ func _process(_dt: float) -> void:
 	for c: Vector2i in _sujos:
 		_refazer(c)
 	_sujos.clear()
+	var c := _fila.proximo(LONGE + LADO)  # mais longe que isto não se vê
+	if c != PertoPrimeiro.NENHUM:
+		_refazer(c)
 
-func _refazer_tudo() -> void:
-	for x in Mundo.TAM.x / LADO:
-		for z in Mundo.TAM.z / LADO:
-			_refazer(Vector2i(x, z))
+func terminar() -> void:
+	_montar_ate(INF)
+
+func _montar_ate(longe: float) -> void:
+	var c := _fila.proximo(longe)
+	while c != PertoPrimeiro.NENHUM:
+		_refazer(c)
+		c = _fila.proximo(longe)
 
 func _refazer(c: Vector2i) -> void:
+	_fila.falta.erase(c)
 	var lugares: Array[Array] = []
 	for m in _malhas:
 		lugares.append([])
@@ -69,7 +83,7 @@ func _novo_grupo(malha: ArrayMesh) -> MultiMeshInstance3D:
 	g.multimesh = MultiMesh.new()
 	g.multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	g.multimesh.mesh = malha
-	g.material_override = _vento
+	g.material_override = material()
 	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	g.visibility_range_end = LONGE
 	add_child(g)
@@ -80,7 +94,7 @@ func _chao(x: int, z: int) -> int:
 	var i := x + z * Mundo.TAM.x + (Mundo.TAM.y - 1) * CAMADA
 	while i >= 0 and _mundo.blocos[i] == Mundo.Bloco.AR:
 		i -= CAMADA
-	if i < 0 or not _mundo.blocos[i] in [Mundo.Bloco.GRAMA, Mundo.Bloco.TERRA]:
+	if i < 0 or not _mundo.blocos[i] in [Mundo.Bloco.GRAMA, Mundo.Bloco.TERRA, Mundo.Bloco.LAMA]:
 		return -1
 	var y := i / CAMADA + 1
 	return -1 if _mundo.ocupados.has(Vector3i(x, y, z)) else y

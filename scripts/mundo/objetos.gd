@@ -4,6 +4,7 @@ class_name Objetos
 
 const DIAS_PRA_RENASCER := 3
 const LONGE_DE_CONSTRUCAO := 12.0
+const POR_QUADRO := 2  # chunks
 const COPA := AABB(Vector3(-1.1, 0.4, -1.1), Vector3(2.2, 3.9, 2.2))  # o que a árvore tapa, a partir do pé
 const VEIOS := {Mundo.Bloco.COBRE: "veio_cobre", Mundo.Bloco.ESTANHO: "veio_estanho", Mundo.Bloco.FERRO: "veio_ferro"}
 
@@ -11,20 +12,42 @@ var _mundo: Mundo
 var _originais: Dictionary = {}  # índice da célula -> {tipo, pos}
 var _vivos: Dictionary = {}      # índice -> ObjetoMundo
 var _removidos: Dictionary = {}  # índice -> Jogo.tempo da remoção
+var _frutas: Dictionary = {}     # índice -> quando a fruta volta, dos arbustos que ainda não apareceram
+var _por_chunk: Dictionary = {}  # Vector2i -> índices do que nasce nele
+var _arvores: Dictionary = {}    # Vector2i -> árvores de pé
+var _fila := PertoPrimeiro.new()
 var _checar_em := 0.0
 var _na_frente: Dictionary = {}  # árvores transparentes agora, ou voltando ao normal
 
-func montar(mundo: Mundo, semente: int) -> void:
+func montar(mundo: Mundo, semente: int, tudo := true) -> void:
 	_mundo = mundo
 	add_to_group("persistente")
 	for o: Dictionary in Gerador.objetos(semente, mundo.blocos):
 		if o["tipo"] is int:  # minério: o gerador dá o bloco do chão, o modelo fica em cima dele
 			o = {"tipo": VEIOS[o["tipo"]], "pos": o["pos"] + Vector3i.UP}
 		var pos: Vector3i = o["pos"]
-		if Vector2(pos.x - 64, pos.z - 64).length() > 2.5:
+		if Vector2(pos.x - Mundo.MEIO, pos.z - Mundo.MEIO).length() > 2.5:
 			_originais[Mundo.indice(pos)] = o
-	for i: int in _originais:
-		_criar(i)
+			_por_chunk.get_or_add(_chunk(pos), []).append(Mundo.indice(pos))
+	_fila.encher()
+	_montar_ate(INF if tudo else PertoPrimeiro.PERTO)
+
+func terminar() -> void:
+	_montar_ate(INF)
+
+func _montar_ate(longe: float) -> void:
+	var c := _fila.proximo(longe)
+	while c != PertoPrimeiro.NENHUM:
+		_povoar(c)
+		c = _fila.proximo(longe)
+
+static func _chunk(p: Vector3i) -> Vector2i:
+	return Vector2i(p.x / Mundo.CHUNK, p.z / Mundo.CHUNK)
+
+func _povoar(c: Vector2i) -> void:
+	for i: int in _por_chunk.get(c, []):
+		if not _removidos.has(i) and not _vivos.has(i):
+			_criar(i)
 
 func em(celula: Vector3i) -> ObjetoMundo:
 	return _vivos.get(Mundo.indice(celula))
@@ -35,14 +58,25 @@ func _criar(i: int) -> void:
 	o.fincar(_mundo)
 	o.destruido.connect(_ao_destruir)
 	_vivos[i] = o
+	if _frutas.has(i):
+		o.fruta_em = _frutas[i]
+		_frutas.erase(i)
+	if o.dados().has("copa"):
+		_arvores.get_or_add(_chunk(o.celula), []).append(o)
 	add_child(o)
 
 func _ao_destruir(o: ObjetoMundo) -> void:
 	var i := Mundo.indice(o.celula)
 	_vivos.erase(i)
 	_removidos[i] = Jogo.tempo
+	_arvores.get(_chunk(o.celula), []).erase(o)
 
 func _process(dt: float) -> void:
+	for k in POR_QUADRO:
+		var c := _fila.proximo()
+		if c == PertoPrimeiro.NENHUM:
+			break
+		_povoar(c)
 	_abrir_visao(dt)
 	if Jogo.tempo >= _checar_em:
 		_checar_em = Jogo.tempo + 2.0
@@ -56,9 +90,12 @@ func _abrir_visao(dt: float) -> void:
 	var camera := j.camera_rig.camera.global_position
 	var peito := j.corpo.position + Vector3.UP
 	if j.camera_rig.modo != CameraRig.Modo.PRIMEIRA:
-		for o: ObjetoMundo in _vivos.values():
-			if o.tipo == "arvore" and AABB(COPA.position + o.position, COPA.size).intersects_segment(camera, peito) != null:
-				_na_frente[o] = true
+		var perto := _chunk(Vector3i(peito))
+		for x in range(-1, 2):
+			for z in range(-1, 2):
+				for o: ObjetoMundo in _arvores.get(perto + Vector2i(x, z), []):
+					if AABB(COPA.position + o.position, COPA.size).intersects_segment(camera, peito) != null:
+						_na_frente[o] = true
 	for o: Variant in _na_frente.keys():
 		if not is_instance_valid(o) or o.is_queued_for_deletion() or not o.clarear(_na_frente[o], dt):
 			_na_frente.erase(o)
@@ -69,9 +106,10 @@ func _abrir_visao(dt: float) -> void:
 func renascer() -> void:
 	var espera: float = DIAS_PRA_RENASCER * Dados.const_("dia_segundos")
 	for i: int in _removidos.keys():
-		if _originais[i]["tipo"] == "arvore" and Jogo.tempo - _removidos[i] >= espera and _lugar_livre(_originais[i]["pos"]):
+		if ObjetoMundo.TIPOS[_originais[i]["tipo"]].has("copa") and Jogo.tempo - _removidos[i] >= espera and _lugar_livre(_originais[i]["pos"]):
 			_removidos.erase(i)
-			_criar(i)
+			if not _fila.falta.has(_chunk(_originais[i]["pos"])):  # senão ela nasce quando chegar a vez do chunk
+				_criar(i)
 
 func _lugar_livre(pos: Vector3i) -> bool:
 	if not _mundo.solido(pos + Vector3i.DOWN):
@@ -103,6 +141,9 @@ func salvar() -> Dictionary:
 	for i: int in _vivos:
 		if _vivos[i].fruta_em > Jogo.tempo:
 			frutas.append([i, _vivos[i].fruta_em])
+	for i: int in _frutas:
+		if _frutas[i] > Jogo.tempo:
+			frutas.append([i, _frutas[i]])
 	return {"removidos": fora, "frutas": frutas}
 
 func carregar(d: Dictionary) -> void:
@@ -110,16 +151,19 @@ func carregar(d: Dictionary) -> void:
 	for par: Array in d.get("removidos", []):
 		if _originais.has(int(par[0])):  # save de outra versão pode citar o que não nasce mais
 			_removidos[int(par[0])] = float(par[1])
-	for i: int in _originais:
-		if _vivos.has(i):
-			_vivos[i].arrancar()
-			_vivos.erase(i)
+	_frutas.clear()
+	for par: Array in d.get("frutas", []):
+		if _originais.has(int(par[0])):
+			_frutas[int(par[0])] = float(par[1])
+	var ja_tinha_tudo := _fila.falta.is_empty()
+	for o: ObjetoMundo in _vivos.values():
+		o.arrancar()
+	_vivos.clear()
+	_arvores.clear()
 	for i: int in _originais:
 		# save de quando minério era bloco: já cavaram ali ou tem terra em cima
 		if VEIOS.values().has(_originais[i]["tipo"]) and not _cabe(_originais[i]["pos"]):
 			_removidos[i] = Jogo.tempo
-		if not _removidos.has(i):
-			_criar(i)
-	for par: Array in d.get("frutas", []):
-		if _vivos.has(int(par[0])):
-			_vivos[int(par[0])].fruta_em = float(par[1])
+	_fila.encher()
+	if ja_tinha_tudo and not is_inside_tree():
+		terminar()

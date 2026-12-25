@@ -1,7 +1,7 @@
 extends Node
 # Junta o estado de todo nó do grupo "persistente" num JSON só. Cada partida tem o seu arquivo.
 
-const VERSAO := 1
+const VERSAO := 2  # 2 = a ilha de 256 m; o save guarda o bloco pela posição no mapa
 const AUTOSAVE_S := 30.0
 
 var antigo := "user://save.json"  # de antes das partidas; vale como mais uma

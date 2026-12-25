@@ -5,7 +5,7 @@ uniform sampler2D mapa : filter_nearest, repeat_disable;  // id do bloco no nív
 uniform sampler2D correnteza : filter_linear, repeat_disable;  // pra onde o rio corre, 1 pixel por bloco
 const int AR = 0;
 const int AGUA = 4;
-const float LADO = 128.0;
+const float LADO = 256.0;  // Mundo.TAM.x
 const float RASO_ATE = 3.0;
 const vec3 COR_FUNDO = vec3(0.18, 0.41, 0.68);
 const vec3 COR_RASO = vec3(0.30, 0.70, 0.84);

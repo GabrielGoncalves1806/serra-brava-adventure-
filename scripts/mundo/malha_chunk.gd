@@ -15,7 +15,9 @@ const FACES := [
 ]
 
 # Quanto o índice do bloco anda pra chegar no vizinho de cada face, na ordem de FACES.
-const VIZINHO := [16384, -16384, 1, -1, 128, -128]
+const LADO := Mundo.TAM.x
+const CAMADA := LADO * LADO
+const VIZINHO := [CAMADA, -CAMADA, 1, -1, LADO, -LADO]
 
 const LARGURA := CHUNK + 2
 const TODOS := [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
@@ -44,6 +46,10 @@ static func _cor_bloco(id: int, normal: Vector3) -> Color:
 			return Color("#b8c6c8")
 		Mundo.Bloco.FERRO:
 			return Color("#f0d2c0")
+		Mundo.Bloco.NEVE:
+			return Color("#eaf2fa")
+		Mundo.Bloco.LAMA:
+			return Color("#5d5133")
 	return Color(0.7, 0.7, 0.3)
 
 static func construir(mundo: Mundo, c: Vector3i) -> ArrayMesh:
@@ -57,11 +63,11 @@ static func construir(mundo: Mundo, c: Vector3i) -> ArrayMesh:
 			var n := (y + 1) * LARGURA + z - z0 + 1
 			if faixas[n] == VAZIA:
 				continue
-			var i0 := x0 + z * 128 + y * 16384
+			var i0 := x0 + z * LADO + y * CAMADA
 			var xs := TODOS
 			# faixa enterrada só pode aparecer pelas pontas
 			if faixas[n] + faixas[n - 1] + faixas[n + 1] + faixas[n - LARGURA] + faixas[n + LARGURA] == 5 * CHEIA:
-				if x0 > 0 and x0 + CHUNK < 128 and _tapa(blocos[i0 - 1]) and _tapa(blocos[i0 + CHUNK]):
+				if x0 > 0 and x0 + CHUNK < LADO and _tapa(blocos[i0 - 1]) and _tapa(blocos[i0 + CHUNK]):
 					continue
 				xs = PONTAS
 			for dx: int in xs:
@@ -74,7 +80,7 @@ static func construir(mundo: Mundo, c: Vector3i) -> ArrayMesh:
 				# o shader do chão precisa saber qual é o bloco e se tem algo em cima
 				var codigo := id if y < ALTURA - 1 and _tapa(blocos[i + VIZINHO[0]]) else id + 16
 				# face que dá pra fora do mapa não tem vizinho pra ler
-				var fora := [y == ALTURA - 1, y == 0, x == 127, x == 0, z == 127, z == 0]
+				var fora := [y == ALTURA - 1, y == 0, x == LADO - 1, x == 0, z == LADO - 1, z == 0]
 				for k in 6:
 					if fora[k]:
 						if k == 1:  # embaixo do mapa é rocha
@@ -104,8 +110,8 @@ static func _faixas(blocos: PackedByteArray, x0: int, z0: int) -> PackedByteArra
 	for n in LARGURA:
 		faixas[n] = CHEIA
 	for y in ALTURA:
-		for z in range(maxi(z0 - 1, 0), mini(z0 + CHUNK + 1, 128)):
-			var i := x0 + z * 128 + y * 16384
+		for z in range(maxi(z0 - 1, 0), mini(z0 + CHUNK + 1, LADO)):
+			var i := x0 + z * LADO + y * CAMADA
 			var linha := blocos.slice(i, i + CHUNK)
 			var furos := linha.count(Mundo.Bloco.AR) + linha.count(Mundo.Bloco.AGUA)
 			if furos < CHUNK:

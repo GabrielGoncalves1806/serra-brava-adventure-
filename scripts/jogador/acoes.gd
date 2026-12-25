@@ -9,6 +9,8 @@ const BLOCOS := {
 	Mundo.Bloco.GRAMA: [3, &"terra", 1, 0],
 	Mundo.Bloco.TERRA: [3, &"terra", 1, 0],
 	Mundo.Bloco.PEDRA: [6, &"pedra", 1, 0],
+	Mundo.Bloco.NEVE: [2, &"", 0, 0],  # derrete na mão
+	Mundo.Bloco.LAMA: [3, &"terra", 1, 0],
 	Mundo.Bloco.COBRE: [24, &"cobre", 3, 2],
 	Mundo.Bloco.ESTANHO: [26, &"estanho", 3, 2],
 	Mundo.Bloco.FERRO: [30, &"ferro", 3, 3],
@@ -62,12 +64,14 @@ func _golpear_bloco(p: Vector3i, face: Vector3i, item: StringName) -> String:
 	var meio := Vector3(p) + Vector3.ONE * 0.5
 	var quebrou: bool = _dano >= BLOCOS[id][0]
 	Lascas.do_bloco(mundo, id, meio + Vector3(face) * (0.35 if quebrou else 0.52), Vector3(face), quebrou)
-	Sons.golpe("pedra" if id == Mundo.Bloco.PEDRA else ("terra" if id <= Mundo.Bloco.TERRA else "metal"), meio, quebrou)
+	var macio := id <= Mundo.Bloco.TERRA or id in [Mundo.Bloco.NEVE, Mundo.Bloco.LAMA]
+	Sons.golpe("pedra" if id == Mundo.Bloco.PEDRA else ("terra" if macio else "metal"), meio, quebrou)
 	if quebrou:
 		_dano = 0
 		mundo.definir_bloco(p, Mundo.Bloco.AGUA if _agua_entra(p) else Mundo.Bloco.AR)
-		Jogo.drops.soltar(BLOCOS[id][1], BLOCOS[id][2], Vector3(p) + Vector3(0.5, 0.3, 0.5))
-		Eventos.extraiu.emit(BLOCOS[id][1])
+		if BLOCOS[id][2] > 0:
+			Jogo.drops.soltar(BLOCOS[id][1], BLOCOS[id][2], Vector3(p) + Vector3(0.5, 0.3, 0.5))
+			Eventos.extraiu.emit(BLOCOS[id][1])
 	return ""
 
 func _agua_entra(p: Vector3i) -> bool:

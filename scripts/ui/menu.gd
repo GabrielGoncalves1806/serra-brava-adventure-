@@ -109,7 +109,7 @@ func _listar() -> void:
 		var data := "%02d/%02d às %02d:%02d" % [quando["day"], quando["month"], quando["hour"], quando["minute"]]
 		var jogar := botao("%s\nDia %d · %s" % [p["nome"], p["dia"], data], _jogar.bind(p["caminho"]))
 		if not p["serve"]:
-			jogar.text = "%s\nNão abre: arquivo quebrado ou de outra versão" % p["caminho"].get_file()
+			jogar.text = "%s\nNão abre: arquivo quebrado, ou de quando a ilha era pequena" % p["caminho"].get_file()
 			jogar.disabled = true
 		jogar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		linha.add_child(jogar)

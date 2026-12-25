@@ -2,6 +2,10 @@ shader_type spatial;
 // Textura pixelada do chão, calculada pela posição no mundo: 16 pixels por bloco, sem imagem.
 // COLOR.rgb = cor do bloco. COLOR.a = id do bloco, + 16 se não tem bloco em cima.
 
+uniform sampler2D tintas : filter_linear, repeat_disable, hint_default_white;  // cor da grama de cada bioma, pela metade
+const float LADO = 256.0;  // Mundo.TAM.x
+const int NEVE = 9;
+const int LAMA = 10;
 const int TERRA_ATE = 2;  // AR, GRAMA e TERRA vêm antes de PEDRA no enum Bloco
 const int MINERIO_DE = 5;
 const int MINERIO_ATE = 7;
@@ -52,7 +56,7 @@ void fragment() {
 
 	int id = codigo & 15;
 	bool em_cima = lado.y > 0.5;
-	vec3 grama = COR_GRAMA * (0.93 + 0.14 * mancha(lugar.xz / 7.0)) * (1.0 + grao * 0.17 + tufo * 0.10);
+	vec3 grama = COR_GRAMA * texture(tintas, lugar.xz / LADO).rgb * 2.0 * (0.93 + 0.14 * mancha(lugar.xz / 7.0)) * (1.0 + grao * 0.17 + tufo * 0.10);
 	vec3 cor = COLOR.rgb;
 	float aspero = 1.0;
 	if (id <= TERRA_ATE) {
@@ -68,6 +72,20 @@ void fragment() {
 				cor *= 1.0 - 0.28 * clamp((ate + 1.0 - desce) / borda + 0.5, 0.0, 1.0);
 				cor = mix(cor, grama * 0.96, clamp((ate - desce) / borda + 0.5, 0.0, 1.0));
 			}
+		}
+	} else if (id == NEVE) {
+		float brilho = sorte(ivec3(px, plano + 8)) > 0.985 ? 0.06 * perto : 0.0;
+		cor = cor * (0.95 + 0.05 * mancha(lugar.xz / 5.0)) * (1.0 + grao * 0.035 + tufo * 0.045) + brilho;
+		cor = em_cima ? cor : mix(cor, vec3(0.70, 0.80, 0.92), 0.28);
+		aspero = 0.8;
+	} else if (id == LAMA) {
+		float molhado = smoothstep(0.35, 0.75, mancha(lugar.xz / 2.6));
+		cor *= 1.0 + grao * 0.18 + tufo * 0.20;
+		cor = mix(cor, cor * vec3(0.62, 0.60, 0.58), molhado);
+		if (em_cima) {  // musgo nas partes secas
+			float musgo = smoothstep(0.52, 0.80, mancha(lugar.xz / 3.7 + 40.0)) * (0.6 + 0.4 * step(0.0, tufo));
+			cor = mix(cor, vec3(0.36, 0.42, 0.19) * (1.0 + grao * 0.2), musgo * 0.75);
+			aspero = mix(1.0, 0.45, molhado * (1.0 - musgo));
 		}
 	} else {
 		bool minerio = id >= MINERIO_DE && id <= MINERIO_ATE;

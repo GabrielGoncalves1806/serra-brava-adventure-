@@ -30,14 +30,14 @@ func _ready() -> void:
 	if Jogo.semente == 0:
 		Jogo.semente = 12345 if DisplayServer.get_name() == "headless" else randi_range(1, 99999)
 	visao = VisaoMundo.new()
-	visao.montar(Jogo.semente)
+	visao.montar(Jogo.semente, false)  # perto primeiro; o resto chega jogando
 	add_child(visao)
 	Jogo.mundo = visao.mundo
 	objetos = Objetos.new()
-	objetos.montar(visao.mundo, Jogo.semente)
+	objetos.montar(visao.mundo, Jogo.semente, false)
 	add_child(objetos)
 	var relva := Relva.new()  # depois dos objetos: não nasce mato embaixo deles
-	relva.montar(visao.mundo, Jogo.semente)
+	relva.montar(visao.mundo, Jogo.semente, false)
 	add_child(relva)
 	Jogo.drops = Drops.new()
 	add_child(Jogo.drops)

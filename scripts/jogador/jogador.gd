@@ -241,7 +241,7 @@ func _derrubar_metade() -> bool:
 
 func renascer() -> void:
 	var caiu := _derrubar_metade()
-	_pular_pra(Vector3(64.5, corpo.mundo.altura(64, 64), 64.5))
+	_pular_pra(corpo.mundo.comeco())
 	status.vida = 100.0
 	status.fome = 50.0
 	Eventos.aviso.emit("Você desmaiou. Metade das coisas ficou onde você caiu" if caiu else "Você desmaiou e acordou no centro da ilha")

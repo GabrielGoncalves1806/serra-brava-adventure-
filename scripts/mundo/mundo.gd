@@ -3,16 +3,18 @@ class_name Mundo
 
 signal recarregado
 
-const TAM := Vector3i(128, 64, 128)
+const TAM := Vector3i(256, 64, 256)
+const MEIO := 128  # x e z do começo
 const CHUNK := 16
 const NIVEL_AGUA := 32
 
-enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA }
+enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA, NEVE, LAMA }
 
-# Estado atual, índice = x + z*128 + y*128*128. Leitura direta é pra quem percorre muito (malha).
+# Estado atual, na ordem de indice(). Leitura direta é pra quem percorre muito (malha).
 var blocos := PackedByteArray()
 var diferencas: Dictionary = {}  # índice -> id, só o que não é igual ao gerado
 var ocupados: Dictionary = {}    # Vector3i -> ObjetoMundo (árvore, cerca, graveto...)
+var biomas := PackedByteArray()  # Terreno.Bioma de cada coluna, x + z * TAM.x
 var rio: Dictionary = {}         # Vector2i(x, z) -> Vector2i da correnteza, como o gerador fez
 var _base := PackedByteArray()
 
@@ -24,8 +26,9 @@ func _ready() -> void:
 	if is_inside_tree():
 		add_to_group("persistente")
 
-func iniciar(gerado: PackedByteArray, novo_rio := {}) -> void:
+func iniciar(gerado: PackedByteArray, novo_rio := {}, novos_biomas := PackedByteArray()) -> void:
 	rio = novo_rio
+	biomas = novos_biomas
 	_base = gerado
 	blocos = gerado.duplicate()
 	diferencas.clear()
@@ -59,6 +62,17 @@ func definir_bloco(p: Vector3i, id: int) -> void:
 func solido(p: Vector3i) -> bool:
 	var id := bloco(p)
 	return id != Bloco.AR and id != Bloco.AGUA
+
+func bioma(p: Vector3) -> int:
+	var x := floori(p.x)
+	var z := floori(p.z)
+	if biomas.is_empty():
+		return Terreno.Bioma.CAMPO  # mundo montado à mão, sem ilha
+	return biomas[x + z * TAM.x] if x >= 0 and z >= 0 and x < TAM.x and z < TAM.z else Terreno.Bioma.MAR
+
+# Onde se começa e se acorda.
+func comeco() -> Vector3:
+	return Vector3(MEIO + 0.5, altura(MEIO, MEIO), MEIO + 0.5)
 
 # Pra onde o rio corre aqui. ZERO = água parada (mar, nascente, vala) ou não é água.
 func correnteza(p: Vector3i) -> Vector3i:

@@ -26,6 +26,8 @@ const DE_BLOCO := {
 	Mundo.Bloco.GRAMA: ["#6f9e4c", "#7a5232", "#5a3a22"],
 	Mundo.Bloco.TERRA: ["#6f9e4c", "#7a5232", "#5a3a22"],
 	Mundo.Bloco.PEDRA: PEDRA,
+	Mundo.Bloco.NEVE: ["#ffffff", "#dbe8f5", "#c3d6ea"],
+	Mundo.Bloco.LAMA: ["#5d5133", "#433a24", "#6f7a38"],
 	Mundo.Bloco.COBRE: DE_OBJETO["veio_cobre"],
 	Mundo.Bloco.ESTANHO: DE_OBJETO["veio_estanho"],
 	Mundo.Bloco.FERRO: DE_OBJETO["veio_ferro"],
