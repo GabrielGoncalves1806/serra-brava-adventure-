@@ -131,7 +131,7 @@ Fazer:
 - Arrasta qualquer botão, o direcional e o "Pegar" (que só muda de lugar). Menor e Maior mudam o tamanho do escolhido, de 0,7 a 1,5. "Voltar ao padrão" desfaz tudo daquele modo. "Pronto", ou o voltar do Android, guarda e volta pras opções.
 - Cada modo (split e touch) tem a sua arrumação. Fica na opção `botoes`, como distância do lugar padrão, pra servir em outra tela; nunca sai da tela.
 - Não deixa largar um botão em cima de outro nem da barra de itens: ele volta pra onde estava.
-- Sem arrumar nada, tudo fica exatamente onde está hoje.
+- Sem arrumar nada, tudo fica onde está hoje, menos dois acertos: o "Pegar" sobe um pouco no split (encostava no pular) e o rolar desce um pouco no touch (encostava no "Pegar").
 Pronto quando: o teste passa.
 Na mão: `-- --toque`; arrume os dois modos, feche o jogo, abra de novo e jogue.
 Não fazer: esconder botão, transparência, editor da tela do PC, mexer nas barras de vida.
