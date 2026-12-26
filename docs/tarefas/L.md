@@ -655,3 +655,13 @@ Fazer:
 Pronto quando: o teste passa, e o vídeo mostra a luta inteira, do primeiro olhar até a queda.
 Na mão: lute no celular e diga se o aviso dá tempo.
 Não fazer: música de luta, golpe novo.
+
+## L43 O covil escolhido sem soluço
+Achar o lugar do ogro levava 69 ms no Mac, uma vez por partida: no celular vira um engasgo.
+Ler: CONTRATOS §Ogro.
+Teste: `tests/test_covil.gd`
+Pode mexer: `scripts/sistemas/covil.gd`
+Fazer:
+- A mesma escolha, lendo a altura do `Terreno` em vez de medir cada coluna, e olhando de perto só os 40 melhores.
+Pronto quando: o teste passa, e a escolha cai pra menos da metade do tempo.
+Não fazer: mudar a regra de onde ele mora.
