@@ -239,7 +239,7 @@ func test_o_botao_novo_nao_encosta_em_nada_nem_na_arrumacao_antiga() -> bool:
 				for nome: String in lugares:
 					var a := LugaresToque.ajuste(modo, nome)
 					var devia := (fabrica[nome].get_center() + a[0]) as Vector2
-					if nome != "defender" and Rect2(Vector2.ZERO, tela).grow(-170).has_point(devia) and lugares[nome].get_center().distance_to(devia) > 0.5:
+					if not nome in LugaresToque.NOVOS and Rect2(Vector2.ZERO, tela).grow(-170).has_point(devia) and lugares[nome].get_center().distance_to(devia) > 0.5:
 						print("rodada ", rodada, ": ", nome, " saiu do lugar dele")
 						certo = false
 	Opcoes.mudar("botoes", {})

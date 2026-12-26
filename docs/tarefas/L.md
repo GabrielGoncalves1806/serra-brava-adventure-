@@ -1389,3 +1389,17 @@ Pode mexer: `scripts/sistemas/caminhos.gd`
 Fazer:
 - `Caminhos.do_ramo` guarda a lista de cada ramo: os nós não mudam com o jogo aberto.
 Pronto quando: a mesma medida cai pra menos de um quinto, e os testes da jornada passam.
+
+## L101 O lampião vai na cintura
+Do dono, em 26/12/2026: "coloca um slot pra lanterna tipo como se ficasse na cintura", e "é ele mesmo que vai na cintura, iluminação sem precisar ficar pondo tocha é muito bom, e deixar mais fácil é entregar ouro".
+Ler: CONTRATOS §Inventario, §Teclas, §Toque, §Caido.
+Teste: `tests/test_lampiao.gd`, `tests/test_slots_do_corpo.gd`, `tests/test_teclas.gd`, `tests/test_escudo_no_jogo.gd`
+Pode mexer: `scripts/jogador/cinto.gd`, `scripts/jogador/cinto.gd.uid`, `scripts/jogador/lampiao.gd`, `scripts/jogador/lampiao.gd.uid`, `scripts/nucleo/comandos.gd`, `scripts/nucleo/comandos.gd.uid`, `tests/test_lampiao.gd.uid`, `scripts/itens/inventario.gd`, `scripts/jogador/boneco.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/mao_de_perto.gd`, `scripts/jogador/pose_de_dormir.gd`, `scripts/nucleo/teclas.gd`, `project.godot`, `scripts/sistemas/fogo.gd`, `scripts/sistemas/caido.gd`, `scripts/sistemas/caidos.gd`, `scripts/ui/retrato.gd`, `scripts/ui/mochila.gd`, `scripts/ui/grade_itens.gd`, `scripts/ui/toque.gd`, `scripts/ui/desenho_toque.gd`, `scripts/ui/lugares_toque.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Um lugar novo no corpo, a cintura, do lado do casaco e da 2ª mão. Só entra um lampião. A receita dele não muda. Partida antiga abre com o lugar vazio, e desmaiar não tira ele de lá.
+- Ele aparece pendurado no cinto, por cima do casaco, no retrato, remando, rolando e no corpo de quem desmaiou. Na cama, fica em pé em cima da coberta. Não entra na perna, no casaco nem no chão.
+- A luz é uma só: a da mão ganha; a da cintura vale com as mãos ocupadas ou vazias, vai um pouco menos longe que a da tocha, e não faz sombra.
+- Acende e apaga com L, com o direcional → do controle, e com um botão nos dois modos de toque, que só aparece com ele na cintura.
+- As tabelas do `Teclas` vão pra um arquivo delas, que ele já passava do tamanho.
+Pronto quando: os testes passam, e nas fotos de cada pose, com e sem casaco e escudo, ele não atravessa nada; na caverna, com escudo no braço, se enxerga, e os quatro minérios se distinguem.
+Não fazer: armadura, tocha na cintura, mudar a luz da tocha, a receita ou o que os goblins acham da luz.
