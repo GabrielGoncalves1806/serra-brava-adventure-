@@ -641,3 +641,17 @@ Fazer:
 Pronto quando: o teste passa, e `partida_prova.sh` mostra só o covil de novo.
 Na mão: abra a partida de sempre e siga a fumaça.
 Não fazer: marcador pronto no mapa, mexer no terreno.
+
+## L42 O peso da luta do ogro
+O dono olha jeito e encaixe: a luta mais esperada tem que parecer grande do começo ao fim.
+Ler: CONTRATOS §Animal, §Ataque.
+Teste: `tests/test_barra_de_luta.gd`
+Pode mexer: `scripts/sistemas/queda_do_ogro.gd`, `scripts/sistemas/ogro.gd`, `scripts/sistemas/pose_de_ogro.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/marca_no_chao.gdshader`, `scripts/ui/barra_de_luta.gd`, `scripts/ui/barra.gd`, `data/constantes.json`
+Fazer:
+- Barra de vida com o nome dele, no alto da tela, só enquanto a luta dura e pra quem está perto. A parte perdida some devagar. A barrinha comum da mira não aparece nele.
+- Derrotado, cambaleia, cai de joelhos e depois de cara, com o chão tremendo. Fica caído um pouco e some na neve.
+- Dormindo, ronca, e um "z" sobe da cabeça.
+- Vida e tempos acertados por um roteiro que luta de verdade com cada espada.
+Pronto quando: o teste passa, e o vídeo mostra a luta inteira, do primeiro olhar até a queda.
+Na mão: lute no celular e diga se o aviso dá tempo.
+Não fazer: música de luta, golpe novo.
