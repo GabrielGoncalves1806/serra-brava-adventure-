@@ -150,9 +150,9 @@ func _rechear(receita: Dictionary, sorte: RandomNumberGenerator) -> void:
 	for s in salas:
 		if s.tipo == "":
 			s.tipo = _da_sacola("guarda " + s.guarda, receita["guarda"][s.guarda], sorte) if s.guarda != "" else _da_sacola("tipos", _repetir(receita["tipos"]), sorte)
-		var deste := Dados.salas().filter(func(d: Dictionary) -> bool: return d["tipo"] == s.tipo and d["desenho"].size() == s.lado * 14 - 3)
+		var deste := Dados.salas().filter(func(d: Dictionary) -> bool: return d["tipo"] == s.tipo and d["desenho"].size() == s.lado * 14 - 3 and d.get("tema", "") == receita.get("tema", ""))
 		s.desenho = _da_sacola("desenho " + s.tipo, deste.map(func(d: Dictionary) -> String: return d["nome"]), sorte)
-		s.giro = sorte.randi() % 4 if s.lado == 1 else 0
+		s.giro = sorte.randi() % 4 if s.lado == 1 and not _de_nome(s.desenho).has("fixa") else 0
 		if s.tipo == "luta":
 			var opcoes: Array = receita["inimigos"][mini(s.galho, receita["inimigos"].size() - 1)]
 			var bando: Dictionary = opcoes[sorte.randi() % opcoes.size()]
@@ -161,6 +161,9 @@ func _rechear(receita: Dictionary, sorte: RandomNumberGenerator) -> void:
 		elif s.tipo == "tesouro":
 			s.bau = baus
 			baus += 1
+
+static func _de_nome(desenho: String) -> Dictionary:
+	return Dados.salas()[Dados.salas().find_custom(func(d: Dictionary) -> bool: return d["nome"] == desenho)]
 
 # Tira um; só repete depois que saíram todos.
 func _da_sacola(qual: String, todos: Array, sorte: RandomNumberGenerator) -> Variant:

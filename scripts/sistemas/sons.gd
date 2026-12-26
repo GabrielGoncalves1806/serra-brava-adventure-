@@ -24,6 +24,8 @@ const LISTA := {
 	"alavanca": [1, 0, 0.05, 35], "arca": [1, -2, 0.03, 30], "trancada": [1, -2, 0.05, 30], "destranca": [1, -1, 0.03, 35], "porta_sobe": [1, 0, 0.04, 40], "porta_grande": [1, 2, 0.0, 70],
 	"grade_desce": [1, 1, 0.04, 45], "grade_sobe": [1, -2, 0.04, 40], "sala_feita": [1, -3, 0.0, 30], "chave": [1, -2, 0.0, 30],
 	"selo": [2, -1, 0.04, 30], "selo_cai": [1, 2, 0.0, 80], "olho_abre": [1, 3, 0.0, 60], "olho_fecha": [1, -2, 0.04, 40], "altar_chama": [1, 2, 0.0, 60],
+	"vagonete": [1, 0, 0.05, 40], "batida_de_ferro": [1, 1, 0.05, 50], "acende_lanterna": [1, -2, 0.05, 30], "apaga_lanterna": [1, -3, 0.05, 30],
+	"rei_ri": [1, 2, 0.04, 70], "rei_apita": [1, 3, 0.03, 70], "pavio": [1, -4, 0.06, 35], "estouro": [1, 4, 0.05, 80],
 }
 const MATERIAL := {
 	"arvore_mata": "madeira", "pinheiro_neve": "madeira", "arvore_brejo": "madeira", "tronco": "madeira", "pedra_neve": "pedra",

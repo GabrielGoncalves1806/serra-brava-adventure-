@@ -2,31 +2,47 @@ extends RefCounted
 class_name Recheio
 # Põe no mundo o que as salas de uma dungeon têm: as portas dos vãos e um móvel pra cada letra do desenho, como o estado diz que estão.
 
-const DE_LETRA := {"T": "braseiro", "A": "alavanca", "B": "arca", "L": "altar"}
+const TRILHO := &"trilho_da_mina"
+const DE_LETRA := {"T": "braseiro", "A": "alavanca", "B": "arca", "L": "altar", "V": "vagonete", "v": "vagonete", "*": "cristais", "b": "tralha", "H": "painel", "K": "carrinho", "Y": "manivela", "P": "placa", "a": "lanterna"}
 
 static func por_tudo(vivas: SalasVivas) -> void:
 	var planta := vivas.masmorra.planta
 	for k in planta.portas.size():
 		var vao := planta.portas[k]
-		var grade := vivas.tranca(vao.de) or vivas.tranca(vao.ate)
+		var grade := [vao.de, vao.ate].any(func(s: int) -> bool: return vivas.tranca(s) or fecha(vivas.masmorra, s))
 		if grade or vao.liga != Planta.Liga.ABERTA:
 			var p := PortaDeMasmorra.new()
 			p.por(vivas.masmorra, k, grade)
 			fincar(vivas, p)
 			vivas.portas[k] = p
+	for k in planta.salas.size():
+		var linha := trilho_de(vivas.masmorra, k)
+		if not linha.is_empty():
+			vivas.add_child(_deitar(vivas, linha, k))
 	var alavancas := {}  # sala -> quantas já pôs
 	for p in vivas.masmorra.pecas:
 		var sala: int = p["sala"]
 		var tipo: String = DE_LETRA.get(p["o_que"], "")
 		if tipo == "" or tipo == "arca" and planta.salas[sala].bau < 0 and not (sala == Planta.CHEFE and vivas.estado.vitorias > 0):
 			continue
+		var movel := _novo(tipo)
 		if tipo == "altar":
-			vivas.altar = AltarDoChefe.new()
-			por(vivas, tipo, p["onde"], sala, 0, vivas.altar)
-		else:
-			por(vivas, tipo, p["onde"], sala, alavancas.get(sala, 0) if tipo == "alavanca" else 0)
+			vivas.altar = movel
+		por(vivas, tipo, p["onde"], sala, alavancas.get(sala, 0) if tipo == "alavanca" else 0, movel)
 		if tipo == "alavanca":
 			alavancas[sala] = alavancas.get(sala, 0) + 1
+
+static func _novo(tipo: String) -> MovelDeMasmorra:
+	match tipo:
+		"altar":
+			return AltarDoChefe.new()
+		"carrinho":
+			return Vagonete.new()
+		"manivela":
+			return ChaveDoTrilho.new()
+		"lanterna":
+			return LanternaApagada.new()
+	return MovelDeMasmorra.new()
 
 # Um móvel, virado pro meio da sala.
 static func por(vivas: SalasVivas, tipo: String, onde: Vector3i, sala: int, numero := 0, m := MovelDeMasmorra.new()) -> MovelDeMasmorra:
@@ -43,3 +59,27 @@ static func por(vivas: SalasVivas, tipo: String, onde: Vector3i, sala: int, nume
 static func fincar(vivas: SalasVivas, o: ObjetoMundo) -> void:
 	vivas.add_child(o)
 	o.fincar(vivas._mundo)
+
+# A sala da entrada com vagonete só deixa passar depois da placa: é a que ensina.
+static func fecha(d: Masmorra, sala: int) -> bool:
+	return sala == Planta.ENTRADA and d.pecas.any(func(p: Dictionary) -> bool: return p["sala"] == sala and p["o_que"] == "P")
+
+static func onde(d: Masmorra, letra: String, sala: int) -> Vector3i:
+	return d.pecas[d.pecas.find_custom(func(p: Dictionary) -> bool: return p["sala"] == sala and p["o_que"] == letra)]["onde"]
+
+# As células com trilho desta sala: célula do mundo -> letra.
+static func trilho_de(d: Masmorra, sala: int) -> Dictionary:
+	var linha := {}
+	for p in d.pecas:
+		if p["sala"] == sala and p["o_que"] in Trilhos.LETRAS:
+			linha[p["onde"]] = p["o_que"]
+	return linha
+
+static func _deitar(vivas: SalasVivas, linha: Dictionary, sala: int) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	var canto := Vector3i(vivas.masmorra.miolo(sala).position)
+	m.mesh = Trilhos.malha(linha, canto)
+	m.position = Vector3(canto)
+	m.add_to_group(TRILHO)
+	vivas._mundo.sombrear(m, Vector3(canto) + Vector3.ONE)
+	return m

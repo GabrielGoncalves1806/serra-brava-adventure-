@@ -190,3 +190,43 @@ static func braseiro() -> ArrayMesh:
 			m.caixa(Vector3(d.x, 0.8, d.y), Vector3(0.09, 0.26, 0.09), Color(FERRO_CLARO))
 		_c(aceso, 0, 0.79, 0, 0.5, 0.06, 0.5, "#c8481c")
 		return _com_brilho(m, aceso))
+
+# Uma laje lisa em pé, com moldura, e nada escrito: o lugar está guardado pra história.
+static func painel() -> ArrayMesh:
+	return _guardada("painel", func() -> ArrayMesh:
+		var m := Molde.new()
+		_c(m, 0, 0.14, 0, 2.1, 0.28, 0.8, ESCURA[0])
+		_c(m, 0, 1.45, 0, 1.6, 2.4, 0.3, PEDRA[2])
+		for x: float in [-0.86, 0.86]:
+			_c(m, x, 1.45, 0, 0.2, 2.5, 0.46, ESCURA[2])
+		_c(m, 0, 2.72, 0, 2.0, 0.24, 0.5, ESCURA[1])
+		return m.malha())
+
+# A placa embaixo do trilho: a pedra aparece dos dois lados dele.
+static func placa() -> ArrayMesh:
+	return _guardada("placa", func() -> ArrayMesh:
+		var m := Molde.new()
+		_c(m, 0, 0.03, 0, 1.5, 0.1, 1.5, ESCURA[0])
+		_c(m, 0, 0.06, 0, 1.3, 0.1, 1.3, PEDRA[2])
+		return m.malha())
+
+# O friso que chama o olho.
+static func placa_acesa() -> ArrayMesh:
+	return _guardada("placa acesa", func() -> ArrayMesh:
+		var m := Molde.new()
+		for lado: float in [-1.0, 1.0]:
+			_c(m, lado * 0.58, 0.1, 0, 0.09, 0.05, 1.24, "#d98a1e")
+			_c(m, 0, 0.1, lado * 0.58, 1.24, 0.05, 0.09, "#d98a1e")
+		var malha := m.malha()
+		malha.surface_set_material(0, Malha.material_aceso())
+		return malha)
+
+# A seta do desvio, deitada, apontando pro z.
+static func seta() -> ArrayMesh:
+	return _guardada("seta", func() -> ArrayMesh:
+		var m := Molde.new()
+		m.caixa(Vector3(0, 0.05, -0.12), Vector3(0.2, 0.07, 0.62), Color("#d8402c"))
+		for k in 4:
+			m.caixa(Vector3(0, 0.05, 0.2 + k * 0.085), Vector3(0.56 - k * 0.15, 0.07, 0.09), Color("#d8402c"))
+		m.caixa(Vector3(0, 0.03, 0), Vector3(0.3, 0.05, 0.3), Color(FERRO), Basis(Vector3.UP, PI / 4.0))
+		return m.malha())

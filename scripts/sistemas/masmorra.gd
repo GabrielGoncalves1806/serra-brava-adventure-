@@ -35,6 +35,9 @@ func _escada() -> AABB:
 func dados() -> Dictionary:
 	return Dados.masmorra(planta.id)
 
+func tema() -> String:
+	return dados().get("tema", "")
+
 func no_mundo(local: Vector3i) -> Vector3i:
 	return Lote.girar(local, giro) + canto
 
@@ -46,7 +49,7 @@ func assentar() -> void:
 	var obra := Alvenaria.new(planta, desce)
 	var blocos := {}
 	for p: Vector3i in obra.blocos:
-		blocos[no_mundo(p)] = obra.blocos[p]
+		blocos[no_mundo(p)] = Alvenaria.virado(obra.blocos[p], giro)
 	_na_saida(blocos)
 	_mundo.assentar(blocos)
 	pecas.clear()

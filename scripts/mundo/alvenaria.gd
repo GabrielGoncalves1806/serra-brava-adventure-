@@ -10,15 +10,21 @@ const CASCA := 2                      # de pedra em volta de tudo: é até onde 
 const ESCADA := 4                     # de altura, por dentro
 const VAO := {Planta.Liga.MESTRA: Vector2i(2, 5)}  # metade da largura, e a altura
 const VAO_COMUM := Vector2i(1, 3)
+# A cara de cada tema: de que é a parede e o chão, e quantos em mil blocos da parede são minério (some com o selo: depois do chefe é de quem o venceu).
+const TEMAS := {"": {"parede": Mundo.Bloco.RUINA, "chao": Mundo.Bloco.RUINA},
+	"mina": {"parede": Mundo.Bloco.PEDRA, "chao": Mundo.Bloco.LAMA, "veios": 34, "escoras": true}}
+const VEIOS := [Mundo.Bloco.CARVAO, Mundo.Bloco.COBRE, Mundo.Bloco.CARVAO, Mundo.Bloco.ESTANHO, Mundo.Bloco.FERRO]
 
 var planta: Planta
 var desce := 0                        # degraus até lá em cima
+var tema: Dictionary
 var blocos: Dictionary = {}           # Vector3i -> Bloco
 var pecas: Array[Dictionary] = []     # {o_que: a letra do desenho, onde: Vector3i, sala}
 
 func _init(da: Planta, degraus: int) -> void:
 	planta = da
 	desce = degraus
+	tema = TEMAS[Dados.masmorra(da.id).get("tema", "")]
 	var vazios: Array[AABB] = []
 	for k in planta.salas.size():
 		vazios.append(miolo(planta, k))
@@ -29,11 +35,19 @@ func _init(da: Planta, degraus: int) -> void:
 	for c in vazios:
 		_encher(c, CASCA, Mundo.Bloco.PEDRA)
 	for c in vazios:
-		_encher(c, 1, Mundo.Bloco.RUINA)
+		_encher(c, 1, tema["parede"])
+	for c in vazios:
+		if c.position.y == 0:  # os degraus são da pedra da parede
+			_encher(AABB(c.position + Vector3.DOWN, Vector3(c.size.x, 1, c.size.z)), 0, tema["chao"])
 	for c in vazios:
 		_encher(c, 0, Mundo.Bloco.AR)
+	if tema.has("veios"):
+		_por_veios(vazios)
 	for k in planta.salas.size():
 		_rechear(k)
+	if tema.has("escoras"):
+		for p in planta.portas:
+			_portal(p)
 
 static func alto(tipo: String) -> int:
 	return ALTO.get(tipo, BAIXA)
@@ -76,6 +90,7 @@ func _rechear(k: int) -> void:
 	var s := planta.salas[k]
 	var linhas := girado(s.desenho, s.giro)
 	var canto := Vector3i(miolo(planta, k).position)
+	var postes: Array[Vector3i] = []
 	for z in linhas.size():
 		for x: int in linhas[z].length():
 			var letra: String = linhas[z][x]
@@ -85,11 +100,58 @@ func _rechear(k: int) -> void:
 					pass
 				"#":
 					for y in alto(s.tipo):
-						blocos[onde + Vector3i(0, y, 0)] = Mundo.Bloco.RUINA
+						blocos[onde + Vector3i(0, y, 0)] = tema["parede"]
 				"o":
-					blocos[onde] = Mundo.Bloco.RUINA
+					blocos[onde] = tema["parede"]
+				"E":
+					postes.append(onde)
 				_:
 					pecas.append({"o_que": letra, "onde": onde, "sala": k})
+	_escorar(postes, alto(s.tipo) - 1)
+
+# Minério na parede, até onde a mão alcança. A sorte sai do lugar: a mesma planta dá sempre os mesmos.
+func _por_veios(vazios: Array[AABB]) -> void:
+	for c in vazios:
+		for x in range(int(c.position.x) - 1, int(c.end.x) + 1):
+			for z in range(int(c.position.z) - 1, int(c.end.z) + 1):
+				for y in range(int(c.position.y), int(c.position.y) + 4):
+					var p := Vector3i(x, y, z)
+					var dado := posmod(x * 7349 + y * 9151 + z * 5281 + x * z * 31, 1000)
+					if dado < tema["veios"] and blocos[p] == tema["parede"]:
+						blocos[p] = VEIOS[dado % VEIOS.size()]
+
+# Pilar do chão ao teto em cada poste, e viga de um poste a outro da mesma fileira.
+func _escorar(postes: Array[Vector3i], topo: int) -> void:
+	for a in postes:
+		for y in topo:
+			blocos[a + Vector3i(0, y, 0)] = Formas.PILAR
+	for a in postes:
+		for eixo: Vector3i in [Vector3i.RIGHT, Vector3i.BACK]:
+			for longe in range(1, 24):
+				if postes.has(a + eixo * longe):
+					for k in longe + 1:
+						_viga(a + eixo * k + Vector3i(0, topo, 0), eixo)
+					break
+
+func _viga(p: Vector3i, eixo: Vector3i) -> void:
+	if blocos[p] == Mundo.Bloco.AR:
+		blocos[p] = Formas.VIGA if eixo.x != 0 else Formas.VIGA + 1
+
+# A moldura de madeira de um vão, dos dois lados dele, encostada na parede de cada sala.
+func _portal(porta: Planta.Vao) -> void:
+	var tem: Vector2i = VAO.get(porta.liga, VAO_COMUM)
+	var pro_lado := Vector3i(absi(porta.lado.y), 0, absi(porta.lado.x))
+	for fora: int in [-2, 2]:
+		var meio := centro_do_vao(porta) + Vector3i(porta.lado.x, 0, porta.lado.y) * fora
+		for lado: int in [-1, 1]:
+			for y in tem.y:
+				blocos[meio + pro_lado * lado * (tem.x + 1) + Vector3i(0, y, 0)] = Formas.PILAR
+		for k in range(-tem.x - 1, tem.x + 2):
+			_viga(meio + pro_lado * k + Vector3i(0, tem.y, 0), pro_lado)
+
+# O mesmo bloco com a planta girada: só a viga tem lado.
+static func virado(id: int, giro: int) -> int:
+	return Formas.VIGA + (id - Formas.VIGA + giro) % 2 if id in [Formas.VIGA, Formas.VIGA + 1] else id
 
 # As linhas do desenho, giradas em quartos de volta.
 static func girado(nome: String, giro: int) -> PackedStringArray:

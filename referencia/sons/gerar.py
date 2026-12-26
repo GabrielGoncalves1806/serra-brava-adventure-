@@ -545,6 +545,48 @@ def chave(v):
     """Tilintar e uma terça clara."""
     return borda(sala(soma(1.4, (ressoa(.4, [(3100, .05, .5), (4700, .04, .4)]), 0, .35), (ressoa(.4, [(3500, .05, .5), (5200, .03, .3)]), .07, .3), (sino(1046.5), .1, .6), (sino(1318.5), .2, .6), (sino(1568.0), .3, .5)), .25, .3), .002, .3)
 
+# ---------- a mina ----------
+def vagonete(v):
+    """Ferro rolando em ferro: um ronco baixo, e o tec-tec das emendas do trilho."""
+    s = 1.7
+    x = .5 * ruido(s, 90, 700) * np.interp(tempo(s), [0, .25, 1.3, s], [0, 1, .8, 0]) + .12 * ruido(s, 1800, 5200) * np.interp(tempo(s), [0, .3, 1.2, s], [0, 1, .6, 0])
+    for k in range(8):
+        por(x, golpe_metal(k % 2), .12 + k * .19, .13)
+        por(x, baque(74, .05), .12 + k * .19, .2)
+    return borda(x, .02, .2)
+
+def batida_de_ferro(v):
+    """O para-choque: um baque com ferro que ressoa."""
+    return borda(sala(soma(1.0, (baque(58, .14), 0, 1.1), (golpe_metal(0), 0, .8), (golpe_metal(1), .03, .5), (ressoa(.8, [(310, .22, .5), (742, .14, .3), (1190, .1, .2)]), 0, .5)), .15, .2), .002, .2)
+
+def acende_lanterna(v):
+    """Risca, pega, e o vidro tilinta."""
+    return soma(.7, (ruido(.1, 2500, 8000) * cai(.1, .03), 0, .5), (ruido(.45, 400, 2600) * np.interp(tempo(.45), [0, .06, .45], [0, 1, 0]), .07, .6), (sino(1318.5, .5), .1, .35))
+
+def apaga_lanterna(v):
+    return soma(.5, (ruido(.35, 900, 5000) * cai(.35, .09), 0, .6), (desliza(.3, [(0, 420), (.3, 180)]) * cai(.3, .1), .02, .4))
+
+def rei_ri(v):
+    """A risada do goblin, com barriga: mais grave, e com eco de galeria."""
+    partes = []
+    for i in range(6):
+        f = 205 * (1.15 if i == 1 else 1) * .95 ** i
+        partes.append((borda(gutural(.17, [f * 1.2, f, f * .75], [(620, 180, 1), (1250, 320, .8), (2500, 700, .3)], .25, 2.4) * np.hanning(int(.17 * TAXA)), .006, .05), .02 + i * .19, 1 - .06 * i))
+    return borda(sala(soma(1.6, *partes), .3, .35), .004, .3)
+
+def rei_apita(v):
+    """O aviso da disparada: dois apitos de trem pequeno, e a roda que raspa."""
+    apito = lambda s, f: borda(sum(np.sin(2 * np.pi * f * m * tempo(s)) * a for m, a in [(1, 1), (1.26, .8), (1.5, .6), (2, .2)]) + .5 * ruido(s, 1500, 5000), .02, .08)
+    return soma(1.1, (apito(.18, 740), 0, .5), (apito(.5, 740), .26, .6), (ruido(.8, 300, 2400) * np.interp(tempo(.8), [0, .6, .8], [0, 1, 0]), .1, .4))
+
+def pavio(v):
+    s = 1.1
+    return borda(ruido(s, 2600, 9000) * (.6 + .4 * np.abs(ruido(s, 8, 30))) * np.interp(tempo(s), [0, .1, s], [0, .6, 1]), .02, .05)
+
+def estouro(v):
+    """Dinamite em lugar fechado: o tranco, a pedra que cai, o eco."""
+    return borda(sala(soma(2.0, (baque(40, .3), 0, 1.6), (ruido(.5, 60, 1500) * cai(.5, .11), 0, 1.2), (ruido(.08, 800, 7000) * cai(.08, .02), 0, .8), (graos(1.6, 40, 500, 4500, .008), .12, .5)), .45, .4), .001, .5)
+
 # ---------- laços: tudo aqui é periódico, pra emendar ----------
 def fogo(v):
     s = 12
@@ -636,7 +678,8 @@ EFEITOS = {aranha: 2, chia: 2, farfalha: 2, coaxa: 2, incha: 1, estala: 1, sapo:
     passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2, golpe_folha: 2, vento: 3, lamina: 2, rolar: 2,
     quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, quebra_folha: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, rosna: 2, ameaca: 2, ronca: 1, bufa: 2, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
     pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1,
-    alavanca: 1, arca: 1, trancada: 1, destranca: 1, porta_sobe: 1, porta_grande: 1, grade_desce: 1, grade_sobe: 1, sala_feita: 1, chave: 1, selo: 2, selo_cai: 1, olho_abre: 1, olho_fecha: 1, altar_chama: 1}
+    alavanca: 1, arca: 1, trancada: 1, destranca: 1, porta_sobe: 1, porta_grande: 1, grade_desce: 1, grade_sobe: 1, sala_feita: 1, chave: 1, selo: 2, selo_cai: 1, olho_abre: 1, olho_fecha: 1, altar_chama: 1,
+    vagonete: 1, batida_de_ferro: 1, acende_lanterna: 1, apaga_lanterna: 1, rei_ri: 1, rei_apita: 1, pavio: 1, estouro: 1}
 LACOS = [fogo, agua, noite, roda, serra, motor, caverna]
 
 

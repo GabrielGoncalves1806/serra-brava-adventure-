@@ -19,5 +19,24 @@
     },
     "bau_do_chefe": {"lingote_ferro": 4, "remedio": 2},
     "altar": {"invocador": "couro_ogro", "dias": 3, "raro": {"lingote_ferro": 5}, "chance": 0.2, "sobe": 0.1}
+  },
+  "mina": {
+    "nome": "Mina antiga",
+    "tema": "mina",
+    "chaves": 2,
+    "galho": [2, 3],
+    "largo": 5,
+    "longe": 3,
+    "tipos": {"luta": 2, "passagem": 1, "tesouro": 1},
+    "guarda": {"chave": ["enigma"], "mestra": ["luta"]},
+    "inimigos": [[{"goblin": 2}], [{"goblin": 3}], [{"goblin": 4}]],
+    "bau": [{"tocha": 4, "assada": 2}, {"lingote_cobre": 2, "tocha": 2}, {"remedio": 1, "bronze": 1}],
+    "chefe": {
+      "de": "ogro", "chefe": "Rei da mina", "vida": 420, "carne": 0, "pele": 0, "solta": {}, "coleira": 60, "cura_s": 40,
+      "ponto": {"parte": "corpo", "onde": [0, 1.72, 0.74], "raio": 0.3, "dura": 2.7, "depois_de": [], "furia": 0.85, "cor": "#ffc23f"},
+      "sequencia": ["porretada", "varrida"]
+    },
+    "bau_do_chefe": {"lingote_ferro": 4, "remedio": 2},
+    "altar": {"invocador": "couro_ogro", "dias": 3, "raro": {"lingote_ferro": 5}, "chance": 0.2, "sobe": 0.1}
   }
 }

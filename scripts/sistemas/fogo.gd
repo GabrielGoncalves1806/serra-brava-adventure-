@@ -85,6 +85,14 @@ static func de_braseiro() -> Fogo:
 	f.add_child(chama)
 	return f
 
+# A lanterna de mina: a luz sai do vidro, que é do modelo. Também sem sombra, e a sala é que acende e apaga.
+static func de_lanterna(da_grande: bool) -> Fogo:
+	var f := Fogo.new()
+	f._acender(Vector3.ZERO, 2.0 if not da_grande else 2.8, 11.0 if not da_grande else 14.0)
+	f._treme = 0.35
+	f._sumir_de_longe()
+	return f
+
 func alumiar(sim: bool) -> void:
 	_luz.visible = sim
 

@@ -39,6 +39,7 @@ var mexidas: Dictionary = {}     # Vector2i da coluna -> true: nela o topo de qu
 var corte := INF                 # visão de cima, dentro de dungeon: daqui pra cima nada se desenha, nem segura a câmera e a mira. Quem põe é a VisaoMundo
 var selo := Callable()           # (célula) -> true onde ninguém quebra, põe nem molha. Quem sabe é o Masmorras
 var _base := PackedByteArray()
+var _base_propria := false       # já é uma cópia só deste mundo
 var _abertas: Dictionary = {}    # colunas em que uma dungeon abriu o chão: Vector2i -> true
 
 func _init() -> void:
@@ -56,7 +57,8 @@ func iniciar(gerado: PackedByteArray, novo_rio := {}, novos_biomas := PackedByte
 	fora.limpar()
 	mexidas.clear()
 	_abertas.clear()
-	_base = gerado
+	_base = gerado  # a do Gerador, que ele guarda pra próxima vez: ninguém escreve nela (ver assentar)
+	_base_propria = false
 	blocos = gerado.duplicate()
 	diferencas.clear()
 	corrente.clear()
@@ -69,6 +71,9 @@ func por_terra(t: Trecho) -> void:
 
 # Pedra que passa a valer como se a ilha tivesse nascido com ela: não vai pro save, e o que alguém já mudou ali continua por cima. célula -> Bloco
 func assentar(novos: Dictionary) -> void:
+	if not _base_propria:
+		_base = _base.duplicate()
+		_base_propria = true
 	for p: Vector3i in novos:
 		if not dentro(p):
 			continue

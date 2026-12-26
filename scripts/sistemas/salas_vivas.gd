@@ -35,6 +35,9 @@ func refazer() -> void:
 		Moradores.esvaziar(v)
 	for no: ObjetoMundo in moveis + portas.values():
 		no.arrancar()
+	for no in get_children():
+		if no.is_in_group(Recheio.TRILHO):
+			no.queue_free()
 	moveis.clear()
 	portas.clear()
 	salas.clear()
@@ -98,6 +101,8 @@ func _alumiar(sala: int, sim: bool) -> void:
 # Quem mora aqui nasce quando alguém chega na sala do lado, e some quando todo mundo foi pra longe.
 func _cuidar(k: int, dentro: Array, acordada: bool) -> void:
 	var v := salas[k]
+	if Recheio.fecha(masmorra, k) and not estado.feitas.has(k):
+		_prender(k, true)
 	if estado.feitas.has(k) or Moradores.de(self, k).is_empty():
 		return
 	if k == Planta.CHEFE and estado.chamado and dentro.is_empty():
@@ -146,6 +151,22 @@ func mexeram(sala: int, quem: Jogador) -> void:
 	var todas := moveis.filter(func(m: MovelDeMasmorra) -> bool: return m.sala == sala and m.tipo == "alavanca")
 	if not todas.is_empty() and todas.all(func(m: MovelDeMasmorra) -> bool: return m.usado()):
 		_fazer(sala, quem)
+
+# Pra onde está virado cada desvio desta sala: célula -> lado.
+func desvios(sala: int) -> Dictionary:
+	var vira := {}
+	for m in moveis:
+		if m is ChaveDoTrilho and m.sala == sala:
+			vira[m.desvio] = m.lado()
+	return vira
+
+# Tem vagonete correndo nesta sala? Com ele andando, o trilho não vira.
+func rodando(sala: int) -> bool:
+	return moveis.any(func(m: MovelDeMasmorra) -> bool: return m is Vagonete and m.sala == sala and not m.caminho.is_empty())
+
+# O enigma da sala se resolveu.
+func fazer(sala: int) -> void:
+	_fazer(sala, Jogo.jogador)
 
 # A sala está vencida: a grade sobe e o que ela guardava aparece.
 func _fazer(k: int, quem: Pessoa) -> void:

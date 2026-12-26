@@ -9,6 +9,14 @@ const MOVEIS := {
 	"mestra": {"nome": "chave mestra", "caixa": Vector3(.7, 1.3, .7)},
 	"braseiro": {"nome": "braseiro", "altura": 1, "caixa": Vector3(.7, 1.1, .7)},
 	"altar": {"nome": "altar", "altura": 1, "caixa": Vector3(1.7, 1, 1.7)},
+	"vagonete": {"nome": "vagonete", "altura": 1, "caixa": Vector3(1, 1, 1)},
+	"cristais": {"nome": "cristais", "altura": 1, "caixa": Vector3(.9, 1, .9)},
+	"carrinho": {"nome": "vagonete", "altura": 1, "caixa": Vector3(1, 1.1, 1)},
+	"manivela": {"nome": "alavanca do trilho", "altura": 1, "caixa": Vector3(.7, 1.1, .7)},
+	"lanterna": {"nome": "lanterna apagada", "altura": 2, "caixa": Vector3(.7, 2.2, .7)},
+	"placa": {"nome": "placa", "caixa": Vector3(.1, .1, .1)},
+	"painel": {"nome": "painel de pedra", "altura": 3, "caixa": Vector3(1, 2.7, 1)},
+	"tralha": {"nome": "tralha de mina", "altura": 1, "caixa": Vector3(.9, .9, .9)},
 	"porta": {"nome": "porta", "altura": 1, "caixa": Vector3.ONE},
 }
 const GIRA := 1.6            # rad/s da chave
@@ -28,7 +36,10 @@ func _visual() -> void:
 	add_child(_corpo)
 	add_child(_movel)
 	match tipo:
-		"alavanca":
+		"placa":
+			_corpo.mesh = Ferragem.placa()
+			_movel.mesh = Ferragem.placa_acesa()
+		"alavanca", "manivela":
 			_corpo.mesh = Ferragem.base_da_alavanca()
 			_movel.mesh = Ferragem.haste()
 			_movel.position.y = Ferragem.EIXO
@@ -44,17 +55,44 @@ func _visual() -> void:
 			_movel.mesh = Ferragem.chave(tipo == "mestra")
 			_movel.position.y = 0.95
 			add_child(_luzinha(Color("#ffd166"), 0.9, 3.5))
+		"vagonete", "cristais", "tralha":
+			_corpo.mesh = Modelos.malha({"vagonete": "vagonete", "cristais": "cristais_mina", "tralha": "tralha_mina"}[tipo])
+			_corpo.rotation.y = _ao_acaso()
+		"painel":
+			_corpo.mesh = Ferragem.painel()
+			_corpo.rotation.y = virado
+		"braseiro" when masmorra.tema() == "mina":
+			_corpo.mesh = Modelos.partes("lanterna_mina")["poste"]["malha"]
+			_movel.mesh = Modelos.partes("lanterna_mina")["vidro"]["malha"]
+			_movel.position = Modelos.partes("lanterna_mina")["vidro"]["pivo"]
+			_corpo.rotation.y = virado
+			_movel.reparent(_corpo, false)
+			_fogo = Fogo.de_lanterna(masmorra.planta.salas[sala].lado > 1)
+			_fogo.position = _movel.position + Vector3(0, 0, 0.25)
+			_corpo.add_child(_fogo)
 		"braseiro":
 			_corpo.mesh = Ferragem.braseiro()
 			_fogo = Fogo.de_braseiro()
 			_fogo.position.y = Ferragem.BRASA
 			add_child(_fogo)
 
+# Em cima do trilho, o vagonete acompanha a linha; o resto cada um está de um jeito, sempre o mesmo no mesmo lugar.
+func _ao_acaso() -> float:
+	var linha := Recheio.trilho_de(masmorra, sala)
+	if linha.has(celula):
+		var l := Trilhos.ligas(linha, celula)
+		return PI / 2.0 if not l.is_empty() and l[0].x != 0 else 0.0
+	return posmod(celula.x * 13 + celula.z * 7, 8) * PI / 4.0 + 0.3
+
 func _tem_vida() -> bool:
-	return tipo != "braseiro"
+	return tipo in ["chave", "mestra", "alavanca", "arca", "altar", "placa"]
 
 func ajustar_alcance() -> void:
 	pass
+
+# A placa fica embaixo do trilho: quem ocupa a célula é o vagonete.
+func celulas() -> Array[Vector3i]:
+	return [] as Array[Vector3i] if tipo == "placa" else super()
 
 # Só a sala em que se está gasta luz: a chama continua, e se vê de longe.
 func alumiar(sim: bool) -> void:
@@ -103,6 +141,10 @@ func _process(dt: float) -> void:
 	if tipo in ["chave", "mestra"]:
 		_movel.rotation.y += dt * GIRA
 		_movel.position.y = 0.95 + 0.07 * sin(Jogo.tempo * 2.2)
+	elif tipo == "placa":  # apertada, afunda e para de piscar
+		var feita := masmorra.estado.feitas.has(sala)
+		_corpo.position.y = move_toward(_corpo.position.y, -0.05 if feita else 0.0, dt * 0.3)
+		_movel.visible = feita or fmod(Jogo.tempo, 1.6) < 1.1
 	elif tipo == "alavanca":
 		_movel.rotation.z = move_toward(_movel.rotation.z, _vai(), dt * 6.0)
 	elif tipo == "arca":
