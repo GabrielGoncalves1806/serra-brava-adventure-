@@ -229,3 +229,19 @@ Fazer:
 Pronto quando: o teste passa.
 Na mão: nada, ainda não tem tela.
 Não fazer: tela, minimapa, facho, planta da caverna.
+
+## L15 Minimapa
+Depois da L14 o mapa existe e ninguém vê.
+Ler: CONTRATOS §Mapa, §Toque, §Opcoes.
+Teste: `tests/test_minimapa.gd`
+Pode mexer: `scripts/ui/desenho_mapa.gd`, `scripts/ui/minimapa.gd`, `scripts/ui/redondo.gdshader`, `scripts/ui/barra.gd`, `scripts/ui/toque.gd`, `scripts/ui/lugares_toque.gd`, `scripts/ui/desenho_toque.gd`, `scripts/ui/editor_toque.gd`, `scripts/ui/desempenho.gd`, `scripts/ui/tela_opcoes.gd`, `scripts/nucleo/opcoes.gd`
+Fazer:
+- Redondo, norte sempre pra cima, com o boneco no centro e uma seta pra onde ele olha. Mostra uns 42 m pra cada lado; o que não se viu fica escuro.
+- Marcador à vista aparece com a cor dele. Longe demais, fica na borda, do lado certo. Escondido não aparece.
+- Dentro da caverna, o desenho escurece; a seta continua.
+- PC: no canto de cima, à direita, e o objetivo desce pra baixo dele. Celular: à esquerda, entre as barras de vida e o direcional, sem encostar em nada. Entra no editor dos botões: muda de lugar e de tamanho.
+- Opção "Minimapa", ligada. Desligada, some, e o objetivo volta pro lugar. As opções continuam cabendo na tela.
+- Some com menu aberto. Só se redesenha quando algo mudou.
+Pronto quando: o teste passa e, na foto de 1600 × 720, nada tapa nada nos dois modos de toque.
+Na mão: ande, gire, entre numa caverna; arrume o minimapa no editor; desligue nas opções.
+Não fazer: tela do mapa, facho, bicho no minimapa.
