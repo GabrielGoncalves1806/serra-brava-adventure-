@@ -22,6 +22,7 @@ var altar: AltarDoChefe
 var runas: Selo              # em cima dos vãos, enquanto a pedra está selada
 var _mundo: Mundo
 var _olha_em := 0.0
+var _a_vista := true         # as salas se desenham? Ver Recheio.desenhar
 
 func montar(da: Masmorra, mundo: Mundo) -> void:
 	masmorra = da
@@ -44,6 +45,7 @@ func refazer() -> void:
 	for k in masmorra.planta.salas.size():
 		salas.append(Viva.new())
 	Recheio.por_tudo(self)
+	_a_vista = true
 	for k in salas.size():
 		_mostrar_chave(k)
 		_alumiar(k, false)
@@ -91,6 +93,10 @@ func olhar() -> void:
 				acorda[la] = true
 				if estado.aberta(porta):
 					clareia[la] = true
+	var perto := not acorda.is_empty() or Recheio.da_pra_ver(self, _gente())
+	if perto != _a_vista:
+		_a_vista = perto
+		Recheio.desenhar(self, perto)
 	for k in salas.size():
 		_alumiar(k, clareia.has(k))
 		_cuidar(k, onde.get(k, []), acorda.has(k))

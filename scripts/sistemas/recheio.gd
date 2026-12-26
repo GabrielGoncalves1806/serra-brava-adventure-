@@ -5,6 +5,8 @@ class_name Recheio
 const TRILHO := &"trilho_da_mina"
 const DE_LETRA := {"T": "braseiro", "A": "alavanca", "B": "arca", "L": "altar", "V": "vagonete", "v": "vagonete", "*": "cristais", "b": "tralha", "H": "painel", "K": "carrinho", "Y": "manivela", "P": "placa", "a": "lanterna"}
 
+const DE_PERTO := 10.0      # m da casca, embaixo da terra
+
 static func por_tudo(vivas: SalasVivas) -> void:
 	var planta := vivas.masmorra.planta
 	for k in planta.portas.size():
@@ -85,3 +87,16 @@ static func _deitar(vivas: SalasVivas, linha: Dictionary, sala: int) -> MeshInst
 	m.add_to_group(TRILHO)
 	vivas._mundo.sombrear(m, Vector3(canto) + Vector3.ONE)
 	return m
+
+# De dentro sempre se vê, e aí nem pergunta. De fora, só quem está embaixo da terra ali do lado, ou quem já venceu e pode ter aberto a parede.
+static func da_pra_ver(vivas: SalasVivas, gente: Array) -> bool:
+	var em_volta := vivas.masmorra.caixa.grow(DE_PERTO)
+	return gente.any(func(p: Pessoa) -> bool: return em_volta.has_point(p.corpo.position) and (vivas.estado.vitorias > 0 or vivas._mundo.fundo(p.corpo.position + Vector3.UP) > 0.0))
+
+# Sem ninguém por perto, só a boca se desenha: a torre, o que está no chão de fora e a sala da entrada. O resto custava 60 desenhos por quadro a quem nem desceu.
+static func desenhar(vivas: SalasVivas, tudo: bool) -> void:
+	var boca := vivas.masmorra.miolo(Planta.ENTRADA).grow(2.0)
+	var fora := vivas.masmorra.porta_de_fora().y - 3
+	for no in vivas.get_children():
+		if no is Node3D:
+			(no as Node3D).visible = tudo or no.position.y > fora or boca.has_point(no.position)

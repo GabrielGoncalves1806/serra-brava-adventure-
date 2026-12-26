@@ -249,6 +249,7 @@ Só entra em rocha inteira: nunca corta caverna, nem fica a menos de `Lote.FOLGA
 
 ## SalasVivas (`sistemas/salas_vivas.gd`, em `Masmorra.vivas`), EstadoDaMasmorra (`sistemas/estado_da_masmorra.gd`, em `Masmorra.estado`), MovelDeMasmorra e PortaDeMasmorra; `tests/test_salas_vivas.gd` segura, com o robô de `tests/robo_de_dungeon.gd`
 `Saque` (`sistemas/saque.gd`; `tests/test_saque.gd` segura) diz o que sai de cada baú: as tabelas estão em `data/saque.json`, por dungeon e raridade, `[item, de, até, peso]`, e em `data/masmorras.json` cada baú tem `certo`, `comum`, `raro` (vezes; a parte quebrada é chance) e `unico` (chance). O do chefe leva `unico: 1`. Lista fixa de itens continua valendo. `raridade` em `itens.json` dá a cor do nome (`Saque.cor`).
+Sem ninguém dentro nem embaixo da terra ali do lado, `Recheio.desenhar` esconde tudo menos a torre, o chão de fora e a sala da entrada: móvel novo entra nessa conta sozinho, desde que seja filho de `SalasVivas`, e por isso ninguém mais mexe no `visible` dele.
 `Recheio` (`sistemas/recheio.gd`) põe as portas e um móvel por letra do desenho; `Moradores` (`sistemas/moradores.gd`) diz quem mora em cada sala, e faz nascer e sumir.
 `EstadoDaMasmorra` é só a conta, e é o que vai no save: `vistas`, `feitas`, `pegos`, `abertas`, `ligadas`, `vitorias`.
     func chaves() -> int; func tem_mestra() -> bool     # as que estão com a pessoa: valem só nesta dungeon e não vão pra mochila
