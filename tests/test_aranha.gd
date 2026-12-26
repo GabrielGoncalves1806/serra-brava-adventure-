@@ -273,3 +273,22 @@ func test_no_teto_de_uma_sala() -> bool:
 		print("a aranha do teto está em ", a.corpo.position, ", vida ", j.status.vida)
 	_limpar()
 	return certo
+
+# Caiu em cima de quem não saiu: bate e quica pra fora, não fica dentro da pessoa (tarefa L120).
+func test_quem_leva_a_queda_nao_fica_com_ela_dentro() -> bool:
+	var certo := true
+	for k in 6:
+		var a := _montar(3.4, k * TAU / 6.0)
+		_perto_da_arvore(a)
+		_ate(func() -> bool: return a.ataque.fase == Ataque.Fase.DESCANSA)
+		for i in 15:
+			_passo()
+		var perto := 99.0
+		for i in 240:
+			_passo()
+			perto = minf(perto, Fauna._distancia(a.corpo.position, j.corpo.position))
+		if perto < 0.7:
+			print("direção ", k, ": chegou a ", perto, " m do meio da pessoa")
+			certo = false
+		_limpar()
+	return certo

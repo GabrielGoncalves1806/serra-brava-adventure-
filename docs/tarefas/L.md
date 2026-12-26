@@ -1625,3 +1625,12 @@ Fazer:
 - Duas quests na aba Terra: "De olho na copa", depois do arco (derrubar uma aranha e fazer um curativo), e "Língua comprida", depois do remédio (derrubar um sapo gigante). A Exploração vai receber as da mina.
 Pronto quando: os testes passam, com a aba inteira na tela, e na medida quem fica parado cai em menos de 60 s com cada um, e quem luta com a arma da hora termina com 80 ou mais.
 Não fazer: mudar outra quest.
+
+## L120 A aranha que cai em cima quica pra fora
+Ler: CONTRATOS §Aranha.
+Teste: `tests/test_aranha.gd`
+Pode mexer: `scripts/sistemas/aranha.gd`
+Fazer:
+- Caiu em cima de quem não saiu: ela é jogada pro lado de onde veio, e não fica dentro das pernas da pessoa.
+Pronto quando: o teste passa, e a foto do golpe de perto não mostra uma dentro da outra.
+Não fazer: mudar dano, aviso ou tempo.
