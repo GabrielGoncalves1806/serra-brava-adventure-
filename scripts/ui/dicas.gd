@@ -4,36 +4,37 @@ class_name Dicas
 
 const OLHA_A_CADA := 0.3
 const LONGE_DO_FOGO := 5.0
-# id, texto no teclado, no controle, no dedo e, se for outro, no modo touch. A condição de cada uma está em _cumpriu.
+# id, texto no teclado, no controle, no dedo e, se for outro, no modo touch. {acao} vira a tecla que está valendo (Teclas.dizer).
+# A condição de cada uma está em _cumpriu.
 const PASSOS := [
-	["andar", "WASD anda, Shift corre, Espaço pula e o mouse olha",
-		"O analógico esquerdo anda (aperte pra correr), o direito olha e A pula",
+	["andar", "{andar} anda, {correr} corre, {pular} pula e o mouse olha",
+		"O analógico esquerdo anda e o direito olha. Aperte {o correr} pra correr, e {o pular} pra pular",
 		"O direcional anda, e até a borda corre. Arraste no resto da tela pra olhar"],
-	["catar", "Cate graveto, cipó e pedrinha do chão com E", "Cate graveto, cipó e pedrinha do chão com A",
+	["catar", "Cate graveto, cipó e pedrinha do chão com {o interagir}", "Cate graveto, cipó e pedrinha do chão com {o interagir}",
 		"Mire num graveto, cipó ou pedrinha do chão e toque em Pegar", "Chegue perto e toque num graveto, cipó ou pedrinha do chão"],
-	["fabricar", "Tab abre a mochila. Na aba Oficina, fabrique um machado primitivo",
-		"Y abre a mochila. Na aba Oficina, fabrique um machado primitivo", "Abra a mochila. Na aba Oficina, fabrique um machado primitivo"],
-	["cortar", "Com o machado na mão, segure o clique numa árvore", "Com o machado na mão, segure RT numa árvore",
+	["fabricar", "{inventario} abre a mochila. Na aba Oficina, fabrique um machado primitivo",
+		"{inventario} abre a mochila. Na aba Oficina, fabrique um machado primitivo", "Abra a mochila. Na aba Oficina, fabrique um machado primitivo"],
+	["cortar", "Com o machado na mão, segure {o quebrar} numa árvore", "Com o machado na mão, segure {o quebrar} numa árvore",
 		"Com o machado na mão, mire numa árvore e segure Cortar", "Com o machado na mão, segure o dedo numa árvore"],
-	["fogueira", "Faça uma fogueira antes de anoitecer. Clique direito coloca, R gira",
-		"Faça uma fogueira antes de anoitecer. LT coloca, X gira", "Faça uma fogueira antes de anoitecer. Colocar põe, a seta gira",
+	["fogueira", "Faça uma fogueira antes de anoitecer. {colocar} coloca, {girar_peca} gira",
+		"Faça uma fogueira antes de anoitecer. {colocar} coloca, {girar_peca} gira", "Faça uma fogueira antes de anoitecer. Colocar põe, a seta gira",
 		"Faça uma fogueira antes de anoitecer. Toque no chão pra colocar, a seta gira"],
-	["visao", "V troca a visão: 1ª pessoa, 3ª pessoa e de cima",
-		"Aperte o analógico direito pra trocar a visão: 1ª pessoa, 3ª pessoa e de cima",
+	["visao", "{camera} troca a visão: 1ª pessoa, 3ª pessoa e de cima",
+		"Aperte {o camera} pra trocar a visão: 1ª pessoa, 3ª pessoa e de cima",
 		"O botão da câmera troca a visão: 1ª pessoa, 3ª pessoa e de cima"],
-	["jornada", "J mostra a jornada inteira e o que cada objetivo libera",
-		"Back mostra a jornada inteira e o que cada objetivo libera", "Toque no objetivo, no alto da tela, pra ver os passos. Na mochila, a aba Jornada mostra todos"],
+	["jornada", "{jornada} mostra a jornada inteira e o que cada objetivo libera",
+		"{jornada} mostra a jornada inteira e o que cada objetivo libera", "Toque no objetivo, no alto da tela, pra ver os passos. Na mochila, a aba Jornada mostra todos"],
 ]
 # igual às de cima, mas só aparece com um bicho vindo pra cima
-const ROLAR := ["rolar", "C rola pro lado em que você anda. No começo nada te acerta", "X rola pro lado em que você anda. No começo nada te acerta",
+const ROLAR := ["rolar", "{rolar} rola pro lado em que você anda. No começo nada te acerta", "{rolar} rola pro lado em que você anda. No começo nada te acerta",
 	"O botão do lado do pular rola pro lado em que você anda. No começo nada te acerta"]
 # e esta, só com uma muda na mão, até plantar a primeira
-const MUDA := ["muda", "Clique direito na terra planta a muda. Em 3 dias ela cresce", "LT na terra planta a muda. Em 3 dias ela cresce",
+const MUDA := ["muda", "{colocar} na terra planta a muda. Em 3 dias ela cresce", "{colocar} na terra planta a muda. Em 3 dias ela cresce",
 	"Mire na terra e toque em Plantar. Em 3 dias a muda cresce", "Toque na terra pra plantar a muda. Em 3 dias ela cresce"]
 # as do escudo: a primeira com ele na mochila; as outras com ele no braço e um bicho brigando
-const NO_BRACO := ["", "Ponha o escudo na 2ª mão: Tab abre a mochila, e o lugar fica do lado do boneco", "Ponha o escudo na 2ª mão: Y abre a mochila, e o lugar fica do lado do boneco",
+const NO_BRACO := ["", "Ponha o escudo na 2ª mão: {inventario} abre a mochila, e o lugar fica do lado do boneco", "Ponha o escudo na 2ª mão: {inventario} abre a mochila, e o lugar fica do lado do boneco",
 	"Ponha o escudo na 2ª mão: abra a mochila, e o lugar fica do lado do boneco"]
-const DEFENDER := ["", "Segure o botão direito pra defender. O escudo segura o que vem da frente", "Segure LT pra defender. O escudo segura o que vem da frente",
+const DEFENDER := ["", "Segure {o defender} pra defender. O escudo segura o que vem da frente", "Segure {o defender} pra defender. O escudo segura o que vem da frente",
 	"Segure o botão do escudo pra defender, e arraste pra virar. Ele segura o que vem da frente"]
 const APARAR := ["", "Levante o escudo só na hora em que ele bate: não cansa, e ele fica tonto"]
 const APAROU_BASTA := 25.0  # s que a dica de aparar ainda insiste
@@ -96,10 +97,11 @@ func _qual() -> String:
 	if _encarado():
 		return ENCARADO
 	var escudo := _do_escudo()
-	if escudo != "":
-		return escudo
-	if _bicho_vindo():
-		return _nas_palavras_de(ROLAR)
+	var rola := _nas_palavras_de(ROLAR) if _bicho_vindo() else ""
+	if escudo != "" and rola != "" and not Toque.usando:
+		return rola + "\n" + escudo
+	if escudo + rola != "":
+		return escudo if escudo != "" else rola
 	if lutando:
 		return ""
 	if _de_noite_no_escuro():
@@ -144,7 +146,11 @@ func _ja_plantou() -> bool:
 	return Jogo.progressao.feito("dica:muda")
 
 func _nas_palavras_de(p: Array) -> String:
-	return p.back() if Toque.direto() else p[3] if Toque.usando else p[2] if Controle.usando else p[1]
+	return p.back() if Toque.direto() else p[3] if Toque.usando else Teclas.dizer(p[2] if Controle.usando else p[1])
+
+# Rolar e defender se aprendem de novo em cada jeito de jogar: o comando é outro.
+func _aqui(dica: String) -> String:
+	return "dica:" + dica + ("" if Toque.usando else "_controle" if Controle.usando else "_tecla")
 
 # Até escapar de um bicho sem briga.
 func _encarado() -> bool:
@@ -164,16 +170,18 @@ func _do_escudo() -> String:
 	var e := jogador.escudo
 	if not e.tem():
 		var guardado := [&"escudo_madeira", &"escudo_ferro"].any(func(id: StringName) -> bool: return jogador.inventario.contar(id) > 0)
-		return NO_BRACO[3 if Toque.usando else 2 if Controle.usando else 1] if guardado and not lutando and not pr.feito("dica:no_braco") else ""
+		return _nas_palavras_de(NO_BRACO) if guardado and not lutando and not pr.feito("dica:no_braco") else ""
 	pr.marcar("dica:no_braco")
 	if e.numero > 0:
-		pr.marcar("dica:defender")
+		pr.marcar(_aqui("defender"))
 		if e.defesa == Escudo.Defesa.APAROU:
 			pr.marcar("dica:aparar")
-	if Jogo.fauna == null or pr.feito("dica:aparar") or not _brigando():
+	if Jogo.fauna == null or not _brigando():
 		return ""
-	if not pr.feito("dica:defender"):
-		return DEFENDER[3 if Toque.usando else 2 if Controle.usando else 1]
+	if not pr.feito(_aqui("defender")):
+		return _nas_palavras_de(DEFENDER)
+	if pr.feito("dica:aparar"):
+		return ""
 	_aparar_por -= OLHA_A_CADA
 	if _aparar_por <= 0:
 		pr.marcar("dica:aparar")
@@ -185,10 +193,10 @@ func _brigando() -> bool:
 
 # Até rolar uma vez.
 func _bicho_vindo() -> bool:
-	if Jogo.fauna == null or Jogo.progressao.feito("dica:rolar"):
+	if Jogo.fauna == null or Jogo.progressao.feito(_aqui("rolar")):
 		return false
 	if jogador.rolamento.numero > 0:
-		Jogo.progressao.marcar("dica:rolar")
+		Jogo.progressao.marcar(_aqui("rolar"))
 		return false
 	return _brigando()
 

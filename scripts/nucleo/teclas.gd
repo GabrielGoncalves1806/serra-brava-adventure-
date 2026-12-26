@@ -19,7 +19,7 @@ const ASSUNTOS := [
 ]
 const NOMES := {
 	"mover_frente": "Pra frente", "mover_tras": "Pra trás", "mover_esquerda": "Pra esquerda", "mover_direita": "Pra direita",
-	"pular": "Pular e nadar", "correr": "Correr", "quebrar": "Bater, quebrar e usar", "rolar": "Rolar", "defender": "Defender",
+	"pular": "Pular e nadar", "correr": "Correr", "quebrar": "Bater, quebrar e usar", "rolar": "Rolar", "defender": "Defender, com o escudo",
 	"colocar": "Colocar", "girar_peca": "Girar a construção", "interagir": "Pegar e mexer", "inventario": "Mochila", "largar": "Largar o item",
 	"barra_1": "Barra, 1º lugar", "barra_2": "Barra, 2º lugar", "barra_3": "Barra, 3º lugar", "barra_4": "Barra, 4º lugar", "barra_5": "Barra, 5º lugar",
 	"barra_6": "Barra, 6º lugar", "camera": "Trocar a visão", "girar": "Girar, na visão de cima", "mapa": "Mapa", "jornada": "Jornada",
@@ -52,6 +52,9 @@ const BOTOES := {
 	JOY_BUTTON_DPAD_UP: "direcional ↑", JOY_BUTTON_DPAD_DOWN: "direcional ↓", JOY_BUTTON_DPAD_LEFT: "direcional ←", JOY_BUTTON_DPAD_RIGHT: "direcional →",
 	LT: "LT", RT: "RT",
 }
+const CANCELA := "Esc cancela"
+const FIXOS := "Não mudam: Esc fecha e pausa · a roda do mouse troca o item · Shift e a roda aproximam · o mouse olha"
+const FIXOS_DO_CONTROLE := "Não mudam: Start pausa · o analógico esquerdo anda e o direito olha · nas telas, A clica, X é o clique direito e B fecha"
 const CLIQUES := {MOUSE_BUTTON_LEFT: "clique esquerdo", MOUSE_BUTTON_RIGHT: "clique direito", MOUSE_BUTTON_MIDDLE: "botão do meio",
 	MOUSE_BUTTON_XBUTTON1: "botão lateral 1", MOUSE_BUTTON_XBUTTON2: "botão lateral 2"}
 const ESPECIAIS := {KEY_SPACE: "Espaço", KEY_UP: "↑", KEY_DOWN: "↓", KEY_LEFT: "←", KEY_RIGHT: "→", KEY_PAGEUP: "Page Up", KEY_PAGEDOWN: "Page Down"}
@@ -94,7 +97,7 @@ static func trocar(acao: String, codigo: int, controle := false) -> String:
 	var outra := _quem_usa(codigo, controle)
 	if problema == "" and outra != "":
 		if not controle and velho == NENHUMA:
-			problema = "%s já é %s. Escolha outra" % [_grande(nome(codigo)), nome_da_acao(outra)]
+			problema = "%s já é %s. Escolha outra" % [grande(nome(codigo)), nome_da_acao(outra)]
 		elif _porque_nao(outra, velho, controle) != "":
 			problema = "%s ficaria com %s, que é de clicar nas telas. Escolha outra" % [nome_da_acao(outra, controle), nome(velho, controle)]
 	if problema != "":
@@ -223,5 +226,37 @@ static func nome(codigo: int, controle := false) -> String:
 		letra = DisplayServer.keyboard_get_label_from_physical(codigo as Key)
 	return OS.get_keycode_string((letra if letra != 0 else codigo) as Key).replace("Kp ", "Num ")
 
-static func _grande(texto: String) -> String:
+# Como a pessoa está jogando agora: "R", "clique direito", "LT". Com artigo, pra "segure o botão direito".
+static func nome_da(acao: String, artigo := false) -> String:
+	var c := da(acao, Controle.usando)
+	if c == NENHUMA:
+		c = da(JUNTO[acao])
+	var n := nome(c, Controle.usando)
+	if not artigo or n != n.to_lower():
+		return n
+	return "o " + n.replace("clique", "botão")
+
+# Troca {acao} e {o acao} pela tecla que está valendo, e {andar} e {barra} pelas do conjunto.
+static func dizer(texto: String) -> String:
+	var pedacos := texto.split("{")
+	var pronto := pedacos[0]
+	for i in range(1, pedacos.size()):
+		var acao := pedacos[i].get_slice("}", 0)
+		var n := ""
+		match acao:
+			"andar":
+				n = _juntas(["mover_frente", "mover_esquerda", "mover_tras", "mover_direita"])
+			"barra":
+				n = _juntas(["barra_1", "barra_2", "barra_3", "barra_4", "barra_5", "barra_6"], ", ")
+				n = "1 a 6" if n == "1, 2, 3, 4, 5, 6" else n
+			_:
+				n = nome_da(acao.trim_prefix("o "), acao.begins_with("o "))
+		pronto += (grande(n) if pronto == "" or pronto.ends_with(". ") else n) + pedacos[i].get_slice("}", 1)
+	return pronto
+
+static func _juntas(acoes: Array, entre := "") -> String:
+	var nomes := acoes.map(func(a: String) -> String: return nome(da(a)))
+	return (entre if entre != "" or nomes.all(func(n: String) -> bool: return n.length() == 1) else " ").join(nomes)
+
+static func grande(texto: String) -> String:
 	return texto.left(1).to_upper() + texto.substr(1)

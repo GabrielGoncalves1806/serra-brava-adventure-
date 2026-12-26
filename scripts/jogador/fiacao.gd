@@ -28,7 +28,7 @@ func clicar() -> String:
 	if de == null:
 		de = ate
 		Sons.tocar("fio", ate.ponta())
-		Eventos.aviso.emit("Preso. Agora clique na outra ponta")
+		Eventos.aviso.emit("Preso. Agora faça o mesmo na outra ponta")
 		return ""
 	if ate == de:
 		de = null

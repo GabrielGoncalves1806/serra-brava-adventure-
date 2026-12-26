@@ -47,7 +47,9 @@ func cobre(ponto: Vector2) -> bool:
 
 func numerar(n: int) -> void:
 	_numero = Label.new()
-	_numero.text = str(n)
+	var escrever := func() -> void: _numero.text = Teclas.nome(Teclas.da("barra_%d" % n))
+	escrever.call()
+	Eventos.teclas_mudaram.connect(escrever)
 	_numero.position = Vector2(7, 2)
 	_numero.add_theme_font_size_override("font_size", 13)
 	_numero.add_theme_color_override("font_color", Estilo.FRACO)

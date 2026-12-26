@@ -2,6 +2,8 @@ extends CanvasLayer
 class_name Barra
 # O que fica sempre na tela: mira, barra rápida, aviso do E e mensagens.
 
+const ACAO := "{interagir} · "  # antes do que o balão oferece
+
 var jogador: Jogador
 var slots: Array[Slot] = []
 var segunda := Slot.new(56)  # do lado da barra, só quando tem alguma coisa
@@ -142,7 +144,7 @@ func _process(dt: float) -> void:
 	var no := jogador.interacao.alvo()
 	acao.visible = no != null
 	if no != null:
-		acao.text = ("" if Toque.usando else "A · " if Controle.usando else "E · ") + no.texto_acao()
+		acao.text = ("" if Toque.usando else Teclas.dizer(ACAO)) + no.texto_acao()
 	var vida := jogador.acoes.vida_restante(jogador.alvo)
 	_vida.visible = vida < 1.0 and not (jogador.alvo.has("bicho") and jogador.alvo["bicho"].dados().has("chefe"))  # a dele é a de cima
 	_vida.value = vida

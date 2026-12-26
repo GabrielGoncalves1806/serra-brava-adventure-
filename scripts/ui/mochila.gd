@@ -4,7 +4,7 @@ class_name Mochila
 
 signal quer_mapa  # o botão, pra quem não tem a tecla nem o minimapa
 
-const AJUDA := "Clique pega e larga · Direito divide · Shift+clique troca de lado · 1 a 6 põe na barra"
+const AJUDA := "Clique pega e larga · Direito divide · Shift+clique troca de lado · {barra} põe na barra"
 const AJUDA_TOQUE := "Toque pega e larga · Arrastar também vale · Jogar fora larga no chão"
 const ABAS := [["mochila", "Mochila"], ["oficina", "Oficina"], ["jornada", "Jornada"], ["diario", "Diário"]]  # desenho e nome, na ordem
 
@@ -166,10 +166,10 @@ func _coluna_do_boneco() -> Control:
 # O que é o item: a descrição da receita dele, ou pra que serve.
 func _descrever(id: StringName) -> void:
 	if id == &"":
-		_dica.text = AJUDA_TOQUE if Toque.usando else AJUDA
+		_dica.text = AJUDA_TOQUE if Toque.usando else Teclas.dizer(AJUDA)
 		return
 	var item := Dados.item(id)
-	var serve := "Comida: clique esquerdo com ela na mão" if item.has("food") else ("Plante num canteiro" if item.has("seed") else "")
+	var serve := ("Comida: ponha na mão pra comer" if Toque.usando else Teclas.dizer("Comida: {quebrar} com ela na mão")) if item.has("food") else ("Plante num canteiro" if item.has("seed") else "")
 	for r: Dictionary in Dados.receitas():
 		if r["saida"] == String(id) and r["desc"] != "" and serve == "":
 			serve = r["desc"]
