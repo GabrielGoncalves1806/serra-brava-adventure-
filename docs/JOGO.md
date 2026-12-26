@@ -33,4 +33,4 @@ Explorar → coletar → construir a base → automatizar → entrar na dungeon 
 ## Propostas minhas que você pode vetar
 - Árvore e arbusto renascem depois de 3 dias (T3.3).
 - Item largado só volta a ser puxado após 2 s (Drop).
-- Fornalha funde à mão sem energia, e sozinha com ela (A6).
+- Fornalha a lenha funde sozinha com madeira ou carvão; com o kit elétrico ela vira elétrica pra sempre, pede fio e funde na metade do tempo (L31 a L33).

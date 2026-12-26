@@ -133,6 +133,8 @@ O que está decidido está na tabela "Decisões do dono". O que vem com "sugest�
 - [x] (L27, L28) Fabricar no celular sem raiva (pedido dele em 25/12/2026): a lista rola com o dedo em qualquer lugar, a mochila usa quase a tela toda, as abas viraram botões grandes na lateral, e segurar Fabricar faz vários. Perto de uma mesa já vem nas receitas dela. **Falta o teste na mão do dono.**
 - [x] (L29) Mudas pra plantar (pedido dele em 25/12/2026): cada árvore solta a do seu tipo, pouco mais de uma em média, e o arbusto quebrado também. Planta em terra a céu aberto, cresce em 3 dias passando por meio tamanho, não prende ninguém nem encosta na casa, e dá a mesma madeira. **Falta o teste na mão do dono.**
 - [x] (L30) No celular, os botões do mapa e da ficha do marcador no tamanho do dedo. **Falta o teste na mão do dono.**
+- [x] (L31, L32, L33, L34, L36) Fornalha com lugares (pedido dele em 25/12/2026): Fundir, Fogo e Pronto, funde sozinha com madeira ou carvão, e um kit elétrico faz dela elétrica pra sempre. A que já estava ligada na partida dele abre elétrica. **Falta o teste na mão do dono.**
+- [x] (L31, L35) Carvão: vegetal, de duas madeiras na fornalha, e de pedra, na caverna, perto da boca e com qualquer picareta. Serve pra fornalha, gerador e tocha. **Falta o teste na mão do dono.**
 - [ ] As mesmas peças em pedra e tijolo de barro, telha e vidro, e o que ele pedir depois de testar.
 - [ ] Ogro grande com padrão de ataque. Sugestão: na serra; levanta o porrete, dá tempo de sair, erra e abre a guarda; solta algo só dele.
 - [ ] Armadura.

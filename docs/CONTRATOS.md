@@ -35,8 +35,8 @@ Canais de áudio: `Efeitos` e `Musica`, em `default_bus_layout.tres`.
 Som novo = uma linha em `LISTA` e `assets/sons/<nome>_1.wav` (até `_n`, sorteado).
 
 ## Blocos
-`enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA, NEVE, LAMA, TABUA, TIJOLO }`
-O número vai no save e no desenho: bloco novo entra no fim, e cabem até 15. De `TABUA` em diante o número é também o da camada em `assets/chao_leve.png` (`referencia/chao_leve.py`). O que a pessoa coloca solto está em `Acoes.SOLTOS` (item -> bloco).
+`enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA, NEVE, LAMA, TABUA, TIJOLO, CARVAO }`
+O número vai no save e no desenho: bloco novo entra no fim, e cabem até 63. De `TABUA` em diante o número é também o da camada em `assets/chao_leve.png` (`referencia/chao_leve.py`). O que a pessoa coloca solto está em `Acoes.SOLTOS` (item -> bloco).
 
 ## Mundo (`mundo/mundo.gd`, class_name Mundo)
     const TAM := Vector3i(256, 64, 256)
@@ -96,8 +96,9 @@ Mesma semente = mesmo resultado. Proibido `randi()` global.
 `tipo` é sempre o nome do objeto. Veio só nasce em chão de caverna; o minério de dentro da rocha já vem em `gerar`, como bloco.
 
 ## Filoes (`mundo/filoes.gd`)
-    static func achar(t: Terreno) -> Dictionary   # índice -> Bloco (COBRE, ESTANHO ou FERRO)
+    static func achar(t: Terreno) -> Dictionary   # índice -> Bloco (COBRE, ESTANHO, FERRO ou CARVAO)
 Grupos de 2 a 5 blocos na parede da caverna, um terço deles escondido na rocha, em conta fixa por andar. Só troca PEDRA: o que é sólido não muda, e partida antiga abre igual.
+O carvão é sorteado depois, com semente própria: mexer nele não tira nenhum metal do lugar. Dois filões à vista a até 40 passos de cada boca. O veio do chão (`veio_carvao`) também só entra onde não ia nascer mais nada.
 
 ## Terreno (`mundo/terreno.gd`)
     enum Bioma { MAR, CAMPO, MATA, SERRA, PANTANO }
@@ -123,6 +124,7 @@ Planejadas pelo `Terreno`, depois das cavernas; o `Gerador` põe os blocos e os 
 ## MalhaChunk (`mundo/malha_chunk.gd`)
     static func construir(mundo: Mundo, c: Vector3i, tetos := PackedByteArray(), funda: Malha = null) -> ArrayMesh   # só faces expostas; null se vazio
 Com `tetos` (o topo mais baixo em volta de cada coluna), as faces sem luz do dia vão pra `funda`, e não pra malha devolvida.
+    const ABERTO := 64   # a transparência da cor leva o número do bloco, mais isto se não há bloco em cima; o mesmo número está nos dois shaders do chão
 
 ## MalhaAgua (`mundo/malha_agua.gd`)
     static func construir(mundo: Mundo, c: Vector3i, tetos := PackedByteArray(), funda: Malha = null) -> ArrayMesh   # null se não tem
@@ -196,7 +198,7 @@ Para na beirada de 3 blocos ou mais e não atravessa bicho. A cambalhota do bone
 ## Pessoa (`jogador/pessoa.gd`) e Pedidos (`nucleo/pedidos.gd`)
 `Pessoa` é todo boneco de gente: `nome`, `corpo`, `boneco`, `status`, `ocupa(p)`, `ferir(dano)`, `intocavel()` (rolando, `ferir` não tira nada). `Jogador extends Pessoa`: câmera, tecla, mira e mochila.
     static func aplicar(pedido: Dictionary, executar: Callable) -> String   # "" ou o motivo; recusado não executa
-Todo clique que muda o mundo vira `{tipo, quem, item, celula, face, alvo}` e passa por aqui. Sozinho, é atendido na hora. Na fiação, `ate` é a outra ponta; na tela de máquina, `guardar` e `retirar` levam `que` e `n`, e `bau` leva o slot clicado.
+Todo clique que muda o mundo vira `{tipo, quem, item, celula, face, alvo}` e passa por aqui. Sozinho, é atendido na hora. Na fiação, `ate` é a outra ponta; na tela de máquina, `guardar` e `retirar` levam `que` e `n`, e `bau` leva o slot clicado. Na fornalha, `onde` diz o lugar (`Maquina.lugar`), e `melhorar` gasta um kit elétrico na fornalha a lenha.
 
 ## Mapa (`sistemas/mapa.gd`, Node), em `Jogo.mapa`
 O que já se viu da ilha e os marcadores. São da partida, não de uma pessoa.
@@ -241,7 +243,7 @@ Save: visto em quadras de 4 m e marcador em metros, os dois contados de `Mundo.M
     static func motivo(receita: Dictionary, inv: Inventario, estacoes_perto: Array) -> String   # "" = pode
     static func fabricar(receita: Dictionary, inv: Inventario, estacoes_perto: Array = []) -> bool   # tudo ou nada
     static func superada(receita: Dictionary, inv: Inventario) -> bool   # ferramenta que ele já tem, ou melhor do mesmo tipo (mouse conta): sai da lista
-Receita: `{id, saida, qtd, custo:{id:n}, estacao, requer_objetivo}`. Libera por **id** de objetivo, nunca por posição na lista.
+Receita: `{id, saida, qtd, custo:{id:n}, estacao, requer_objetivo}`. As de estação `furn` são da fornalha: aparecem na lista, mas não se fabricam à mão. A fornalha prefere a última do arquivo, e o `carvao`, que é a primeira, fica pro fim; receita nova entra logo depois dele, pra não embaralhar o que está no meio num save. Libera por **id** de objetivo, nunca por posição na lista.
 
 ## Progressao (`sistemas/progressao.gd`)
     func marcar(condicao: String) -> void         # "fabricou:machado1", "plantou"...
@@ -301,7 +303,9 @@ Colocar peça é o pedido `peca`, com a vaga pronta. Segurar o botão põe uma s
 O único lugar que faz a produção andar: energia, máquina, esteira e irrigação, nesta ordem, a cada passo.
     var energia: Energia
     func peca(e: Estrutura) -> RefCounted    # Maquina, Bau, Esteira ou null
-Salva como `fabrica`: os fios e o conteúdo de cada peça, pela célula. Quebrou, o conteúdo e os fios caem no chão.
+    func eletrificar(e: Estrutura) -> Dictionary   # a fornalha a lenha vira elétrica no mesmo lugar; devolve o que estava no fogo
+Salva como `fabrica`: os fios e o conteúdo de cada peça, pela célula. Quebrou, o conteúdo e os fios caem no chão. Fornalha gravada sem `combustivel` é de antes do carvão: se estava numa rede com roda ou gerador, abre elétrica.
+Com a tela de uma máquina aberta o mundo para, mas a `TelaMaquina` continua chamando `passo`.
 
 ## Energia (`sistemas/energia.gd`, RefCounted)
     const ALCANCE := 12.0
@@ -311,11 +315,16 @@ Salva como `fabrica`: os fios e o conteúdo de cada peça, pela célula. Quebrou
     func recalcular(todas: Array, fontes: Array) -> void    # só quando algo entra, sai, liga ou muda de estado
     func energizado(e: Estrutura) -> bool
     func molhado(e: Estrutura) -> bool
-Fonte → fio → máquina. Sem "raio mágico". Tem ponta de fio quem tem `fio` (Vector3, a partir da posição) em `ESTRUTURAS`. Esteira passa energia por contato.
+Fonte → fio → máquina. Sem "raio mágico". Tem ponta de fio quem tem `fio` (Vector3, a partir da posição) em `ESTRUTURAS`. Esteira passa energia por contato. Quem não pode ter fio e merece explicação leva `sem_fio` (o recado).
 
 ## Maquina (`sistemas/maquina.gd`, RefCounted), Bau (`sistemas/bau.gd`) e Esteira (`sistemas/esteira.gd`)
 Os três têm: `aceita(id) -> bool`, `inserir(id, n) -> int` (a sobra), `tirar(id, n) -> int` (quantos saíram), `proximo() -> StringName` (o que uma esteira levaria, ou &""), `conteudo() -> Dictionary` (id -> n), `salvar() -> Dictionary`, `carregar(d)`.
-    Maquina: var entrada: Dictionary, var saida: Dictionary, func processar(dt: float, ligada: bool) -> bool, func motivo(ligada: bool) -> String   # "" = trabalhando
+    Maquina: var entrada: Dictionary, var saida: Dictionary, func processar(dt: float, ligada: bool) -> void, func motivo(ligada: bool) -> String   # "" = trabalhando
+    Fornalhas (`Maquina.FORNALHAS`): `fornalha` queima, `fornalha_eletrica` pede fio e funde na metade do tempo (`fundir_segundos`). Três lugares, &"entra", &"fogo" e &"sai":
+             func lugar(onde) -> Dictionary; `aceita`, `inserir` e `tirar` levam `onde` no fim. Sem ele, como a esteira faz, o que queima vai pro fogo e o resto pra entrada.
+             static func queima(id) -> float   # `queima` em data/itens.json, em madeiras: madeira 1, carvao 4, carvao_pedra 6
+             LENHA_S = 8 (uma madeira na fornalha), QUEIMA_S = 20 (no gerador); resta e cheio (segundos de fogo), feito() (0..1), fazendo() -> StringName
+             O fogo só gasta enquanto funde. Na elétrica, madeira que chega vira carvão, e carvão que chega pela esteira passa direto pro `sai`.
     Esteira: var item: StringName, var andou: float (0..1), var dir: Vector3i. Um item por segmento.
 
 ## Qualidade (`nucleo/qualidade.gd`, tudo estático)
@@ -336,6 +345,7 @@ As medidas das telas de mexer com a mão. No PC devolvem o número que recebem; 
     static func slot(pc: int) -> int                      # doze deitados cabem na largura
     static func botao(b: Button, largura := ALVO) -> Button
     static func placa(dona: Node, cheio := false) -> PanelContainer   # a placa da tela; `cheio` estica até `Toque.recuo()`
+`PainelFornalha.new(maquina)` (`ui/painel_fornalha.gd`): os lugares da fornalha dentro da `TelaMaquina`; `lugares[onde]` são os slots, um pra cada coisa diferente que houver.
 `BotaoDedo.new(desenho, nome)`: desenho em cima, nome embaixo; `desenho` é um traço ou o id de um item. `Mochila.oficina` é a aba das receitas: `abrir(estacao)`, `refazer()` (só aqui a ordem muda), `atualizar()`.
 Lista que rola: tudo que está dentro de um `ScrollContainer` e recebe toque (cartão, botão, `PanelContainer`) leva `mouse_filter = MOUSE_FILTER_PASS`, senão o arrasto do dedo morre nele. O dedo só vira rolagem depois de 12 pixels (`gui/common/default_scroll_deadzone`).
 
