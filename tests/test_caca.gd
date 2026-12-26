@@ -66,17 +66,18 @@ func test_presa_do_lobo_nao_solta_nada_e_a_da_pessoa_solta() -> bool:
 
 func test_depois_de_comer_descansa_da_caca() -> bool:
 	_montar()
+	var restam := [3]  # só conta o que ele matou: coelho que corre pra longe some sozinho
 	for i in 3:
-		fauna.criar("coelho", MEIO + Vector3(26 + i * 2.0, 0, 6))
+		fauna.criar("coelho", MEIO + Vector3(26 + i * 2.0, 0, 6)).morreu.connect(func(_a: Animal) -> void: restam[0] -= 1)
 	var lobo := fauna.criar("lobo", MEIO + Vector3(26, 0, 0))
-	var restam := [3]
+	var viu := [3]
 	var comeu_em := [-1.0]
 	var t := [0.0]
 	var segunda := [-1.0]
 	_passar(100.0, func() -> void:
 		t[0] += DT
-		if _arisco() < restam[0]:
-			restam[0] = _arisco()
+		if restam[0] < viu[0]:
+			viu[0] = restam[0]
 			if comeu_em[0] < 0:
 				comeu_em[0] = t[0]
 			elif segunda[0] < 0:

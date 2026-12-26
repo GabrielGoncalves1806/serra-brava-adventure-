@@ -195,7 +195,7 @@ func test_perder_de_vista_faz_desistir() -> bool:
 		a.atencao.enfurecer()
 		_passar(0.5)
 		var antes := a.atencao.fase
-		j.corpo.position = Vector3(44.5, 34, 64.5)
+		j.corpo.position = Vector3(47.5, 34, 64.5)
 		var levou := _passar(30.0, Callable(), _na_fase(a, Atencao.Fase.CALMO))
 		var perto := _longe(a)
 		if antes != Atencao.Fase.BRAVO or levou >= 25.0 or levou < 1.0 and caso[0] == "lobo" or perto < 8.0 or j.status.vida < 100.0:
