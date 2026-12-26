@@ -20,8 +20,10 @@ Feito em [Godot](https://godotengine.org) 4.7, com GDScript tipado e sem plugins
 | **Minério de verdade.** Carvão, cobre, estanho e ferro saem da rocha em cristais. Ferramenta melhor se sente no primeiro bloco. | **Automação.** Roda d'água, gerador, fios, esteiras, serraria e fornalha elétrica trabalhando sozinhos. |
 | ![Casa de dois andares com as janelas acesas de noite](docs/fotos/casa.jpg) | ![Barco a remo no mar, com a ilha ao fundo](docs/fotos/barco.jpg) |
 | **Sua casa, do seu jeito.** Bloco por bloco: o pilar, a viga e o telhado inclinado nascem sozinhos, em qualquer planta. | **Mar aberto.** Outras ilhas pra alcançar remando. |
+| ![Uma aranha roxa de meias laranja descendo da copa por um fio, com a mancha vermelha no chão onde vai cair](docs/fotos/aranha.jpg) | ![O sapo gigante no brejo, com a língua esticada pra cima do boneco](docs/fotos/sapo.jpg) |
+| **A mata tem dona.** A aranha mora na copa. O casulo branco diz em que árvore, e a mancha no chão, onde ela vai cair. | **O pântano também.** O sapo gigante puxa com a língua. Um passo pro lado, ou o escudo na hora certa. |
 | ![A mata fechada](docs/fotos/mata.jpg) | ![A serra coberta de neve](docs/fotos/serra.jpg) |
-| **Mata, pântano e campo,** em ilhas geradas por semente, com lobo, javali, cervo e coelho. | **A serra,** onde o frio cobra um casaco. |
+| **Mata, pântano e campo,** em ilhas geradas por semente, com lobo, javali, cervo, coelho e quem mora em cada canto. | **A serra,** onde o frio cobra um casaco. |
 
 ![A jornada aberta na aba Luta, com as quests ligadas](docs/fotos/jornada.jpg)
 
