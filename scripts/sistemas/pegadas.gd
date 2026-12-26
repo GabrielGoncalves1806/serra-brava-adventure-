@@ -24,6 +24,10 @@ func olhar() -> void:
 		_fez("vestiu:casaco")
 	if j.lampiao.tem():
 		_fez("vestiu:lampiao")
+	var armadura := j.inventario.no(Inventario.ARMADURA)
+	if armadura != &"":
+		_fez("vestiu:armadura")
+		_fez("vestiu:" + armadura)
 	if Jogo.mundo.fundo(p + Vector3.UP) >= DENTRO:
 		_fez("entrou:caverna")
 	var ilha := Ilhas.em(p)
