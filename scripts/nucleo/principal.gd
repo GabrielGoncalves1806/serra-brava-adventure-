@@ -142,6 +142,8 @@ func desenhar_com(q: Dictionary) -> void:
 	_sol.directional_shadow_mode = q["divisoes"]
 	_sol.directional_shadow_max_distance = q["sombra"]
 	jogador.camera_rig.camera.far = minf(CameraRig.LONGE, _vista + 6.0)
+	Fogo.sombra = q["tocha"]
+	get_tree().call_group("preso", "ajustar_sombra")
 	objetos.ver_ate(q["miudo"], q["fundo"])
 	relva.ver_ate(q["relva"], q["mato"])
 	objetos.bosque.mudar_detalhe(q["pintura_leve"])

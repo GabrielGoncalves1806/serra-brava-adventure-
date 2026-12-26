@@ -2,6 +2,8 @@ extends Node3D
 class_name Fogo
 # Luz que treme e fumaça. A fogueira tem também chama e faísca.
 
+static var sombra := true  # tocha e lampião presos fazem sombra? No celular fraco, três deles derrubam os quadros pela metade
+
 var _luz := OmniLight3D.new()
 var _forca := 1.0
 var _treme := 1.0  # 0 = luz parada, de cristal
@@ -39,12 +41,16 @@ static func de_parede(tipo: String) -> Fogo:
 		f._treme = 0.0
 	else:
 		f._acender(Vector3(0, 0.75, 0), 1.7, 9.5)
-	f._luz.shadow_enabled = true
+	f.add_to_group("preso")
+	f.ajustar_sombra()
 	f._luz.distance_fade_enabled = true
 	f._luz.distance_fade_begin = 30.0
 	f._luz.distance_fade_length = 10.0
 	f._luz.distance_fade_shadow = 12.0
 	return f
+
+func ajustar_sombra() -> void:
+	_luz.shadow_enabled = sombra
 
 # A luz na mão muda com o que se segura.
 func na_mao(id: StringName) -> void:
