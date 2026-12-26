@@ -163,6 +163,7 @@ Bicho não fica dentro de bicho (`Animal.ESPACO`). Carne crua no chão some em 5
 Bicho novo = uma linha em `Animal.ESPECIES` e o GLB com as partes `corpo`, `cabeca` e `perna_1` a `perna_4`.
     var casa: Vector3; var quintal: float                         # onde mora e até quantos metros passeia; INF = anda por aí
 Lobo mora: de dia, em matilha, onde `Fauna.terra_de_lobo(p)` (mata e serra); de noite, em todo lugar. Nasce a 26 m ou mais. Vivos ao mesmo tempo: até 10 bichos e 6 lobos (3 de dia).
+    var jeito: String                                             # o que faz calmo e a pose disso: `fareja`, `deita`, `uiva` ou ""
     Fauna: func a_vista(p: Vector3) -> bool                       # alguém está olhando pra lá
     Fauna: func lugar(centro, de, ate, longe_do_fogo, longe_das_pessoas, morro, serve) -> Variant   # chão livre e fora da vista, ou null
 Nenhum bicho nasce onde `a_vista`.
@@ -177,6 +178,7 @@ O que o bicho sabe de gente. Só vê e ouve; nunca adivinha.
     static func ve_daqui(mundo, de, ate) -> bool        # nada tapando: bloco, peça, tronco, pedra, arbusto
 Inimigo novo = o campo `olho` na linha dele em `ESPECIES` (os campos estão no topo de `atencao.gd`), com `de_noite` pro que muda no escuro. O `_decidir()` de `Animal` já usa: calmo, chama `_passear()`; bravo, `_investir()`. Troque só esses dois.
 Ganchos: `repara()` (0 a 1, o quanto enxerga agora), `briga_em(p)` (aceita brigar com quem está ali?), `sossegar(de)` (desistiu).
+Cada fase tem a sua pose, em `Animal.JEITOS`: `alerta`, `ameaca` (cresce com `raiva`) e `procura`, desenhadas em `pose_de_bicho.gd`. Pose nova = um `_nome(raiva)` lá. O som da ameaça é o `som` do `olho`. `OlhosNoEscuro` é o brilho do olho do lobo que te olha.
 Encara pelo menos `ENCARA_S` antes de atacar, a não ser que apanhe. Quem vê conta pro `bando` até 14 m. Olha a cada `OLHA_A_CADA`, cada um num quadro.
 
 ## Ataque (`sistemas/ataque.gd`, RefCounted), em `Animal.ataque`
