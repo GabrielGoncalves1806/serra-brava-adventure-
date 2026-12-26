@@ -1,7 +1,7 @@
 extends RefCounted
 # A árvore de caminhos (tarefa L81): todo nó se alcança, nenhum ramo tranca outro, e sempre tem um próximo.
 
-const VERBOS := ["fabricou", "construiu", "ergueu", "extraiu", "matou", "chegou", "entrou", "viu", "vestiu", "pagina", "flechou"]
+const VERBOS := ["fabricou", "construiu", "ergueu", "extraiu", "matou", "chegou", "entrou", "viu", "vestiu", "pagina", "flechou", "masmorra", "porta_grande", "revanche"]
 const SOLTAS := ["plantou", "colheu", "plantou_muda", "cresceu_muda", "ergueu", "marcou", "navegou", "descobriu", "defendeu", "aparou", "dormiu", "venceu",
 	"serrou", "serrou_sozinha", "transportou", "fundiu_sozinha"]  # cada uma provada em test_acontecimentos.gd ou test_automacao_na_jornada.gd
 
@@ -42,7 +42,9 @@ func test_todo_no_esta_inteiro() -> bool:
 					"ergueu":
 						existe = coisa == "" or Progressao.COM_O_QUE.has(coisa) and Dados.receitas().any(func(r: Dictionary) -> bool: return r["saida"] == Progressao.COM_O_QUE[coisa])
 					"matou", "flechou":
-						existe = Animal.ESPECIES.has(coisa)
+						existe = Animal.ESPECIES.has(coisa) or coisa.begins_with("chefe_") and Dados.masmorras().has(coisa.trim_prefix("chefe_"))
+					"masmorra", "porta_grande", "revanche":
+						existe = Dados.masmorras().has(coisa)
 					"chegou":
 						existe = Ilhas.FORMAS.has(coisa) or coisa == "baia"
 				if not existe:

@@ -266,3 +266,16 @@ Fazer:
 - O raro dele é a lanterna do carrinho: vai na cintura, alcança mais que o lampião, e faz o minério perto brilhar através da pedra.
 Pronto quando: os testes passam em centenas de sementes, com save no meio da espera.
 Não fazer: pôr a mina na ilha.
+
+## W23 A mina nasce na ilha, com a torre que se vê de longe e as quests dela
+Ler: CONTRATOS §Alvenaria, Lote e Masmorras, §O que se monta em volta de quem joga, §Persistência, §Caminhos e Progressao.
+Teste: `tests/rodar_testes.gd`, `tests/test_caminhos.gd`, `tests/test_berco.gd`, `tests/test_trapaca_na_mina.gd`
+Pode mexer: `data/masmorras.json`, `data/objetivos.json`, `docs/CONTRATOS.md`, `scripts/mundo/lote.gd`, `scripts/mundo/mundo.gd`, `scripts/mundo/objetos.gd`, `scripts/nucleo/principal.gd`, `scripts/sistemas/lanterna_apagada.gd`, `scripts/sistemas/masmorras.gd`, `scripts/sistemas/movel_de_masmorra.gd`, `scripts/sistemas/porta_de_masmorra.gd`, `scripts/sistemas/recheio.gd`, `scripts/sistemas/salas_vivas.gd`, `scripts/ui/dicas.gd`, `scripts/ui/ficha_do_no.gd`, `tools/icones_da_arvore.gd`, `assets/icones/ui_mina.png`, `assets/icones/ui_mina.png.import`, `assets/icones/ui_porta.png`, `assets/icones/ui_porta.png.import`, `assets/icones/ui_rei.png`, `assets/icones/ui_rei.png.import`, `scripts/sistemas/berco.gd`, `scripts/sistemas/entrada_da_mina.gd`
+Fazer:
+- Toda ilha de casa ganha a mina uma vez, na partida nova e na antiga, ao abrir: num lugar bom de achar cedo, longe do que alguém construiu, e fora da serra e do pântano quando dá. O lugar se escolhe na hora, olhando o que existe. Sem lugar, desiste sem travar as próximas aberturas.
+- Uma torre de madeira em cima da escada, com uma lanterna que se vê de noite, e uma dica que diz pra que lado ela fica.
+- O graveto e a flor que nasciam onde a escada abriu não ficam no ar, e não contam como colhidos.
+- Quatro, em fila, saindo de "Um lugar pra voltar": achar a mina, abrir a porta grande, vencer o rei, e vencer de novo pelo altar. A primeira diz pra que lado a torre fica.
+- A prova de quem trapaceia: picareta em tudo, bloco em todo canto, e o save aberto de novo pra trocar o baú.
+Pronto quando: os testes passam, cabe em dezenas de ilhas, numa partida cheia nada do que é de alguém muda, e na foto a aba Exploração continua cabendo inteira.
+Não fazer: texto de história.
