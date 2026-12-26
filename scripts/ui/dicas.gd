@@ -29,6 +29,8 @@ const ROLAR := ["rolar", "C rola pro lado em que tu anda. No começo nada te ace
 	"O botão do lado do pular rola pro lado em que tu anda. No começo nada te acerta"]
 const PERIGO := 9.0
 const NOITE := "Os lobos têm medo de fogo. Fique perto de uma fogueira"
+const CAVERNA := "Minério só tem em caverna. Procure um arco de pedra e leve uma tocha"
+const DENTRO := 3.0  # metros de rocha em cima: já entrou
 
 var jogador: Jogador
 var _texto := Jornada.texto("", 21 if Toque.usando else 17, Color.WHITE)
@@ -41,7 +43,7 @@ func _init(dono: Jogador) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_preset(Control.PRESET_CENTER_TOP)
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
-	offset_top = 178 if Toque.usando else 14  # no dedo, embaixo do objetivo aberto
+	offset_top = 210 if Toque.usando else 14  # no dedo, embaixo do objetivo aberto
 	add_theme_stylebox_override("panel", Jornada.caixa(false))
 	_texto.autowrap_mode = TextServer.AUTOWRAP_OFF
 	add_child(_texto)
@@ -72,6 +74,8 @@ func _qual() -> String:
 		return _nas_palavras_de(ROLAR)
 	if _de_noite_no_escuro():
 		return NOITE
+	if _falta_achar_caverna():
+		return CAVERNA
 	for p: Array in PASSOS:
 		if Jogo.progressao.feito("dica:" + p[0]):
 			continue
@@ -92,6 +96,17 @@ func _bicho_vindo() -> bool:
 		return false
 	return Jogo.fauna.bichos.any(func(a: Animal) -> bool:
 		return a.estado == Animal.Estado.ATACA and a.corpo.position.distance_to(jogador.corpo.position) < PERIGO)
+
+# Da picareta de pedra até a primeira caverna. Quem já tirou minério sabe onde fica.
+func _falta_achar_caverna() -> bool:
+	var pr := Jogo.progressao
+	if not pr.feito("fabricou:picareta2") or pr.feito("dica:caverna") \
+			or ["cobre", "estanho", "ferro"].any(func(m: String) -> bool: return pr.feito("extraiu:" + m)):
+		return false
+	if Jogo.mundo.fundo(jogador.corpo.position + Vector3.UP) >= DENTRO:
+		pr.marcar("dica:caverna")
+		return false
+	return true
 
 func _cumpriu(id: String) -> bool:
 	var pr := Jogo.progressao

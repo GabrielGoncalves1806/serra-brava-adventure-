@@ -61,7 +61,7 @@
     "id": "obj_04",
     "era": "Era da Metalurgia",
     "name": "Dominar o cobre",
-    "desc": "Encontre veios de cobre, funda lingotes e fabrique ferramentas metálicas.",
+    "desc": "O cobre fica nas cavernas: ache um arco de pedra na encosta e leve uma tocha. Funda os lingotes e faça ferramentas de metal.",
     "passos": [
       "Extrair minério de cobre",
       "Fundir lingotes de cobre",
@@ -77,7 +77,7 @@
     "id": "obj_05",
     "era": "Era da Metalurgia",
     "name": "Desenvolver o bronze",
-    "desc": "Explore veios de estanho e combine os metais para criar uma liga mais versátil.",
+    "desc": "O estanho também sai das cavernas, em cristais claros. Junte os dois metais numa liga mais versátil.",
     "passos": [
       "Extrair minério de estanho",
       "Fundir bronze na fornalha",
@@ -93,7 +93,7 @@
     "id": "obj_06",
     "era": "Era da Metalurgia",
     "name": "Alcançar a tecnologia do ferro",
-    "desc": "Encontre ferro em regiões mais distantes e produza ferramentas resistentes.",
+    "desc": "O ferro está no fundo das cavernas, em faixas cor de ferrugem. Faça com ele ferramentas mais resistentes.",
     "passos": [
       "Encontrar minério de ferro",
       "Fundir lingotes de ferro",
