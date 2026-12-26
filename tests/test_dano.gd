@@ -47,6 +47,10 @@ func test_ferramenta_nao_empata_com_espada() -> bool:
 		certo = certo and Acoes.dano_em_bicho(StringName("machado%d" % t)) > Acoes.dano_em_bicho(StringName("picareta%d" % t))
 	return certo
 
+# Morcego é fraco e vem em trio: 3, 2 e 1 golpes de espada.
+func test_morcego_tem_regua_propria() -> bool:
+	return ESPADAS.map(func(e: StringName) -> int: return _golpes(e, "morcego")) == [3, 2, 1] and _golpes(&"lanca", "morcego") == 2
+
 # Sem espada, a primeira noite não pode ficar mais dura: o machado primitivo derruba um lobo em 6, como sempre.
 func test_primeira_noite_com_o_que_se_tem() -> bool:
 	return _golpes(&"machado1", "lobo") <= 6 and _golpes(&"lanca", "lobo") <= 3 and _golpes(&"", "coelho") <= 2 and _golpes(&"", "cervo") <= 3

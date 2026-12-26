@@ -29,3 +29,21 @@ func test_plantacao_sobrevive_ao_save() -> bool:
 	c.free()
 	mundo.free()
 	return certo
+
+# Um adubo adianta metade da espera, uma vez só pra cada um; em canteiro vazio ou no ponto ele não se gasta à toa (tarefa L122).
+func test_adubo_adianta_metade() -> bool:
+	var p := Vector3i(60, 1, 60)
+	var mundo := Mundo.new()
+	mundo.definir_bloco(p + Vector3i.DOWN, Mundo.Bloco.TERRA)
+	Jogo.tempo = 100.0
+	var c := Construcao.new()
+	c.montar(mundo)
+	c.colocar(&"canteiro", p, 0)
+	var e: Estrutura = c.em(p)
+	var certo := [e.adubar() != ""]
+	e.plantar("milho", 100.0)
+	certo.append_array([e.crescimento() == 0.0, e.adubar() == "", is_equal_approx(e.crescimento(), 0.5), e.adubar() == "", e.crescimento() == 1.0, e.adubar() != ""])
+	Jogo.tempo = 0.0
+	c.free()
+	mundo.free()
+	return not certo.has(false)

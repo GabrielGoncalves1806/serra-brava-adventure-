@@ -1644,3 +1644,18 @@ Fazer:
 - Só as receitas daquela época, as de `data/jornada_antiga.json`, dizem o que ele já teve na mão.
 Pronto quando: o teste passa, e a partida dele abre com a mesma lista da versão que está no celular.
 Não fazer: mexer em `data/jornada_antiga.json`.
+
+## L122 O morcego da caverna: dorme no teto, vem pela luz e mergulha
+Ler: CONTRATOS §Animal, §Atencao, §Ataque, §Escudo, §Régua do dano, §Lampiao, §Goblin (Trilha).
+Teste: `tests/test_morcego.gd`, `tests/test_dano.gd`, `tests/test_plantacao.gd`
+Pode mexer: `scripts/sistemas/morcego.gd`, `scripts/sistemas/morcego.gd.uid`, `scripts/sistemas/pose_de_morcego.gd`, `scripts/sistemas/pose_de_morcego.gd.uid`, `tests/test_morcego.gd.uid`, `scripts/sistemas/animal.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/tocaias.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/sons.gd`, `scripts/mundo/lascas.gd`, `scripts/jogador/pessoa.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/interacao.gd`, `scripts/itens/ficha.gd`, `scripts/ui/toque.gd`, `scripts/ui/toque_direto.gd`, `data/constantes.json`, `data/itens.json`, `referencia/sons/gerar.py`, `referencia/modelos/morcego.json`, `assets/modelos/morcego.glb`, `assets/modelos/morcego.glb.import`, `referencia/modelos/adubo.json`, `assets/modelos/adubo.glb`, `assets/modelos/adubo.glb.import`, `assets/icones/adubo.png`, `assets/icones/adubo.png.import`, `assets/sons/morcego_1.wav`, `assets/sons/morcego_1.wav.import`, `assets/sons/morcego_2.wav`, `assets/sons/morcego_2.wav.import`, `assets/sons/guincha_1.wav`, `assets/sons/guincha_1.wav.import`, `assets/sons/guincha_2.wav`, `assets/sons/guincha_2.wav.import`, `assets/sons/asas_1.wav`, `assets/sons/asas_1.wav.import`, `assets/sons/asas_2.wav`, `assets/sons/asas_2.wav.import`, `docs/CONTRATOS.md`
+Fazer:
+- Bonitinho: orelhudo, olho amarelo, asa vermelha. Dorme pendurado no teto, embrulhado nas asas.
+- Barulho faz ele abrir o olho. Quem chama é a luz, a da mão ou a da cintura: ele guincha, abre as asas ainda pendurado, e voa. No escuro não vê ninguém, e quem apaga a luz no meio da briga fica em paz.
+- Voa de verdade: não atravessa pedra, não trava em túnel com curva, alcança quem subiu num pilar, e volta pro teto dele. Não sai da caverna.
+- Na vez dele, para no ar na frente da pessoa, empina, abre as asas e mergulha reto. Quem dá um passo pro lado escapa. Depois do mergulho fica zonzo na altura da espada. Em trio, mergulha um por vez. Aparado, cai no chão.
+- Com outro bicho já brigando com a pessoa, ele espera.
+- Mora em qualquer lugar com teto, e na sala de uma dungeon não sai da `cerca`, onde a luz é da sala.
+- Fraco: 3, 2 e 1 golpes de espada. Solta adubo, que espalhado num canteiro plantado tira metade da espera.
+Pronto quando: os testes passam, e em centenas de cavernas de sementes variadas nenhum entra na pedra nem trava.
+Não fazer: decidir onde ele nasce (L124), quest.
