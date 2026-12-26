@@ -904,7 +904,7 @@ Do dono, em 25/12/2026: "o mundo tem que ser maior tbm, além das versões de mi
 Uma ilha umas 3,5 vezes a de casa, num canto do mundo, com os biomas em tamanho grande: uma serra comprida de dois picos nevados no meio, uma mata inteira de um lado, campo e pântano do outro, dois rios. Quanto mais longe, mais perigoso e mais rico.
 Ler: CONTRATOS §Terreno, §Cavernas, §Ruinas, §Filoes, §Goblin.
 Teste: `tests/test_terra_grande.gd`, `tests/test_ilhas.gd`
-Pode mexer: `scripts/mundo/ilhas.gd`, `scripts/mundo/ilha.gd`, `scripts/mundo/horizonte.gd`, `scripts/mundo/arquipelago.gd`, `scripts/mundo/terreno.gd`, `scripts/mundo/rio.gd`, `scripts/mundo/ruinas.gd`, `scripts/mundo/grutas.gd`, `scripts/mundo/objetos.gd`, `scripts/sistemas/tocas.gd`, `scripts/sistemas/fauna.gd`, `scripts/nucleo/Salvar.gd`, `scripts/nucleo/principal.gd`
+Pode mexer: `scripts/mundo/ilhas.gd`, `scripts/mundo/ilha.gd`, `scripts/mundo/horizonte.gd`, `scripts/mundo/horizonte.gdshader`, `scripts/mundo/arquipelago.gd`, `scripts/mundo/terreno.gd`, `scripts/mundo/rio.gd`, `scripts/mundo/ruinas.gd`, `scripts/mundo/grutas.gd`, `scripts/mundo/objetos.gd`, `scripts/sistemas/tocas.gd`, `scripts/sistemas/fauna.gd`, `scripts/nucleo/Salvar.gd`, `scripts/nucleo/principal.gd`
 Fazer:
 - As cavernas, os filões, os rios, as ruínas pequenas e os goblins saem das mesmas regras da ilha de casa, e a de casa não muda em nenhum bloco.
 - O que só tem lá: duas cavernas inteiras com minério rico (nenhum veio pobre), matilha de até quatro lobos, e cinco ruínas com baú, sem página do diário.
