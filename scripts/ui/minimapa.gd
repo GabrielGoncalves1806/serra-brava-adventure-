@@ -2,7 +2,7 @@ extends Control
 class_name Minimapa
 # O mapa no canto da tela, redondo. No PC quem põe na tela é a Barra; no celular é o Toque, e ele vira também botão.
 
-const METROS := 84.0        # quantos cabem de lado a lado
+const METROS := 80.0        # quantos cabem de lado a lado
 const LADO := 176.0         # no PC
 const ARO := 7.0
 const OLHA_A_CADA := 0.4

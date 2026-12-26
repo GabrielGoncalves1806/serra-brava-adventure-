@@ -6,7 +6,7 @@ class_name Mapa
 signal marcou  # criou, mudou ou apagou um marcador
 
 const QUADRA := 4            # m: o pedaço que se revela e se pinta de uma vez; divide Mundo.MEIO e FolhasDoMapa.LADO
-const RAIO := 32.0           # até onde se revela a céu aberto
+const RAIO := 42.0           # até onde se revela a céu aberto: o que cabe no minimapa
 const RAIO_EMBAIXO := 8.0    # e dentro da caverna
 const NOME_ATE := 18
 const NOMES: Array[String] = ["Casa", "Caverna", "Minério", "Baú", "Ruína", "Lago", "Horta", "Perigo"]

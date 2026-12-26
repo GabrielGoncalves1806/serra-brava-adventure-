@@ -21,6 +21,7 @@ var mochila: Mochila
 var tela_maquina: TelaMaquina
 var tela_diario: TelaDiario
 var tela_mapa: TelaMapa
+var fachos: Fachos
 var pausa: Pausa
 var _sol: DirectionalLight3D
 var _ambiente: Environment
@@ -79,6 +80,8 @@ func _ready() -> void:
 	add_child(Jogo.mapa)
 	Jogo.progressao = Progressao.new()  # por último entre quem salva: deduz pelo que os outros carregaram
 	add_child(Jogo.progressao)
+	fachos = Fachos.new()
+	add_child(fachos)
 	barra = Barra.new()
 	barra.montar(jogador)
 	add_child(barra)
