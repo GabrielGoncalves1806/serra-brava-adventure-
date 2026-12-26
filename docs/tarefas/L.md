@@ -1550,3 +1550,13 @@ Fazer:
 - Goblin que leva flecha de quem ele não alcança joga pedra: avisa, 5 de dano, sai da frente quem anda pro lado, e o escudo segura.
 Pronto quando: os testes passam, e na medida o arco perde da espada de cobre contra três lobos e contra o bando, e de cima do pilar se apanha.
 Não fazer: mudar nada de quem briga de espada, lança ou escudo.
+
+## L114 No modo touch, o dedo em cima do bicho já puxa
+O roteiro não conseguia caçar no touch: quem encosta num cervo correndo já arrasta o dedo atrás dele, e isso valia como olhar em volta.
+Ler: CONTRATOS §Arco.
+Teste: `tests/test_arco.gd`
+Pode mexer: `scripts/ui/toque_direto.gd`, `scripts/jogador/arco.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Com o arco na mão, encostar em cima de um bicho, ou bem perto, puxa na hora, e arrastar leva a mira. Longe de bicho continua como era: parado, puxa; arrastando, olha.
+Pronto quando: o teste passa, e `$S/roda_arco.sh touch` caça o cervo que foge.
+Não fazer: mudar o toque com qualquer outra coisa na mão.

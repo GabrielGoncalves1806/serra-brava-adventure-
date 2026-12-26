@@ -296,6 +296,26 @@ func test_touch_segura_no_alvo_e_solta() -> bool:
 	_fechar()
 	return _certo(certo)
 
+# O cervo corre, e o dedo vai atrás dele desde o começo (tarefa L114).
+func test_touch_o_dedo_atras_do_bicho_ja_puxa() -> bool:
+	var certo := []
+	await _abrir(true, 1)
+	for em_cima: bool in [true, false]:
+		var a := _bicho(PE + Vector3(-3.0, 0, -12.0))
+		var onde := j.camera_rig.camera.unproject_position(a.caixa().get_center()) + (Vector2.ZERO if em_cima else Vector2(380, 0))
+		var yaw := j.camera_rig._yaw
+		await _dedo(0, onde, true)
+		for k in 14:
+			await _arrasta(0, onde + Vector2(k * 8, 0), onde + Vector2(k * 8 + 8, 0))
+		certo.append(j.arco.puxando() == em_cima)
+		certo.append(is_equal_approx(yaw, j.camera_rig._yaw) == em_cima)  # longe de bicho, arrastar é olhar
+		await _dedo(0, onde + Vector2(112, 0), false)
+		Jogo.fauna.sumir(a)
+		j.camera_rig._yaw = 0.0
+		await _quadros(6)
+	_fechar()
+	return _certo(certo)
+
 func test_touch_toque_rapido_nao_atira() -> bool:
 	await _abrir(true, 1)
 	var a := _bicho(PE + Vector3(0, 0, -2.0))
