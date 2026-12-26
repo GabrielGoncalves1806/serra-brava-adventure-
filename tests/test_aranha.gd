@@ -246,3 +246,30 @@ func test_flechada_de_onde_nao_chega_ela_corre_pra_arvore() -> bool:
 	certo = certo and a.vida > 10.0 and j.status.vida == 100.0
 	_limpar()
 	return certo
+
+# Numa sala fechada, sem árvore: pendurada no teto, à vista, cai do mesmo jeito, não sai da cerca e volta pro teto.
+func test_no_teto_de_uma_sala() -> bool:
+	var a := _montar(20.0, 0.0, false)
+	for x in range(57, 73):
+		for z in range(57, 73):
+			for y in range(34, 39):
+				if y == 38 or x in [57, 72] or z in [57, 72]:
+					Jogo.mundo.definir_bloco(Vector3i(x, y, z), Mundo.Bloco.PEDRA)
+	a.cerca = AABB(Vector3(58, 34, 58), Vector3(14, 4, 14))
+	a.morar(MEIO, 3.0)
+	for i in 120:
+		_passo()
+	var certo := a.escondida()  # quem está fora da sala não conta
+	j.corpo.position = MEIO + Vector3(3.2, 0, 1.0)
+	certo = certo and _perto_da_arvore(a)
+	certo = certo and _ate(func() -> bool: return j.status.vida < 100.0, 3.0)
+	for i in 300:
+		_passo()
+		certo = certo and a.cerca.grow(0.1).has_point(a.corpo.position)
+	j.corpo.position = MEIO + Vector3(20, 0, 0)
+	a._brabo = 0.0
+	certo = certo and _ate(func() -> bool: return a.escondida(), 30.0)
+	if not certo:
+		print("a aranha do teto está em ", a.corpo.position, ", vida ", j.status.vida)
+	_limpar()
+	return certo

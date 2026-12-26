@@ -1617,10 +1617,11 @@ Não fazer: quest.
 ## L119 A medida da luta e as quests dos dois
 Medido depois da L118: de cima de um pilar, com arco, os dois morriam sem poder fazer nada, e a aranha no chão demorava entre um bote e outro.
 Ler: CONTRATOS §Aranha, §Sapo, §Flechado, §Caminhos.
-Teste: `tests/test_aranha.gd`, `tests/test_dano.gd`, `tests/test_arrumacao.gd`, `tests/test_arvore_na_tela.gd`, `tests/test_acontecimentos.gd`
-Pode mexer: `scripts/sistemas/aranha.gd`, `scripts/sistemas/animal.gd`, `data/objetivos.json`, `docs/CONTRATOS.md`
+Teste: `tests/test_aranha.gd`, `tests/test_sapo.gd`, `tests/test_dano.gd`, `tests/test_arrumacao.gd`, `tests/test_arvore_na_tela.gd`, `tests/test_acontecimentos.gd`
+Pode mexer: `scripts/sistemas/aranha.gd`, `scripts/sistemas/sapo.gd`, `scripts/sistemas/animal.gd`, `data/objetivos.json`, `docs/CONTRATOS.md`
 Fazer:
 - Aranha flechada por quem ela não alcança corre pra árvore na hora, sobe e sara. O bote dela volta mais depressa.
+- O sapo que puxou alguém não se afasta: cai de barriga em cima, com o aviso inteiro.
 - Duas quests na aba Terra: "De olho na copa", depois do arco (derrubar uma aranha e fazer um curativo), e "Língua comprida", depois do remédio (derrubar um sapo gigante). A Exploração vai receber as da mina.
 Pronto quando: os testes passam, com a aba inteira na tela, e na medida quem fica parado cai em menos de 60 s com cada um, e quem luta com a arma da hora termina com 80 ou mais.
 Não fazer: mudar outra quest.

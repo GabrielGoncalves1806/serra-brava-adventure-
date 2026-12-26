@@ -250,3 +250,20 @@ func test_solta_gosma_e_ela_serve() -> bool:
 		print(caiu, " ", usos)
 	_limpar()
 	return certo
+
+# Puxou, cai em cima: quem não sai leva a barrigada, e não outra língua (tarefa L119).
+func test_depois_do_puxao_vem_a_barrigada() -> bool:
+	var s := _bravo(6.0)
+	_avisa(s, "lingua")
+	_ate(func() -> bool: return s.puxando())
+	_ate(func() -> bool: return not s.ataque.ativo())
+	var certo: bool = _ate(func() -> bool: return s.ataque.ativo(), 1.2) and s.ataque.golpe["jeito"] == "barrigada"
+	var vida := j.status.vida
+	var t := 0.0
+	while s.ataque.fase == Ataque.Fase.AVISA:
+		certo = certo and j.status.vida == vida
+		_passo()
+		t += DT
+	certo = certo and t > 0.9 and _ate(func() -> bool: return j.status.vida < vida, 1.0)
+	_limpar()
+	return certo
