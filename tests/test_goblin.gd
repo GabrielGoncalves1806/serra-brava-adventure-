@@ -7,7 +7,7 @@ const DT := 1.0 / 60.0
 var fauna: Fauna
 var j: Jogador
 
-# Sala de 24 x 24 com 4 de altura, embaixo de 8 de rocha. Um corredor em L sai do lado +X.
+# Sala de 15 x 15 com 4 de altura, embaixo de 8 de rocha. Um corredor em L sai do lado +X.
 func _montar(sala := true) -> void:
 	var m := Mundo.new()
 	for x in range(30, 110):
@@ -16,10 +16,10 @@ func _montar(sala := true) -> void:
 				m.blocos[Mundo.indice(Vector3i(x, y, z))] = Mundo.Bloco.PEDRA
 	if sala:
 		for y in range(34, 38):
-			for x in range(52, 77):
-				for z in range(52, 77):
+			for x in range(57, 72):
+				for z in range(57, 72):
 					m.blocos[Mundo.indice(Vector3i(x, y, z))] = Mundo.Bloco.AR
-			for x in range(77, 90):
+			for x in range(72, 90):
 				for z in range(63, 66):
 					m.blocos[Mundo.indice(Vector3i(x, y, z))] = Mundo.Bloco.AR
 			for z in range(63, 90):
@@ -89,17 +89,18 @@ func test_em_bando_bate_um_por_vez_e_quem_bateu_sai_de_perto() -> bool:
 	var juntos := 0
 	var quem := {}
 	var recuou := {}
-	var antes: Goblin = null
+	var acabou := {}  # quem bateu -> quando
 	for i in int(30.0 / DT):
 		_passo()
 		j.status.vida = 100.0
 		var batendo := bando.filter(func(g: Goblin) -> bool: return g.ataque.armado())
 		juntos = maxi(juntos, batendo.size())
 		if not batendo.is_empty():
-			antes = batendo[0]
-			quem[antes] = true
-		elif antes != null and not antes.ataque.ativo() and _longe(antes) > 3.6:
-			recuou[antes] = true
+			quem[batendo[0]] = true
+			acabou[batendo[0]] = Jogo.tempo
+		for g: Goblin in acabou:
+			if not g.ataque.ativo() and Jogo.tempo - acabou[g] < 2.5 and _longe(g) > 3.6:
+				recuou[g] = true
 	var certo := juntos == 1 and quem.size() >= 3 and recuou.size() >= 3
 	if not certo:
 		print("juntos ", juntos, ", bateram ", quem.size(), " diferentes, recuaram ", recuou.size())
@@ -114,7 +115,6 @@ func test_cada_arma_avisa_e_machuca_pouco() -> bool:
 		_montar()
 		var g := _bando(2)[0]
 		g.armar(arma)
-		fauna.bichos[1]._physics_process(DT)
 		var avisou := 0.0
 		var levou := 0.0
 		for i in int(12.0 / DT):
@@ -203,8 +203,7 @@ func test_sobrou_um_foge_se_esconde_e_volta_pra_espiar() -> bool:
 	var sumiu := _ate(func() -> bool:
 		return not Atencao.ve_daqui(Jogo.mundo, j.corpo.position + Vector3.UP * 1.6, g.corpo.position + Vector3.UP * 0.9), 10.0)
 	var escondeu := _ate(func() -> bool: return g.medo == Goblin.Medo.ESCONDE, 10.0)
-	var espiou := _ate(func() -> bool: return g.medo == Goblin.Medo.ESPIA and _longe(g) < 14.0
-		and Atencao.ve_daqui(Jogo.mundo, g.corpo.position + Vector3.UP * 0.9, j.corpo.position + Vector3.UP * 1.4), 40.0)
+	var espiou := _ate(func() -> bool: return g.medo == Goblin.Medo.ESPIA and _longe(g) < 14.0 and Atencao.ve_daqui(Jogo.mundo, g.corpo.position + Vector3.UP * 0.9, j.corpo.position + Vector3.UP * 1.4), 40.0)
 	var perto := INF
 	for i in int(25.0 / DT):
 		_passo()
@@ -217,12 +216,12 @@ func test_sobrou_um_foge_se_esconde_e_volta_pra_espiar() -> bool:
 
 func test_encurralado_se_encolhe_e_nao_bate() -> bool:
 	_montar()
-	var g: Goblin = fauna.criar("goblin", Vector3(53.5, 34, 53.5))
-	for x in range(52, 57):  # um canto sem saída
+	var g: Goblin = fauna.criar("goblin", Vector3(58.5, 34, 58.5))
+	for x in range(57, 62):  # um canto sem saída
 		for y in range(34, 38):
-			Jogo.mundo.definir_bloco(Vector3i(x, y, 57), Mundo.Bloco.PEDRA)
-			Jogo.mundo.definir_bloco(Vector3i(57, y, x), Mundo.Bloco.PEDRA)
-	j.corpo.position = Vector3(55.8, 34, 55.8)
+			Jogo.mundo.definir_bloco(Vector3i(x, y, 62), Mundo.Bloco.PEDRA)
+			Jogo.mundo.definir_bloco(Vector3i(62, y, x), Mundo.Bloco.PEDRA)
+	j.corpo.position = Vector3(60.8, 34, 60.8)
 	var encolheu := _ate(func() -> bool: return g._jeito_de_agora() == "encolhe", 6.0)
 	for i in int(8.0 / DT):
 		_passo()
@@ -306,7 +305,7 @@ func test_anda_embaixo_do_rio() -> bool:
 # Trilha: dá a volta na parede, sobe degrau de um, não sobe de dois.
 func test_a_trilha_acha_o_caminho() -> bool:
 	_montar()
-	var chao := Trilha.chao(Jogo.mundo, Vector3i(75, 34, 64), 40)
+	var chao := Trilha.chao(Jogo.mundo, Vector3i(71, 34, 64), 50)
 	var fundo := Vector3i(88, 34, 88)
 	var caminho := Trilha.ate(chao, fundo)
 	var certo := chao.has(fundo) and caminho.size() >= 30 and not chao.has(Vector3i(100, 34, 100))
@@ -314,9 +313,9 @@ func test_a_trilha_acha_o_caminho() -> bool:
 		certo = certo and caminho[i].distance_to(caminho[i - 1]) < 1.5
 	for z in range(63, 66):
 		Jogo.mundo.definir_bloco(Vector3i(80, 34, z), Mundo.Bloco.PEDRA)
-	certo = certo and Trilha.chao(Jogo.mundo, Vector3i(75, 34, 64), 40).has(fundo)
+	certo = certo and Trilha.chao(Jogo.mundo, Vector3i(71, 34, 64), 50).has(fundo)
 	for z in range(63, 66):
 		Jogo.mundo.definir_bloco(Vector3i(80, 35, z), Mundo.Bloco.PEDRA)
-	certo = certo and not Trilha.chao(Jogo.mundo, Vector3i(75, 34, 64), 40).has(fundo)
+	certo = certo and not Trilha.chao(Jogo.mundo, Vector3i(71, 34, 64), 50).has(fundo)
 	_limpar()
 	return certo

@@ -96,7 +96,8 @@ func test_na_serra_de_verdade() -> bool:
 func test_bicho_solta_pele_que_vira_casaco() -> bool:
 	var total := {}
 	for especie: String in Animal.ESPECIES:
-		total[especie] = Animal.ESPECIES[especie].get("pele", 0)
+		if not Animal.ESPECIES[especie].has("sorteia"):  # goblin solta outra coisa: test_goblin.gd
+			total[especie] = Animal.ESPECIES[especie].get("pele", 0)
 	var receita: Dictionary = Dados.receitas().filter(func(r: Dictionary) -> bool: return r["id"] == "casaco")[0]
 	var inv := Inventario.new()
 	inv.adicionar(&"pele", 20)
