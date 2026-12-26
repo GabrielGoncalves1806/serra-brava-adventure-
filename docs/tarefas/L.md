@@ -683,3 +683,21 @@ Fazer:
 Pronto quando: o teste passa, e na foto dá pra dizer de longe quem está bravo, rindo ou com medo.
 Na mão: deixe um só vivo e tente chegar perto.
 Não fazer: onde ele mora (L45), roubar item, item novo, moeda.
+
+## L45 A toca dos goblins
+Eles moram em sala de caverna, no escuro e longe da boca. Quem entra pela primeira vez, só com picareta primitiva e tocha, pega o carvão da entrada em paz. Acender uma tocha na sala é a defesa.
+Ler: CONTRATOS §Cavernas, §Animal, §Construcao, §Persistência, §Ogro (o Covil).
+Teste: `tests/test_tocas.gd`
+Pode mexer: `scripts/sistemas/tocas.gd`, `scripts/sistemas/goblin.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/construcao.gd`, `scripts/nucleo/Jogo.gd`, `scripts/nucleo/principal.gd`
+Fazer:
+- Uma toca é um lugar fechado: centro, raio e quantos moram. As da caverna saem do plano dela, sempre as mesmas na mesma ilha; sala de ruína (M28) entra pela mesma porta, `morar()`.
+- Nasce só em chão a que se chega andando do meio da sala, com teto em cima, fora da vista de todo mundo, e só com alguém no mesmo andar por perto.
+- Uma tocha, um lampião ou uma fogueira de gente acesa na sala, ou qualquer construção nela, e ninguém nasce ali.
+- No andar de cima, só sala a 44 m ou mais de toda boca.
+- Até 8 vivos na caverna inteira. Longe, somem; quem caiu continua caído por 3 dias, e isso vai no save, contado do meio da ilha.
+- Uma fogueirinha com ossos no meio, sem sombra: dá pra ver o clarão antes de ver o bando.
+- Derrubou todos: o jogo diz que uma tocha acesa ali não deixa eles voltarem.
+- Vale na partida antiga.
+Pronto quando: o teste passa e a partida antiga abre igual.
+Na mão: desça além do primeiro andar, ache o clarão, derrube o bando e deixe uma tocha.
+Não fazer: a ruína, marcador no mapa, goblin fora da caverna.
