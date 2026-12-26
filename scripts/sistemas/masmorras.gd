@@ -8,6 +8,7 @@ const PAREDE := 4           # blocos de parede que se vê, de cima
 const CAMERA_ATE := 7.0     # m acima do corte: mais que isto já pode ter caverna, rio ou chão, e nada deles some
 
 var lista: Array[Masmorra] = []
+var tentou := {}            # id -> em quantas partidas abertas ela não achou lugar: ver Berco
 var _mundo: Mundo
 
 func montar(mundo: Mundo) -> void:
@@ -15,19 +16,26 @@ func montar(mundo: Mundo) -> void:
 	mundo.selo = selado
 
 # Uma nova, no melhor lugar deste pedaço do mundo. Se a planta não couber, tenta outras. nota: ver Lote.achar. null = não coube em lugar nenhum.
-func nova(id: String, janela: Rect2i, nota: Callable) -> Masmorra:
-	var onde := procurar(id, janela, nota)
+func nova(id: String, janela: Rect2i, nota: Callable, basta := -INF) -> Masmorra:
+	var onde := procurar(id, janela, nota, basta)
 	return por(onde[0], onde[1]) if not onde.is_empty() else null
 
-# [planta, lugar], sem pôr nada; [] = não coube.
-func procurar(id: String, janela: Rect2i, nota: Callable) -> Array:
+# [planta, lugar], sem pôr nada; [] = não coube. basta = a nota com que já se dá por contente: abaixo dela olha as outras plantas também, e fica com a melhor.
+func procurar(id: String, janela: Rect2i, nota: Callable, basta := -INF) -> Array:
 	var terreno := lote(janela)
-	for vez in OUTRAS_PLANTAS:
+	var melhor := []
+	for vez in OUTRAS_PLANTAS * 2:
+		if vez == OUTRAS_PLANTAS:  # não coube nenhuma: aceita árvore do lado da boca
+			if not melhor.is_empty():
+				break
+			terreno.boca = Lote.BOCA_JUSTA
 		var planta := Planta.gerar(id, Jogo.semente, vez)
 		var lugar := terreno.achar(planta, nota)
-		if not lugar.is_empty():
-			return [planta, lugar]
-	return []
+		if not lugar.is_empty() and (melhor.is_empty() or nota.call(lugar) > nota.call(melhor[1])):
+			melhor = [planta, lugar]
+		if not melhor.is_empty() and nota.call(melhor[1]) >= basta:
+			break
+	return melhor
 
 # Uma nova, em lugar que o Lote achou. Refaz o desenho do chão em volta.
 func por(planta: Planta, lugar: Dictionary) -> Masmorra:
@@ -113,16 +121,26 @@ func selado(p: Vector3i) -> bool:
 
 # Antes de o mundo abrir a partida: a pedra delas faz parte da ilha, e o que mudou nela vem por cima.
 func preparar(sistemas: Dictionary) -> void:
+	tentou = sistemas.get("masmorras", {}).get("tentou", {})
+	if not tentou.is_empty():
+		add_to_group("persistente")
 	for d: Dictionary in sistemas.get("masmorras", {}).get("lista", []):
 		var lugar := Masmorra.lugar_do_save(d)
 		if not lista.any(func(m: Masmorra) -> bool: return m.canto == lugar["canto"]):
 			_acrescentar(Planta.ler(d["planta"]), lugar)
 
+func nao_coube(id: String) -> void:
+	tentou[id] = tentou.get(id, 0) + 1
+	add_to_group("persistente")
+
 func id_save() -> StringName:
 	return &"masmorras"
 
 func salvar() -> Dictionary:
-	return {"lista": lista.map(func(m: Masmorra) -> Dictionary: return m.salvar())}
+	var d := {"lista": lista.map(func(m: Masmorra) -> Dictionary: return m.salvar())}
+	if not tentou.is_empty():
+		d["tentou"] = tentou
+	return d
 
 func carregar(d: Dictionary) -> void:
 	for m in lista:

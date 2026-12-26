@@ -29,7 +29,7 @@
     "longe": 3,
     "tipos": {"luta": 2, "passagem": 1, "tesouro": 1},
     "guarda": {"chave": ["enigma"], "mestra": ["luta"]},
-    "inimigos": [[{"goblin": 2}], [{"goblin": 3}], [{"goblin": 4}]],
+    "inimigos": [[{"goblin": 3}], [{"goblin": 3}, {"goblin": 4}], [{"goblin": 5}]],
     "bau": [{"certo": {"assada": 2}, "comum": 2, "raro": 0.3, "unico": 0.04}, {"certo": {"remedio": 1}, "comum": 2, "raro": 0.5, "unico": 0.04}],
     "chefe": {
       "de": "rei_da_mina", "chefe": "Rei da mina", "vida": 300, "solta": {"cristal_mina": 3},

@@ -52,6 +52,7 @@ const NOITE := "Os lobos têm medo de fogo. Fique perto de uma fogueira"
 const CAVERNA := "Minério só tem em caverna. Procure um arco de pedra e leve uma tocha"
 const FORNALHA := "Abra a fornalha: minério em Fundir, madeira ou carvão no Fogo. Ela trabalha sozinha"
 const FUMACA := "Tem fumaça subindo na serra, pro %s. Alguma coisa enorme mora lá"
+const MINA := "Tem uma torre de madeira pro %s, com uma lanterna em cima. Embaixo dela tem uma mina"
 const MAR := "Tem terra do outro lado do mar. Um barco chega lá: 10 madeiras e 4 cipós, na mochila"
 const CAMA := "Com 3 peles, 8 madeiras e 2 cipós dá pra fazer uma cama, na mochila. Dormir nela pula a noite"
 const PRAIA := 102.0  # m do meio da ilha de casa
@@ -66,6 +67,7 @@ var lutando := false       # com um grandão: só a dica de rolar
 var _me_encaram := false
 var _aparar_por := APAROU_BASTA
 var _fumaca_por := 25.0  # s que ainda fala da fumaça
+var _mina_por := 25.0
 var _mar_por := 20.0     # e do outro lado do mar
 var _cama_por := 20.0    # e da cama
 
@@ -127,6 +129,8 @@ func _qual() -> String:
 		return FORNALHA
 	if _falta_ver_o_ogro():
 		return FUMACA % Jogo.covil.pra_que_lado(jogador.corpo.position)
+	if _falta_achar_a_mina():
+		return MINA % Berco.pra_que_lado("mina")
 	for p: Array in PASSOS:
 		if Jogo.progressao.feito("dica:" + p[0]):
 			continue
@@ -242,6 +246,15 @@ func _falta_ver_o_ogro() -> bool:
 		return false
 	_fumaca_por -= OLHA_A_CADA
 	return _fumaca_por > 0
+
+# Com arma pra descer, até pisar na primeira sala. Também só um tempo por partida aberta.
+func _falta_achar_a_mina() -> bool:
+	if _mina_por <= 0 or Berco.pra_que_lado("mina") == "" or not (Acoes.so_luta(jogador.mao()) or jogador.mao() == &"lanca") or Jogo.mundo.fundo(jogador.corpo.position + Vector3.UP) >= DENTRO:
+		return false
+	if Jogo.masmorras.lista.any(func(m: Masmorra) -> bool: return m.planta.id == "mina" and not m.estado.vistas.is_empty()):
+		return false
+	_mina_por -= OLHA_A_CADA
+	return true
 
 func _cumpriu(id: String) -> bool:
 	var pr := Jogo.progressao

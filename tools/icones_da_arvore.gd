@@ -17,6 +17,9 @@ func _ready() -> void:
 	await _gravar("ui_mapa", _mapa(), Vector3(0.0, 0.0, 1.0))
 	await _gravar("ui_aparo", _aparo(), Vector3(0.0, 0.0, 1.0))
 	await _gravar("ui_cintura", _cintura(), Vector3(0.0, 0.1, 1.0))
+	await _gravar("ui_mina", Modelos.malha("torre_da_mina"), DE_LADO)
+	await _gravar("ui_rei", Modelos.partes("rei_da_mina")["cabeca"]["malha"], Vector3(0.55, 0.22, 1.0))
+	await _gravar("ui_porta", Ferragem.porta(Planta.Liga.MESTRA), Vector3(0.25, 0.1, 1.0))
 	print("Ícones da árvore gravados")
 	get_tree().quit()
 

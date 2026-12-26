@@ -34,6 +34,7 @@ var _na_frente: Dictionary = {}  # árvores transparentes agora, ou voltando ao 
 func montar(mundo: Mundo, semente: int, tudo := true) -> void:
 	_mundo = mundo
 	mundo.ausente = ausente
+	mundo.recarregado.connect(_tirar_do_ar)
 	add_to_group("persistente")
 	add_child(bosque)
 	pomar.montar(mundo)
@@ -102,7 +103,7 @@ func _povoar(quantos: float) -> int:
 		if feitos >= quantos:
 			return feitos
 		var i: int = _fazendo.pop_back()
-		if _removidos.has(i) or _vivos.has(i):
+		if _removidos.has(i) or _vivos.has(i) or _mundo.aberta(_originais[i]["pos"]):
 			continue
 		var pos: Vector3i = _originais[i]["pos"]
 		if _cabe(pos) and not _mundo.ocupados.get(pos) is Estrutura and pomar.em(pos) == null:
@@ -133,11 +134,18 @@ func _soltar(c: Vector2i) -> void:
 		o.guardar()
 	_fila.pedir(c)
 
+# Uma dungeon abriu o chão embaixo do que já estava montado: sai da cena, sem contar como colhido por ninguém.
+func _tirar_do_ar() -> void:
+	for i: int in _vivos.keys():
+		if _originais.has(i) and _mundo.aberta(_originais[i]["pos"]):
+			(_vivos[i] as ObjetoMundo).guardar()
+			_vivos.erase(i)
+
 # O tipo do que existe nesta célula e ainda não está montado, ou "".
 func ausente(p: Vector3i) -> String:
 	for y in ALTO:
 		var i := Mundo.indice(p - Vector3i(0, y, 0))
-		if _originais.has(i) and not _vivos.has(i) and not _removidos.has(i):
+		if _originais.has(i) and not _vivos.has(i) and not _removidos.has(i) and not _mundo.aberta(p):
 			var tipo: String = _originais[i]["tipo"]
 			return tipo if int(ObjetoMundo.TIPOS[tipo].get("altura", 1)) > y else ""
 	return ""

@@ -79,6 +79,8 @@ func olhar() -> void:
 		var sala := masmorra.sala_em(p) if masmorra.sala_em(p) >= 0 else Grades.no_recuo(self, p)
 		if sala >= 0:
 			onde.get_or_add(sala, []).append(quem)
+			if sala == Planta.ENTRADA and not estado.vistas.has(sala) and quem == Jogo.jogador:
+				Eventos.fez.emit("masmorra:" + masmorra.planta.id, 1)
 			estado.vistas[sala] = true
 			_pegar_chave(sala, quem)
 		for k: int in masmorra.em_volta(p):
@@ -182,6 +184,7 @@ func _vencer(quem: Pessoa) -> void:
 			Jogo.drops.soltar(StringName(id), int(raro[id]), Trilha.meio(letra("X", Planta.CHEFE)[0]) + Vector3.UP * 0.8)
 			Eventos.aviso.emit("Coisa rara! O chefe deixou cair: " + Dados.nome(StringName(id)))
 	if estado.vitorias > 1:
+		Eventos.fez.emit("revanche:" + masmorra.planta.id, 1)
 		Sons.tocar("sala_feita")
 		return
 	for p: PortaDeMasmorra in portas.values():

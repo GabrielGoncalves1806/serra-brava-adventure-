@@ -2,7 +2,7 @@ extends MovelDeMasmorra
 class_name LanternaApagada
 # As que se acendem na mão. Cada uma dura pouco: com todas acesas ao mesmo tempo, a sala está feita e elas não apagam mais.
 
-const DURA_S := 9.0
+const DURA_S := 11.0
 const FRACA_S := 3.0     # no fim, ela fraqueja: é o aviso
 
 var resta := 0.0

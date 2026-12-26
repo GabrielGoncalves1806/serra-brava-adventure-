@@ -19,6 +19,8 @@ static func por_tudo(vivas: SalasVivas) -> void:
 		var linha := trilho_de(vivas.masmorra, k)
 		if not linha.is_empty():
 			vivas.add_child(_deitar(vivas, linha, k))
+	if vivas.masmorra.tema() == "mina":
+		EntradaDaMina.fincar_em(vivas)
 	var alavancas := {}  # sala -> quantas já pôs
 	for p in vivas.masmorra.pecas:
 		var sala: int = p["sala"]

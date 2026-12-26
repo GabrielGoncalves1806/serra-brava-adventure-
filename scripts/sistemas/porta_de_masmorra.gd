@@ -85,6 +85,8 @@ func interagir(quem: Node = null) -> void:
 			Eventos.aviso.emit(problema)
 		return
 	Sons.tocar("destranca", position + Vector3.UP)
+	if vao.liga == Planta.Liga.MESTRA and autor == Jogo.jogador:
+		Eventos.fez.emit("porta_grande:" + masmorra.planta.id, 1)
 	soltar()
 
 # Já não segura ninguém: a pedra sobe.

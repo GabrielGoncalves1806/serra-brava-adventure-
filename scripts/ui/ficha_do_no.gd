@@ -94,7 +94,7 @@ func _do_aberto(n: Dictionary, feito: bool) -> void:
 			var faz := FichaDoItem.tira(StringName(Jogo.progressao.receita_de_agora(n)["saida"]), Jogo.jogador, 14)
 			if faz != null:
 				_coluna.add_child(faz)
-		_secao("Como se faz", n["como"])
+		_secao("Como se faz", Berco.dizer(n["como"]))
 	_secao("Por que vale a pena", n["vale"])
 	if Caminhos.repete(n):
 		_secao("Este não acaba", "Cada vez que você cumpre, ganha de novo." + ("" if Jogo.progressao.vezes(n["id"]) == 0 else " Já foram %d." % Jogo.progressao.vezes(n["id"])))

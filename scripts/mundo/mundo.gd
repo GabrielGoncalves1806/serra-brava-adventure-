@@ -88,6 +88,10 @@ func assentar(novos: Dictionary) -> void:
 			_abertas[Vector2i(p.x, p.z)] = true
 	mexidas.merge(_abertas)
 
+# Uma dungeon abriu o chão desta coluna? O que nascia em cima dela (graveto, flor) não nasce mais.
+func aberta(p: Vector3i) -> bool:
+	return _abertas.has(Vector2i(p.x, p.z))
+
 func selado(p: Vector3i) -> bool:
 	return selo.is_valid() and selo.call(p)
 

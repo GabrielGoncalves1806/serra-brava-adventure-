@@ -9,8 +9,10 @@ const LONGE_DA_BOCA := 9  # m em volta de onde a escada sai, sem nada de ningué
 const SOBE := 44          # degraus, no máximo
 const MAIS_FUNDO := 5     # y do chão das salas
 const PASSO := 3
+const BOCA_JUSTA := 2
 
 var janela: Rect2i        # x e z
+var boca := 3             # até quantos blocos pros lados da escada não pode ter árvore nem pedra
 var _mundo: Mundo
 var _livre := PackedInt64Array()   # por coluna, um bit por altura: 1 = rocha de que ninguém é dono
 var _chao := PackedInt32Array()    # onde se pisa em cima de cada coluna; 0 = água, ou alguém mexeu
@@ -81,10 +83,10 @@ func _inteira(c: AABB) -> bool:
 func chao(x: int, z: int) -> int:
 	return _chao[x - janela.position.x + (z - janela.position.y) * janela.size.x] if janela.has_point(Vector2i(x, z)) else 0
 
-# Onde fica a planta com o canto dela em `canto` e girada: {canto, giro, desce}, ou {} se não cabe.
-func cabe(caixas: Array[AABB], pe: Vector3i, canto: Vector3i, giro: int) -> Dictionary:
-	for c in caixas:
-		if not _inteira(no_mundo(c, canto, giro)):
+# Onde fica a planta com o canto dela em `canto` e girada: {canto, giro, desce, porta: onde se pisa lá fora}, ou {} se não cabe. giradas: as caixas das salas com o canto em zero, já no giro.
+func cabe(giradas: Array[AABB], pe: Vector3i, canto: Vector3i, giro: int) -> Dictionary:
+	for c in giradas:
+		if not _inteira(AABB(c.position + Vector3(canto), c.size)):
 			return {}
 	# a escada sobe reto até sair no chão de fora
 	for k in range(1, SOBE + 1):
@@ -93,7 +95,7 @@ func cabe(caixas: Array[AABB], pe: Vector3i, canto: Vector3i, giro: int) -> Dict
 		if fora == 0:
 			return {}
 		if degrau.y >= fora:
-			return {"canto": canto, "giro": giro, "desce": k - 1} if k > 6 and _boca_livre(Vector3i(degrau.x, fora, degrau.z), giro) else {}
+			return {"canto": canto, "giro": giro, "desce": k - 1, "porta": girar(pe + Vector3i(0, k, k), giro) + canto} if k > 6 and _boca_livre(Vector3i(degrau.x, fora, degrau.z), giro) else {}
 		if degrau.y + Alvenaria.ESCADA + 1 < fora:  # ainda dentro do morro: tem que ser rocha em volta
 			var lado := girar(Vector3i(1, 0, 0), giro).abs()
 			if not _inteira(AABB(degrau - lado * 3 - Vector3i(0, 2, 0), Vector3(lado * 6) + Vector3(1, Alvenaria.ESCADA + 3, 1))):
@@ -106,11 +108,11 @@ func _boca_livre(p: Vector3i, giro: int) -> bool:
 		for z in range(-8, 6):
 			var q := p + girar(Vector3i(x, 0, z), giro)
 			q.y = chao(q.x, q.z)
-			if absi(q.y - p.y) > (4 if z < 0 else 2) or absi(x) < 3 and z > -7 and z < 4 and _mundo.barra_mesmo_longe(q):
+			if absi(q.y - p.y) > (4 if z < 0 else 2) or absi(x) < boca and z > -7 and z < 4 and _mundo.barra_mesmo_longe(q):
 				return false
 	return true
 
-# Todos os lugares, de `PASSO` em `PASSO`, do mais raso pro mais fundo. nota: {canto, giro, desce} -> float; ganha o maior.
+# Todos os lugares, de `PASSO` em `PASSO`, do mais raso pro mais fundo. nota: {canto, giro, desce, porta} -> float; ganha o maior.
 func achar(planta: Planta, nota: Callable) -> Dictionary:
 	var caixas: Array[AABB] = []
 	for k in planta.salas.size():
@@ -121,13 +123,21 @@ func achar(planta: Planta, nota: Callable) -> Dictionary:
 	var pe := Alvenaria.pe_da_escada(planta)
 	var melhor := {}
 	var maior := -INF
+	var giradas := []
+	for giro in 4:
+		var lista: Array[AABB] = []
+		lista.assign(caixas.map(func(c: AABB) -> AABB: return no_mundo(c, Vector3i.ZERO, giro)))
+		giradas.append(lista)
 	for y in range(26, MAIS_FUNDO - 1, -PASSO):
 		for giro in 4:
 			for x in range(janela.position.x, janela.end.x, PASSO):
 				for z in range(janela.position.y, janela.end.y, PASSO):
-					var deu := cabe(caixas, pe, Vector3i(x, y, z), giro)
-					if not deu.is_empty() and nota.call(deu) > maior:
-						maior = nota.call(deu)
+					var deu := cabe(giradas[giro], pe, Vector3i(x, y, z), giro)
+					if deu.is_empty():
+						continue
+					var vale: float = nota.call(deu)
+					if vale > maior:
+						maior = vale
 						melhor = deu
 	return melhor
 
