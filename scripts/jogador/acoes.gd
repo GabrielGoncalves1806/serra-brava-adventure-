@@ -70,6 +70,10 @@ func golpear(alvo: Dictionary, quem: Jogador = null, forca := 1.0) -> String:
 static func dano_em_bicho(id: StringName) -> float:
 	return Dados.item(id).get("dano", 1.0)
 
+# Arma que machuca mais quem acabou de bater e ainda não se recompôs: quanto o dano se multiplica nele, agora.
+static func guarda_aberta(id: StringName, bicho: Animal) -> float:
+	return Dados.item(id).get("guarda_aberta", 1.0) if bicho.ataque.fase == Ataque.Fase.DESCANSA else 1.0
+
 static func alcance_em_bicho(id: StringName) -> float:
 	return Dados.item(id).get("alcance", 2.3)
 
@@ -211,7 +215,7 @@ func _aplicar_pedido(pedido: Dictionary) -> String:
 		if alvo.has("bicho"):
 			var cansado := autor.estamina < SEM_FOLEGO
 			var forca: float = pedido["forca"]
-			var dano := dano_em_bicho(item) * forca * (0.5 if cansado else 1.0)
+			var dano := dano_em_bicho(item) * forca * (0.5 if cansado else 1.0) * guarda_aberta(item, alvo["bicho"])
 			acertar(alvo["bicho"], dano, autor.golpe.de_onde(), forca, cansado, autor)
 			return ""
 		var objeto: ObjetoMundo = alvo["objeto"]

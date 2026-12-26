@@ -129,7 +129,7 @@ func _trocar() -> void:
 	if _da_luz:
 		_tipo = String(_id)
 	_item.mesh = Modelos.item(_id) if _id != &"" else null
-	var jeito: Dictionary = JEITO.get(_tipo, {})
+	var jeito: Dictionary = JEITO.get("lampiao" if _id in Lampiao.DA_CINTURA else _tipo, {})
 	_sobe = jeito.get("sobe", 0.0)
 	if _item.mesh == null:
 		return

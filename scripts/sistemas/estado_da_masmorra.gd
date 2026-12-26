@@ -11,6 +11,7 @@ var abertas := {}    # porta -> true
 var ligadas := {}    # "sala alavanca" -> true
 var vitorias := 0
 var chamado := false # o chefe que está lá veio pelo altar
+var limpas := {}     # sala de luta -> Jogo.tempo em que caiu o último de lá: quem mora volta depois de uns dias
 var pronto_em := 0.0 # Jogo.tempo em que o altar aceita outro invocador
 const PARTES := ["vistas", "feitas", "pegos", "abertas"]
 
@@ -104,12 +105,17 @@ func salvar() -> Dictionary:
 	var d := {"vitorias": vitorias, "ligadas": ligadas.keys(), "chamado": chamado, "pronto_em": pronto_em}
 	for parte: String in PARTES:
 		d[parte] = get(parte).keys()
+	if not limpas.is_empty():
+		d["limpas"] = limpas.keys().map(func(s: int) -> Array: return [s, limpas[s]])
 	return d
 
 func carregar(d: Dictionary) -> void:
 	vitorias = int(d.get("vitorias", 0))
 	chamado = d.get("chamado", false)
 	pronto_em = d.get("pronto_em", 0.0)
+	limpas.clear()
+	for par: Array in d.get("limpas", []):
+		limpas[int(par[0])] = float(par[1])
 	ligadas.clear()
 	for nome: String in d.get("ligadas", []):
 		ligadas[nome] = true

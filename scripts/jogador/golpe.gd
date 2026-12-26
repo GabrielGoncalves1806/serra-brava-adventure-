@@ -32,10 +32,17 @@ var _quem: Jogador
 func _init(quem: Jogador) -> void:
 	_quem = quem
 
+# A ordem dos golpes de uma arma: a dela, se tem uma própria em itens.json, ou a do tipo.
+static func sequencia(arma: StringName) -> Array:
+	var dados := Dados.item(arma)
+	if dados.has("sequencia"):
+		return dados["sequencia"].map(func(nome: String) -> int: return Jeito[nome])
+	return SEQUENCIA.get(dados.get("tool", ""), [Jeito.PANCADA])
+
 # Na média da sequência: o de cima demora mais.
 static func por_segundo(arma: StringName) -> float:
 	var dados := Dados.item(arma)
-	var lista: Array = SEQUENCIA.get(dados.get("tool", ""), [Jeito.PANCADA])
+	var lista := sequencia(arma)
 	var fortes := lista.count(Jeito.CIMA)
 	return lista.size() / (float(dados.get("ritmo", RITMO)) * (lista.size() - fortes + fortes * LENTO))
 
@@ -50,7 +57,7 @@ func forca() -> float:
 
 func comecar(arma: StringName, bicho: Animal) -> void:
 	var dados := Dados.item(arma)
-	var lista: Array = SEQUENCIA.get(dados.get("tool", ""), [Jeito.PANCADA])
+	var lista := sequencia(arma)
 	_vez = _vez + 1 if arma == item and _parado <= EMENDA_S else 0
 	numero += 1
 	item = arma

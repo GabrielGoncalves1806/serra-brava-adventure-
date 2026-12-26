@@ -65,7 +65,9 @@ func mostrar(id: StringName) -> void:
 	if id == &"":
 		return
 	var largura := (sobre.size.x + FOLGA * 2.0 if Toque.usando else 300.0) - 24.0
-	_texto(Dados.nome(id), 17, Estilo.OURO, largura)
+	_texto(Dados.nome(id), 17, Saque.cor(id, Estilo.OURO), largura)
+	if Dados.item(id).has("raridade"):
+		_texto({"raro": "Raro", "unico": "Único"}[Dados.item(id)["raridade"]], 14, Saque.cor(id, Estilo.CREME), largura)
 	if Ficha.nivel(id) > 0:
 		_texto("Nível %d" % Ficha.nivel(id), 14, Estilo.CREME, largura)
 	var info := Dados.item(id)

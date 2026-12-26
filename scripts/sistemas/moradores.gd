@@ -10,6 +10,20 @@ static func de(vivas: SalasVivas, k: int) -> Dictionary:
 	var grande := planta.portas_de(k)[0] as int
 	return {"chefe_" + planta.id: 1} if vivas.estado.aberta(grande) else {}
 
+# Já se passaram os dias, e ninguém fez casa nesta sala? Só depois que o selo caiu é que dá pra fazer.
+static func voltaram(vivas: SalasVivas, k: int) -> bool:
+	var espera := float(vivas.masmorra.dados().get("voltam_em", INF)) * float(Dados.const_("dia_segundos"))
+	return k != Planta.CHEFE and vivas.estado.limpas.has(k) and Jogo.tempo >= float(vivas.estado.limpas[k]) + espera and not _tem_dono(vivas, k)
+
+static func _tem_dono(vivas: SalasVivas, k: int) -> bool:
+	if vivas.estado.selada():
+		return false
+	var m := vivas.masmorra.miolo(k)
+	for i: int in vivas._mundo.diferencas:
+		if m.has_point(Vector3(Mundo.lugar(i)) + Vector3.ONE * 0.5) and Formas.de_obra(vivas._mundo.diferencas[i]):
+			return true
+	return Jogo.construcao != null and Jogo.construcao.todas().any(func(e: Estrutura) -> bool: return m.has_point(e.position + Vector3.UP * 0.1))
+
 static func povoar(vivas: SalasVivas, k: int) -> void:
 	var v := vivas.salas[k]
 	var m := vivas.masmorra.miolo(k)

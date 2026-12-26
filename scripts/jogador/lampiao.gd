@@ -2,6 +2,7 @@ extends RefCounted
 class_name Lampiao
 # O lampião da cintura, aceso ou apagado, e de onde sai a luz que a pessoa carrega. É uma luz só: com tocha ou lampião numa das mãos, vale a da mão.
 
+const DA_CINTURA: Array[StringName] = [&"lampiao", &"lanterna_do_rei"]  # o que se pendura lá
 const NENHUM := "Ponha um lampião na cintura, na mochila"
 
 var aceso := true
@@ -30,10 +31,10 @@ func alumiar(fogo: Fogo, onde: Vector3, giro: float) -> void:
 	var direita := _quem.mao()
 	var esquerda := _quem.segunda()
 	# com tocha numa mão e lampião na outra, vale o lampião, que vai mais longe
-	var na_direita := direita == &"lampiao" or direita == &"tocha" and esquerda != &"lampiao"
+	var na_direita := direita in DA_CINTURA or direita == &"tocha" and not esquerda in DA_CINTURA
 	fogo.na_mao(direita if na_direita else esquerda)
 	fogo.rotation.y = giro
 	alumia = not fogo.visible and tem() and aceso
 	if alumia:
-		fogo.na_cintura(_quem.boneco.cinto.balanco())
+		fogo.na_cintura(_quem.boneco.cinto.balanco(), _quem.inventario.no(Inventario.CINTURA))
 	fogo.position = onde + Basis(Vector3.UP, giro) * Vector3(-0.35 if na_direita else 0.35, 0, 0.35)

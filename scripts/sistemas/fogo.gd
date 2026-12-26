@@ -2,8 +2,9 @@ extends Node3D
 class_name Fogo
 # Luz que treme e fumaça. A fogueira tem também chama e faísca.
 
-const ALCANCE := {&"tocha": 11.0, &"lampiao": 15.0}  # m, na mão
+const ALCANCE := {&"tocha": 11.0, &"lampiao": 15.0, &"lanterna_do_rei": 18.0}  # m, na mão
 const NA_CINTURA := 10.0  # m: mais baixo, e com o corpo na frente
+const DO_REI := 15.0      # m, na cintura
 const MAO := Vector3(0, 1.75, 0)
 const FRIA := Color("#e2dcf6")  # a do lampião que se carrega: roxa demais, o carvão vira ametista
 const CINTURA := Vector3(0, 1.0, 0)
@@ -96,6 +97,9 @@ static func de_lanterna(da_grande: bool) -> Fogo:
 func alumiar(sim: bool) -> void:
 	_luz.visible = sim
 
+static func na_cintura_vai(qual: StringName) -> float:
+	return DO_REI if qual == &"lanterna_do_rei" else NA_CINTURA
+
 # A luz na mão muda com o que se segura.
 func na_mao(id: StringName) -> void:
 	visible = Dados.item(id).has("light")
@@ -108,9 +112,9 @@ func na_mao(id: StringName) -> void:
 	_treme = 0.0 if fria else 1.0
 
 # A do lampião pendurado, com as mãos ocupadas ou vazias. `balanco`: Cinto.balanco().
-func na_cintura(balanco: Vector2) -> void:
-	na_mao(&"lampiao")
-	_luz.omni_range = NA_CINTURA
+func na_cintura(balanco: Vector2, qual := &"lampiao") -> void:
+	na_mao(qual)
+	_luz.omni_range = na_cintura_vai(qual)
 	_luz.omni_attenuation = CAI_NA_CINTURA
 	_forca = FORCA_NA_CINTURA
 	_luz.position = CINTURA + Vector3(balanco.y, 0, balanco.x) * 0.2

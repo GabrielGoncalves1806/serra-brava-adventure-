@@ -137,6 +137,7 @@ func atualizar() -> void:
 	if jogador.mao() != _mao:
 		_mao = jogador.mao()
 		_na_mao.text = "" if _mao == &"" else Dados.nome(_mao)
+		_na_mao.modulate = Saque.cor(_mao, Color.WHITE)
 		_nome_some_em = 1.8
 
 func avisar(texto: String) -> void:

@@ -30,13 +30,15 @@
     "tipos": {"luta": 2, "passagem": 1, "tesouro": 1},
     "guarda": {"chave": ["enigma"], "mestra": ["luta"]},
     "inimigos": [[{"goblin": 2}], [{"goblin": 3}], [{"goblin": 4}]],
-    "bau": [{"tocha": 4, "assada": 2}, {"lingote_cobre": 2, "tocha": 2}, {"remedio": 1, "bronze": 1}],
+    "bau": [{"certo": {"assada": 2}, "comum": 2, "raro": 0.3, "unico": 0.04}, {"certo": {"remedio": 1}, "comum": 2, "raro": 0.5, "unico": 0.04}],
     "chefe": {
-      "de": "rei_da_mina", "chefe": "Rei da mina", "vida": 300,
+      "de": "rei_da_mina", "chefe": "Rei da mina", "vida": 300, "solta": {"cristal_mina": 3},
       "ponto": {"forma": "lanterna", "parte": "corpo", "onde": [0, 0.82, 1.24], "raio": 0.36, "dura": 2.3, "batida": 1.55, "depois_de": [], "furia": 0.9, "cor": "#ffc23f",
         "aviso": "Agora não: espere a lanterna do carrinho abrir, no fim do golpe"}
     },
-    "bau_do_chefe": {"lingote_ferro": 4, "remedio": 2},
-    "altar": {"invocador": "couro_ogro", "dias": 3, "raro": {"lingote_ferro": 5}, "chance": 0.2, "sobe": 0.1}
+    "bau_do_chefe": {"comum": 2, "raro": 2, "unico": 1},
+    "altar": {"invocador": "sineta_do_rei", "dias": 3, "raro": {"lanterna_do_rei": 1}, "chance": 0.2, "sobe": 0.1},
+    "voltam_em": 3,
+    "de_volta": {"cristal_mina": 1}
   }
 }

@@ -37,7 +37,7 @@ func texto_acao() -> String:
 func interagir(_quem: Node = null) -> void:
 	if texto_acao() == "":
 		return
-	caminho = Trilhos.caminho(Recheio.trilho_de(masmorra, sala), celula, masmorra.vivas.desvios(sala))
+	caminho = Trilhos.caminho(Recheio.trilho_de(masmorra, sala), celula, ChaveDoTrilho.desvios(masmorra.vivas, sala))
 	_anda = 0.0
 	_voltando = false
 	_mundo.ocupados.erase(celula)

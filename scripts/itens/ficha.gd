@@ -28,7 +28,9 @@ static func numeros(id: StringName) -> Array[Dictionary]:
 	var item := Dados.item(id)
 	match tipo(id):
 		"arma":
-			lista.append(_um("Dano", Acoes.dano_em_bicho(id)))
+			lista.append(_um("Dano", Acoes.dano_em_bicho(id) * (Golpe.FORTE if item.get("sequencia", []) == ["CIMA"] else 1.0)))
+			if item.has("guarda_aberta"):
+				lista.append(_um("Guarda aberta", Acoes.dano_em_bicho(id) * item["guarda_aberta"]))
 			lista.append(_um("Ritmo", snappedf(Golpe.por_segundo(id), 0.1), " golpes/s"))
 			lista.append(_um("Alcance", Acoes.alcance_em_bicho(id), " m"))
 		"arco":
@@ -57,7 +59,7 @@ static func numeros(id: StringName) -> Array[Dictionary]:
 		"luz":
 			lista.append(_um("Luz na mão", Fogo.ALCANCE[id], " m"))
 			if Inventario.lugar_de(id) == Inventario.CINTURA:
-				lista.append(_um("Na cintura", Fogo.NA_CINTURA, " m"))
+				lista.append(_um("Na cintura", Fogo.na_cintura_vai(id), " m"))
 	return lista
 
 static func _um(nome: String, valor: float, unidade := "") -> Dictionary:
@@ -107,6 +109,8 @@ static func serve(id: StringName) -> String:
 		return "Queima na fornalha e no gerador" + ("" if id == &"madeira" else ", por %d madeiras" % int(Maquina.queima(id)))
 	if item.has("food"):
 		return "Comida: ponha na mão pra comer" if Toque.usando else Teclas.dizer("Comida: {quebrar} com ela na mão")
+	if item.has("serve"):
+		return item["serve"]
 	if item.has("seed"):
 		return "Plante num canteiro"
 	for r: Dictionary in Dados.receitas():

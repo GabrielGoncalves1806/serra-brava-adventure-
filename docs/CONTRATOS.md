@@ -247,6 +247,7 @@ Da mina: `E` escora (e a viga até a outra `E` da mesma fileira), `=` trilho, `F
 Só entra em rocha inteira: nunca corta caverna, nem fica a menos de `Lote.FOLGA` do que é de alguém. A pedra dela entra por `Mundo.assentar(novos)`, que troca **como a ilha nasceu**: não vai pras `diferencas`, e o que alguém mudou continua por cima. No save, em `masmorras`, vão a planta inteira e o lugar, contado de `Mundo.MEIO`; quem põe de volta é `preparar`, antes de o mundo abrir. Sem nenhuma dungeon, o save sai igual ao de antes. Numa ilha que ainda não foi levantada, ela espera a ilha chegar.
 
 ## SalasVivas (`sistemas/salas_vivas.gd`, em `Masmorra.vivas`), EstadoDaMasmorra (`sistemas/estado_da_masmorra.gd`, em `Masmorra.estado`), MovelDeMasmorra e PortaDeMasmorra; `tests/test_salas_vivas.gd` segura, com o robô de `tests/robo_de_dungeon.gd`
+`Saque` (`sistemas/saque.gd`; `tests/test_saque.gd` segura) diz o que sai de cada baú: as tabelas estão em `data/saque.json`, por dungeon e raridade, `[item, de, até, peso]`, e em `data/masmorras.json` cada baú tem `certo`, `comum`, `raro` (vezes; a parte quebrada é chance) e `unico` (chance). O do chefe leva `unico: 1`. Lista fixa de itens continua valendo. `raridade` em `itens.json` dá a cor do nome (`Saque.cor`).
 `Recheio` (`sistemas/recheio.gd`) põe as portas e um móvel por letra do desenho; `Moradores` (`sistemas/moradores.gd`) diz quem mora em cada sala, e faz nascer e sumir.
 `EstadoDaMasmorra` é só a conta, e é o que vai no save: `vistas`, `feitas`, `pegos`, `abertas`, `ligadas`, `vitorias`.
     func chaves() -> int; func tem_mestra() -> bool     # as que estão com a pessoa: valem só nesta dungeon e não vão pra mochila
@@ -268,6 +269,7 @@ O olho abre quando o golpe acaba (`BATE` -> `DESCANSA`), e o bicho fica parado e
 ## AltarDoChefe (`sistemas/altar_do_chefe.gd`, em `SalasVivas.altar`); `tests/test_altar.gd` segura
 Dorme até a primeira vitória. Depois aceita o `invocador` e chama o chefe de novo. Em `data/masmorras.json`, `altar`: `{invocador (id do item), dias (de espera, contados da última vitória), raro ({id: n}), chance (na primeira vitória), sobe (quanto a chance ganha a cada vitória sem ele)}`.
     EstadoDaMasmorra: chamado; pronto_em (Jogo.tempo); falta() -> float; motivo_do_altar(mochila) -> String; cai_o_raro(vitoria, semente) -> bool
+`voltam_em` (dias) e `de_volta` ({id: n}), na dungeon: quando os inimigos das salas de luta voltam (`Moradores.voltaram`), e o que o bando que voltou deixa. A hora está em `EstadoDaMasmorra.limpas`; sala em que se construiu não os recebe, e a grade não desce pra eles.
 A sorte do raro sai da ilha e do número da vitória: salvar e abrir não muda. Quem desmaia na revanche perde o invocador, e a espera não recomeça. Salvo no meio, o chefe volta inteiro e o invocador continua gasto.
 
 ## PlantaNaTela (`ui/planta_na_tela.gd`) e ChavesNaTela (`ui/chaves_na_tela.gd`); `tests/test_planta_na_tela.gd` segura
@@ -416,7 +418,7 @@ Desenho: `PoseDeArco` (`jogador/pose_de_arco.gd`), em `Boneco.tiro`, vale pras d
 `Eventos.fez` conta `flechou:<bicho>` quando é a flecha que derruba. Na barra, `Slot.contar` põe no arco as flechas que sobraram.
 
 ## Modelo de arma e ferramenta (`assets/modelos/<id>.glb`; `tests/test_armas_na_mao.gd` segura)
-Um GLB por item, com o nome do item. Em pé: pé do cabo em y 0, cabo em +Y passando por x 0 e z 0, lâmina ou ponta que bate em +X. Escudo: em pé, frente em +Z, alça na altura de `PoseDeEscudo.PEGA`.
+Um GLB por item, com o nome do item. Arma com ordem de golpes própria tem `sequencia` em `itens.json` (nomes de `Golpe.Jeito`), e `guarda_aberta` multiplica o dano em quem está em `DESCANSA`. Em pé: pé do cabo em y 0, cabo em +Y passando por x 0 e z 0, lâmina ou ponta que bate em +X. Escudo: em pé, frente em +Z, alça na altura de `PoseDeEscudo.PEGA`.
 - A mão fecha a 0,125 m do pé na 3ª pessoa (lança 0,45, tocha 0,2) e na altura `segura` de `MaoDePerto.JEITO` na 1ª. Ali o cabo fica no eixo, com 5 a 8 cm de grossura: galho torto entorta acima disso.
 - Comprimento: ferramenta 0,85 a 0,91, enxada 0,95, lança 1,74, arco 1,28 (pego pelo meio, a 0,64; atira pra +X, corda em -X), tocha 0,99, espadas 0,84, 0,98 e 1,12. As poses e o rastro contam com ele.
 - Cada degrau se conhece sem a cor. Primitivo (e escudo de madeira): galho torto `#8f6238`, cipó verde `#7f9a4a`, pedra lascada `#8a7f73`. Pedra: cabo reto `#7d4f2e`, pedra polida `#9b9992`, corda em xis `#cdb27a`. Cobre: chapa `#c4642c` que atravessa o cabo. Bronze `#a87428`. Ferro: olho e martelo forjados `#7f8992` e `#5f6973`, couro azul `#3b3f58`.
@@ -520,6 +522,8 @@ Golpe que faz mais do que doer: `Animal.acertou(pessoa, deu)` é chamado a cada 
     func tem() -> bool; func trocar() -> void; func acender(sim: bool) -> void
 A luz que se carrega é uma só (`Jogador._tocha`), sem sombra: lampião na mão, senão tocha na mão, senão o da cintura, se estiver aceso. Alcance: `Fogo.ALCANCE` na mão, `Fogo.NA_CINTURA` na cintura; a cor é `Fogo.FRIA`. Luz carregada não impede goblin de nascer: só a que se deixa na sala.
 `Cinto` pendura o desenho no quadril esquerdo: balança a prumo, a coxa empurra ele pra fora, e rolando ele se encolhe junto dela. `pousar(onde)` põe em pé fora do corpo (na cama).
+
+O que vai na cintura está em `Lampiao.DA_CINTURA`. Com a Lanterna do rei acesa, o `Faro` (`jogador/faro.gd`) mostra o minério em volta através da pedra, uma camada de blocos por passo.
 
 ## Vestuario (`jogador/vestuario.gd`, RefCounted), em `Boneco.vestes`: a armadura no corpo; `tests/test_vestuario.gd` segura
     var id: StringName                       # a que ele veste; &"" = nenhuma. Quem troca é `Boneco.vestir`

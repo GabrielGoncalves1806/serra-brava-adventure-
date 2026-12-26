@@ -1,0 +1,7 @@
+{
+  "mina": {
+    "comum": [["tocha", 3, 5, 3], ["assada", 2, 3, 3], ["carvao_pedra", 4, 8, 3], ["lingote_cobre", 2, 4, 3], ["cipo", 3, 5, 1], ["remedio", 1, 1, 2]],
+    "raro": [["lingote_ferro", 3, 5, 4], ["bronze", 3, 5, 3], ["cristal", 2, 3, 2], ["remedio", 2, 3, 2], ["couro_ogro", 1, 2, 1]],
+    "unico": [["malho_da_mina", 1, 1, 1], ["ferrao_de_cristal", 1, 1, 1]]
+  }
+}

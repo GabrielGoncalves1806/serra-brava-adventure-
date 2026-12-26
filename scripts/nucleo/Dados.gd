@@ -7,6 +7,7 @@ var constantes_arr: Dictionary = {}
 var diario_arr: Array = []
 var masmorras_arr: Dictionary = {}
 var salas_arr: Array = []
+var saque_arr: Dictionary = {}
 
 func _ready() -> void:
 	var f := FileAccess.open("res://data/itens.json", FileAccess.READ)
@@ -35,6 +36,10 @@ func _ready() -> void:
 
 	f = FileAccess.open("res://data/salas.json", FileAccess.READ)
 	salas_arr = JSON.parse_string(f.get_as_text())
+	f.close()
+
+	f = FileAccess.open("res://data/saque.json", FileAccess.READ)
+	saque_arr = JSON.parse_string(f.get_as_text())
 	f.close()
 
 func item(id: StringName) -> Dictionary:
@@ -66,6 +71,10 @@ func masmorra(id: String) -> Dictionary:
 
 func masmorras() -> Array:
 	return masmorras_arr.keys()
+
+# As tabelas de sorteio dos baús de uma dungeon: raridade -> [[item, de, até, peso]].
+func saque(id: String) -> Dictionary:
+	return saque_arr[id]
 
 # Os recheios de sala: {nome, tipo, desenho: linhas de letras}. O que cada letra é está na Alvenaria.
 func salas() -> Array:

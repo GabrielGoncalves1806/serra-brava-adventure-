@@ -27,6 +27,7 @@ var sala := -1
 var numero := 0              # qual das alavancas da sala, ou qual das portas
 var _movel := MeshInstance3D.new()  # a parte que mexe
 var _fogo: Fogo
+var _brilho: MeshInstance3D  # a luz que sai pelas frestas do baú que tem coisa boa
 
 func dados() -> Dictionary:
 	return MOVEIS[tipo]
@@ -51,6 +52,14 @@ func _visual() -> void:
 			_movel.rotation.x = _vai()
 			_corpo.rotation.y = virado
 			_movel.reparent(_corpo, false)
+			var raridade: String = Saque.do_bau(masmorra, sala, Jogo.semente)["raridade"]
+			if raridade != "comum" and not usado():
+				_brilho = MeshInstance3D.new()
+				_brilho.mesh = Ferragem.brilho_da_arca(raridade)
+				_brilho.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				_corpo.add_child(_brilho)
+				if raridade == "unico":
+					_brilho.add_child(_luzinha(Saque.COR[raridade], 1.0, 4.0))
 		"chave", "mestra":
 			_movel.mesh = Ferragem.chave(tipo == "mestra")
 			_movel.position.y = 0.95
@@ -125,6 +134,13 @@ func interagir(quem: Node = null) -> void:
 		masmorra.estado.pegos[sala] = true
 		Sons.tocar("arca", position)
 		var tem := masmorra.vivas.do_bau(sala)
+		if _brilho != null:
+			_brilho.queue_free()
+			_brilho = null
+		if quem == Jogo.jogador or quem == null:
+			for id: String in tem:
+				if Dados.item(StringName(id)).get("raridade", "") == "unico":
+					Eventos.aviso.emit("%s: %s" % [Saque.NOME["unico"], Dados.nome(StringName(id))])
 		for id: String in tem:
 			Jogo.drops.soltar(StringName(id), int(tem[id]), position + Vector3(0, 0.9, 0) + Vector3(sin(virado), 0, cos(virado)) * 0.5, 0.35)
 	masmorra.vivas.mexeram(sala, quem as Jogador)

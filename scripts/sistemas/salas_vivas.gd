@@ -1,7 +1,7 @@
 extends Node3D
 class_name SalasVivas
 # O que acontece dentro da dungeon: a grade que desce na briga, a chave que aparece depois, as tochas que se acendem.
-# Quem põe as portas e os móveis é o Recheio; quem mora em cada sala é com o Moradores.
+# Quem põe as portas e os móveis é o Recheio; quem mora em cada sala é com o Moradores; descer e subir a grade, com as Grades.
 
 const OLHA_A_CADA := 0.2
 const TRANCAM := ["luta", "chefe"]
@@ -76,7 +76,7 @@ func olhar() -> void:
 	var clareia := {} # as mesmas, sem as que estão atrás de porta fechada: a luz delas não se vê
 	for quem: Pessoa in _gente():
 		var p := quem.corpo.position + Vector3.UP * 0.5
-		var sala := masmorra.sala_em(p) if masmorra.sala_em(p) >= 0 else _no_recuo(p)
+		var sala := masmorra.sala_em(p) if masmorra.sala_em(p) >= 0 else Grades.no_recuo(self, p)
 		if sala >= 0:
 			onde.get_or_add(sala, []).append(quem)
 			estado.vistas[sala] = true
@@ -93,14 +93,6 @@ func olhar() -> void:
 		_alumiar(k, clareia.has(k))
 		_cuidar(k, onde.get(k, []), acorda.has(k))
 
-# Com a grade descida, quem se enfia no recuo da porta continua dentro da sala: senão ela subia, e o chefe chamado ia embora. -1 = não está num.
-func _no_recuo(p: Vector3) -> int:
-	for porta: PortaDeMasmorra in portas.values():
-		if porta.presa and Lote.no_mundo(Alvenaria.vao(porta.vao), masmorra.canto, masmorra.giro).has_point(p):
-			var de_que_lado := porta._do_lado(p)
-			return de_que_lado if salas[de_que_lado].presa else -1
-	return -1
-
 func _alumiar(sala: int, sim: bool) -> void:
 	for m in moveis:
 		if m.sala == sala and m.tipo == "braseiro":
@@ -110,67 +102,46 @@ func _alumiar(sala: int, sim: bool) -> void:
 func _cuidar(k: int, dentro: Array, acordada: bool) -> void:
 	var v := salas[k]
 	if Recheio.fecha(masmorra, k) and not estado.feitas.has(k):
-		_prender(k, true)
-	if estado.feitas.has(k) or Moradores.de(self, k).is_empty():
+		Grades.prender(self, k, true)
+	var feita := estado.feitas.has(k)
+	if Moradores.de(self, k).is_empty() or feita and not v.nasceram and not (acordada and dentro.is_empty() and Moradores.voltaram(self, k)):
 		return
 	if k == Planta.CHEFE and estado.chamado and dentro.is_empty():
 		estado.largar()
-		_prender(k, false)
+		Grades.prender(self, k, false)
 		Moradores.esvaziar(v)
 	elif not acordada:
 		Moradores.esvaziar(v)
 	elif not v.nasceram and Jogo.fauna != null:
 		Moradores.povoar(self, k)
+	elif v.nasceram and v.bichos.is_empty() and feita:  # os que voltaram caíram de novo
+		_esperar_de_novo(k)
 	elif v.nasceram and v.bichos.is_empty():  # também quando caíram todos de fora, pela porta
 		_fazer(k, dentro[0] if not dentro.is_empty() else _gente()[0])
-	if tranca(k):
-		_prender(k, not dentro.is_empty() and not v.bichos.is_empty())
+	if tranca(k) and not feita:
+		Grades.prender(self, k, not dentro.is_empty() and not v.bichos.is_empty())
 	if k == Planta.CHEFE and v.presa:  # trancado com ele, não tem trégua
 		for a in v.bichos:
 			if a.atencao.fase < Atencao.Fase.BRAVO:
 				a.atencao.ultimo = dentro[0].corpo.position
 				a.atencao.enfurecer()
 
-func _prender(k: int, sim: bool) -> void:
-	var v := salas[k]
-	if v.presa == sim:
-		return
-	var dela := masmorra.planta.portas_de(k).filter(func(p: int) -> bool: return portas.has(p))
-	for p: int in dela:
-		if not portas[p].prender(sim):  # alguém embaixo: nenhuma desce, e tenta de novo já já
-			for outra: int in dela:
-				portas[outra].prender(false)
-			return
-	v.presa = sim
-	if sim:
-		for a in v.bichos:
-			if a.atencao != null:
-				a.atencao.encarar()
+func _esperar_de_novo(k: int) -> void:
+	salas[k].nasceram = false
+	estado.limpas[k] = Jogo.tempo
+	var deixa: Dictionary = masmorra.dados().get("de_volta", {})
+	for id: String in deixa:
+		Jogo.drops.soltar(StringName(id), int(deixa[id]), Trilha.meio(letra("C", k)[0]) + Vector3.UP * 0.6)
 
 # O que tem no baú desta sala: {id: n}
 func do_bau(sala: int) -> Dictionary:
-	if sala == Planta.CHEFE:
-		return masmorra.dados()["bau_do_chefe"]
-	var todos: Array = masmorra.dados()["bau"]
-	return todos[masmorra.planta.salas[sala].bau % todos.size()]
+	return Saque.do_bau(masmorra, sala, Jogo.semente)["tem"]
 
 # Mexeram numa alavanca, ou abriram o baú.
 func mexeram(sala: int, quem: Jogador) -> void:
 	var todas := moveis.filter(func(m: MovelDeMasmorra) -> bool: return m.sala == sala and m.tipo == "alavanca")
 	if not todas.is_empty() and todas.all(func(m: MovelDeMasmorra) -> bool: return m.usado()):
 		_fazer(sala, quem)
-
-# Pra onde está virado cada desvio desta sala: célula -> lado.
-func desvios(sala: int) -> Dictionary:
-	var vira := {}
-	for m in moveis:
-		if m is ChaveDoTrilho and m.sala == sala:
-			vira[m.desvio] = m.lado()
-	return vira
-
-# Tem vagonete correndo nesta sala? Com ele andando, o trilho não vira.
-func rodando(sala: int) -> bool:
-	return moveis.any(func(m: MovelDeMasmorra) -> bool: return m is Vagonete and m.sala == sala and not m.caminho.is_empty())
 
 # O enigma da sala se resolveu.
 func fazer(sala: int) -> void:
@@ -182,7 +153,9 @@ func _fazer(k: int, quem: Pessoa) -> void:
 		return
 	estado.feitas[k] = true
 	salas[k].nasceram = false
-	_prender(k, false)
+	if tranca(k) and k != Planta.CHEFE and masmorra.dados().has("voltam_em"):
+		estado.limpas[k] = Jogo.tempo
+	Grades.prender(self, k, false)
 	_mostrar_chave(k)
 	if k == Planta.CHEFE:
 		_vencer(quem)

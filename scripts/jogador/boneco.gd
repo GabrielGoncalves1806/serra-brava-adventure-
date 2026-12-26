@@ -275,7 +275,7 @@ func _por_na_mao(o: MeshInstance3D, id: StringName) -> void:
 	var tocha := Dados.item(id).has("light")
 	o.mesh = Modelos.item(id) if tipo != "" or tocha else null
 	o.transform = Transform3D(PEGADA, Vector3(0, 0, -{"spear": 0.45, "bow": Corda.MEIO}.get(tipo, 0.125)))
-	if id == &"lampiao":  # pendurado pela alça
+	if id in Lampiao.DA_CINTURA:  # pendurado pela alça
 		o.transform = Transform3D(Basis(), Vector3(0, -0.5, 0.05))
 	elif tipo == "shield" and o == na_esquerda:
 		o.transform = Transform3D(NO_BRACO, Vector3(.09, .04 - PoseDeEscudo.PEGA.get(id, .32), 0))

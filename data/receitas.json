@@ -1003,5 +1003,17 @@
     "estacao": "mason",
     "exige": null,
     "desc": "Arco vermelho, de pedra clara na volta"
+  },
+  {
+    "id": "sineta_do_rei",
+    "saida": "sineta_do_rei",
+    "qtd": 1,
+    "custo": {
+      "cristal_mina": 3,
+      "lingote_cobre": 3
+    },
+    "estacao": "",
+    "exige": null,
+    "desc": "Posta no altar da mina, chama o rei de novo"
   }
 ]

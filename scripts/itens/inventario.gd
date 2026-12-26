@@ -27,7 +27,7 @@ static func limite(i: int, id: StringName) -> int:
 	if i == CASACO:
 		return int(id == &"casaco")
 	if i == CINTURA:
-		return int(id == &"lampiao")
+		return int(id in Lampiao.DA_CINTURA)
 	if i == ARMADURA:
 		return int(_e(id, "armor"))
 	if i == SEGUNDA and not Dados.item(id).has("light") and not _e(id, "shield"):  # tocha, lampião ou escudo
@@ -41,7 +41,7 @@ static func _e(id: StringName, tool: String) -> bool:
 static func lugar_de(id: StringName) -> int:
 	if _e(id, "armor"):
 		return ARMADURA
-	return SEGUNDA if _e(id, "shield") else {&"casaco": CASACO, &"lampiao": CINTURA}.get(id, -1)
+	return SEGUNDA if _e(id, "shield") else (CINTURA if id in Lampiao.DA_CINTURA else CASACO if id == &"casaco" else -1)
 
 # O que os outros veem pendurado nela: {lugar: id}.
 func veste() -> Dictionary:

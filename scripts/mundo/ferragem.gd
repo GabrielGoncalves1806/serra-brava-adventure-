@@ -143,6 +143,19 @@ static func tampa() -> ArrayMesh:
 		_c(m, 0, 0.02, 0.66, 0.2, 0.24, 0.08, OURO_CLARO)
 		return m.malha())
 
+# O que sai pela fresta da tampa e em volta do fecho, na cor da raridade.
+static func brilho_da_arca(raridade: String) -> ArrayMesh:
+	return _guardada("brilho " + raridade, func() -> ArrayMesh:
+		var m := Molde.new()
+		var cor: String = "#" + (Saque.COR[raridade] as Color).darkened(0.25).to_html(false)
+		_c(m, 0, 0.485, 0, 0.99, 0.035, 0.75, cor)
+		_c(m, 0, 0.5, 0.37, 0.3, 0.3, 0.02, cor, PI / 4.0)
+		for x: float in [-0.43, 0.43]:
+			_c(m, x, 0.1, 0.37, 0.05, 0.16, 0.02, cor)
+		var malha := m.malha()
+		malha.surface_set_material(0, Malha.material_aceso())
+		return malha)
+
 static func base_da_alavanca() -> ArrayMesh:
 	return _guardada("base", func() -> ArrayMesh:
 		var m := Molde.new()

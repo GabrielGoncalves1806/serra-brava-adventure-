@@ -476,5 +476,44 @@
   "barro": {
     "n": "Barro",
     "place": 1
+  },
+  "malho_da_mina": {
+    "n": "Malho da mina",
+    "tool": "sword",
+    "tier": 3,
+    "dano": 13,
+    "alcance": 2.9,
+    "ritmo": 0.78,
+    "arco": 360,
+    "serve": "Bate em volta toda, de uma vez",
+    "sequencia": ["CIMA"],
+    "raridade": "unico"
+  },
+  "ferrao_de_cristal": {
+    "n": "Ferrão de cristal",
+    "tool": "sword",
+    "tier": 3,
+    "dano": 4.5,
+    "alcance": 2.3,
+    "ritmo": 0.27,
+    "arco": 70,
+    "sequencia": ["DIREITA", "ESQUERDA"],
+    "guarda_aberta": 2,
+    "serve": "Machuca o dobro quem acabou de atacar",
+    "raridade": "unico"
+  },
+  "cristal_mina": {
+    "n": "Cristal da mina",
+    "raridade": "raro"
+  },
+  "sineta_do_rei": {
+    "n": "Sineta do rei",
+    "raridade": "raro"
+  },
+  "lanterna_do_rei": {
+    "n": "Lanterna do rei",
+    "light": 1,
+    "serve": "Acesa, faz o minério perto brilhar através da pedra",
+    "raridade": "unico"
   }
 }

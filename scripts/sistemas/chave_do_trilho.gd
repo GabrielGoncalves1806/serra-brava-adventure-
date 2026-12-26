@@ -49,7 +49,7 @@ func _vai() -> float:
 	return -0.6 if virou else 0.6
 
 func texto_acao() -> String:
-	return "" if usado() or masmorra.vivas.rodando(sala) else "Virar o trilho"
+	return "" if usado() or ChaveDoTrilho.rodando(masmorra.vivas, sala) else "Virar o trilho"
 
 func interagir(_quem: Node = null) -> void:
 	if texto_acao() == "":
@@ -63,3 +63,15 @@ func _tem_vida() -> bool:
 func _process(dt: float) -> void:
 	_movel.rotation.z = move_toward(_movel.rotation.z, _vai(), dt * 6.0)
 	_seta.rotation.y = lerp_angle(_seta.rotation.y, _rumo(), minf(1.0, dt * 10.0))
+
+# Pra onde está virado cada desvio desta sala: célula -> lado.
+static func desvios(vivas: SalasVivas, sala: int) -> Dictionary:
+	var vira := {}
+	for m in vivas.moveis:
+		if m is ChaveDoTrilho and m.sala == sala:
+			vira[m.desvio] = m.lado()
+	return vira
+
+# Tem vagonete correndo nesta sala? Com ele andando, o trilho não vira.
+static func rodando(vivas: SalasVivas, sala: int) -> bool:
+	return vivas.moveis.any(func(m: MovelDeMasmorra) -> bool: return m is Vagonete and m.sala == sala and not m.caminho.is_empty())
