@@ -148,11 +148,13 @@ func test_o_que_fica_numa_ilha_vai_e_volta() -> bool:
 	var info: Dictionary = Ilhas.lista(777)[0]
 	Jogo.arquipelago.garantir(info["id"])
 	var ilha: Ilha = Jogo.arquipelago.prontas[info["id"]]
+	certo.append(Jogo.construcao.em(ilha.baus[0]["pos"]) == null)  # ninguém pisou lá: a partida ainda não tem nada fora de casa
+	var c: Vector2i = info["centro"]
+	j.corpo.position = Vector3(c.x + 20.5, Jogo.mundo.altura(c.x + 20, c.y), c.y + 0.5)
+	Jogo.arquipelago._physics_process(1.0)
 	var bau: Bau = Jogo.fabrica.peca(Jogo.construcao.em(ilha.baus[0]["pos"]))
 	certo.append(bau != null and bau.conteudo().get(&"lingote_ferro", 0) == 6)
 	bau.tirar(&"lingote_ferro", 6)
-	var c: Vector2i = info["centro"]
-	j.corpo.position = Vector3(c.x + 20.5, Jogo.mundo.altura(c.x + 20, c.y), c.y + 0.5)
 	p.objetos._montar_ate(60.0)
 	var arvore: ObjetoMundo = p.objetos._vivos.values().filter(func(o: ObjetoMundo) -> bool: return o.tipo == "arvore_mata")[0]
 	var caiu := arvore.celula
@@ -190,6 +192,33 @@ func test_quem_fica_em_casa_nao_paga_nada() -> bool:
 	var praia := Vector2(128, 128) + rumo * 112.0
 	p.jogador.corpo.position = Vector3(praia.x, 34, praia.y)
 	Jogo.arquipelago._physics_process(1.0)
-	certo.append(Jogo.arquipelago.prontas.has(info["id"]))
+	certo.append(Jogo.arquipelago.prontas.has(info["id"]) and not Salvar._saiu_de_casa({"construcoes": Jogo.construcao.salvar()}))
+	_fechar(p)
+	return _certo(certo)
+
+# Quem só viu a ilha de longe já tem a forma dela no mapa, e quando ela chega de verdade o mapa se acerta.
+func test_o_mapa_mostra_a_ilha_vista_de_longe() -> bool:
+	var p := _abrir()
+	var certo := []
+	var info: Dictionary = Ilhas.lista(777)[0]
+	var c: Vector2i = info["centro"]
+	Jogo.mapa.revelar(Vector2(c), 12.0)
+	Jogo.mapa.terminar()
+	var antes := Jogo.mapa.folhas.cor_em(c.x, c.y)
+	certo.append_array([not Jogo.arquipelago.prontas.has(info["id"]), antes.a == 1.0 and antes.b < antes.r + 0.12])
+	Jogo.arquipelago.garantir(info["id"])
+	certo.append(Jogo.mapa.faltam() > 0 and Jogo.arquipelago.rascunho(c.x, c.y) == 0)
+	Jogo.mapa.terminar()
+	certo.append(Jogo.mapa.folhas.cor_em(c.x, c.y) != antes)
+	_fechar(p)
+	return _certo(certo)
+
+# Abrir de novo a partida com alguém no barco não deixa ele preso num barco que já sumiu.
+func test_abrir_a_partida_dentro_do_barco() -> bool:
+	var p := _abrir()
+	var j := p.jogador
+	Salvar.salvar()
+	j.embarcar(Jogo.barcos.por(Vector2(300.5, 128.5), 0.0))
+	var certo := [Salvar.carregar(), j.barco == null, j.boneco.barco == null, Jogo.barcos.lista.is_empty()]
 	_fechar(p)
 	return _certo(certo)
