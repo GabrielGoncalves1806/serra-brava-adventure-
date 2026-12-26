@@ -1211,7 +1211,7 @@ Não fazer: o quadro da tela do jogo (L84).
 Do dono, em 26/12/2026: "eu sou uma pessoa que se nao tiver os objetivos e quest se perde kkkkkk". O quadro é a parte que não pode falhar.
 Ler: CONTRATOS §Caminhos e Progressao, §Descobertas.
 Teste: `tests/test_quadro_e_recompensa.gd`, `tests/test_partida_antiga_na_arvore.gd`
-Pode mexer: `scripts/ui/painel_objetivo.gd`, `scripts/ui/dicas.gd`, `scripts/ui/barra.gd`, `scripts/ui/jornada.gd`, `scripts/ui/arvore.gd`, `scripts/sistemas/progressao.gd`, `scripts/itens/descobertas.gd`, `tests/test_quadro_e_recompensa.gd.uid`, `docs/CONTRATOS.md`
+Pode mexer: `scripts/ui/painel_objetivo.gd`, `scripts/ui/dicas.gd`, `scripts/ui/barra.gd`, `data/objetivos.json`, `scripts/ui/jornada.gd`, `scripts/ui/arvore.gd`, `scripts/sistemas/progressao.gd`, `scripts/itens/descobertas.gd`, `tests/test_quadro_e_recompensa.gd.uid`, `docs/CONTRATOS.md`
 Fazer:
 - O quadro mostra o nó de agora. Recolhido, é uma linha: o passo, e o primeiro material que falta, com quanto já tem ("3/6"), ou que já dá pra fazer, e onde. Aberto, todos os passos e materiais. Cumpriu um passo, ele abre um pouco.
 - Antes de "colocar", ele manda fabricar. Quem só lê o quadro, sem saber nada, chega do zero ao ferro (roteiro `quadro_ferro`, em três ilhas).
