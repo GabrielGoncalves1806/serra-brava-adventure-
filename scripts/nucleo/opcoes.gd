@@ -3,7 +3,8 @@ class_name Opcoes
 # Gostos da pessoa, não da partida: ficam num arquivo próprio, fora do save.
 
 const PADRAO := {"geral": 0.8, "efeitos": 1.0, "musica": 0.6, "sensibilidade": 1.0, "inverter_y": false, "campo_visao": 60.0,
-	"qualidade": -1, "mostrar_fps": false, "modo_toque": 0, "inclina_camera": true, "botoes": {}, "minimapa": true}  # qualidade -1 = pelo aparelho; toque 0 = split, 1 = touch
+	"qualidade": -1, "mostrar_fps": false, "modo_toque": 0, "inclina_camera": true, "botoes": {}, "minimapa": true,
+	"teclas": {}, "botoes_do_controle": {}}  # qualidade -1 = pelo aparelho; toque 0 = split, 1 = touch
 const CANAIS := {"geral": &"Master", "efeitos": &"Efeitos", "musica": &"Musica"}
 
 # sem janela (testes) nunca lê nem grava o arquivo de verdade
@@ -36,6 +37,7 @@ static func carregar() -> void:
 		_valores[chave] = v if typeof(v) == typeof(PADRAO[chave]) else PADRAO[chave]
 	for chave: String in CANAIS:
 		_ajustar_volume(chave)
+	Teclas.aplicar()
 
 static func _ajustar_volume(chave: String) -> void:
 	var canal := AudioServer.get_bus_index(CANAIS[chave])

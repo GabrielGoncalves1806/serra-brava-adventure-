@@ -1,24 +1,21 @@
 extends Node
 class_name Controle
-# Controle (gamepad). Botão vira a tecla que já existe; câmera e cursor, que são analógicos, são tratados aqui.
+# Controle (gamepad). Botão vira a ação que o Teclas diz; câmera e cursor, que são analógicos, são tratados aqui.
 # Tem que ser o último nó da cena: recebe o botão antes da interface, que tem ideias próprias pro A, o B e o direcional.
 
 const ZONA_MORTA := 0.18
 const GIRO := 850.0        # do analógico no máximo, em pixels de mouse por segundo
 const CURSOR := 950.0
 const ROLA_CADA_S := 0.06
-const NO_JOGO := {
-	JOY_BUTTON_A: KEY_E, JOY_BUTTON_B: KEY_Q, JOY_BUTTON_X: KEY_R, JOY_BUTTON_Y: KEY_TAB,
-	JOY_BUTTON_BACK: KEY_J, JOY_BUTTON_START: KEY_ESCAPE, JOY_BUTTON_RIGHT_STICK: KEY_V,
-	JOY_BUTTON_DPAD_LEFT: KEY_M,  # na visão de cima, gira a câmera
-}
-const NO_MENU := {JOY_BUTTON_B: KEY_ESCAPE, JOY_BUTTON_START: KEY_ESCAPE, JOY_BUTTON_Y: KEY_TAB, JOY_BUTTON_BACK: KEY_J, JOY_BUTTON_DPAD_LEFT: KEY_M}
+const GATILHO := 0.5       # quanto afundar pra valer como botão
+const ABRE_E_FECHA := ["inventario", "jornada", "mapa"]  # o que também vale dentro das telas
 
 static var usando := false  # o último toque foi no controle? As dicas mudam de botão por aqui
 
 var _qual := 0
 var _parado := 0.0  # segundos sem mexer no controle
 var _apertados: Dictionary = {}  # botão -> evento que ele virou, pra soltar o mesmo
+var _afundados: Dictionary = {}  # os gatilhos que estão valendo como botão apertado
 var _correndo := false
 var _rola_em := 0.0
 
@@ -38,6 +35,7 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventJoypadMotion:
 		if absf(event.axis_value) > ZONA_MORTA:
 			_acordar(event.device)
+		_gatilho(event)
 		get_viewport().set_input_as_handled()
 	elif (event is InputEventKey or event is InputEventMouse) and _parado > 0.3:
 		usando = false  # antes disso é a tecla ou o cursor que o próprio controle mexeu
@@ -88,36 +86,62 @@ func _botao(b: int, apertou: bool) -> void:
 				_por_no_cursor(solta)
 			Input.parse_input_event(solta)
 		return
-	var teclas := NO_MENU if _no_menu() else NO_JOGO
-	if _no_menu() and b in [JOY_BUTTON_A, JOY_BUTTON_X]:
+	if b == JOY_BUTTON_START or _no_menu() and b == JOY_BUTTON_B:
+		_pedir(b, "ui_cancel")
+	elif _no_menu() and b in [JOY_BUTTON_A, JOY_BUTTON_X]:
 		var clique := InputEventMouseButton.new()
 		clique.button_index = MOUSE_BUTTON_LEFT if b == JOY_BUTTON_A else MOUSE_BUTTON_RIGHT
 		_por_no_cursor(clique)
 		_apertar(b, clique)
-	elif teclas.has(b) and not (b == JOY_BUTTON_DPAD_LEFT and not _no_menu() and Jogo.jogador.camera_rig.modo == CameraRig.Modo.CIMA):
-		var qual: Key = teclas[b]
-		if b == JOY_BUTTON_A and Jogo.jogador.interacao.alvo() == null:
-			qual = KEY_SPACE  # nada pra usar na frente: pula
-		elif b == JOY_BUTTON_X and not Construcao.conhece(Jogo.jogador.mao()):
-			qual = KEY_C  # nada pra girar: rola
-		var tecla := InputEventKey.new()
-		tecla.keycode = qual
-		tecla.physical_keycode = qual
-		_apertar(b, tecla)
-	elif not _no_menu():
-		var j := Jogo.jogador
-		match b:
-			JOY_BUTTON_LEFT_SHOULDER:
-				j.selecionar(j.selecionado - 1)
-			JOY_BUTTON_RIGHT_SHOULDER:
-				j.selecionar(j.selecionado + 1)
-			JOY_BUTTON_DPAD_UP:
-				j.camera_rig.aproximar(1)
-			JOY_BUTTON_DPAD_DOWN:
-				j.camera_rig.aproximar(-1)
-			JOY_BUTTON_LEFT_STICK:  # corre até soltar o analógico
-				_correndo = true
-				Input.action_press("correr")
+	elif _no_menu():
+		if Teclas.do_botao(b) in ABRE_E_FECHA:
+			_pedir(b, Teclas.do_botao(b))
+	else:
+		_no_jogo(b)
+
+func _no_jogo(b: int) -> void:
+	var j := Jogo.jogador
+	if b in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT] and j.camera_rig.modo == CameraRig.Modo.CIMA:
+		return  # ali os dois giram a câmera
+	var acao := Teclas.do_botao(b)
+	match acao:
+		"item_antes":
+			j.selecionar(j.selecionado - 1)
+		"item_depois":
+			j.selecionar(j.selecionado + 1)
+		"perto":
+			j.camera_rig.aproximar(1)
+		"longe":
+			j.camera_rig.aproximar(-1)
+		"correr":  # até soltar o analógico
+			_correndo = true
+			Input.action_press("correr")
+		"interagir":
+			_pedir(b, acao if j.interacao.alvo() != null else "pular")
+		"rolar":
+			_pedir(b, "girar_peca" if Construcao.conhece(j.mao()) else acao)
+		"":
+			pass
+		_:
+			_pedir(b, acao)
+
+# Gatilho com outra função que não bater e colocar é um botão como os outros.
+func _gatilho(event: InputEventJoypadMotion) -> void:
+	var b := 100 + int(event.axis)
+	if not b in [Teclas.LT, Teclas.RT] or Teclas.direto_no_mapa(Teclas.do_botao(b)):
+		return
+	var fundo := event.axis_value > GATILHO
+	if fundo != _afundados.has(b):
+		if fundo:
+			_afundados[b] = true
+		else:
+			_afundados.erase(b)
+		_botao(b, fundo)
+
+func _pedir(b: int, acao: String) -> void:
+	var e := InputEventAction.new()
+	e.action = acao
+	_apertar(b, e)
 
 func _apertar(b: int, e: InputEvent) -> void:
 	e.pressed = true

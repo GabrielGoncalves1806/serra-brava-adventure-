@@ -63,12 +63,12 @@ func atualizar() -> void:
 	for i in slots.size():
 		slots[i].mostrar(_jogador.inventario.slots[i], i == _jogador.selecionado, VAZIOS.get(i, &""))
 
-# 1 a 6 com o mouse em cima de um slot: troca com aquele lugar da barra.
+# A tecla de um lugar da barra com o mouse em cima de um slot: troca os dois.
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or not event is InputEventKey or not event.pressed or event.echo:
+	if not is_visible_in_tree():
 		return
-	var k: int = event.physical_keycode - KEY_1
-	if k < 0 or k >= Inventario.BARRA:
+	var k := range(Inventario.BARRA).find_custom(func(n: int) -> bool: return Teclas.apertou(self, event, "barra_%d" % (n + 1)))
+	if k < 0:
 		return
 	for i in slots.size():
 		if slots[i].cobre(get_global_mouse_position()) and i != k:

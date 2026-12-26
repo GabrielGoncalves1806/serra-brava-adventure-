@@ -109,9 +109,10 @@ func _ao_mudar_mao() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if Jogo.pausado:
 		return
-	if event is InputEventKey and event.pressed and event.physical_keycode >= KEY_1 and event.physical_keycode <= KEY_6:
-		selecionar(event.physical_keycode - KEY_1)
-	elif event is InputEventMouseButton and event.pressed and not event.shift_pressed:
+	for i in Inventario.BARRA:
+		if event.is_action_pressed("barra_%d" % (i + 1)):
+			selecionar(i)
+	if event is InputEventMouseButton and event.pressed and not event.shift_pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			selecionar(selecionado + 1)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_UP:

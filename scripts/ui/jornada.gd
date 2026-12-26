@@ -1,6 +1,6 @@
 extends ScrollContainer
 class_name Jornada
-# Aba da mochila com todos os objetivos, por era. A tecla J abre direto nela.
+# Aba da mochila com todos os objetivos, por era. A tecla da jornada abre direto nela.
 
 const AMARELO := Color("#ffd166")
 const VERDE := Color("#7bd88f")
@@ -17,9 +17,9 @@ func montar(dona: Mochila) -> void:
 	_lista.add_theme_constant_override("separation", 8)
 	add_child(_lista)
 
-# Escuta mesmo escondida; digitando na busca, J é só uma letra.
+# Escuta mesmo escondida.
 func _input(event: InputEvent) -> void:
-	if not event is InputEventKey or not event.pressed or event.echo or event.physical_keycode != KEY_J or _mochila.busca.has_focus():
+	if not Teclas.apertou(self, event, "jornada"):
 		return
 	if _mochila.visible and _mochila.abas.current_tab == ABA:
 		_mochila.fechar()

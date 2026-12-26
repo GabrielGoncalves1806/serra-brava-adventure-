@@ -240,7 +240,7 @@ func _tirar_peca(e: Peca, tinha: Array[Vector3i]) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if Jogo.pausado:
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R:
+	if event.is_action_pressed("girar_peca"):
 		giro = (giro + 1) % 4
 
 # Onde a peça que está na mão de `j` vai: {p, dir}, ou {} se não há vaga pra onde se olha.

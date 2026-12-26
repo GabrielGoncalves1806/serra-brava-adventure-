@@ -519,9 +519,18 @@ As medidas das telas de mexer com a mão. No PC devolvem o número que recebem; 
 `BotaoDedo.new(desenho, nome)`: desenho em cima, nome embaixo; `desenho` é um traço ou o id de um item. `Mochila.oficina` é a aba das receitas: `abrir(estacao)`, `refazer()` (só aqui a ordem muda), `atualizar()`.
 Lista que rola: tudo que está dentro de um `ScrollContainer` e recebe toque (cartão, botão, `PanelContainer`) leva `mouse_filter = MOUSE_FILTER_PASS`, senão o arrasto do dedo morre nele. O dedo só vira rolagem depois de 12 pixels (`gui/common/default_scroll_deadzone`).
 
-## Teclas (InputMap)
+## Teclas (`nucleo/teclas.gd`; `tests/test_teclas.gd` segura)
+O padrão, que a pessoa troca nas opções:
 WASD mover · Espaço pular/nadar · Shift correr · C rolar · clique esq. quebrar/usar item · clique dir. colocar, ou defender com arma, ferramenta ou nada na mão e o escudo no braço · E interagir · Tab inventário · 1–6 e scroll barra · Shift+scroll zoom (3ª e de cima) · botão do meio girar (de cima) · V câmera · M mapa · J jornada · Q largar item · R gira a construção · F5 salvar · F6 carregar · Esc fechar/pausar
 
 Controle: analógico esq. mover (apertar = correr) · analógico dir. olhar (apertar = câmera) · RT quebrar/usar · LT colocar ou defender, como o clique dir. · A interagir, ou pular se não tem com quê · B largar · X rolar, ou girar a construção se há uma na mão · Y mochila · LB/RB barra · direcional ↑↓ zoom, ← mapa · Back jornada · Start pausar.
 Na visão de cima: analógico dir. move o cursor, direcional ←→ gira (o mapa se abre pela mochila). Nos menus: analógico esq. move o cursor, A clica, X clica com o direito, B fecha, analógico dir. rola.
-`nucleo/controle.gd` traduz botão pra tecla que já existe; só o que se lê a cada quadro (mover, RT, LT) está no InputMap. Tem que ser o último nó da cena.
+`nucleo/controle.gd` traduz botão pra ação; só o que se lê a cada quadro (mover, e RT e LT quando são de bater e colocar) está no InputMap. Tem que ser o último nó da cena.
+
+    Teclas.da(acao, controle := false) -> int       # o código; NENHUMA só em "defender", que então usa a de colocar
+    Teclas.trocar(acao, codigo, controle := false) -> String  # troca, guarda e devolve o que dizer; recusou = nada muda
+    Teclas.voltar_ao_padrao(controle := false)
+    Teclas.apertou(no, evento, acao) -> bool        # pra tela que abre e fecha por tecla: num campo de texto, letra é só letra
+    Teclas.nome(codigo, controle := false) -> String
+Ninguém compara tecla no código: é sempre a ação. Ação nova: o evento padrão no `project.godot`, a linha em `Teclas.ASSUNTOS` e em `NOMES`, e, se tiver botão próprio no controle, em `ASSUNTOS_DO_CONTROLE` e `NO_CONTROLE`; se divide o botão com outra, em `JUNTO`. Se o padrão dela já estiver em uso na máquina da pessoa, ela ganha uma letra livre sozinha.
+Fixos: Esc e Start, a roda do mouse, os analógicos e, dentro das telas, A, B e X. `Eventos.teclas_mudaram` avisa quem escreve tecla na tela. Nas opções: `teclas` e `botoes_do_controle`, só com o que saiu do padrão.

@@ -15,4 +15,5 @@ signal jornada_mudou()
 signal peca_aberta(e: Estrutura)
 signal pagina_lida(n: int)
 signal qualidade_mudou()
+signal teclas_mudaram()
 signal automatizou(condicao: String)  # "serrou", "transportou"...

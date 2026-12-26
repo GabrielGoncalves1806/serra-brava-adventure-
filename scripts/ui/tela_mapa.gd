@@ -108,8 +108,8 @@ func _andar(metros: Vector2) -> void:
 	desenho.centro = (desenho.centro + metros).clamp(Vector2.ONE * Mundo.DE, Vector2.ONE * Mundo.ATE)
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_M:
-		if ficha.nome.has_focus() or Jogo.pausado and not visible:
+	if Teclas.apertou(self, event, "mapa"):
+		if Jogo.pausado and not visible:
 			return
 		if visible:
 			fechar()

@@ -215,9 +215,9 @@ func _botao(texto: String, acao: Callable) -> Button:
 	b.pressed.connect(acao)
 	return b
 
-# _input roda antes da interface: Tab fecha mesmo com a busca em foco, e as outras teclas são só texto.
+# _input roda antes da interface: Tab fecha mesmo com a busca em foco.
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("inventario") and (visible or not Jogo.pausado):
+	if Teclas.apertou(self, event, "inventario") and (visible or not Jogo.pausado):
 		if visible:
 			fechar()
 		else:

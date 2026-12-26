@@ -1,6 +1,6 @@
 extends CanvasLayer
 class_name Toque
-# O jogo no dedo. Só traduz: dedo vira a ação ou a tecla que já existe, e o dedo solto gira a câmera.
+# O jogo no dedo. Só traduz: dedo vira a ação que já existe, e o dedo solto gira a câmera.
 # Pra testar no PC, com o mouse fazendo de dedo: godot --path . -- --toque
 
 const SEGURA_S := 0.55  # segurando um item da barra, larga um a cada tanto
@@ -10,7 +10,7 @@ const CORRE := 1.12     # passou da borda do direcional
 const FOLGA := 18.0     # tremida de dedo parado, em pixels: ainda não é arrastar
 const MENU := 1.15      # as telas crescem: letra de PC fica miúda no aparelho
 const VERBOS := {"axe": "Cortar", "pick": "Minerar", "hoe": "Arar", "spear": "Atacar", "sword": "Atacar"}
-const TECLAS := {"girar": KEY_R, "mochila": KEY_TAB, "camera": KEY_V, "pausa": KEY_ESCAPE, "mapa": KEY_M}
+const PEDE := {"girar": "girar_peca", "mochila": "inventario", "camera": "camera", "pausa": "ui_cancel", "mapa": "mapa"}
 const ANDAR := {"mover_esquerda": Vector2.LEFT, "mover_direita": Vector2.RIGHT, "mover_frente": Vector2.UP, "mover_tras": Vector2.DOWN}
 
 static var usando := OS.has_feature("mobile") or "--toque" in OS.get_cmdline_user_args()
@@ -80,7 +80,7 @@ func _exit_tree() -> void:
 
 func _notification(oque: int) -> void:
 	if voltou(oque):
-		_tecla(KEY_ESCAPE)
+		_pedir("ui_cancel")
 
 func _ajeitar() -> void:
 	arrumar(get_viewport().get_visible_rect().size)
@@ -166,7 +166,7 @@ func _encostou(i: int, onde: Vector2) -> void:
 			_barra.painel.alternar()
 			Jogo.progressao.marcar("dica:jornada")
 		"girar", "mochila", "camera", "pausa", "mapa":
-			_tecla(TECLAS[nome])
+			_pedir(PEDE[nome])
 		_:
 			jogador.selecionar(int(nome.trim_prefix("slot")))
 			_larga_em = SEGURA_S
@@ -233,11 +233,10 @@ func _empurrar(onde: Vector2) -> void:
 	else:
 		Input.action_release("correr")
 
-func _tecla(qual: Key) -> void:
+func _pedir(acao: String) -> void:
 	for apertou: bool in [true, false]:
-		var e := InputEventKey.new()
-		e.keycode = qual
-		e.physical_keycode = qual
+		var e := InputEventAction.new()
+		e.action = acao
 		e.pressed = apertou
 		Input.parse_input_event(e)
 
