@@ -256,3 +256,62 @@ func test_da_pra_arrastar_no_editor_e_fica_guardado() -> bool:
 			return false
 	Opcoes.mudar("botoes", {})
 	return true
+
+# A borda de baixo é do Android: o dedo que segura não pode morar nela.
+func test_nao_encosta_na_borda_de_baixo() -> bool:
+	Opcoes.mudar("botoes", {})
+	var certo := true
+	for modo in 2:
+		for tela: Vector2 in TELAS:
+			var r: Rect2 = LugaresToque.todos(tela, modo)["defender"]
+			if r.end.y > tela.y - 14.0:
+				print("modo ", modo, " ", tela, ": acaba em ", r.end.y)
+				certo = false
+	return certo
+
+# De cima não há câmera pra apontar: no mouse é o cursor, no dedo é quem está brigando.
+func test_na_visao_de_cima_aponta_pro_cursor_ou_pro_bicho() -> bool:
+	var certo := []
+	for modo: int in [-1, 0, 1]:
+		await _abrir(&"espada_cobre", &"escudo_madeira", modo)
+		j.camera_rig.usar(CameraRig.Modo.CIMA)
+		await _quadros(20)
+		var a := Jogo.fauna.criar("javali", PE + Vector3(3, 0, 0))
+		a.set_physics_process(false)
+		a.estado = Animal.Estado.ATACA
+		Input.action_press("defender")
+		await _quadros(3)
+		if modo >= 0:
+			certo.append(j.escudo.frente().angle_to(Vector3.RIGHT) < 0.2)
+		else:
+			j.raio = {"origem": PE + Vector3(-3, 20, 0), "dir": Vector3.DOWN, "ate": 9.0}
+			certo.append(j.escudo.frente().angle_to(Vector3.LEFT) < 0.2)
+		_fechar()
+	return _certo(certo)
+
+# Cada dica fala com as palavras de cada jeito de jogar, e some quando a pessoa aprende.
+func test_as_dicas_ensinam_na_ordem_e_somem() -> bool:
+	var certo := []
+	for caso: Array in [[-1, "botão direito"], [0, "botão do escudo"], [1, "botão do escudo"]]:
+		await _abrir(&"espada_cobre", &"", caso[0])
+		var d: Dicas = p.barra.find_children("*", "Dicas", true, false)[0]
+		for passo: Array in Dicas.PASSOS + [["encarado"], ["rolar"], ["noite"], ["caverna"]]:
+			Jogo.progressao.marcar("dica:" + passo[0])
+		Jogo.covil.visto = true
+		certo.append(d._qual() == "")
+		j.inventario.slots[8] = {"id": &"escudo_madeira", "n": 1}
+		certo.append(d._qual().contains("2ª mão"))
+		j.inventario.mover(8, S)
+		certo.append(d._qual() == "")
+		var a := Jogo.fauna.criar("javali", PE + Vector3(0, 0, -3))
+		a.set_physics_process(false)
+		a.estado = Animal.Estado.ATACA
+		certo.append(d._qual().contains(caso[1]))
+		j.escudo.numero = 1
+		j.escudo.defesa = Escudo.Defesa.SEGUROU
+		certo.append(d._qual().contains("na hora"))
+		j.escudo.defesa = Escudo.Defesa.APAROU
+		certo.append(d._qual() == "")
+		_fechar()
+		Jogo.concluidos = []
+	return _certo(certo)

@@ -750,3 +750,15 @@ Fazer:
 Pronto quando: a foto diz de longe em que pé está o escudo, nas duas câmeras.
 Na mão: olhe o boneco de frente, de lado e na 1ª pessoa, andando e batendo.
 Não fazer: mudar número da L47.
+
+## L49 O escudo no dedo, longe da borda
+Filmado na tela dele (1600 x 720): no modo touch o botão do escudo ficava a 2 pixels da borda de baixo, que o Android usa pra gesto.
+Ler: CONTRATOS §Toque.
+Teste: `tests/test_escudo_no_jogo.gd`
+Pode mexer: `scripts/ui/lugares_toque.gd`, `scripts/ui/dicas.gd`, `scripts/jogador/escudo.gd`, `scripts/jogador/boneco.gd`, `scripts/jogador/pose_de_escudo.gd`, `scripts/jogador/mao_de_perto.gd`
+Fazer:
+- O botão fica a 14 pixels ou mais da borda, nos dois modos, em qualquer tela, sem encostar nos outros.
+- Conferir a visão de cima e as dicas nos quatro jeitos de jogar.
+Pronto quando: o teste passa.
+Na mão: no modo touch, segure o escudo e arraste até a beirada.
+Não fazer: mudar os outros botões de lugar.
