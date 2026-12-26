@@ -43,6 +43,8 @@ static func tingida(nome: String, cores: Dictionary) -> ArrayMesh:
 	return _prontos[chave]
 
 static func item(id: StringName) -> ArrayMesh:
+	if Peca.e_peca(id):
+		return Carpintaria.solta(id)
 	if id == &"cerca":  # poste sozinho parece estaca
 		return cerca([Vector3i.LEFT, Vector3i.RIGHT])
 	if id == &"calha":

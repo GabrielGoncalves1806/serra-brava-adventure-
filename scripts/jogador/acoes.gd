@@ -102,10 +102,15 @@ func vida_restante(alvo: Dictionary) -> float:
 	return 1.0 - float(_dano) / BLOCOS[mundo.bloco(_bloco)][0]
 
 func colocar(alvo: Dictionary, quem: Jogador = null) -> String:
-	if alvo.is_empty() or alvo.get("objeto") != null or alvo.get("normal") == Vector3i.ZERO:
-		return ""
 	var autor := quem if quem != null else Jogo.jogador
 	var item := quem.mao() if quem != null else mao
+	if Peca.e_peca(item):
+		var vaga: Dictionary = Jogo.construcao.vaga(autor)
+		if vaga.is_empty():
+			return Encaixe.ONDE["fundacao" if item == &"fundacao" else Peca.forma(item)]
+		return Pedidos.aplicar({"tipo": &"colocar", "celula": vaga["p"], "face": Vector3i.ZERO, "item": item, "quem": autor, "giro": vaga["dir"]}, _aplicar_pedido)
+	if alvo.is_empty() or alvo.get("objeto") != null and not alvo["objeto"] is Peca or alvo.get("normal") == Vector3i.ZERO:
+		return ""
 	return Pedidos.aplicar({
 		"tipo": &"colocar", "celula": alvo["bloco"], "face": alvo["normal"],
 		"item": item, "quem": autor, "giro": Jogo.construcao.giro if Jogo.construcao != null else 0
@@ -138,7 +143,7 @@ func _colocar(p: Vector3i, item: StringName, autor: Jogador, giro: int, face: Ve
 	if item != &"terra" and not construir:
 		return ""
 	if construir:
-		var onde: Dictionary = Jogo.construcao.encaixe(item, p, giro, autor.corpo.position, face)
+		var onde: Dictionary = {"p": p, "dir": giro} if Peca.e_peca(item) else Jogo.construcao.encaixe(item, p, giro, autor.corpo.position, face)
 		var problema: String = Jogo.construcao.pode_colocar(item, onde["p"], onde["dir"])
 		if problema == "" and autor.inventario.remover(item, 1):
 			Jogo.construcao.colocar(item, onde["p"], onde["dir"])

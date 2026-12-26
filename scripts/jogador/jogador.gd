@@ -29,6 +29,7 @@ var alvo: Dictionary = {}:  # o que está na mira, no formato de Mira.raio
 			if typeof(o) == TYPE_OBJECT and not is_instance_valid(o):
 				return {}
 		return alvo
+var raio := {"origem": Vector3.ZERO, "dir": Vector3.FORWARD, "ate": 9.0}  # pra onde ele aponta, e até onde não bate em nada
 var selecionado := 0
 var estamina := 14.0
 var _mira := Mira.new()
@@ -172,9 +173,10 @@ func _process(dt: float) -> void:
 
 # O alcance conta a partir do jogador, não da câmera.
 func _mirar() -> void:
-	var raio := camera_rig.raio_mira()
+	raio = camera_rig.raio_mira()
 	var recuo: float = camera_rig.camera.position.z
 	alvo = _mira.raio(raio["origem"], raio["dir"], ALCANCE + recuo * 1.5)
+	raio["ate"] = _ate(raio, alvo)
 	if not alvo.is_empty():
 		var centro := Vector3(alvo["bloco"]) + Vector3.ONE * 0.5
 		if centro.distance_to(corpo.position + Vector3.UP) > ALCANCE:
@@ -183,12 +185,19 @@ func _mirar() -> void:
 	# no modo touch, sem dedo na tela, só contorna o que o botão de pegar e abrir pega
 	contorno.mostrar({} if Toque.direto() and not Toque.apontando and interacao.alvo() == null else alvo)
 
+# Quanto o raio anda até a célula em que bateu.
+func _ate(r: Dictionary, onde: Dictionary) -> float:
+	if onde.is_empty():
+		return Encaixe.ALCANCE + 1.0
+	var ponto: Variant = AABB(Vector3(onde["bloco"]), Vector3.ONE).intersects_ray(r["origem"], r["dir"])
+	return (r["origem"] as Vector3).distance_to(ponto) if ponto != null else 0.0
+
 # Bicho na frente do bloco ganha dele. Longe demais pra arma, não vira alvo, mas também não deixa cavar o que está atrás.
 func _mirar_bicho(origem: Vector3, dir: Vector3, alcance: float) -> void:
 	if Jogo.fauna == null:
 		return
 	if not alvo.is_empty():
-		var parede: AABB = alvo["objeto"].caixa() if alvo["objeto"] != null else AABB(Vector3(alvo["bloco"]), Vector3.ONE)
+		var parede: AABB = alvo["objeto"].caixa() if alvo["objeto"] != null and not alvo["objeto"] is Peca else AABB(Vector3(alvo["bloco"]), Vector3.ONE)
 		var ponto: Variant = parede.intersects_ray(origem, dir)
 		alcance = origem.distance_to(ponto) if ponto != null else alcance
 	var visto := Jogo.fauna.no_raio(origem, dir, alcance)
@@ -307,7 +316,7 @@ func _derrubar_metade() -> bool:
 		var n := int(s["n"]) / 2
 		s["n"] -= n
 		var onde := corpo.position + Vector3(randf_range(-1, 1), 0.5, randf_range(-1, 1))
-		if corpo.mundo.solido(Vector3i(onde.floor())):
+		if corpo.mundo.firme(Vector3i(onde.floor())):
 			onde = corpo.position + Vector3(0, 0.5, 0)
 		Jogo.drops.soltar(s["id"], n, onde, Interacao.ATRASO_LARGADO)
 		caiu = true

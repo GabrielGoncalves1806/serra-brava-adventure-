@@ -171,7 +171,19 @@ func correnteza(p: Vector3i) -> Vector3i:
 func barra(p: Vector3i) -> bool:
 	if p.x < 0 or p.x >= TAM.x or p.z < 0 or p.z >= TAM.z:
 		return true
-	return solido(p) or (ocupados.has(p) and ocupados[p].solido)
+	return solido(p) or (ocupados.has(p) and ocupados[p].tapa(p))
+
+# Segura o que se apoia, tapa a câmera e para o golpe: bloco ou peça da casa.
+func firme(p: Vector3i) -> bool:
+	return solido(p) or ocupados.get(p) is Peca and ocupados[p].tapa(p)
+
+# Tem peça da casa em cima?
+func coberto(p: Vector3) -> bool:
+	var c := Vector3i(p.floor())
+	for y in range(1, 24):
+		if ocupados.get(c + Vector3i(0, y, 0)) is Peca:
+			return true
+	return false
 
 func altura(x: int, z: int) -> int:
 	for y in range(TAM.y - 1, -1, -1):

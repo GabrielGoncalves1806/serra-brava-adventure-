@@ -120,6 +120,10 @@ func _luzinha(cor: Color, forca: float, alcance: float) -> OmniLight3D:
 	luz.distance_fade_length = 8.0
 	return luz
 
+# O corpo não atravessa esta célula dela?
+func tapa(_c: Vector3i) -> bool:
+	return solido
+
 func celulas() -> Array[Vector3i]:
 	var lista: Array[Vector3i] = []
 	for y in int(dados().get("altura", 1)):

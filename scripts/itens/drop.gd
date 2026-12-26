@@ -81,7 +81,7 @@ func _boiar(dt: float) -> void:
 func _cair(dt: float) -> void:
 	_queda = minf(_queda + 20.0 * dt, 20.0)
 	var y := position.y - _queda * dt
-	if Jogo.mundo.solido(Vector3i(Vector3(position.x, y, position.z).floor())):
+	if Jogo.mundo.firme(Vector3i(Vector3(position.x, y, position.z).floor())):
 		y = floorf(y) + 1.0
 		_queda = 0.0
 	position.y = y

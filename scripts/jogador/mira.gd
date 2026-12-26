@@ -3,7 +3,7 @@ class_name Mira
 
 var mundo: Mundo
 
-# {} ou {bloco, normal, objeto}. Anda célula por célula e para na primeira coisa que encontrar.
+# {} ou {bloco, normal, objeto}. Objeto que não é peça da casa vem com normal ZERO. Anda célula por célula e para na primeira coisa que encontrar.
 func raio(origem: Vector3, dir: Vector3, alcance: float) -> Dictionary:
 	if mundo == null or dir.is_zero_approx():
 		return {}
@@ -21,7 +21,10 @@ func raio(origem: Vector3, dir: Vector3, alcance: float) -> Dictionary:
 	var andou := 0.0
 	while andou <= alcance:
 		var objeto: ObjetoMundo = mundo.ocupados.get(celula)
-		if objeto != null:
+		if objeto is Peca:  # a peça da casa conta por célula, como bloco: tem lado pra encostar coisa
+			if objeto.tapa(celula):
+				return {"bloco": celula, "normal": normal, "objeto": objeto}
+		elif objeto != null:
 			var ponto: Variant = objeto.caixa().intersects_ray(origem, dir)
 			if ponto != null and origem.distance_to(ponto) <= alcance:
 				return {"bloco": celula, "normal": Vector3i.ZERO, "objeto": objeto}

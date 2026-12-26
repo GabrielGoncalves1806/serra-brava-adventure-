@@ -255,5 +255,33 @@
     "alcance": 2.6,
     "ritmo": 0.45,
     "arco": 120
+  },
+  "fundacao": {
+    "n": "Fundação",
+    "place": 1
+  },
+  "piso": {
+    "n": "Piso",
+    "place": 1
+  },
+  "piso_escada": {
+    "n": "Piso com escada",
+    "place": 1
+  },
+  "parede": {
+    "n": "Parede",
+    "place": 1
+  },
+  "parede_porta": {
+    "n": "Parede com porta",
+    "place": 1
+  },
+  "parede_janela": {
+    "n": "Parede com janela",
+    "place": 1
+  },
+  "telhado": {
+    "n": "Telhado",
+    "place": 1
   }
 }
