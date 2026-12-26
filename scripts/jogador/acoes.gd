@@ -48,7 +48,7 @@ static func dano_em_bicho(id: StringName) -> float:
 static func alcance_em_bicho(id: StringName) -> float:
 	return Dados.item(id).get("alcance", 2.3)
 
-# Espada só fere bicho: no resto faz barulho e não tira nada.
+# Espada só fere bicho e corta mato: no resto faz barulho e não tira nada.
 static func so_luta(id: StringName) -> bool:
 	return Dados.item(id).get("tool", "") == "sword"
 
@@ -122,7 +122,7 @@ func _aplicar_pedido(pedido: Dictionary) -> String:
 			(alvo["bicho"] as Animal).apanhar(dano_em_bicho(item) * forca * (0.5 if cansado else 1.0), autor.golpe.de_onde(), forca)
 			return ""
 		var objeto: ObjetoMundo = alvo["objeto"]
-		if so_luta(item) and objeto.dados().has("vida"):
+		if so_luta(item) and objeto.dados().has("vida") and not objeto.dados().has("mole"):
 			objeto._apanhar(0.02, autor)
 			Sons.golpe(objeto.tipo, objeto.position, false)
 			return "Espada não corta nem minera"

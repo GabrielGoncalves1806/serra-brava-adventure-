@@ -19,6 +19,7 @@ const TOQUES := ["Botões e cruz (split)", "Direto na tela (touch)"]
 var _grade := GridContainer.new()
 var _medir := Button.new()
 var _arrumar: Button  # só no celular
+var _onde_arruma: Label  # fora da partida, no lugar dele
 
 func _init() -> void:
 	custom_minimum_size.x = 460
@@ -68,6 +69,12 @@ func _init() -> void:
 		_grade.add_child(_arrumar)
 		_arrumar.text = "Arrumar"
 		_arrumar.pressed.connect(func() -> void: arrumar.emit())
+		_texto("")
+		_onde_arruma = _texto("Os botões se arrumam dentro da partida: Pausa, Opções, Arrumar.")
+		_onde_arruma.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_onde_arruma.add_theme_font_size_override("font_size", 15)
+		_onde_arruma.add_theme_color_override("font_color", Estilo.FRACO)
+		_texto("")
 	_texto("Qualidade")
 	var qual := Button.new()
 	qual.text = Qualidade.NOMES[Qualidade.nivel()]
@@ -87,9 +94,11 @@ func _init() -> void:
 
 func _process(_dt: float) -> void:
 	_medir.visible = Jogo.jogador != null  # no menu não tem ilha pra medir
-	if _arrumar != null:  # nem botão pra arrumar; o lugar na grade fica
+	if _arrumar != null:  # nem botão pra arrumar; o lugar na grade fica, e a linha de baixo diz onde se arruma
 		_arrumar.modulate.a = float(_medir.visible)
 		_arrumar.disabled = not _medir.visible
+		for i in range(_onde_arruma.get_index() - 1, _onde_arruma.get_index() + 2):
+			_grade.get_child(i).visible = not _medir.visible
 
 func fechar() -> void:
 	Opcoes.guardar()

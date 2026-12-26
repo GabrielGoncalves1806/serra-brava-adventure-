@@ -6,8 +6,8 @@ class_name Sons
 const LISTA := {
 	"passo_grama": [3, -8, 0.12, 20], "passo_pedra": [3, -9, 0.10, 20], "passo_agua": [3, -6, 0.12, 20],
 	"golpe_madeira": [3, 0, 0.07, 40], "golpe_pedra": [3, -2, 0.07, 40], "golpe_metal": [2, -2, 0.06, 40],
-	"golpe_terra": [2, -1, 0.09, 30], "golpe_bicho": [2, -1, 0.09, 30],
-	"quebra_madeira": [1, 2, 0.08, 45], "quebra_pedra": [1, 1, 0.08, 45], "quebra_terra": [1, -1, 0.10, 30],
+	"golpe_terra": [2, -1, 0.09, 30], "golpe_folha": [2, -2, 0.09, 30], "golpe_bicho": [2, -1, 0.09, 30],
+	"quebra_madeira": [1, 2, 0.08, 45], "quebra_pedra": [1, 1, 0.08, 45], "quebra_terra": [1, -1, 0.10, 30], "quebra_folha": [1, 0, 0.09, 30],
 	"arvore_cai": [1, -4, 0.06, 50], "arvore_bate": [1, 2, 0.06, 60],
 	"rolar": [2, -5, 0.07, 20], "vento": [3, -9, 0.08, 20], "lamina": [2, -4, 0.07, 35],
 	"mordida": [1, 0, 0.10, 30], "rosna": [2, 1, 0.07, 40], "bufa": [2, 1, 0.07, 40], "uivo": [1, -6, 0.08, 120], "lobo": [1, -4, 0.10, 40], "javali": [1, -1, 0.10, 40],
@@ -17,7 +17,7 @@ const LISTA := {
 }
 const MATERIAL := {
 	"arvore_mata": "madeira", "pinheiro_neve": "madeira", "arvore_brejo": "madeira", "tronco": "madeira", "pedra_neve": "pedra",
-	"arvore": "madeira", "cerca": "madeira", "oficina": "madeira", "fornalha": "pedra", "fogueira": "pedra", "canteiro": "terra",
+	"arbusto": "folha", "arvore": "madeira", "cerca": "madeira", "oficina": "madeira", "fornalha": "pedra", "fogueira": "pedra", "canteiro": "terra",
 	"roda_agua": "madeira", "poste": "madeira", "serraria": "madeira", "bau": "madeira", "calha": "madeira",
 	"gerador": "metal", "bomba": "metal", "esteira": "metal",
 	"veio_cobre": "metal", "veio_estanho": "metal", "veio_ferro": "metal",

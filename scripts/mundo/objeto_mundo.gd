@@ -6,10 +6,11 @@ signal destruido(objeto: ObjetoMundo)
 
 const DANO := [1, 2, 4, 6, 10]  # por tier; 0 = mão
 const FRUTA_VOLTA_S := 80.0
+const FRUTA_AO_QUEBRAR := 2  # colhendo são 3, e volta
 const TREME_S := 0.3
 const TRANSPARENTE := 0.72
 # copa = árvore: tomba, fica transparente na frente do jogador e volta a nascer; renasce = volta também
-# ferramenta = a que rende; exige = sem ela nem arranha; tier = o mínimo dela; pega = item que E recolhe
+# ferramenta = a que rende; exige = sem ela nem arranha; tier = o mínimo dela; pega = item que E recolhe; mole = espada também corta
 const PAGINA := {"nome": "página", "ler": true, "caixa": Vector3(.6, .35, .6)}
 const TIPOS := {
 	"arvore": {"nome": "árvore", "copa": true, "vida": 24, "altura": 4, "ferramenta": "axe", "solta": {"madeira": 5, "cipo": 1}, "caixa": Vector3(1, 3.8, 1)},
@@ -28,7 +29,7 @@ const TIPOS := {
 	"veio_ferro": {"nome": "veio de ferro", "vida": 30, "altura": 2, "ferramenta": "pick", "exige": true, "tier": 3, "solta": {"ferro": 4}, "caixa": Vector3(1, 1.1, 1)},
 	"veio_ferro_pobre": {"nome": "veio pobre de ferro", "vida": 20, "altura": 1, "ferramenta": "pick", "exige": true, "tier": 3, "solta": {"ferro": 2}, "caixa": Vector3(.9, .6, .9)},
 	"veio_ferro_rico": {"nome": "veio rico de ferro", "vida": 50, "altura": 2, "ferramenta": "pick", "exige": true, "tier": 3, "solta": {"ferro": 9}, "caixa": Vector3(1.2, 1.5, 1.2)},
-	"arbusto": {"nome": "arbusto", "caixa": Vector3(1, 1, 1)},
+	"arbusto": {"nome": "arbusto", "vida": 3, "ferramenta": "axe", "mole": true, "solta": {"graveto": 2}, "caixa": Vector3(1, 1, 1)},
 	"graveto": {"nome": "graveto", "pega": "graveto", "caixa": Vector3(.8, .35, .8)},
 	"pedrinha": {"nome": "pedra", "pega": "pedra", "caixa": Vector3(.7, .35, .7)},
 	"cipo": {"nome": "cipó", "pega": "cipo", "caixa": Vector3(.8, .6, .8)},
@@ -220,6 +221,8 @@ func golpear(item: StringName, quem: Jogador = null) -> String:
 		for id: String in dados()["solta"]:
 			Jogo.drops.soltar(StringName(id), dados()["solta"][id], position + Vector3(0, 0.6, 0))
 			Eventos.extraiu.emit(StringName(id))
+		if tipo == "arbusto" and Jogo.tempo >= fruta_em:
+			Jogo.drops.soltar(&"fruta", FRUTA_AO_QUEBRAR, position + Vector3(0, 0.6, 0))
 		if dados().has("copa") and is_inside_tree():
 			ArvoreCaindo.tombar(self, _pancada, _mundo)
 		destruido.emit(self)

@@ -114,6 +114,12 @@ def golpe_terra(v):
 def golpe_bicho(v):
     return soma(.26, (ruido(.2, 220, 1700) * cai(.2, .022), 0, .9), (desliza(.2, [(0, 150 - 12 * v), (.12, 68)]) * cai(.2, .045), 0, 1))
 
+def golpe_folha(v):
+    """Galho fino e folha sacudindo."""
+    k = [1, 1.14][v]
+    return soma(.42, (ruido(.3, 1200 * k, 6200 * k) * cai(.3, .05), 0, .8), (ruido(.2, 900, 4200) * cai(.2, .04), .07, .45),
+        (ressoa(.1, [(310 * k, .014, 1), (720 * k, .009, .5)]), 0, .4), (graos(.4, 22, 1500, 6500, .004), .02, .5))
+
 def vento(v):
     """A arma cortando o ar: sopro que sobe e desce de tom."""
     s, k = .26, [1, 1.18, .84][v]
@@ -143,6 +149,12 @@ def quebra(golpe, de, ate, tau, farelo):
 def quebra_madeira(v): return quebra(golpe_madeira, 700, 5000, .006, 30)
 def quebra_pedra(v): return quebra(golpe_pedra, 900, 6500, .006, 42)
 def quebra_terra(v): return quebra(golpe_terra, 400, 3000, .008, 36)
+
+def quebra_folha(v):
+    """Os galhos estalam e as folhas se espalham."""
+    estalo = lambda f: ressoa(.08, [(f, .012, 1), (f * 2.3, .007, .6)]) + ruido(.08, 1200, 6000) * cai(.08, .006)
+    return soma(.8, (golpe_folha(0), 0, 1), (golpe_folha(1), .06, .8), (estalo(520), .01, .6), (estalo(680), .06, .5), (estalo(430), .12, .4),
+        (ruido(.7, 1300, 6000) * cai(.7, .13), .04, .45), (graos(.7, 40, 1400, 6000, .005), .05, .5))
 
 def arvore_cai(v):
     """Rangido que acelera e a copa cortando o ar."""
@@ -329,8 +341,8 @@ def caverna(v):
     return x
 
 
-EFEITOS = {passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2, vento: 3, lamina: 2, rolar: 2,
-    quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, rosna: 2, bufa: 2, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
+EFEITOS = {passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2, golpe_folha: 2, vento: 3, lamina: 2, rolar: 2,
+    quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, quebra_folha: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, rosna: 2, bufa: 2, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
     pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1}
 LACOS = [fogo, agua, noite, roda, serra, motor, caverna]
 
