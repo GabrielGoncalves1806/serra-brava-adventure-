@@ -6,8 +6,8 @@ class_name PainelObjetivo
 const FESTA_S := 6.0
 const ABERTO_S := 8.0
 const LARGURA := 290.0
-const COMO := "{jornada} mostra como se faz"
-const COMO_NO_DEDO := "Na mochila, a Jornada mostra como"
+const COMO := "Aba %s · {jornada} mostra como se faz"
+const COMO_NO_DEDO := "Aba %s, na Jornada da mochila"
 
 var na_luta := false     # no celular, o alto da tela é da BarraDeLuta
 var _coluna := VBoxContainer.new()
@@ -76,7 +76,10 @@ func _limpar(destaque: bool) -> void:
 	for c in _coluna.get_children():
 		_coluna.remove_child(c)
 		c.queue_free()
-	add_theme_stylebox_override("panel", Jornada.caixa(destaque))
+	var caixa := Jornada.caixa(destaque)
+	if not destaque:  # a beirada é da cor da aba da quest
+		caixa.border_color = Color(Caminhos.RAMOS[Jogo.progressao.atual()["ramo"]]["cor"], 0.75)
+	add_theme_stylebox_override("panel", caixa)
 	custom_minimum_size.x = LARGURA if _aberto or destaque else 0.0
 
 func _refazer() -> void:
@@ -123,7 +126,8 @@ func _inteiro(n: Dictionary) -> void:
 	var falta := Jornada.materiais(n, 22, 15)
 	if falta != null:
 		_coluna.add_child(falta)
-	_coluna.add_child(Jornada.texto(COMO_NO_DEDO if Toque.usando else Teclas.dizer(COMO), 12, Estilo.FRACO))
+	var ramo: Dictionary = Caminhos.RAMOS[n["ramo"]]
+	_coluna.add_child(Jornada.texto((COMO_NO_DEDO if Toque.usando else Teclas.dizer(COMO)) % ramo["nome"], 12, Color(ramo["cor"], 0.8)))
 
 # O passo de agora e o primeiro material que falta, com quanto já tem.
 func _numa_linha(n: Dictionary, passo: int, receita: Dictionary) -> void:
