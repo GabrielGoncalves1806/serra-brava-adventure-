@@ -5,8 +5,7 @@ class_name Arquipelago
 
 signal chegou(ilha: Ilha)
 
-const COMECA_A := 270.0     # m da praia dela, pra quem já está perto do mar
-const PERTO_DO_MAR := 95.0  # m do meio da ilha de casa
+const COMECA_A := 270.0     # m da praia dela, pra quem está no barco ou saiu nadando
 const NAO_PODE_FALTAR := 45.0  # se ainda não está pronta, espera
 const OLHA_A_CADA := 0.5
 const NO_ALTO := 4.5        # m do mirante
@@ -29,6 +28,13 @@ func montar(visao: VisaoMundo, objetos: Objetos, semente: int) -> void:
 	_semente = semente
 	add_to_group("persistente")
 
+# Antes de tudo: a partida que vai abrir tem coisa numa ilha? Então ela já vai sendo levantada, junto com a de casa.
+func adiantar(semente: int) -> void:
+	_semente = semente
+	if _paralelo:
+		for info in _citadas(Salvar.fora_do_arquivo(semente)):
+			_comecar(info)
+
 func _physics_process(dt: float) -> void:
 	_olha_em -= dt
 	if _olha_em > 0.0:
@@ -39,7 +45,7 @@ func _physics_process(dt: float) -> void:
 			_colher(id)
 	for quem: Pessoa in Jogo.fauna._gente() if Jogo.fauna != null else []:
 		var p := quem.corpo.position
-		var no_mar := Vector2(p.x, p.z).distance_to(Vector2(Ilhas.CASA["centro"])) > PERTO_DO_MAR
+		var no_mar := not Mundo.em_casa(floori(p.x), floori(p.z)) or quem is Jogador and quem.barco != null
 		for info in Ilhas.lista(_semente):
 			var falta := Ilhas.ate(info, p)
 			if falta < NAO_PODE_FALTAR:
@@ -54,9 +60,9 @@ func _comecar(info: Dictionary) -> void:
 		return
 	var ilha := Ilha.new(info, _semente)
 	if not _paralelo:
-		_por(ilha.levantar())
+		_por(ilha.trazer(Salvar.do_jogo))
 		return
-	_fazendo[id] = {"ilha": ilha, "tarefa": WorkerThreadPool.add_task(ilha.levantar)}
+	_fazendo[id] = {"ilha": ilha, "tarefa": WorkerThreadPool.add_task(ilha.trazer.bind(Salvar.do_jogo))}
 
 func _colher(id: String) -> void:
 	var ilha: Ilha = _fazendo[id]["ilha"]
@@ -129,11 +135,14 @@ func rascunho(x: int, z: int) -> int:
 
 # A partida vai abrir: o que ela tem fora de casa precisa de chão antes. Quem chama é o Salvar.
 func preparar(sistemas: Dictionary) -> void:
-	var onde := Salvar.fora_de_casa(sistemas)
-	for info in Ilhas.lista(_semente):
+	for info in _citadas(Salvar.fora_de_casa(sistemas)):
+		garantir(info["id"])
+
+# As ilhas em que tem alguma coisa. onde = [x, y, z] de cada uma.
+func _citadas(onde: Array) -> Array[Dictionary]:
+	return Ilhas.lista(_semente).filter(func(info: Dictionary) -> bool:
 		var dela := Rect2(Vector2(info["origem"]), Vector2.ONE * info["lado"])
-		if onde.any(func(p: Array) -> bool: return dela.has_point(Vector2(p[0], p[2]))):
-			garantir(info["id"])
+		return onde.any(func(p: Array) -> bool: return dela.has_point(Vector2(p[0], p[2]))))
 
 func id_save() -> StringName:
 	return &"arquipelago"

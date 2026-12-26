@@ -33,7 +33,7 @@ func somar(ilha: Ilha) -> void:
 		for c: Vector2i in j["enfeites"]:
 			_por_chunk.get_or_add(c, []).append_array(j["enfeites"][c])
 		_fila.encher(j["enfeites"].keys())
-		for b: Dictionary in j["cavernas"].bocas:
+		for b: Dictionary in j["bocas"]:
 			_por_arco(b, j["de"])
 
 # O que vai em cada pedaço: Vector2i -> [[malha, célula, apoio, Transform3D]]. Só faz conta. de = onde o plano da caverna começa no mundo.

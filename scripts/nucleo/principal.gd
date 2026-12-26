@@ -39,6 +39,8 @@ func _ready() -> void:
 		Jogo.semente = Salvar.semente_salva()
 	if Jogo.semente == 0:
 		Jogo.semente = 12345 if DisplayServer.get_name() == "headless" else randi_range(1, 99999)
+	Jogo.arquipelago = Arquipelago.new()
+	Jogo.arquipelago.adiantar(Jogo.semente)
 	visao = VisaoMundo.new()
 	visao.montar(Jogo.semente, false)  # perto primeiro; o resto chega jogando
 	add_child(visao)
@@ -89,7 +91,6 @@ func _ready() -> void:
 	Jogo.mapa = Mapa.new()
 	Jogo.mapa.montar(visao.mundo, objetos, Jogo.construcao)
 	add_child(Jogo.mapa)
-	Jogo.arquipelago = Arquipelago.new()  # depois da construção e da fábrica: põe os baús que ainda faltam
 	Jogo.arquipelago.montar(visao, objetos, Jogo.semente)
 	add_child(Jogo.arquipelago)
 	Jogo.arquipelago.chegou.connect(grutas.somar)

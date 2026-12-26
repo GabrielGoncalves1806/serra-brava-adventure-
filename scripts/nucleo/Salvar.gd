@@ -80,6 +80,13 @@ static func fora_de_casa(sistemas: Dictionary) -> Array:
 		onde.append([p.x, p.y, p.z])
 	return onde.filter(func(p: Array) -> bool: return not Mundo.em_casa(floori(p[0]), floori(p[2])))
 
+# O mesmo, da partida que vai abrir. Quase sempre nada saiu de casa, e aí nem precisa entender o arquivo.
+func fora_do_arquivo(semente: int) -> Array:
+	if not FileAccess.file_exists(caminho) or not FileAccess.get_file_as_string(caminho).contains("\"versao\":%d" % COM_MAR):
+		return []
+	var d := _decifrar(caminho)
+	return fora_de_casa(d["sistemas"]) if not d.is_empty() and int(d["semente"]) == semente else []
+
 # 0 = não tem save que dê pra usar.
 func semente_salva() -> int:
 	return int(_ler().get("semente", 0))

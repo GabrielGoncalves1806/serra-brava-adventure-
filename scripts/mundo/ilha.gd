@@ -28,6 +28,11 @@ const CAVERNA_A := 112.0  # m do meio da ilha, uma na mata e outra no campo
 const RUINAS := [["casa", "torre", "acampamento"], ["templo", "acampamento"]]
 const TERREIRO := 13.0
 
+# pronta, fica guardada no aparelho: da segunda vez em diante é só ler
+const PASTA := "user://ilhas"
+const GUARDA := 6         # arquivos
+const FORMATO := 1        # muda quando muda o que vai no arquivo
+
 var info: Dictionary
 var semente := 0
 var lado := 0
@@ -38,7 +43,8 @@ var por_chunk: Dictionary = {}           # Vector2i -> índices
 var baus: Array[Dictionary] = []         # {pos, giro, tem}
 var ruinas: Array[Vector2i] = []         # colunas em que tem bloco posto por cima do terreno
 var rio: Dictionary = {}                 # Vector2i do mundo -> Vector2i da correnteza
-var janelas: Array[Dictionary] = []      # as cavernas: {cavernas, de: onde o plano dela começa no mundo, semente, enfeites}
+var janelas: Array[Dictionary] = []      # as cavernas: {salas, bocas, de: onde o plano dela começa no mundo, semente, enfeites}
+var cavernas: Array[Cavernas] = []       # os planos inteiros, só em quem acabou de ser levantada
 var terreiros: Array[Dictionary] = []    # lugar guardado pra uma ruína grande: {pos: Vector3i, onde se pisa no meio, raio (chão plano), rocha (raio sem caverna embaixo), bioma}
 var mirante := Vector3.INF               # quem chega aqui vê o mundo em volta
 var _topo := PackedByteArray()
@@ -137,6 +143,67 @@ func ponto(x: int, z: int) -> int:
 func farol() -> Vector3:
 	return Vector3(lado / 2.0 + 0.5, NIVEL + PE + ALTURA + 4.2, lado / 2.0 + 0.5) if info["id"] == "farol" else Vector3.INF
 
+# Do disco, se já foi levantada por esta mesma versão do jogo; senão levanta e guarda. carimbo = a versão; "" = não guarda.
+func trazer(carimbo: String) -> Ilha:
+	if ler(carimbo):
+		return self
+	levantar()
+	if carimbo != "":
+		_guardar(carimbo)
+	return self
+
+func arquivo(carimbo: String) -> String:
+	return "%s/%s_%d_%s.ilha" % [PASTA, info["id"], semente, ("%s %d" % [carimbo, FORMATO]).md5_text().left(10)]
+
+# O arquivo: tamanho aberto (4 bytes), resumo do resto (32) e o resto, comprimido. Não bateu, não vale.
+func ler(carimbo: String) -> bool:
+	if carimbo == "" or not FileAccess.file_exists(arquivo(carimbo)):
+		return false
+	var tudo := FileAccess.get_file_as_bytes(arquivo(carimbo))
+	if tudo.size() < 40 or _resumo(tudo.slice(36)) != tudo.slice(4, 36):
+		return false
+	var d: Variant = bytes_to_var(tudo.slice(36).decompress(tudo.decode_u32(0), FileAccess.COMPRESSION_ZSTD))
+	if not d is Dictionary:
+		return false
+	trecho = Trecho.new(origem, Vector2i(lado, lado))
+	for parte: String in ["blocos", "topo", "bioma", "rio"]:
+		trecho.set(parte, d[parte])
+	rio = d["rio"]
+	for parte: String in ["objetos", "por_chunk", "mirante"]:
+		set(parte, d[parte])
+	for parte: String in ["baus", "ruinas", "terreiros", "janelas"]:
+		get(parte).assign(d[parte])
+	return true
+
+func _guardar(carimbo: String) -> void:
+	var d := {"blocos": trecho.blocos, "topo": trecho.topo, "bioma": trecho.bioma, "rio": rio}
+	for parte: String in ["objetos", "por_chunk", "mirante", "baus", "ruinas", "terreiros", "janelas"]:
+		d[parte] = get(parte)
+	var aberto := var_to_bytes(d)
+	var fechado := aberto.compress(FileAccess.COMPRESSION_ZSTD)
+	var frente := PackedByteArray([0, 0, 0, 0])
+	frente.encode_u32(0, aberto.size())
+	DirAccess.make_dir_recursive_absolute(PASTA)
+	var onde := arquivo(carimbo)
+	var f := FileAccess.open(onde + ".tmp", FileAccess.WRITE)
+	if f == null:
+		return  # sem espaço, por exemplo: da próxima vez levanta de novo
+	var gravou := f.store_buffer(frente) and f.store_buffer(_resumo(fechado)) and f.store_buffer(fechado)
+	f.close()
+	if not gravou or DirAccess.rename_absolute(onde + ".tmp", onde) != OK:
+		DirAccess.remove_absolute(onde + ".tmp")
+		return
+	var velhas := Array(DirAccess.get_files_at(PASTA)).filter(func(a: String) -> bool: return a.ends_with(".ilha") and PASTA + "/" + a != onde)
+	velhas.sort_custom(func(a: String, b: String) -> bool: return FileAccess.get_modified_time(PASTA + "/" + a) > FileAccess.get_modified_time(PASTA + "/" + b))
+	for a: String in velhas.slice(GUARDA - 1):
+		DirAccess.remove_absolute(PASTA + "/" + a)
+
+static func _resumo(dados: PackedByteArray) -> PackedByteArray:
+	var h := HashingContext.new()
+	h.start(HashingContext.HASH_SHA256)
+	h.update(dados)
+	return h.finish()
+
 func levantar() -> Ilha:
 	_relevo()
 	if info["id"] == "grande":
@@ -171,6 +238,7 @@ func _relevo() -> void:
 # Já está no mundo: larga o rascunho, que na Terra Grande pesa mais que ela.
 func esquecer() -> void:
 	janelas.clear()
+	cavernas.clear()
 	objetos = {}
 	por_chunk = {}
 	_blocos_a_mais.clear()
@@ -271,7 +339,8 @@ func _abrir_caverna(k: int) -> void:
 		for id: String in b["tem"]:
 			tem[id] = b["tem"][id] * 2
 		baus.append({"pos": b["pos"] + Vector3i(origem.x + de.x, 0, origem.y + de.y), "giro": b["giro"], "tem": tem})
-	janelas.append({"cavernas": t.cavernas, "de": origem + de, "semente": t.semente, "enfeites": Grutas.achar(t.cavernas, t.semente, ocupadas, origem + de)})
+	cavernas.append(t.cavernas)
+	janelas.append({"salas": t.cavernas.salas, "bocas": t.cavernas.bocas, "de": origem + de, "semente": t.semente, "enfeites": Grutas.achar(t.cavernas, t.semente, ocupadas, origem + de)})
 
 static func _do_plano(i: int, de: Vector2i) -> Vector3i:
 	return Vector3i(i % Terreno.TAM + de.x, i / (Terreno.TAM * Terreno.TAM), i / Terreno.TAM % Terreno.TAM + de.y)
