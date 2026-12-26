@@ -18,10 +18,11 @@ func _quadros(n: int) -> void:
 	for k in n:
 		await Engine.get_main_loop().process_frame
 
-# Adianta o relógio da capa até a troca acabar.
+# Adianta o relógio da capa até a troca acabar. A imagem é lida em paralelo, no tempo de verdade.
 func _trocar(capa: Capa) -> void:
 	var era := capa.vez
-	for k in 600:
+	var ate := Time.get_ticks_msec() + 5000
+	while Time.get_ticks_msec() < ate:
 		capa.passar(0.1)
 		await _quadros(1)
 		if capa.vez != era and not capa.trocando():

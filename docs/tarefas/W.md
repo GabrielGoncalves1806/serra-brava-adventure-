@@ -335,7 +335,7 @@ Não fazer: logo desenhado, mudar pasta de lugar, trocar o nome do arquivo do AP
 ## W29 A capa: três lutas com o ogro, e o nome feito do próprio lugar
 O nome era texto comum e a imagem, um boneco parado de costas. O dono viu três propostas e escolheu "as 3 cenas alternando, com a logo do C".
 Teste: `tests/test_capa.gd`
-Pode mexer: `scripts/ui/capa.gd`, `scripts/ui/capa.gd.uid`, `scripts/ui/menu.gd`, `assets/menu.jpg`, `assets/menu.jpg.import`, `assets/capa/`, `referencia/modelos/logo.json`, `README.md`
+Pode mexer: `scripts/ui/capa.gd`, `scripts/ui/menu.gd`, `assets/menu.jpg`, `assets/menu.jpg.import`, `assets/capa/manha.jpg`, `assets/capa/manha.jpg.import`, `assets/capa/tarde.jpg`, `assets/capa/tarde.jpg.import`, `assets/capa/noite.jpg`, `assets/capa/noite.jpg.import`, `assets/capa/logo_manha.png`, `assets/capa/logo_manha.png.import`, `assets/capa/logo_tarde.png`, `assets/capa/logo_tarde.png.import`, `assets/capa/logo_noite.png`, `assets/capa/logo_noite.png.import`, `referencia/modelos/logo.json`, `README.md`
 Fazer:
 - Três imagens da mesma briga: manhã com neve, fim de tarde com o pulo na frente do sol, noite com fogo. O lado esquerdo fica calmo, pros botões.
 - O nome é um desenho nosso, letra por letra, em peças: o V é um vale com o sol, os A são picos com neve, o L, o B e o R são barranco com grama e janela acesa. Uma versão de luz pra cada cena, com as mesmas peças. A receita fica em `referencia/modelos/logo.json`.
