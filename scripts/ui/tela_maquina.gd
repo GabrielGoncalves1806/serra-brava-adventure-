@@ -16,7 +16,7 @@ var _titulo := Label.new()
 var _estado := Label.new()
 var _miolo := BoxContainer.new()
 var _grade: GradeItens
-var _tira := HBoxContainer.new()  # no dedo: os números do que ele pegou, no lugar do recado
+var _tira: HBoxContainer  # só no dedo: os números do que ele pegou, no lugar do recado
 
 func montar(dono: Jogador) -> void:
 	jogador = dono
@@ -62,6 +62,7 @@ func montar(dono: Jogador) -> void:
 		topo.add_theme_constant_override("separation", 14)
 		topo.add_child(_estado)
 		topo.move_child(_estado, 1)
+		_tira = HBoxContainer.new()
 		_tira.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_tira.add_theme_constant_override("separation", 14)
 		topo.add_child(_tira)
@@ -252,7 +253,7 @@ func _atualizar() -> void:
 
 # No dedo não há onde abrir a ficha sem tapar os slots: ela vira uma linha no alto.
 func _mostrar_tira() -> void:
-	if not Toque.usando:
+	if _tira == null:
 		return
 	for c in _tira.get_children():
 		_tira.remove_child(c)
