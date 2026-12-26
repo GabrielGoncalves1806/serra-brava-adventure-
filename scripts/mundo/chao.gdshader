@@ -1,6 +1,6 @@
 shader_type spatial;
 // Textura pixelada do chão, calculada pela posição no mundo: 16 pixels por bloco, sem imagem.
-// COLOR.rgb = cor do bloco. COLOR.a = id do bloco, + 16 se não tem bloco em cima.
+// COLOR.rgb = cor do bloco. COLOR.a = id do bloco, + ABERTO se não tem bloco em cima.
 
 #include "res://scripts/mundo/luz_do_ceu.gdshaderinc"
 
@@ -14,6 +14,8 @@ const int TERRA_ATE = 2;  // AR, GRAMA e TERRA vêm antes de PEDRA no enum Bloco
 const int MINERIO_DE = 5;
 const int MINERIO_ATE = 7;
 const int TABUA = 11;  // daqui pra cima, o que a pessoa faz: a camada do desenho tem o número do bloco
+const int CARVAO = 13;
+const int ABERTO = 64;  // MalhaChunk.ABERTO
 const int MINERIO_CAMADA = 8;  // cobre; estanho e ferro vêm depois
 const vec3 COR_GRAMA = vec3(0.435, 0.620, 0.298);
 const vec3 COR_PEDRA = vec3(0.56, 0.57, 0.585);
@@ -56,7 +58,7 @@ void fragment() {
 	float grao = (floor(sorte(ivec3(px, plano)) * 4.0) / 3.0 - 0.5) * perto;
 	float tufo = (sorte(ivec3(px >> ivec2(2), plano + 1)) - 0.5) * medio;
 
-	int id = codigo & 15;
+	int id = codigo & (ABERTO - 1);
 	bool em_cima = lado.y > 0.5;
 	vec3 grama = COR_GRAMA * texture(tintas, lugar.xz / LADO).rgb * 2.0 * (0.93 + 0.14 * mancha(lugar.xz / 7.0)) * (1.0 + grao * 0.17 + tufo * 0.10);
 	vec3 cor = COLOR.rgb;
@@ -67,7 +69,7 @@ void fragment() {
 		} else {
 			float torrao = sorte(ivec3(px >> ivec2(1), plano + 2));
 			cor *= 1.0 + grao * 0.16 + tufo * 0.14 + (torrao > 0.93 ? 0.28 : (torrao < 0.07 ? -0.20 : 0.0)) * perto;
-			if (codigo >= 16 && lado.y > -0.5) {  // a grama de cima escorre na borda
+			if (codigo >= ABERTO && lado.y > -0.5) {  // a grama de cima escorre na borda
 				float desce = (1.0 - fract(uv.y)) * 16.0;
 				float ate = mix(3.5, 2.0 + floor(sorte(ivec3(px.x, plano, 3)) * 4.0), perto);
 				float borda = max(fino.y, 0.001);
@@ -75,10 +77,10 @@ void fragment() {
 				cor = mix(cor, grama * 0.96, clamp((ate - desce) / borda + 0.5, 0.0, 1.0));
 			}
 		}
-	} else if (id >= MINERIO_DE && id <= MINERIO_ATE) {  // o desenho vem pronto: alfa = metal
-		vec4 desenho = textureGrad(camadas, vec3(uv / 8.0, float(MINERIO_CAMADA + id - MINERIO_DE)), dFdx(uv) / 8.0, dFdy(uv) / 8.0);
+	} else if ((id >= MINERIO_DE && id <= MINERIO_ATE) || id == CARVAO) {  // o desenho vem pronto: alfa = metal
+		vec4 desenho = textureGrad(camadas, vec3(uv / 8.0, float(id == CARVAO ? id : MINERIO_CAMADA + id - MINERIO_DE)), dFdx(uv) / 8.0, dFdy(uv) / 8.0);
 		cor = mix(COR_PEDRA, cor, desenho.a) * desenho.rgb * 1.992;
-		aspero = mix(1.0, 0.45, desenho.a);
+		aspero = id == CARVAO ? 1.0 : mix(1.0, 0.45, desenho.a);
 	} else if (id >= TABUA) {
 		cor *= textureGrad(camadas, vec3(uv / 8.0, float(id)), dFdx(uv) / 8.0, dFdy(uv) / 8.0).rgb * 1.992;
 	} else if (id == RUINA) {  // tijolo de pedra, fiada sim, fiada não, com musgo

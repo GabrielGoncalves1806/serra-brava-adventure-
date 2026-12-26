@@ -22,6 +22,7 @@ const VEIOS_NO_FUNDO := [
 	[[0.024, 0.007], [[0.50, "veio_estanho"], [0.70, "veio_cobre"], [1.0, "veio_ferro"]], [[0.10, "_pobre"], [0.65, ""], [1.0, "_rico"]]],
 	[[0.027, 0.008], [[0.65, "veio_ferro"], [0.85, "veio_estanho"], [1.0, "veio_cobre"]], [[0.40, ""], [1.0, "_rico"]]],
 ]
+const CARVAO := [[0.009, 0.004], [0.005, 0.002], [0.003, 0.001]]  # chance por andar: [na sala, no túnel]
 const CRISTAL := [0.0, 0.004, 0.022]  # chance por andar, só nas salas
 const NA_NEVE := {"arvore": "pinheiro_neve", "pedra": "pedra_neve"}
 
@@ -135,11 +136,18 @@ static func _encher_cavernas(semente: int, t: Terreno, resultado: Array) -> void
 		var sorte := _hash(semente + p.y, p.x + 5000, p.z + 5000)
 		var chance: Array = VEIOS_NO_FUNDO[andar][0]
 		if sorte > chance[0] or not c.vazios.has(i + 2 * AREA):
+			_talvez_carvao(semente, c, p, andar, resultado)
 			continue
 		if c.na_sala(p) or sorte < chance[1] and c.encostado(i):
 			var qual: String = _sortear(VEIOS_NO_FUNDO[andar][1], _hash(semente + p.y, p.x + 6000, p.z + 6000)) \
 				+ _sortear(VEIOS_NO_FUNDO[andar][2], _hash(semente + p.y, p.x + 7000, p.z + 7000))
 			resultado.append({"tipo": qual, "pos": p})
+
+# Só onde não ia nascer mais nada: assim o resto da ilha continua como era.
+static func _talvez_carvao(semente: int, c: Cavernas, p: Vector3i, andar: int, resultado: Array) -> void:
+	var sorte := _hash(semente + p.y, p.x + 9000, p.z + 9000)
+	if sorte < CARVAO[andar][0] and (c.na_sala(p) or sorte < CARVAO[andar][1] and c.encostado(p.x + p.z * TAM + p.y * AREA)):
+		resultado.append({"tipo": "veio_carvao", "pos": p})
 
 static func _sortear(tabela: Array, sorte: float) -> Variant:
 	for linha: Array in tabela:

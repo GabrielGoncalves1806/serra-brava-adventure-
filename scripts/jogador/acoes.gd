@@ -17,6 +17,7 @@ const BLOCOS := {
 	Mundo.Bloco.COBRE: [24, &"cobre", 3, 2],
 	Mundo.Bloco.ESTANHO: [26, &"estanho", 3, 2],
 	Mundo.Bloco.FERRO: [30, &"ferro", 3, 3],
+	Mundo.Bloco.CARVAO: [12, &"carvao_pedra", 3, 1],
 }
 # Pedra e ruína têm conta própria, pra cada picareta nova valer: na pedra são 12 golpes sem ela, e 8, 5, 3 e 2 com as quatro.
 const DANO_NA_PEDRA := [10, 15, 24, 40, 60]  # por tier; 0 = sem picareta
@@ -94,7 +95,7 @@ static func _som(id: int) -> String:
 	if id == Mundo.Bloco.TABUA:
 		return "madeira"
 	var macio := id <= Mundo.Bloco.TERRA or id in [Mundo.Bloco.NEVE, Mundo.Bloco.LAMA]
-	return "pedra" if id in [Mundo.Bloco.PEDRA, Mundo.Bloco.RUINA, Mundo.Bloco.TIJOLO] else ("terra" if macio else "metal")
+	return "pedra" if id in [Mundo.Bloco.PEDRA, Mundo.Bloco.RUINA, Mundo.Bloco.TIJOLO, Mundo.Bloco.CARVAO] else ("terra" if macio else "metal")
 
 # 1 = inteiro, 0 = quebrou. Pra barrinha na tela.
 func vida_restante(alvo: Dictionary) -> float:

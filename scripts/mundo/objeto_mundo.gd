@@ -30,6 +30,7 @@ const TIPOS := {
 	"veio_ferro": {"nome": "veio de ferro", "vida": 30, "altura": 2, "ferramenta": "pick", "exige": true, "tier": 3, "solta": {"ferro": 4}, "caixa": Vector3(1, 1.1, 1)},
 	"veio_ferro_pobre": {"nome": "veio pobre de ferro", "vida": 20, "altura": 1, "ferramenta": "pick", "exige": true, "tier": 3, "solta": {"ferro": 2}, "caixa": Vector3(.9, .6, .9)},
 	"veio_ferro_rico": {"nome": "veio rico de ferro", "vida": 50, "altura": 2, "ferramenta": "pick", "exige": true, "tier": 3, "solta": {"ferro": 9}, "caixa": Vector3(1.2, 1.5, 1.2)},
+	"veio_carvao": {"nome": "veio de carvão", "vida": 12, "altura": 1, "ferramenta": "pick", "exige": true, "tier": 1, "solta": {"carvao_pedra": 4}, "caixa": Vector3(1, .6, .9)},
 	"arbusto": {"nome": "arbusto", "vida": 3, "ferramenta": "axe", "mole": true, "solta": {"graveto": 2, "muda_arbusto": 1}, "caixa": Vector3(1, 1, 1)},
 	"graveto": {"nome": "graveto", "pega": "graveto", "caixa": Vector3(.8, .35, .8)},
 	"pedrinha": {"nome": "pedra", "pega": "pedra", "caixa": Vector3(.7, .35, .7)},

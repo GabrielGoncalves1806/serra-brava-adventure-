@@ -19,6 +19,7 @@ const LADO := Mundo.TAM.x
 const CAMADA := LADO * LADO
 const VIZINHO := [CAMADA, -CAMADA, 1, -1, LADO, -LADO]
 
+const ABERTO := 64  # somado ao número do bloco sem nada em cima; o shader separa de novo
 const LARGURA := CHUNK + 2
 const TODOS := [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
 const PONTAS := [0, CHUNK - 1]
@@ -56,6 +57,8 @@ static func _cor_bloco(id: int, normal: Vector3) -> Color:
 			return Color("#b98a55")
 		Mundo.Bloco.TIJOLO:
 			return Color("#969ba2")
+		Mundo.Bloco.CARVAO:
+			return Color("#1e2028")
 	return Color(0.7, 0.7, 0.3)
 
 # Com `tetos` (o topo mais baixo em volta de cada coluna), as faces em que a luz do dia não chega vão pra `funda`.
@@ -85,7 +88,7 @@ static func construir(mundo: Mundo, c: Vector3i, tetos := PackedByteArray(), fun
 				var x := x0 + dx
 				var p := Vector3i(x, y, z)
 				# o shader do chão precisa saber qual é o bloco e se tem algo em cima
-				var codigo := id if y < ALTURA - 1 and _tapa(blocos[i + VIZINHO[0]]) else id + 16
+				var codigo := id if y < ALTURA - 1 and _tapa(blocos[i + VIZINHO[0]]) else id + ABERTO
 				# face que dá pra fora do mapa não tem vizinho pra ler
 				var fora := [y == ALTURA - 1, y == 0, x == LADO - 1, x == 0, z == LADO - 1, z == 0]
 				for k in 6:

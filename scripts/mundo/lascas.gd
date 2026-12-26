@@ -21,6 +21,7 @@ const DE_OBJETO := {
 	"veio_cobre": ["#858a92", "#ee7f2b", "#ffb266"],
 	"veio_estanho": ["#7c828c", "#a4d3e2", "#dbf2f8"],
 	"veio_ferro": ["#7b7981", "#e8ad8f", "#a8563a"],
+	"veio_carvao": ["#7b7f87", "#26272f", "#525b75"],
 	"fogueira": ["#8f949b", "#553521", "#ff8a2e"],
 	"fornalha": PEDRA,
 	"fornalha_eletrica": ["#9aa0a6", "#e07a34", "#5f7f94"],
@@ -53,6 +54,7 @@ const DE_BLOCO := {
 	Mundo.Bloco.COBRE: DE_OBJETO["veio_cobre"],
 	Mundo.Bloco.ESTANHO: DE_OBJETO["veio_estanho"],
 	Mundo.Bloco.FERRO: DE_OBJETO["veio_ferro"],
+	Mundo.Bloco.CARVAO: DE_OBJETO["veio_carvao"],
 }
 
 static func do_objeto(pai: Node, tipo: String, onde: Vector3, pra_onde: Vector3, quebrou: bool) -> void:
