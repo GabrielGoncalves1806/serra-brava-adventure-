@@ -1523,3 +1523,16 @@ Fazer:
 - O ogro, nesse caso, dá as costas, volta pra casa e sara, e um aviso diz. Fora da coleira continua como era.
 Pronto quando: o teste passa, com quem atira sem errar nenhuma, e `$S/dano_luta` e `$S/ogro_luta` de arco dão a conta contra cada bicho.
 Não fazer: mudar vida, golpe, vista ou como eles brigam com quem está de espada.
+
+## L112 O arco na mochila, na ficha e na jornada
+Ler: CONTRATOS §Ficha, §Caminhos, §Craft, §Arco.
+Teste: `tests/test_ficha.gd`, `tests/test_acontecimentos.gd`, `tests/test_arco.gd`, `tests/test_dicas_e_teclas.gd`, `tests/test_arrumacao.gd`, `tests/test_arvore_na_tela.gd`
+Pode mexer: `data/receitas.json`, `data/objetivos.json`, `scripts/itens/ficha.gd`, `scripts/sistemas/flechas.gd`, `scripts/ui/slot.gd`, `scripts/ui/barra.gd`, `scripts/ui/dicas.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Três receitas, sem mesa: arco (3 madeiras e 3 cipós), seis flechas de pedra (2 gravetos e 1 pedra) e seis de cobre (1 lingote e 2 gravetos).
+- A ficha do arco diz quantos tiros por segundo e até onde a flecha vai reta, inteiro e meio puxado; a da flecha, o dano e quantas voltam. Uma flecha se compara com a outra.
+- Na barra, o arco mostra quantas flechas sobraram.
+- Uma dica por jeito de jogar, com o arco na mão, até acertar a primeira.
+- Uma quest, "De longe", na aba Terra, depois da "Carne no fogo": fazer o arco e derrubar um cervo com flecha. A aba Luta está cheia, e caçar é o que ele abre primeiro.
+Pronto quando: os testes passam, com a aba inteira na tela, e as fotos da mochila, da ficha e da barra não têm nada cortado.
+Não fazer: mudar as quests que já existem, nem nível no arco.

@@ -54,6 +54,24 @@ func test_bicho_que_cai() -> bool:
 	_fechar()
 	return _certo(certo)
 
+# Caça com o arco (tarefa L112): só conta quando a flecha derruba.
+func test_bicho_flechado() -> bool:
+	await _abrir()
+	Jogo.flechas.set_physics_process(false)
+	var a := Jogo.fauna.criar("cervo", j.corpo.position + Vector3(0, 0, -6))
+	a.set_physics_process(false)
+	a.vida = 7.0
+	var certo := []
+	for vez in 2:
+		var de := j.corpo.position + Vector3.UP * 1.5
+		Jogo.flechas.atirar(j, &"flecha", de, Flechas.mirar(de, a.caixa().get_center(), 1.0), 1.0)
+		for i in 60:
+			Jogo.flechas.passo(1.0 / 60.0)
+		certo.append(veio.get("flechou:cervo", 0) == vez)
+	certo.append(veio.get("matou:cervo", 0) == 1 and Jogo.progressao.feito("dica:arco"))
+	_fechar()
+	return _certo(certo)
+
 func test_escudo() -> bool:
 	await _abrir()
 	j.inventario.slots[Inventario.SEGUNDA] = {"id": &"escudo_madeira", "n": 1}

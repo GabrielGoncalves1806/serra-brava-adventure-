@@ -307,3 +307,15 @@ func test_touch_toque_rapido_nao_atira() -> bool:
 	_fechar()
 	return _certo(certo)
 
+# Na barra, o arco diz quantas flechas sobraram (tarefa L112).
+func test_a_barra_conta_as_flechas() -> bool:
+	await _abrir()
+	var certo := [p.barra.slots[0]._conta.text == "8"]
+	_tiro(1.0)
+	certo.append(p.barra.slots[0]._conta.text == "7")
+	j.inventario.slots[8] = null
+	j.inventario.slots[9] = null
+	Eventos.inventario_mudou.emit()
+	certo.append(p.barra.slots[0]._conta.text == "0")
+	_fechar()
+	return _certo(certo)

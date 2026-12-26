@@ -124,6 +124,48 @@ func test_dano_alcance_e_ritmo_sao_os_da_luta() -> bool:
 	_fechar()
 	return certo
 
+# O arco e as flechas (tarefa L112): o ritmo é o de quem solta na força toda e puxa de novo na hora; a distância, a de um tiro reto.
+func test_o_arco_e_as_flechas_fazem_o_que_dizem() -> bool:
+	await _abrir()
+	Jogo.flechas.set_physics_process(false)
+	Jogo.flechas.quebra = 0.0
+	for x in range(120, 137):
+		for z in range(90, 130):
+			Jogo.mundo.definir_bloco(Vector3i(x, 49, z), Mundo.Bloco.TERRA)
+	var certo := []
+	for id: StringName in [&"flecha", &"flecha_cobre"]:
+		var a := Jogo.fauna.criar("ogro", Vector3(128.5, 50, 118.5))
+		var antes := a.vida
+		var de := Vector3(128.5, 51.5, 126.5)
+		Jogo.flechas.atirar(j, id, de, Flechas.mirar(de, a.caixa().get_center(), 1.0), 1.0)
+		for i in 60:
+			Jogo.flechas.passo(DT)
+		certo.append(is_equal_approx(antes - a.vida, _valor(id, "Dano")))
+		Jogo.fauna.sumir(a)
+	for caso: Array in [[1.0, "Voa reto"], [0.5, "Meio puxado"]]:
+		var f := Jogo.flechas.atirar(j, &"flecha", Vector3(128.5, 51.5, 126.5), Vector3.FORWARD, caso[0])
+		for i in 200:
+			if Jogo.flechas.voando().is_empty():
+				break
+			Jogo.flechas.passo(DT)
+		certo.append(absf(126.5 - f.position.z - _valor(&"arco", caso[1])) < 1.0)
+	_na_mao(&"arco")
+	j.inventario.adicionar(&"flecha", 40)
+	var tiros := j.arco.numero
+	for i in 60 * 12:
+		if j.arco.puxada >= 1.0:
+			Input.action_release("quebrar")
+		else:
+			Input.action_press("quebrar")
+		j._physics_process(DT)
+	Input.action_release("quebrar")
+	certo.append(absf((j.arco.numero - tiros) / 12.0 - _valor(&"arco", "Ritmo")) < 0.12)
+	certo.append(_valor(&"flecha", "Volta") == 9.0 and Flechas.QUEBRA == 0.1)
+	j.inventario.adicionar(&"flecha_cobre", 5)
+	certo.append(Ficha.em_uso(&"flecha", j) == &"flecha_cobre" and Ficha.tipo(&"arco") == "arco" and Ficha.nivel(&"arco") == 0)
+	_fechar()
+	return _certo(certo)
+
 func test_o_escudo_e_o_casaco_seguram_o_que_dizem() -> bool:
 	await _abrir()
 	var certo := []
