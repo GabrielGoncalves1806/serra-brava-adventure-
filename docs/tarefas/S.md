@@ -52,3 +52,9 @@ Fazer:
 - Não deu pra copiar: avisa, e o jogo abre assim mesmo.
 Pronto quando: o teste passa.
 Não fazer: tela pra voltar pra cópia, mais de uma cópia, mudar `VERSAO`.
+
+## S6 O ogro no ícone
+Pedido em 26/12/2026: "escolhe um ícone legal". No celular o app usa o ícone padrão do Godot.
+Pode mexer: `project.godot`, `export_presets.cfg`, `assets/icone/frente.png`, `assets/icone/fundo.png`, `assets/icone/antigo.png`, `assets/icone/icone.png`, `assets/icone/frente.png.import`, `assets/icone/fundo.png.import`, `assets/icone/antigo.png.import`, `assets/icone/icone.png.import`
+Fazer: o retrato do ogro no pôr do sol, feito com o modelo do jogo, no ícone do Android (frente e fundo separados, pro corte de cada celular) e na janela do PC.
+Na mão: olhar o ícone na tela inicial do celular.
