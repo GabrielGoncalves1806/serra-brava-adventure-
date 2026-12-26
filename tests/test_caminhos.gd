@@ -133,6 +133,12 @@ func test_sempre_tem_um_proximo() -> bool:
 	Jogo.concluidos = []
 	return _certo([ruins.is_empty(), abertos.is_empty()], ruins)
 
+# Até com tudo marcado no save, inclusive o que não acaba (tarefa L87).
+func test_save_estranho_ainda_tem_proximo() -> bool:
+	var tudo: Array = _nos().map(func(n: Dictionary) -> String: return n["id"])
+	var certo := [not Caminhos.proximo("luta", tudo).is_empty(), Caminhos.estado(Caminhos.no("cacada"), tudo) == Caminhos.Estado.ABERTO]
+	return _certo(certo)
+
 func _cumprir(pr: Progressao, n: Dictionary) -> void:
 	for c: String in n["condicoes"]:
 		var a := c.get_slice("|", 0)

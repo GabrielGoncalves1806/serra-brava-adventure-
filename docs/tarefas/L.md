@@ -1240,3 +1240,10 @@ Pode mexer: `tests/rodar_testes.gd`
 Fazer:
 - Os 32 mais demorados entram primeiro na divisão, indo e voltando pelas partes. Cada arquivo continua rodando uma vez só.
 Pronto quando: as oito partes juntas rodam os mesmos testes de antes, e nenhuma passa de uns 110 s.
+
+## L87 Nem save estranho deixa o quadro vazio
+Teste: `tests/test_caminhos.gd`
+Pode mexer: `scripts/sistemas/caminhos.gd`
+Fazer:
+- O nó que não acaba nunca conta como feito, nem se o save disser. Assim, se um marco futuro transformar um nó em "sem fim", quem já tinha fechado ele continua tendo um próximo.
+Pronto quando: o teste passa.
