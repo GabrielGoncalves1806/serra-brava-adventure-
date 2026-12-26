@@ -1260,3 +1260,15 @@ Fazer:
 - Trocar de ferramenta no meio aproveita o que já se bateu.
 Pronto quando: o teste passa.
 Não fazer: mexer em dano de bicho, no que cada coisa solta, no custo das ferramentas nem no ritmo do golpe.
+
+## L89 O que resiste parece que resiste
+Ler: CONTRATOS §Régua da ferramenta, §Sons.
+Teste: `tests/test_resistencia.gd`
+Pode mexer: `scripts/jogador/rachadura.gd`, `scripts/jogador/acoes.gd`, `scripts/jogador/jogador.gd`, `scripts/mundo/lascas.gd`, `scripts/mundo/objeto_mundo.gd`, `scripts/sistemas/sons.gd`, `referencia/sons/gerar.py`, `assets/sons/racha_1.wav`, `assets/sons/racha_1.wav.import`, `assets/sons/racha_2.wav`, `assets/sons/racha_2.wav.import`, `assets/sons/resvala_1.wav`, `assets/sons/resvala_1.wav.import`, `assets/sons/resvala_2.wav`, `assets/sons/resvala_2.wav.import`, `docs/CONTRATOS.md`
+Fazer:
+- O bloco que apanha racha, e a rachadura cresce a cada golpe. Quebrou, ou ficou cinco segundos em paz, some.
+- Quanto mais golpes a coisa aguenta, mais grave soa cada um. O que a deixa por um fio também estala.
+- Ferramenta que não dá conta tine e solta faísca, em bloco e em veio, não racha nada, e o aviso diz qual serve.
+- Malha pronta, sem transparência na frente da câmera: o celular é fraco.
+Pronto quando: o teste passa, e as fotos na luz do dia e na tocha leem bem em pedra, carvão, cobre e ferro.
+Não fazer: rachar árvore e pedra solta; nelas o que diz é o balanço, a lasca e a barrinha.
