@@ -8,8 +8,8 @@ const DE_PE := {"quadril": Vector3.ZERO, "corpo": Vector3(0.1, 0, 0), "cabeca": 
 	"braco_d": Vector3(0.0, 0, -0.16), "ante_d": Vector3(-0.55, 0, 0), "porrete": Vector3(0.75, 0, 0),
 	"braco_e": Vector3(0.0, 0, 0.16), "ante_e": Vector3(-0.4, 0, 0),
 	"coxa_d": Vector3.ZERO, "canela_d": Vector3.ZERO, "coxa_e": Vector3.ZERO, "canela_e": Vector3.ZERO}
-const SENTADO := {"quadril": Vector3(0, -0.6, -0.25), "corpo": Vector3(0.1, 0, 0), "coxa_d": Vector3(-1.62, 0.42, 0), "canela_d": Vector3(0.42, 0, 0),
-	"coxa_e": Vector3(-1.62, -0.42, 0), "canela_e": Vector3(0.42, 0, 0), "braco_d": Vector3(-0.25, 0, -0.42), "ante_d": Vector3(-0.35, 0, 0), "porrete": Vector3(0.45, -0.35, 0),
+const SENTADO := {"quadril": Vector3(0, -0.6, -0.25), "corpo": Vector3(0.1, 0, 0), "coxa_d": Vector3(-1.62, -0.38, 0), "canela_d": Vector3(0.42, 0, 0),
+	"coxa_e": Vector3(-1.62, 0.38, 0), "canela_e": Vector3(0.42, 0, 0), "braco_d": Vector3(-0.25, 0, -0.42), "ante_d": Vector3(-0.35, 0, 0), "porrete": Vector3(0.45, -0.35, 0),
 	"braco_e": Vector3(-0.55, 0, 0.2), "ante_e": Vector3(-0.75, 0, -0.3)}
 
 var _agora: Dictionary = DE_PE.duplicate()

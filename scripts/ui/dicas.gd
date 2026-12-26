@@ -36,6 +36,7 @@ const REPAROU := 24.0  # m
 const NOITE := "Os lobos têm medo de fogo. Fique perto de uma fogueira"
 const CAVERNA := "Minério só tem em caverna. Procure um arco de pedra e leve uma tocha"
 const FORNALHA := "Abra a fornalha: minério em Fundir, madeira ou carvão no Fogo. Ela trabalha sozinha"
+const FUMACA := "Tem fumaça subindo na serra, pro %s. Alguma coisa enorme mora lá"
 const DENTRO := 3.0  # metros de rocha em cima: já entrou
 
 var jogador: Jogador
@@ -43,6 +44,7 @@ var _texto := Jornada.texto("", 21 if Toque.usando else 17, Color.WHITE)
 var _olhar_em := 0.0
 var _comeco := Vector3.INF
 var _me_encaram := false
+var _fumaca_por := 25.0  # s que ainda fala da fumaça
 
 func _init(dono: Jogador) -> void:
 	jogador = dono
@@ -87,6 +89,8 @@ func _qual() -> String:
 		return CAVERNA
 	if _falta_fundir():
 		return FORNALHA
+	if _falta_ver_o_ogro():
+		return FUMACA % Jogo.covil.pra_que_lado(jogador.corpo.position)
 	for p: Array in PASSOS:
 		if Jogo.progressao.feito("dica:" + p[0]):
 			continue
@@ -141,6 +145,14 @@ func _falta_fundir() -> bool:
 	var pr := Jogo.progressao
 	return pr.feito("construiu:fornalha") and not pr.feito("fabricou:lingote_cobre|fabricou:lingote_estanho|fabricou:lingote_ferro") \
 		and [&"cobre", &"estanho", &"ferro"].any(func(m: StringName) -> bool: return jogador.inventario.contar(m) >= 2)
+
+# Com a primeira espada na mão, até chegar perto dele. Só aparece um tempo por partida aberta, pra não ficar na tela pra sempre.
+func _falta_ver_o_ogro() -> bool:
+	var c := Jogo.covil
+	if c == null or c.visto or not c.em_casa() or c.lugar == Vector3.INF or Jogo.fauna == null or not Acoes.so_luta(jogador.mao()):
+		return false
+	_fumaca_por -= OLHA_A_CADA
+	return _fumaca_por > 0
 
 func _cumpriu(id: String) -> bool:
 	var pr := Jogo.progressao

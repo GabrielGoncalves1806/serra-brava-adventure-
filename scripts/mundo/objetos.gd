@@ -47,6 +47,10 @@ func ver_ate(miudo: float, fundo: float) -> void:
 func terminar() -> void:
 	_montar_ate(INF)
 
+# As árvores e pedras da ilha inteira já estão no lugar?
+func montado() -> bool:
+	return _fila.falta.is_empty()
+
 func _montar_ate(longe: float) -> void:
 	var c := _fila.proximo(longe)
 	while c != PertoPrimeiro.NENHUM:

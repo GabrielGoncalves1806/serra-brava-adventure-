@@ -267,6 +267,18 @@
     "desc": "Ilumina bem mais longe que a tocha, em qualquer das mãos ou na parede. O cristal nasce no fundo das cavernas"
   },
   {
+    "id": "pele",
+    "saida": "pele",
+    "qtd": 3,
+    "custo": {
+      "couro_ogro": 1
+    },
+    "estacao": "",
+    "requer_objetivo": "",
+    "exige": null,
+    "desc": "Corta um couro de ogro em três peles comuns. Só ele tem esse couro: pense antes"
+  },
+  {
     "id": "casaco",
     "saida": "casaco",
     "qtd": 1,

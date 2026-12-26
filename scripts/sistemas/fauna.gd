@@ -122,8 +122,10 @@ func _ao_morrer(quem: Animal) -> void:
 				outro.lider = true
 				break
 
-# Onde lobo anda: em qualquer lugar de noite, e na mata e na serra sempre.
+# Onde lobo anda: em qualquer lugar de noite, e na mata e na serra sempre. Perto do ogro, nunca.
 func terra_de_lobo(p: Vector3) -> bool:
+	if Jogo.covil != null and Jogo.covil.perto(p, Covil.LONGE_DE_LOBO):
+		return false
 	return Relogio.e_noite() or _mundo.bioma(p) in [Terreno.Bioma.MATA, Terreno.Bioma.SERRA]
 
 # Lobo da noite que passou do que cabe de dia.

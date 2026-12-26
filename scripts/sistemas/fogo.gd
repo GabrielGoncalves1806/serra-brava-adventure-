@@ -121,6 +121,30 @@ func _mostrar() -> void:
 func _process(_dt: float) -> void:
 	_luz.light_energy = _forca * (1.0 + _treme * (0.2 * sin(Jogo.tempo * 11.0) + 0.1 * sin(Jogo.tempo * 23.0)))
 
+# A coluna que sobe uns 25 m e se vê de longe, por cima da neblina: poucas bolas, grandes.
+func fumaca_de_longe() -> void:
+	_sumir_de_longe()
+	var p := _particulas(Vector3(0, 1.6, 0), 20, 10.0, SphereMesh.new(), [[0.0, 0.5], [1.0, 2.0]])
+	p.mesh.radius = 0.95
+	p.mesh.height = 1.5
+	p.mesh.radial_segments = 7
+	p.mesh.rings = 4
+	p.scale_amount_min = 0.7
+	p.scale_amount_max = 1.2
+	p.spread = 4.0
+	p.gravity = Vector3(0.10, 0.02, 0.05)
+	p.initial_velocity_min = 1.7
+	p.initial_velocity_max = 2.0
+	p.color_ramp = Gradient.new()
+	p.color_ramp.offsets = PackedFloat32Array([0.0, 0.1, 0.6, 1.0])
+	p.color_ramp.colors = PackedColorArray([Color(0.42, 0.41, 0.42, 0.0), Color(0.42, 0.41, 0.42, 0.55), Color(0.62, 0.62, 0.65, 0.4), Color(0.75, 0.76, 0.8, 0.0)])
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.vertex_color_use_as_albedo = true
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.disable_fog = true
+	p.mesh.material = mat
+
 func _faisca(onde: Vector3) -> void:
 	var p := _particulas(onde, 9, 1.2, BoxMesh.new(), [[0.0, 1.0], [1.0, 0.0]])
 	p.mesh.size = Vector3.ONE * 0.022
