@@ -14,14 +14,18 @@ Feito em [Godot](https://godotengine.org) 4.7, com GDScript tipado e sem plugins
 |---|---|
 | ![O ogro da serra levantando o porrete](docs/fotos/ogro.jpg) | ![Goblins em volta da fogueira, no fundo da caverna](docs/fotos/goblins.jpg) |
 | **Luta que se lê.** Todo inimigo avisa antes de bater. Dá pra rolar, defender e aparar. O ogro mora na serra. | **Cavernas com dono.** Os goblins vivem em bando no fundo delas, em volta do fogo. |
-| ![As três armaduras: couro com capuz de lobo, ferro de crista azul e pele de ogro](docs/fotos/armaduras.jpg) | ![A jornada aberta na aba Luta, com as quests ligadas](docs/fotos/jornada.jpg) |
-| **Armadura com cara própria.** Couro, ferro e pele de ogro, cada uma com o seu desenho e o quanto segura. | **Jornada.** Seis caminhos de quests que mostram o próximo passo sem trancar nada. |
+| ![As três armaduras: couro com capuz de lobo, ferro de crista azul e pele de ogro](docs/fotos/armaduras.jpg) | ![De armadura de couro, puxando o arco no campo, com um cervo atrás](docs/fotos/arco.jpg) |
+| **Armadura com cara própria.** Couro, ferro e pele de ogro, cada uma com o seu desenho e o quanto segura. | **Arco e flecha.** Segure pra puxar, solte pra atirar. A flecha faz curva, finca onde bate e volta pra mochila. |
 | ![Cristais de cobre e de carvão na parede, à luz da tocha](docs/fotos/cristais.jpg) | ![Linha de produção com gerador, esteiras e serraria](docs/fotos/fabrica.jpg) |
 | **Minério de verdade.** Carvão, cobre, estanho e ferro saem da rocha em cristais. Ferramenta melhor se sente no primeiro bloco. | **Automação.** Roda d'água, gerador, fios, esteiras, serraria e fornalha elétrica trabalhando sozinhos. |
 | ![Casa de dois andares com as janelas acesas de noite](docs/fotos/casa.jpg) | ![Barco a remo no mar, com a ilha ao fundo](docs/fotos/barco.jpg) |
 | **Sua casa, do seu jeito.** Bloco por bloco: o pilar, a viga e o telhado inclinado nascem sozinhos, em qualquer planta. | **Mar aberto.** Outras ilhas pra alcançar remando. |
 | ![A mata fechada](docs/fotos/mata.jpg) | ![A serra coberta de neve](docs/fotos/serra.jpg) |
 | **Mata, pântano e campo,** em ilhas geradas por semente, com lobo, javali, cervo e coelho. | **A serra,** onde o frio cobra um casaco. |
+
+![A jornada aberta na aba Luta, com as quests ligadas](docs/fotos/jornada.jpg)
+
+**Jornada.** Seis caminhos de quests que mostram o próximo passo sem trancar nada.
 
 E mais: horta e pomar, bichos que notam você antes de atacar, mapa com marcador, e ruínas com páginas de um diário.
 
@@ -46,7 +50,7 @@ godot --path . -- --toque
 |---|---|
 | W A S D | anda |
 | Espaço / Shift | pula e nada / corre |
-| Clique esquerdo | bate, quebra e usa |
+| Clique esquerdo | bate, quebra e usa; segurado, puxa o arco |
 | Clique direito | coloca, ou defende com o escudo |
 | C | rola |
 | E | pega e mexe |
@@ -57,7 +61,7 @@ Tudo se troca em Opções > Controles. Também joga com controle e no toque.
 
 ## Pra onde vai
 
-Dungeons com chaves e chefe, arco e flecha, e bichos novos. O plano está em [docs/ROADMAP.md](docs/ROADMAP.md).
+Dungeons com chaves e chefe, e bichos novos. O plano está em [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Licença
 
