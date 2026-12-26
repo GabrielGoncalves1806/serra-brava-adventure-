@@ -20,6 +20,7 @@ var _alagados: Dictionary = {}  # Vector3i com terra embaixo e corrente em cima
 var _fila := PertoPrimeiro.new()
 var _aqui := PertoPrimeiro.NENHUM
 var _de_sobra: Array[Vector2i] = []
+var _solta := true
 static var _vento: ShaderMaterial
 static var _ate := 80.0   # até onde tem mato
 static var _quanto := 1.0 # 1 = todo o mato
@@ -74,6 +75,8 @@ func _process(_dt: float) -> void:
 	var c := _fila.proximo(longe)
 	if c != PertoPrimeiro.NENHUM:
 		_refazer(c)
+	if not _solta:
+		return
 	var onde := PertoPrimeiro.de_onde()[0]
 	if Mundo.pedaco(floori(onde.x), floori(onde.y)) != _aqui:
 		_aqui = Mundo.pedaco(floori(onde.x), floori(onde.y))
@@ -96,7 +99,9 @@ func ver_ate(metros: float, quanto := 1.0) -> void:
 			g.visibility_range_end = metros + SOBRA
 			_ralear(g.multimesh)
 
+# Tudo, e daí em diante nada sai da memória.
 func terminar() -> void:
+	_solta = false
 	_montar_ate(INF)
 
 func _montar_ate(longe: float) -> void:
@@ -163,7 +168,7 @@ func _chao(x: int, z: int) -> int:
 			y -= 1
 	if y == 0 or not _mundo.bloco(Vector3i(x, y - 1, z)) in COM_MATO:
 		return -1
-	return -1 if _mundo.ocupados.has(Vector3i(x, y, z)) else y
+	return -1 if _mundo.tem_coisa(Vector3i(x, y, z)) else y
 
 # A sorte sai da coluna: mexer num bloco não embaralha o mato do lado.
 func _plantar(x: int, y: int, z: int, lugares: Array[Array]) -> void:

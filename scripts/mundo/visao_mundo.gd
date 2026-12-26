@@ -4,8 +4,10 @@ class_name VisaoMundo
 
 const CHUNKS := Mundo.TAM.x / Mundo.CHUNK  # por lado, na ilha de casa
 const POR_QUADRO := 3       # sem linhas paralelas
-const EM_PARALELO := 2      # pedaços sendo calculados fora da linha principal
+const EM_PARALELO := 4      # pedaços sendo calculados fora da linha principal
+const POR_QUADRO_US := 2500 # e quanto do quadro se gasta com eles: um celular fraco faz um passo por vez
 const SOLTA_POR_QUADRO := 3
+const EMBAIXO_DELE := 24.0  # m
 const MAIS_LONGE := 190.0   # m: daqui pra lá a neblina já fechou, em qualquer qualidade
 # Quanto cada bioma puxa a cor da grama; 1 = a do campo.
 const TINTAS := {
@@ -65,7 +67,9 @@ func refazer_tudo() -> void:
 func material_agua() -> ShaderMaterial:
 	return _mar
 
+# Tudo, e daí em diante nada sai da memória.
 func terminar() -> void:
+	_ate = INF
 	_montar_ate(INF)
 
 # O que está em volta de quem joga, já.
@@ -73,6 +77,8 @@ func terminar_perto() -> void:
 	_montar_ate(PertoPrimeiro.PERTO)
 
 func _montar_ate(longe: float) -> void:
+	while _colher(true):  # os que já estavam sendo calculados não estão mais na fila
+		pass
 	var c := _fila.proximo(longe)
 	while c != PertoPrimeiro.NENHUM:
 		_refazer(Vector3i(c.x, 0, c.y))
@@ -102,9 +108,12 @@ func _process(_dt: float) -> void:
 		var c: Vector3i = _molhados.keys()[0]
 		_molhados.erase(c)
 		_refazer_agua(c)
+	if _fila.falta.has(_onde()):  # acordou ou caiu em outro canto da ilha: o chão embaixo dele não espera a vez
+		_montar_ate(EMBAIXO_DELE)
 	if _paralelo:
-		if not _colher() and _fazendo.size() < EM_PARALELO:  # um quadro calcula, outro mostra
-			_semear()
+		var comeco := Time.get_ticks_usec()
+		while Time.get_ticks_usec() - comeco < POR_QUADRO_US and (_colher() or _semear()):
+			pass
 	else:
 		for i in POR_QUADRO:
 			var c := _fila.proximo(_ate)
@@ -114,22 +123,24 @@ func _process(_dt: float) -> void:
 	_soltar_longe()
 	luz.mostrar()
 
-func _semear() -> void:
-	var c := _fila.proximo(_ate)
+# Manda mais um pra ser calculado. Devolve se tinha.
+func _semear() -> bool:
+	var c := _fila.proximo(_ate) if _fazendo.size() < EM_PARALELO else PertoPrimeiro.NENHUM
 	if c == PertoPrimeiro.NENHUM:
-		return
+		return false
 	var onde := Vector3i(c.x, 0, c.y)
 	var blocos := MalhaChunk.janela(mundo, onde)
 	var tetos := luz.por(c)
 	var conta := {"tetos": tetos, "funda": Malha.new(), "velha": false}
 	conta["tarefa"] = WorkerThreadPool.add_task(func() -> void: conta["malha"] = MalhaChunk.faces(blocos, onde, tetos, conta["funda"]))
 	_fazendo[onde] = conta
+	return true
 
-# Mostra um que ficou pronto. Se mexeram nele enquanto isso, a conta não vale mais.
-func _colher() -> bool:
+# Mostra um que ficou pronto. Se mexeram nele enquanto isso, a conta não vale mais. espera = pega um mesmo que ainda não esteja.
+func _colher(espera := false) -> bool:
 	for c: Vector3i in _fazendo:
 		var conta: Dictionary = _fazendo[c]
-		if not WorkerThreadPool.is_task_completed(conta["tarefa"]):
+		if not espera and not WorkerThreadPool.is_task_completed(conta["tarefa"]):
 			continue
 		WorkerThreadPool.wait_for_task_completion(conta["tarefa"])
 		_fazendo.erase(c)

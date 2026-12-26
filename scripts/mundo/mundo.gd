@@ -32,7 +32,7 @@ var ocupados: Dictionary = {}    # Vector3i -> ObjetoMundo (árvore, cerca, grav
 var biomas := PackedByteArray()  # Terreno.Bioma de cada coluna, x + z * TAM.x
 var rio: Dictionary = {}         # Vector2i(x, z) -> Vector2i da correnteza, como o gerador fez
 var topo := PackedByteArray()    # Terreno.topo da ilha de casa: y do bloco de cima quando ela nasceu; 0 = água
-var longe := Callable()          # (célula) -> bool: tem árvore ou pedra ali, ainda não montada por estar longe? Quem sabe é o Objetos
+var ausente := Callable()        # (célula) -> tipo do que nasceu ali e não está montado, por estar longe, ou "". Quem sabe é o Objetos
 var fora := Arredores.new()      # o resto do mundo
 var mexidas: Dictionary = {}     # Vector2i da coluna -> true: nela o topo de quando nasceu já não vale
 var _base := PackedByteArray()
@@ -265,7 +265,12 @@ func barra_mesmo_longe(p: Vector3i) -> bool:
 	return barra(p) or segura_de_longe(p)
 
 func segura_de_longe(p: Vector3i) -> bool:
-	return longe.is_valid() and longe.call(p)
+	var tipo: String = ausente.call(p) if ausente.is_valid() else ""
+	return tipo != "" and ObjetoMundo.TIPOS[tipo].has("altura")
+
+# Tem alguma coisa nesta célula, montada ou não?
+func tem_coisa(p: Vector3i) -> bool:
+	return ocupados.has(p) or ausente.is_valid() and ausente.call(p) != ""
 
 # Segura o que se apoia, tapa a câmera e para o golpe: bloco ou peça da casa.
 func firme(p: Vector3i) -> bool:

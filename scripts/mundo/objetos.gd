@@ -33,7 +33,7 @@ var _na_frente: Dictionary = {}  # árvores transparentes agora, ou voltando ao 
 
 func montar(mundo: Mundo, semente: int, tudo := true) -> void:
 	_mundo = mundo
-	mundo.longe = segura_de_longe
+	mundo.ausente = ausente
 	add_to_group("persistente")
 	add_child(bosque)
 	pomar.montar(mundo)
@@ -127,13 +127,14 @@ func _soltar(c: Vector2i) -> void:
 		o.guardar()
 	_fila.pedir(c)
 
-# Nesta célula tem árvore, pedra ou veio que não está montado por estar longe?
-func segura_de_longe(p: Vector3i) -> bool:
+# O tipo do que existe nesta célula e ainda não está montado, ou "".
+func ausente(p: Vector3i) -> String:
 	for y in ALTO:
 		var i := Mundo.indice(p - Vector3i(0, y, 0))
 		if _originais.has(i) and not _vivos.has(i) and not _removidos.has(i):
-			return int(ObjetoMundo.TIPOS[_originais[i]["tipo"]].get("altura", 0)) > y
-	return false
+			var tipo: String = _originais[i]["tipo"]
+			return tipo if int(ObjetoMundo.TIPOS[tipo].get("altura", 1)) > y else ""
+	return ""
 
 func _vivos_de(c: Vector2i) -> Array:
 	return _por_chunk.get(c, []).map(func(i: int) -> ObjetoMundo: return _vivos.get(i)).filter(func(o: ObjetoMundo) -> bool: return o != null) + pomar.no_chunk(c)
