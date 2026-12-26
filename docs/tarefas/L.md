@@ -1482,3 +1482,18 @@ Fazer:
 - No máximo 12 fincadas na cena: a mais velha vai pro montinho da vizinha, sem sumir nenhuma.
 Pronto quando: o teste passa, e nas fotos ela está fincada em madeira, pedra e bicho, sem boiar nem sumir dentro.
 Não fazer: puxar o arco, pose, som novo, receita, ficha, quest, nem mudar o que o bicho faz ao levar uma.
+
+## L109 Puxar e soltar, nos quatro jeitos de jogar
+A referência é o Minecraft: segura pra puxar, solta pra atirar.
+Ler: CONTRATOS §Flechas, §CameraRig, §Escudo, §Rolamento, §Pessoa, §Teclas.
+Teste: `tests/test_arco.gd`
+Pode mexer: `scripts/jogador/arco.gd`, `scripts/jogador/arco.gd.uid`, `tests/test_arco.gd.uid`, `scripts/jogador/jogador.gd`, `scripts/jogador/escudo.gd`, `scripts/nucleo/pedidos.gd`, `scripts/nucleo/comandos.gd`, `scripts/ui/toque.gd`, `scripts/ui/toque_direto.gd`, `scripts/ui/mira_do_arco.gd`, `scripts/ui/mira_do_arco.gd.uid`, `scripts/ui/barra.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Com o arco na mão, segurar o botão de bater puxa, e soltar atira. Leva 0,9 s até a força toda. Soltou cedo demais, a flecha fica. Puxando se anda devagar e não se corre.
+- Vai a primeira flecha da mochila, na ordem dos lugares. Sem nenhuma, um aviso diz.
+- Colocar, defender, rolar, trocar de item e abrir uma tela largam a puxada, sem gastar flecha. O escudo continua no braço: puxando ele não protege, e levantar larga a puxada.
+- No mouse, a flecha sai pra onde a cruz aponta, sem ajuda nenhuma. No dedo e no controle, se tem bicho perto da mira, ou pra contar a queda, ela entorta uns poucos graus, e só. De cima, ela vai onde está o cursor.
+- No split, o botão de ação puxa, e arrastar mira. No touch, segurar o dedo em cima do alvo puxa, arrastar leva só a mira, e na beirada da tela a câmera gira.
+- Um anel em volta da mira, ou do dedo, enche com a puxada e fica dourado quando chega na força toda.
+Pronto quando: o teste passa, e um roteiro acerta e erra um alvo nos quatro jeitos.
+Não fazer: pose, modelo na mão, som novo, receita, ficha, quest, nem mudar o que o bicho faz ao levar uma.
