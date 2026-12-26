@@ -1673,3 +1673,15 @@ Fazer:
 - Mora em qualquer lugar. Na sala de uma dungeon não sai da `cerca`, e se levanta sozinho.
 Pronto quando: os testes passam.
 Não fazer: decidir onde ele nasce (L124), quest.
+
+## L124 Onde moram: as salas que os goblins deixaram
+Ler: CONTRATOS §Goblin (Tocas), §Morcego, §Golem, §Cavernas.
+Teste: `tests/test_breu.gd`, `tests/test_tocas.gd`
+Pode mexer: `scripts/sistemas/breu.gd`, `scripts/sistemas/breu.gd.uid`, `tests/test_breu.gd.uid`, `scripts/sistemas/tocas.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Nas salas de caverna em que não mora goblin: golem nas de baixo, de costas pra uma parede e com o minério daquele andar; trio de morcegos no teto das outras. Sempre nas mesmas, em cada ilha, e toda ilha com caverna tem ao menos um de cada.
+- As regras são as das tocas: longe da entrada, nascem fora da vista, luz acesa ou construção na sala impede, em lugar selado de dungeon ninguém nasce, quem caiu volta em 3 dias, e o save lembra.
+- Contando goblin, morcego e golem, nunca mais de 8 vivos; no máximo 3 morcegos e 1 golem.
+- Goblin nenhum muda de sala, e partida em que ninguém caiu grava igual à de antes.
+Pronto quando: os testes passam, e minerando com tocha o tempo em paz e o dano por minuto ficam perto do que eram (medido com roteiro, antes e agora).
+Não fazer: quest.
