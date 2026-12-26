@@ -1272,3 +1272,18 @@ Fazer:
 - Malha pronta, sem transparência na frente da câmera: o celular é fraco.
 Pronto quando: o teste passa, e as fotos na luz do dia e na tocha leem bem em pedra, carvão, cobre e ferro.
 Não fazer: rachar árvore e pedra solta; nelas o que diz é o balanço, a lasca e a barrinha.
+
+## L90 A ficha do item
+Do dono, em 26/12/2026: "a gente tem que conseguir ver melhor o dano das armas e defesas, nivel das ferramentas".
+Ler: CONTRATOS §Régua da ferramenta, §Régua do dano, §Tamanhos, §Inventario.
+Teste: `tests/test_ficha.gd`, `tests/test_dano.gd`, `tests/test_dicas_e_teclas.gd`, `tests/test_dica_da_fornalha.gd`
+Pode mexer: `scripts/itens/ficha.gd`, `scripts/ui/ficha_do_item.gd`, `scripts/ui/slot.gd`, `scripts/ui/grade_itens.gd`, `scripts/ui/mochila.gd`, `scripts/ui/tela_maquina.gd`, `scripts/ui/cartao_receita.gd`, `scripts/ui/ficha_do_no.gd`, `scripts/jogador/golpe.gd`, `data/receitas.json`, `data/objetivos.json`, `docs/CONTRATOS.md`
+Fazer:
+- Arma: dano, ritmo e alcance. Ferramenta: em quantos golpes quebra cada coisa, e o que ela não quebra. Escudo e casaco: quanto seguram. Qualquer item: pra que serve.
+- Seta verde ou vermelha do lado de cada número, perto do que a pessoa usa: o da mão ou do braço, ou o melhor do mesmo tipo que ela carrega.
+- No PC e no controle, a ficha segue o cursor em cima do slot, na mochila, no baú e na máquina. No dedo, que não passa por cima, tocar pega o item: a ficha fica no lugar do boneco enquanto ele está na mão, e no baú vira uma linha no alto.
+- Na Oficina e na jornada os números estão no próprio cartão, sem gesto nenhum.
+- Todo número sai de onde o jogo tira. A ficha não tem conta própria.
+Pronto quando: o teste passa: ele bate, luta e defende, e compara com o que a ficha diz.
+Na mão: abra a mochila, o baú, a Oficina e a jornada com cada jeito de jogar.
+Não fazer: marca no ícone (L91), número na luta (L92), mudar dano, ritmo ou alcance.

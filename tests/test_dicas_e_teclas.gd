@@ -94,10 +94,10 @@ func test_o_balao_e_a_barra_seguem_a_troca() -> bool:
 	Controle.usando = true
 	certo.append(Teclas.dizer(Barra.ACAO) == "A · ")
 	Controle.usando = false
-	p.mochila._descrever(&"")
+	p.mochila.abrir()
 	certo.append(p.mochila._dica.text.contains("Z") and not p.mochila._dica.text.contains("1 a 6"))
 	Teclas.voltar_ao_padrao()
-	p.mochila._descrever(&"")
+	p.mochila._atualizar()
 	certo.append(p.mochila._dica.text.contains("1 a 6"))
 	_fechar()
 	return _certo(certo)

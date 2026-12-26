@@ -62,17 +62,3 @@ func test_quantas_pancadas_a_pessoa_aguenta() -> bool:
 				certo = false
 	# a chifrada avisa mais que o bote: tem que doer mais
 	return certo and Animal.ESPECIES["javali"]["golpe"]["dano"] > Animal.ESPECIES["lobo"]["golpe"]["dano"]
-
-func test_a_mochila_diz_quanto_a_arma_tira() -> bool:
-	var p: Principal = load("res://scenes/principal.tscn").instantiate()
-	Engine.get_main_loop().root.add_child(p)
-	await Engine.get_main_loop().process_frame
-	var certo := true
-	for caso: Array in [[&"espada_cobre", "Dano em bicho: 4"], [&"machado4", "Dano em bicho: 3,5"], [&"pedra", ""], [&"escudo_ferro", ""]]:
-		p.mochila._descrever(caso[0])
-		var texto: String = p.mochila._dica.text
-		if (caso[1] != "" and not texto.contains(caso[1])) or (caso[1] == "" and texto.contains("Dano")):
-			print(caso[0], ": ", texto)
-			certo = false
-	p.free()
-	return certo

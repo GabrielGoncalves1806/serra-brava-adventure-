@@ -44,10 +44,8 @@ func test_a_mochila_diz_o_que_queima() -> bool:
 	await _abrir()
 	var certo := []
 	for id: StringName in [&"madeira", &"carvao", &"carvao_pedra"]:
-		p.mochila._descrever(id)
-		certo.append(p.mochila._dica.text.contains("fornalha") and p.mochila._dica.text.contains("gerador"))
-	p.mochila._descrever(&"pedra")
-	certo.append(not p.mochila._dica.text.contains("gerador"))
+		certo.append(Ficha.serve(id).contains("fornalha") and Ficha.serve(id).contains("gerador"))
+	certo.append(not Ficha.serve(&"pedra").contains("gerador"))
 	_fechar()
 	if certo.has(false):
 		print(certo)
