@@ -16,7 +16,7 @@ static func todos(tela: Vector2, modo: int) -> Dictionary:
 	var touch := modo == 1  # os dois que ficam vão pro canto dos que somem
 	var meio := {"agir": agir, "pular": agir if touch else agir + Vector2(-150, -75),
 		"rolar": agir + (Vector2(-128, -18) if touch else Vector2(-268, -110)),
-		"defender": agir + (Vector2(-187, 78) if touch else Vector2(-150, 62)),  # embaixo, na curva do dedão
+		"defender": agir + (Vector2(-208, 62) if touch else Vector2(-150, 62)),  # embaixo, na curva do dedão
 		"quebrar": agir + Vector2(-35, -165), "girar": agir + (Vector2(0, -135) if touch else Vector2(-165, -205)),
 		"direcional": Vector2(m + 122, tela.y - 164), "mochila": Vector2(tela.x / 2.0 + 330, tela.y - 67),
 		"pausa": Vector2(tela.x - m - 40, 56), "camera": Vector2(tela.x - m - 132, 56),
