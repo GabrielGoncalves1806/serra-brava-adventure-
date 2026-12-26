@@ -1497,3 +1497,16 @@ Fazer:
 - Um anel em volta da mira, ou do dedo, enche com a puxada e fica dourado quando chega na força toda.
 Pronto quando: o teste passa, e um roteiro acerta e erra um alvo nos quatro jeitos.
 Não fazer: pose, modelo na mão, som novo, receita, ficha, quest, nem mudar o que o bicho faz ao levar uma.
+
+## L110 O corpo puxando o arco, nas duas câmeras, e o som
+Ler: CONTRATOS §Arco, §Vestuario, §Modelo de arma e ferramenta, §Escudo.
+Teste: `tests/test_pose_de_arco.gd`, `tests/test_vestuario.gd`, `tests/test_armas_na_mao.gd`, `tests/test_mao_no_lugar.gd`
+Pode mexer: `scripts/jogador/pose_de_arco.gd`, `scripts/jogador/pose_de_arco.gd.uid`, `scripts/jogador/corda.gd`, `scripts/jogador/corda.gd.uid`, `tests/test_pose_de_arco.gd.uid`, `scripts/jogador/boneco.gd`, `scripts/jogador/pose_de_descanso.gd`, `scripts/jogador/mao_de_perto.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/arco.gd`, `scripts/sistemas/flechas.gd`, `scripts/sistemas/sons.gd`, `referencia/sons/gerar.py`, `assets/sons/estica_1.wav`, `assets/sons/estica_1.wav.import`, `assets/sons/solta_corda_1.wav`, `assets/sons/solta_corda_1.wav.import`, `assets/sons/solta_corda_2.wav`, `assets/sons/solta_corda_2.wav.import`, `assets/sons/crava_1.wav`, `assets/sons/crava_1.wav.import`, `assets/sons/crava_2.wav`, `assets/sons/crava_2.wav.import`, `assets/modelos/arco_puxado.glb`, `referencia/modelos/arco_puxado.json`, `docs/CONTRATOS.md`
+Fazer:
+- De lado, a direita segura o arco na frente e a esquerda puxa a corda até o queixo. A vara verga, a corda faz o V até a mão, e a flecha passa do lado do rosto. Mirando pro alto e pro chão, o corpo acompanha.
+- Depois do tiro a mão da corda abre pra trás, e os dois braços voltam pro lugar. Parado, o arco pende do lado do corpo, pego pelo meio.
+- O escudo continua no braço da corda, por fora dele. A tocha some da mão enquanto se puxa, e a luz fica.
+- Na 1ª pessoa aparecem as duas mãos, com a flecha à vista, sem tapar a cruz nem o alvo. A lente fecha um décimo na força toda, menos no modo touch.
+- Três sons: a madeira rangendo, a corda soltando e a ponta entrando.
+Pronto quando: os testes passam, e nas fotos de frente, de lado e de costas, com cada armadura, com e sem escudo, nada atravessa nada.
+Não fazer: receita, ficha, quest, nem mudar o que o bicho faz ao levar uma.

@@ -5,7 +5,7 @@ extends RefCounted
 const NA_MAO := {
 	&"machado1": [0.87, .125, .17], &"machado2": [0.85, .125, .17], &"machado3": [0.87, .125, .17], &"machado4": [0.91, .125, .17],
 	&"picareta1": [0.88, .125, .17], &"picareta2": [0.86, .125, .17], &"picareta3": [0.86, .125, .17], &"picareta4": [0.86, .125, .17],
-	&"enxada": [0.95, .125, .24], &"lanca": [1.73, .45, .14], &"tocha": [0.98, .2, .24],
+	&"arco": [1.28, .64, .64], &"enxada": [0.95, .125, .24], &"lanca": [1.73, .45, .14], &"tocha": [0.98, .2, .24],
 	&"espada_cobre": [0.84, .125, .15], &"espada_bronze": [0.97, .125, .15], &"espada_ferro": [1.13, .125, .15]}
 
 func test_cada_uma_com_o_seu_desenho() -> bool:
@@ -24,7 +24,7 @@ func test_a_mao_fecha_no_cabo() -> bool:
 	var certo := true
 	for id: StringName in NA_MAO:
 		for k in [1, 2]:
-			var corte := _corte(Modelos.item(id), NA_MAO[id][k])
+			var corte := _corte(Modelos.malha("arco_puxado") if id == &"arco" else Modelos.item(id), NA_MAO[id][k])  # o arco, sem a corda
 			var fora := corte.get_center().length()
 			if fora > 0.012 or corte.size.x < 0.035 or maxf(corte.size.x, corte.size.y) > 0.09:
 				print(id, " a ", NA_MAO[id][k], " m: cabo a ", fora, " do lugar, com ", corte.size)

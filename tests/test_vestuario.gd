@@ -113,6 +113,23 @@ func _posar(b: Boneco, olha: Callable) -> void:
 	for k in 20:
 		b.animar(DT / 10.0, false, false, 0.0)
 		olha.call("abre a guarda")
+	# puxa e solta o arco: pra frente, pro alto e pro chão (tarefa L110)
+	b.arco = Arco.new(null)
+	for sobe: float in [0.0, 0.7, -0.6]:
+		b.arco._rumo = Vector3(0, sobe, 1).normalized()
+		b.arco.flecha = &"flecha"
+		for k in 70:
+			b.arco.puxada = minf(1.0, (k + 1) / 54.0)
+			b.animar(DT, false, false, 0.0)
+			olha.call("puxa o arco")
+		b.arco.puxada = 0.0
+		b.arco.solto = 0.0
+		b.arco.numero += 1
+		for k in 40:
+			b.arco.solto += DT
+			b.animar(DT, k > 30, false, 0.0)
+			olha.call("solta o arco")
+	b.arco = null
 	b.rola.numero += 1
 	for k in 40:
 		b.animar(DT, true, false, 0.0)
