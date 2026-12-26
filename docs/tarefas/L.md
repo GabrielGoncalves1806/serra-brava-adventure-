@@ -660,8 +660,9 @@ Não fazer: música de luta, golpe novo.
 Achar o lugar do ogro levava 69 ms no Mac, uma vez por partida: no celular vira um engasgo.
 Ler: CONTRATOS §Ogro.
 Teste: `tests/test_covil.gd`
-Pode mexer: `scripts/sistemas/covil.gd`
+Pode mexer: `scripts/sistemas/covil.gd`, `scripts/sistemas/fogo.gd`
 Fazer:
 - A mesma escolha, lendo a altura do `Terreno` em vez de medir cada coluna, e olhando de perto só os 40 melhores.
+- Derrotado, só o fogo apaga: a lenha, os ossos e o tronco ficam.
 Pronto quando: o teste passa, e a escolha cai pra menos da metade do tempo.
 Não fazer: mudar a regra de onde ele mora.

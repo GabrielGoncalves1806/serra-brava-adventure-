@@ -87,6 +87,8 @@ func test_derrotado_demora_dias_e_o_save_lembra() -> bool:
 		_limpar()
 		return false
 	c.ogro.apanhar(9999.0, Vector3.ZERO)
+	_passar(1.0)
+	var apagou := not c._fogo._aceso and c._acampamento.visible and not c.aquece(c.lugar)
 	var dia: float = Dados.const_("dia_segundos")
 	_longe_dele(68.0)
 	Jogo.tempo += dia * (Covil.DIAS - 0.5)
@@ -102,7 +104,7 @@ func test_derrotado_demora_dias_e_o_save_lembra() -> bool:
 	Jogo.tempo += dia
 	_passar(3.0)
 	var voltou: bool = c.ogro != null and c.ogro.vida == c.ogro.vida_cheia()
-	var certo := Covil.DIAS >= 3 and ainda_nao and na_antiga and lembra and voltou
+	var certo := Covil.DIAS >= 3 and apagou and c._fogo._aceso and ainda_nao and na_antiga and lembra and voltou
 	if not certo:
 		print("ainda não ", ainda_nao, ", na antiga ", na_antiga, ", lembra ", lembra, ", voltou ", voltou)
 	_limpar()
