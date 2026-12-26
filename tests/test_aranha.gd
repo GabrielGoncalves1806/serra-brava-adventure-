@@ -224,7 +224,7 @@ func test_solta_teia_e_a_teia_vira_curativo() -> bool:
 			receita = r
 	j.status.vida = 40.0
 	var comeu := j.status.comer(&"curativo") == ""
-	var certo: bool = teias == 2 and receita.get("custo", {}) == {"teia": 2, "cipo": 1} and receita["estacao"] == "" and comeu and j.status.vida == 70.0
+	var certo: bool = teias == 2 and receita.get("custo", {}).size() == 2 and int(receita["custo"].get("teia", 0)) == 2 and int(receita["custo"].get("cipo", 0)) == 1 and receita["estacao"] == "" and comeu and j.status.vida == 70.0
 	if not certo:
 		print(teias, " teias, receita ", receita, ", vida ", j.status.vida)
 	_limpar()
