@@ -21,6 +21,8 @@ var _era := Atencao.Fase.CALMO
 var _passada := 0
 var _corpo_do_ogro := PoseDeOgro.new()
 var _chao: MarcaNoChao
+var _z: Label3D            # o "z" de quem dorme
+var _ronca := 0.0
 
 func _montar_modelo() -> void:
 	var pivo := func(nome: String) -> Vector3: return Modelos.partes(especie)[nome]["pivo"]
@@ -64,7 +66,7 @@ func _decidir(dt: float) -> Vector3:
 func _urrar(quanto: float) -> void:
 	_urro = quanto
 	Sons.tocar("urro", corpo.position)
-	_tremer(1.6)
+	tremer(corpo.position, 1.6)
 
 func _sarar(dt: float) -> void:
 	vida = minf(vida_cheia(), vida + vida_cheia() * dt / dados()["cura_s"])
@@ -141,7 +143,7 @@ func _acertou_o_chao() -> void:
 		return
 	var onde: Vector3 = corpo.position + ataque.rumo * (ataque.golpe["longe"] if golpe_atual == "porretada" else 1.0)
 	Sons.tocar("porretada" if golpe_atual == "porretada" else "passo_ogro", onde)
-	_tremer(4.5 if golpe_atual == "porretada" else 1.6)
+	tremer(corpo.position, 4.5 if golpe_atual == "porretada" else 1.6)
 	var c := Vector3i(onde.floor())
 	var chao := corpo.mundo.bloco(c + Vector3i.DOWN)
 	for i in 3 if golpe_atual == "porretada" else 1:
@@ -150,11 +152,12 @@ func _acertou_o_chao() -> void:
 			Lascas.do_bloco(corpo.mundo, chao, onde + pra * 0.4 + Vector3.UP * 0.2, pra + Vector3.UP * 0.6, true)
 		Lascas.poeira(corpo.mundo, chao, onde + pra * 0.6 + Vector3.UP * 0.1, pra)
 
-func _tremer(forca: float) -> void:
+# Também de quem já caiu. A câmera balança conforme a distância.
+static func tremer(onde: Vector3, forca: float) -> void:
 	var quem := Jogo.jogador
-	if quem == null or quem.corpo == null or not is_inside_tree():
+	if quem == null or quem.corpo == null or not quem.is_inside_tree():
 		return
-	var longe := quem.corpo.position.distance_to(corpo.position)
+	var longe := quem.corpo.position.distance_to(onde)
 	if longe < TREME_ATE:
 		quem.golpe.tranco = maxf(quem.golpe.tranco, forca * (1.0 - longe / TREME_ATE))
 
@@ -196,6 +199,9 @@ func _passear() -> Vector3:
 		return Vector3.ZERO
 	return falta.normalized() * dados()["passeio"]
 
+func _cair(_pra: Vector3) -> void:
+	QuedaDoOgro.cair(self, _modelo, _corpo_do_ogro)
+
 func _jeito_de_agora() -> String:
 	return "urro" if urrando() and vida > 0 else super()
 
@@ -203,8 +209,34 @@ func _animar(dt: float) -> void:
 	_passo += dt * lerpf(2.6, 8.5, _ritmo)
 	if _ritmo > 0.12 and floori(_passo / PI) != _passada and is_inside_tree():
 		Sons.tocar("passo_ogro", corpo.position)
-		_tremer(0.5)
+		tremer(corpo.position, 0.5)
 	_passada = floori(_passo / PI)
+	_roncar(dt)
 	_corpo_do_ogro.passar(ataque, _jeito_de_agora(), atencao.raiva, _ritmo, _passo, dt)
 	_corpo_do_ogro.vestir(_modelo, _inclina * _forca, _treme)
 	_chao.passar(ataque)
+
+# O ronco, e o "z" que sobe, cresce e some.
+func _roncar(dt: float) -> void:
+	if not dormindo() or atencao.fase != Atencao.Fase.CALMO:
+		if _z != null:
+			_z.visible = false
+		return
+	if _z == null:
+		_z = Label3D.new()
+		_z.text = "z"
+		_z.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_z.font_size = 96
+		_z.pixel_size = 0.006
+		_z.outline_size = 24
+		_z.outline_modulate = Color(0.1, 0.12, 0.2, 0.9)
+		add_child(_z)
+	_ronca += dt / 2.6
+	if _ronca >= 1.0:
+		_ronca = 0.0
+		if is_inside_tree():
+			Sons.tocar("ronco", corpo.position)
+	_z.visible = true
+	_z.position = Vector3(0.35 + sin(_ronca * 7.0) * 0.12, 2.1 + _ronca * 1.3, 0.0)
+	_z.scale = Vector3.ONE * (0.6 + _ronca)
+	_z.modulate.a = sin(_ronca * PI)

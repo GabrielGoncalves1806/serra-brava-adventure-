@@ -14,8 +14,10 @@ const EM_CIMA := 9.0             # construíram no lugar dele
 const LONGE_DE_LUGAR := 16.0     # m de boca de caverna e de ruína
 const LONGE_DE_LOBO := 24.0
 const AQUECE := 5.0
-const FOGO_A := 2.3              # m entre onde ele senta e a fogueira
+const FOGO_A := 3.4              # m entre onde ele senta e a fogueira
 const PASSO := 3
+const OLHA_DE_PERTO := 60        # quantos dos melhores lugares se conferem árvore por árvore
+const LIMPO := 8                 # m em volta
 
 var lugar := Vector3.INF         # onde ele senta; INF = ainda não escolhido, ou não há onde
 var ogro: Ogro
@@ -127,8 +129,23 @@ func _candidatos() -> Array[Vector2i]:
 			notas[Vector2i(x, z)] = t.topo[i] - Terreno.NIVEL - torto * 0.8
 	var lista: Array[Vector2i] = []
 	lista.assign(notas.keys())
-	lista.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return notas[a] > notas[b] if notas[a] != notas[b] else a.x * 1000 + a.y < b.x * 1000 + b.y)
+	var melhor := func(a: Vector2i, b: Vector2i) -> bool: return notas[a] > notas[b] if notas[a] != notas[b] else a.x * 1000 + a.y < b.x * 1000 + b.y
+	lista.sort_custom(melhor)
+	# árvore e pedra em volta travam quem rola: entre os melhores, ganha o mais limpo
+	lista = lista.slice(0, OLHA_DE_PERTO)
+	for c in lista:
+		notas[c] -= 2.0 * _estorvos(c)
+	lista.sort_custom(melhor)
 	return lista
+
+func _estorvos(c: Vector2i) -> int:
+	var quantos := 0
+	for x in range(-LIMPO, LIMPO + 1):
+		for z in range(-LIMPO, LIMPO + 1):
+			if x * x + z * z <= LIMPO * LIMPO:
+				var o: Variant = _mundo.ocupados.get(Vector3i(c.x + x, _mundo.altura(c.x + x, c.y + z), c.y + z))
+				quantos += 1 if o is ObjetoMundo and o.tapa(o.celula) else 0
+	return quantos
 
 # Cabe ele inteiro, em terra, longe do que construíram e de bloco posto à mão?
 func _serve(p: Vector3, folga: float) -> bool:
@@ -165,8 +182,9 @@ func _acampar() -> void:
 	fogo.scale = Vector3.ONE * 1.35
 	fogo.fumaca_de_longe()
 	_acampamento.add_child(fogo)
-	var lado := (onde - lugar).cross(Vector3.UP).normalized()
-	for o: Array in [["ossada", lado * 2.4 + Vector3(0, 0, 0.6), 0.8, 1.5], ["ossada", lado * -2.6, 2.6, 1.1], ["tronco_caido", (lugar - onde).normalized() * -2.4 + lado, 1.9, 1.0]]:
+	var frente := (onde - lugar).normalized()
+	var lado := frente.cross(Vector3.UP).normalized()
+	for o: Array in [["ossada", lado * 4.6, 0.8, 1.5], ["ossada", lado * -4.2 + frente * 1.2, 2.6, 1.1], ["tronco_caido", frente * 3.0 + lado, 1.9, 1.0]]:
 		var p: Vector3 = onde + o[1]
 		_por(o[0], Vector3(p.x, _mundo.altura(floori(p.x), floori(p.z)), p.z), o[2], o[3])
 

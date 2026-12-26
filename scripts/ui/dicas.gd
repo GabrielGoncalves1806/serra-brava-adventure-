@@ -43,6 +43,7 @@ var jogador: Jogador
 var _texto := Jornada.texto("", 21 if Toque.usando else 17, Color.WHITE)
 var _olhar_em := 0.0
 var _comeco := Vector3.INF
+var lutando := false       # com um grandão: só a dica de rolar
 var _me_encaram := false
 var _fumaca_por := 25.0  # s que ainda fala da fumaça
 
@@ -83,6 +84,8 @@ func _qual() -> String:
 		return ENCARADO
 	if _bicho_vindo():
 		return _nas_palavras_de(ROLAR)
+	if lutando:
+		return ""
 	if _de_noite_no_escuro():
 		return NOITE
 	if _falta_achar_caverna():

@@ -31,13 +31,13 @@ const ESPECIES := {
 		"olho": {"ve": 12.0, "abre": 200.0, "ouve": 5.0, "tolera": 5.5, "pavio": 1.5, "larga": 22.0, "persegue": 45.0, "cansa": 40.0, "procura": 7.0, "insiste": 0.0, "cacador": true, "som": "ameaca",
 			"de_noite": {"ve": 14.0, "tolera": 8.0, "pavio": 1.1, "insiste": 5.0}},
 		"golpe": {"dano": 9.0, "de": 2.6, "avisa": .65, "bate": .18, "descansa": .6, "folga": .6, "alcance": 2.7, "largura": 1.0, "avanca": 1.9, "jeito": "bote", "som": "rosna"}},
-	# corpo = largura e altura do que bate em parede; pesado = não é empurrado; golpes, sequencia, furia e coleira: ver Ogro
-	"ogro": {"arisco": false, "passeio": 1.3, "corrida": 3.3, "carne": 4, "pele": 3, "solta": {"couro_ogro": 4, "muda_pinheiro": 1}, "caixa": Vector3(1.9, 3.0, 1.6), "corpo": Vector2(1.3, 2.9), "pulo": 0.0, "firme": true, "pesado": true,
+	# corpo = largura e altura do que bate em parede; pesado = não é empurrado; chefe = o nome na BarraDeLuta; golpes, sequencia, furia e coleira: ver Ogro
+	"ogro": {"chefe": "Ogro da serra", "arisco": false, "passeio": 1.3, "corrida": 3.3, "carne": 4, "pele": 3, "solta": {"couro_ogro": 4, "muda_pinheiro": 1}, "caixa": Vector3(1.9, 3.0, 1.6), "corpo": Vector2(1.3, 2.9), "pulo": 0.0, "firme": true, "pesado": true,
 		"olho": {"ve": 15.0, "abre": 200.0, "ouve": 6.0, "alto": 2.3, "tolera": 9.0, "pavio": 2.0, "larga": 24.0, "persegue": 30.0, "cansa": 30.0, "procura": 5.0, "insiste": 0.0, "som": "resmunga"},
 		"golpes": {
-			"porretada": {"dano": 38.0, "de": 3.1, "avisa": 1.15, "trava": .32, "bate": .2, "descansa": 1.9, "folga": .3, "raio": 1.5, "longe": 2.5, "altura": 3.5, "vem": 2.4, "jeito": "porretada", "som": "ergue", "dor": "golpe_bicho"},
-			"varrida": {"dano": 26.0, "de": 3.3, "avisa": 1.0, "trava": .25, "bate": .3, "descansa": 1.1, "folga": .4, "alcance": 4.1, "miolo": 1.55, "arco": 230.0, "altura": 2.2, "vem": 1.2, "jeito": "varrida", "som": "gira", "dor": "golpe_bicho"},
-			"investida": {"dano": 22.0, "de": 11.0, "perto": 5.5, "a_cada": 8.0, "avisa": .95, "trava": .25, "bate": .6, "descansa": 1.3, "folga": .3, "alcance": 7.4, "largura": 2.0, "altura": 2.6, "vem": 1.2, "avanca": 6.4, "jeito": "investida", "som": "dispara", "dor": "golpe_bicho"}},
+			"porretada": {"dano": 34.0, "de": 3.1, "avisa": 1.15, "trava": .32, "bate": .2, "descansa": 1.9, "folga": .3, "raio": 1.5, "longe": 2.5, "altura": 3.5, "vem": 2.4, "jeito": "porretada", "som": "ergue", "dor": "golpe_bicho"},
+			"varrida": {"dano": 24.0, "de": 3.3, "avisa": 1.0, "trava": .25, "bate": .3, "descansa": 1.1, "folga": .4, "alcance": 4.1, "miolo": 1.55, "arco": 230.0, "altura": 2.2, "vem": 1.2, "jeito": "varrida", "som": "gira", "dor": "golpe_bicho"},
+			"investida": {"dano": 20.0, "de": 11.0, "perto": 5.5, "a_cada": 8.0, "avisa": .95, "trava": .25, "bate": .6, "descansa": 1.3, "folga": .3, "alcance": 7.4, "largura": 2.0, "altura": 2.6, "vem": 1.2, "avanca": 6.4, "jeito": "investida", "som": "dispara", "dor": "golpe_bicho"}},
 		"sequencia": ["porretada", "porretada", "varrida"],
 		"furia": {"abaixo": .5, "avisa": .75, "descansa": .8, "corrida": 4.0},
 		"coleira": 22.0, "cura_s": 25.0},  # m de casa em que larga a briga; s pra sarar inteiro

@@ -51,9 +51,9 @@ void fragment() {
 		ALBEDO = vec3(0.09, 0.07, 0.06);
 		ALPHA = 0.8 * (1.0 - p);
 	} else {
-		float beirada = 1.0 - smoothstep(0.07, 0.13, dentro);
+		float beirada = 1.0 - smoothstep(0.1, 0.16, dentro);
 		float enche = 1.0 - smoothstep(p - 0.03, p, cheio);
-		ALBEDO = mix(vec3(1.0, 0.36, 0.06), vec3(1.0, 0.95, 0.82), presa);
-		ALPHA = max(beirada * 0.95, 0.16 + enche * mix(0.34, 0.5, presa));
+		ALBEDO = mix(vec3(1.0, 0.36, 0.06), vec3(0.86, 0.04, 0.03), presa);
+		ALPHA = max(beirada * 0.95, 0.2 + enche * mix(0.34, 0.42, presa));
 	}
 }

@@ -23,6 +23,7 @@ func mostrar(alvo: Dictionary) -> void:
 		return
 	var caixa := AABB(Vector3(alvo["bloco"]), Vector3.ONE)
 	if alvo.has("bicho"):
+		visible = not alvo["bicho"].dados().has("chefe")  # em volta de um gigante, é só uma gaiola
 		caixa = (alvo["bicho"] as Animal).caixa()
 	elif alvo["objeto"] != null:
 		caixa = (alvo["objeto"] as ObjetoMundo).caixa()

@@ -7,6 +7,7 @@ var slots: Array[Slot] = []
 var segunda := Slot.new(56)  # do lado da barra, só quando tem alguma coisa
 var acao := Button.new()
 var painel := PainelObjetivo.new()
+var luta: BarraDeLuta
 var minimapa: Minimapa  # no celular ele é um botão do Toque
 var mensagem := Label.new()
 var _na_mao := Label.new()  # o nome do item que acabou de ir pra mão
@@ -97,7 +98,14 @@ func montar(dono: Jogador) -> void:
 	else:
 		minimapa = Minimapa.new(jogador)
 		add_child(minimapa)
-	add_child(Dicas.new(jogador))
+	var dicas := Dicas.new(jogador)
+	add_child(dicas)
+	luta = BarraDeLuta.new(jogador)
+	luta.visibility_changed.connect(func() -> void:  # na luta, o alto da tela é dela
+		dicas.offset_top = (140.0 if luta.visible else 210.0) if Toque.usando else 80.0 if luta.visible else 14.0
+		dicas.lutando = luta.visible
+		painel.modulate.a = 0.0 if luta.visible and Toque.usando else 1.0)
+	add_child(luta)
 	Eventos.inventario_mudou.connect(atualizar)
 	Eventos.aviso.connect(avisar)
 	atualizar()
@@ -136,7 +144,7 @@ func _process(dt: float) -> void:
 	if no != null:
 		acao.text = ("" if Toque.usando else "A · " if Controle.usando else "E · ") + no.texto_acao()
 	var vida := jogador.acoes.vida_restante(jogador.alvo)
-	_vida.visible = vida < 1.0
+	_vida.visible = vida < 1.0 and not (jogador.alvo.has("bicho") and jogador.alvo["bicho"].dados().has("chefe"))  # a dele é a de cima
 	_vida.value = vida
 	if Toque.apontando:  # sem a cruz, a barrinha vai pra cima do dedo
 		_vida.global_position = Toque.mira + Vector2(-_vida.size.x / 2.0, -90)
