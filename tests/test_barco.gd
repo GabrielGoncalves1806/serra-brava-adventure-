@@ -141,7 +141,7 @@ func test_nadar_no_mar_aberto_nao_chega_longe() -> bool:
 func test_o_barco_na_mira_ganha_do_que_esta_atras() -> bool:
 	var p := _abrir()
 	var j := p.jogador
-	j.corpo.position = Vector3(300.5, 33.0, 128.5)
+	j.corpo.position = Vector3(300.8, 33.0, 128.5)
 	var b := Jogo.barcos.por(Vector2(302.2, 128.5), 0.0)
 	Jogo.construcao.colocar(&"bau", Vector3i(303, 33, 128), 0)
 	var bau := Jogo.construcao.em(Vector3i(303, 33, 128))
