@@ -1330,3 +1330,13 @@ Fazer:
 - Tudo na malha do pedaço, só nas faces à vista, com o mesmo material. O arranjo sai da posição: dois vizinhos nunca iguais, e o mesmo lugar sempre igual.
 Pronto quando: o teste passa, e as fotos na parede, na quina, no teto e no chão, de perto e a 7 m, na Leve e na Alta, não têm peça voando nem enfiada no vizinho.
 Não fazer: mudar colisão, mira, save, onde o minério nasce ou o que solta. A rachadura (L95) e os veios do chão (L96) vêm depois.
+
+## L95 Os cristais racham com o bloco
+Ler: CONTRATOS §Régua da ferramenta, §Cristais.
+Teste: `tests/test_cristais.gd`
+Pode mexer: `scripts/mundo/cristais.gd`, `scripts/mundo/malha.gd`, `scripts/jogador/rachadura.gd`, `scripts/mundo/lascas.gd`, `docs/CONTRATOS.md`
+Fazer:
+- A cada golpe, além da pedra, cada cristal ganha um risco torto que vai dando a volta nele.
+- A lasca que voa tem as cores do cristal daquele metal.
+Pronto quando: o teste passa, e nas fotos o risco acompanha o cristal, sem boiar.
+Não fazer: mexer em quantos golpes cada um aguenta, nem no som.

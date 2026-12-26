@@ -155,3 +155,41 @@ func test_uma_face_custa_pouco() -> bool:
 				print("o minério ", id, " tem ", quantos, " triângulos numa face")
 				return false
 	return true
+
+# L95: quem apanha racha inteiro, a pedra e os cristais.
+func test_os_cristais_racham_com_o_bloco() -> bool:
+	var m := Mundo.new()
+	var r := Rachadura.new()
+	var certo := true
+	for id: int in METAIS:
+		m.definir_bloco(MEIO, id)
+		var quantos := []
+		for quanto: float in [0.1, 0.5, 1.0]:
+			r.mostrar(m, MEIO, quanto)
+			quantos.append(r._cristais.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size())
+		var pontos: PackedVector3Array = r._cristais.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var c := Vector3(MEIO) + Vector3.ONE * 0.5
+		for q in pontos:
+			var longe := (r.transform * r._cristais.transform * q - c).abs()
+			if longe[longe.max_axis_index()] < 0.3 or longe[longe.max_axis_index()] > 0.52 + Cristais.ALTO:
+				print("risco fora do cristal no minério ", id, ": ", longe)
+				certo = false
+				break
+		if quantos[0] == 0 or quantos[1] <= quantos[0] or quantos[2] <= quantos[1]:
+			print("o minério ", id, " rachou assim: ", quantos)
+			certo = false
+		r.mostrar(m, MEIO, 0.0)
+	m.definir_bloco(MEIO, Mundo.Bloco.PEDRA)
+	r.mostrar(m, MEIO, 0.5)
+	certo = certo and r.visible and r._cristais.mesh == null
+	r.free()
+	m.free()
+	return certo
+
+func test_a_lasca_tem_a_cor_do_cristal() -> bool:
+	for id: int in METAIS:
+		var cores: Array = Cristais.JEITOS[id]["cores"]
+		if cores.filter(func(c: String) -> bool: return c in Lascas.DE_BLOCO[id]).size() < 3:
+			print("a lasca do minério ", id, " é de outra cor")
+			return false
+	return true
