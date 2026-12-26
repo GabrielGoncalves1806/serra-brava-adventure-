@@ -1598,3 +1598,18 @@ Fazer:
 - Não conta no limite dos outros bichos: a caça continua a mesma. E ela não desce em quem já está brigando com lobo ou com outra.
 Pronto quando: os testes passam, e andando na mata as brigas por minuto não passam do que se aguenta (medido com roteiro).
 Não fazer: guardar no save quem caiu, quest.
+
+## L118 O sapo gigante do pântano: a língua que puxa
+Ler: CONTRATOS §Animal, §Atencao, §Ataque, §Escudo, §Pessoa, §Régua do dano, §Aranha (Tocaias).
+Teste: `tests/test_sapo.gd`, `tests/test_dano.gd`, `tests/test_tocaias.gd`
+Pode mexer: `scripts/sistemas/sapo.gd`, `scripts/sistemas/sapo.gd.uid`, `scripts/sistemas/pose_de_sapo.gd`, `scripts/sistemas/pose_de_sapo.gd.uid`, `tests/test_sapo.gd.uid`, `scripts/sistemas/animal.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/tocaias.gd`, `scripts/sistemas/ataque.gd`, `scripts/sistemas/marca_no_chao.gd`, `scripts/sistemas/sons.gd`, `scripts/jogador/pessoa.gd`, `scripts/jogador/jogador.gd`, `scripts/mundo/ilhas.gd`, `scripts/mundo/lascas.gd`, `data/constantes.json`, `data/itens.json`, `data/receitas.json`, `referencia/sons/gerar.py`, `referencia/modelos/sapo.json`, `referencia/modelos/gosma.json`, `assets/modelos/sapo.glb`, `assets/modelos/sapo.glb.import`, `assets/modelos/gosma.glb`, `assets/modelos/gosma.glb.import`, `assets/icones/gosma.png`, `assets/icones/gosma.png.import`, `assets/sons/sapo_1.wav`, `assets/sons/sapo_1.wav.import`, `assets/sons/sapo_2.wav`, `assets/sons/sapo_2.wav.import`, `assets/sons/coaxa_1.wav`, `assets/sons/coaxa_1.wav.import`, `assets/sons/coaxa_2.wav`, `assets/sons/coaxa_2.wav.import`, `assets/sons/incha_1.wav`, `assets/sons/incha_1.wav.import`, `assets/sons/estala_1.wav`, `assets/sons/estala_1.wav.import`, `docs/CONTRATOS.md`
+Fazer:
+- Boia no brejo só com os olhos e a vitória-régia de fora, e coaxa: se ouve de longe.
+- De longe, enche o papo, abre a boca, e a faixa no chão mostra por onde a língua vai. Ela sai em linha reta e puxa até perto dele. Quem deu um passo pro lado escapou.
+- De perto, agacha e cai de barriga: a mancha no chão mostra onde.
+- Escudo erguido segura a língua, e ninguém é puxado. Aparada na hora certa, quem vem é o sapo, tonto. Bater nele solta quem ele está puxando.
+- Na água é bem mais rápido que em terra, onde anda aos pulos. Alcança quem subiu até 6 blocos; parede no meio segura.
+- Mora sempre nas mesmas poças, até 2 vivos ao mesmo tempo, com as regras da aranha.
+- Solta carne e uma gosma. Com a gosma: remédio com uma flor-lanterna só, e sem fogueira; ou quatro tochas com um graveto.
+Pronto quando: os testes passam, com quem reage em 0,4 s andando pro lado escapando sempre.
+Não fazer: quest.

@@ -162,3 +162,30 @@ func test_em_toda_ilha_que_tem_mata() -> bool:
 			print("na ilha ", id, " não mora aranha")
 			return false
 	return true
+
+# O sapo (tarefa L118): sempre nas mesmas poças do pântano, com margem perto, e a poça aterrada não tem dono.
+func test_o_sapo_mora_nas_pocas_do_pantano() -> bool:
+	var certo := true
+	for semente: int in [12345, 777]:
+		_montar(semente)
+		var onde := _lugares("sapo")
+		if onde.size() < 3 or onde.size() > 24:
+			print("ilha ", semente, ": ", onde.size(), " poças com sapo")
+			certo = false
+		for a in onde:
+			var c := Vector3i(a.floor())
+			certo = certo and Jogo.mundo.bioma(a) == Terreno.Bioma.PANTANO and Jogo.mundo.bloco(c) == Mundo.Bloco.AGUA and not Jogo.mundo.barra(c + Vector3i.UP) and not Jogo.mundo.mar_aberto(a)
+		var casa := onde[0]
+		_por_a_pessoa(casa, 24.0)
+		certo = certo and t.livre("sapo", casa)
+		t._nascer("sapo", casa, Tocaias.quadra(casa))
+		var s: Sapo = _vivas("sapo")[0]
+		s.corpo.mover(Vector3.ZERO, DT)
+		if not s.na_agua() or Fauna._distancia(s.corpo.position, casa) > 1.5 or Jogo.fauna.soltos() != 0:
+			print("ilha ", semente, ": nasceu em ", s.corpo.position, " e a poça é em ", casa)
+			certo = false
+		_esvaziar()
+		Jogo.mundo.definir_bloco(Vector3i(casa.floor()), Mundo.Bloco.TERRA)
+		certo = certo and not t.livre("sapo", casa)
+		_limpar()
+	return certo and Ilhas.MORAM["casa"]["sapo"] > 0 and Ilhas.MORAM["grande"]["sapo"] > 0
