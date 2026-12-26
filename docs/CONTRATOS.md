@@ -11,7 +11,7 @@ No `project.godot` o caminho leva `*` na frente; sem ele o nome não vira global
 - `Eventos` – só sinais:
   `bloco_mudou(p: Vector3i)`, `inventario_mudou()`, `aviso(texto: String)`, `item_fabricado(id: StringName)`, `construido(id: StringName, p: Vector3i)`, `dia_mudou(dia: int)`, `estacao_aberta(estacao: StringName)`, `ferido(dano: float)`, `extraiu(id: StringName)`, `plantou(cultura: String)`, `objetivo_concluido(id: String)`, `jornada_mudou()`, `peca_aberta(e: Estrutura)`, `automatizou(condicao: String)`, `pagina_lida(n: int)`, `qualidade_mudou()`
 - `Dados` – `item(id: StringName) -> Dictionary`, `receitas() -> Array`, `objetivos() -> Array`, `const_(chave: String) -> Variant`, `nome(id) -> String`, `icone(id) -> Texture2D`
-- `Jogo` – `semente: int`, `mundo: Mundo`, `jogador: Jogador` (o desta máquina), `pessoas: Array[Pessoa]` (todas na ilha), `mais_perto(p: Vector3) -> Pessoa` (no plano, sem altura), `inventario: Inventario`, `drops: Drops`, `construcao: Construcao`, `fauna: Fauna`, `tempo: float` (segundos jogados), `concluidos: Array` (ids de objetivo; quem escreve é a `Progressao`), `progressao: Progressao`, `pausado: bool` (estou num menu), `em_rede: bool` (menu aberto não para o mundo), `pausar(valor: bool)`
+- `Jogo` – `semente: int`, `mundo: Mundo`, `jogador: Jogador` (o desta máquina), `pessoas: Array[Pessoa]` (todas na ilha), `mais_perto(p: Vector3) -> Pessoa` (no plano, sem altura), `inventario: Inventario`, `drops: Drops`, `construcao: Construcao`, `fauna: Fauna`, `tempo: float` (segundos jogados), `concluidos: Array` (ids de objetivo; quem escreve é a `Progressao`), `progressao: Progressao`, `mapa: Mapa`, `pausado: bool` (estou num menu), `em_rede: bool` (menu aberto não para o mundo), `pausar(valor: bool)`
 - `Salvar` – `salvar() -> Error`, `carregar() -> bool`, `partidas() -> Array[Dictionary]`, `comecar(nome: String, semente: int) -> void`, `abrir(qual: String) -> bool`, `apagar(qual: String) -> void`
 
 ## Persistência
@@ -23,7 +23,7 @@ Quem monta a partida é `nucleo/principal.gd`. Teste usa arquivo próprio, nunca
 Grava em `save.tmp` e renomeia. Versão desconhecida: não sobrescreve.
 
 ## Opcoes (`nucleo/opcoes.gd`, tudo estático)
-    static func pegar(chave: String) -> Variant   # geral, efeitos, musica (0..1), sensibilidade, inverter_y, campo_visao, modo_toque, inclina_camera, botoes
+    static func pegar(chave: String) -> Variant   # geral, efeitos, musica (0..1), sensibilidade, inverter_y, campo_visao, modo_toque, inclina_camera, botoes, minimapa
     static func mudar(chave: String, valor: Variant) -> void   # vale na hora
     static func guardar() -> void                 # user://opcoes.cfg, fora do save
 Canais de áudio: `Efeitos` e `Musica`, em `default_bus_layout.tres`.
@@ -188,6 +188,20 @@ Para na beirada de 3 blocos ou mais e não atravessa bicho. A cambalhota do bone
     static func aplicar(pedido: Dictionary, executar: Callable) -> String   # "" ou o motivo; recusado não executa
 Todo clique que muda o mundo vira `{tipo, quem, item, celula, face, alvo}` e passa por aqui. Sozinho, é atendido na hora. Na fiação, `ate` é a outra ponta; na tela de máquina, `guardar` e `retirar` levam `que` e `n`, e `bau` leva o slot clicado.
 
+## Mapa (`sistemas/mapa.gd`, Node), em `Jogo.mapa`
+O que já se viu da ilha e os marcadores. São da partida, não de uma pessoa.
+    var marcadores: Array[Dictionary]       # {id, nome, cor (posição em CORES), a_vista, lugar: Vector3}; só ler
+    signal marcou                           # criou, mudou ou apagou um
+    func visto(x: int, z: int) -> bool
+    func revelar(em: Vector2, raio: float) -> void   # sozinho ele revela em volta de cada pessoa: 32 m, ou 8 m na caverna
+    func criar(quem: Jogador, lugar: Vector3, nome: String, cor: int) -> String   # "" ou o motivo; passa por Pedidos
+    func mudar(quem: Jogador, id: int, dados: Dictionary) -> String   # só o que muda: nome, cor, a_vista
+    func apagar(quem: Jogador, id: int) -> String
+    func terminar() -> void                 # pinta na hora o que falta (teste e foto)
+Save: visto em quadras de 4 m e marcador em metros, os dois contados de `Mundo.MEIO`, nunca pelo índice. O desenho não vai pro save.
+`FolhasDoMapa` (`mundo/folhas_do_mapa.gd`), em `Jogo.mapa.folhas`: um pixel por coluna, em folhas de 64 × 64 que só existem onde já se viu. Quem muda o que se vê de cima emite um dos sinais que o Mapa ouve: `bloco_mudou`, `agua_mudou`, `Objetos.mudou`, `Construcao.entrou` e `saiu`. Minério sai da cor da pedra: o mapa não entrega veio.
+`DesenhoMapa` (`ui/desenho_mapa.gd`) põe as folhas na tela, norte (-z) pra cima; o `Minimapa` e a `TelaMapa` usam o mesmo. `Fachos` (`sistemas/fachos.gd`): o facho de luz e o nome de cada marcador à vista, no mundo.
+
 ## Interagivel (qualquer nó no grupo `interagivel`)
     func texto_acao() -> String     # "" = nada a fazer agora
     func interagir(quem: Node) -> void   # null = o jogador desta máquina
@@ -272,13 +286,13 @@ Os três têm: `aceita(id) -> bool`, `inserir(id, n) -> int` (a sobra), `tirar(i
 ## Toque (`ui/toque.gd`)
 `Toque.usando` (estático): no celular, ou no PC com `-- --toque`. `Toque.mira`: o último dedo no mundo, que na visão de cima faz o papel do cursor. `Toque.recuo()`: folga dos lados, por causa do corte da tela.
 `Toque.direto()` (estático): o modo touch está ligado (opção `modo_toque`: 0 = split, 1 = touch). `Toque.apontando` (estático): no modo touch, há um dedo mirando, e aí a mira é `Toque.mira` em qualquer visão; sem dedo, é o centro.
-`centro(nome) -> Vector2` e `lugar(nome) -> Rect2`: onde está um botão: `direcional`, `agir`, `quebrar`, `girar`, `pular`, `rolar`, `usar`, `mochila`, `camera`, `pausa`, `objetivo`, `slot0` a `slot5`. `a_vista(nome) -> bool`. `arrumar(tela: Vector2)` põe todos no lugar.
+`centro(nome) -> Vector2` e `lugar(nome) -> Rect2`: onde está um botão: `direcional`, `agir`, `quebrar`, `girar`, `pular`, `rolar`, `usar`, `mochila`, `camera`, `pausa`, `mapa` (o próprio minimapa), `objetivo`, `slot0` a `slot5`. `a_vista(nome) -> bool`. `arrumar(tela: Vector2)` põe todos no lugar.
 Lugar e tamanho de cada um saem de `LugaresToque` (`ui/lugares_toque.gd`, estático): o padrão mais o que a pessoa arrumou no `EditorToque`, guardado na opção `botoes` por modo. Botão novo = uma linha em `LADOS` e outra em `todos()`. `Toque.editando`: o editor está aberto.
 Como o controle, só traduz dedo pra ação ou tecla que já existe. No jogo o dedo não vira mouse; nos menus vira.
 
 ## Teclas (InputMap)
-WASD mover · Espaço pular/nadar · Shift correr · C rolar · clique esq. quebrar/usar item · clique dir. colocar · E interagir · Tab inventário · 1–6 e scroll barra · Shift+scroll zoom (3ª e de cima) · botão do meio girar (de cima) · V câmera · J jornada · Q largar item · R gira a construção · F5 salvar · F6 carregar · Esc fechar/pausar
+WASD mover · Espaço pular/nadar · Shift correr · C rolar · clique esq. quebrar/usar item · clique dir. colocar · E interagir · Tab inventário · 1–6 e scroll barra · Shift+scroll zoom (3ª e de cima) · botão do meio girar (de cima) · V câmera · M mapa · J jornada · Q largar item · R gira a construção · F5 salvar · F6 carregar · Esc fechar/pausar
 
-Controle: analógico esq. mover (apertar = correr) · analógico dir. olhar (apertar = câmera) · RT quebrar/usar · LT colocar · A interagir, ou pular se não tem com quê · B largar · X rolar, ou girar a construção se há uma na mão · Y mochila · LB/RB barra · direcional ↑↓ zoom · Back jornada · Start pausar.
-Na visão de cima: analógico dir. move o cursor, direcional ←→ gira. Nos menus: analógico esq. move o cursor, A clica, X clica com o direito, B fecha, analógico dir. rola.
+Controle: analógico esq. mover (apertar = correr) · analógico dir. olhar (apertar = câmera) · RT quebrar/usar · LT colocar · A interagir, ou pular se não tem com quê · B largar · X rolar, ou girar a construção se há uma na mão · Y mochila · LB/RB barra · direcional ↑↓ zoom, ← mapa · Back jornada · Start pausar.
+Na visão de cima: analógico dir. move o cursor, direcional ←→ gira (o mapa se abre pela mochila). Nos menus: analógico esq. move o cursor, A clica, X clica com o direito, B fecha, analógico dir. rola.
 `nucleo/controle.gd` traduz botão pra tecla que já existe; só o que se lê a cada quadro (mover, RT, LT) está no InputMap. Tem que ser o último nó da cena.

@@ -123,6 +123,8 @@ O que está decidido está na tabela "Decisões do dono". O que vem com "sugest�
 - [x] (L8) Editor dos botões do celular, em Opções.
 - [x] (L9, L11) Todo inimigo avisa antes de bater, pra dar tempo de rolar: agacha, rosna e ganha um "!" em cima. Quem saiu do lugar escapou, golpe forte interrompe o lobo, e em bando bate um por vez. **Falta o teste na mão do dono.**
 - [x] (L10, L12) Lobo agressivo também de dia: uiva e chega em matilha de 2 ou 3 na mata e na serra, cansa e vai embora. O campo continua calmo de dia. **Falta o teste na mão do dono.**
+- [x] (L13) Arbusto que se quebra, com qualquer coisa: dá graveto e a fruta que tinha. Colher continua valendo mais. **Falta o teste na mão do dono.**
+- [x] (L14, L15, L16, L17) Minimapa, tela do mapa e marcadores com facho de luz no mundo (pedido dele em 25/12/2026, como no JourneyMap). Revela onde se anda, minério não aparece, e da caverna só mostra a superfície escurecida. **Falta o teste na mão do dono.**
 - [ ] Goblin. Sugestão: em bando nas cavernas, junto com o minério só em caverna.
 - [ ] Minério só em caverna. A conta fecha (medida em 7 ilhas), mas a serra perde o ferro e precisa de outra coisa só dela. **Perguntar ao dono:** o save guarda só o que mudou e a ilha é refeita ao abrir, então o minério de fora some também das ilhas já criadas; vale nelas ou só em ilha nova?
 - [ ] Ogro grande com padrão de ataque. Sugestão: na serra; levanta o porrete, dá tempo de sair, erra e abre a guarda; solta algo só dele.
