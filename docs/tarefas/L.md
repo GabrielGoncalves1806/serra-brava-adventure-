@@ -1192,3 +1192,17 @@ Fazer:
 - Só vale pra partida de antes da árvore: numa de agora, lingote achado em baú não vira "fundiu".
 Pronto quando: o teste passa, e uma cópia da partida de verdade do dono abre com a árvore certa.
 Não fazer: tela.
+
+## L83 A tela da árvore
+Referência do dono: FTB Quests e as árvores de quest dos modpacks. Nada se copia: o desenho é nosso, com os modelos do jogo.
+Ler: CONTRATOS §Caminhos e Progressao, §Tamanhos, §Teclas.
+Teste: `tests/test_arvore_na_tela.gd`, `tests/test_rolar_lista.gd`
+Pode mexer: `scripts/ui/arvore.gd`, `scripts/ui/arvore.gd.uid`, `scripts/ui/ficha_do_no.gd`, `scripts/ui/ficha_do_no.gd.uid`, `tests/test_arvore_na_tela.gd.uid`, `scripts/ui/jornada.gd`, `scripts/ui/mochila.gd`, `scripts/sistemas/progressao.gd`, `data/objetivos.json`, `tools/icones.gd`, `tools/icones_da_arvore.gd`, `tools/icones_da_arvore.gd.uid`, `tools/icones_da_arvore.tscn`, `assets/icones/ui_lobo.png`, `assets/icones/ui_lobo.png.import`, `assets/icones/ui_goblin.png`, `assets/icones/ui_goblin.png.import`, `assets/icones/ui_ogro.png`, `assets/icones/ui_ogro.png.import`, `assets/icones/ui_ruina.png`, `assets/icones/ui_ruina.png.import`, `assets/icones/ui_farol.png`, `assets/icones/ui_farol.png.import`, `assets/icones/ui_ilha.png`, `assets/icones/ui_ilha.png.import`, `assets/icones/ui_serra.png`, `assets/icones/ui_serra.png.import`, `assets/icones/ui_mapa.png`, `assets/icones/ui_mapa.png.import`, `assets/icones/ui_aparo.png`, `assets/icones/ui_aparo.png.import`, `docs/CONTRATOS.md`
+Fazer:
+- A aba Jornada vira um mapa de nós ligados, que se arrasta e aproxima como o mapa grande, com mouse, controle e dedo. Abre no nó de agora.
+- Feito é cheio, com um visto; aberto tem a borda da cor do ramo, acesa; fechado é só a sombra. O de agora tem um aro dourado. O que não acaba é redondo.
+- Tocar num nó abre a ficha: o que fazer, com quanto já se tem de cada material, como se faz, por que vale, o que ganha e o que vem depois. Fechado, diz só depois do que ele abre. Dali se segue e se larga.
+- No PC, a mochila fica mais larga nesta aba. De longe, a árvore cabe inteira.
+Pronto quando: os testes passam, e as fotos em 1600 × 720 e no PC não têm texto cortado nem linha passando por cima de nó.
+Na mão: abra com cada jeito de jogar, arraste, aproxime, escolha um nó e largue.
+Não fazer: o quadro da tela do jogo (L84).

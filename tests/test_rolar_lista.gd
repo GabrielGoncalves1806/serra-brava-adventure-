@@ -85,11 +85,17 @@ func test_toque_curto_fabrica_mesmo_com_o_dedo_tremendo() -> bool:
 		print([um, dois])
 	return um == 19 and dois == 18
 
-func test_jornada_e_diario_rolam() -> bool:
+func test_ficha_da_jornada_e_diario_rolam() -> bool:
 	await _abrir(2)
-	var jornada := p.mochila.abas.get_child(2) as ScrollContainer
-	var cartao := jornada.find_children("*", "PanelContainer", true, false)[1] as Control
-	var na_jornada := await _rolou(jornada, cartao)
+	var ficha := p.mochila._jornada.ficha
+	for id: String in ["ferramentas", "fogo", "pedra"]:
+		Jogo.concluidos.append(id)
+	p.mochila._jornada._mostrar("cobre")
+	await _quadros(3)
+	ficha._rolagem.size_flags_vertical = Control.SIZE_SHRINK_BEGIN  # a janela do teste é alta: encolhe pra ter o que rolar
+	ficha._rolagem.custom_minimum_size.y = 300
+	await _quadros(3)
+	var na_jornada := await _rolou(ficha._rolagem, ficha._coluna.get_child(3), Vector2(0, -60))
 	for i in Dados.diario().size():
 		Jogo.progressao.marcar("pagina:%d" % (i + 1))
 	p.mochila.abrir()
