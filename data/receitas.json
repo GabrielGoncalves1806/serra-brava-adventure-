@@ -253,7 +253,7 @@
     "estacao": "",
     "requer_objetivo": "",
     "exige": null,
-    "desc": "Ilumina na mão, ou na 2ª mão com a ferramenta na outra. Clique direito prende no chão ou na parede"
+    "desc": "Ilumina na mão, ou na 2ª mão com a ferramenta na outra. Dá pra prender no chão e na parede"
   },
   {
     "id": "tocha_carvao",
@@ -555,7 +555,7 @@
     "estacao": "workshop",
     "requer_objetivo": "obj_06",
     "exige": null,
-    "desc": "Com ele na mão, clique direito em duas pontas: roda, poste ou máquina. Cada rolo vai até 12 m"
+    "desc": "Com ele na mão, prenda em duas pontas: roda, poste ou máquina. Cada rolo vai até 12 m"
   },
   {
     "id": "poste",

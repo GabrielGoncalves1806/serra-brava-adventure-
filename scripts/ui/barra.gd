@@ -104,7 +104,7 @@ func montar(dono: Jogador) -> void:
 	luta.visibility_changed.connect(func() -> void:  # na luta, o alto da tela é dela
 		dicas.offset_top = (140.0 if luta.visible else 210.0) if Toque.usando else 80.0 if luta.visible else 14.0
 		dicas.lutando = luta.visible
-		painel.modulate.a = 0.0 if luta.visible and Toque.usando else 1.0)
+		painel.na_luta = luta.visible and Toque.usando)
 	add_child(luta)
 	Eventos.inventario_mudou.connect(atualizar)
 	Eventos.aviso.connect(avisar)

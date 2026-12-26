@@ -25,8 +25,8 @@ const PASSOS := [
 		"Back mostra a jornada inteira e o que cada objetivo libera", "Toque no objetivo, no alto da tela, pra ver os passos. Na mochila, a aba Jornada mostra todos"],
 ]
 # igual às de cima, mas só aparece com um bicho vindo pra cima
-const ROLAR := ["rolar", "C rola pro lado em que tu anda. No começo nada te acerta", "X rola pro lado em que tu anda. No começo nada te acerta",
-	"O botão do lado do pular rola pro lado em que tu anda. No começo nada te acerta"]
+const ROLAR := ["rolar", "C rola pro lado em que você anda. No começo nada te acerta", "X rola pro lado em que você anda. No começo nada te acerta",
+	"O botão do lado do pular rola pro lado em que você anda. No começo nada te acerta"]
 # e esta, só com uma muda na mão, até plantar a primeira
 const MUDA := ["muda", "Clique direito na terra planta a muda. Em 3 dias ela cresce", "LT na terra planta a muda. Em 3 dias ela cresce",
 	"Mire na terra e toque em Plantar. Em 3 dias a muda cresce", "Toque na terra pra plantar a muda. Em 3 dias ela cresce"]
@@ -201,7 +201,7 @@ func _falta_fundir() -> bool:
 # Com a primeira espada na mão, até chegar perto dele. Só aparece um tempo por partida aberta, pra não ficar na tela pra sempre.
 func _falta_ver_o_ogro() -> bool:
 	var c := Jogo.covil
-	if c == null or c.visto or not c.em_casa() or c.lugar == Vector3.INF or Jogo.fauna == null or not Acoes.so_luta(jogador.mao()) \
+	if c == null or Ilhas.mora("ogro", jogador.corpo.position) == 0 or c.visto or not c.em_casa() or c.lugar == Vector3.INF or Jogo.fauna == null or not Acoes.so_luta(jogador.mao()) \
 			or Jogo.mundo.fundo(jogador.corpo.position + Vector3.UP) >= DENTRO:
 		return false
 	_fumaca_por -= OLHA_A_CADA

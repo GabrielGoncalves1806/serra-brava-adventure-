@@ -7,6 +7,7 @@ const FESTA_S := 6.0
 const ABERTO_S := 7.0
 const LARGURA := 280.0
 
+var na_luta := false     # no celular, o alto da tela é da BarraDeLuta
 var _coluna := VBoxContainer.new()
 var _festa := 0.0
 var _aberto := true
@@ -27,7 +28,7 @@ func _init() -> void:
 	_refazer()
 
 func _process(dt: float) -> void:
-	visible = not Jogo.pausado
+	visible = not Jogo.pausado and not na_luta
 	if not visible:
 		return
 	var cabe := get_combined_minimum_size()
