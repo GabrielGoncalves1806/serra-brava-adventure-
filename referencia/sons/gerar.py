@@ -400,6 +400,39 @@ def farfalha(v):
         por(x, ruido(.3, 900, 5200) * np.hanning(int(.3 * TAXA)), em, .55)
     return x
 
+# ---------- o sapo gigante ----------
+def coaxo(s, tom, grao):
+    """Garganta mole: estalos graves bem juntos, dentro de uma bolha."""
+    t = tempo(s)
+    pulso = np.clip(np.sin(2 * np.pi * np.cumsum(np.interp(t, [0, s], grao)) / TAXA), 0, 1) ** 3
+    x = gutural(s, tom, [(300, 90, 1), (640, 150, .7), (1250, 260, .25)], .1, 1.8)
+    return x * (.25 + .75 * pulso)
+
+def coaxa(v):
+    """'Cro-oac': duas sílabas, a segunda mais funda."""
+    k = [1, .9][v]
+    a = borda(coaxo(.3, [96 * k, 118 * k, 104 * k], (34, 40)), .01, .06)
+    b = borda(coaxo(.46, [112 * k, 88 * k, 66 * k], (36, 24)), .01, .14)
+    return soma(.95, (a, 0, .8), (b, .34, 1))
+
+def incha(v):
+    """O aviso: o papo enchendo, glup-glup que sobe, e o ar preso no fim."""
+    s = .95
+    x = np.zeros(int(s * TAXA))
+    for i in range(6):
+        f = 130 * 1.17 ** i
+        por(x, borda(desliza(.13, [(0, f), (.09, f * 1.7), (.13, f * 1.5)], (1, .35, .12)) * np.hanning(int(.13 * TAXA)), .004, .02), .03 + i * .125, .55 + .08 * i)
+    return x + .35 * borda(gutural(s, [58, 70, 92, 120], [(260, 90, 1), (560, 160, .6)], .15) * np.interp(tempo(s), [0, .2, .85, s], [0, .5, 1, 0]), .02, .05)
+
+def estala(v):
+    """A língua molhada batendo."""
+    return soma(.3, (ruido(.07, 700, 6500) * cai(.07, .012), 0, 1), (desliza(.2, [(0, 260), (.05, 120), (.2, 80)], (1, .3)) * cai(.2, .05), 0, .9), (graos(.24, 14, 900, 5200, .006), .03, .4))
+
+def sapo(v):
+    """Levou uma: 'uóp!'."""
+    k = [1, 1.14][v]
+    return borda(gutural(.32, [120 * k, 230 * k, 130 * k], [(420, 130, 1), (900, 220, .6)], .12) * cai(.32, .13), .006, .08)
+
 # ---------- o que o jogador faz ----------
 def pegar(v):
     gota = lambda a, b: borda(desliza(.07, [(0, a), (.07, b)], (1, .2)) * cai(.07, .028))
@@ -599,7 +632,7 @@ def caverna(v):
     return x
 
 
-EFEITOS = {aranha: 2, chia: 2, farfalha: 2, estica: 1, solta_corda: 2, crava: 2, racha: 2, resvala: 2, segura_madeira: 2, segura_ferro: 2, apara: 1, abre_guarda: 1, goblin: 2, risada: 2, atica: 2, pavor: 1, ogro: 2, resmunga: 2, ergue: 1, gira: 1, dispara: 1, urro: 1, porretada: 1, passo_ogro: 2, ronco: 1,
+EFEITOS = {aranha: 2, chia: 2, farfalha: 2, coaxa: 2, incha: 1, estala: 1, sapo: 2, estica: 1, solta_corda: 2, crava: 2, racha: 2, resvala: 2, segura_madeira: 2, segura_ferro: 2, apara: 1, abre_guarda: 1, goblin: 2, risada: 2, atica: 2, pavor: 1, ogro: 2, resmunga: 2, ergue: 1, gira: 1, dispara: 1, urro: 1, porretada: 1, passo_ogro: 2, ronco: 1,
     passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2, golpe_folha: 2, vento: 3, lamina: 2, rolar: 2,
     quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, quebra_folha: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, rosna: 2, ameaca: 2, ronca: 1, bufa: 2, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
     pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1,

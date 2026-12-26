@@ -408,6 +408,10 @@ func _mover_boneco(onde: Vector3, dt: float) -> void:
 func barulho() -> float:
 	return 12.0 if _golpe > 0 or golpe.ativo() else 0.0
 
+# No barco ninguém o arranca.
+func arrastar(quanto: Vector3) -> bool:
+	return barco == null and super(quanto)
+
 func intocavel() -> bool:
 	return rolamento.ileso() or dormindo and Jogo.sono.apagou()
 

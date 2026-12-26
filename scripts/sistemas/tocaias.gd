@@ -1,9 +1,9 @@
 extends RefCounted
 class_name Tocaias
-# Onde moram os bichos de tocaia: a mesma árvore da mata, sempre, em cada ilha. Quem chega perto encontra ela lá; quem venceu tem sossego por uns dias.
+# Onde moram os bichos de tocaia: a mesma árvore da mata e a mesma poça do pântano, sempre, em cada ilha. Quem chega perto encontra ela lá; quem venceu tem sossego por uns dias.
 
 const QUADRA := 24            # m: no máximo uma em cada quadrado destes
-const PARTE := {"aranha": 0.55}  # das quadras que têm lugar, quantas têm bicho
+const PARTE := {"aranha": 0.55, "sapo": 0.8}  # das quadras que têm lugar, quantas têm bicho
 const NASCE := [17.0, 40.0]   # m de quem está mais perto
 const ENTRE := 15.0           # m entre uma e outra
 const LONGE_DE_CASA := 18.0   # m do que alguém construiu
@@ -24,7 +24,7 @@ func _init(fauna: Fauna, mundo: Mundo, objetos: Objetos) -> void:
 	_objetos = objetos
 
 static func de_tocaia(a: Animal) -> bool:
-	return a is Aranha
+	return a is Aranha or a is Sapo
 
 func passo(dt: float) -> void:
 	_olha_em -= dt
@@ -62,13 +62,28 @@ func lugar(especie: String, q: Vector2i) -> Vector3:
 	if not _lugares.has(chave):
 		if not _pedacos(q).keys().any(func(c: Vector2i) -> bool: return _objetos._por_chunk.has(c)):  # ilha que ainda não foi levantada
 			return Vector3.INF
-		_lugares[chave] = _escolher(q) if _sorteio(especie, q, 0) < PARTE[especie] else Vector3.INF
+		_lugares[chave] = _escolher(especie, q) if _sorteio(especie, q, 0) < PARTE[especie] else Vector3.INF
 	return _lugares[chave]
 
 static func _sorteio(especie: String, q: Vector2i, k: int) -> float:
 	return float(posmod(hash([Jogo.semente, especie, q.x, q.y, k]), 100003)) / 100003.0
 
-func _escolher(q: Vector2i) -> Vector3:
+func _escolher(especie: String, q: Vector2i) -> Vector3:
+	return _poca(q) if especie == "sapo" else _arvore(q)
+
+# Água do brejo, com margem perto: do mar e do meio do rio ele não gosta.
+func _poca(q: Vector2i) -> Vector3:
+	for k in 60:
+		var c := Vector2i(q.x * QUADRA + int(_sorteio("sapo", q, 100 + k) * QUADRA), q.y * QUADRA + int(_sorteio("sapo", q, 200 + k) * QUADRA))
+		var p := Vector3(c.x + 0.5, Mundo.NIVEL_AGUA, c.y + 0.5)
+		if _mundo.bioma(p) == Terreno.Bioma.PANTANO and _tem_agua(c) and range(8).any(func(g: int) -> bool: return not _tem_agua(Vector2i((Vector2(c) + Vector2.from_angle(g * TAU / 8.0) * 3.0).round()))):
+			return p
+	return Vector3.INF
+
+func _tem_agua(c: Vector2i) -> bool:
+	return _mundo.bloco(Vector3i(c.x, Mundo.NIVEL_AGUA, c.y)) == Mundo.Bloco.AGUA and not _mundo.barra(Vector3i(c.x, Mundo.NIVEL_AGUA + 1, c.y))
+
+func _arvore(q: Vector2i) -> Vector3:
 	var melhor := Vector3.INF
 	var menor := INF
 	for c in _pedacos(q):
@@ -90,9 +105,10 @@ static func _pedacos(q: Vector2i) -> Dictionary:
 			quais[Mundo.pedaco(q.x * QUADRA + x, q.y * QUADRA + z)] = true
 	return quais
 
-# Ainda dá pra morar aqui: a árvore está de pé, não tem construção nem fogo por perto, e ninguém está olhando.
+# Ainda dá pra morar aqui: a árvore está de pé, ou a poça tem água, não tem construção nem fogo por perto, e ninguém está olhando.
 func livre(especie: String, p: Vector3) -> bool:
-	if _objetos.copa_em(Vector3i(p.floor())) == "" or _fauna.a_vista(p + Vector3.UP * 1.5):
+	var inteiro := _tem_agua(Vector2i(floori(p.x), floori(p.z))) if especie == "sapo" else _objetos.copa_em(Vector3i(p.floor())) != ""
+	if not inteiro or _fauna.a_vista(p + Vector3.UP * 1.5):
 		return false
 	if _fauna.fogo_perto(p, LONGE_DE_CASA) != null or _mundo.selado(Vector3i(p.floor())):
 		return false
@@ -113,5 +129,8 @@ func _tem_obra(p: Vector3) -> bool:
 func _nascer(especie: String, p: Vector3, q: Vector2i) -> void:
 	var a := _fauna.criar(especie, p)
 	var c := Vector3i(p.floor())
-	(a as Aranha).morar(p, GALHO, func() -> bool: return _objetos.copa_em(c) != "")
+	if a is Aranha:
+		(a as Aranha).morar(p, GALHO, func() -> bool: return _objetos.copa_em(c) != "")
+	a.casa = p
+	a.quintal = 9.0
 	a.morreu.connect(func(_quem: Animal) -> void: _caiu[[especie, q]] = Jogo.tempo + DIAS * float(Dados.const_("dia_segundos")))

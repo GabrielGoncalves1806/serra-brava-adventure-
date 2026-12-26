@@ -416,10 +416,10 @@ Um GLB por item, com o nome do item. Em pé: pé do cabo em y 0, cabo em +Y pass
 ## Régua do dano (`tests/test_dano.gd` segura; `data/itens.json`, `constantes.json` e `Animal.ESPECIES` guardam)
 Vida da pessoa: 100. Golpes que pegam, com a sequência da espada. Arma ou bicho novo entra por aqui.
 - Arma, por golpe: mão 1; picaretas 2 a 3; machados 2,5 a 3,5; espada de cobre 4; lança 5 (de longe, um por vez); flecha de pedra 5 e de cobre 8, com a força toda, a 0,7 por segundo: de perto, contra lobos, perde da lança e de toda espada; contra o bando de goblins, a de pedra apanha mais que a lança, e a de cobre é mais rápida que a espada de bronze (12 s contra 17), apanhando mais; bronze 6; ferro 9. Ferramenta sempre perde da espada mais fraca.
-- Fraco de bando (goblin, 15 de vida), aranha (15) e lobo (15): 6 com o machado primitivo, 3 com a lança, 4 com cobre, 3 com bronze, 2 com ferro. Javali (17): 7, 4, 5, 3 e 2.
+- Fraco de bando (goblin, 15 de vida), aranha (15) e lobo (15): 6 com o machado primitivo, 3 com a lança, 4 com cobre, 3 com bronze, 2 com ferro. Javali e sapo (17): 7, 4, 5, 3 e 2.
 - Regra pra bicho comum: 3 a 6 golpes da arma da hora, e cada espada nova leva menos que a anterior em todo bicho que já existia. Um sozinho dura 2 a 5 s; um bando de três, 8 a 20 s com a arma da hora.
 - Chefe (ogro, 580): uns 70 s com bronze, 105 com cobre, 47 com ferro.
-- Pancadas que a pessoa aguenta: comum, 10 ou mais (goblin 6 e 9, aranha 7 e 8, lobo 9, javali 10); chefe, 3 ou mais (20 a 34). Quem avisa mais dói mais. Parada, ela cai em uns 25 s com um lobo, 12 com três, 10 com o ogro.
+- Pancadas que a pessoa aguenta: comum, 10 ou mais (goblin 6 e 9, aranha 7 e 8, sapo 6 e 10, lobo 9, javali 10); chefe, 3 ou mais (20 a 34). Quem avisa mais dói mais. Parada, ela cai em uns 25 s com um lobo, 12 com três, 10 com o ogro.
 - Armadura (`tool` = `armor`, `defende` em `data/itens.json`): couro 0,2; ferro 0,35; ogro 0,5; a do dragão vai até 0,62. Pancadas que se aguenta sem nada, de couro, ferro e ogro: mordida de lobo 12, 14, 18 e 23; porrete de goblin o mesmo; chifrada 10, 13, 16 e 20; porretada do ogro 3, 4, 5 e 6; varrida 5, 6, 7 e 9. Cada uma ganha ao menos uma pancada da anterior em todo golpe.
 - A armadura desconta em `Jogador.receber`, do que o escudo deixou passar (`Escudo.passou`). Fome, frio, afogamento e `ferir` direto não passam por ela. Não gasta.
 - Ritmo, alcance, arco e empurrão não são da régua: o dono aprovou a sensação. Acerte dano e vida.
@@ -498,6 +498,13 @@ A queda é um golpe de círculo (`raio`, `longe`) em que `longe` acompanha a pes
     func lugar(especie: String, q: Vector2i) -> Vector3   # INF = nesta quadra não mora
     func livre(especie: String, p: Vector3) -> bool
 Bicho com mais de um golpe e que usa o `_investir` de `Animal` troca `_golpe_da_vez()`.
+
+## Sapo (`sistemas/sapo.gd`, extends Animal) e PoseDeSapo; `tests/test_sapo.gd` segura
+O gigante do pântano. Os números estão na linha `sapo` de `Animal.ESPECIES`: `lingua` (em linha, puxa) e `barrigada` (círculo, de perto).
+    func puxando() -> bool; func na_agua() -> bool
+A língua que pega traz a pessoa até `PUXA_ATE` metros, por `Pessoa.arrastar(quanto: Vector3) -> bool` (não atravessa nada; no barco e na cama não arrasta). No escudo ela fica: ninguém é puxado. Aparada, quem anda é o sapo, até a pessoa, e fica tonto. Rolar ou bater nele solta. Alcança quem subiu até `SUBIDO` metros.
+Em terra anda aos pulos (`_aos_pulos`), na água vai `NADA` vezes mais depressa. Só o mar aberto segura ele.
+Golpe que faz mais do que doer: `Animal.acertou(pessoa, deu)` é chamado a cada um que chega, com o que o escudo fez; `Ataque.agarrou()` para o golpe ali.
 
 ## Lampiao (`jogador/lampiao.gd`, RefCounted), em `Jogador.lampiao`, e Cinto (`jogador/cinto.gd`, Node3D), em `Boneco.cinto`
     var aceso: bool; var alumia: bool   # vai no save do jogador; é dele a luz de agora

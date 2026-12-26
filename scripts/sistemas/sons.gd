@@ -18,6 +18,7 @@ const LISTA := {
 	"porretada": [1, 3, 0.05, 60], "passo_ogro": [2, -3, 0.08, 40], "ronco": [1, -5, 0.05, 30],
 	"goblin": [2, -1, 0.10, 40], "risada": [2, -3, 0.12, 40], "atica": [2, -1, 0.10, 40], "pavor": [1, 0, 0.08, 45],
 	"aranha": [2, -2, 0.10, 40], "chia": [2, 0, 0.08, 40], "farfalha": [2, 1, 0.08, 35],
+	"sapo": [2, -1, 0.10, 40], "coaxa": [2, -1, 0.08, 60], "incha": [1, 2, 0.06, 45], "estala": [1, 1, 0.07, 35],
 	"pegar": [1, -9, 0.10, 20], "colocar": [1, -2, 0.08, 25], "comer": [1, -4, 0.08, 20], "ferido": [1, -4, 0.06, 20],
 	"fabricar": [1, -4, 0.04, 20], "fio": [1, -4, 0.08, 25], "objetivo": [1, -4, 0.0, 20],
 	"alavanca": [1, 0, 0.05, 35], "arca": [1, -2, 0.03, 30], "trancada": [1, -2, 0.05, 30], "destranca": [1, -1, 0.03, 35], "porta_sobe": [1, 0, 0.04, 40], "porta_grande": [1, 2, 0.0, 70],
@@ -34,7 +35,7 @@ const MATERIAL := {
 	"veio_cobre": "metal", "veio_estanho": "metal", "veio_ferro": "metal", "veio_carvao": "pedra",
 	"tocha": "madeira", "lampiao": "metal", "cristal_luz": "metal",
 	"veio_cobre_pobre": "metal", "veio_cobre_rico": "metal", "veio_estanho_pobre": "metal", "veio_estanho_rico": "metal", "veio_ferro_pobre": "metal", "veio_ferro_rico": "metal",
-	"coelho": "bicho", "cervo": "bicho", "javali": "bicho", "lobo": "bicho", "ogro": "bicho", "goblin": "bicho", "aranha": "bicho",
+	"coelho": "bicho", "cervo": "bicho", "javali": "bicho", "lobo": "bicho", "ogro": "bicho", "goblin": "bicho", "aranha": "bicho", "sapo": "bicho",
 }
 const PESADO := 0.78      # o tom do golpe em coisa que aguenta muito; a que cai em dois tem o tom normal
 const MUITO := 12.0       # e quantos golpes é muito

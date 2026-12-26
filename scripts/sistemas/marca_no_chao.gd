@@ -56,6 +56,8 @@ func _forrar(mundo: Mundo, meio: Vector3, raio: float) -> ArrayMesh:
 				var c := pe + Vector3i(x, y, z)
 				if mundo.solido(c + Vector3i.DOWN) and not mundo.solido(c):
 					var v := Vector3(c) + Vector3(0, ALTO, 0)
+					if mundo.agua(c) > 0:  # em cima da água rasa, e não no fundo dela
+						v.y += mundo.altura_da_agua(c)
 					for d: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]:
 						pontos.append(v + Vector3(d.x, 0, d.y))
 					break

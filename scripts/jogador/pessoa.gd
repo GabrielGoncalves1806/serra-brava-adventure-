@@ -40,6 +40,15 @@ func intocavel() -> bool:
 func barulho() -> float:
 	return 0.0
 
+# Alguma coisa a arrasta: anda isto, sem atravessar nada. false = não saiu do lugar.
+func arrastar(quanto: Vector3) -> bool:
+	if dormindo:
+		return false
+	var era := corpo.position
+	corpo._andar(Vector3(quanto.x, 0, 0))
+	corpo._andar(Vector3(0, 0, quanto.z))
+	return corpo.position.distance_to(era) > quanto.length() * 0.2
+
 func ferir(dano: float) -> void:
 	if intocavel():
 		return

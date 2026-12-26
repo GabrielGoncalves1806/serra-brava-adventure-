@@ -60,6 +60,11 @@ const ESPECIES := {
 		"golpes": {
 			"queda": {"dano": 8.0, "de": 0.0, "avisa": 1.3, "trava": .4, "bate": .32, "descansa": 1.1, "folga": .8, "raio": 1.1, "longe": 0.0, "altura": 6.0, "vem": .2, "jeito": "queda", "som": "chia"},
 			"bote": {"dano": 7.0, "de": 2.5, "avisa": .65, "bate": .2, "descansa": .65, "folga": .9, "alcance": 2.6, "largura": .9, "avanca": 1.7, "jeito": "bote", "som": "chia"}}},
+	"sapo": {"arisco": false, "passeio": 1.6, "corrida": 3.4, "carne": 1, "pele": 0, "solta": {"gosma": 1}, "caixa": Vector3(1.25, 1.25, 1.3), "corpo": Vector2(.9, 1.2), "pulo": 0.0,
+		"olho": {"ve": 11.0, "abre": 280.0, "ouve": 6.0, "alto": 1.0, "tolera": 6.5, "pavio": 1.4, "larga": 15.0, "persegue": 14.0, "cansa": 18.0, "procura": 3.0, "insiste": 3.5, "som": "coaxa"},
+		"golpes": {
+			"lingua": {"dano": 6.0, "de": 7.5, "avisa": 1.0, "trava": .35, "bate": .26, "descansa": .85, "folga": 1.2, "alcance": 8.0, "largura": .5, "altura": 6.5, "vem": .8, "jeito": "lingua", "som": "incha", "dor": "estala"},
+			"barrigada": {"dano": 10.0, "de": 2.6, "avisa": .95, "trava": .3, "bate": .34, "descansa": 1.0, "folga": .7, "raio": 1.3, "longe": 1.35, "altura": 2.0, "vem": .8, "avanca": 1.2, "jeito": "barrigada", "som": "incha", "dor": "golpe_bicho"}}},
 }
 
 var especie: String
@@ -457,6 +462,10 @@ func _sumir_dali(dt: float) -> Vector3:
 
 func _correr_de(p: Vector3) -> Vector3:
 	return _longe_de(p) * dados()["corrida"]
+
+# O golpe dele chegou em alguém, e deu nisto.
+func acertou(_pessoa: Pessoa, _deu: Escudo.Defesa) -> void:
+	pass
 
 # Apararam o golpe dele: é jogado pra trás, sem dano. O grandão só balança.
 func cambalear(vinha: Vector3) -> void:

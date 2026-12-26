@@ -63,6 +63,10 @@ func desequilibrar() -> void:
 	_dono.cambalear(rumo)
 	_entrar(Fase.DESCANSA)
 
+# Pegou alguém e não solta: o golpe não segue adiante.
+func agarrou() -> void:
+	_entrar(Fase.DESCANSA)
+
 # Desiste de vez, sem ficar de guarda aberta.
 func largar() -> void:
 	_folga = golpe.get("folga", 0.0)
@@ -121,13 +125,16 @@ func _pegar() -> void:
 		_ja.append(pessoa)
 		if pessoa.intocavel():
 			continue
-		match pessoa.receber(golpe, _vindo_de(pessoa)):
+		var deu := pessoa.receber(golpe, _vindo_de(pessoa))
+		match deu:
 			Escudo.Defesa.PASSOU, Escudo.Defesa.ABRIU:
 				Sons.tocar(golpe.get("dor", "mordida"), _dono.corpo.position)
 				acertos += 1
 			Escudo.Defesa.APAROU:
 				desequilibrar()
-				return
+		_dono.acertou(pessoa, deu)
+		if fase != Fase.BATE:
+			return
 
 # De onde a pessoa vê o golpe chegar. Com o bicho em cima dela, vale o rumo.
 func _vindo_de(pessoa: Pessoa) -> Vector3:

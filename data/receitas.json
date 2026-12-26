@@ -334,6 +334,18 @@
     "desc": "Com carvão rende o dobro"
   },
   {
+    "id": "tocha_gosma",
+    "saida": "tocha",
+    "qtd": 4,
+    "custo": {
+      "graveto": 1,
+      "gosma": 1
+    },
+    "estacao": "",
+    "exige": null,
+    "desc": "A gosma do sapo gigante queima bem: rende o dobro"
+  },
+  {
     "id": "lampiao",
     "saida": "lampiao",
     "qtd": 1,
@@ -461,6 +473,18 @@
     "estacao": "fire",
     "exige": null,
     "desc": "Cura mais da metade da vida. A flor-lanterna só nasce no pântano"
+  },
+  {
+    "id": "remedio_gosma",
+    "saida": "remedio",
+    "qtd": 1,
+    "custo": {
+      "flor_brejo": 1,
+      "gosma": 1
+    },
+    "estacao": "",
+    "exige": null,
+    "desc": "Com a gosma do sapo gigante basta uma flor-lanterna, e nem precisa de fogueira"
   },
   {
     "id": "curativo",

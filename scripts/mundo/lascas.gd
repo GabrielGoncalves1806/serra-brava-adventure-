@@ -50,6 +50,7 @@ const DE_OBJETO := {
 	"goblin": ["#649a38", "#a8cc62", "#a8483a"],
 	"aranha": ["#7a4b6b", "#f0dcc0", "#f2a65a"],
 	"casulo": ["#f3efe4", "#cfc9bb"],
+	"sapo": ["#5d8f3f", "#e6dc9c", "#9fd65a"],
 }
 const DE_BLOCO := {
 	Mundo.Bloco.GRAMA: ["#6f9e4c", "#7a5232", "#5a3a22"],
