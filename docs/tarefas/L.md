@@ -1131,3 +1131,14 @@ Fazer:
 - No celular não aparece: lá é o editor de botões.
 Pronto quando: o teste passa.
 Na mão: troque rolar pra um botão do mouse, feche, role, feche o jogo e abra de novo.
+
+## L78 Salvar não dá tranco
+Medido no celular em 26/12/2026: com o mapa quase todo visto, salvar levava 135 ms a cada 30 s, e 133 eram o `Mapa.salvar()`, que reagrupava e ordenava todas as quadras vistas toda vez.
+Ler: CONTRATOS §Mapa.
+Teste: `tests/test_mapa_salva_rapido.gd`
+Pode mexer: `scripts/sistemas/mapa.gd`, `tests/test_mapa_salva_rapido.gd.uid`
+Fazer:
+- Guardar o que cada linha de quadras vira no save, e refazer só as linhas em que apareceu quadra nova.
+- O save sai igual ao de antes, número por número.
+Pronto quando: o teste passa.
+Não fazer: mudar o formato do save, mexer no desenho do mapa.
