@@ -1426,3 +1426,16 @@ Fazer:
 - Ter uma melhor não tira da Oficina a receita da outra: cada uma tem a sua cara.
 Pronto quando: os testes passam, e o ogro ainda derruba quem está com a melhor delas em 6 porretadas.
 Não fazer: o desenho no boneco (L104), a mochila (L105), a 1ª pessoa (L106) e as quests (L107).
+
+## L104 As três armaduras no boneco, cada uma com a sua cara
+Ler: CONTRATOS §Inventario, §Lampiao, §Caido.
+Teste: `tests/test_vestuario.gd`
+Pode mexer: `scripts/jogador/vestuario.gd`, `scripts/jogador/vestuario.gd.uid`, `tests/test_vestuario.gd.uid`, `scripts/jogador/boneco.gd`, `scripts/jogador/cinto.gd`, `scripts/jogador/pose_de_dormir.gd`, `scripts/jogador/pose_de_rolar.gd`, `scripts/sistemas/caido.gd`, `assets/modelos/veste_couro.glb`, `assets/modelos/veste_couro.glb.import`, `referencia/modelos/veste_couro.json`, `assets/modelos/veste_ferro.glb`, `assets/modelos/veste_ferro.glb.import`, `referencia/modelos/veste_ferro.json`, `assets/modelos/veste_ogro.glb`, `assets/modelos/veste_ogro.glb.import`, `referencia/modelos/veste_ogro.json`, `docs/CONTRATOS.md`
+Fazer:
+- Couro: capuz com a cabeça do lobo, ombro de pelo e gibão cosido em xis. Ferro: elmo fechado de crista azul, chapa e rebite. Ogro: coque, chifre, ombreira com presa, musgo e caveira no cinto. De costas, com a mochila, cada uma se reconhece pela cabeça e pelos ombros.
+- O elmo fecha atrás e dos lados: nem cabelo nem pele. A mochila recua pra caber a chapa. Por cima do casaco, dele sobram a manga e a gola.
+- A aba da saia vai na coxa, e a ombreira segue o braço pela metade: nada fura nada andando, lutando, defendendo, remando ou caído. O lampião da cintura vai mais pra frente.
+- Na cama ela sai do corpo, como o casaco. No retrato e no corpo de quem desmaiou, aparece.
+- Uma malha por junta, com o corpo dentro: só as ombreiras são desenho a mais.
+Pronto quando: o teste passa, e nas fotos de toda pose, com e sem casaco, nada atravessa.
+Não fazer: a mochila (L105), a 1ª pessoa (L106), a do dragão.
