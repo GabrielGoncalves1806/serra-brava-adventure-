@@ -71,4 +71,4 @@ Mais dungeons, cada uma com o seu chefe, e bichos novos. O plano está em [docs/
 
 ## Licença
 
-© 2026 Gabriel Oliveira Gonçalves. Todos os direitos reservados: ver o repositório não dá direito de copiar, usar ou distribuir o jogo. O texto completo está em [LICENSE](LICENSE).
+© 2026 Gabriel Oliveira Gonçalves. Todos os direitos reservados: ver o repositório não dá direito de copiar, usar ou distribuir o jogo. O texto completo está em [LICENSE](LICENSE). Os avisos da Godot Engine e do que vem dentro dela estão em [CREDITOS.md](CREDITOS.md).
