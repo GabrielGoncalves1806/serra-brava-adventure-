@@ -121,3 +121,15 @@ Fazer:
 - A planta inteira vai e volta no save: mexer no gerador depois não muda a dungeon de quem já tem uma.
 Pronto quando: o teste passa em 700 sementes.
 Não fazer: bloco, porta, bicho, tela.
+
+## W11 A planta vira pedra, no lugar em que cabe
+Ler: CONTRATOS §Planta, §Mundo, §Trecho, §Persistência, §Cavernas.
+Teste: `tests/test_alvenaria.gd`, `tests/test_lote.gd`, `tests/test_planta.gd`
+Pode mexer: `scripts/mundo/alvenaria.gd`, `scripts/mundo/lote.gd`, `scripts/mundo/mundo.gd`, `scripts/mundo/arredores.gd`, `scripts/sistemas/masmorra.gd`, `scripts/sistemas/masmorras.gd`, `scripts/nucleo/Jogo.gd`, `scripts/nucleo/Salvar.gd`, `scripts/nucleo/principal.gd`, `data/salas.json`, `docs/CONTRATOS.md`
+Fazer:
+- As salas, os vãos e a escada em pedra de ruína, com casca de 2 blocos em volta, escuras como caverna.
+- Achar onde ela cabe: rocha inteira, sem cortar caverna, com a escada saindo em chão plano, longe de tudo que alguém mexeu, construiu, plantou ou largou.
+- A pedra entra como se a ilha tivesse nascido com ela: não vai pras diferenças do save. A planta e o lugar vão.
+- Partida sem dungeon grava igual a antes.
+Pronto quando: o teste passa, e nas fotos dá pra andar da rua até a sala do chefe.
+Não fazer: porta, chave, selo, bicho, tocha.
