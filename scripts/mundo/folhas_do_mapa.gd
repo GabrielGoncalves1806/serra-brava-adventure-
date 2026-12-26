@@ -8,7 +8,8 @@ const AREA := Mundo.TAM.x * Mundo.TAM.z
 const NADA := -1
 const TERRA_POSTA := Color("#a8794c")  # bloco que a pessoa colocou: por cima o jogo pinta de grama, e a casa sumiria no mapa
 const PEDRA := Color("#9c9da1")
-const CHAO := {Mundo.Bloco.RUINA: Color("#a89f8d"), Mundo.Bloco.NEVE: Color("#d3dfea"), Mundo.Bloco.LAMA: Color("#6b5d3c")}
+const CHAO := {Mundo.Bloco.RUINA: Color("#a89f8d"), Mundo.Bloco.NEVE: Color("#d3dfea"), Mundo.Bloco.LAMA: Color("#6b5d3c"),
+	Mundo.Bloco.TABUA: Color("#c1935c"), Mundo.Bloco.TIJOLO: Color("#868b93")}
 const GRAMA := Color("#7fb556")
 const BEIRA := Color("#7cc6dc")  # água encostada em terra
 const RASO := Color("#4a9cc2")

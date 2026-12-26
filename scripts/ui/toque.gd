@@ -49,7 +49,7 @@ static func voltou(oque: int) -> bool:
 	return true
 
 static func se_coloca(id: StringName) -> bool:
-	return id == &"terra" or id == Fiacao.FIO or Construcao.conhece(id)
+	return Acoes.SOLTOS.has(id) or id == Fiacao.FIO or Construcao.conhece(id)
 
 func montar(barra: Barra) -> void:
 	_barra = barra

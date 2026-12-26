@@ -674,5 +674,29 @@
     "requer_objetivo": "",
     "exige": null,
     "desc": "Piso com o buraco e a escada pra subir. Girar muda o lado dela"
+  },
+  {
+    "id": "bloco_tabua",
+    "saida": "bloco_tabua",
+    "qtd": 2,
+    "custo": {
+      "madeira": 1
+    },
+    "estacao": "mason",
+    "requer_objetivo": "",
+    "exige": null,
+    "desc": "Bloco solto, pra degrau e detalhe"
+  },
+  {
+    "id": "tijolo_pedra",
+    "saida": "tijolo_pedra",
+    "qtd": 4,
+    "custo": {
+      "pedra": 4
+    },
+    "estacao": "mason",
+    "requer_objetivo": "",
+    "exige": null,
+    "desc": "Bloco solto, pra mureta, lareira e caminho"
   }
 ]

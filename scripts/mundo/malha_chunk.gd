@@ -52,6 +52,10 @@ static func _cor_bloco(id: int, normal: Vector3) -> Color:
 			return Color("#eaf2fa")
 		Mundo.Bloco.LAMA:
 			return Color("#5d5133")
+		Mundo.Bloco.TABUA:
+			return Color("#b98a55")
+		Mundo.Bloco.TIJOLO:
+			return Color("#969ba2")
 	return Color(0.7, 0.7, 0.3)
 
 # Com `tetos` (o topo mais baixo em volta de cada coluna), as faces em que a luz do dia não chega vão pra `funda`.

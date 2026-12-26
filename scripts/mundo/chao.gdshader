@@ -4,7 +4,7 @@ shader_type spatial;
 
 #include "res://scripts/mundo/luz_do_ceu.gdshaderinc"
 
-uniform sampler2DArray camadas : filter_nearest_mipmap, repeat_enable, hint_default_white;  // o de assets/chao_leve.png; aqui só o minério
+uniform sampler2DArray camadas : filter_nearest_mipmap, repeat_enable, hint_default_white;  // o de assets/chao_leve.png; aqui só o minério, a tábua e o tijolo
 uniform sampler2D tintas : filter_linear, repeat_disable, hint_default_white;  // cor da grama de cada bioma, pela metade
 const float LADO = 256.0;  // Mundo.TAM.x
 const int RUINA = 8;
@@ -13,6 +13,7 @@ const int LAMA = 10;
 const int TERRA_ATE = 2;  // AR, GRAMA e TERRA vêm antes de PEDRA no enum Bloco
 const int MINERIO_DE = 5;
 const int MINERIO_ATE = 7;
+const int TABUA = 11;  // daqui pra cima, o que a pessoa faz: a camada do desenho tem o número do bloco
 const int MINERIO_CAMADA = 8;  // cobre; estanho e ferro vêm depois
 const vec3 COR_GRAMA = vec3(0.435, 0.620, 0.298);
 const vec3 COR_PEDRA = vec3(0.56, 0.57, 0.585);
@@ -78,6 +79,8 @@ void fragment() {
 		vec4 desenho = textureGrad(camadas, vec3(uv / 8.0, float(MINERIO_CAMADA + id - MINERIO_DE)), dFdx(uv) / 8.0, dFdy(uv) / 8.0);
 		cor = mix(COR_PEDRA, cor, desenho.a) * desenho.rgb * 1.992;
 		aspero = mix(1.0, 0.45, desenho.a);
+	} else if (id >= TABUA) {
+		cor *= textureGrad(camadas, vec3(uv / 8.0, float(id)), dFdx(uv) / 8.0, dFdy(uv) / 8.0).rgb * 1.992;
 	} else if (id == RUINA) {  // tijolo de pedra, fiada sim, fiada não, com musgo
 		ivec2 q = px + ivec2((px.y >> 3) % 2 == 0 ? 0 : 5, 0);
 		bool junta = (px.y & 7) == 0 || q.x % 11 == 0;

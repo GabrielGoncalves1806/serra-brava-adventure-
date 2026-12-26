@@ -13,6 +13,7 @@ const int LAMA = 10;
 const int TERRA_ATE = 2;
 const int MINERIO_DE = 5;
 const int MINERIO_ATE = 7;
+const int TABUA = 11;  // daqui pra cima, a camada tem o número do bloco
 const int MINERIO_CAMADA = 8;  // cobre; estanho e ferro vêm depois
 const vec3 COR_GRAMA = vec3(0.435, 0.620, 0.298);
 const vec3 COR_PEDRA = vec3(0.56, 0.57, 0.585);
@@ -65,6 +66,8 @@ void vertex() {
 		verde = tinta;  // no minério, o alfa do desenho é o metal
 		tinta = COR_PEDRA;
 		camada = float(MINERIO_CAMADA + id - MINERIO_DE);
+	} else if (id >= TABUA) {
+		camada = float(id);
 	}
 }
 

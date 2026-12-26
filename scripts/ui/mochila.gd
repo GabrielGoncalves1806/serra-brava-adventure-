@@ -283,7 +283,7 @@ func _fabricar(receita: Dictionary) -> void:
 # O que ainda não dá pra construir não gasta material.
 static func _tem_uso(r: Dictionary) -> bool:
 	var saida := StringName(r["saida"])
-	return not Dados.item(saida).has("place") or saida == &"terra" or Construcao.conhece(saida)
+	return not Dados.item(saida).has("place") or Acoes.SOLTOS.has(saida) or Construcao.conhece(saida)
 
 func _bate_com_filtro(r: Dictionary) -> bool:
 	if _categoria != "Todos" and categoria(r) != _categoria:

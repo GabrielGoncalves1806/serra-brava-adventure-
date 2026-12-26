@@ -260,6 +260,14 @@
     "n": "Mesa de pedreiro",
     "place": 1
   },
+  "bloco_tabua": {
+    "n": "Bloco de tábua",
+    "place": 1
+  },
+  "tijolo_pedra": {
+    "n": "Tijolo de pedra",
+    "place": 1
+  },
   "fundacao": {
     "n": "Fundação",
     "place": 1

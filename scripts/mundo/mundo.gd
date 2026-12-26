@@ -17,7 +17,7 @@ const DE_BOMBA := 16  # somado à força de tudo que veio dela
 const ESCURO := 6.5     # metros de rocha em cima: daí pra baixo a luz do dia não chega (é o mesmo do shader)
 const SEM_SOL := 4      # camada de desenho do que está lá: o sol não toca nela, tocha e fogo sim
 
-enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA, NEVE, LAMA }
+enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA, NEVE, LAMA, TABUA, TIJOLO }
 
 # Estado atual, na ordem de indice(). Leitura direta é pra quem percorre muito (malha).
 var blocos := PackedByteArray()

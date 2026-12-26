@@ -200,7 +200,7 @@ static func _pro_lado(d: Vector3i) -> Basis:
 
 # O que se desenha aqui, e não na Bigorna.
 static func desenha(id: StringName) -> bool:
-	return id == &"mesa_pedreiro" or Peca.e_peca(id)
+	return id in [&"mesa_pedreiro", &"bloco_tabua", &"tijolo_pedra"] or Peca.e_peca(id)
 
 # Tampo de pedra em cima de cavalete, com uma pedra meio talhada, a marreta e a talhadeira.
 static func _mesa() -> Molde:
@@ -222,12 +222,27 @@ static func _mesa() -> Molde:
 	m.caixa(Vector3(-0.1, 0.775, 0.24), Vector3(0.26, 0.04, 0.05), Color(FERRO), Basis(Vector3.UP, -0.3))
 	return m
 
+# O bloco solto na mão e no ícone: quatro tábuas empilhadas, ou duas fiadas de tijolo desencontradas.
+static func _bloco(id: StringName) -> Molde:
+	var m := Molde.new()
+	if id == &"bloco_tabua":
+		for k in 4:
+			m.caixa(Vector3(0, 0.125 + k * 0.25, 0), Vector3(1.0 if k % 2 == 0 else 0.96, 0.24, 1.0 if k % 2 == 0 else 0.96), Color(CHAO[k]))
+		return m
+	m.caixa(Vector3(0, 0.5, 0), Vector3(0.94, 0.98, 0.94), Color(PEDRA[4]).darkened(0.25))
+	for k in 2:
+		var y := 0.25 + k * 0.5
+		for x: float in [-0.25, 0.25]:
+			var tam := Vector3(0.48, 0.47, 1.0) if k == 0 else Vector3(1.0, 0.47, 0.48)
+			m.caixa(Vector3(x, y, 0) if k == 0 else Vector3(0, y, x), tam, _um(PEDRA, k * 2 + int(x > 0) + 5))
+	return m
+
 # A peça sozinha, com a origem no meio do pé: na mão, no chão, no ícone e na sombra verde.
 static func solta(id: StringName) -> ArrayMesh:
 	var chave := "solta " + id
 	if not _prontos.has(chave):
-		if id == &"mesa_pedreiro":
-			_prontos[chave] = _mesa().malha()
+		if not Peca.e_peca(id):
+			_prontos[chave] = (_mesa() if id == &"mesa_pedreiro" else _bloco(id)).malha()
 			return _prontos[chave]
 		var m := Molde.new()
 		var meio := Transform3D(Basis(), Vector3(-2, 0, 0 if Peca.forma(id) == "parede" else -2))

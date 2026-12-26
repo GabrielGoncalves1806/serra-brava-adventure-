@@ -69,4 +69,9 @@ def faixas(f,a,r):      # camadas deitadas, que ondulam
             for k,v in enumerate((1.45,1.0,.62)): por(f,a,x,y+k,v)
             funda(f,a,x,y-1); funda(f,a,x,y+3)
 saida+=[minerio(89,pepitas),minerio(97,cristais),minerio(105,faixas)]
+# 11 tábua deitada, de 4 pixels, com emenda desencontrada; 12 tijolo de pedra, certinho e sem musgo. O número é o do Mundo.Bloco.
+g,t=base(121); fila=Y//4; qx=X+(fila%3)*11; qual=sorte(qx//32,fila,122); veio=sorte(X//6+fila*7,Y,123)
+saida.append(camada((.86+.26*qual+g*.06-np.where(veio>.82,.09,0))*np.where((Y%4==0)|(qx%32==0),.66,1)))
+g,t=base(129); fila=Y//8; qx=X+(fila%2)*8; qual=sorte((qx%N)//16,fila,130); luz=np.where(Y%8==7,1.12,1.)
+saida.append(camada((.90+.20*qual+g*.07+t*.05)*luz*np.where((Y%8==0)|(qx%16==0),.62,1)))
 Image.fromarray(np.vstack(saida),'RGBA').save('assets/chao_leve.png',optimize=True); print(len(saida),'camadas')

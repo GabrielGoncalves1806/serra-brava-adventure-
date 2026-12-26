@@ -12,12 +12,17 @@ const BLOCOS := {
 	Mundo.Bloco.RUINA: [150, &"pedra", 1, 1],
 	Mundo.Bloco.NEVE: [2, &"", 0, 0],  # derrete na mão
 	Mundo.Bloco.LAMA: [3, &"terra", 1, 0],
+	Mundo.Bloco.TABUA: [4, &"bloco_tabua", 1, 0],
+	Mundo.Bloco.TIJOLO: [12, &"tijolo_pedra", 1, 0],
 	Mundo.Bloco.COBRE: [24, &"cobre", 3, 2],
 	Mundo.Bloco.ESTANHO: [26, &"estanho", 3, 2],
 	Mundo.Bloco.FERRO: [30, &"ferro", 3, 3],
 }
 # Pedra e ruína têm conta própria, pra cada picareta nova valer: na pedra são 12 golpes sem ela, e 8, 5, 3 e 2 com as quatro.
 const DANO_NA_PEDRA := [10, 15, 24, 40, 60]  # por tier; 0 = sem picareta
+
+# O que se coloca solto, e o bloco que vira.
+const SOLTOS := {&"terra": Mundo.Bloco.TERRA, &"bloco_tabua": Mundo.Bloco.TABUA, &"pedra": Mundo.Bloco.PEDRA, &"tijolo_pedra": Mundo.Bloco.TIJOLO}
 
 var mundo: Mundo
 var mao: StringName = &""  # id do item na mão
@@ -86,8 +91,10 @@ func _golpear_bloco(p: Vector3i, face: Vector3i, item: StringName) -> String:
 	return ""
 
 static func _som(id: int) -> String:
+	if id == Mundo.Bloco.TABUA:
+		return "madeira"
 	var macio := id <= Mundo.Bloco.TERRA or id in [Mundo.Bloco.NEVE, Mundo.Bloco.LAMA]
-	return "pedra" if id in [Mundo.Bloco.PEDRA, Mundo.Bloco.RUINA] else ("terra" if macio else "metal")
+	return "pedra" if id in [Mundo.Bloco.PEDRA, Mundo.Bloco.RUINA, Mundo.Bloco.TIJOLO] else ("terra" if macio else "metal")
 
 # 1 = inteiro, 0 = quebrou. Pra barrinha na tela.
 func vida_restante(alvo: Dictionary) -> float:
@@ -148,7 +155,7 @@ func _erguer(item: StringName, p: Vector3i, dir: int, autor: Jogador) -> String:
 
 func _colocar(p: Vector3i, item: StringName, autor: Jogador, giro: int, face: Vector3i) -> String:
 	var construir := Construcao.conhece(item)
-	if item != &"terra" and not construir:
+	if not SOLTOS.has(item) and not construir:
 		return ""
 	if construir:
 		var onde: Dictionary = Jogo.construcao.encaixe(item, p, giro, autor.corpo.position, face)
@@ -161,6 +168,6 @@ func _colocar(p: Vector3i, item: StringName, autor: Jogador, giro: int, face: Ve
 		if is_instance_valid(pessoa) and pessoa.ocupa(p):
 			return "Tem alguém em cima"
 	if autor.inventario.remover(item, 1):
-		mundo.definir_bloco(p, Mundo.Bloco.TERRA)
+		mundo.definir_bloco(p, SOLTOS[item])
 		Sons.tocar("colocar", Vector3(p) + Vector3.ONE * 0.5)
 	return ""
