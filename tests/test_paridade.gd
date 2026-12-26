@@ -70,7 +70,7 @@ func test_do_zero_ao_fim_sem_travar() -> bool:
 # O minério não volta: a ilha mais pobre, com o do chão da caverna e o da rocha, tem que dar pra uma fábrica inteira, com folga.
 const UMA_DE_CADA := {"machado3": 1, "picareta3": 1, "machado4": 1, "picareta4": 1, "oficina": 1, "roda_agua": 1, "serraria": 1,
 	"fio_cobre": 6, "poste": 4, "esteira": 10, "bau": 2, "gerador": 1, "bomba": 1, "calha": 8, "kit_eletrico": 2,
-	"espada_cobre": 1, "espada_bronze": 1, "espada_ferro": 1}
+	"espada_cobre": 1, "espada_bronze": 1, "espada_ferro": 1, "escudo_madeira": 1, "escudo_ferro": 1}
 const PRA_ARMADURA := {"cobre": 20, "ferro": 40}  # ainda não existe: dez e vinte lingotes, com sobra
 const FABRICA_GRANDE := {"serraria": 1, "esteira": 20, "fio_cobre": 10}
 

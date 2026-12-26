@@ -49,7 +49,7 @@ func test_cada_slot_so_aceita_o_que_e_dele() -> bool:
 	inv.clicar(C)
 	return certo and _ve(inv, C, &"", 0) and inv.preso == {"id": &"casaco", "n": 1}
 
-func test_segunda_mao_aceita_tocha_e_lampiao_e_mais_nada() -> bool:
+func test_segunda_mao_aceita_luz_e_escudo_e_mais_nada() -> bool:
 	var inv := Inventario.do_jogador()
 	var entram := []
 	for id: String in Dados.itens:
@@ -62,7 +62,7 @@ func test_segunda_mao_aceita_tocha_e_lampiao_e_mais_nada() -> bool:
 	inv.slots[S] = {"id": &"tocha", "n": 6}
 	inv.preso = {"id": &"lampiao", "n": 2}
 	inv.clicar(S)  # um troca com o outro
-	return entram == ["lampiao", "tocha"] and _ve(inv, S, &"lampiao", 2) and inv.preso == {"id": &"tocha", "n": 6}
+	return entram == ["escudo_ferro", "escudo_madeira", "lampiao", "tocha"] and _ve(inv, S, &"lampiao", 2) and inv.preso == {"id": &"tocha", "n": 6}
 
 func test_mover_e_shift_respeitam_os_slots() -> bool:
 	var inv := Inventario.do_jogador()

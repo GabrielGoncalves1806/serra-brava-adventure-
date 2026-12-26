@@ -717,3 +717,20 @@ Fazer:
 Pronto quando: os testes passam, e o boneco leva de 6 a 25 segundos com a espada de cobre.
 Na mão: lute de costas pra parede, e depois no meio da sala.
 Não fazer: mais vida que o lobo.
+
+## L47 Escudo
+Do dono, em 26/12/2026: "escudo, mais algum mob, essas coisas, te dou essa liberdade". Combinado: vai na segunda mão, no lugar da tocha. Na caverna, ou se enxerga, ou se defende.
+Ler: CONTRATOS §Inventario, §Ataque, §Rolamento, §Toque, §Teclas.
+Teste: `tests/test_escudo.gd`, `tests/test_escudo_no_jogo.gd`, `tests/test_slots_do_corpo.gd`, `tests/test_paridade.gd`, `tests/test_inputmap.gd`
+Pode mexer: `scripts/jogador/escudo.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/pessoa.gd`, `scripts/sistemas/ataque.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/goblin.gd`, `scripts/itens/inventario.gd`, `scripts/ui/toque.gd`, `scripts/ui/lugares_toque.gd`, `scripts/ui/desenho_toque.gd`, `project.godot`, `data/itens.json`, `data/receitas.json`, `tools/icones.gd`, `assets/modelos/escudo_madeira.glb`, `assets/modelos/escudo_madeira.glb.import`, `assets/modelos/escudo_ferro.glb`, `assets/modelos/escudo_ferro.glb.import`, `referencia/modelos/escudo_madeira.json`, `referencia/modelos/escudo_ferro.json`, `assets/icones/escudo_madeira.png`, `assets/icones/escudo_madeira.png.import`, `assets/icones/escudo_ferro.png`, `assets/icones/escudo_ferro.png.import`
+Fazer:
+- Dois: o de madeira, do começo do jogo e barato; o de ferro, com pele, que segura mais e cansa menos. Sem durabilidade.
+- Segurando, o golpe de frente quase não tira vida e custa fôlego. De lado e de costas passa inteiro. O escudo aponta pra onde a câmera olha.
+- Defendendo anda na metade da velocidade, não corre, não bate, e o fôlego não volta. Fôlego acabou: a guarda abre por um instante, e parte do golpe passa.
+- Aparar: levantar no fim do aviso não dói, não cansa, e quem bateu fica tonto de guarda aberta. Só vale num aperto novo.
+- A porretada do ogro não se segura nem se apara: é rolar. A varrida e a investida se seguram.
+- Botão direito e LT defendem com arma, ferramenta ou mão vazia. Com o que se coloca, comida ou material na mão, tudo como era.
+- No celular, um botão que só existe com o escudo no braço, nos dois modos. Segurar e arrastar gira a câmera. Passa pelo editor, não encosta em ninguém, e se a pessoa já arrumou outro botão ali, procura o lugar livre mais perto.
+Pronto quando: os testes passam.
+Na mão: brigue com um lobo só com o escudo, depois aparando, depois rolando.
+Não fazer: pose, som e dica (L48), durabilidade, bater com o escudo.
