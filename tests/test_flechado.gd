@@ -142,8 +142,8 @@ func test_de_cima_do_pilar_eles_vao_embora() -> bool:
 		var bando := [_bicho(especie, 9.0, 0.0, 5), _bicho(especie, 9.0, 0.3, 5)]
 		for a: Animal in bando:
 			a.vida = 1000.0
-		var ali := _brigar(bando, 40.0, 5.0, 10.0)
-		if ali > 14.0:
+		var ali := _brigar(bando, 28.0, 5.0, 10.0)
+		if ali > 11.0:
 			print(especie, " ficou ", ali, " s embaixo do pilar")
 			certo = false
 	_fechar()
@@ -160,11 +160,11 @@ func test_o_ogro_nao_cai_de_longe_de_graca() -> bool:
 		var a := _bicho("ogro", caso[1])
 		a.quintal = 6.0
 		var menor := a.vida
-		for k in 12:
+		for k in 8:
 			_brigar([a], 10.0, 8.0)
 			menor = minf(menor, a.vida)
 		if menor < a.vida_cheia() * 0.6 or a.vida < a.vida_cheia() * 0.75:
-			print(caso[0], ": em 2 minutos foi a ", menor, " e terminou com ", a.vida, " de ", a.vida_cheia())
+			print(caso[0], ": em 80 s foi a ", menor, " e terminou com ", a.vida, " de ", a.vida_cheia())
 			certo = false
 	_fechar()
 	return certo

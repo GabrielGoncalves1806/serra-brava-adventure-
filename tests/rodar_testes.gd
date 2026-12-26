@@ -3,7 +3,7 @@ extends Node
 const MEDE_TEMPO := "test_visao_mundo.gd"  # precisa da máquina livre: fica fora das partes
 # Os mais demorados, do maior pro menor (medidos em 26/12/2026). Vão primeiro na divisão, senão caem vários na mesma parte e ela passa do tempo da trava.
 const PESADOS := ["cavernas", "rio", "terreno", "filoes", "escudo_no_jogo", "ruinas", "c1_gerador", "toque_modos", "lote", "arquipelago", "a_terra_grande", "partida", "tocas",
-	"paridade", "carvao", "mapa", "rolar", "golpe", "menu_aberto", "riqueza", "mundo_maior", "duas_pessoas", "veios", "mudas", "alvenaria", "salas_vivas", "arbusto", "covil", "quadro_e_recompensa",
+	"paridade", "carvao", "mapa", "flechado", "rolar", "golpe", "menu_aberto", "arco", "riqueza", "mundo_maior", "duas_pessoas", "veios", "mudas", "alvenaria", "salas_vivas", "arbusto", "covil", "quadro_e_recompensa",
 	"slots_do_corpo", "arvore_na_tela", "naufragio", "tela_mapa", "mochila_no_dedo", "toque", "dungeon_noutra_ilha"]
 
 var falhas := 0
