@@ -60,6 +60,7 @@ func ouvir(dt: float) -> void:
 		_fora = _ha
 		_ha = 0.0
 		_quem.golpe.parar()
+		_quem.arco.parar()
 
 func _abaixar() -> void:
 	if erguido:

@@ -386,6 +386,16 @@ Para na primeira coisa que a `Mira` ou a `Fauna.no_raio` acham. No bicho, passa 
 A que finca vira um `Drop` com `fincado`: fica no lugar até tirarem o bloco, ou, longe da mão, `Drop.SOLTA_S`. No save é um item no chão. A que pega num bicho vai com ele e cai em `morreu`. No máximo `FINCADAS` na cena, e a mais velha se junta à vizinha; `QUEBRA` diz quantas se perdem, além das que caem na água.
 Flecha nova: a linha em `data/itens.json` com `flecha`, o GLB em pé, de ponta pra cima, com `Flecha.TAMANHO` de comprimento, e o ícone.
 
+## Arco (`jogador/arco.gd`, RefCounted), em `Jogador.arco`; `tests/test_arco.gd` segura
+Segura `quebrar` pra puxar, solta pra atirar. É arma quem tem `tool` = `bow` (`Arco.e_arco(id)`).
+    var puxada: float             # 0 a 1, em `PUXA_S`; solta antes de `MINIMO`, a flecha fica
+    var flecha: StringName; var numero: int; var solto: float   # a da corda; muda a cada tiro; s desde o último
+    func puxando() -> bool; func mirando() -> bool   # mirando = puxando, ou acabou de atirar: o corpo olha pra `rumo()`
+    func proxima() -> StringName; func quantas() -> int   # vai a primeira da mochila, na ordem dos lugares
+    func parar() -> void          # larga sem gastar; quem segura o botão tem que soltar pra puxar de novo
+Colocar, defender, rolar, trocar de item, tela aberta e barco largam a puxada. O escudo fica no braço: puxando não protege, e levantar larga.
+A flecha sai reta pro que está na mira. No dedo e no controle ela entorta até `AJUDA_DEDO` ou `AJUDA_CONTROLE` graus, pra pegar o bicho perto da mira ou contar a queda; no mouse, nunca. De cima vai no ponto do cursor. No modo touch, puxando, o dedo leva a mira e a câmera só gira na beirada da tela (`ToqueDireto.leva_a_mira`). `MiraDoArco` (`ui/mira_do_arco.gd`) é o anel que enche.
+
 ## Modelo de arma e ferramenta (`assets/modelos/<id>.glb`; `tests/test_armas_na_mao.gd` segura)
 Um GLB por item, com o nome do item. Em pé: pé do cabo em y 0, cabo em +Y passando por x 0 e z 0, lâmina ou ponta que bate em +X. Escudo: em pé, frente em +Z, alça na altura de `PoseDeEscudo.PEGA`.
 - A mão fecha a 0,125 m do pé na 3ª pessoa (lança 0,45, tocha 0,2) e na altura `segura` de `MaoDePerto.JEITO` na 1ª. Ali o cabo fica no eixo, com 5 a 8 cm de grossura: galho torto entorta acima disso.

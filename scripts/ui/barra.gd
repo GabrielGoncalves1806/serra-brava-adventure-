@@ -73,6 +73,9 @@ func montar(dono: Jogador) -> void:
 	_na_mao.add_theme_font_size_override("font_size", 18)
 	for no: Control in [moldura, canto, _na_mao]:  # com uma tela aberta, a barra já está nela
 		no.add_to_group("so_jogando")
+	var anel := MiraDoArco.new(dono)
+	anel.add_to_group("so_jogando")
+	add_child(anel)
 	_por(_mira, Control.PRESET_CENTER, 0)
 	_por(_vida, Control.PRESET_CENTER, 34)
 	_por(acao, Control.PRESET_CENTER, 70)

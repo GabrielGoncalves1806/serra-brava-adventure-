@@ -48,6 +48,7 @@ var golpe := Golpe.new(self)  # o de luta
 var rolamento := Rolamento.new(self)
 var escudo := Escudo.new(self)
 var lampiao := Lampiao.new(self)  # o da cintura
+var arco := Arco.new(self)
 var barco: Barco             # o que ele está remando, ou null
 var _golpe := 0.0         # o de quebrar e cortar: 1 no começo, 0 no fim
 var _dir := Vector3.ZERO
@@ -138,6 +139,7 @@ func _physics_process(dt: float) -> void:
 		_correndo = false
 		_dir = Vector3.ZERO
 		golpe.parar()
+		arco.parar()
 		rolamento.parar()
 		escudo.largar()
 		_folego(false, dt)
@@ -152,12 +154,14 @@ func _physics_process(dt: float) -> void:
 	rolamento.ouvir(_dir, dt)
 	escudo.ouvir(dt)
 	var nadando := Nado.nadando(self)
-	_correndo = not nadando and _folego(Input.is_action_pressed("correr") and entrada != Vector2.ZERO and not rolamento.ativo() and not escudo.erguido, dt)
+	_correndo = not nadando and _folego(Input.is_action_pressed("correr") and entrada != Vector2.ZERO and not rolamento.ativo() and not escudo.erguido and not arco.puxando(), dt)
 	var velocidade := velocidade_correr if _correndo else velocidade_andar
 	if status.fome <= 0:
 		velocidade *= 0.7
 	if escudo.erguido:
 		velocidade *= Escudo.LENTO
+	elif arco.puxando():
+		velocidade *= Arco.LENTO
 	velocidade = Nado.passar(self, velocidade, dt)
 	_de = corpo.position
 	if rolamento.ativo():
@@ -187,6 +191,7 @@ func _navegar(dt: float) -> void:
 
 func embarcar(em: Barco) -> void:
 	golpe.parar()
+	arco.parar()
 	rolamento.parar()
 	escudo.largar()
 	_golpe = 0.0
@@ -280,6 +285,8 @@ func _agir(dt: float) -> void:
 	_espera_bloco = maxf(0, _espera_bloco - dt)
 	_golpe = maxf(0, _golpe - dt / 0.35)
 	_espera_golpe += golpe.agir(dt)
+	var na_barra := camera_rig.modo == CameraRig.Modo.CIMA and not Toque.usando and get_viewport().gui_get_hovered_control() != null
+	arco.passo(dt, not na_barra)
 	if rolamento.ativo():
 		return
 	var problema := ""
@@ -288,9 +295,11 @@ func _agir(dt: float) -> void:
 			interacao.interagir(self)
 		return
 	# de cima o mouse é livre: clique na barra não é golpe
-	if camera_rig.modo == CameraRig.Modo.CIMA and not Toque.usando and get_viewport().gui_get_hovered_control() != null:
+	if na_barra:
 		return
-	if _espera_golpe <= 0 and Input.is_action_pressed("quebrar") and Dados.item(mao()).has("food"):
+	if Arco.e_arco(mao()):  # com ele na mão, os dois botões são dele e do escudo
+		pass
+	elif _espera_golpe <= 0 and Input.is_action_pressed("quebrar") and Dados.item(mao()).has("food"):
 		_espera_golpe = 0.9
 		problema = status.comer(mao())
 		if problema == "":
@@ -365,6 +374,8 @@ func _mover_boneco(onde: Vector3, dt: float) -> void:
 		olha = Vector3(alvo["bloco"]) + Vector3.ONE * 0.5 - corpo.position
 	if golpe.ativo():
 		olha = golpe.rumo()
+	if arco.mirando():
+		olha = arco.rumo()
 	if escudo.erguido:
 		olha = escudo.frente()
 	if rolamento.ativo():
@@ -376,7 +387,7 @@ func _mover_boneco(onde: Vector3, dt: float) -> void:
 		boneco.position = onde
 		boneco.rotation.y = barco.giro
 	elif olha.x != 0 or olha.z != 0:
-		boneco.rotation.y = lerp_angle(boneco.rotation.y, atan2(olha.x, olha.z), minf(1.0, dt * (24.0 if golpe.ativo() or rolamento.ativo() or escudo.erguido else 12.0)))
+		boneco.rotation.y = lerp_angle(boneco.rotation.y, atan2(olha.x, olha.z), minf(1.0, dt * (24.0 if golpe.ativo() or arco.mirando() or rolamento.ativo() or escudo.erguido else 12.0)))
 	boneco.animar(dt, _dir != Vector3.ZERO and barco == null, _correndo, _golpe, not corpo.no_chao and barco == null)
 
 func barulho() -> float:
@@ -433,6 +444,7 @@ func _separar_metade() -> Array:
 
 func renascer() -> void:
 	golpe.parar()
+	arco.parar()
 	rolamento.parar()
 	escudo.largar()
 	dormindo = false

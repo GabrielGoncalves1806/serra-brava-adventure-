@@ -7,11 +7,17 @@ static func aplicar(pedido: Dictionary, executar: Callable) -> String:
 	if not is_instance_valid(quem) or not quem is Jogador or quem.corpo == null:
 		return "Jogador inválido"
 	var tipo: StringName = pedido.get("tipo", &"")
-	if tipo not in [&"quebrar", &"colocar", &"golpear", &"interagir", &"arar", &"semear", &"largar", &"ligar", &"guardar", &"retirar", &"bau", &"marcador", &"peca", &"melhorar", &"barco"]:
+	if tipo not in [&"quebrar", &"colocar", &"golpear", &"interagir", &"arar", &"semear", &"largar", &"ligar", &"guardar", &"retirar", &"bau", &"marcador", &"peca", &"melhorar", &"barco", &"atirar"]:
 		return "Pedido inválido"
 	if typeof(pedido.get("item")) != TYPE_STRING_NAME or pedido["item"] != quem.mao():
 		return "Item errado"
 	if tipo in [&"largar", &"barco"]:  # onde o barco cai quem escolhe é o Barcos, pertinho de quem pede
+		return String(executar.call(pedido))
+	if tipo == &"atirar":
+		var de: Variant = pedido.get("de")
+		if not Arco.e_arco(pedido["item"]) or typeof(de) != TYPE_VECTOR3 or not de.is_finite() or de.distance_to(quem.corpo.position) > 4.0 \
+				or not Dados.item(pedido.get("flecha", &"")).has("flecha") or pedido.get("forca", 0.0) <= 0.0 or pedido["forca"] > 1.0:
+			return "Pedido inválido"
 		return String(executar.call(pedido))
 	if tipo == &"marcador":
 		return _conferir_marcador(pedido, executar)

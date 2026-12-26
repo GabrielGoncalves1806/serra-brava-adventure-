@@ -5,6 +5,8 @@ class_name ToqueDireto
 # Fica depois do jogador na cena: quando chega a vez daqui, ele já mirou onde o dedo está.
 
 const SEGURA_S := 0.3
+const BEIRA := 0.1    # da largura da tela: puxando o arco com o dedo aqui, a câmera gira
+const GIRA := 420.0   # pixels de dedo por segundo
 
 var _toque: Toque
 var _dedo := -1       # o que mira; -1 = nenhum
@@ -36,9 +38,15 @@ func arrastou(i: int, onde: Vector2, girando: bool) -> void:
 	if girando and not _batendo:
 		parar()
 
-# Este dedo está pondo em fila? Então ele não gira a câmera.
-func em_fila(i: int) -> bool:
-	return i == _dedo and _toque.jogador.fila.ativa
+# Este dedo está pondo em fila, ou mirando com o arco? Então ele não gira a câmera.
+func leva_a_mira(i: int) -> bool:
+	return i == _dedo and (_toque.jogador.fila.ativa or _toque.jogador.arco.puxando())
+
+func _girar_na_beira(dt: float) -> void:
+	var u := Toque.mira.x / _toque.get_viewport().get_visible_rect().size.x
+	var fora := maxf(0.0, BEIRA - u) - maxf(0.0, u - 1.0 + BEIRA)
+	if fora != 0.0:
+		_toque.jogador.camera_rig.girar(Vector2(-fora / BEIRA * GIRA * dt, 0))
 
 func soltou(i: int) -> void:
 	if i != _dedo:
@@ -70,6 +78,8 @@ func _physics_process(dt: float) -> void:
 		if _ha >= SEGURA_S:
 			_batendo = true
 			_toque.apertar(_dedo, "quebrar")
+	elif _dedo != -1 and _toque.jogador.arco.puxando():
+		_girar_na_beira(dt)
 
 func _agir() -> void:
 	var j := _toque.jogador
@@ -103,7 +113,7 @@ func _qual(j: Jogador) -> String:
 	elif no != null:
 		return "interagir"
 	if j.alvo.get("bicho") != null:
-		return "" if item.has("food") else "quebrar"
+		return "" if item.has("food") or Arco.e_arco(id) else "quebrar"  # arco se segura
 	if item.has("seed") and e != null and e.tipo == "canteiro" or id == &"enxada" and j.alvo.get("normal") == Vector3i.UP:
 		return "quebrar"
 	return "colocar" if Toque.se_coloca(id) else ""

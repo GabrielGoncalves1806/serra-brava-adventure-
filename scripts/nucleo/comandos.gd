@@ -17,7 +17,7 @@ const ASSUNTOS := [
 ]
 const NOMES := {
 	"mover_frente": "Pra frente", "mover_tras": "Pra trás", "mover_esquerda": "Pra esquerda", "mover_direita": "Pra direita",
-	"pular": "Pular e nadar", "correr": "Correr", "quebrar": "Bater, quebrar e usar", "rolar": "Rolar", "defender": "Defender, com o escudo",
+	"pular": "Pular e nadar", "correr": "Correr", "quebrar": "Bater, usar e puxar o arco", "rolar": "Rolar", "defender": "Defender, com o escudo",
 	"colocar": "Colocar", "girar_peca": "Girar a construção", "interagir": "Pegar e mexer", "inventario": "Mochila", "largar": "Largar o item",
 	"lampiao": "Lampião da cintura",
 	"barra_1": "Barra, 1º lugar", "barra_2": "Barra, 2º lugar", "barra_3": "Barra, 3º lugar", "barra_4": "Barra, 4º lugar", "barra_5": "Barra, 5º lugar",

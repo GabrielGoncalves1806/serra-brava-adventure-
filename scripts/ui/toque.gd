@@ -9,7 +9,7 @@ const PINCA := 45.0     # pixels de pinça por passo de zoom
 const CORRE := 1.12     # passou da borda do direcional
 const FOLGA := 18.0     # tremida de dedo parado, em pixels: ainda não é arrastar
 const MENU := 1.15      # as telas crescem: letra de PC fica miúda no aparelho
-const VERBOS := {"axe": "Cortar", "pick": "Minerar", "hoe": "Arar", "spear": "Atacar", "sword": "Atacar"}
+const VERBOS := {"axe": "Cortar", "pick": "Minerar", "hoe": "Arar", "spear": "Atacar", "sword": "Atacar", "bow": "Puxar"}
 const PEDE := {"girar": "girar_peca", "mochila": "inventario", "camera": "camera", "pausa": "ui_cancel", "mapa": "mapa", "lampiao": "lampiao"}
 const ANDAR := {"mover_esquerda": Vector2.LEFT, "mover_direita": Vector2.RIGHT, "mover_frente": Vector2.UP, "mover_tras": Vector2.DOWN}
 
@@ -215,7 +215,7 @@ func _arrastou(i: int, onde: Vector2, quanto: Vector2) -> void:
 	elif i in olhos and olhos.size() == 1 or d["acao"] in ["quebrar", "colocar", "defender"]:  # quem bate ou defende também olha
 		d["girando"] = d["girando"] or onde.distance_to(d["de"]) > FOLGA
 		_direto.arrastou(i, onde, d["girando"])
-		if d["girando"] and not (direto() and _direto.em_fila(i)):
+		if d["girando"] and not (direto() and _direto.leva_a_mira(i)):
 			jogador.camera_rig.girar(quanto * GIRO)
 
 func _empurrar(onde: Vector2) -> void:
@@ -282,7 +282,7 @@ func _verbo(id: StringName) -> String:
 	var item := Dados.item(id)
 	if se_coloca(id):
 		return "Plantar" if Pomar.MUDAS.has(id) else "Colocar"
-	if jogador.alvo.get("bicho") != null:
+	if jogador.alvo.get("bicho") != null and not Arco.e_arco(id):
 		return "Atacar"
 	if item.has("food"):
 		return "Comer"
