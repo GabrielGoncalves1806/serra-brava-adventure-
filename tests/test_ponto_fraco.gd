@@ -107,9 +107,13 @@ func test_aberto_ele_apanha_e_da_tempo() -> bool:
 	certo.append_array([acertos == [dano], is_equal_approx(chefe.vida, antes - dano), _esperar(false)])
 	_bater()
 	certo.append(acertos.size() == 1 and is_equal_approx(chefe.vida, antes - dano))
+	var janela: float = chefe.dados()["ponto"]["dura"] * chefe.dados()["ponto"]["furia"] - 0.5
 	for id: String in Dados.itens:  # três golpes de qualquer espada, com meio segundo pra chegar perto, até na segunda fase
 		if Acoes.so_luta(StringName(id)):
-			certo.append(chefe.dados()["ponto"]["dura"] * chefe.dados()["ponto"]["furia"] > 0.5 + 3.0 * float(Dados.item(id).get("ritmo", 0.42)))
+			var cada := 1.0 / Golpe.por_segundo(StringName(id))
+			var cabem := 1 + floori((janela - cada * Golpe.PASSA) / cada)
+			# a lenta dá menos golpes, mas não pode tirar menos do que três da de bronze
+			certo.append(janela > 3.0 * float(Dados.item(id).get("ritmo", 0.42)) or Dados.item(id).has("sequencia") and cabem * Acoes.dano_em_bicho(StringName(id)) * Golpe.FORTE >= 3.0 * dano)
 	_sair()
 	return _deu(certo)
 

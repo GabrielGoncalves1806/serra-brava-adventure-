@@ -72,7 +72,7 @@ func test_o_desvio() -> bool:
 		t.ir(t.dentro(k))
 		t.j._pular_pra(Trilha.meio(Robo.new(t).canto_livre(k)))
 		v.interagir(t.j)
-		var certo := [t.d.vivas.rodando(k), not t.mundo.barra(casa), _da_sala(k, ChaveDoTrilho)[0].texto_acao() == ""]
+		var certo := [ChaveDoTrilho.rodando(t.d.vivas, k), not t.mundo.barra(casa), _da_sala(k, ChaveDoTrilho)[0].texto_acao() == ""]
 		_rodar(v)
 		certo.append_array([v.celula == casa, t.mundo.barra(casa), not t.d.estado.feitas.has(k), v.texto_acao() != ""])
 		for c: ChaveDoTrilho in _da_sala(k, ChaveDoTrilho):

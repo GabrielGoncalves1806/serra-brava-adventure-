@@ -49,7 +49,7 @@ func test_na_cintura_so_entra_um_lampiao() -> bool:
 	inv.slots[L] = null
 	inv.preso = {"id": &"lampiao", "n": 3}
 	inv.clicar(L)
-	var certo := [entram == ["lampiao"], inv.slots[L] == {"id": &"lampiao", "n": 1}, inv.preso["n"] == 2, inv.contar(&"lampiao") == 0, inv.veste() == {"cintura": &"lampiao"}]
+	var certo := [entram == ["lampiao", "lanterna_do_rei"], inv.slots[L] == {"id": &"lampiao", "n": 1}, inv.preso["n"] == 2, inv.contar(&"lampiao") == 0, inv.veste() == {"cintura": &"lampiao"}]
 	inv.clicar(L)  # já tem um
 	certo.append(inv.preso["n"] == 2 and inv.slots[L]["n"] == 1)
 	return _certo(certo) and Bau.new().slots.slots.size() == Inventario.TAMANHO
