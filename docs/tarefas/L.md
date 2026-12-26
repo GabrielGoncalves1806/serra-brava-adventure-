@@ -1318,3 +1318,15 @@ Pode mexer: `scripts/ui/tela_maquina.gd`
 Fazer:
 - Criar a linha dos números do baú só no celular.
 Pronto quando: o teste passa.
+
+## L94 O minério é um bloco de pedra com cristais saindo dele
+Do dono, em 26/12/2026: "os minerios da caverna o carvao ta feio, eu tinha pensado no bloco quadrado do minerio, mas saindo dele uns 'cristais mais 3d' sem ser realista".
+Ler: CONTRATOS §MalhaChunk, §Blocos.
+Teste: `tests/test_cristais.gd`
+Pode mexer: `scripts/mundo/cristais.gd`, `scripts/mundo/cristais.gd.uid`, `tests/test_cristais.gd.uid`, `scripts/mundo/malha.gd`, `scripts/mundo/malha_chunk.gd`, `scripts/mundo/chao.gdshader`, `scripts/mundo/chao_leve.gdshader`, `referencia/chao_leve.py`, `referencia/chao/lascas.png`, `referencia/chao/placas.png`, `referencia/chao/suave.png`, `referencia/chao/antigo.png`, `assets/chao_leve.png`, `docs/CONTRATOS.md`
+Fazer:
+- A face do bloco de minério é a pedra da parede, sem emenda. Dela saem de 3 a 5 peças low poly, tortas, de tamanhos diferentes, a até um quarto de bloco. Uma passa da quina quando do lado está aberto.
+- Cada metal pela forma e pela cor: carvão em lascas grossas, preto azulado de quina clara; cobre em prismas laranja; estanho em feixe de pontas finas e claras; ferro em blocos cor de ferrugem de ponta clara.
+- Tudo na malha do pedaço, só nas faces à vista, com o mesmo material. O arranjo sai da posição: dois vizinhos nunca iguais, e o mesmo lugar sempre igual.
+Pronto quando: o teste passa, e as fotos na parede, na quina, no teto e no chão, de perto e a 7 m, na Leve e na Alta, não têm peça voando nem enfiada no vizinho.
+Não fazer: mudar colisão, mira, save, onde o minério nasce ou o que solta. A rachadura (L95) e os veios do chão (L96) vêm depois.
