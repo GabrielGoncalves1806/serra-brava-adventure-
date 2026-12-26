@@ -125,7 +125,7 @@ func test_quebra_com_qualquer_picareta() -> bool:
 	var caiu := 0
 	for d in Jogo.drops.lista():
 		caiu += d.n if d.id == &"carvao_pedra" else 0
-	var certo := levou[0] == 0 and levou[1] > 3 and levou[1] <= 7 and levou[2] < levou[1] and levou[3] < levou[2] and caiu == 9
+	var certo: bool = levou[0] == 0 and levou[1] > 3 and levou[1] <= 7 and levou[2] < levou[1] and levou[3] < levou[2] and caiu == 9
 	if not certo:
 		print(levou, " caiu ", caiu)
 	p.free()
@@ -141,7 +141,7 @@ func test_cabem_mais_blocos_no_desenho() -> bool:
 	var codigos := {}
 	for cor: Color in arr[Mesh.ARRAY_COLOR]:
 		codigos[cor.a8] = true
-	var certo := codigos == {int(Mundo.Bloco.CARVAO): true, Mundo.Bloco.TIJOLO + MalhaChunk.ABERTO: true} and MalhaChunk.ABERTO == 64 and Mundo.Bloco.size() <= 64
+	var certo: bool = codigos == {int(Mundo.Bloco.CARVAO): true, Mundo.Bloco.TIJOLO + MalhaChunk.ABERTO: true} and MalhaChunk.ABERTO == 64 and Mundo.Bloco.size() <= 64
 	for nome: String in ["chao", "chao_leve"]:
 		var fonte: String = (load("res://scripts/mundo/%s.gdshader" % nome) as Shader).code
 		certo = certo and fonte.contains("const int ABERTO = 64;") and not fonte.contains("& 15") and not fonte.contains(">= 16")
