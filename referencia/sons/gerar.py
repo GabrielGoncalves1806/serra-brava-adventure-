@@ -289,6 +289,39 @@ def ronco(v):
     solta = ruido(1.0, 200, 1300) * np.interp(tempo(1.0), [0, .2, 1.0], [0, .3, 0])
     return borda(soma(2.5, (puxa, 0, .8), (solta, 1.35, .7)), .02, .2)
 
+# ---------- o goblin ----------
+def guincho(s, tom, sopro=.18, aperta=1.6):
+    """Voz fina e rouca, de garganta pequena."""
+    x = rouco(s, tom, [(900, 260, 1), (1900, 420, .8), (3300, 800, .35)], sopro) + .35 * desliza(s, [(s * k / (len(tom) - 1), f) for k, f in enumerate(tom)], (1, .5, .3, .15))
+    return np.tanh(aperta * x / np.abs(x).max())
+
+def goblin(v):
+    """Levou uma: 'ai!' curto que sobe e cai."""
+    k = [1, 1.18][v]
+    return borda(guincho(.3, [330 * k, 560 * k, 420 * k, 250 * k]) * cai(.3, .13), .006, .08)
+
+def risada(v):
+    """'He-he-he-he': sílabas curtas, cada uma mais baixa, com uma puxada de ar no fim."""
+    quantas, base, passo = [(6, 420, .125), (5, 500, .11)][v]
+    partes = []
+    for i in range(quantas):
+        f = base * (1.12 if i == 1 else 1) * .94 ** i
+        partes.append((borda(guincho(.1, [f * 1.15, f, f * .8], .3) * np.hanning(int(.1 * TAXA)), .004, .03), .02 + i * passo, 1 - .07 * i))
+    fim = .02 + quantas * passo
+    partes.append((ruido(.16, 900, 4200) * np.hanning(int(.16 * TAXA)), fim, .16))
+    return soma(fim + .25, *partes)
+
+def atica(v):
+    """O aviso, e a provocação: 'iá-iá!' que sobe."""
+    k = [1, .87][v]
+    return soma(.55, (borda(guincho(.16, [300 * k, 470 * k, 380 * k]), .006, .05), 0, .8), (borda(guincho(.3, [380 * k, 640 * k, 720 * k, 560 * k]), .006, .12), .19, 1))
+
+def pavor(v):
+    """Sobrou sozinho: grito comprido que treme e vai sumindo."""
+    s = .95
+    voz = guincho(s, [420, 820, 760, 860, 700, 480], .2) * (1 + .35 * np.sin(2 * np.pi * 15 * tempo(s)))
+    return borda(voz * np.interp(tempo(s), [0, .05, .5, s], [0, 1, .8, 0]), .01, .2)
+
 # ---------- o que o jogador faz ----------
 def pegar(v):
     gota = lambda a, b: borda(desliza(.07, [(0, a), (.07, b)], (1, .2)) * cai(.07, .028))
@@ -410,7 +443,7 @@ def caverna(v):
     return x
 
 
-EFEITOS = {ogro: 2, resmunga: 2, ergue: 1, gira: 1, dispara: 1, urro: 1, porretada: 1, passo_ogro: 2, ronco: 1,
+EFEITOS = {goblin: 2, risada: 2, atica: 2, pavor: 1, ogro: 2, resmunga: 2, ergue: 1, gira: 1, dispara: 1, urro: 1, porretada: 1, passo_ogro: 2, ronco: 1,
     passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2, golpe_folha: 2, vento: 3, lamina: 2, rolar: 2,
     quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, quebra_folha: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, rosna: 2, ameaca: 2, ronca: 1, bufa: 2, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
     pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1}

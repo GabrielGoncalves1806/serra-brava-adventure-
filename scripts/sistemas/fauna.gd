@@ -32,7 +32,7 @@ func montar(mundo: Mundo) -> void:
 	_mundo = mundo
 
 func criar(especie: String, onde: Vector3) -> Animal:
-	var a: Animal = Lobo.new() if especie == "lobo" else Ogro.new() if especie == "ogro" else Animal.new()
+	var a: Animal = Lobo.new() if especie == "lobo" else Ogro.new() if especie == "ogro" else Goblin.new() if especie == "goblin" else Animal.new()
 	a.configurar(especie, onde, self, _mundo)
 	a.morreu.connect(_ao_morrer)
 	bichos.append(a)

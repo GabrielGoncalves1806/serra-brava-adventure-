@@ -9,6 +9,7 @@ class_name Atencao
 enum Fase { CALMO, DESCONFIA, ENCARA, BRAVO, PROCURA }
 
 const OLHA_A_CADA := 0.25   # s: ver custa caro, então não é todo quadro
+const ANDAR := 4.0          # m acima ou abaixo em que já é outro andar da caverna, e não se ouve
 const ALTO := 0.9           # m do chão até o olho dele
 const CORRE := 5.5          # m/s: daqui pra cima a pessoa está correndo
 const PASSO := 0.8          # m/s: daqui pra cima ela está vindo ou indo
@@ -102,7 +103,7 @@ func _olhar(passou: float) -> void:
 	_quem = pessoa
 	_de = pessoa.corpo.position
 	vendo = _enxerga(pessoa, longe, como)
-	var ouviu := longe < maxf(como["ouve"] * (2.2 if anda.length() > CORRE else 1.0 if anda.length() > PASSO else 0.3), pessoa.barulho())
+	var ouviu := absf(pessoa.corpo.position.y - _dono.corpo.position.y) < ANDAR and longe < maxf(como["ouve"] * (2.2 if anda.length() > CORRE else 1.0 if anda.length() > PASSO else 0.3), pessoa.barulho())
 	if vendo or ouviu:
 		ultimo = _de
 		_sem_ver = 0.0

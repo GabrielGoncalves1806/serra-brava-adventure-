@@ -1,6 +1,6 @@
 extends Node3D
 class_name OlhosNoEscuro
-# O brilho dos olhos do lobo que está te olhando. De longe cresce, senão some na tela do celular; de noite, mais ainda.
+# O brilho dos olhos do lobo, ou do goblin, que está te olhando. De longe cresce, senão some na tela do celular; de noite, mais ainda.
 
 const COR := Color("#ffd257")
 const LUGAR := Vector3(0.07, 0.2, 0.3)  # de um olho, na cabeça
@@ -8,7 +8,8 @@ const DE_PERTO := 4.0
 
 static var _malha: SphereMesh
 
-func _init() -> void:
+# onde = de um olho, na cabeça
+func _init(onde := LUGAR) -> void:
 	visible = false
 	if _malha == null:
 		var tinta := StandardMaterial3D.new()
@@ -23,7 +24,7 @@ func _init() -> void:
 	for lado: float in [-1.0, 1.0]:
 		var m := MeshInstance3D.new()
 		m.mesh = _malha
-		m.position = LUGAR * Vector3(lado, 1, 1)
+		m.position = onde * Vector3(lado, 1, 1)
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(m)
 

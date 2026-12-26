@@ -31,6 +31,7 @@ const ESPECIES := {
 		"olho": {"ve": 12.0, "abre": 200.0, "ouve": 5.0, "tolera": 5.5, "pavio": 1.5, "larga": 22.0, "persegue": 45.0, "cansa": 40.0, "procura": 7.0, "insiste": 0.0, "cacador": true, "som": "ameaca",
 			"de_noite": {"ve": 14.0, "tolera": 8.0, "pavio": 1.1, "insiste": 5.0}},
 		"golpe": {"dano": 9.0, "de": 2.6, "avisa": .65, "bate": .18, "descansa": .6, "folga": .6, "alcance": 2.7, "largura": 1.0, "avanca": 1.9, "jeito": "bote", "som": "rosna"}},
+	# coleira = m de casa em que larga a briga; cura_s = s pra sarar inteiro
 	# corpo = largura e altura do que bate em parede; pesado = não é empurrado; chefe = o nome na BarraDeLuta; golpes, sequencia, furia e coleira: ver Ogro
 	"ogro": {"chefe": "Ogro da serra", "arisco": false, "passeio": 1.3, "corrida": 3.3, "carne": 4, "pele": 3, "solta": {"couro_ogro": 4, "muda_pinheiro": 1}, "caixa": Vector3(1.9, 3.0, 1.6), "corpo": Vector2(1.3, 2.9), "pulo": 0.0, "firme": true, "pesado": true,
 		"olho": {"ve": 15.0, "abre": 200.0, "ouve": 6.0, "alto": 2.3, "tolera": 9.0, "pavio": 2.0, "larga": 24.0, "persegue": 30.0, "cansa": 30.0, "procura": 5.0, "insiste": 0.0, "som": "resmunga"},
@@ -40,7 +41,13 @@ const ESPECIES := {
 			"investida": {"dano": 20.0, "de": 11.0, "perto": 5.5, "a_cada": 8.0, "avisa": .95, "trava": .25, "bate": .6, "descansa": 1.3, "folga": .3, "alcance": 7.4, "largura": 2.0, "altura": 2.6, "vem": 1.2, "avanca": 6.4, "jeito": "investida", "som": "dispara", "dor": "golpe_bicho"}},
 		"sequencia": ["porretada", "porretada", "varrida"],
 		"furia": {"abaixo": .5, "avisa": .75, "descansa": .8, "corrida": 4.0},
-		"coleira": 22.0, "cura_s": 25.0},  # m de casa em que larga a briga; s pra sarar inteiro
+		"coleira": 22.0, "cura_s": 25.0},
+	# sorteia = solta uma destas, e só; golpes = um por arma: ver Goblin
+	"goblin": {"arisco": false, "passeio": 1.5, "corrida": 4.7, "carne": 0, "pele": 0, "sorteia": ["carvao_pedra", "carvao_pedra", "cobre", "tocha", "cipo"], "caixa": Vector3(.75, 1.25, .75), "corpo": Vector2(.5, 1.15), "pulo": 0.0,
+		"olho": {"ve": 12.0, "abre": 210.0, "ouve": 5.0, "tolera": 6.0, "pavio": 1.3, "larga": 18.0, "persegue": 26.0, "cansa": 25.0, "procura": 5.0, "insiste": 4.0, "cacador": true, "som": "risada"},
+		"golpes": {
+			"faca": {"dano": 6.0, "de": 2.5, "avisa": .6, "bate": .16, "descansa": .55, "folga": 1.3, "alcance": 2.5, "largura": .9, "avanca": 1.6, "jeito": "facada", "som": "atica", "dor": "lamina"},
+			"porrete": {"dano": 9.0, "de": 2.1, "avisa": .85, "bate": .18, "descansa": .85, "folga": 1.5, "alcance": 2.2, "arco": 110.0, "avanca": .7, "jeito": "paulada", "som": "atica", "dor": "golpe_bicho"}}},
 }
 
 var especie: String
@@ -102,7 +109,7 @@ func configurar(nova: String, onde: Vector3, da_fauna: Fauna, mundo: Mundo) -> v
 	_montar_modelo()
 	if dados().has("golpe") or dados().has("golpes"):
 		_marca = MarcaDeGolpe.new(caixa_dele.y)
-		if caixa_dele.y > 2.0:  # nele é a pose que se lê de longe
+		if caixa_dele.y > 2.0 or dados().has("golpes"):  # nestes é a pose que se lê de longe
 			_marca.maximo = 1.8
 		add_child(_marca)
 	if especie == "lobo":
@@ -288,8 +295,12 @@ func apanhar(dano: float, de: Vector3, forca := 1.0, rende := true) -> void:
 	Sons.golpe(especie, corpo.position, vida <= 0)
 	if vida <= 0:
 		if rende:
-			Jogo.drops.soltar(&"carne", dados()["carne"], corpo.position + Vector3(0, 0.4, 0))
-			Jogo.drops.soltar(&"pele", dados()["pele"], corpo.position + Vector3(0.3, 0.4, 0.2))
+			for id: String in ["carne", "pele"]:
+				if dados()[id] > 0:
+					Jogo.drops.soltar(StringName(id), dados()[id], corpo.position + (Vector3(0, 0.4, 0) if id == "carne" else Vector3(0.3, 0.4, 0.2)))
+			if dados().has("sorteia"):
+				var tem: Array = dados()["sorteia"]
+				Jogo.drops.soltar(StringName(tem[fauna.sorte.randi() % tem.size()]), 1, corpo.position + Vector3(0, 0.4, 0))
 			for id: String in dados().get("solta", {}):
 				Jogo.drops.soltar(StringName(id), dados()["solta"][id], corpo.position + Vector3(fauna.sorte.randf_range(-0.8, 0.8), 0.5, fauna.sorte.randf_range(-0.8, 0.8)))
 		morreu.emit(self)
@@ -351,7 +362,7 @@ func _desviar(quer: Vector3, dt: float) -> Vector3:
 func _molha(p: Vector3) -> bool:
 	var c := Vector3i(floori(p.x), Mundo.NIVEL_AGUA, floori(p.z))
 	var pe := Vector3i(floori(p.x), floori(corpo.position.y + 0.1), floori(p.z))
-	return not Mundo.dentro(c) or corpo.mundo.bloco(c) == Mundo.Bloco.AGUA or maxi(corpo.mundo.agua(pe), corpo.mundo.agua(pe + Vector3i.DOWN)) >= Mundo.CAINDO
+	return not Mundo.dentro(c) or pe.y > Mundo.NIVEL_AGUA - 3 and corpo.mundo.bloco(c) == Mundo.Bloco.AGUA or maxi(corpo.mundo.agua(pe), corpo.mundo.agua(pe + Vector3i.DOWN)) >= Mundo.CAINDO
 
 func _virar(pra: Vector3, dt: float) -> void:
 	_modelo.rotation.y = lerp_angle(_modelo.rotation.y, atan2(pra.x, pra.z), minf(1.0, dt * 8.0))
