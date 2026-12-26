@@ -138,10 +138,10 @@ func test_cabem_mais_blocos_no_desenho() -> bool:
 	m.definir_bloco(Vector3i(1, 2, 1), Mundo.Bloco.TIJOLO)
 	var arr := MalhaChunk.construir(m, Vector3i.ZERO).surface_get_arrays(0)
 	m.free()
-	var codigos := {}
+	var codigos := {}  # do carvão: a face é pedra, e o número dele vem nos cristais (L94)
 	for cor: Color in arr[Mesh.ARRAY_COLOR]:
 		codigos[cor.a8] = true
-	var certo: bool = codigos == {int(Mundo.Bloco.CARVAO): true, Mundo.Bloco.TIJOLO + MalhaChunk.ABERTO: true} and MalhaChunk.ABERTO == 64 and Mundo.Bloco.size() <= 64
+	var certo: bool = codigos == {int(Mundo.Bloco.PEDRA): true, int(Mundo.Bloco.CARVAO): true, Mundo.Bloco.TIJOLO + MalhaChunk.ABERTO: true} and MalhaChunk.ABERTO == 64 and Mundo.Bloco.size() <= 64
 	for nome: String in ["chao", "chao_leve"]:
 		var fonte: String = (load("res://scripts/mundo/%s.gdshader" % nome) as Shader).code
 		certo = certo and fonte.contains("const int ABERTO = 64;") and not fonte.contains("& 15") and not fonte.contains(">= 16")

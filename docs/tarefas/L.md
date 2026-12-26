@@ -1322,7 +1322,7 @@ Pronto quando: o teste passa.
 ## L94 O minério é um bloco de pedra com cristais saindo dele
 Do dono, em 26/12/2026: "os minerios da caverna o carvao ta feio, eu tinha pensado no bloco quadrado do minerio, mas saindo dele uns 'cristais mais 3d' sem ser realista".
 Ler: CONTRATOS §MalhaChunk, §Blocos.
-Teste: `tests/test_cristais.gd`
+Teste: `tests/test_cristais.gd`, `tests/test_carvao.gd`
 Pode mexer: `scripts/mundo/cristais.gd`, `scripts/mundo/cristais.gd.uid`, `tests/test_cristais.gd.uid`, `scripts/mundo/malha.gd`, `scripts/mundo/malha_chunk.gd`, `scripts/mundo/chao.gdshader`, `scripts/mundo/chao_leve.gdshader`, `referencia/chao_leve.py`, `referencia/chao/lascas.png`, `referencia/chao/placas.png`, `referencia/chao/suave.png`, `referencia/chao/antigo.png`, `assets/chao_leve.png`, `docs/CONTRATOS.md`
 Fazer:
 - A face do bloco de minério é a pedra da parede, sem emenda. Dela saem de 3 a 5 peças low poly, tortas, de tamanhos diferentes, a até um quarto de bloco. Uma passa da quina quando do lado está aberto.
