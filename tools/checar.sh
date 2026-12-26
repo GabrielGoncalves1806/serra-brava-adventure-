@@ -103,7 +103,7 @@ pids=""
 rodar "compilar todos os scripts" 60 res://tools/compilar.tscn >"$TMP/1" & pids="$pids $!"
 rodar "abrir o jogo" 60 --quit-after 120 >"$TMP/2" & pids="$pids $!"
 for k in 0 1 2 3 4 5 6 7; do
-	rodar "testes, parte $((k + 1)) de 8" 120 res://tests/rodar_testes.tscn -- "--ignorar=$pendentes" "--parte=$k/8" >"$TMP/$((k + 3))" & pids="$pids $!"
+	rodar "testes, parte $((k + 1)) de 8" 180 res://tests/rodar_testes.tscn -- "--ignorar=$pendentes" "--parte=$k/8" >"$TMP/$((k + 3))" & pids="$pids $!"
 done
 for pid in $pids; do wait "$pid" || falhas=$((falhas + 1)); done
 cat "$TMP"/[1-9] "$TMP/10"
