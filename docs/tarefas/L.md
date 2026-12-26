@@ -1572,3 +1572,17 @@ Fazer:
 - De cima, com o teto da sala escondido, a flecha bate nele do mesmo jeito.
 Pronto quando: os testes passam.
 Não fazer: mudar o chefe, as salas ou o golpe de quem está de espada.
+
+## L116 A aranha da mata: mora na copa, avisa, cai e dá bote
+Ler: CONTRATOS §Animal, §Atencao, §Ataque, §Flechado, §Régua do dano.
+Teste: `tests/test_aranha.gd`, `tests/test_dano.gd`
+Pode mexer: `scripts/sistemas/aranha.gd`, `scripts/sistemas/aranha.gd.uid`, `scripts/sistemas/pose_de_aranha.gd`, `scripts/sistemas/pose_de_aranha.gd.uid`, `tests/test_aranha.gd.uid`, `scripts/sistemas/animal.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/ataque.gd`, `scripts/sistemas/marca_no_chao.gd`, `scripts/sistemas/sons.gd`, `scripts/sistemas/status.gd`, `scripts/mundo/lascas.gd`, `data/constantes.json`, `data/itens.json`, `data/receitas.json`, `referencia/sons/gerar.py`, `referencia/modelos/aranha.json`, `referencia/modelos/casulo.json`, `referencia/modelos/teia.json`, `referencia/modelos/curativo.json`, `assets/modelos/aranha.glb`, `assets/modelos/aranha.glb.import`, `assets/modelos/casulo.glb`, `assets/modelos/casulo.glb.import`, `assets/modelos/teia.glb`, `assets/modelos/teia.glb.import`, `assets/modelos/curativo.glb`, `assets/modelos/curativo.glb.import`, `assets/icones/teia.png`, `assets/icones/teia.png.import`, `assets/icones/curativo.png`, `assets/icones/curativo.png.import`, `assets/sons/aranha_1.wav`, `assets/sons/aranha_1.wav.import`, `assets/sons/aranha_2.wav`, `assets/sons/aranha_2.wav.import`, `assets/sons/chia_1.wav`, `assets/sons/chia_1.wav.import`, `assets/sons/chia_2.wav`, `assets/sons/chia_2.wav.import`, `assets/sons/farfalha_1.wav`, `assets/sons/farfalha_1.wav.import`, `assets/sons/farfalha_2.wav`, `assets/sons/farfalha_2.wav.import`, `docs/CONTRATOS.md`
+Fazer:
+- Bonitinha, e não realista. Fica escondida na copa; a árvore dela tem um casulo branco pendurado, que se vê de longe.
+- Chegou a 9 m, as folhas farfalham e o casulo balança. Chegou a 5 m, ela desce no fio, guincha, e a mancha no chão mostra onde vai cair. Só então cai. Quem saiu da mancha escapou.
+- No chão dá botes curtos e pula pra trás. Quem larga a briga faz ela voltar pra árvore, subir no fio e sarar.
+- Golpe nela pendurada, flecha na copa ou a árvore derrubada: ela cai na hora, sem golpe.
+- Funciona sem árvore nenhuma: pendurada num teto, ou só no chão.
+- Solta 2 fios de teia. Duas teias e um cipó dão um curativo, que cura 30 e não precisa de fogo.
+Pronto quando: os testes passam, com quem reage em 0,4 s escapando sempre e quem não reage levando.
+Não fazer: decidir onde ela nasce (L117), quest.
