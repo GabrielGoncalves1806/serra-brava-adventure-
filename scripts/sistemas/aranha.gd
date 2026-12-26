@@ -16,6 +16,7 @@ const ALCANCA := 4.6       # m de onde está pendurada até onde consegue cair
 const DESCEU := 0.4        # em que pedaço do aviso ela já chegou no fim do fio
 const PULINHO := 0.5       # m que sobe antes de cair
 const RECUA_S := 0.5       # deu o bote: pula pra trás
+const QUICA_S := 0.17      # caiu em cima de alguém: é jogada pra fora
 const SOBE := 2.4          # m/s no fio
 const SARA_S := 10.0       # escondida, de quase morta a inteira
 const VOLTA_S := 16.0      # não achou o caminho da árvore: aparece lá, se ninguém estiver vendo
@@ -170,6 +171,7 @@ func _descer(dt: float) -> void:
 			corpo.position = _alvo
 			Sons.tocar("golpe_terra", _alvo)
 			_no_chao()
+			_quicar()
 	_virar(ataque.rumo, dt)
 
 # A quantos metros de onde está pendurada ela consegue cair, no rumo de agora: em cima da pessoa, ou o mais perto que dá.
@@ -196,6 +198,13 @@ func _no_chao() -> void:
 	corpo.velocidade_y = 0.0
 	_de = corpo.position
 	_enfurecer_com_quem_esta_aqui()
+
+# Pro lado de onde veio, e não fica dentro da pessoa.
+func _quicar() -> void:
+	var pessoa := Jogo.mais_perto(corpo.position)
+	if pessoa != null and _ate(pessoa.corpo.position).length() < 0.9:
+		_empurrao = QUICA_S
+		_empurra_de = corpo.position + ataque.rumo
 
 func _enfurecer_com_quem_esta_aqui() -> void:
 	var pessoa := Jogo.mais_perto(corpo.position)
