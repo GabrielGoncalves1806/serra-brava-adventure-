@@ -194,3 +194,12 @@ Fazer:
 - Os testes que faltavam: inimigo empurrado pra fora na beira da porta, a folga em volta de cada bloco de alguém, a luz do dia na escada depois de abrir a partida, e parede de ruína também embaixo de rio.
 Pronto quando: os testes passam, e na foto de cima se vê a sala inteira em volta do boneco.
 Não fazer: abrir caverna de cima.
+
+## W17 Dungeon em qualquer ilha
+Ler: CONTRATOS §Alvenaria, §Ilhas.
+Teste: `tests/test_dungeon_noutra_ilha.gd`
+Pode mexer: `scripts/sistemas/masmorras.gd`
+Fazer:
+- Prova de que ela cabe em volta do terreiro da Terra Grande, vai no save, e na partida aberta espera a ilha chegar, sem levantar a ilha à toa. O código da W11 já dá conta.
+Pronto quando: o teste passa.
+Não fazer: pôr dungeon no jogo.
