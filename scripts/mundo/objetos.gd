@@ -8,7 +8,6 @@ const DIAS_PRA_RENASCER := 3
 const LONGE_DE_CONSTRUCAO := 12.0
 const POR_QUADRO := 2  # chunks
 const COPA := AABB(Vector3(-1.2, 0.4, -1.2), Vector3(2.4, 5.4, 2.4))  # o que a árvore tapa, a partir do pé
-const VEIOS := {Mundo.Bloco.COBRE: "veio_cobre", Mundo.Bloco.ESTANHO: "veio_estanho", Mundo.Bloco.FERRO: "veio_ferro"}
 
 var _mundo: Mundo
 var _originais: Dictionary = {}  # índice da célula -> {tipo, pos}
@@ -27,8 +26,6 @@ func montar(mundo: Mundo, semente: int, tudo := true) -> void:
 	add_to_group("persistente")
 	add_child(bosque)
 	for o: Dictionary in Gerador.objetos(semente, mundo.blocos):
-		if o["tipo"] is int:  # minério: o gerador dá o bloco do chão, o modelo fica em cima dele
-			o = {"tipo": VEIOS[o["tipo"]] + o.get("riqueza", ""), "pos": o["pos"] + Vector3i.UP}
 		var pos: Vector3i = o["pos"]
 		if Vector2(pos.x - Mundo.MEIO, pos.z - Mundo.MEIO).length() > 2.5:
 			if not _originais.has(Mundo.indice(pos)):  # dois na mesma célula: vale o último

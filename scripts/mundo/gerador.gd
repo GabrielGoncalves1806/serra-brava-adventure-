@@ -9,13 +9,6 @@ const FUNDO := 30         # daqui pra baixo é tudo rocha
 const PEDRA_DE := 6       # na serra, a partir deste degrau acaba a terra
 const NEVE_DE := 9        # e daqui pra cima é neve
 const LONGE_DO_RIO := 2.5 # nada nasce colado na água: ali vai a roda
-# chance de veio por coluna, e o que sai: [até, bloco]
-const VEIOS := {
-	Terreno.Bioma.CAMPO: [0.006, [[0.5, Mundo.Bloco.COBRE], [1.0, Mundo.Bloco.ESTANHO]]],
-	Terreno.Bioma.MATA: [0.004, [[0.5, Mundo.Bloco.COBRE], [1.0, Mundo.Bloco.ESTANHO]]],
-	Terreno.Bioma.SERRA: [0.009, [[0.6, Mundo.Bloco.FERRO], [0.8, Mundo.Bloco.COBRE], [1.0, Mundo.Bloco.ESTANHO]]],
-	Terreno.Bioma.PANTANO: [0.002, [[0.5, Mundo.Bloco.COBRE], [1.0, Mundo.Bloco.ESTANHO]]],
-}
 const NATUREZA := {
 	Terreno.Bioma.CAMPO: [0.05, [[0.17, "arvore"], [0.33, "pedra"], [0.50, "arbusto"], [0.67, "graveto"], [0.83, "pedrinha"], [1.0, "cipo"]]],
 	Terreno.Bioma.MATA: [0.15, [[0.60, "arvore_mata"], [0.64, "pedra"], [0.66, "arbusto"], [0.76, "graveto"], [0.79, "pedrinha"], [0.88, "cipo"],
@@ -25,12 +18,11 @@ const NATUREZA := {
 }
 # Embaixo da terra, por andar: [chance numa sala, no túnel], metal, riqueza.
 const VEIOS_NO_FUNDO := [
-	[[0.040, 0.012], [[0.65, "veio_cobre"], [1.0, "veio_estanho"]], [[0.25, "_pobre"], [0.85, ""], [1.0, "_rico"]]],
-	[[0.040, 0.012], [[0.50, "veio_estanho"], [0.70, "veio_cobre"], [1.0, "veio_ferro"]], [[0.10, "_pobre"], [0.65, ""], [1.0, "_rico"]]],
-	[[0.045, 0.014], [[0.65, "veio_ferro"], [0.85, "veio_estanho"], [1.0, "veio_cobre"]], [[0.40, ""], [1.0, "_rico"]]],
+	[[0.024, 0.007], [[0.65, "veio_cobre"], [1.0, "veio_estanho"]], [[0.25, "_pobre"], [0.85, ""], [1.0, "_rico"]]],
+	[[0.024, 0.007], [[0.50, "veio_estanho"], [0.70, "veio_cobre"], [1.0, "veio_ferro"]], [[0.10, "_pobre"], [0.65, ""], [1.0, "_rico"]]],
+	[[0.027, 0.008], [[0.65, "veio_ferro"], [0.85, "veio_estanho"], [1.0, "veio_cobre"]], [[0.40, ""], [1.0, "_rico"]]],
 ]
 const CRISTAL := [0.0, 0.004, 0.022]  # chance por andar, só nas salas
-const POBRE_FORA := 0.75  # na superfície, quase todo veio é pobre
 const NA_NEVE := {"arvore": "pinheiro_neve", "pedra": "pedra_neve"}
 
 static var _semente_pronta := -1
@@ -90,6 +82,9 @@ static func gerar(semente: int) -> PackedByteArray:
 		blocos[i] = Mundo.Bloco.AR
 	for i: int in t.ruinas.blocos:
 		blocos[i] = t.ruinas.blocos[i]
+	var minerio := Filoes.achar(t)
+	for i: int in minerio:
+		blocos[i] = minerio[i]
 	_blocos = blocos
 	_semente_pronta = semente
 	return blocos
@@ -106,15 +101,7 @@ static func _capa(bioma: int, degrau: int, i: int) -> Vector2i:
 			return Vector2i(Mundo.Bloco.PEDRA, Mundo.Bloco.PEDRA)
 	return Vector2i(Mundo.Bloco.TERRA, Mundo.Bloco.TERRA)
 
-# Os veios fazem parte do terreno: viram bloco na superfície.
-static func gerar_com_veios(semente: int) -> PackedByteArray:
-	var blocos := gerar(semente).duplicate()
-	for o: Dictionary in objetos(semente, blocos):
-		if o["tipo"] is int:
-			blocos[Mundo.indice(o["pos"])] = o["tipo"]
-	return blocos
-
-# [{tipo, pos}]. Minério vem com o número do bloco; o resto, com o nome.
+# [{tipo, pos}]. O minério de dentro da rocha não vem aqui: já é bloco.
 static func objetos(semente: int, _blocos_da_ilha: PackedByteArray) -> Array:
 	var t := Terreno.da(semente)
 	var resultado := Array()
@@ -124,10 +111,6 @@ static func objetos(semente: int, _blocos_da_ilha: PackedByteArray) -> Array:
 			var y := t.topo[i]
 			if y == 0 or t.margem[i] < LONGE_DO_RIO or t.cavernas.rampas.has(i) or t.cavernas.limpas.has(i):
 				continue
-			var veio: Array = VEIOS[t.bioma[i]]
-			if _hash(semente, x, z) < veio[0]:
-				resultado.append({"tipo": _sortear(veio[1], _hash(semente, x + 1000, z + 1000)), "pos": Vector3i(x, y, z),
-					"riqueza": "_pobre" if _hash(semente, x + 3000, z + 3000) < POBRE_FORA else ""})
 			var planta: Array = NATUREZA[t.bioma[i]]
 			if _hash(semente, x + 500, z + 500) < planta[0]:
 				var tipo: String = _sortear(planta[1], _hash(semente, x + 2000, z + 2000))
