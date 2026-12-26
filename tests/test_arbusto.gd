@@ -88,10 +88,10 @@ func test_solta_graveto_e_a_fruta_que_tinha() -> bool:
 	var certo := []
 	_plantar(true)
 	_golpes(&"")
-	certo.append(_no_chao() == {&"graveto": 2, &"fruta": 2})
+	certo.append(_no_chao() == {&"graveto": 2, &"muda_arbusto": 1, &"fruta": 2})
 	_plantar(false)
 	_golpes(&"")
-	certo.append(_no_chao() == {&"graveto": 2})
+	certo.append(_no_chao() == {&"graveto": 2, &"muda_arbusto": 1})
 	# colher vale mais, e ele continua lá
 	var o := _plantar(true)
 	o.interagir(j)

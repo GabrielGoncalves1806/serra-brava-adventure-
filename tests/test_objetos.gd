@@ -42,7 +42,8 @@ func test_arvore_cai_solta_madeira_e_renasce_em_3_dias() -> bool:
 		arvore.golpear(&"machado1")
 		golpes += 1
 	var certo := golpes == 12 and not Jogo.mundo.barra(onde)
-	certo = certo and Jogo.drops.lista().map(func(d: Drop) -> StringName: return d.id) == [&"madeira", &"cipo"]
+	var caiu := Jogo.drops.lista().map(func(d: Drop) -> StringName: return d.id)
+	certo = certo and caiu.filter(func(id: StringName) -> bool: return id != &"muda_arvore") == [&"madeira", &"cipo"]
 	o.renascer()
 	certo = certo and o.em(onde) == null
 	Jogo.tempo += 3 * 240

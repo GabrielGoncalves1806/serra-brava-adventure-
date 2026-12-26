@@ -437,3 +437,23 @@ Fazer:
 Pronto quando: o teste passa, e as fotos mostram celular grande e PC igual a antes.
 Na mão: no celular, abra perto da mesa, role, segure Fabricar, troque de aba, mexa no baú.
 Não fazer: receita, regra de fornalha, trocar de aba deslizando.
+
+## L29 Mudas pra plantar
+Pedido do dono em 25/12/2026: "Sinto que falta sapplings tbm".
+Ler: CONTRATOS §ObjetoMundo, §Mundo, §Pessoa e Pedidos, §Mapa, §Persistência.
+Teste: `tests/test_mudas.gd`, `tests/test_objetos.gd`, `tests/test_arbusto.gd`
+Pode mexer: `scripts/mundo/pomar.gd`, `scripts/mundo/pomar.gd.uid`, `scripts/mundo/objetos.gd`, `scripts/mundo/objeto_mundo.gd`, `scripts/mundo/lascas.gd`, `scripts/sistemas/sons.gd`, `scripts/jogador/acoes.gd`, `scripts/jogador/jogador.gd`, `scripts/nucleo/Jogo.gd`, `scripts/nucleo/principal.gd`, `scripts/ui/toque.gd`, `scripts/ui/dicas.gd`, `data/itens.json`, `assets/modelos/muda_arvore.glb`, `assets/modelos/muda_arvore.glb.import`, `assets/modelos/muda_mata.glb`, `assets/modelos/muda_mata.glb.import`, `assets/modelos/muda_pinheiro.glb`, `assets/modelos/muda_pinheiro.glb.import`, `assets/modelos/muda_brejo.glb`, `assets/modelos/muda_brejo.glb.import`, `assets/modelos/muda_arbusto.glb`, `assets/modelos/muda_arbusto.glb.import`, `assets/icones/muda_arvore.png`, `assets/icones/muda_arvore.png.import`, `assets/icones/muda_mata.png`, `assets/icones/muda_mata.png.import`, `assets/icones/muda_pinheiro.png`, `assets/icones/muda_pinheiro.png.import`, `assets/icones/muda_brejo.png`, `assets/icones/muda_brejo.png.import`, `assets/icones/muda_arbusto.png`, `assets/icones/muda_arbusto.png.import`, `referencia/modelos/muda_arvore.json`, `referencia/modelos/muda_mata.json`, `referencia/modelos/muda_pinheiro.json`, `referencia/modelos/muda_brejo.json`, `referencia/modelos/muda_arbusto.json`
+Fazer:
+- Árvore cortada solta 0, 1 ou 2 mudas do tipo dela, pouco mais de uma em média. Arbusto quebrado solta sempre a dele.
+- Planta com o botão de colocar, em terra, grama, lama ou neve, a céu aberto. Um aperto, uma muda. Recusou, diz por quê e a muda fica na mão.
+- Muda, árvore nova (metade do tamanho) e árvore de verdade, que dá a mesma madeira e muda. Três dias ao todo, perto ou longe do jogador. As duas primeiras não seguram o corpo.
+- Não vira árvore com gente ou bicho encostado, com bloco posto ou telhado em cima, nem a 3 blocos de peça da casa: espera. Perto da casa também não se planta árvore; arbusto pode.
+- Entre dois troncos sobra sempre uma passagem. No lugar em que se acorda não se planta.
+- Muda pequena se pega de volta com E. A nova, quebrada, devolve a muda.
+- Quem foi plantado e cortado não volta sozinho. Árvore da ilha não renasce encostada numa plantada, nem perto de construção (essa regra já existe: o teste passa a cobrar).
+- Save próprio (`pomar`), com o lugar contado de `Mundo.MEIO`.
+- Árvore plantada aparece no mapa, e some dele quando cai.
+- Dica com a muda na mão, até plantar a primeira.
+Pronto quando: o teste passa, partida antiga abre igual e partida com pomar vai e volta inteira.
+Na mão: corte umas árvores, plante um pomar do lado da casa, espere 3 dias.
+Não fazer: adubo, regar, fruta em árvore, receita.
