@@ -71,6 +71,9 @@ func _init() -> void:
 		Eventos.qualidade_mudou.emit())
 	_grade.add_child(qual)
 	_texto("")
+	for no in _grade.get_children():
+		if no is BaseButton:
+			no.mouse_filter = Control.MOUSE_FILTER_PASS  # o arrasto do dedo passa pra lista
 	_medir.text = "Medir desempenho (uns 35 s)"
 	_medir.pressed.connect(func() -> void: get_tree().call_group("desempenho", "medir"))
 	coluna.add_child(_medir)
@@ -105,7 +108,7 @@ func _chave(nome: String, chave: String) -> void:
 
 func _barra(b: Array) -> void:
 	_texto(b[1])
-	var barra := HSlider.new()
+	var barra := Volume.new()
 	barra.min_value = b[2]
 	barra.max_value = b[3]
 	barra.step = b[4]
@@ -130,3 +133,29 @@ func _texto(oque: String) -> Label:
 	l.text = oque
 	_grade.add_child(l)
 	return l
+
+# Barra dentro de lista que rola: o dedo de lado é dela; pra cima ou pra baixo é da lista, e o valor volta.
+class Volume extends HSlider:
+	var _era := 0.0
+	var _andou := Vector2.ZERO
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_PASS
+
+	func _gui_input(event: InputEvent) -> void:
+		var clique := event as InputEventMouseButton
+		if clique != null and clique.button_index == MOUSE_BUTTON_LEFT:
+			mouse_filter = Control.MOUSE_FILTER_PASS
+			_andou = Vector2.ZERO
+			if clique.pressed:
+				_era = value
+		elif event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+			_andou += event.relative
+			if absf(_andou.x) > 6.0 and absf(_andou.x) > absf(_andou.y):
+				mouse_filter = Control.MOUSE_FILTER_STOP
+
+	func _notification(oque: int) -> void:
+		if oque == NOTIFICATION_SCROLL_BEGIN:
+			editable = false  # larga a barra
+			editable = true
+			value = _era

@@ -152,6 +152,7 @@ func _listar_paginas() -> void:
 		var b := _botao("%s\nAchada %s" % [todas[i]["titulo"], todas[i]["onde"]], func() -> void: Eventos.pagina_lida.emit(i + 1))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.custom_minimum_size.y = 64
+		b.mouse_filter = Control.MOUSE_FILTER_PASS
 		paginas.add_child(b)
 	var resto := "Você achou todas as páginas." if faltam == 0 else ("Falta uma página." if faltam == 1 else "Faltam %d páginas. Procure nas ruínas da ilha." % faltam)
 	paginas.add_child(Estilo.rotulo(resto))

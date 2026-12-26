@@ -175,6 +175,7 @@ static func botao(texto: String, acao: Callable) -> Button:
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	b.custom_minimum_size.y = 48
+	b.mouse_filter = Control.MOUSE_FILTER_PASS  # nas partidas, o arrasto do dedo rola a lista
 	b.add_theme_font_size_override("font_size", 18)
 	for estado: String in ["normal", "hover", "pressed", "disabled", "focus"]:
 		var caixa := Jornada.caixa(estado in ["hover", "pressed", "focus"])

@@ -46,6 +46,7 @@ func atualizar() -> void:
 func _cartao(o: Dictionary, e_atual: bool) -> Control:
 	var concluido := Jogo.concluidos.has(o["id"])
 	var painel := PanelContainer.new()
+	painel.mouse_filter = Control.MOUSE_FILTER_PASS  # o arrasto do dedo passa pra lista
 	painel.add_theme_stylebox_override("panel", caixa(e_atual))
 	var coluna := VBoxContainer.new()
 	painel.add_child(coluna)

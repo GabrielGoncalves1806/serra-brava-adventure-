@@ -37,6 +37,10 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=4
 
+[gui]
+
+common/default_scroll_deadzone=12
+
 [importer_defaults]
 
 scene={

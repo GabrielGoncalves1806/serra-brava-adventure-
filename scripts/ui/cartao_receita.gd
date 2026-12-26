@@ -10,6 +10,8 @@ var _materiais: Dictionary = {}  # id -> Label
 
 func _init(r: Dictionary) -> void:
 	receita = r
+	mouse_filter = Control.MOUSE_FILTER_PASS  # o arrasto do dedo passa pra lista, que rola
+	botao.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_theme_stylebox_override("panel", Estilo.placa())
 	var linha := HBoxContainer.new()
 	linha.add_theme_constant_override("separation", 12)
