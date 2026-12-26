@@ -582,13 +582,13 @@ Não fazer: mexer no golpe avisado, bicho novo, andar agachado.
 ## L38 O jeito do bicho
 O dono olha jeito, não número: tem que parecer bicho vivo, não máquina que persegue.
 Ler: CONTRATOS §Atencao, §Animal, §Sons.
-Teste: `tests/test_rotina.gd`
+Teste: `tests/test_rotina.gd`, `tests/test_caca.gd`, `tests/test_atencao.gd`
 Pode mexer: `scripts/sistemas/animal.gd`, `scripts/sistemas/lobo.gd`, `scripts/sistemas/atencao.gd`, `scripts/sistemas/pose_de_bicho.gd`, `scripts/sistemas/olhos_no_escuro.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/sons.gd`, `scripts/ui/dicas.gd`, `referencia/sons/gerar.py`, `assets/sons/ameaca_1.wav`, `assets/sons/ameaca_1.wav.import`, `assets/sons/ameaca_2.wav`, `assets/sons/ameaca_2.wav.import`, `assets/sons/ronca_1.wav`, `assets/sons/ronca_1.wav.import`
 Fazer:
 - Calmo, o lobo anda, fareja o chão, deita e uiva; o bando fica junto. De noite deita menos e anda mais.
 - Pose pra cada momento, que se leia de longe numa tela de celular: cabeça erguida quando desconfia; encarando, baixo na frente, pelo em pé e tremendo mais conforme o pavio acaba; procurando, focinho no chão de um lado pro outro.
 - Som próprio de ameaça, longo e baixo, diferente do rosnado que avisa o golpe.
-- De noite o olho do lobo que te olha brilha.
+- O olho do lobo que te olha brilha, de noite mais. É o que se vê de longe na tela do celular.
 - Dica na primeira vez que um bicho encara: recue andando, sem correr.
 Pronto quando: o teste passa e o vídeo mostra o lobo quieto, notando, encarando, a pessoa recuando e escapando, e depois insistindo e apanhando.
 Na mão: fique de longe olhando uma matilha por um minuto.
