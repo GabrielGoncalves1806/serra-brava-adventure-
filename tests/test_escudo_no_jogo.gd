@@ -309,7 +309,7 @@ func test_as_dicas_ensinam_na_ordem_e_somem() -> bool:
 	for caso: Array in [[-1, "botão direito"], [0, "botão do escudo"], [1, "botão do escudo"]]:
 		await _abrir(&"espada_cobre", &"", caso[0])
 		var d: Dicas = p.barra.find_children("*", "Dicas", true, false)[0]
-		for passo: Array in Dicas.PASSOS + [["encarado"], ["rolar"], ["noite"], ["caverna"]]:
+		for passo: Array in Dicas.PASSOS + [["encarado"], ["rolar"], ["rolar_tecla"], ["noite"], ["caverna"]]:
 			Jogo.progressao.marcar("dica:" + passo[0])
 		Jogo.covil.visto = true
 		certo.append(d._qual() == "")

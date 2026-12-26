@@ -1123,7 +1123,7 @@ Na mão: troque a tecla de rolar e provoque um javali.
 ## L77 A tela de controles
 Ler: CONTRATOS §Teclas.
 Teste: `tests/test_tela_controles.gd`
-Pode mexer: `scripts/ui/tela_controles.gd`, `scripts/ui/tela_controles.gd.uid`, `scripts/ui/tela_opcoes.gd`, `scripts/nucleo/controle.gd`, `docs/CONTRATOS.md`
+Pode mexer: `scripts/ui/tela_controles.gd`, `scripts/ui/tela_controles.gd.uid`, `scripts/ui/tela_opcoes.gd`, `scripts/nucleo/controle.gd`, `scripts/nucleo/teclas.gd`, `docs/CONTRATOS.md`
 Fazer:
 - Em Opções, na pausa e no menu, no PC: botão Controles. Lista por assunto, com teclado e mouse de um lado e controle do outro.
 - Clica na linha, aperta a nova, pronto. Esc cancela. Trocou com outra: diz qual ficou com o quê. Recusou: diz por quê. "Voltar ao padrão" volta o lado que está aberto.
