@@ -1006,3 +1006,13 @@ Fazer:
 Pronto quando: os testes passam.
 Na mão: lute com o ogro no celular e arraste o dedo no canto de cima, à direita.
 Não fazer: mudar lugar de botão ou de quadro.
+
+## L68 Árvore parada não gasta
+Achado na revisão da noite: cada árvore, pedra e graveto montado roda código todo quadro, sem ter o que fazer. São uns 3 mil em casa e 9 mil na mata da Terra Grande, e era metade da conta de um quadro. O celular do dono é quem sente.
+Teste: `tests/test_objeto_parado.gd`
+Pode mexer: `scripts/mundo/objeto_mundo.gd`
+Fazer:
+- O que nasce com a ilha só anda enquanto treme de um golpe. O arbusto continua olhando a hora da fruta, e construção segue como está.
+- O tremor é igual ao de antes, e termina com o objeto no lugar.
+Pronto quando: o teste passa e a conta por quadro cai, em casa e na Terra Grande.
+Não fazer: mudar quantos objetos aparecem, ou até onde.
