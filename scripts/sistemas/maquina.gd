@@ -222,6 +222,11 @@ func salvar() -> Dictionary:
 		d.merge({"combustivel": combustivel, "resta": resta, "cheio": cheio})
 	return d
 
+# Save de quando a madeira ia junto com o minério.
+func acender_com_a_de_dentro() -> void:
+	combustivel = {&"madeira": entrada[&"madeira"]} if entrada.has(&"madeira") else {}
+	entrada.erase(&"madeira")
+
 func carregar(d: Dictionary) -> void:
 	for par: Array in [[entrada, "entrada"], [combustivel, "combustivel"], [saida, "saida"]]:
 		par[0].clear()

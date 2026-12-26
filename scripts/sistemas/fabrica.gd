@@ -185,8 +185,31 @@ func carregar(d: Dictionary) -> void:
 		var b := _construcao.em(Vector3i(int(f[3]), int(f[4]), int(f[5])))
 		if a != null and b != null:
 			energia.ligar(a, b)
+	var antigas: Array[Estrutura] = []
 	for p: Array in d.get("pecas", []):
 		var c := Vector3i(int(p[0]), int(p[1]), int(p[2]))
 		if _pecas.has(c):
 			_pecas[c].carregar(p[3])
+			if _construcao.em(c).tipo == "fornalha" and not p[3].has("combustivel"):
+				antigas.append(_construcao.em(c))
+	_atualizar_fornalhas(antigas)
 	_refazer = true
+
+# Save de quando toda fornalha aceitava energia: a que estava numa rede vira elétrica, e a fábrica não para.
+func _atualizar_fornalhas(antigas: Array[Estrutura]) -> void:
+	var fontes := _construcao.todas().filter(func(e: Estrutura) -> bool: return e.dados().has("fonte"))  # mesmo apagada agora
+	while not antigas.is_empty():
+		energia.recalcular(_construcao.todas(), fontes)
+		var na_rede := antigas.filter(func(e: Estrutura) -> bool: return energia.tem_fio(e) or _encosta_em_esteira_ligada(e))
+		if na_rede.is_empty():
+			break
+		for e: Estrutura in na_rede:  # e a energia agora atravessa ela, e pode chegar em outra
+			eletrificar(e)
+			antigas.erase(e)
+	for e in antigas:
+		(peca(e) as Maquina).acender_com_a_de_dentro()
+
+func _encosta_em_esteira_ligada(e: Estrutura) -> bool:
+	return Construcao.LADOS.any(func(d: Vector3i) -> bool:
+		var outra := _construcao.em(e.celula + d)
+		return outra != null and outra.tipo == "esteira" and energia.energizado(outra))
