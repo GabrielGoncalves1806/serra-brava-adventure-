@@ -837,3 +837,17 @@ Fazer:
 Pronto quando: os testes passam, a ilha de casa sai idêntica (blocos, objetos e malhas), e na Leve a memória fica menor que a de hoje.
 Na mão: ande até o mar, siga por ele uns 200 m e volte.
 Não fazer: ilha nova, barco, mudar o gerador da ilha de casa.
+
+## L55 A partida do mapa pequeno, guardada e provada
+A partida do dono só existe no celular, na versão `efb95d3`. Com a L54 ela abre sem conversão, porque o lugar de cada coisa no save não mudou. Falta segurar isso com teste e deixar volta.
+Ler: CONTRATOS §Persistência.
+Teste: `tests/test_partida_do_mapa_pequeno.gd`, `tests/test_copia_da_partida.gd`, `tests/test_partidas.gd`
+Pode mexer: `scripts/nucleo/Salvar.gd`
+Fazer:
+- `tests/dados/partida_efb95d3.json` é uma partida bem cheia feita na versão do celular. Ela tem que abrir com tudo no lugar e gravar igual.
+- O save continua na versão 2 enquanto nada sai da ilha de casa, e aí o jogo de antes ainda abre. Quando algo sai (bloco, construção, item, muda ou gente), vira 3, e o de antes recusa em vez de estragar.
+- Na primeira vez que o APK novo abre uma partida do mapa pequeno, guarda uma cópia em `<nome>.mapa_pequeno`, que nenhuma versão seguinte troca. A `.antes` continua como é.
+- Cópia se faz ao lado e só depois troca de nome, como o save.
+Pronto quando: os testes passam, inclusive com o jogo morrendo no meio de gravar e no meio de copiar.
+Na mão: abra uma partida, salve, feche e abra de novo.
+Não fazer: mudar o formato do que cada sistema grava.
