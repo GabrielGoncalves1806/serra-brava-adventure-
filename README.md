@@ -1,0 +1,62 @@
+# Serra Brava
+
+![Fim de tarde na Serra Brava, com a fogueira acesa](assets/menu.jpg)
+
+Um RPG de sobrevivência em blocos, low poly e em português. Você acorda sem nada numa ilha fora do tempo, e decide o que fazer dela: lutar, explorar, construir, plantar ou automatizar. Nada obriga.
+
+Feito em [Godot](https://godotengine.org) 4.7, com GDScript tipado e sem plugins. Pensado pro PC e pro celular: até aqui, testado no macOS e no Android.
+
+> Em desenvolvimento. O que está aqui embaixo já dá pra jogar.
+
+## O que tem na ilha
+
+| | |
+|---|---|
+| ![O ogro da serra levantando o porrete](docs/fotos/ogro.jpg) | ![Goblins em volta da fogueira, no fundo da caverna](docs/fotos/goblins.jpg) |
+| **Luta que se lê.** Todo inimigo avisa antes de bater. Dá pra rolar, defender e aparar. O ogro mora na serra. | **Cavernas com dono.** Os goblins vivem em bando no fundo delas, em volta do fogo. |
+| ![Cristais de cobre e de carvão na parede, à luz da tocha](docs/fotos/cristais.jpg) | ![Linha de produção com gerador, esteiras e serraria](docs/fotos/fabrica.jpg) |
+| **Minério de verdade.** Carvão, cobre, estanho e ferro saem da rocha em cristais. Ferramenta melhor se sente no primeiro bloco. | **Automação.** Roda d'água, gerador, fios, esteiras, serraria e fornalha elétrica trabalhando sozinhos. |
+| ![Casa de dois andares com as janelas acesas de noite](docs/fotos/casa.jpg) | ![Barco a remo no mar, com a ilha ao fundo](docs/fotos/barco.jpg) |
+| **Sua casa.** Paredes, telhado, escada e segundo andar, com cama pra passar a noite. | **Mar aberto.** Outras ilhas pra alcançar remando. |
+| ![A mata fechada](docs/fotos/mata.jpg) | ![A serra coberta de neve](docs/fotos/serra.jpg) |
+| **Mata, pântano e campo,** em ilhas geradas por semente, com lobo, javali, cervo e coelho. | **A serra,** onde o frio cobra um casaco. |
+
+E mais: horta e pomar, bichos que notam você antes de atacar, mapa com marcador, ruínas com páginas de um diário, e uma jornada que mostra o próximo passo sem trancar nada.
+
+## Como rodar
+
+Precisa do [Godot 4.7](https://godotengine.org/download).
+
+```bash
+godot --headless --path . --import   # só na primeira vez
+godot --path .
+```
+
+Pra ver no PC os controles do celular, com o mouse no lugar do dedo:
+
+```bash
+godot --path . -- --toque
+```
+
+## Controles no teclado
+
+| Tecla | O que faz |
+|---|---|
+| W A S D | anda |
+| Espaço / Shift | pula e nada / corre |
+| Clique esquerdo | bate, quebra e usa |
+| Clique direito | coloca, ou defende com o escudo |
+| C | rola |
+| E | pega e mexe |
+| Tab / M / J | mochila / mapa / jornada |
+| V | troca a visão (1ª pessoa, 3ª pessoa e de cima) |
+
+Tudo se troca em Opções > Controles. Também joga com controle e no toque.
+
+## Pra onde vai
+
+Dungeons com chaves e chefe, construção em blocos, armaduras com desenho próprio, arco e flecha, e bichos novos. O plano está em [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## Licença
+
+© 2026 Gabriel Oliveira Gonçalves. Todos os direitos reservados: ver o repositório não dá direito de copiar, usar ou distribuir o jogo. O texto completo está em [LICENSE](LICENSE).
