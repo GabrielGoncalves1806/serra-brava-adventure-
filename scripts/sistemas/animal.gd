@@ -79,8 +79,8 @@ const ESPECIES := {
 	"morcego": {"arisco": false, "passeio": 2.2, "corrida": 5.2, "carne": 0, "pele": 0, "solta": {"adubo": 1}, "caixa": Vector3(.95, .8, .95), "corpo": Vector2(.6, .55), "pulo": 0.0,
 		"olho": {"ve": 13.0, "abre": 360.0, "ouve": 3.0, "alto": .3, "tolera": 7.0, "pavio": 1.2, "larga": 17.0, "persegue": 26.0, "cansa": 18.0, "procura": 4.0, "insiste": 2.4, "som": "guincha"},
 		"golpe": {"dano": 5.0, "de": 3.5, "avisa": .85, "trava": .3, "bate": .32, "descansa": 1.15, "folga": 1.1, "alcance": 3.9, "largura": .8, "altura": 2.6, "vem": .25, "avanca": 3.4, "jeito": "mergulho", "som": "guincha", "dor": "mordida"}},
-	# casca = quanto cada ferramenta machuca, pelo `tool` dela; resto = tudo o mais: ver Golem
-	"golem": {"casca": {"pick": 4.0, "resto": .16}, "arisco": false, "passeio": 1.5, "corrida": 1.9, "carne": 0, "pele": 0, "solta": {"pedra": 4, "coracao_golem": 1}, "caixa": Vector3(1.4, 1.6, 1.2), "corpo": Vector2(.96, 1.5), "pulo": 0.0, "firme": true, "pesado": true,
+	# casca = quanto cada ferramenta machuca, pelo id ou pelo `tool` dela; resto = tudo o mais: ver Golem
+	"golem": {"casca": {"pick": 4.0, "malho_da_mina": 1.0, "resto": .16}, "arisco": false, "passeio": 1.5, "corrida": 1.9, "carne": 0, "pele": 0, "solta": {"pedra": 4, "coracao_golem": 1}, "caixa": Vector3(1.4, 1.6, 1.2), "corpo": Vector2(.96, 1.5), "pulo": 0.0, "firme": true, "pesado": true,
 		"olho": {"ve": 14.0, "abre": 300.0, "ouve": 7.0, "alto": 1.3, "tolera": 8.0, "pavio": .8, "larga": 17.0, "persegue": 20.0, "cansa": 25.0, "procura": 4.0, "insiste": 1.5, "som": "raspa"},
 		"golpes": {
 			"soco": {"dano": 22.0, "de": 2.5, "avisa": 1.25, "trava": .35, "bate": .22, "descansa": 2.2, "folga": .5, "raio": 1.35, "longe": 1.65, "altura": 2.2, "vem": 1.2, "jeito": "soco", "som": "raspa", "dor": "golpe_bicho"},

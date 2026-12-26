@@ -53,8 +53,8 @@ const CAVERNA := "Minério só tem em caverna. Procure um arco de pedra e leve u
 const FORNALHA := "Abra a fornalha: minério em Fundir, madeira ou carvão no Fogo. Ela trabalha sozinha"
 const FUMACA := "Tem fumaça subindo na serra, pro %s. Alguma coisa enorme mora lá"
 const MINA := "Tem uma torre de madeira pro %s. Embaixo dela tem uma mina"
-const MAR := "Tem terra do outro lado do mar. Um barco chega lá: 10 madeiras e 4 cipós, na mochila"
-const CAMA := "Com 3 peles, 8 madeiras e 2 cipós dá pra fazer uma cama, na mochila. Dormir nela pula a noite"
+const MAR := "Tem terra do outro lado do mar. Dá pra fazer um barco"
+const CAMA := "Com 3 peles dá pra fazer uma cama. Dormir pula a noite"
 const PRAIA := 102.0  # m do meio da ilha de casa
 const DENTRO := 3.0  # metros de rocha em cima: já entrou
 

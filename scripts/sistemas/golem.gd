@@ -104,7 +104,7 @@ func caixa() -> AABB:
 # Picareta quebra pedra. O resto quase não arranha.
 func sofre(com: StringName) -> float:
 	var casca: Dictionary = dados()["casca"]
-	return casca.get(Dados.item(com).get("tool", ""), casca["resto"])
+	return casca.get(String(com), casca.get(Dados.item(com).get("tool", ""), casca["resto"]))
 
 func so_arranhou(de: Vector3) -> void:
 	var pra := _longe_de(de) * -1.0

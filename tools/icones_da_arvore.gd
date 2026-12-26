@@ -8,8 +8,9 @@ const PAPEL := Color("#ecd9ac")
 
 func _ready() -> void:
 	_montar()
-	for bicho: String in ["lobo", "goblin", "ogro"]:
+	for bicho: String in ["lobo", "goblin", "ogro", "morcego"]:
 		await _gravar("ui_" + bicho, Modelos.partes(bicho)["cabeca"]["malha"], Vector3(0.55, 0.22, 1.0))
+	await _gravar("ui_golem", _golem(), Vector3(0.45, 0.2, 1.0))
 	await _gravar("ui_ruina", Modelos.malha("coluna_quebrada"), DE_LADO)
 	await _gravar("ui_farol", _farol(), DE_LADO)
 	await _gravar("ui_ilha", _anel(), DE_CIMA)
@@ -33,6 +34,20 @@ func _cone(m: Malha, onde: Vector3, baixo: float, cima: float, alto: float, cor:
 		m.triangulo(p[1], p[2], p[3], cor)
 		if topo and cima > 0.0:
 			m.triangulo(p[2], onde + Vector3.UP * alto, p[3], cor)
+
+# A cabeça e os olhos são peças soltas, e juntas vão numa malha só.
+func _golem() -> ArrayMesh:
+	var p := Modelos.partes("golem")
+	var junta := ArrayMesh.new()
+	for nome: String in ["cabeca", "olhos"]:
+		var malha: ArrayMesh = p[nome]["malha"]
+		for s in malha.get_surface_count():
+			var a := malha.surface_get_arrays(s)
+			for i in a[Mesh.ARRAY_VERTEX].size():
+				a[Mesh.ARRAY_VERTEX][i] += p[nome]["pivo"] - p["cabeca"]["pivo"]
+			junta.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+			junta.surface_set_material(junta.get_surface_count() - 1, malha.surface_get_material(s))
+	return junta
 
 func _farol() -> ArrayMesh:
 	var m := Malha.new()
