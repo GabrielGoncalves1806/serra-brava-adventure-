@@ -1156,3 +1156,15 @@ Fazer:
 Pronto quando: os testes passam.
 Na mão: comece uma ilha e cate graveto, cipó, pedra e madeira, olhando a Oficina a cada um.
 Não fazer: mexer em custo, estação ou ordem das receitas.
+
+## L80 O que a jornada passa a ouvir
+A árvore de caminhos pede coisa que o jogo não anotava: bicho que cai, golpe segurado, noite dormida, ilha alcançada.
+Ler: CONTRATOS §Autoloads.
+Teste: `tests/test_acontecimentos.gd`
+Pode mexer: `scripts/sistemas/pegadas.gd`, `scripts/sistemas/pegadas.gd.uid`, `tests/test_acontecimentos.gd.uid`, `scripts/nucleo/Eventos.gd`, `scripts/nucleo/principal.gd`, `scripts/sistemas/animal.gd`, `scripts/jogador/escudo.gd`, `scripts/jogador/acoes.gd`, `scripts/sistemas/sono.gd`, `scripts/sistemas/barco.gd`, `scripts/sistemas/mapa.gd`, `scripts/sistemas/estrutura.gd`, `scripts/mundo/pomar.gd`, `docs/CONTRATOS.md`
+Fazer:
+- `Eventos.fez(condicao, quantos)`, com: `matou:<espécie>` e `venceu` (só bicho que briga), `defendeu`, `aparou`, `dormiu`, `navegou`, `marcou`, `descobriu` (quadras novas do mapa), `colheu`, `plantou_muda`, `cresceu_muda`, `ergueu` (bloco posto), `chegou:<ilha>`, `chegou:baia`, `entrou:caverna`, `vestiu:casaco`.
+- `Pegadas` olha de segundo em segundo onde a pessoa está e o que ela veste.
+- Abrir uma partida não conta nada de novo. Presa que o lobo comeu não é de quem joga.
+Pronto quando: o teste passa.
+Não fazer: tela, nó novo.
