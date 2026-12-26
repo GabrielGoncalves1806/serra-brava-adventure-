@@ -99,7 +99,7 @@ func abrir(e: Estrutura) -> void:
 				seta.add_theme_font_size_override("font_size", 34)
 				_miolo.add_child(seta)
 			_montar_lado("Sai", sai)
-	virar.visible = e.tipo == "fornalha" and (Craft.visiveis(Jogo.concluidos, &"").has("kit_eletrico") or jogador.inventario.contar(Estrutura.KIT) > 0)
+	virar.visible = e.tipo == "fornalha" and (Jogo.receitas.has("kit_eletrico") or jogador.inventario.contar(Estrutura.KIT) > 0)
 	visible = true
 	get_tree().set_group("so_jogando", "visible", false)
 	Jogo.pausar(true)

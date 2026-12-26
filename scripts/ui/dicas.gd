@@ -22,8 +22,8 @@ const PASSOS := [
 	["visao", "{camera} troca a visão: 1ª pessoa, 3ª pessoa e de cima",
 		"Aperte {o camera} pra trocar a visão: 1ª pessoa, 3ª pessoa e de cima",
 		"O botão da câmera troca a visão: 1ª pessoa, 3ª pessoa e de cima"],
-	["jornada", "{jornada} mostra a jornada inteira e o que cada objetivo libera",
-		"{jornada} mostra a jornada inteira e o que cada objetivo libera", "Toque no objetivo, no alto da tela, pra ver os passos. Na mochila, a aba Jornada mostra todos"],
+	["jornada", "{jornada} mostra a jornada inteira e o que fazer em cada objetivo",
+		"{jornada} mostra a jornada inteira e o que fazer em cada objetivo", "Toque no objetivo, no alto da tela, pra ver os passos. Na mochila, a aba Jornada mostra todos"],
 ]
 # igual às de cima, mas só aparece com um bicho vindo pra cima
 const ROLAR := ["rolar", "{rolar} rola pro lado em que você anda. No começo nada te acerta", "{rolar} rola pro lado em que você anda. No começo nada te acerta",

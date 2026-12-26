@@ -9,9 +9,9 @@ Leia só as seções que a tarefa citar. 1 bloco = 1 unidade = 1 m. Y é pra cim
 ## Autoloads (só estes quatro)
 No `project.godot` o caminho leva `*` na frente; sem ele o nome não vira global.
 - `Eventos` – só sinais:
-  `bloco_mudou(p: Vector3i)`, `inventario_mudou()`, `aviso(texto: String)`, `item_fabricado(id: StringName)`, `construido(id: StringName, p: Vector3i)`, `dia_mudou(dia: int)`, `estacao_aberta(estacao: StringName)`, `ferido(dano: float)`, `extraiu(id: StringName)`, `plantou(cultura: String)`, `objetivo_concluido(id: String)`, `jornada_mudou()`, `peca_aberta(e: Estrutura)`, `automatizou(condicao: String)`, `pagina_lida(n: int)`, `qualidade_mudou()`
+  `bloco_mudou(p: Vector3i)`, `inventario_mudou()`, `aviso(texto: String)`, `item_fabricado(id: StringName)`, `construido(id: StringName, p: Vector3i)`, `dia_mudou(dia: int)`, `estacao_aberta(estacao: StringName)`, `ferido(dano: float)`, `extraiu(id: StringName)`, `plantou(cultura: String)`, `objetivo_concluido(id: String)`, `jornada_mudou()`, `receitas_novas(ids: Array)`, `peca_aberta(e: Estrutura)`, `automatizou(condicao: String)`, `pagina_lida(n: int)`, `qualidade_mudou()`
 - `Dados` – `item(id: StringName) -> Dictionary`, `receitas() -> Array`, `objetivos() -> Array`, `const_(chave: String) -> Variant`, `nome(id) -> String`, `icone(id) -> Texture2D`
-- `Jogo` – `semente: int`, `mundo: Mundo`, `jogador: Jogador` (o desta máquina), `pessoas: Array[Pessoa]` (todas na ilha), `mais_perto(p: Vector3) -> Pessoa` (no plano, sem altura), `inventario: Inventario`, `drops: Drops`, `construcao: Construcao`, `fauna: Fauna`, `tempo: float` (segundos jogados), `concluidos: Array` (ids de objetivo; quem escreve é a `Progressao`), `progressao: Progressao`, `mapa: Mapa`, `pomar: Pomar`, `sono: Sono`, `pausado: bool` (estou num menu), `em_rede: bool` (menu aberto não para o mundo), `pausar(valor: bool)`
+- `Jogo` – `semente: int`, `mundo: Mundo`, `jogador: Jogador` (o desta máquina), `pessoas: Array[Pessoa]` (todas na ilha), `mais_perto(p: Vector3) -> Pessoa` (no plano, sem altura), `inventario: Inventario`, `drops: Drops`, `construcao: Construcao`, `fauna: Fauna`, `tempo: float` (segundos jogados), `concluidos: Array` (ids de objetivo; quem escreve é a `Progressao`), `receitas: Dictionary` (as conhecidas; quem escreve é a `Descobertas`), `progressao: Progressao`, `mapa: Mapa`, `pomar: Pomar`, `sono: Sono`, `pausado: bool` (estou num menu), `em_rede: bool` (menu aberto não para o mundo), `pausar(valor: bool)`
 - `Salvar` – `salvar() -> Error`, `carregar() -> bool`, `partidas() -> Array[Dictionary]`, `comecar(nome: String, semente: int) -> void`, `abrir(qual: String) -> bool`, `apagar(qual: String) -> void`, `do_jogo: String` (versão do jogo, carimbada no APK; partida gravada por outra vira `<nome>.antes` ao carregar)
 
 ## Persistência
@@ -386,18 +386,24 @@ O corpo de quem desmaiou aparece nos três (minimapa, mapa e facho) por `Caidos.
     func devolver_preso() -> Dictionary               # o que não coube, ou {}
 
 ## Craft (`itens/craft.gd`)
-    static func visiveis(concluidos: Array, estacao: StringName) -> Array
+    static func visiveis(conhecidas: Dictionary, estacao: StringName) -> Array   # de Jogo.receitas, as desta estação; "" = todas
     static func motivo(receita: Dictionary, inv: Inventario, estacoes_perto: Array) -> String   # "" = pode
     static func fabricar(receita: Dictionary, inv: Inventario, estacoes_perto: Array = []) -> bool   # tudo ou nada
     static func superada(receita: Dictionary, inv: Inventario) -> bool   # ferramenta que ele já tem, ou melhor do mesmo tipo (mouse conta): sai da lista
-Receita: `{id, saida, qtd, custo:{id:n}, estacao, requer_objetivo}`. As de estação `furn` são da fornalha: aparecem na lista, mas não se fabricam à mão. A fornalha prefere a última do arquivo, e o `carvao`, que é a primeira, fica pro fim; receita nova entra logo depois dele, pra não embaralhar o que está no meio num save. Libera por **id** de objetivo, nunca por posição na lista.
+Receita: `{id, saida, qtd, custo:{id:n}, estacao, exige, desc}`. Objetivo não trava receita: ver §Descobertas. As de estação `furn` são da fornalha: aparecem na lista, mas não se fabricam à mão. A fornalha prefere a última do arquivo, e o `carvao`, que é a primeira, fica pro fim; receita nova entra logo depois dele, pra não embaralhar o que está no meio num save.
 
 ## Progressao (`sistemas/progressao.gd`)
     func marcar(condicao: String) -> void         # "fabricou:machado1", "plantou"...
     func feito(condicao: String) -> bool
     func passo_feito(obj_id: String, n: int) -> bool
     func atual() -> Dictionary                    # objetivo em andamento; {} = acabou o que existe
-    static func libera(obj_id: String) -> Array   # ids de receita
+    func feitos() -> Array                        # todas as condições já cumpridas
+
+## Descobertas (`itens/descobertas.gd`, Node)
+As receitas que a pessoa conhece, em `Jogo.receitas` (id -> true). Cada uma aparece, com um aviso curto, quando ela já teve na mochila tudo o que está no `custo` e a mesa da `estacao`. O que se aprendeu não se esquece.
+    func visto(id: StringName) -> bool            # já passou pela mochila
+    static func todas() -> Dictionary             # pra teste e foto
+Na lista aberta, receita nova entra no fim. Partida de quando objetivo travava receita: `data/jornada_antiga.json` guarda o que cada um liberava, e nada do que ela já via some; esse arquivo não muda mais.
 
 ## ObjetoMundo (`mundo/objeto_mundo.gd`) e Estrutura (`sistemas/estrutura.gd`)
 Tudo que fica fincado numa célula. Tipo novo = uma linha em `TIPOS` (natureza) ou `ESTRUTURAS` (construção) e o modelo em `mundo/modelos.gd`.

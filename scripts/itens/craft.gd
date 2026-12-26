@@ -3,12 +3,11 @@ class_name Craft
 
 const ESTACOES := {"fire": "uma fogueira", "workshop": "uma oficina", "mason": "uma mesa de pedreiro"}
 
-# Receitas liberadas. estacao "" = todas; com estação, só as dela.
-static func visiveis(concluidos: Array, estacao: StringName) -> Array:
+# Das receitas que a pessoa conhece (Jogo.receitas), as desta estação. "" = todas.
+static func visiveis(conhecidas: Dictionary, estacao: StringName) -> Array:
 	var ids := []
 	for r: Dictionary in Dados.receitas():
-		var falta_objetivo: bool = r["requer_objetivo"] != "" and not concluidos.has(r["requer_objetivo"])
-		if not falta_objetivo and (estacao == &"" or r["estacao"] == String(estacao)):
+		if conhecidas.has(r["id"]) and (estacao == &"" or r["estacao"] == String(estacao)):
 			ids.append(r["id"])
 	return ids
 

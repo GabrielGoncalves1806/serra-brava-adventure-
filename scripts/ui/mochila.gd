@@ -62,7 +62,10 @@ func montar(dono: Jogador) -> void:
 	add_child(ItemNoMouse.new(dono))
 	Eventos.estacao_aberta.connect(abrir)
 	Eventos.inventario_mudou.connect(_atualizar)
-	Eventos.objetivo_concluido.connect(func(_id: String) -> void: _ao_liberar.call_deferred())
+	Eventos.objetivo_concluido.connect(func(_id: String) -> void: _ao_concluir.call_deferred())
+	Eventos.receitas_novas.connect(func(_ids: Array) -> void:
+		if visible:
+			oficina.somar())
 
 func _topo() -> Control:
 	var topo := HBoxContainer.new()
@@ -262,11 +265,9 @@ func _fora_do_painel(event: InputEvent) -> void:
 	if clique != null and clique.pressed and clique.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		jogador.interacao.largar_do_mouse(clique.button_index == MOUSE_BUTTON_LEFT)
 
-# Concluiu fabricando: a receita nova aparece sem precisar fechar a mochila.
-func _ao_liberar() -> void:
+func _ao_concluir() -> void:
 	if visible:
 		_jornada.atualizar()
-		_refazer_lista()
 
 func _atualizar() -> void:
 	if not visible:
@@ -278,9 +279,6 @@ func _atualizar() -> void:
 	for par: Array in [[0, jogador.status.vida], [1, jogador.status.fome], [2, jogador.estamina]]:
 		_medidores[par[0]].value = par[1]
 	oficina.atualizar()
-
-func _refazer_lista() -> void:
-	oficina.refazer()
 
 # O que ainda não dá pra construir não gasta material.
 static func _tem_uso(r: Dictionary) -> bool:

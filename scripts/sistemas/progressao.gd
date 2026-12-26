@@ -39,9 +39,8 @@ func atual() -> Dictionary:
 			return o
 	return {}
 
-static func libera(obj_id: String) -> Array:
-	return Dados.receitas().filter(func(r: Dictionary) -> bool: return r["requer_objetivo"] == obj_id) \
-		.map(func(r: Dictionary) -> String: return r["id"])
+func feitos() -> Array:
+	return _feitos.keys()
 
 func _recontar() -> void:
 	Jogo.concluidos = Dados.objetivos().filter(func(o: Dictionary) -> bool: return o["condicoes"].all(feito)) \
@@ -58,27 +57,4 @@ func carregar(d: Dictionary) -> void:
 	_feitos.clear()
 	for c: String in d.get("feitos", []):
 		_feitos[c] = true
-	if not d.has("feitos"):
-		_deduzir()
 	_recontar()
-
-# Save de antes da jornada existir: quem tem uma coisa já passou por tudo que ela exige.
-func _deduzir() -> void:
-	var tem := {}
-	for s: Variant in Jogo.inventario.slots:
-		if s != null:
-			tem[String(s["id"])] = true
-			_feitos["fabricou:" + s["id"]] = true
-			_feitos["extraiu:" + s["id"]] = true
-	for e: Estrutura in Jogo.construcao.todas():
-		tem[e.tipo] = true
-		_feitos["fabricou:" + e.tipo] = true
-		_feitos["construiu:" + e.tipo] = true
-	var ate := -1
-	var ids := Dados.objetivos().map(func(o: Dictionary) -> String: return o["id"])
-	for r: Dictionary in Dados.receitas():
-		if tem.has(r["saida"]):
-			ate = maxi(ate, ids.find(r["requer_objetivo"]))
-	for i in ate + 1:
-		for c: String in Dados.objetivos()[i]["condicoes"]:
-			_feitos[c.get_slice("|", 0)] = true

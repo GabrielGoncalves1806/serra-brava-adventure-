@@ -105,6 +105,7 @@ func _ready() -> void:
 	add_child(ao_longe)
 	Jogo.progressao = Progressao.new()  # por último entre quem salva: deduz pelo que os outros carregaram
 	add_child(Jogo.progressao)
+	add_child(Descobertas.new())  # depois da jornada: na partida antiga, é ela que diz o que já aparecia
 	fachos = Fachos.new()
 	add_child(fachos)
 	barra = Barra.new()

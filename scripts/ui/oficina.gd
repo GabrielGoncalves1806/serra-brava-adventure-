@@ -10,6 +10,7 @@ var cartoes: Array[CartaoReceita] = []
 var busca := LineEdit.new()
 var rolagem := ScrollContainer.new()
 var _lista := VBoxContainer.new()
+var faltam := Estilo.rotulo("")  # quantas ele ainda não conhece
 var _vazio: Label
 var _estacao: StringName = &""
 var _categoria := "Todos"
@@ -107,23 +108,34 @@ func atualizar() -> void:
 func refazer() -> void:
 	for c in _lista.get_children():
 		_lista.remove_child(c)
-		c.queue_free()
+		if c != faltam:
+			c.queue_free()
 	cartoes.clear()
-	var estacoes := _estacoes()
-	var liberadas := Craft.visiveis(Jogo.concluidos, _estacao)
-	var agora: Array[CartaoReceita] = []
-	var depois: Array[CartaoReceita] = []
-	for r: Dictionary in Dados.receitas():
-		if liberadas.has(r["id"]) and Mochila._tem_uso(r) and _bate_com_filtro(r):
-			var c := CartaoReceita.new(r)
-			c.pedido.connect(_fabricar.bind(c))
-			(agora if Craft.motivo(r, jogador.inventario, estacoes) == "" else depois).append(c)
-	cartoes.append_array(agora + depois)
-	for c in cartoes:
-		_lista.add_child(c)
 	_vazio = Label.new()
 	_vazio.text = "Nenhuma receita aqui."
 	_lista.add_child(_vazio)
+	_lista.add_child(faltam)
+	somar()
+
+# As que faltam na lista, no fim dela: conheceu uma receita fabricando, com a tela aberta.
+func somar() -> void:
+	var estacoes := _estacoes()
+	var conhecidas := Craft.visiveis(Jogo.receitas, _estacao)
+	var ja := cartoes.map(func(c: CartaoReceita) -> String: return c.receita["id"])
+	var agora: Array[CartaoReceita] = []
+	var depois: Array[CartaoReceita] = []
+	for r: Dictionary in Dados.receitas():
+		if conhecidas.has(r["id"]) and not ja.has(r["id"]) and Mochila._tem_uso(r) and _bate_com_filtro(r):
+			var c := CartaoReceita.new(r)
+			c.pedido.connect(_fabricar.bind(c))
+			(agora if Craft.motivo(r, jogador.inventario, estacoes) == "" else depois).append(c)
+	for c: CartaoReceita in agora + depois:
+		_lista.add_child(c)
+		_lista.move_child(c, cartoes.size())
+		cartoes.append(c)
+	var n := Craft.visiveis(Descobertas.todas(), _estacao).size() - conhecidas.size()
+	faltam.text = "%d receitas ainda vão aparecer, conforme você pega material novo" % n if n > 1 else "Uma receita ainda vai aparecer, com material novo"
+	faltam.visible = n > 0 and _categoria == "Todos" and busca.text == ""
 	atualizar()
 
 func _fabricar(receita: Dictionary, cartao: CartaoReceita) -> void:

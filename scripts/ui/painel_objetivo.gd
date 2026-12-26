@@ -1,7 +1,7 @@
 extends PanelContainer
 class_name PainelObjetivo
 # Canto de cima, à direita: o que fazer agora, numa linha só. Quando algo muda ele abre, mostra os passos e recolhe sozinho.
-# Quando conclui, comemora e mostra o que liberou.
+# Quando conclui, comemora.
 
 const FESTA_S := 6.0
 const ABERTO_S := 7.0
@@ -99,9 +99,6 @@ func _comemorar(id: String) -> void:
 	var o: Dictionary = Dados.objetivos().filter(func(x: Dictionary) -> bool: return x["id"] == id)[0]
 	_coluna.add_child(Jornada.texto("Objetivo concluído!", 18, Jornada.VERDE))
 	_coluna.add_child(Jornada.texto(o["name"], 15, Color.WHITE))
-	var libera := Progressao.libera(id)
-	if not libera.is_empty():
-		_coluna.add_child(Jornada.icones(libera, "Liberou"))
 	if is_inside_tree():
 		modulate = Color(2.2, 2.2, 1.6)
 		create_tween().tween_property(self, "modulate", Color.WHITE, 0.6)

@@ -1,0 +1,16 @@
+{
+  "sempre": ["machado1", "enxada", "semente_cenoura", "semente_batata", "semente_milho", "picareta1", "lanca", "escudo_madeira", "tocha", "lampiao", "pele", "casaco", "fogueira", "barco", "cama", "cerca", "graveto", "assada", "remedio", "mesa_pedreiro", "fundacao", "parede", "parede_porta", "parede_janela", "telhado", "piso", "piso_escada", "bloco_tabua", "tijolo_pedra"],
+  "objetivos": [
+    {"id": "obj_00", "condicoes": ["fabricou:machado1", "fabricou:picareta1"], "libera": []},
+    {"id": "obj_01", "condicoes": ["fabricou:fogueira", "construiu:fogueira"], "libera": []},
+    {"id": "obj_02", "condicoes": ["fabricou:enxada", "construiu:canteiro", "plantou"], "libera": ["machado2", "picareta2", "tocha_carvao", "tocha_carvao_pedra", "fornalha", "carvao"]},
+    {"id": "obj_03", "condicoes": ["fabricou:picareta2", "construiu:fornalha"], "libera": ["machado3", "picareta3", "espada_cobre", "lingote_cobre"]},
+    {"id": "obj_04", "condicoes": ["extraiu:cobre", "fabricou:lingote_cobre", "fabricou:machado3|fabricou:picareta3"], "libera": ["machado4", "picareta4", "espada_bronze", "espada_ferro", "escudo_ferro", "lingote_ferro", "lingote_estanho", "bronze", "oficina"]},
+    {"id": "obj_05", "condicoes": ["extraiu:estanho", "fabricou:bronze", "construiu:oficina"], "libera": []},
+    {"id": "obj_06", "condicoes": ["extraiu:ferro", "fabricou:lingote_ferro", "fabricou:machado4|fabricou:picareta4"], "libera": ["tabua", "eixo", "engrenagem", "correia", "roda_agua", "fio_cobre", "poste", "bau"]},
+    {"id": "obj_07", "condicoes": ["fabricou:tabua", "fabricou:eixo", "fabricou:engrenagem"], "libera": ["kit_eletrico", "serraria"]},
+    {"id": "obj_08", "condicoes": ["construiu:roda_agua", "construiu:serraria", "serrou"], "libera": ["esteira", "bomba", "calha"]},
+    {"id": "obj_09", "condicoes": ["fabricou:correia", "construiu:esteira", "transportou", "serrou_sozinha"], "libera": ["motor", "gerador"]},
+    {"id": "obj_10", "condicoes": ["fabricou:motor", "construiu:gerador", "fundiu_sozinha"], "libera": []}
+  ]
+}

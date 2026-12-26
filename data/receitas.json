@@ -9,7 +9,6 @@
       "pedra": 2
     },
     "estacao": "",
-    "requer_objetivo": "",
     "exige": null,
     "desc": ""
   },
@@ -23,7 +22,6 @@
       "pedra": 2
     },
     "estacao": "",
-    "requer_objetivo": "",
     "exige": null,
     "desc": "Prepara a terra para plantar"
   },
@@ -36,7 +34,6 @@
       "graveto": 1
     },
     "estacao": "",
-    "requer_objetivo": "",
     "exige": null,
     "desc": "Duas sementes iniciais"
   },
@@ -49,7 +46,6 @@
       "fruta": 1
     },
     "estacao": "",
-    "requer_objetivo": "",
     "exige": null,
     "desc": ""
   },
@@ -62,7 +58,6 @@
       "fruta": 1
     },
     "estacao": "",
-    "requer_objetivo": "",
     "exige": null,
     "desc": ""
   },
@@ -76,7 +71,6 @@
       "pedra": 3
     },
     "estacao": "",
-    "requer_objetivo": "",
     "exige": null,
     "desc": ""
   },
@@ -90,7 +84,6 @@
       "cipo": 2
     },
     "estacao": "",
-    "requer_objetivo": "obj_02",
     "exige": "machado1",
     "desc": ""
   },
@@ -104,7 +97,6 @@
       "cipo": 2
     },
     "estacao": "",
-    "requer_objetivo": "obj_02",
     "exige": "picareta1",
     "desc": ""
   },
@@ -117,7 +109,6 @@
       "madeira": 2
     },
     "estacao": "",
-    "requer_objetivo": "obj_03",
     "exige": "machado2",
     "desc": ""
   },
@@ -130,7 +121,6 @@
       "madeira": 2
     },
     "estacao": "",
-    "requer_objetivo": "obj_03",
     "exige": "picareta2",
     "desc": ""
   },
@@ -143,7 +133,6 @@
       "madeira": 2
     },
     "estacao": "",
-    "requer_objetivo": "obj_04",
     "exige": "machado3",
     "desc": ""
   },
@@ -156,7 +145,6 @@
       "madeira": 2
     },
     "estacao": "",
-    "requer_objetivo": "obj_04",
     "exige": "picareta3",
     "desc": ""
   },
@@ -170,7 +158,6 @@
       "pedra": 3
     },
     "estacao": "",
-    "requer_objetivo": "",
     "exige": null,
     "desc": ""
   },
@@ -184,7 +171,6 @@
       "cipo": 1
     },
     "estacao": "",
-    "requer_objetivo": "obj_03",
     "exige": null,
     "desc": "Só pra luta: não corta nem minera"
   },
@@ -197,7 +183,6 @@
       "pele": 1
     },
     "estacao": "",
-    "requer_objetivo": "obj_04",
     "exige": "espada_cobre",
     "desc": "Mais forte que a de cobre"
   },
@@ -210,7 +195,6 @@
       "pele": 1
     },
     "estacao": "",
-    "requer_objetivo": "obj_04",
     "exige": "espada_bronze",
     "desc": "A mais longa e a mais forte"
   },
@@ -224,7 +208,6 @@
       "pedra": 2
     },
     "estacao": "",
-    "requer_objetivo": "",
     "exige": null,
     "desc": "Vai na 2ª mão, no lugar da tocha. Erguido, segura o que vem de frente"
   },
@@ -238,7 +221,6 @@
       "madeira": 2
     },
     "estacao": "",
-    "requer_objetivo": "obj_04",
     "exige": null,
     "desc": "Segura quase tudo e cansa bem menos que o de madeira"
   },
@@ -251,7 +233,6 @@
       "cipo": 1
     },
     "estacao": "",
-    "requer_objetivo": "",
     "exige": null,
     "desc": "Ilumina na mão, ou na 2ª mão com a ferramenta na outra. Dá pra prender no chão e na parede"
   },
@@ -264,7 +245,6 @@
       "carvao": 1
     },
     "estacao": "",
-    "requer_objetivo": "obj_02",
     "exige": null,
     "desc": "Com carvão rende o dobro"
   },
@@ -277,7 +257,6 @@
       "carvao_pedra": 1
     },
     "estacao": "",
-    "requer_objetivo": "obj_02",
     "exige": null,
     "desc": "Com carvão rende o dobro"
   },
@@ -290,7 +269,6 @@
       "lingote_ferro": 1
     },
     "estacao": "workshop",
-    "requer_objetivo": "",
     "exige": null,
     "desc": "Ilumina bem mais longe que a tocha, em qualquer das mãos ou na parede. O cristal nasce no fundo das cavernas"
   },
@@ -302,7 +280,6 @@
       "couro_ogro": 1
     },
     "estacao": "",
-    "requer_objetivo": "",
     "exige": null,
     "desc": "Corta um couro de ogro em três peles comuns. Só ele tem esse couro: pense antes"
   },
@@ -315,7 +292,6 @@
       "cipo": 3
     },
     "estacao": "",
-    "requer_objetivo": "",
     "exige": null,
     "desc": "Vista no slot do casaco, do lado do boneco: a neve da serra não esfria você"
   },
@@ -328,7 +304,6 @@
       "pedra": 4
     },
     "estacao": "",
-    "requer_objetivo": "",
     "exige": null,
     "desc": "Luz, espanta lobo e assa"
   },
@@ -341,7 +316,6 @@
       "cipo": 2
     },
     "estacao": "",
-    "requer_objetivo": "obj_02",
     "exige": null,
     "desc": "Funde minério, queimando madeira ou carvão"
   },
@@ -354,7 +328,6 @@
       "cipo": 4
     },
     "estacao": "",
-    "requer_objetivo": "",
     "exige": null,
     "desc": "Leva pro outro lado do mar. Com ele na mão, ponha na água. Ele fica onde você parar"
   },
@@ -368,7 +341,6 @@
       "cipo": 2
     },
     "estacao": "",
-    "requer_objetivo": "",
     "exige": null,
     "desc": "Dormir nela pula a noite. Se você desmaiar, é nela que acorda"
   },
@@ -380,7 +352,6 @@
       "madeira": 2
     },
     "estacao": "",
-    "requer_objetivo": "",
     "exige": null,
     "desc": "Liga sozinha"
   },
@@ -392,7 +363,6 @@
       "madeira": 1
     },
     "estacao": "",
-    "requer_objetivo": "",
     "exige": null,
     "desc": ""
   },
@@ -404,7 +374,6 @@
       "carne": 1
     },
     "estacao": "fire",
-    "requer_objetivo": "",
     "exige": null,
     "desc": "Perto da fogueira"
   },
@@ -417,7 +386,6 @@
       "fruta": 2
     },
     "estacao": "fire",
-    "requer_objetivo": "",
     "exige": null,
     "desc": "Cura mais da metade da vida. A flor-lanterna só nasce no pântano"
   },
@@ -429,7 +397,6 @@
       "madeira": 2
     },
     "estacao": "furn",
-    "requer_objetivo": "obj_02",
     "exige": null,
     "desc": "Ponha madeira pra fundir na fornalha. Queima por quatro madeiras"
   },
@@ -441,7 +408,6 @@
       "cobre": 2
     },
     "estacao": "furn",
-    "requer_objetivo": "obj_03",
     "exige": null,
     "desc": "Ponha o minério numa fornalha, com madeira ou carvão no fogo"
   },
@@ -453,7 +419,6 @@
       "ferro": 2
     },
     "estacao": "furn",
-    "requer_objetivo": "obj_04",
     "exige": null,
     "desc": "Ponha o minério numa fornalha, com madeira ou carvão no fogo"
   },
@@ -465,7 +430,6 @@
       "estanho": 2
     },
     "estacao": "furn",
-    "requer_objetivo": "obj_04",
     "exige": null,
     "desc": "Ponha o minério numa fornalha, com madeira ou carvão no fogo"
   },
@@ -478,7 +442,6 @@
       "lingote_estanho": 1
     },
     "estacao": "furn",
-    "requer_objetivo": "obj_04",
     "exige": null,
     "desc": "Liga dois lingotes de cobre com um de estanho"
   },
@@ -492,7 +455,6 @@
       "lingote_cobre": 3
     },
     "estacao": "",
-    "requer_objetivo": "obj_04",
     "exige": null,
     "desc": "Bancada para componentes mecânicos"
   },
@@ -504,7 +466,6 @@
       "madeira": 2
     },
     "estacao": "workshop",
-    "requer_objetivo": "obj_06",
     "exige": null,
     "desc": "Preparar tábuas na oficina mecânica"
   },
@@ -516,7 +477,6 @@
       "tabua": 2
     },
     "estacao": "workshop",
-    "requer_objetivo": "obj_06",
     "exige": null,
     "desc": "Peça da roda d’água"
   },
@@ -528,7 +488,6 @@
       "bronze": 2
     },
     "estacao": "workshop",
-    "requer_objetivo": "obj_06",
     "exige": null,
     "desc": "Duas engrenagens de bronze, peça de quase toda máquina"
   },
@@ -541,7 +500,6 @@
       "tabua": 1
     },
     "estacao": "workshop",
-    "requer_objetivo": "obj_06",
     "exige": null,
     "desc": "Peça da esteira"
   },
@@ -555,7 +513,6 @@
       "engrenagem": 1
     },
     "estacao": "",
-    "requer_objetivo": "obj_06",
     "exige": null,
     "desc": "Gira na correnteza do rio e dá energia. Dela, leve o fio até a máquina"
   },
@@ -567,7 +524,6 @@
       "lingote_cobre": 1
     },
     "estacao": "workshop",
-    "requer_objetivo": "obj_06",
     "exige": null,
     "desc": "Com ele na mão, prenda em duas pontas: roda, poste ou máquina. Cada rolo vai até 12 m"
   },
@@ -580,7 +536,6 @@
       "pedra": 2
     },
     "estacao": "workshop",
-    "requer_objetivo": "obj_06",
     "exige": null,
     "desc": "Segura o fio no alto, pra levar a energia longe"
   },
@@ -594,7 +549,6 @@
       "bronze": 1
     },
     "estacao": "workshop",
-    "requer_objetivo": "obj_07",
     "exige": null,
     "desc": "Com ele na mão, use a fornalha: ela vira elétrica pra sempre. Pede fio em vez de lenha e funde duas vezes mais rápido"
   },
@@ -608,7 +562,6 @@
       "bronze": 1
     },
     "estacao": "workshop",
-    "requer_objetivo": "obj_07",
     "exige": null,
     "desc": "Com energia, três madeiras viram cinco tábuas"
   },
@@ -621,7 +574,6 @@
       "cipo": 2
     },
     "estacao": "workshop",
-    "requer_objetivo": "obj_06",
     "exige": null,
     "desc": "Guarda tanto quanto a mochila. Esteira tira e põe coisas nele"
   },
@@ -635,7 +587,6 @@
       "correia": 2
     },
     "estacao": "workshop",
-    "requer_objetivo": "obj_08",
     "exige": null,
     "desc": "Leva itens de uma máquina ou baú pra outro. A seta mostra o sentido"
   },
@@ -649,7 +600,6 @@
       "engrenagem": 1
     },
     "estacao": "workshop",
-    "requer_objetivo": "obj_08",
     "exige": null,
     "desc": "Encostada na água e com energia, enche as calhas"
   },
@@ -661,7 +611,6 @@
       "tabua": 3
     },
     "estacao": "workshop",
-    "requer_objetivo": "obj_08",
     "exige": null,
     "desc": "Leva a água da bomba até a horta. Na beira de um buraco fechado, enche um lago"
   },
@@ -675,7 +624,6 @@
       "fio_cobre": 2
     },
     "estacao": "workshop",
-    "requer_objetivo": "obj_09",
     "exige": null,
     "desc": "Peça do gerador"
   },
@@ -689,7 +637,6 @@
       "motor": 1
     },
     "estacao": "workshop",
-    "requer_objetivo": "obj_09",
     "exige": null,
     "desc": "Queima madeira ou carvão e dá energia em qualquer lugar, longe do rio"
   },
@@ -702,7 +649,6 @@
       "pedra": 6
     },
     "estacao": "",
-    "requer_objetivo": "",
     "exige": null,
     "desc": "Faz as peças de montar casa: fundação, parede, porta, janela, piso e telhado"
   },
@@ -715,7 +661,6 @@
       "pedra": 6
     },
     "estacao": "mason",
-    "requer_objetivo": "",
     "exige": null,
     "desc": "O começo da casa. Vai no chão, até em morro, e gruda na outra"
   },
@@ -727,7 +672,6 @@
       "madeira": 3
     },
     "estacao": "mason",
-    "requer_objetivo": "",
     "exige": null,
     "desc": "Vai na borda da fundação ou do piso. O pilar da quina nasce sozinho"
   },
@@ -739,7 +683,6 @@
       "madeira": 4
     },
     "estacao": "mason",
-    "requer_objetivo": "",
     "exige": null,
     "desc": "Parede com porta, que abre e fecha. Bicho não abre"
   },
@@ -751,7 +694,6 @@
       "madeira": 4
     },
     "estacao": "mason",
-    "requer_objetivo": "",
     "exige": null,
     "desc": "Parede com janela, pra ver o que vem lá fora"
   },
@@ -763,7 +705,6 @@
       "madeira": 4
     },
     "estacao": "mason",
-    "requer_objetivo": "",
     "exige": null,
     "desc": "Vai em cima da parede. Emenda sozinho com o do lado. Girar muda a cumeeira"
   },
@@ -775,7 +716,6 @@
       "madeira": 3
     },
     "estacao": "mason",
-    "requer_objetivo": "",
     "exige": null,
     "desc": "Teto de um andar e chão do outro. Vai em cima da parede"
   },
@@ -787,7 +727,6 @@
       "madeira": 5
     },
     "estacao": "mason",
-    "requer_objetivo": "",
     "exige": null,
     "desc": "Piso com o buraco e a escada pra subir. Girar muda o lado dela"
   },
@@ -799,7 +738,6 @@
       "madeira": 1
     },
     "estacao": "mason",
-    "requer_objetivo": "",
     "exige": null,
     "desc": "Bloco solto, pra degrau e detalhe"
   },
@@ -811,7 +749,6 @@
       "pedra": 4
     },
     "estacao": "mason",
-    "requer_objetivo": "",
     "exige": null,
     "desc": "Bloco solto, pra mureta, lareira e caminho"
   }

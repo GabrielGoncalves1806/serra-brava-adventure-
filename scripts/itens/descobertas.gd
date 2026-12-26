@@ -1,0 +1,111 @@
+extends Node
+class_name Descobertas
+# As receitas que a pessoa já conhece. Objetivo nenhum trava receita: cada uma aparece quando ela já teve na mão tudo de que a coisa é feita, e a mesa em que se faz.
+
+const MESAS := {"fire": "fogueira", "furn": "fornalha", "workshop": "oficina", "mason": "mesa_pedreiro"}
+const ANTIGA := "res://data/jornada_antiga.json"  # o que cada objetivo da fila de antes liberava
+
+var _vistos: Dictionary = {}  # todo item que já passou pela mochila -> true
+var _pra_avisar: Array = []
+
+func _enter_tree() -> void:
+	add_to_group("persistente")
+	Jogo.receitas = {}
+	Eventos.inventario_mudou.connect(_olhar)
+	Eventos.estacao_aberta.connect(func(estacao: StringName) -> void:  # a mesa de outra pessoa também ensina
+		_ver([MESAS.get(String(estacao), "")]))
+
+static func todas() -> Dictionary:
+	var ids := {}
+	for r: Dictionary in Dados.receitas_arr:
+		ids[r["id"]] = true
+	return ids
+
+func visto(id: StringName) -> bool:
+	return _vistos.has(String(id))
+
+func _olhar() -> void:
+	if Jogo.inventario != null:
+		_ver(_na_mochila())
+
+func _na_mochila() -> Array:
+	return (Jogo.inventario.slots + [Jogo.inventario.preso]).filter(func(s: Variant) -> bool: return s != null) \
+		.map(func(s: Dictionary) -> String: return String(s["id"]))
+
+func _ver(ids: Array, avisa := true) -> void:
+	var novos := ids.filter(func(id: String) -> bool: return id != "" and not _vistos.has(id))
+	if novos.is_empty():
+		return
+	for id: String in novos:
+		_vistos[id] = true
+	var novas := []
+	for r: Dictionary in Dados.receitas_arr:
+		if not Jogo.receitas.has(r["id"]) and _da_pra_saber(r):
+			Jogo.receitas[r["id"]] = true
+			novas.append(r["id"])
+	if avisa and not novas.is_empty():
+		if _pra_avisar.is_empty():
+			_avisar.call_deferred()  # depois do "+3 Madeira", que senão apagava este
+		_pra_avisar.append_array(novas)
+		Eventos.receitas_novas.emit(novas)
+
+func _da_pra_saber(r: Dictionary) -> bool:
+	return r["custo"].keys().all(func(id: String) -> bool: return _vistos.has(id)) and (r["estacao"] == "" or _vistos.has(MESAS[r["estacao"]]))
+
+func _avisar() -> void:
+	Eventos.aviso.emit(frase(_pra_avisar))
+	_pra_avisar = []
+
+# "Receita nova: Fogueira" ou "Receitas novas: Fogueira, Barco e mais 6".
+static func frase(ids: Array) -> String:
+	var nomes: Array[String] = []
+	for r: Dictionary in Dados.receitas_arr:
+		var nome := Dados.nome(StringName(r["saida"]))
+		if ids.has(r["id"]) and not nomes.has(nome):
+			nomes.append(nome)
+	if nomes.size() == 1:
+		return "Receita nova: " + nomes[0]
+	if nomes.size() < 4:
+		return "Receitas novas: " + ", ".join(nomes.slice(0, -1)) + " e " + nomes[-1]
+	return "Receitas novas: %s, %s e mais %d" % [nomes[0], nomes[1], nomes.size() - 2]
+
+func id_save() -> StringName:
+	return &"descobertas"
+
+func salvar() -> Dictionary:
+	return {"vistos": _vistos.keys(), "receitas": Jogo.receitas.keys()}
+
+func carregar(d: Dictionary) -> void:
+	_vistos.clear()
+	Jogo.receitas = {}
+	for id: String in d.get("receitas", []):
+		Jogo.receitas[id] = true
+	if d.has("vistos"):
+		_ver(d["vistos"], false)
+	else:
+		_lembrar()
+	_ver(_na_mochila(), false)
+
+# Partida de quando objetivo travava receita: tudo o que a pessoa já via continua à vista, e o que ela já teve conta como visto.
+func _lembrar() -> void:
+	var antiga: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ANTIGA))
+	for o: Dictionary in antiga["objetivos"]:
+		if o["condicoes"].all(Jogo.progressao.feito):
+			for id: String in o["libera"]:
+				Jogo.receitas[id] = true
+	for id: String in antiga["sempre"]:
+		Jogo.receitas[id] = true
+	var teve := {}
+	for c: String in Jogo.progressao.feitos():
+		if c.get_slice(":", 0) in ["fabricou", "extraiu", "construiu"]:
+			teve[c.get_slice(":", 1)] = true
+	for r: Dictionary in Dados.receitas_arr:
+		if teve.has(r["saida"]) and Jogo.progressao.feito("fabricou:" + r["saida"]):
+			teve.merge(r["custo"])
+	for e: Estrutura in Jogo.construcao.todas():
+		teve[e.tipo] = true
+		var dentro: RefCounted = Jogo.fabrica.peca(e)
+		if dentro != null:
+			for id: StringName in dentro.conteudo():
+				teve[String(id)] = true
+	_ver(teve.keys(), false)

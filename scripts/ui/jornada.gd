@@ -64,9 +64,6 @@ func _cartao(o: Dictionary, e_atual: bool) -> Control:
 		coluna.add_child(texto(o["desc"], Tamanhos.letra(14), Color(1, 1, 1, 0.65)))
 		for i in o["passos"].size():
 			coluna.add_child(passo(o["passos"][i], Jogo.progressao.passo_feito(o["id"], i), Tamanhos.letra(15)))
-	var libera := Progressao.libera(o["id"])
-	if not libera.is_empty():
-		coluna.add_child(icones(libera, "Liberou" if concluido else "Libera", Tamanhos.lado(30)))
 	painel.modulate.a = 0.45 if o.get("em_breve", false) else 1.0
 	return painel
 
