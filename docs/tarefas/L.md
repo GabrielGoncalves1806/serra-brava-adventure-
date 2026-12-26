@@ -1016,3 +1016,40 @@ Fazer:
 - O tremor é igual ao de antes, e termina com o objeto no lugar.
 Pronto quando: o teste passa e a conta por quadro cai, em casa e na Terra Grande.
 Não fazer: mudar quantos objetos aparecem, ou até onde.
+
+## L69 A noite passa de uma vez
+Do marco da cama: hoje a noite só passa esperando. Esta parte é a conta; a cama vem na L70.
+Ler: CONTRATOS §Autoloads, §Fabrica, §Drop, §Ogro.
+Teste: `tests/test_a_noite_passa.gd`
+Pode mexer: `scripts/sistemas/sono.gd`, `scripts/sistemas/sono.gd.uid`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/lago.gd`, `scripts/sistemas/agua.gd`, `scripts/itens/drops.gd`, `scripts/sistemas/covil.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/status.gd`, `scripts/nucleo/Jogo.gd`, `scripts/nucleo/principal.gd`, `docs/CONTRATOS.md`
+Fazer:
+- `Jogo.sono.adiantar(segundos)`: o mundo inteiro anda esse tempo. O que conta por `Jogo.tempo` (planta, muda, árvore que volta, ogro, bando) já vai junto; o que conta por passo (fábrica, lago, água, carne no chão, ogro sarando) entra no grupo `passa_junto` e tem `adiantar(dt)`.
+- A fábrica entrega o mesmo que entregaria com alguém acordado olhando, a menos de um ou dois itens.
+- Quando amanhece assim, o lobo que só veio pela noite já foi embora.
+- Dormindo, a fome cai o que cairia, mas ninguém passa fome por dormir; a vida volta um pouco.
+Pronto quando: o teste passa.
+Não fazer: a cama, a tela escura.
+
+## L70 A cama
+Do dono, em 26/12/2026 ("te dou essa liberdade", D78), e do que faltava no jogo (D79): a noite não se pulava, e quem desmaiava acordava sempre no centro da ilha, longe da casa.
+Ler: CONTRATOS §Sono, §Construcao, §Persistência.
+Teste: `tests/test_cama.gd`
+Pode mexer: `scripts/sistemas/sono.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/sons.gd`, `scripts/sistemas/fauna.gd`, `scripts/mundo/arquipelago.gd`, `scripts/jogador/pessoa.gd`, `scripts/jogador/jogador.gd`, `scripts/nucleo/Salvar.gd`, `data/itens.json`, `data/receitas.json`, `assets/modelos/cama.glb`, `assets/modelos/cama.glb.import`, `assets/icones/cama.png`, `assets/icones/cama.png.import`, `referencia/modelos/cama.json`, `docs/CONTRATOS.md`
+Fazer:
+- Cama de 2 blocos, 8 madeiras, 3 peles e 2 cipós, na mochila, desde o começo do jogo. Coloca, gira e quebra como o baú.
+- Usar a cama de noite: dorme, e acorda de manhã, com o jogo salvo. De dia, ou com bicho atrás, não dorme e diz por quê.
+- Quem usou uma cama, de dia ou de noite, acorda nela quando desmaia, em qualquer ilha. Cama que sumiu ou que não tem onde pisar do lado: acorda no centro da ilha, com aviso.
+- Dormindo, nada fere e nenhum comando vale. A noite só pula quando todo mundo está deitado; quem espera pode levantar.
+- Quem acorda na cama depois de desmaiar não encontra bicho já em cima.
+Pronto quando: o teste passa, e partida de antes da cama abre igual.
+Não fazer: mexer nas peças da casa, no frio dentro de casa.
+
+## L71 Ver dormir
+Pode mexer: `scripts/ui/cortina.gd`, `scripts/ui/cortina.gd.uid`, `scripts/ui/dicas.gd`, `scripts/jogador/pose_de_dormir.gd`, `scripts/jogador/pose_de_dormir.gd.uid`, `scripts/jogador/boneco.gd`, `scripts/jogador/jogador.gd`, `scripts/nucleo/principal.gd`, `docs/CONTRATOS.md`
+Fazer:
+- O boneco deita na cama, com as pernas embaixo da coberta; a tela escurece, a lua atravessa o céu, e clareia de manhã. Na 1ª pessoa a câmera deita junto.
+- Com a tela escura, toque, tecla e botão não fazem nada, e o dedo que já estava na tela não fica preso.
+- Dica de noite, pra quem tem 3 peles e nunca fez uma cama. Só um tempo por partida aberta.
+Pronto quando: nas fotos ele deita dentro da cama nas quatro direções, no PC e no celular.
+Na mão: durma nas três visões.
+Não fazer: sonho, som novo.
