@@ -5,7 +5,7 @@ const TERRA := 2
 func test_um_bloco_solto_doze_triangulos() -> bool:
 	var m := Mundo.new()
 	m._ready()
-	m.definir_bloco(Vector3i(0, 1, 0), TERRA)
+	m.definir_bloco(Vector3i(5, 1, 5), TERRA)
 	var mesh := MalhaChunk.construir(m, Vector3i(0, 0, 0))
 	if mesh == null:
 		return false
@@ -16,8 +16,8 @@ func test_um_bloco_solto_doze_triangulos() -> bool:
 func test_dois_vizinhos_vinte_triangulos() -> bool:
 	var m := Mundo.new()
 	m._ready()
-	m.definir_bloco(Vector3i(0, 1, 0), TERRA)
-	m.definir_bloco(Vector3i(1, 1, 0), TERRA)
+	m.definir_bloco(Vector3i(5, 1, 5), TERRA)
+	m.definir_bloco(Vector3i(6, 1, 5), TERRA)
 	var mesh := MalhaChunk.construir(m, Vector3i(0, 0, 0))
 	if mesh == null:
 		return false

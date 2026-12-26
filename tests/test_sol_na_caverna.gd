@@ -1,6 +1,8 @@
 extends RefCounted
 # O sol não ilumina o que está fundo na rocha (tarefa D8). O que é fundo fica numa camada de desenho que ele não toca; tocha e fogo tocam.
 
+const C := Vector3i(7, 0, 7)  # o chunk da sala, de 112 a 127
+
 # Um chão alto (topo em y=40) com uma sala fechada embaixo, no meio de um chunk.
 func _mundo() -> Mundo:
 	var m := Mundo.new()
@@ -14,15 +16,15 @@ func _mundo() -> Mundo:
 				m.blocos[Mundo.indice(Vector3i(x, y, z))] = Mundo.Bloco.AR
 	return m
 
+# Do pedaço C e uma coluna em volta.
 func _tetos(m: Mundo) -> PackedByteArray:
 	var mapa := PackedByteArray()
-	mapa.resize(Mundo.TAM.x * Mundo.TAM.z)
-	for x in range(95, 145):
-		for z in range(95, 145):
+	for z in range(C.z * 16 - 1, C.z * 16 + 17):
+		for x in range(C.x * 16 - 1, C.x * 16 + 17):
 			var menor := 255
 			for d: Vector2i in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 				menor = mini(menor, maxi(m.altura(x + d.x, z + d.y) - 1, 0))
-			mapa[x + z * Mundo.TAM.x] = menor
+			mapa.append(menor)
 	return mapa
 
 func _vertices(malha: ArrayMesh) -> PackedVector3Array:
@@ -30,7 +32,7 @@ func _vertices(malha: ArrayMesh) -> PackedVector3Array:
 
 func test_as_faces_da_sala_vao_pra_malha_funda() -> bool:
 	var m := _mundo()
-	var c := Vector3i(7, 0, 7)  # de 112 a 127
+	var c := C
 	var todas := _vertices(MalhaChunk.construir(m, c)).size()
 	var funda := Malha.new()
 	var rasas := _vertices(MalhaChunk.construir(m, c, _tetos(m), funda))

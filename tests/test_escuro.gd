@@ -25,14 +25,14 @@ func test_fundo_conta_a_rocha_de_cima() -> bool:
 	return certo
 
 func _altura(v: VisaoMundo, x: int, z: int) -> int:
-	return int(roundf(v._alturas.get_pixel(x, z).r * 255.0))
+	return int(roundf(v.luz.alturas.get_pixel(x, z).r * 255.0))
 
 func test_mapa_da_luz_acompanha_quem_cava_e_quem_tapa() -> bool:
 	var v := VisaoMundo.new()
 	v.montar(12345, false)
 	var t := Terreno.da(12345)
 	var certo := true
-	for p: Vector2i in [Vector2i(128, 128), Vector2i(150, 90), Vector2i(90, 160)]:
+	for p: Vector2i in [Vector2i(128, 128), Vector2i(140, 110), Vector2i(115, 140)]:
 		var topo := t.topo[p.x + p.y * Mundo.TAM.x]
 		certo = certo and _altura(v, p.x, p.y) == (topo if topo > 0 else Mundo.NIVEL_AGUA - 1)
 	var topo := t.topo[128 + 128 * Mundo.TAM.x]

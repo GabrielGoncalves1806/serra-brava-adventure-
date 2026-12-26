@@ -18,13 +18,13 @@ func test_definir_bloco_ida_volta() -> bool:
 
 func test_limites_mapa() -> bool:
 	var m := _mundo()
-	if m.bloco(Vector3i(-1, 0, 0)) != AR:
+	if m.bloco(Vector3i(Mundo.DE - 1, 0, 0)) != AR:
 		return false
-	if m.bloco(Vector3i(128, 0, 0)) != AR:
+	if m.bloco(Vector3i(Mundo.ATE, 0, 0)) != AR:
 		return false
-	if m.bloco(Vector3i(0, 0, -1)) != AR:
+	if m.bloco(Vector3i(0, 0, Mundo.DE - 1)) != AR:
 		return false
-	if m.bloco(Vector3i(0, 0, 128)) != AR:
+	if m.bloco(Vector3i(0, 0, Mundo.ATE)) != AR:
 		return false
 	if m.bloco(Vector3i(0, -1, 0)) != PEDRA:
 		return false

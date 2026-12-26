@@ -52,7 +52,7 @@ func test_fecha_abre_e_ta_tudo_la() -> bool:
 	p = _abrir()
 	certo = certo and Jogo.semente == 777 and Jogo.tempo >= 500.0
 	certo = certo and Jogo.mundo.bloco(buraco) == Mundo.Bloco.AR and Jogo.mundo.bloco(torre) == Mundo.Bloco.TERRA
-	certo = certo and p.visao.pendentes().size() == VisaoMundo.CHUNKS * VisaoMundo.CHUNKS  # vai redesenhar com os blocos salvos
+	certo = certo and p.visao.pendentes().size() > VisaoMundo.CHUNKS * VisaoMundo.CHUNKS / 2  # em volta dele já está com os blocos salvos; o resto vai redesenhar
 	p.objetos.terminar()
 	certo = certo and p.objetos.em(toco) == null and p.objetos._vivos.size() > 500
 	certo = certo and p.jogador.corpo.position.is_equal_approx(pos) and p.jogador.mao() == &"machado1"

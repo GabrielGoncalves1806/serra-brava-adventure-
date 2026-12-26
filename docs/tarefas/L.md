@@ -821,3 +821,19 @@ Fazer:
 Pronto quando: a folha de antes e depois foi olhada nas duas qualidades, sem emenda de um bloco pro outro, e os minérios se reconhecem à luz da tocha de perto e a 7 m.
 Na mão: ande pelo campo, cave um morro, entre numa caverna com tocha, suba a serra e passe no pântano.
 Não fazer: mudar forma de bloco, colisão, save, cor do mapa ou modelo.
+
+## L54 O mundo cresce em volta da ilha
+Do dono, em 25/12/2026: "o mundo tem que ser maior tbm", e a partida que ele já joga tem que continuar igual. Hoje o mapa é só a ilha (256 x 256), tudo fica montado na memória, e o tamanho está escrito em sete shaders e no índice do save.
+A ilha dele fica onde está, nas mesmas coordenadas (0 a 255) e com o mesmo índice; o mundo cresce em volta, com coordenada negativa também. Assim a partida antiga não precisa de conversão. Aqui em volta é só mar: as terras novas vêm depois.
+Ler: CONTRATOS §Mundo, §Terreno, §MalhaChunk, §MalhaAgua.
+Teste: `tests/test_mundo_maior.gd`, `tests/test_mundo.gd`, `tests/test_malha.gd`, `tests/test_malha_agua.gd`, `tests/test_sol_na_caverna.gd`, `tests/test_escuro.gd`, `tests/test_salvar.gd`, `tests/test_mapa.gd`
+Pode mexer: `scripts/mundo/mundo.gd`, `scripts/mundo/arredores.gd`, `scripts/mundo/arredores.gd.uid`, `scripts/mundo/trecho.gd`, `scripts/mundo/trecho.gd.uid`, `scripts/mundo/mapa_da_luz.gd`, `scripts/mundo/mapa_da_luz.gd.uid`, `scripts/mundo/mar_liso.gd`, `scripts/mundo/mar_liso.gd.uid`, `scripts/mundo/visao_mundo.gd`, `scripts/mundo/perto_primeiro.gd`, `scripts/mundo/malha_chunk.gd`, `scripts/mundo/malha_agua.gd`, `scripts/mundo/folhas_do_mapa.gd`, `scripts/mundo/objetos.gd`, `scripts/mundo/objeto_mundo.gd`, `scripts/mundo/bosque.gd`, `scripts/mundo/relva.gd`, `scripts/mundo/grutas.gd`, `scripts/mundo/gerador.gd`, `scripts/mundo/chao.gdshader`, `scripts/mundo/chao_leve.gdshader`, `scripts/mundo/agua.gdshader`, `scripts/mundo/agua_leve.gdshader`, `scripts/mundo/relva_corpo.gdshaderinc`, `scripts/mundo/luz_do_ceu.gdshaderinc`, `scripts/mundo/luz_leve.gdshaderinc`, `scripts/sistemas/mapa.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/covil.gd`, `scripts/sistemas/agua.gd`, `scripts/ui/tela_mapa.gd`, `scripts/nucleo/principal.gd`
+Fazer:
+- O mundo vai de -512 a 767 em x e z. Fora da ilha, só tem blocos na memória o pedaço em que alguém mexeu ou que é de outra ilha (`Trecho`); o resto é mar calculado na hora.
+- Chão, água, árvores, mato e enfeite de caverna se montam em volta de quem joga, até onde a qualidade deixa ver, e saem da cena quando ficam longe. A conta da malha roda fora da linha principal, pra andar não engasgar.
+- O que saiu da cena volta igual: árvore ferida, fruta colhida, buraco. A água não entra na árvore que está longe, e o ogro escolhe o mesmo lugar.
+- Os shaders leem texturas de tamanho fixo, que dão a volta: o mundo cresce e elas não.
+- O mapa revela e marca o mundo todo.
+Pronto quando: os testes passam, a ilha de casa sai idêntica (blocos, objetos e malhas), e na Leve a memória fica menor que a de hoje.
+Na mão: ande até o mar, siga por ele uns 200 m e volte.
+Não fazer: ilha nova, barco, mudar o gerador da ilha de casa.

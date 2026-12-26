@@ -197,7 +197,7 @@ func test_marcador_cria_muda_e_apaga() -> bool:
 	certo.append(mapa.mudar(j, 999, {"nome": "x"}) != "")
 	certo.append(mapa.mudar(j, casa["id"], {"cor": 99}) != "" and mapa.marcadores[0]["cor"] == 5)
 	certo.append(mapa.mudar(j, casa["id"], {"nome": "   "}) != "" and mapa.marcadores[0]["nome"] == "Base")
-	certo.append(mapa.criar(j, Vector3(NAN, 0, 0), "Casa", 0) != "" and mapa.criar(j, Vector3(-50, 0, 10), "Casa", 0) != "")
+	certo.append(mapa.criar(j, Vector3(NAN, 0, 0), "Casa", 0) != "" and mapa.criar(j, Vector3(Mundo.DE - 50, 0, 10), "Casa", 0) != "")
 	certo.append(mapa.criar(null, Vector3(140, 40, 140), "Casa", 0) != "")
 	certo.append(mapa.mudar(j, casa["id"], {"nome": "Um nome comprido demais pra caber na plaquinha"}) == "" and mapa.marcadores[0]["nome"].length() <= Mapa.NOME_ATE)
 	certo.append(mapa.apagar(j, casa["id"]) == "" and mapa.marcadores.size() == 1 and mapa.marcadores[0]["nome"] == "Caverna")

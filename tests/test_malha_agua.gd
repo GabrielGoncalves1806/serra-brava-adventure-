@@ -89,7 +89,7 @@ func test_no_fundo_da_rocha_vai_pra_malha_sem_sol() -> bool:
 	var fundo := Vector3i(56, 21, Z)
 	m.por_agua(fundo, 3)
 	var tetos := PackedByteArray()
-	tetos.resize(Mundo.TAM.x * Mundo.TAM.z)
+	tetos.resize(MalhaAgua.LADO * MalhaAgua.LADO)
 	tetos.fill(N)
 	var funda := Malha.new()
 	var claros := _vertices(MalhaAgua.construir(m, C, tetos, funda))
