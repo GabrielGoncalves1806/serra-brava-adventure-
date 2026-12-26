@@ -291,3 +291,10 @@ Fazer:
 - Os testes repartidos de novo pelo peso: com o arco e a mina, uma parte passava do tempo da trava.
 Pronto quando: os testes passam, e na foto de uma caverna de verdade se vê o minério atrás da pedra.
 Não fazer: aumentar o alcance da lanterna.
+
+## W25 A dica da torre não entra por baixo do minimapa
+Pode mexer: `scripts/ui/dicas.gd`
+Fazer:
+- A frase que diz pra que lado fica a mina mais curta: no celular, com o quadro de "Feito!" aberto, ela encostava no minimapa. O que ela perde (a lanterna acesa de noite) já está na quest.
+Pronto quando: na foto, com o quadro aberto, sobra espaço dos dois lados.
+Não fazer: mexer nas outras dicas.
