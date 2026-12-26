@@ -38,3 +38,37 @@ func test_so_aparece_na_luta_e_desce_com_a_vida() -> bool:
 	Jogo.semente = 0
 	Jogo.tempo = 0.0
 	return certo
+
+# No dedo o alto da tela é da barra (tarefa L67): o quadro do objetivo não aparece, nem concluindo um no meio, e não pega o toque.
+func test_no_dedo_o_objetivo_some_na_luta() -> bool:
+	Toque.usando = true
+	Jogo.semente = 12345
+	var p := Principal.new()
+	Engine.get_main_loop().root.add_child(p)
+	Jogo.covil.set_physics_process(false)
+	Jogo.fauna.set_physics_process(false)
+	var j := Jogo.jogador
+	p.barra.painel._process(0.1)
+	var certo := [p.toque.a_vista("objetivo")]
+	var o: Ogro = Jogo.fauna.criar("ogro", j.corpo.position + Vector3(8, 0, 0))
+	o.set_physics_process(false)
+	o.atencao.ultimo = j.corpo.position
+	o.atencao.enfurecer()
+	p.barra.luta.passar(0.1)
+	p.barra.painel._process(0.1)
+	certo.append(not p.toque.a_vista("objetivo"))
+	Eventos.objetivo_concluido.emit("obj_00")
+	p.barra.painel._process(0.1)
+	certo.append(not p.toque.a_vista("objetivo"))
+	Jogo.fauna.sumir(o)
+	p.barra.luta.passar(0.1)
+	p.barra.luta.passar(9.0)
+	p.barra.painel._process(0.1)
+	certo.append(p.toque.a_vista("objetivo") and p.barra.painel.modulate.a > 0.9)
+	p.free()
+	Toque.usando = false
+	Jogo.semente = 0
+	Jogo.tempo = 0.0
+	if certo.has(false):
+		print("   ", certo)
+	return not certo.has(false)
