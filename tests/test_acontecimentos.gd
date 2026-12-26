@@ -41,13 +41,13 @@ func _certo(lista: Array) -> bool:
 func test_bicho_que_cai() -> bool:
 	await _abrir()
 	var certo := []
-	for especie: String in ["coelho", "lobo", "javali", "goblin", "ogro"]:
+	for especie: String in ["coelho", "lobo", "javali", "goblin", "ogro", "aranha", "sapo"]:
 		var a := Jogo.fauna.criar(especie, j.corpo.position + Vector3(4, 0, 0))
 		a.apanhar(1.0, j.corpo.position)
 		certo.append(not veio.has("matou:" + especie))
 		a.apanhar(9999.0, j.corpo.position)
 		certo.append(veio.get("matou:" + especie, 0) == 1)
-	certo.append(veio.get("venceu", 0) == 4)  # coelho não briga
+	certo.append(veio.get("venceu", 0) == 6)  # coelho não briga
 	var presa := Jogo.fauna.criar("coelho", j.corpo.position + Vector3(4, 0, 0))
 	presa.apanhar(9999.0, j.corpo.position, 1.0, false)  # foi o lobo que comeu
 	certo.append(veio["matou:coelho"] == 1)

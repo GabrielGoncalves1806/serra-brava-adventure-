@@ -229,3 +229,20 @@ func test_solta_teia_e_a_teia_vira_curativo() -> bool:
 		print(teias, " teias, receita ", receita, ", vida ", j.status.vida)
 	_limpar()
 	return certo
+
+# De cima de um pilar, com arco: ela não fica embaixo servindo de alvo (tarefa L119).
+func test_flechada_de_onde_nao_chega_ela_corre_pra_arvore() -> bool:
+	var a := _montar(5.0)
+	a.despencar()
+	_ate(func() -> bool: return a.corpo.no_chao)
+	a._brabo = 0.0
+	j.corpo.position.y += 5.0
+	for y in 5:
+		Jogo.mundo.definir_bloco(Vector3i(j.corpo.position.floor()) + Vector3i(0, y - 5, 0), Mundo.Bloco.TIJOLO)
+	a.flechado(5.0, j.corpo.position, 0.3)
+	var certo := _ate(func() -> bool: return a.escondida(), 6.0)
+	for i in 300:
+		_passo()
+	certo = certo and a.vida > 10.0 and j.status.vida == 100.0
+	_limpar()
+	return certo
