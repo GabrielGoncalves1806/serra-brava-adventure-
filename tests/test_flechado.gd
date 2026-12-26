@@ -19,12 +19,19 @@ func _abrir(hora := 170.0) -> void:
 		Jogo.fauna.sumir(a)
 	Jogo.fauna.sorte.seed = 7
 	Jogo.tempo = hora
-	for x in range(78, 180):
-		for z in range(78, 180):
+	for x in range(94, 164):
+		for z in range(86, 162):
 			Jogo.mundo.definir_bloco(Vector3i(x, Y - 1, z), Mundo.Bloco.TERRA)
 	j.set_physics_process(false)
 	_por(PE)
 	await Engine.get_main_loop().process_frame
+
+# Outro caso na mesma partida: abrir uma nova custa segundos.
+func _de_novo() -> void:
+	for a: Animal in Jogo.fauna.bichos.duplicate():
+		Jogo.fauna.sumir(a)
+	_pilar(0)
+	Jogo.fauna.sorte.seed = 7
 
 func _fechar() -> void:
 	p.free()
@@ -33,8 +40,8 @@ func _por(onde: Vector3) -> void:
 	j._pular_pra(onde)
 
 func _pilar(alto: int) -> void:
-	for y in alto:
-		Jogo.mundo.definir_bloco(Vector3i(128, Y + y, 128), Mundo.Bloco.PEDRA)
+	for y in 6:
+		Jogo.mundo.definir_bloco(Vector3i(128, Y + y, 128), Mundo.Bloco.PEDRA if y < alto else Mundo.Bloco.AR)
 	_por(PE + Vector3.UP * alto)
 
 func _bicho(especie: String, longe: float, giro := 0.0, bando := 0) -> Animal:
@@ -71,8 +78,9 @@ func _brigar(lista: Array, segundos: float, dano := 0.0, perto := 12.0) -> float
 
 func test_o_lobo_flechado_vem_sozinho_e_o_goblin_traz_o_bando() -> bool:
 	var certo := true
+	await _abrir()
 	for caso: Array in [["lobo", 1], ["goblin", 3]]:
-		await _abrir()
+		_de_novo()
 		var bando := [_bicho(caso[0], 26.0, 0.0, 5), _bicho(caso[0], 26.0, 0.09, 5), _bicho(caso[0], 26.0, -0.09, 5)]
 		bando[0].flechado(2.0, j.corpo.position, Flechas.LEVE)
 		_brigar(bando, 1.5)
@@ -81,26 +89,28 @@ func test_o_lobo_flechado_vem_sozinho_e_o_goblin_traz_o_bando() -> bool:
 		if bravos != caso[1] or veio > 23.0:
 			print(caso[0], ": ", bravos, " vieram, e o flechado está a ", veio, " m")
 			certo = false
-		_fechar()
+	_fechar()
 	return certo
 
 func test_no_chao_ele_chega_e_morde() -> bool:
 	var certo := true
+	await _abrir()
 	for especie: String in ["lobo", "javali"]:
-		await _abrir()
+		_de_novo()
 		var a := _bicho(especie, 24.0)
 		a.vida = 1000.0
 		_brigar([a], 14.0, 5.0)
 		if a.ataque.acertos == 0:
 			print(especie, " não chegou: está a ", _longe(a))
 			certo = false
-		_fechar()
+	_fechar()
 	return certo
 
 func test_cervo_flechado_ou_por_pouco_dispara() -> bool:
 	var certo := true
+	await _abrir(60.0)
 	for raspou: bool in [false, true]:
-		await _abrir(60.0)
+		_de_novo()
 		var a := _bicho("cervo", 14.0)
 		if raspou:
 			a.ouvir_flecha(a.corpo.position + Vector3.RIGHT * 2.0, j.corpo.position)
@@ -110,7 +120,7 @@ func test_cervo_flechado_ou_por_pouco_dispara() -> bool:
 		if _longe(a) < 28.0:
 			print("raspou: ", raspou, ", parou a ", _longe(a))
 			certo = false
-		_fechar()
+	_fechar()
 	return certo
 
 func test_flecha_do_lado_so_faz_o_calmo_olhar() -> bool:
@@ -125,8 +135,9 @@ func test_flecha_do_lado_so_faz_o_calmo_olhar() -> bool:
 # Em cima de um pilar, ninguém fica embaixo servindo de alvo.
 func test_de_cima_do_pilar_eles_vao_embora() -> bool:
 	var certo := true
+	await _abrir()
 	for especie: String in ["lobo", "javali", "goblin"]:
-		await _abrir()
+		_de_novo()
 		_pilar(4)
 		var bando := [_bicho(especie, 9.0, 0.0, 5), _bicho(especie, 9.0, 0.3, 5)]
 		for a: Animal in bando:
@@ -135,14 +146,15 @@ func test_de_cima_do_pilar_eles_vao_embora() -> bool:
 		if ali > 14.0:
 			print(especie, " ficou ", ali, " s embaixo do pilar")
 			certo = false
-		_fechar()
+	_fechar()
 	return certo
 
 # O ogro: nem do pilar, nem de fora da coleira, nem com a flecha mais forte sem errar nenhuma.
 func test_o_ogro_nao_cai_de_longe_de_graca() -> bool:
 	var certo := true
+	await _abrir()
 	for caso: Array in [["do pilar", 10.0, 5], ["de longe", 34.0, 0]]:
-		await _abrir()
+		_de_novo()
 		if caso[2] > 0:
 			_pilar(caso[2])
 		var a := _bicho("ogro", caso[1])
@@ -154,7 +166,7 @@ func test_o_ogro_nao_cai_de_longe_de_graca() -> bool:
 		if menor < a.vida_cheia() * 0.6 or a.vida < a.vida_cheia() * 0.75:
 			print(caso[0], ": em 2 minutos foi a ", menor, " e terminou com ", a.vida, " de ", a.vida_cheia())
 			certo = false
-		_fechar()
+	_fechar()
 	return certo
 
 # E quem desceu pra brigar, briga: com a pessoa ao alcance, ele não foge da flecha.

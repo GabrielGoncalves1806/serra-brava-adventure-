@@ -19,8 +19,8 @@ func _abrir(dedo := false, modo := 0) -> void:
 	Jogo.fauna.set_physics_process(false)
 	for a: Animal in Jogo.fauna.bichos.duplicate():
 		Jogo.fauna.sumir(a)
-	for x in range(110, 147):
-		for z in range(96, 140):
+	for x in range(116, 141):
+		for z in range(108, 138):
 			Jogo.mundo.definir_bloco(Vector3i(x, Y - 1, z), Mundo.Bloco.TERRA)
 	j._pular_pra(PE)
 	j.camera_rig.usar(CameraRig.Modo.PRIMEIRA)
@@ -37,6 +37,26 @@ func _abrir(dedo := false, modo := 0) -> void:
 	_avisos = []
 	Eventos.aviso.connect(_ao_avisar)
 	await _quadros(6)
+
+# Outro caso na mesma partida: abrir uma nova custa segundos.
+func _de_novo() -> void:
+	for acao: String in ACOES:
+		Input.action_release(acao)
+	Jogo.pausado = false
+	await _quadros(2)  # "acabou de apertar" vale até o quadro virar
+	_andar(1.0)
+	for f in Jogo.flechas.voando().duplicate():
+		Jogo.flechas._tirar(f)
+	for a: Animal in Jogo.fauna.bichos.duplicate():
+		Jogo.fauna.sumir(a)
+	j._pular_pra(PE)
+	j.camera_rig._yaw = 0.0
+	j.camera_rig._pitch = 0.0
+	j.inventario.slots[8] = {"id": &"flecha_cobre", "n": 4}
+	j.inventario.slots[9] = {"id": &"flecha", "n": 4}
+	j.selecionar(0)
+	j.camera_rig.seguir(j.corpo.position + Jogador.OLHOS, 1.0)
+	_avisos = []
 
 func _fechar() -> void:
 	Eventos.aviso.disconnect(_ao_avisar)
@@ -79,8 +99,9 @@ func _certo(partes: Array) -> bool:
 
 func test_segura_puxa_e_soltar_atira() -> bool:
 	var certo := []
+	await _abrir()
 	for caso: Array in [[0.05, 0, 0.0], [0.45, 1, 0.5], [0.95, 1, 1.0], [3.0, 1, 1.0]]:
-		await _abrir()
+		await _de_novo()
 		Input.action_press("quebrar")
 		_andar(caso[0])
 		certo.append(Jogo.flechas.voando().is_empty() and j.arco.puxando())  # segurando, nada sai
@@ -91,7 +112,7 @@ func test_segura_puxa_e_soltar_atira() -> bool:
 		certo.append(j.inventario.contar(&"flecha_cobre") == 4 - caso[1] and j.inventario.contar(&"flecha") == 4)  # a primeira da mochila
 		if not no_ar.is_empty():
 			certo.append(absf(no_ar[0].forca - caso[2]) < 0.05 and no_ar[0].id == &"flecha_cobre")
-		_fechar()
+	_fechar()
 	return _certo(certo)
 
 func test_uma_de_cada_vez_e_devagar() -> bool:
@@ -125,8 +146,9 @@ func test_sem_flecha_avisa_uma_vez() -> bool:
 
 func test_larga_a_puxada_sem_gastar() -> bool:
 	var certo := []
+	await _abrir()
 	for como: String in ["colocar", "defender", "rolar", "item", "menu"]:
-		await _abrir()
+		await _de_novo()
 		j.inventario.slots[Inventario.SEGUNDA] = {"id": &"escudo_madeira", "n": 1}
 		Input.action_press("quebrar")
 		_andar(0.6)
@@ -152,7 +174,7 @@ func test_larga_a_puxada_sem_gastar() -> bool:
 		if not (puxava and largou and Jogo.flechas.voando().is_empty() and j.inventario.contar(&"flecha_cobre") == 4):
 			print(como, ": puxava ", puxava, ", largou ", largou, ", no ar ", Jogo.flechas.voando().size())
 			certo.append(false)
-		_fechar()
+	_fechar()
 	return _certo(certo)
 
 func test_puxando_se_anda_devagar_e_nao_se_corre() -> bool:
@@ -195,13 +217,18 @@ func _torto(graus: float, longe: float, parede := false) -> float:
 	var pra := no_ar[0].velocidade.normalized()
 	var mira: Vector3 = j.camera_rig.raio_mira()["dir"]
 	Jogo.fauna.sumir(a)
+	if parede:
+		for x in range(120, 137):
+			for y in range(Y, Y + 8):
+				Jogo.mundo.definir_bloco(Vector3i(x, y, 130), Mundo.Bloco.AR)
 	return rad_to_deg(Vector2(pra.x, pra.z).angle_to(Vector2(mira.x, mira.z)))
 
 func test_ajuda_leve_no_dedo_e_no_controle_e_nenhuma_no_mouse() -> bool:
 	var certo := []
+	await _abrir()
 	for quem: String in ["mouse", "controle", "dedo"]:
 		for caso: Array in [[3.0, false, true], [25.0, false, false], [3.0, true, false]]:  # graus, com parede no meio, ajuda?
-			await _abrir()
+			await _de_novo()
 			Controle.usando = quem == "controle"
 			Toque.usando = quem == "dedo"
 			var torto := absf(_torto(caso[0], 14.0, caso[1]))
@@ -209,7 +236,7 @@ func test_ajuda_leve_no_dedo_e_no_controle_e_nenhuma_no_mouse() -> bool:
 			if not bom:
 				print(quem, " ", caso, ": saiu ", torto, " graus torta")
 			certo.append(bom)
-			_fechar()
+	_fechar()
 	return _certo(certo)
 
 func _dedo(qual: int, onde: Vector2, encosta: bool) -> void:
@@ -279,3 +306,4 @@ func test_touch_toque_rapido_nao_atira() -> bool:
 	var certo := [Jogo.flechas.voando().is_empty(), is_equal_approx(a.vida, a.vida_cheia()), j.inventario.contar(&"flecha_cobre") == 4]
 	_fechar()
 	return _certo(certo)
+
