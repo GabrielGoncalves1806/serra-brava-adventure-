@@ -9,6 +9,7 @@ var pasta := "user://partidas"
 var caminho := antigo  # o da partida aberta
 var nome := ""
 var automatico := false  # Principal liga; sem janela (testes) fica desligado
+var do_jogo := String(ProjectSettings.get_setting("application/config/version", ""))  # quem faz o APK carimba; "" no projeto
 var _bloqueado := false  # save de versão mais nova: não sobrescrever
 var _desde_o_ultimo := 0.0
 
@@ -42,7 +43,7 @@ func salvar() -> Error:
 	if f == null:
 		Eventos.aviso.emit("Não consegui salvar")
 		return FileAccess.get_open_error()
-	var gravou := f.store_string(JSON.stringify({"versao": VERSAO, "nome": nome, "semente": Jogo.semente, "sistemas": sistemas}))
+	var gravou := f.store_string(JSON.stringify({"versao": VERSAO, "jogo": do_jogo, "nome": nome, "semente": Jogo.semente, "sistemas": sistemas}))
 	f.close()
 	if not gravou:
 		Eventos.aviso.emit("Não consegui salvar")
@@ -57,6 +58,8 @@ func carregar() -> bool:
 	var d := _ler()
 	if d.is_empty() or int(d["semente"]) != Jogo.semente:
 		return false
+	if do_jogo != "" and String(d.get("jogo", "")) != do_jogo:
+		_copiar_como_estava()
 	for no in get_tree().get_nodes_in_group("persistente"):
 		no.carregar(d["sistemas"].get(String(no.id_save()), {}))
 	return true
@@ -134,3 +137,8 @@ func _ler() -> Dictionary:
 func _guardar_copia(fim: String) -> void:
 	DirAccess.rename_absolute(ProjectSettings.globalize_path(caminho),
 		ProjectSettings.globalize_path("%s_%s.json" % [caminho.get_basename(), fim]))
+
+# Outra versão do jogo gravou esta partida: guarda como estava. Não termina em .json, então não entra na lista.
+func _copiar_como_estava() -> void:
+	if DirAccess.copy_absolute(ProjectSettings.globalize_path(caminho), ProjectSettings.globalize_path(caminho.get_basename() + ".antes")) != OK:
+		Eventos.aviso.emit("Não consegui guardar a cópia da partida")
