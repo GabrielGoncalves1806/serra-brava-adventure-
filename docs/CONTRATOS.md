@@ -371,6 +371,12 @@ As da caverna saem de `Cavernas.salas`: nas rasas, só a `LONGE_DA_BOCA`. Nascem
 `Trilha.chao` custa uns milissegundos no celular a cada centena de células: chame uma vez e guarde.
 Embaixo da terra: `Atencao` não ouve quem está a 4 m ou mais de altura, e bicho abaixo do nível do rio não toma ele por água.
 
+## Lampiao (`jogador/lampiao.gd`, RefCounted), em `Jogador.lampiao`, e Cinto (`jogador/cinto.gd`, Node3D), em `Boneco.cinto`
+    var aceso: bool; var alumia: bool   # vai no save do jogador; é dele a luz de agora
+    func tem() -> bool; func trocar() -> void; func acender(sim: bool) -> void
+A luz que se carrega é uma só (`Jogador._tocha`), sem sombra: lampião na mão, senão tocha na mão, senão o da cintura, se estiver aceso. Alcance: `Fogo.ALCANCE` na mão, `Fogo.NA_CINTURA` na cintura; a cor é `Fogo.FRIA`. Luz carregada não impede goblin de nascer: só a que se deixa na sala.
+`Cinto` pendura o desenho no quadril esquerdo: balança a prumo, a coxa empurra ele pra fora, e rolando ele se encolhe junto dela. `pousar(onde)` põe em pé fora do corpo (na cama).
+
 ## Pessoa (`jogador/pessoa.gd`) e Pedidos (`nucleo/pedidos.gd`)
 `Pessoa` é todo boneco de gente: `nome`, `corpo`, `boneco`, `status`, `ocupa(p)`, `ferir(dano)`, `intocavel()` (rolando, `ferir` não tira nada), `receber(golpe, de)` (§Escudo: é por aqui que golpe de bicho chega). `barulho()`: de quantos metros um bicho ouve o que ela faz com as mãos. `Jogador extends Pessoa`: câmera, tecla, mira e mochila.
     static func aplicar(pedido: Dictionary, executar: Callable) -> String   # "" ou o motivo; recusado não executa
@@ -398,9 +404,11 @@ O corpo de quem desmaiou aparece nos três (minimapa, mapa e facho) por `Caidos.
 ## Inventario (`itens/inventario.gd`, RefCounted)
     const TAMANHO := 24   # 0..5 são a barra rápida
     const PILHA := 99     # ferramenta não empilha
-    const CASACO := 24; const SEGUNDA := 25   # tocha, lampião ou escudo; só em `do_jogador()`; não contam como mochila (contar, cabe, remover, adicionar)
-    static func do_jogador() -> Inventario    # 26 slots; baú usa `new()`, com 24
+    const CASACO := 24; const SEGUNDA := 25; const CINTURA := 26   # casaco; tocha, lampião ou escudo; lampião. Só em `do_jogador()`; não contam como mochila (contar, cabe, remover, adicionar)
+    static func do_jogador() -> Inventario    # 27 slots; baú usa `new()`, com 24
     static func limite(i: int, id: StringName) -> int   # quantos deste item cabem no slot `i` vazio; 0 = não é dali
+    static func lugar_de(id: StringName) -> int   # o lugar do corpo que é deste item (Shift + clique vai pra ele), ou -1
+    func veste() -> Dictionary         # o que aparece no boneco além do casaco: {"cintura": id}; é o que vai pro `Boneco.vestir`, o `Retrato` e o `Caidos.deixar`
     func no(i: int) -> StringName      # o id do slot, ou &""
     func salvar_corpo() -> Array; func carregar_corpo(lista: Variant) -> void   # chave `corpo` do jogador; null = save antigo, veste o casaco
     var slots: Array      # null ou {id: StringName, n: int}
@@ -414,6 +422,7 @@ O corpo de quem desmaiou aparece nos três (minimapa, mapa e facho) por `Caidos.
     func trocar_de_fileira(i: int) -> void            # barra <-> mochila
     func passar(i: int, pra: Inventario) -> void      # o slot inteiro pra outro inventário
     func devolver_preso() -> Dictionary               # o que não coube, ou {}
+Lugar novo no corpo (a armadura): a constante no fim, `do_jogador()`, `limite`, `lugar_de` e `VESTE` aqui; o nome em `Mochila._coluna_do_corpo` e o desenho apagado em `GradeItens.VAZIOS`; e o que aparece em `Boneco.vestir`. Save, desmaio, retrato e corpo caído vêm sozinhos: no save velho o lugar abre vazio.
 
 ## Craft (`itens/craft.gd`)
     static func visiveis(conhecidas: Dictionary, estacao: StringName) -> Array   # de Jogo.receitas, as desta estação; "" = todas
@@ -508,13 +517,13 @@ Colocar peça é o pedido `peca`, com a vaga pronta. Segurar o botão põe uma s
 
 ## Caido (`sistemas/caido.gd`, Node3D) e Caidos (`sistemas/caidos.gd`, em `Jogo.caidos`)
 O corpo de quem desmaiou, com metade de cada pilha dentro. Um por desmaio, sem prazo pra sumir.
-    Caidos: lista: Array[Caido]; deixar(quem: Pessoa, tem: Array, casaco: bool) -> Caido   # tem = [{id, n}]; vazio não deixa corpo (null)
+    Caidos: lista: Array[Caido]; deixar(quem: Pessoa, tem: Array, casaco: bool, veste := {}) -> Caido   # tem = [{id, n}]; veste = Inventario.veste(); vazio não deixa corpo (null)
     func perto(quem: Jogador) -> Caido; static func alcanca(quem: Jogador, c: Caido) -> bool   # 3 m, ou 4,5 m de dentro do barco
     func marcas() -> Array[Dictionary]       # {id, nome, lugar} pro mapa e pro facho; o id é negativo
     signal mudou                             # chegou um, ou um se esvaziou
     Caido: tem; casaco; serve_a(quem) -> bool (cabe algo na mochila dele?); acomodar() (acha onde deitar); conferir() (mexeram em volta?)
-Ele não está em `Mundo.ocupados`: não barra ninguém nem construção. Quem escolhe entre ele, o barco e o que está na mira é `Interacao.alvo`. O que ele veste vem do boneco: armadura nova entra em `Caidos.deixar`, como o casaco.
-Save: `{lista: [[x, y, z, giro, casaco, [[id, n]]]]}`, com x e z contados de `Mundo.MEIO`.
+Ele não está em `Mundo.ocupados`: não barra ninguém nem construção. Quem escolhe entre ele, o barco e o que está na mira é `Interacao.alvo`. O que ele veste vem do boneco (`Boneco.vestir(veste)`).
+Save: `{lista: [[x, y, z, giro, casaco, [[id, n]], veste]]}`, com x e z contados de `Mundo.MEIO`.
 
 ## Sono (`sistemas/sono.gd`, Node), em `Jogo.sono`
     func adiantar(segundos: float) -> void   # o mundo inteiro anda isto agora, em passos de meia esteira
@@ -563,8 +572,8 @@ Os três têm: `aceita(id) -> bool`, `inserir(id, n) -> int` (a sobra), `tirar(i
 ## Toque (`ui/toque.gd`)
 `Toque.usando` (estático): no celular, ou no PC com `-- --toque`. `Toque.mira`: o último dedo no mundo, que na visão de cima faz o papel do cursor. `Toque.recuo()`: folga dos lados, por causa do corte da tela.
 `Toque.direto()` (estático): o modo touch está ligado (opção `modo_toque`: 0 = split, 1 = touch). `Toque.apontando` (estático): no modo touch, há um dedo mirando, e aí a mira é `Toque.mira` em qualquer visão; sem dedo, é o centro.
-`centro(nome) -> Vector2` e `lugar(nome) -> Rect2`: onde está um botão: `direcional`, `agir`, `quebrar`, `girar`, `pular`, `rolar`, `defender` (só com escudo no braço), `usar`, `mochila`, `camera`, `pausa`, `mapa` (o próprio minimapa), `objetivo`, `slot0` a `slot5`. `a_vista(nome) -> bool`. `arrumar(tela: Vector2)` põe todos no lugar.
-Lugar e tamanho de cada um saem de `LugaresToque` (`ui/lugares_toque.gd`, estático): o padrão mais o que a pessoa arrumou no `EditorToque`, guardado na opção `botoes` por modo. Botão novo = uma linha em `LADOS` e outra em `todos()`; e o que chega depois de a pessoa já ter arrumado os dela (`NOVO`) procura a vaga livre mais perto do padrão. `Toque.editando`: o editor está aberto.
+`centro(nome) -> Vector2` e `lugar(nome) -> Rect2`: onde está um botão: `direcional`, `agir`, `quebrar`, `girar`, `pular`, `rolar`, `defender` (só com escudo no braço), `lampiao` (só com ele na cintura), `usar`, `mochila`, `camera`, `pausa`, `mapa` (o próprio minimapa), `objetivo`, `slot0` a `slot5`. `a_vista(nome) -> bool`. `arrumar(tela: Vector2)` põe todos no lugar.
+Lugar e tamanho de cada um saem de `LugaresToque` (`ui/lugares_toque.gd`, estático): o padrão mais o que a pessoa arrumou no `EditorToque`, guardado na opção `botoes` por modo. Botão novo = uma linha em `LADOS` e outra em `todos()`; e o que chega depois de a pessoa já ter arrumado os dela (`NOVOS`) procura a vaga livre mais perto do padrão. `Toque.editando`: o editor está aberto.
 Como o controle, só traduz dedo pra ação ou tecla que já existe. No jogo o dedo não vira mouse; nos menus vira.
 
 ## Tamanhos (`ui/tamanhos.gd`, tudo estático), Oficina (`ui/oficina.gd`) e BotaoDedo (`ui/botao_dedo.gd`)
@@ -581,10 +590,10 @@ Lista que rola: tudo que está dentro de um `ScrollContainer` e recebe toque (ca
 
 ## Teclas (`nucleo/teclas.gd`; `tests/test_teclas.gd` segura)
 O padrão, que a pessoa troca nas opções:
-WASD mover · Espaço pular/nadar · Shift correr · C rolar · clique esq. quebrar/usar item · clique dir. colocar, ou defender com arma, ferramenta ou nada na mão e o escudo no braço · E interagir · Tab inventário · 1–6 e scroll barra · Shift+scroll zoom (3ª e de cima) · botão do meio girar (de cima) · V câmera · M mapa · J jornada · Q largar item · R gira a construção · F5 salvar · F6 carregar · Esc fechar/pausar
+WASD mover · Espaço pular/nadar · Shift correr · C rolar · clique esq. quebrar/usar item · clique dir. colocar, ou defender com arma, ferramenta ou nada na mão e o escudo no braço · E interagir · Tab inventário · 1–6 e scroll barra · Shift+scroll zoom (3ª e de cima) · botão do meio girar (de cima) · V câmera · M mapa · J jornada · Q largar item · L acende e apaga o lampião da cintura · R gira a construção · F5 salvar · F6 carregar · Esc fechar/pausar
 
-Controle: analógico esq. mover (apertar = correr) · analógico dir. olhar (apertar = câmera) · RT quebrar/usar · LT colocar ou defender, como o clique dir. · A interagir, ou pular se não tem com quê · B largar · X rolar, ou girar a construção se há uma na mão · Y mochila · LB/RB barra · direcional ↑↓ zoom, ← mapa · Back jornada · Start pausar.
-Na visão de cima: analógico dir. move o cursor, direcional ←→ gira (o mapa se abre pela mochila). Nos menus: analógico esq. move o cursor, A clica, X clica com o direito, B fecha, analógico dir. rola, e na Jornada LB/RB trocam de aba (no teclado, 1–6).
+Controle: analógico esq. mover (apertar = correr) · analógico dir. olhar (apertar = câmera) · RT quebrar/usar · LT colocar ou defender, como o clique dir. · A interagir, ou pular se não tem com quê · B largar · X rolar, ou girar a construção se há uma na mão · Y mochila · LB/RB barra · direcional ↑↓ zoom, ← mapa, → lampião · Back jornada · Start pausar.
+Na visão de cima: analógico dir. move o cursor, direcional ←→ gira (o mapa se abre pela mochila, e o lampião só se acende nas outras visões). Nos menus: analógico esq. move o cursor, A clica, X clica com o direito, B fecha, analógico dir. rola, e na Jornada LB/RB trocam de aba (no teclado, 1–6).
 `nucleo/controle.gd` traduz botão pra ação; só o que se lê a cada quadro (mover, e RT e LT quando são de bater e colocar) está no InputMap. Tem que ser o último nó da cena.
 
     Teclas.da(acao, controle := false) -> int       # o código; NENHUMA só em "defender", que então usa a de colocar
@@ -593,7 +602,7 @@ Na visão de cima: analógico dir. move o cursor, direcional ←→ gira (o mapa
     Teclas.apertou(no, evento, acao) -> bool        # pra tela que abre e fecha por tecla: num campo de texto, letra é só letra
     Teclas.nome(codigo, controle := false) -> String
     Teclas.dizer("{rolar} rola. Segure {o defender}") -> String   # como a pessoa está jogando agora: "C rola. Segure o botão direito", "X rola. Segure LT"
-Ninguém compara tecla no código: é sempre a ação. Ação nova: o evento padrão no `project.godot`, a linha em `Teclas.ASSUNTOS` e em `NOMES`, e, se tiver botão próprio no controle, em `ASSUNTOS_DO_CONTROLE` e `NO_CONTROLE`; se divide o botão com outra, em `JUNTO`. Se o padrão dela já estiver em uso na máquina da pessoa, ela ganha uma letra livre sozinha.
+Ninguém compara tecla no código: é sempre a ação. Ação nova: o evento padrão no `project.godot`, a linha em `ASSUNTOS` e em `NOMES`, e, se tiver botão próprio no controle, em `ASSUNTOS_DO_CONTROLE` e `NO_CONTROLE`; se divide o botão com outra, em `JUNTO` (as tabelas moram em `nucleo/comandos.gd`, e o `Teclas` as mostra com o mesmo nome). No controle não sobrou botão livre: a próxima divide. Se o padrão dela já estiver em uso na máquina da pessoa, ela ganha uma letra livre sozinha.
 Texto com tecla passa por `dizer` (também `{andar}` e `{barra}`); nome de tecla escrito à mão reprova em `tests/test_dicas_e_teclas.gd`. Dica de comando de luta se marca por jeito de jogar (`Dicas._aqui`): quem aprendeu no dedo vê de novo no teclado.
 Tela: `ui/tela_controles.gd`, dentro da `TelaOpcoes`, só no PC. Esperando um botão do controle, ela põe quem ouve em `Controle.escuta`.
 Fixos: Esc e Start, a roda do mouse, os analógicos e, dentro das telas, A, B e X. `Eventos.teclas_mudaram` avisa quem escreve tecla na tela. Nas opções: `teclas` e `botoes_do_controle`, só com o que saiu do padrão.

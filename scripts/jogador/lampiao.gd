@@ -1,0 +1,39 @@
+extends RefCounted
+class_name Lampiao
+# O lampião da cintura, aceso ou apagado, e de onde sai a luz que a pessoa carrega. É uma luz só: com tocha ou lampião numa das mãos, vale a da mão.
+
+const NENHUM := "Ponha um lampião na cintura, na mochila"
+
+var aceso := true
+var alumia := false  # é dele a luz de agora
+var _quem: Jogador
+
+func _init(quem: Jogador) -> void:
+	_quem = quem
+
+func tem() -> bool:
+	return _quem.inventario.no(Inventario.CINTURA) != &""
+
+func trocar() -> void:
+	if not tem():
+		Eventos.aviso.emit(NENHUM)
+		return
+	acender(not aceso)
+	Sons.tocar("pegar")
+
+func acender(sim: bool) -> void:
+	aceso = sim
+	_quem.boneco.cinto.acender(sim)
+
+# onde: o pé dela. giro: pra onde olha; a frente é +Z.
+func alumiar(fogo: Fogo, onde: Vector3, giro: float) -> void:
+	var direita := _quem.mao()
+	var esquerda := _quem.segunda()
+	# com tocha numa mão e lampião na outra, vale o lampião, que vai mais longe
+	var na_direita := direita == &"lampiao" or direita == &"tocha" and esquerda != &"lampiao"
+	fogo.na_mao(direita if na_direita else esquerda)
+	fogo.rotation.y = giro
+	alumia = not fogo.visible and tem() and aceso
+	if alumia:
+		fogo.na_cintura(_quem.boneco.cinto.balanco())
+	fogo.position = onde + Basis(Vector3.UP, giro) * Vector3(-0.35 if na_direita else 0.35, 0, 0.35)

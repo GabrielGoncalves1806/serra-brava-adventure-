@@ -4,9 +4,11 @@ class_name Inventario
 const TAMANHO := 24  # 0..5 são a barra rápida
 const BARRA := 6
 const PILHA := 99
-# Só o jogador tem estes dois, depois dos outros: o que está neles não conta como mochila.
+# Só o jogador tem estes, depois dos outros: o que está neles não conta como mochila.
 const CASACO := 24
 const SEGUNDA := 25  # a segunda mão
+const CINTURA := 26  # o lampião
+const VESTE := {"cintura": CINTURA}  # os que só aparecem no corpo; o nome vai no save de quem desmaiou
 
 var slots: Array = []  # null ou {id: StringName, n: int}
 var preso: Variant = null  # {id, n} na ponta do mouse, com uma tela aberta
@@ -16,19 +18,33 @@ func _init() -> void:
 
 static func do_jogador() -> Inventario:
 	var inv := Inventario.new()
-	inv.slots.resize(SEGUNDA + 1)
+	inv.slots.resize(CINTURA + 1)
 	return inv
 
 # Quantos deste item cabem no slot `i`, se ele estivesse vazio.
 static func limite(i: int, id: StringName) -> int:
 	if i == CASACO:
 		return int(id == &"casaco")
+	if i == CINTURA:
+		return int(id == &"lampiao")
 	if i == SEGUNDA and not Dados.item(id).has("light") and not _escudo(id):  # tocha, lampião ou escudo
 		return 0
 	return pilha(id)
 
 static func _escudo(id: StringName) -> bool:
 	return Dados.item(id).get("tool", "") == "shield"
+
+# O lugar do corpo que é deste item, ou -1. Tocha não tem: ela vai na mão que a pessoa quiser.
+static func lugar_de(id: StringName) -> int:
+	return SEGUNDA if _escudo(id) else {&"casaco": CASACO, &"lampiao": CINTURA}.get(id, -1)
+
+# O que os outros veem pendurado nela: {lugar: id}.
+func veste() -> Dictionary:
+	var tem := {}
+	for lugar: String in VESTE:
+		if no(VESTE[lugar]) != &"":
+			tem[lugar] = no(VESTE[lugar])
+	return tem
 
 # O id do que está no slot, ou &"".
 func no(i: int) -> StringName:
@@ -94,15 +110,13 @@ func devolver_preso() -> Dictionary:
 	era["n"] = adicionar(era["id"], era["n"])
 	return era if era["n"] > 0 else {}
 
-# Shift + clique: da barra pra mochila, e da mochila pra barra. O casaco e o escudo vão pro corpo, e o do corpo volta pra mochila.
+# Shift + clique: da barra pra mochila, e da mochila pra barra. O que tem lugar no corpo vai pra ele, e o do corpo volta pra mochila.
 func trocar_de_fileira(i: int) -> void:
 	if slots[i] == null:
 		return
-	if i < TAMANHO and slots.size() > CASACO and slots[CASACO] == null and no(i) == &"casaco":
-		mover(i, CASACO)
-		return
-	if i < TAMANHO and slots.size() > SEGUNDA and slots[SEGUNDA] == null and _escudo(no(i)):
-		mover(i, SEGUNDA)
+	var lugar := lugar_de(no(i))
+	if i < TAMANHO and lugar >= 0 and slots.size() > lugar and slots[lugar] == null:
+		mover(i, lugar)
 		return
 	var s: Dictionary = slots[i]
 	slots[i] = null
@@ -184,9 +198,12 @@ func carregar(lista: Array) -> void:
 		adicionar(StringName(lista[TAMANHO][0]), int(lista[TAMANHO][1]))
 	Eventos.inventario_mudou.emit()
 
-# O casaco vestido e a segunda mão vão à parte: a lista de cima não muda de forma, e save velho abre.
+# O que está no corpo vai à parte: a lista de cima não muda de forma, e save velho abre. Lugar novo entra no fim: no save velho vem vazio, e vazio nem se grava.
 func salvar_corpo() -> Array:
-	return slots.slice(TAMANHO).map(func(s: Variant) -> Variant: return null if s == null else [String(s["id"]), s["n"]])
+	var lista := slots.slice(TAMANHO).map(func(s: Variant) -> Variant: return null if s == null else [String(s["id"]), s["n"]])
+	while lista.size() > SEGUNDA - TAMANHO + 1 and lista.back() == null:
+		lista.pop_back()
+	return lista
 
 # null = partida de antes destes slots: veste o casaco que estiver na mochila.
 func carregar_corpo(lista: Variant) -> void:

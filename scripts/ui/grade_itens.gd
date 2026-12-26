@@ -2,7 +2,7 @@ extends VBoxContainer
 class_name GradeItens
 # A mochila do jogador: a grade em cima e a barra rápida separada embaixo. Cuida dos cliques; quem usa diz o que o Shift faz.
 
-const VAZIOS := {Inventario.CASACO: &"casaco", Inventario.SEGUNDA: &"tocha"}  # o desenho apagado de cada um
+const VAZIOS := {Inventario.CASACO: &"casaco", Inventario.SEGUNDA: &"tocha", Inventario.CINTURA: &"lampiao"}  # o desenho apagado de cada um
 
 signal rapido(i: int)  # Shift + clique
 

@@ -5,6 +5,7 @@ class_name PoseDeDormir
 const COSTAS := 0.45   # m do chão até o meio do corpo
 const PES := 1.09      # m do meio da cama até onde ficariam os pés, com as pernas esticadas
 const TRAVESSEIRO := 0.09  # m que ele levanta a cabeça
+const LAMPIAO := Vector3(0.2, 0.6, 0.7)  # em pé na coberta, nos pés dele
 const OLHOS := Vector3(0, 0.95, -0.45)  # de onde a câmera olha
 
 static func vestir(b: Boneco) -> void:
@@ -20,6 +21,7 @@ static func vestir(b: Boneco) -> void:
 		b.pernas[i].visible = false  # embaixo da coberta
 	for no: Node3D in [b.agasalho] + b._mangas:
 		no.visible = false
+	b.cinto.pousar((b.corpo.transform * b.tronco.transform).affine_inverse() * Transform3D(Basis(), LAMPIAO))
 
 # De volta em pé, como estava antes de deitar.
 static func tirar(b: Boneco, agasalhado: bool) -> void:

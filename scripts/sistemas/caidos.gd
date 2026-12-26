@@ -16,20 +16,20 @@ func montar(mundo: Mundo) -> void:
 	_mundo = mundo
 	add_to_group("persistente")
 
-# tem: [{id, n}]. Sem nada dentro não fica corpo: devolve null.
-func deixar(quem: Pessoa, tem: Array, casaco: bool) -> Caido:
+# tem: [{id, n}]. veste: Inventario.veste(). Sem nada dentro não fica corpo: devolve null.
+func deixar(quem: Pessoa, tem: Array, casaco: bool, veste := {}) -> Caido:
 	if tem.is_empty():
 		return null
-	var c := _por(tem, casaco)
+	var c := _por(tem, casaco, veste)
 	c.position = quem.corpo.position
 	c.rotation.y = quem.boneco.rotation.y + PI  # cai de costas: a cabeça fica atrás de onde ele olhava
 	c.acomodar()
 	mudou.emit()
 	return c
 
-func _por(tem: Array, casaco: bool) -> Caido:
+func _por(tem: Array, casaco: bool, veste: Dictionary) -> Caido:
 	var c := Caido.new()
-	c.montar(_mundo, tem, casaco)
+	c.montar(_mundo, tem, casaco, veste)
 	c.outros = lista
 	c.esvaziou.connect(func() -> void:
 		lista.erase(c)
@@ -70,14 +70,14 @@ func id_save() -> StringName:
 func salvar() -> Dictionary:
 	return {"lista": lista.map(func(c: Caido) -> Array:
 		return [c.position.x - Mundo.MEIO, c.position.y, c.position.z - Mundo.MEIO, c.rotation.y, c.casaco,
-			c.tem.map(func(s: Dictionary) -> Array: return [String(s["id"]), s["n"]])])}
+			c.tem.map(func(s: Dictionary) -> Array: return [String(s["id"]), s["n"]]), c.veste])}
 
 func carregar(d: Dictionary) -> void:
 	for c in lista:
 		c.queue_free()
 	lista.clear()
 	for i: Array in d.get("lista", []):
-		var c := _por(i[5].map(func(s: Array) -> Dictionary: return {"id": StringName(s[0]), "n": int(s[1])}), i[4])
+		var c := _por(i[5].map(func(s: Array) -> Dictionary: return {"id": StringName(s[0]), "n": int(s[1])}), i[4], i[6] if i.size() > 6 else {})
 		c.position = Vector3(i[0] + Mundo.MEIO, i[1], i[2] + Mundo.MEIO)
 		c.rotation.y = i[3]
 	mudou.emit()

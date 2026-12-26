@@ -3,11 +3,11 @@ class_name LugaresToque
 # Onde fica e que tamanho tem cada botão do celular: o padrão, mais o que a pessoa arrumou no editor.
 # A arrumação mora na opção "botoes": "modo:nome" -> [dx, dy, tamanho], a distância do lugar padrão.
 
-const LADOS := {"direcional": 224.0, "agir": 168.0, "quebrar": 112.0, "girar": 112.0, "pular": 112.0, "rolar": 112.0, "defender": 112.0, "mochila": 96.0, "camera": 80.0, "pausa": 80.0, "mapa": 164.0}
+const LADOS := {"direcional": 224.0, "agir": 168.0, "quebrar": 112.0, "girar": 112.0, "pular": 112.0, "rolar": 112.0, "defender": 112.0, "mochila": 96.0, "camera": 80.0, "pausa": 80.0, "lampiao": 80.0, "mapa": 164.0}
 const SO_NO_SPLIT := ["agir", "quebrar"]  # no touch quem faz isso é o dedo no mundo
 const TAMANHO := Vector2(0.7, 1.5)
 const FOLGA := 10.0                        # quanto um pode entrar no outro: de fábrica eles quase se tocam
-const NOVO := "defender"                    # chegou depois: não pode cair em cima do que a pessoa já arrumou
+const NOVOS := ["defender", "lampiao"]     # chegaram depois: não podem cair em cima do que a pessoa já arrumou
 const USAR := Vector2(230, 68)            # o "Pegar": cresce pra esquerda com o texto
 
 static func todos(tela: Vector2, modo: int) -> Dictionary:
@@ -19,7 +19,7 @@ static func todos(tela: Vector2, modo: int) -> Dictionary:
 		"defender": agir + (Vector2(-208, 62) if touch else Vector2(-150, 62)),  # embaixo, na curva do dedão
 		"quebrar": agir + Vector2(-35, -165), "girar": agir + (Vector2(0, -135) if touch else Vector2(-165, -205)),
 		"direcional": Vector2(m + 122, tela.y - 164), "mochila": Vector2(tela.x / 2.0 + 330, tela.y - 67),
-		"pausa": Vector2(tela.x - m - 40, 56), "camera": Vector2(tela.x - m - 132, 56),
+		"pausa": Vector2(tela.x - m - 40, 56), "camera": Vector2(tela.x - m - 132, 56), "lampiao": Vector2(tela.x - m - 40, 148),
 		"mapa": Vector2(m + 82, 226)}  # entre as barras de vida e o direcional
 	var lugares := {}
 	for nome: String in LADOS:
@@ -28,18 +28,19 @@ static func todos(tela: Vector2, modo: int) -> Dictionary:
 		var a := ajuste(modo, nome)
 		var lado: float = LADOS[nome] * a[1]
 		lugares[nome] = _na_tela(Rect2(meio[nome] + a[0] - Vector2.ONE * lado / 2.0, Vector2.ONE * lado), tela)
-	if not (Opcoes.pegar("botoes") as Dictionary).has("%d:%s" % [modo, NOVO]):
-		lugares[NOVO] = _vaga(lugares, tela, modo)
+	for nome: String in NOVOS:
+		if not (Opcoes.pegar("botoes") as Dictionary).has("%d:%s" % [modo, nome]):
+			lugares[nome] = _vaga(nome, lugares, tela, modo)
 	return lugares
 
 # O lugar livre mais perto do padrão dele: em tela estreita, ou se já mora alguém ali.
-static func _vaga(lugares: Dictionary, tela: Vector2, modo: int) -> Rect2:
-	var padrao: Rect2 = lugares[NOVO]
+static func _vaga(nome: String, lugares: Dictionary, tela: Vector2, modo: int) -> Rect2:
+	var padrao: Rect2 = lugares[nome]
 	var pegar := [usar(tela, modo, false), usar(tela, modo, true)]
 	for longe in range(0, 1200, 12):
 		for k in 24 if longe > 0 else 1:
 			var r := _na_tela(Rect2(padrao.position + Vector2.from_angle(TAU * k / 24.0) * longe, padrao.size), tela)
-			if not _ocupado(NOVO, r, lugares, pegar, tela, 0.0):
+			if not _ocupado(nome, r, lugares, pegar, tela, 0.0):
 				return r
 	return padrao
 

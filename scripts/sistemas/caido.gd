@@ -17,6 +17,7 @@ const DESCE := 9.0         # m/s, se tirarem o chão dele
 
 var tem: Array = []        # [{id: StringName, n: int}]
 var casaco := false
+var veste := {}            # o resto que ele tem no corpo (Inventario.veste): só o desenho
 var outros: Array[Caido] = []
 var _mundo: Mundo
 var _boneco := Boneco.new()
@@ -24,13 +25,15 @@ var _altura := 0.0         # y em que ele descansa
 var _era := []             # o chão embaixo dele na última conferida
 var _confere_em := 0.0
 
-func montar(mundo: Mundo, coisas: Array, vestido: bool) -> void:
+func montar(mundo: Mundo, coisas: Array, vestido: bool, no_corpo := {}) -> void:
 	_mundo = mundo
 	tem = coisas
 	casaco = vestido
+	veste = no_corpo
 	add_to_group("interagivel")
 	_boneco.montar()
 	_boneco.agasalhar(casaco)
+	_boneco.vestir(veste)
 	_boneco.fechar_olhos(true)
 	add_child(_boneco)
 	_deitar()

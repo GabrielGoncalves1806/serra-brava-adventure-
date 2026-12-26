@@ -45,6 +45,7 @@ var _pos_uma := false  # segurar o botão põe uma peça da casa só, ou uma mud
 var golpe := Golpe.new(self)  # o de luta
 var rolamento := Rolamento.new(self)
 var escudo := Escudo.new(self)
+var lampiao := Lampiao.new(self)  # o da cintura
 var barco: Barco             # o que ele está remando, ou null
 var _golpe := 0.0         # o de quebrar e cortar: 1 no começo, 0 no fim
 var _dir := Vector3.ZERO
@@ -102,6 +103,7 @@ func _ao_mudar_mao() -> void:
 	acoes.mao = mao()
 	boneco.equipar(mao(), segunda())
 	boneco.agasalhar(vestido())
+	boneco.vestir(inventario.veste())
 	de_perto.equipar(mao())
 	esquerda.equipar(segunda())
 	for m: MaoDePerto in [de_perto, esquerda]:
@@ -113,6 +115,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	for i in Inventario.BARRA:
 		if event.is_action_pressed("barra_%d" % (i + 1)):
 			selecionar(i)
+	if event.is_action_pressed("lampiao") and not dormindo:
+		lampiao.trocar()
 	if event is InputEventMouseButton and event.pressed and not event.shift_pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			selecionar(selecionado + 1)
@@ -204,13 +208,10 @@ func _process(dt: float) -> void:
 	var embaixo := boneco.cambalhota.embaixo() if primeira else 0.0
 	var inclina: bool = Opcoes.pegar("inclina_camera")
 	camera_rig.seguir(leito * PoseDeDormir.OLHOS if dormindo else onde + OLHOS + Vector3.DOWN * (embaixo * (ABAIXA if inclina else 0.3) + (SENTADO if barco != null else 0.0)), dt)
-	# uma luz só: com tocha numa mão e lampião na outra, vale o lampião, que vai mais longe
-	var na_direita := mao() == &"lampiao" or mao() == &"tocha" and segunda() != &"lampiao"
-	_tocha.na_mao(mao() if na_direita else segunda())
-	_tocha.rotation.y = camera_rig.rotation.y + PI if primeira else boneco.rotation.y
-	_tocha.position = onde + Basis(Vector3.UP, _tocha.rotation.y) * Vector3(-0.35 if na_direita else 0.35, 0, 0.35)
+	lampiao.alumiar(_tocha, onde, camera_rig.rotation.y + PI if primeira else boneco.rotation.y)
 	boneco.visible = not primeira
 	de_perto.visible = primeira and barco == null and not dormindo
+	de_perto.na_cintura = lampiao.alumia
 	de_perto.embaixo = embaixo
 	esquerda.embaixo = embaixo
 	esquerda.visible = primeira and segunda() != &"" and barco == null and not dormindo
@@ -383,8 +384,11 @@ func id_save() -> StringName:
 
 func salvar() -> Dictionary:
 	var p := corpo.position
-	return {"pos": [p.x, p.y, p.z], "olhar": [camera_rig._yaw, camera_rig._pitch], "camera": camera_rig.modo,
+	var d := {"pos": [p.x, p.y, p.z], "olhar": [camera_rig._yaw, camera_rig._pitch], "camera": camera_rig.modo,
 		"inventario": inventario.salvar(), "corpo": inventario.salvar_corpo(), "selecionado": selecionado, "estamina": estamina}
+	if not lampiao.aceso:
+		d["lampiao"] = false
+	return d
 
 func carregar(d: Dictionary) -> void:
 	if d.is_empty():
@@ -397,6 +401,7 @@ func carregar(d: Dictionary) -> void:
 	selecionado = int(d["selecionado"])
 	inventario.carregar(d["inventario"])
 	inventario.carregar_corpo(d.get("corpo"))
+	lampiao.acender(d.get("lampiao", true))
 
 # Metade de cada pilha sai da mochila e fica no corpo; ferramenta nunca. [{id, n}]
 func _separar_metade() -> Array:
@@ -415,7 +420,7 @@ func renascer() -> void:
 	rolamento.parar()
 	escudo.largar()
 	dormindo = false
-	var caido: Caido = Jogo.caidos.deixar(self, _separar_metade(), vestido()) if Jogo.caidos != null else null
+	var caido: Caido = Jogo.caidos.deixar(self, _separar_metade(), vestido(), inventario.veste()) if Jogo.caidos != null else null
 	if barco != null:
 		desembarcar(corpo.position)
 	var acorda: Dictionary = Jogo.sono.onde_acordar() if Jogo.sono != null else {}

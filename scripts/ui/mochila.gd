@@ -138,10 +138,10 @@ func _aba_inventario() -> Control:
 	aba.add_child(_dica)
 	return aba
 
-# O casaco e a segunda mão, na ordem do inventário.
+# Os lugares do corpo, na ordem do inventário.
 func _coluna_do_corpo() -> Control:
 	var coluna := VBoxContainer.new()
-	for nome: String in ["Casaco", "2ª mão"]:
+	for nome: String in ["Casaco", "2ª mão", "Cintura"]:
 		var rotulo := Estilo.rotulo(nome)
 		rotulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		coluna.add_child(rotulo)
@@ -262,7 +262,7 @@ func _atualizar() -> void:
 		return
 	_grade.atualizar()
 	_dica.text = AJUDA_TOQUE if Toque.usando else Teclas.dizer(AJUDA)
-	_retrato.vestir(jogador.mao(), jogador.segunda(), jogador.vestido())
+	_retrato.vestir(jogador.mao(), jogador.segunda(), jogador.vestido(), jogador.inventario.veste(), jogador.lampiao.aceso)
 	_medidores[2].max_value = jogador.estamina_max
 	for par: Array in [[0, jogador.status.vida], [1, jogador.status.fome], [2, jogador.estamina]]:
 		_medidores[par[0]].value = par[1]

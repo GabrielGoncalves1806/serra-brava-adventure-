@@ -34,6 +34,7 @@ var _pele: MeshInstance3D
 var _id: StringName = &""
 var _quer: StringName = &""
 var _tipo := ""
+var _da_luz := false
 var _sobe := 0.0
 var _troca := 0.0  # 1 = acabou de trocar; 0 = no lugar. Os outros também acabam em 0
 var _pondo := 0.0
@@ -43,6 +44,7 @@ var _anda := 0.0
 var _relogio := 0.0
 var _olhar := Vector2.ZERO
 var _atraso := Vector2.ZERO
+var na_cintura := false  # o lampião da cintura é quem alumia a mão
 var embaixo := 0.0     # rolando: 1 = a mão some pra baixo
 var luta: Golpe        # o de luta; null na segunda mão
 var _pose := PoseDeLuta.new(PoseDeLuta.PERTO)
@@ -100,11 +102,9 @@ func _trocar() -> void:
 	_troca = 1.0
 	var dados := Dados.item(_id)
 	_tipo = dados.get("tool", "")
-	_luz.visible = dados.has("light")
-	if _luz.visible:
+	_da_luz = dados.has("light")
+	if _da_luz:
 		_tipo = String(_id)
-		_luz.light_color = Color("#c9baff") if _tipo == "lampiao" else Color("#ffb060")
-		_luz.light_energy = 0.35 if _tipo == "lampiao" else 0.55
 	_item.mesh = Modelos.item(_id) if _id != &"" else null
 	var jeito: Dictionary = JEITO.get(_tipo, {})
 	_sobe = jeito.get("sobe", 0.0)
@@ -128,6 +128,11 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, olhar: Vecto
 	_troca = maxf(0.0, _troca - dt / TROCA_S)
 	if _quer != _id and _comendo <= 0 and _pondo <= 0:
 		_trocar()
+	_luz.visible = _da_luz or na_cintura
+	if _luz.visible:
+		var fria := _tipo == "lampiao" or not _da_luz
+		_luz.light_color = Fogo.FRIA if fria else Color("#ffb060")
+		_luz.light_energy = 0.35 if fria else 0.55
 	var abre := tan(deg_to_rad(lente) / 2.0) / tan(deg_to_rad(LENTE) / 2.0)
 	_raiz.scale = Vector3(PERTO * abre, PERTO * abre, PERTO)
 	_relogio += dt

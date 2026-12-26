@@ -25,6 +25,7 @@ var ferramenta: MeshInstance3D
 var na_esquerda: MeshInstance3D    # a segunda mão
 var _tipo := ""                    # o `tool` do que está na direita
 var _maos: Array[Node3D] = []      # esquerda, direita
+var cinto := Cinto.new()            # o lampião, pendurado
 var agasalho := Node3D.new()       # o casaco: caixas por cima do tronco; as mangas vão nos braços
 var _mangas: Array[Node3D] = []
 var _relogio := 0.0
@@ -80,6 +81,7 @@ const PELO2 := "#6f4529"
 const GOLA := "#e8d3ae"
 
 func _costurar() -> void:
+	tronco.add_child(cinto)
 	tronco.add_child(agasalho)
 	agasalho.add_child(_peca([[.48, .56, .3, 0, .33, 0, PELO], [.5, .08, .33, 0, .05, 0, GOLA], [.4, .11, .34, 0, .6, .01, GOLA],
 		[.07, .5, .02, 0, .33, .152, PELO2], [.035, .035, .02, .06, .44, .16, "#f2ece2"], [.035, .035, .02, .06, .3, .16, "#f2ece2"]]))
@@ -97,9 +99,14 @@ func _peca(partes: Array) -> MeshInstance3D:
 
 func agasalhar(sim: bool) -> void:
 	_com_casaco = sim
+	cinto.pendurar(sim)
 	agasalho.visible = sim
 	for m in _mangas:
 		m.visible = sim
+
+# O que aparece no corpo além do casaco (Inventario.veste): {lugar: id}.
+func vestir(veste: Dictionary) -> void:
+	cinto.por(veste.get("cintura", &""))
 
 func fechar_olhos(sim: bool) -> void:
 	if sim and _caras[1] is Array:
@@ -171,6 +178,8 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, no_ar := fal
 		PoseDeDormir.vestir(self)
 	if barco != null:
 		PoseDeRemar.vestir(self, barco)
+	if not deitado:
+		cinto.balancar(dt, _passo, _anda, (corpo.basis * tronco.basis).inverse() * Vector3.DOWN, cambalhota.encolhe if cambalhota.ativa() else 0.0, tronco.transform.affine_inverse() * pernas[0].transform)
 
 const BRACO := [.3, .33]
 const PERNA := [.43, .45]

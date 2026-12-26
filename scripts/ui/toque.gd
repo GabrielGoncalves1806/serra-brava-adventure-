@@ -10,7 +10,7 @@ const CORRE := 1.12     # passou da borda do direcional
 const FOLGA := 18.0     # tremida de dedo parado, em pixels: ainda não é arrastar
 const MENU := 1.15      # as telas crescem: letra de PC fica miúda no aparelho
 const VERBOS := {"axe": "Cortar", "pick": "Minerar", "hoe": "Arar", "spear": "Atacar", "sword": "Atacar"}
-const PEDE := {"girar": "girar_peca", "mochila": "inventario", "camera": "camera", "pausa": "ui_cancel", "mapa": "mapa"}
+const PEDE := {"girar": "girar_peca", "mochila": "inventario", "camera": "camera", "pausa": "ui_cancel", "mapa": "mapa", "lampiao": "lampiao"}
 const ANDAR := {"mover_esquerda": Vector2.LEFT, "mover_direita": Vector2.RIGHT, "mover_frente": Vector2.UP, "mover_tras": Vector2.DOWN}
 
 static var usando := OS.has_feature("mobile") or "--toque" in OS.get_cmdline_user_args()
@@ -165,7 +165,7 @@ func _encostou(i: int, onde: Vector2) -> void:
 		"objetivo":
 			_barra.painel.alternar()
 			Jogo.progressao.marcar("dica:jornada")
-		"girar", "mochila", "camera", "pausa", "mapa":
+		"girar", "mochila", "camera", "pausa", "mapa", "lampiao":
 			_pedir(PEDE[nome])
 		_:
 			jogador.selecionar(int(nome.trim_prefix("slot")))
@@ -270,6 +270,8 @@ func _process(dt: float) -> void:
 	_nos["girar"].visible = Construcao.conhece(id) and a_pe
 	_nos["defender"].visible = jogador.escudo.tem() and a_pe
 	_nos["defender"].modulate.a = 0.45 if jogador.escudo.aberta() else 1.0
+	_nos["lampiao"].visible = jogador.lampiao.tem()
+	_nos["lampiao"].modulate.a = 1.0 if jogador.lampiao.aceso else 0.45
 	_nos["rolar"].modulate.a = 1.0 if jogador.rolamento.pode() else 0.45
 	_nos["direcional"].folego = jogador.estamina / jogador.estamina_max
 	var acao := _barra.acao
