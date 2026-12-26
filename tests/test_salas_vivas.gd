@@ -83,6 +83,33 @@ func test_a_sala_que_tranca() -> bool:
 	t.limpar()
 	return _deu(certo)
 
+# No recuo da porta, do lado de dentro, ainda se está na sala: a grade não sobe, e o chefe do altar não vai embora com o invocador.
+func test_o_recuo_da_porta_ainda_e_a_sala() -> bool:
+	var d := t.montar(3)
+	var k := _sala_de_luta(d)
+	for p in d.vivas.portas.values():
+		d.estado.abertas[p.numero] = true
+	t.ir(t.dentro(k))
+	var porta: PortaDeMasmorra = d.vivas.portas[d.planta.portas_de(k)[0]]
+	var pra_dentro := Lote.girar(Vector3i(porta.vao.lado.x, 0, porta.vao.lado.y), d.giro) * (-1 if porta.vao.de == k else 1)
+	t.ir(porta.celula + pra_dentro)
+	var certo := [d.sala_em(t.j.corpo.position + Vector3.UP * 0.5) == -1, d.vivas.salas[k].presa, porta.presa]
+	t.ir(porta.celula - pra_dentro)  # do lado de fora dela, não
+	certo.append(not d.vivas.salas[k].presa)
+	d.estado.vitorias = 1
+	d.estado.feitas[Planta.CHEFE] = true
+	d.vivas.refazer()
+	t.ir(t.dentro(Planta.CHEFE))
+	d.estado.chamado = true
+	d.estado.feitas.erase(Planta.CHEFE)
+	t.olhar()
+	t.olhar()
+	var grande: PortaDeMasmorra = d.vivas.portas[d.planta.portas_de(Planta.CHEFE)[0]]
+	t.ir(grande.celula + Lote.girar(Vector3i(0, 0, -1), d.giro))
+	certo.append_array([d.vivas.salas[Planta.CHEFE].presa, d.estado.chamado])
+	t.limpar()
+	return _deu(certo)
+
 func test_a_grade_nao_desce_em_cima_de_ninguem() -> bool:
 	var d := t.montar(3)
 	var k := _sala_de_luta(d)

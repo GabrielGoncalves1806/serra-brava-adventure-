@@ -239,3 +239,15 @@ Fazer:
 Pronto quando: o robô vai da entrada ao chefe empurrando, virando e acendendo por tentativa, e nas fotos se lê o que mexe e o que é enfeite.
 - A pedra da dungeon é só do mundo dela: não vaza pra cópia que o gerador guarda, nem pra próxima partida aberta na mesma sessão.
 Não fazer: chefe próprio, baú com raridade, entrada na ilha.
+
+## W21 O Rei da mina
+"o boss tem um olho que abre sempre que ele termina o ataque, nesse momento ele tá vulnerável e toma dano, fase 2 de boas". O deste é a lanterna do carrinho em que ele anda.
+Ler: CONTRATOS §Ataque, §Ogro, §Selo e PontoFraco, §Régua do dano.
+Teste: `tests/test_frio.gd`, `tests/test_salas_vivas.gd`, `tests/test_rei_da_mina.gd`
+Pode mexer: `assets/modelos/rei_da_mina.glb`, `data/masmorras.json`, `data/salas.json`, `docs/CONTRATOS.md`, `referencia/modelos/rei_da_mina.json`, `referencia/sons/gerar.py`, `scripts/mundo/lascas.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/ataque.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/marca_no_chao.gd`, `scripts/sistemas/ponto_fraco.gd`, `scripts/sistemas/salas_vivas.gd`, `scripts/sistemas/sons.gd`, `assets/sons/rei_da_mina_1.wav`, `assets/sons/rei_da_mina_1.wav.import`, `assets/sons/rei_da_mina_2.wav`, `assets/sons/rei_da_mina_2.wav.import`, `scripts/sistemas/dinamite.gd`, `scripts/sistemas/ponto_de_lanterna.gd`, `scripts/sistemas/pose_do_rei.gd`, `scripts/sistemas/queda_do_rei.gd`, `scripts/sistemas/rei_da_mina.gd`
+Fazer:
+- Um goblin de coroa num carrinho blindado, com quatro golpes, sempre na mesma ordem: a disparada em linha reta, a picaretada, a dinamite em quem está longe e, da metade da vida em diante, a volta no trilho jogando dinamite.
+- A lanterna do carrinho se abre no fim de cada golpe, e fica aberta bem mais tempo quando ele bate de frente numa pedra ou no fim da linha: chamar ele pra trombar é o jeito de vencer depressa.
+- Encostar no recuo da porta, por dentro, não é sair da sala: a grade não sobe, e o chefe chamado no altar não vai embora.
+Pronto quando: os testes passam, a luta dura perto de um minuto e meio com bronze, e nas fotos se lê de longe a lanterna aberta e a fechada.
+Não fazer: prêmio, invocador.
