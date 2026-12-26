@@ -136,6 +136,15 @@ def tijolo(z=129):
     f,junta=corta(8,16,8,z,False); f=f*.5+.5+grao(z,.05)+(mancha(20,z+1)-.5)*.10; return media(np.where(junta,.62,f),.955)
 # O cristal do minério (scripts/mundo/cristais.gd): quem dá a cor é o vértice, e aqui vai só um fiapo de pixel. A pedra em volta é a da parede.
 def pele(z): return camada(media(degraus(1+.05*(mancha(26,z,64)-.5)+grao(z,.07),40)),np.ones((N,N)))
+def viga(z=145): return camada(media(degraus(1+.10*(mancha(20,z,20)-.5)+.06*(mancha(48,z+1,48)-.5)+grao(z,.05),40)))
+def barro(z=153):
+    f,junta=corta(4,8,4,z,False); f=f*.7+.3+grao(z,.06)+(mancha(20,z+1)-.5)*.12; return media(np.where(junta,1.12,f),.96)
+def telha(z=161):    # fiadas de 4: cada uma faz sombra na de baixo, e as telhas de duas fiadas nunca se alinham
+    fila=Y//4; qx=(X+(fila%2)*4+(fila%3)*1)%N; qual=sorte(qx//8,fila,z); f=.86+.26*qual+grao(z,.04)+np.where(Y%4==0,.10,0)-np.where(Y%4==3,.24,0)
+    return media(np.where((qx%8==0)&(Y%4!=0),f*.80,f))
+def parede(z=169):    # tábua larga, em pé, de tons claros parecidos
+    col=X//8; tom=sorte(col,0,z); f=.95+.10*tom+.05*(mancha(48,z+1,6)-.5)+grao(z,.018)
+    no=(sorte(col,Y//32,z+2)>.8)&(np.abs(X%8-4)<1)&(np.abs(Y%32-18)<2); return media(degraus(np.where(X%8==0,.83,np.where(no,.86,f)),40))
 chao=terra(41); desce=16-(Y%16)-.5; pe=sorte(X,Y//16,3); vizinho=np.minimum(anda(pe,1,0),anda(pe,-1,0))    # a grama escorre em tufos
 ate=2.2+np.floor(np.clip(pe*.6+mancha(32,4)*.5,0,1)*4.6)+(pe>vizinho+.45); e=(desce<ate)*1.
 folha=media(grama(33))*(1.06-.045*desce)[...,None]*np.where((ate-desce<1)&(pe>.4),1.12,1.)[...,None]
@@ -145,5 +154,5 @@ onda=.55*mancha(9,5)+.45*mancha(18,6)
 saida=[camada(grama(33),np.ones((N,N))),camada(chao),camada(chao*sombra*(1-e[...,None])+folha*.97*e[...,None],e),camada(pedra()),camada(ruina()),
     camada(n,brilho),camada(l,agua),camada(onda),    # 7 é a onda da água
     pele(89),pele(97),pele(105),    # 8 a 10, na ordem do Mundo.Bloco: cobre, estanho, ferro
-    camada(tabua()),camada(tijolo()),pele(113)]    # 11 em diante, o número do Mundo.Bloco
+    camada(tabua()),camada(tijolo()),pele(113),viga(),camada(barro()),camada(telha()),camada(parede())]    # 11 em diante, o número do Mundo.Bloco; 14 é a madeira e a pedra lisas do Vigamento, 16 a telha, 17 a tábua em pé
 Image.fromarray(np.vstack(saida)).save(SAIDA,optimize=True); print(VERSAO,len(saida),'camadas em',SAIDA)

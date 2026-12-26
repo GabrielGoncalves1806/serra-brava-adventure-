@@ -4,9 +4,21 @@ class_name Molde
 
 const PEDACO := 1.1  # face comprida se parte: no celular a luz da tocha é contada no vértice
 
+static var _prontos: Dictionary = {}
+static var _trava := Mutex.new()
+
 var pontos := PackedVector3Array()
 var normais := PackedVector3Array()
 var cores := PackedColorArray()
+
+# Faz uma vez só cada desenho. O pedaço do chão se monta em outra linha: um de cada vez aqui dentro.
+static func pronto(chave: Array, fazer: Callable) -> Molde:
+	_trava.lock()
+	if not _prontos.has(chave):
+		_prontos[chave] = fazer.call()
+	var m: Molde = _prontos[chave]
+	_trava.unlock()
+	return m
 
 # Quatro cantos em volta, na ordem de quem olha de frente.
 func quadro(a: Vector3, b: Vector3, c: Vector3, d: Vector3, cor: Color) -> void:

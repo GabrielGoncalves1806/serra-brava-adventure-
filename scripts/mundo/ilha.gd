@@ -421,23 +421,23 @@ func _no_fundo_da_baia() -> void:
 			var i := c.x + c.y * lado
 			if _topo[i] == 0:
 				continue
-			_blocos_a_mais[Vector3i(c.x, _topo[i], c.y)] = Mundo.Bloco.TABUA
+			_blocos_a_mais[Vector3i(c.x, _topo[i], c.y)] = Mundo.Bloco.LISA
 			if absi(z) == meia:
 				var sobra := 3 if meia == 0 else (2 if z < 0 else 1) + (1 if n % 3 == 0 else 0) - (1 if Gerador._hash(semente, n + 20, z + 9) < 0.35 else 0)
 				for k in sobra:
-					_blocos_a_mais[Vector3i(c.x, _topo[i] + 1 + k, c.y)] = Mundo.Bloco.TABUA
+					_blocos_a_mais[Vector3i(c.x, _topo[i] + 1 + k, c.y)] = Mundo.Bloco.LISA
 				if sobra > 0:
 					ruinas.append(origem + c)
 	# o que restou do mastro, com a verga caída encostada nele: é o que se vê da entrada da baía
 	var mastro: Vector2i = pra.call(fundo - 3.0, 0.0)
 	var pe := _topo[mastro.x + mastro.y * lado] + 1
 	for k in 8:
-		_blocos_a_mais[Vector3i(mastro.x, pe + k, mastro.y)] = Mundo.Bloco.TABUA
+		_blocos_a_mais[Vector3i(mastro.x, pe + k, mastro.y)] = Mundo.Bloco.LISA
 	ruinas.append(origem + mastro)
 	var verga := Vector2i(0, 1) if absf(_cos) > absf(_sin) else Vector2i(1, 0)
 	for k: int in [1, 2, 3, 4]:
 		for baixo in 2:
-			_blocos_a_mais[Vector3i(mastro.x + verga.x * k, pe + 6 - k - baixo, mastro.y + verga.y * k)] = Mundo.Bloco.TABUA
+			_blocos_a_mais[Vector3i(mastro.x + verga.x * k, pe + 6 - k - baixo, mastro.y + verga.y * k)] = Mundo.Bloco.LISA
 		ruinas.append(origem + mastro + verga * k)
 	for o: Array in [["tenda_rasgada", -7.0, 5.0, 0.6], ["fogueira_velha", -5.0, -5.0, 0.0], ["ossada", -8.0, -3.5, 2.2], ["mesa_velha", -9.0, 3.0, 1.0]]:
 		_em_pe(o[0], pra.call(fundo + o[1], o[2]), o[3])

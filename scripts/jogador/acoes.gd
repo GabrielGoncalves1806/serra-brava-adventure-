@@ -13,6 +13,7 @@ const BLOCOS := {
 	Mundo.Bloco.NEVE: ["neve", &"", 0],  # derrete na mão
 	Mundo.Bloco.LAMA: ["terra", &"terra", 1],
 	Mundo.Bloco.TABUA: ["tabua", &"bloco_tabua", 1],
+	Mundo.Bloco.LISA: ["tabua", &"bloco_tabua", 1],
 	Mundo.Bloco.TIJOLO: ["tijolo", &"tijolo_pedra", 1],
 	Mundo.Bloco.COBRE: ["cobre", &"cobre", 3],
 	Mundo.Bloco.ESTANHO: ["estanho", &"estanho", 3],
@@ -90,7 +91,7 @@ func _golpear_bloco(p: Vector3i, face: Vector3i, item: StringName) -> String:
 	return ""
 
 static func _som(id: int) -> String:
-	if id == Mundo.Bloco.TABUA:
+	if id in [Mundo.Bloco.TABUA, Mundo.Bloco.LISA]:
 		return "madeira"
 	var macio := id <= Mundo.Bloco.TERRA or id in [Mundo.Bloco.NEVE, Mundo.Bloco.LAMA]
 	return "pedra" if id in [Mundo.Bloco.PEDRA, Mundo.Bloco.RUINA, Mundo.Bloco.TIJOLO, Mundo.Bloco.CARVAO] else ("terra" if macio else "metal")

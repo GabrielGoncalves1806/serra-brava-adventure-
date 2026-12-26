@@ -56,6 +56,7 @@ const DE_BLOCO := {
 	Mundo.Bloco.NEVE: ["#ffffff", "#dbe8f5", "#c3d6ea"],
 	Mundo.Bloco.LAMA: ["#5d5133", "#433a24", "#6f7a38"],
 	Mundo.Bloco.TABUA: ["#b98a55", "#8a6238", "#d2ab76"],
+	Mundo.Bloco.LISA: ["#b98a55", "#8a6238", "#d2ab76"],
 	Mundo.Bloco.TIJOLO: PEDRA,
 	Mundo.Bloco.COBRE: DE_OBJETO["veio_cobre"],
 	Mundo.Bloco.ESTANHO: DE_OBJETO["veio_estanho"],

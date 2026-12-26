@@ -37,8 +37,16 @@ Canais de áudio: `Efeitos` e `Musica`, em `default_bus_layout.tres`.
 Som novo = uma linha em `LISTA` e `assets/sons/<nome>_1.wav` (até `_n`, sorteado).
 
 ## Blocos
-`enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA, NEVE, LAMA, TABUA, TIJOLO, CARVAO }`
-O número vai no save e no desenho: bloco novo entra no fim, e cabem até 63. De `TABUA` em diante o número é também o da camada em `assets/chao_leve.png` (`referencia/chao_leve.py`). Esse desenho serve às duas pinturas: 14 camadas de 128 × 128, 16 pixels por bloco, que se repetem a cada 8 blocos sem emenda. O alfa diz onde é grama, poça ou floco que brilha. As camadas de minério são a pele dos cristais: quase lisas, com a cor vindo do vértice. A média de cada camada é a cor que se vê de longe e combina com `FolhasDoMapa.CHAO`: não mude uma sem a outra. `./tools/chao.sh lascas|placas|suave|antigo` troca o desenho do jogo. O que a pessoa coloca solto está em `Acoes.SOLTOS` (item -> bloco).
+`enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA, NEVE, LAMA, TABUA, TIJOLO, CARVAO, TRONCO, BARRO, LISA }`
+O número vai no save e no desenho: bloco novo entra no fim, e cabem até 63. De `TABUA` em diante o número é também o da camada em `assets/chao_leve.png` (`referencia/chao_leve.py`). Esse desenho serve às duas pinturas: 18 camadas de 128 × 128, 16 pixels por bloco, que se repetem a cada 8 blocos sem emenda. O alfa diz onde é grama, poça ou floco que brilha. As camadas de minério são a pele dos cristais: quase lisas, com a cor vindo do vértice. A média de cada camada é a cor que se vê de longe e combina com `FolhasDoMapa.CHAO`: não mude uma sem a outra. `./tools/chao.sh lascas|placas|suave|antigo` troca o desenho do jogo. O que a pessoa coloca solto está em `Acoes.SOLTOS` (item -> bloco).
+
+De 14 em diante as camadas são: 14 lisa (viga e cantaria), 15 tijolo de barro, 16 telha, 17 tábua em pé, que é o lado do bloco de tábua. `Formas.pele(id, de_lado)` diz a camada de cada bloco que a pessoa põe; `Formas.de_obra(id)`, se ele só existe porque alguém pôs. `LISA` é a tábua sem viga: a do naufrágio.
+
+## Vigamento (`mundo/vigamento.gd`, tudo estático; `tests/test_vigamento.gd` segura)
+A madeira e a pedra que nascem sozinhas na parede de bloco. A regra é uma: onde a parede acaba, encosta em outra coisa ou muda de material, corre uma peça na beirada da face. Dali saem o pilar da quina e do encontro, a viga do alto e do pé, a moldura do vão e as duas vigas do andar.
+    static func tem(id: int) -> bool
+    static func por(malha: Malha, blocos: PackedByteArray, i: int, p: Vector3i, k: int, id: int) -> void   # as da face k; roda em outra linha
+Material novo = uma linha em `JEITOS`. Só olha os 26 em volta, então nada vai pro save e a divisa entre pedaços não aparece. Molde que se faz uma vez só: `Molde.pronto(chave, fazer)`.
 
 ## Mundo (`mundo/mundo.gd`, class_name Mundo)
 O mundo tem 1280 x 1280, com a ilha de casa no meio. **Ela vai de 0 a 255 em x e z, como sempre foi, e o resto em volta tem coordenada negativa também**: nada do que já existe mudou de lugar. Divisão e resto de coordenada pedem cuidado: use `pedaco()`, `floori` e `posmod`, nunca `/` e `%` direto.
@@ -82,6 +90,7 @@ O mundo tem 1280 x 1280, com a ilha de casa no meio. **Ela vai de 0 a 255 em x e
     func rumo(p: Vector3i) -> Vector2       # pra onde a corrente vai ali (x, z); ZERO = parada, rio ou sem água
     func altura_da_agua(p: Vector3i) -> float   # 0 a 1, dentro da célula
     func altura(x: int, z: int) -> int      # y do primeiro ar acima do sólido mais alto
+    func altura_da_terra(x: int, z: int) -> int   # sem contar o que a pessoa ergueu: é com ela que se sabe se é caverna (`fundo`, a luz)
 `blocos`, `biomas` e `topo` são só da ilha de casa, na ordem de `indice()`.
 Save: só os blocos diferentes do gerado, e a `corrente`. Pôr bloco com `definir_bloco` apaga a força; `AGUA` posta assim é fonte.
 

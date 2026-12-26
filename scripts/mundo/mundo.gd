@@ -20,9 +20,10 @@ const LAGO := 10   # parada como a fonte, mas posta pela bomba
 const DE_BOMBA := 16  # somado à força de tudo que veio dela
 
 const ESCURO := 6.5     # metros de rocha em cima: daí pra baixo a luz do dia não chega (é o mesmo do shader)
+const SOMBRA_DE_CASA := 3  # quanto de rocha o telhado vale, em metros
 const SEM_SOL := 4      # camada de desenho do que está lá: o sol não toca nela, tocha e fogo sim
 
-enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA, NEVE, LAMA, TABUA, TIJOLO, CARVAO }
+enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA, NEVE, LAMA, TABUA, TIJOLO, CARVAO, TRONCO, BARRO, LISA }
 
 # A ilha de casa agora, na ordem de indice(). Leitura direta é pra quem percorre muito.
 var blocos := PackedByteArray()
@@ -127,7 +128,7 @@ func nasceu(x: int, z: int) -> int:
 # Até onde a luz do dia desce nesta coluna. Parede de ruína em que ninguém mexeu não conta.
 func topo_da_luz(x: int, z: int) -> int:
 	if mexidas.has(Vector2i(x, z)):
-		return maxi(altura(x, z) - 1, 0)
+		return maxi(altura_da_terra(x, z) - 1, 0)
 	var y := nasceu(x, z)
 	return y if y > 0 else NIVEL_AGUA - 1
 
@@ -217,7 +218,7 @@ func bioma(p: Vector3) -> int:
 func fundo(p: Vector3) -> float:
 	var menor := INF
 	for d: Vector2 in [Vector2.ZERO, Vector2(1.1, 0), Vector2(-1.1, 0), Vector2(0, 1.1), Vector2(0, -1.1)]:
-		menor = minf(menor, altura(floori(p.x + d.x), floori(p.z + d.y)) - p.y)
+		menor = minf(menor, altura_da_terra(floori(p.x + d.x), floori(p.z + d.y)) - p.y)
 		if menor <= 0.5:
 			return 0.0
 	return menor
@@ -296,6 +297,17 @@ func altura(x: int, z: int) -> int:
 		if solido(Vector3i(x, y, z)):
 			return y + 1
 	return 0  # só rocha abaixo do mapa
+
+# O mesmo, sem contar o que a pessoa ergueu: casa não é caverna. Lá dentro só fica um pouco mais escuro.
+func altura_da_terra(x: int, z: int) -> int:
+	var alto := altura(x, z)
+	var y := alto
+	while y > 0:
+		var id := bloco(Vector3i(x, y - 1, z))
+		if id != Bloco.AR and id != Bloco.AGUA and not Formas.de_obra(id):
+			break
+		y -= 1
+	return mini(alto, y + SOMBRA_DE_CASA)
 
 func id_save() -> StringName:
 	return &"mundo"
