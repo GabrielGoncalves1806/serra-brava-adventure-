@@ -88,3 +88,13 @@ Fazer:
 - Uma dica, com um monte de bloco na mão, ensina a pôr em fila, até ele fazer uma.
 Pronto quando: o teste passa.
 Não fazer: mudar o que as outras coisas custam.
+
+## W8 A casa grande pesa menos, e bicho não nasce no telhado
+Ler: CONTRATOS §MalhaChunk, §Vigamento, §Formas, §Animal e Fauna.
+Teste: `tests/test_bicho_no_telhado.gd`
+Pode mexer: `scripts/mundo/formas.gd`, `scripts/mundo/malha.gd`, `scripts/mundo/vigamento.gd`, `scripts/sistemas/fauna.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Pôr ou quebrar um bloco na casa grande refaz o pedaço mais depressa: a mesma vizinhança dá sempre a mesma forma, então cada uma se faz uma vez só, e o meio da parede sai antes da conta.
+- Bicho não nasce em cima do que é de obra. O telhado de bloco agora aguenta gente, e lobo em cima da casa não dá.
+Pronto quando: o teste passa, e a casa sai igualzinha.
+Não fazer: mudar o desenho de nada.
