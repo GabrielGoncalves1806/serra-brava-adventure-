@@ -804,3 +804,20 @@ Fazer:
 Pronto quando: a foto com a espada de ferro na outra mão parece um conjunto só, na 1ª e na 3ª pessoa, solto e erguido.
 Na mão: ponha o escudo de ferro e a espada de ferro, e defenda.
 Não fazer: mudar número, pose ou forma.
+
+## L53 Blocos com desenho do que são
+Do dono, em 26/12/2026: "textura dos blocos pra ficar um pouco mais realista mas sem perder o vídeo/low poly". Hoje terra e pedra são quadradinhos de cor sorteada: de perto, ruído. E a Alta faz a conta dela à parte, então cada desenho existe duas vezes.
+Um pouco: ele gosta da cara do jogo. Continua com 16 pixels por bloco e poucos tons.
+Ler: CONTRATOS §Blocos.
+Pode mexer: `referencia/chao_leve.py`, `assets/chao_leve.png`, `referencia/chao/.gdignore`, `referencia/chao/lascas.png`, `referencia/chao/placas.png`, `referencia/chao/suave.png`, `referencia/chao/antigo.png`, `tools/chao.sh`, `scripts/mundo/chao.gdshader`, `scripts/mundo/chao_leve.gdshader`, `scripts/mundo/malha_chunk.gd`, `scripts/nucleo/pintura.gd`
+Fazer:
+- Terra com torrão, pedrinha e raiz; grama em folhinhas, que desce na borda em tufos; pedra em lascas, no tom das pedras soltas; neve lisa penteada pelo vento; lama com poça, musgo e rastro; ruína cortada, com musgo saindo da junta; tábua com veio; tijolo com quina.
+- A pedra em volta do minério é a mesma da parede. O desenho dos quatro minérios fica.
+- A cor média de cada camada fica perto da de hoje: de longe, e no mapa, a ilha é a mesma.
+- O tom sorteado por bloco quase some, porque virava listra na emenda; no lugar entra uma variação larga, de morro pra morro.
+- A Alta passa a usar o mesmo desenho, com relevo e brilho por ponto.
+- A Leve não ganha leitura de textura nem conta por ponto, e o arquivo continua com o mesmo tamanho.
+- Três versões prontas (`lascas`, `placas`, `suave`), mais a `antigo`: `./tools/chao.sh placas` troca.
+Pronto quando: a folha de antes e depois foi olhada nas duas qualidades, sem emenda de um bloco pro outro, e os minérios se reconhecem à luz da tocha de perto e a 7 m.
+Na mão: ande pelo campo, cave um morro, entre numa caverna com tocha, suba a serra e passe no pântano.
+Não fazer: mudar forma de bloco, colisão, save, cor do mapa ou modelo.
