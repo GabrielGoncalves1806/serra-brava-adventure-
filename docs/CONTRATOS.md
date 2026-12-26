@@ -520,6 +520,14 @@ A língua que pega traz a pessoa até `PUXA_ATE` metros, por `Pessoa.arrastar(qu
 Em terra anda aos pulos (`_aos_pulos`), na água vai `NADA` vezes mais depressa. Só o mar aberto segura ele.
 Golpe que faz mais do que doer: `Animal.acertou(pessoa, deu)` é chamado a cada um que chega, com o que o escudo fez; `Ataque.agarrou()` para o golpe ali.
 
+## Morcego (`sistemas/morcego.gd`, extends Animal) e PoseDeMorcego; `tests/test_morcego.gd` segura
+O da caverna, que voa. Os números estão na linha `morcego` de `Animal.ESPECIES`; a vida, em `constantes.json`.
+    func pendurar_em(teto: Vector3) -> void     # o ponto da pedra em que se agarra. Sem chamar, no primeiro passo ele acha o teto em cima de onde nasceu
+    var pendurado: bool; var poleiro: Vector3; var preso: float   # preso = s querendo ir e não saindo do lugar
+    func ve_luz(pessoa: Pessoa) -> bool         # `Pessoa.alumia()`: luz acesa na mão ou na cintura. Com `cerca`, sempre
+Não usa `CorpoVoxel.mover`: `_voar` anda um eixo por vez contra `_colide_em`, sem gravidade. Quando não vê a pessoa, segue o chão da caverna por `Trilha`, a `SOBE_NO` m dele. Sem luz não enxerga, e larga a briga. Com goblin ou golem em cima da pessoa, os que dormem não acordam.
+`Estrutura.adubar() -> String` ("" = adubou) adianta `ADUBO` da espera do canteiro; o item é quem tem `aduba` em `data/itens.json`.
+
 ## Lampiao (`jogador/lampiao.gd`, RefCounted), em `Jogador.lampiao`, e Cinto (`jogador/cinto.gd`, Node3D), em `Boneco.cinto`
     var aceso: bool; var alumia: bool   # vai no save do jogador; é dele a luz de agora
     func tem() -> bool; func trocar() -> void; func acender(sim: bool) -> void

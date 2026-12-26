@@ -288,4 +288,6 @@ func _verbo(id: StringName) -> String:
 		return "Comer"
 	if item.has("seed") and jogador.alvo.get("objeto") is Estrutura and jogador.alvo["objeto"].tipo == "canteiro":
 		return "Plantar"
+	if item.has("aduba") and jogador.alvo.get("objeto") is Estrutura and jogador.alvo["objeto"].tipo == "canteiro":
+		return "Adubar"
 	return VERBOS.get(item.get("tool", ""), "Bater")

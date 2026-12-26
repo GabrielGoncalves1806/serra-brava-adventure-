@@ -117,6 +117,6 @@ func _qual(j: Jogador) -> String:
 		return "interagir"
 	if j.alvo.get("bicho") != null:
 		return "" if item.has("food") or Arco.e_arco(id) else "quebrar"  # arco se segura
-	if item.has("seed") and e != null and e.tipo == "canteiro" or id == &"enxada" and j.alvo.get("normal") == Vector3i.UP:
+	if (item.has("seed") or item.has("aduba")) and e != null and e.tipo == "canteiro" or id == &"enxada" and j.alvo.get("normal") == Vector3i.UP:
 		return "quebrar"
 	return "colocar" if Toque.se_coloca(id) else ""

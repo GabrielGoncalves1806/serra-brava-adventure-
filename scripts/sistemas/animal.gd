@@ -75,6 +75,10 @@ const ESPECIES := {
 		"golpes": {
 			"lingua": {"dano": 6.0, "de": 7.5, "avisa": 1.0, "trava": .35, "bate": .26, "descansa": .85, "folga": 1.2, "alcance": 8.0, "largura": .5, "altura": 6.5, "vem": .8, "jeito": "lingua", "som": "incha", "dor": "estala"},
 			"barrigada": {"dano": 10.0, "de": 2.6, "avisa": .95, "trava": .3, "bate": .34, "descansa": 1.0, "folga": .7, "raio": 1.3, "longe": 1.35, "altura": 2.0, "vem": .8, "avanca": 1.2, "jeito": "barrigada", "som": "incha", "dor": "golpe_bicho"}}},
+	# voa: ver Morcego
+	"morcego": {"arisco": false, "passeio": 2.2, "corrida": 5.2, "carne": 0, "pele": 0, "solta": {"adubo": 1}, "caixa": Vector3(.95, .8, .95), "corpo": Vector2(.6, .55), "pulo": 0.0,
+		"olho": {"ve": 13.0, "abre": 360.0, "ouve": 3.0, "alto": .3, "tolera": 7.0, "pavio": 1.2, "larga": 17.0, "persegue": 26.0, "cansa": 18.0, "procura": 4.0, "insiste": 2.4, "som": "guincha"},
+		"golpe": {"dano": 5.0, "de": 3.5, "avisa": .85, "trava": .3, "bate": .32, "descansa": 1.15, "folga": 1.1, "alcance": 3.9, "largura": .8, "altura": 2.6, "vem": .25, "avanca": 3.4, "jeito": "mergulho", "som": "guincha", "dor": "mordida"}},
 }
 
 var especie: String

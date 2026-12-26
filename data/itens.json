@@ -106,6 +106,10 @@
   "teia": {
     "n": "Fio de teia"
   },
+  "adubo": {
+    "n": "Adubo de morcego",
+    "aduba": 1
+  },
   "gosma": {
     "n": "Gosma de sapo"
   },

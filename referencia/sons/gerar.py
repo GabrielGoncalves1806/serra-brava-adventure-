@@ -433,6 +433,27 @@ def sapo(v):
     k = [1, 1.14][v]
     return borda(gutural(.32, [120 * k, 230 * k, 130 * k], [(420, 130, 1), (900, 220, .6)], .12) * cai(.32, .13), .006, .08)
 
+# ---------- o morcego ----------
+def morcego(v):
+    """Levou uma: 'quic!'."""
+    k = [1, 1.13][v]
+    return borda(guincho(.17, [1500 * k, 2300 * k, 1300 * k], .1) * cai(.17, .07), .004, .05)
+
+def guincha(v):
+    """O aviso: 'qui-qui-quiii', cada vez mais alto e mais comprido."""
+    k = [1, 1.1][v]
+    a = borda(guincho(.09, [1150 * k, 1500 * k], .1), .004, .03)
+    b = borda(guincho(.36, [1300 * k, 1900 * k, 2350 * k, 1800 * k], .16) * np.interp(tempo(.36), [0, .05, .26, .36], [.3, 1, .9, 0]), .005, .08)
+    return soma(.72, (a, 0, .6), (a, .13, .75), (b, .27, 1), (ruido(.36, 3000, 8000) * np.hanning(int(.36 * TAXA)), .27, .12))
+
+def asas(v):
+    """Pano batendo no ar: flap-flap."""
+    x = np.zeros(int(.34 * TAXA))
+    for em, forca in ([(0, 1), (.15, .75)], [(0, .85), (.17, 1)])[v]:
+        por(x, ruido(.11, 120, 900) * np.hanning(int(.11 * TAXA)), em, forca)
+        por(x, ruido(.05, 700, 2600) * cai(.05, .02), em + .035, .22 * forca)
+    return x
+
 # ---------- o que o jogador faz ----------
 def pegar(v):
     gota = lambda a, b: borda(desliza(.07, [(0, a), (.07, b)], (1, .2)) * cai(.07, .028))
@@ -679,7 +700,7 @@ def caverna(v):
     return x
 
 
-EFEITOS = {aranha: 2, chia: 2, farfalha: 2, coaxa: 2, incha: 1, estala: 1, sapo: 2, estica: 1, solta_corda: 2, crava: 2, racha: 2, resvala: 2, segura_madeira: 2, segura_ferro: 2, apara: 1, abre_guarda: 1, goblin: 2, risada: 2, atica: 2, pavor: 1, ogro: 2, resmunga: 2, ergue: 1, gira: 1, dispara: 1, urro: 1, porretada: 1, passo_ogro: 2, ronco: 1,
+EFEITOS = {morcego: 2, guincha: 2, asas: 2, aranha: 2, chia: 2, farfalha: 2, coaxa: 2, incha: 1, estala: 1, sapo: 2, estica: 1, solta_corda: 2, crava: 2, racha: 2, resvala: 2, segura_madeira: 2, segura_ferro: 2, apara: 1, abre_guarda: 1, goblin: 2, risada: 2, atica: 2, pavor: 1, ogro: 2, resmunga: 2, ergue: 1, gira: 1, dispara: 1, urro: 1, porretada: 1, passo_ogro: 2, ronco: 1,
     passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2, golpe_folha: 2, vento: 3, lamina: 2, rolar: 2,
     quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, quebra_folha: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, rosna: 2, ameaca: 2, ronca: 1, bufa: 2, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
     pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1,

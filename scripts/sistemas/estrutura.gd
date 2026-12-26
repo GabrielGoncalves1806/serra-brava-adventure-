@@ -52,6 +52,7 @@ var _malha := MeshInstance3D.new()
 const KIT := &"kit_eletrico"
 const PES_POR_FILEIRA := {"cenoura": 3, "batata": 2, "milho": 2}
 const MEIO_CRESCIDA := 0.4
+const ADUBO := 0.5  # quanto do tempo de crescer um adubo adianta
 var cultura := ""  # "" = canteiro vazio
 var plantado_em := 0.0
 var _planta: MeshInstance3D
@@ -231,6 +232,17 @@ func plantar(nova: String, quando: float) -> void:
 		add_child(_planta)
 	_estagio = 0
 	_mostrar_planta()
+
+# Meia vida da planta de uma vez. "" = adubou.
+func adubar() -> String:
+	if cultura == "":
+		return "Plante primeiro, e adube depois"
+	if crescimento() >= 1.0:
+		return "Já está no ponto de colher"
+	plantado_em -= float(Dados.const_("cultura_segundos")[cultura]) * ADUBO
+	Lascas.do_objeto(get_parent(), "adubo", position + Vector3(0, 0.35, 0), Vector3.UP, true)
+	Sons.tocar("golpe_terra", position)
+	return ""
 
 func _mostrar_planta() -> void:
 	_planta.visible = cultura != ""

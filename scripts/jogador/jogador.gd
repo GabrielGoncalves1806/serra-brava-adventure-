@@ -325,7 +325,7 @@ func _agir(dt: float) -> void:
 		_espera_golpe = ENTRE_GOLPES
 		_golpe = 1.0
 		problema = interacao.arar()
-	elif _espera_golpe <= 0 and Input.is_action_pressed("quebrar") and Dados.item(mao()).has("seed") \
+	elif _espera_golpe <= 0 and Input.is_action_pressed("quebrar") and (Dados.item(mao()).has("seed") or Dados.item(mao()).has("aduba")) \
 			and alvo.get("objeto") is Estrutura and alvo["objeto"].tipo == "canteiro":
 		_espera_golpe = ENTRE_GOLPES
 		problema = interacao.semear()
@@ -404,6 +404,9 @@ func _mover_boneco(onde: Vector3, dt: float) -> void:
 	elif olha.x != 0 or olha.z != 0:
 		boneco.rotation.y = lerp_angle(boneco.rotation.y, atan2(olha.x, olha.z), minf(1.0, dt * (24.0 if golpe.ativo() or arco.mirando() or rolamento.ativo() or escudo.erguido else 12.0)))
 	boneco.animar(dt, _dir != Vector3.ZERO and barco == null, _correndo, _golpe, not corpo.no_chao and barco == null)
+
+func alumia() -> bool:
+	return Dados.item(mao()).has("light") or Dados.item(segunda()).has("light") or lampiao.tem() and lampiao.aceso
 
 func barulho() -> float:
 	return 12.0 if _golpe > 0 or golpe.ativo() else 0.0

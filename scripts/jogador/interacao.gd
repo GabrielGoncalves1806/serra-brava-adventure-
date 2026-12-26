@@ -166,6 +166,11 @@ func _aplicar_pedido(pedido: Dictionary) -> String:
 			var canteiro: Estrutura = pedido["alvo"].get("objeto") as Estrutura
 			if canteiro == null or canteiro.tipo != "canteiro":
 				return "Não dá pra plantar aqui"
+			if Dados.item(autor.mao()).has("aduba"):
+				var pode := canteiro.adubar()
+				if pode == "":
+					autor.tirar_da_mao()
+				return pode
 			if canteiro.cultura != "":
 				return "Já tem planta aqui"
 			var semente: Variant = Dados.item(autor.mao()).get("seed")

@@ -36,6 +36,10 @@ func _pular_pra(p: Vector3) -> void:
 func intocavel() -> bool:
 	return false
 
+# Carrega uma luz acesa?
+func alumia() -> bool:
+	return false
+
 # De quantos metros um bicho ouve o que ela faz com as mãos. O passo ele ouve sozinho (Atencao).
 func barulho() -> float:
 	return 0.0
