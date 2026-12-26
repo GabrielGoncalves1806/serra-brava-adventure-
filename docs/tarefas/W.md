@@ -183,3 +183,14 @@ Fazer:
 - No minimapa, as salas em que já se pisou, com as portas trancadas, a grade, a chave à vista, o baú por abrir e onde é o chefe.
 Pronto quando: os testes passam, com o robô salvando a cada passo, e nas fotos se lê nos quatro jeitos de jogar, também a 1600 x 720.
 Não fazer: mudar o desmaio lá fora, planta na tela do mapa grande.
+
+## W16 De cima a sala da dungeon se abre, e luz só onde se vê
+Ler: CONTRATOS §SalasVivas, §CameraRig, §Mira, §O que se monta em volta de quem joga.
+Teste: `tests/test_dungeon_de_cima.gd`, `tests/test_salas_vivas.gd`, `tests/test_lote.gd`, `tests/test_alvenaria.gd`
+Pode mexer: `scripts/jogador/camera_rig.gd`, `scripts/jogador/mira.gd`, `scripts/mundo/mundo.gd`, `scripts/mundo/visao_mundo.gd`, `scripts/sistemas/masmorras.gd`, `scripts/sistemas/salas_vivas.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Na visão de cima, dentro de uma sala, o teto e o morro em cima dele não se desenham: ficam 4 blocos de parede, a câmera sobe e a mira passa. O mundo não muda, e na rua tudo volta.
+- O braseiro de sala atrás de porta trancada não gasta luz.
+- Os testes que faltavam: inimigo empurrado pra fora na beira da porta, a folga em volta de cada bloco de alguém, a luz do dia na escada depois de abrir a partida, e parede de ruína também embaixo de rio.
+Pronto quando: os testes passam, e na foto de cima se vê a sala inteira em volta do boneco.
+Não fazer: abrir caverna de cima.

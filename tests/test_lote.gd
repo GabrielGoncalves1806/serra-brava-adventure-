@@ -34,9 +34,10 @@ func test_nao_encosta_no_que_e_de_alguem() -> bool:
 		var na_porta := seria.porta_de_fora()
 		seria.free()
 		# um túnel que passa por onde ela ia ficar, e um baú na porta
-		for x in 4:
-			mundo.definir_bloco(dentro + Vector3i(x, 0, 0), Mundo.Bloco.AR)
-		mundo.definir_bloco(dentro + Vector3i(0, 1, 0), Mundo.Bloco.TABUA)
+		for x in 4:  # ou só um tijolo encravado na rocha, sem buraco nenhum em volta
+			if semente != DE_VERDADE[1]:
+				mundo.definir_bloco(dentro + Vector3i(x, 0, 0), Mundo.Bloco.AR)
+		mundo.definir_bloco(dentro + Vector3i(0, 1, 0), Mundo.Bloco.TIJOLO)
 		var bau := na_porta + Vector3i(2, 0, 2)
 		bau.y = mundo.altura(bau.x, bau.z)
 		Jogo.construcao.achado(&"bau", bau, 0)
@@ -78,3 +79,29 @@ func test_nao_encosta_no_que_e_de_alguem() -> bool:
 			push_error("semente %d: %s" % [semente, certo])
 			return false
 	return true
+
+# Um bloco de alguém, encravado na rocha: nenhuma parte da dungeon chega a menos de FOLGA dele, nem que o lugar fosse o preferido.
+func test_a_folga_em_volta_de_cada_bloco() -> bool:
+	const Dungeon := preload("res://tests/dungeon_de_teste.gd")
+	var m := Dungeon.chato()
+	var planta := Planta.gerar("prova", 3)
+	var janela := Rect2i(60, 60, 140, 140)
+	var qualquer := func(_l: Dictionary) -> float: return 0.0
+	var um := Lote.new(m, janela).achar(planta, qualquer)
+	var certo := [not um.is_empty()]
+	for local: Vector3i in [Vector3i(13, -1, 13), Vector3i(13, 9, 13), Vector3i(13, 3, -6)]:  # no chão do salão, no teto dele, e na sala do chefe
+		var p := Lote.girar(local, um["giro"]) + (um["canto"] as Vector3i)
+		var l := Lote.new(m, janela)
+		l.proibir(p)
+		var perto := func(q: Dictionary) -> float: return -Vector3(q["canto"] - um["canto"]).length() - (0.0 if q["giro"] == um["giro"] else 0.5)
+		var outro := l.achar(planta, perto)
+		var d := Masmorra.new()
+		d.montar(m, planta, outro)
+		certo.append(outro != um)
+		for k in 27:
+			certo.append(not d.dela(p + (Vector3i(k % 3, k / 3 % 3, k / 9) - Vector3i.ONE) * (Lote.FOLGA - 1)))
+		d.free()
+	m.free()
+	if certo.has(false):
+		push_error(str(certo))
+	return not certo.has(false)

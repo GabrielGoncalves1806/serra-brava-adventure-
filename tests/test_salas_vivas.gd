@@ -114,15 +114,19 @@ func test_ninguem_sai_da_sala_dele() -> bool:
 	t.ir(porta.celula)
 	var m := d.miolo(k)
 	var andou := false
+	# a pessoa sai pra sala do lado, na reta da porta, e eles já estão na beira do vão: a três passos dela, sem nada no meio
+	var pra_fora := Lote.girar(Vector3i(porta.vao.lado.x, 0, porta.vao.lado.y), d.giro) * (1 if porta.vao.de == k else -1)
+	t.j._pular_pra(Trilha.meio(porta.celula + pra_fora * 4))
 	for a: Animal in d.vivas.salas[k].bichos:
+		a.corpo.position = Trilha.meio(porta.celula - pra_fora * 2)
 		a.atencao.ultimo = t.j.corpo.position
 		a.atencao.enfurecer()
-	var certo := [not d.vivas.salas[k].bichos.is_empty()]
+	var certo := [not d.vivas.salas[k].bichos.is_empty(), Atencao.ve_daqui(t.mundo, Trilha.meio(porta.celula - pra_fora * 2) + Vector3.UP, t.j.corpo.position + Vector3.UP)]
 	for passo in 300:
 		for a: Animal in d.vivas.salas[k].bichos:
 			var antes := a.corpo.position
 			if passo % 60 == 30:
-				a.apanhar(0.01, m.get_center(), 3.0)
+				a.apanhar(0.01, a.corpo.position - Vector3(pra_fora), 3.0)  # empurrado pra fora
 			a._physics_process(Dungeon.DT)
 			andou = andou or antes.distance_to(a.corpo.position) > 0.01
 			if not m.grow(0.01).has_point(a.corpo.position + Vector3.UP * 0.1):

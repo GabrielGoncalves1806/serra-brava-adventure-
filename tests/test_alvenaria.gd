@@ -83,12 +83,41 @@ func test_a_casca_nao_tem_buraco() -> bool:
 			return false
 	return true
 
+# Toda parede, chão e teto que se vê é de ruína, também onde ela passa embaixo de rio ou de mar.
+func test_por_dentro_e_tudo_ruina() -> bool:
+	_m = _chato()
+	for x in range(100, 150):
+		for z in Mundo.TAM.z:
+			_m.topo[x + z * Mundo.TAM.x] = 0  # como o gerador anota a água
+	_s = Masmorras.new()
+	_s.montar(_m)
+	var d := _s.por(Planta.gerar("prova", 5), {"canto": Vector3i(120, PE, 120), "giro": 1, "desce": CHAO - PE - 1})
+	var fora := 0
+	var vistas := 0
+	for k in d.planta.salas.size():
+		var m := d.miolo(k)
+		for x in range(int(m.position.x) - 1, int(m.end.x) + 1):
+			for y in range(PE - 1, int(m.end.y) + 1):
+				for z in range(int(m.position.z) - 1, int(m.end.z) + 1):
+					var na_beira := int(x < m.position.x or x >= m.end.x) + int(y < PE or y >= m.end.y) + int(z < m.position.z or z >= m.end.z) == 1
+					if na_beira and _m.solido(Vector3i(x, y, z)):
+						vistas += 1
+						fora += 1 if _m.bloco(Vector3i(x, y, z)) != Mundo.Bloco.RUINA else 0
+	_fim()
+	if fora > 0 or vistas < 3000:
+		push_error("%d de %d não são de ruína" % [fora, vistas])
+	return fora == 0 and vistas >= 3000
+
 func test_nao_vai_pras_diferencas_e_volta_do_save() -> bool:
 	var d := _por_no_chato(5, 3)
 	var certo := [_m.diferencas.is_empty(), _m.salvar()["diferencas"].is_empty()]
 	var antes := _m.blocos.duplicate()
 	var salvo: Dictionary = JSON.parse_string(JSON.stringify({"masmorras": _s.salvar(), "mundo": _m.salvar()}))
 	var pecas := str(d.pecas)
+	# os últimos degraus são a céu aberto: a luz do dia desce até eles, também depois de abrir a partida
+	var degrau := d.no_mundo(Alvenaria.pe_da_escada(d.planta) + Vector3i(0, d.desce - 1, d.desce - 2))
+	var luz := _m.topo_da_luz(degrau.x, degrau.z)
+	certo.append(luz == degrau.y - 1)
 	_fim()
 	_m = _chato()
 	_s = Masmorras.new()
@@ -96,6 +125,7 @@ func test_nao_vai_pras_diferencas_e_volta_do_save() -> bool:
 	certo.append(_m.blocos != antes)
 	_s.preparar(salvo)
 	_m.carregar(salvo["mundo"])
+	certo.append(_m.topo_da_luz(degrau.x, degrau.z) == luz)
 	certo.append(_m.blocos == antes and _s.lista.size() == 1 and str(_s.lista[0].pecas) == pecas)
 	_s.preparar(salvo)  # carregar de novo com o jogo aberto não põe outra
 	certo.append(_s.lista.size() == 1)
