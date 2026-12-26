@@ -101,6 +101,7 @@ func montar(dono: Jogador) -> void:
 		minimapa = Minimapa.new(jogador)
 		add_child(minimapa)
 	var dicas := Dicas.new(jogador)
+	dicas.quadro = painel
 	add_child(dicas)
 	luta = BarraDeLuta.new(jogador)
 	luta.visibility_changed.connect(func() -> void:  # na luta, o alto da tela é dela

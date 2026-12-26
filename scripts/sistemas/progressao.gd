@@ -57,6 +57,7 @@ func marcar(condicao: String, quantos := 1) -> void:
 			_seguindo = ""  # e a sugestão continua no ramo dele
 		Eventos.jornada_mudou.emit()
 	for id: String in novos:
+		_premiar(id)
 		Eventos.objetivo_concluido.emit(id)
 
 func _pede_mais(n: Dictionary, condicao: String) -> bool:
@@ -90,20 +91,38 @@ func passo_feito(id: String, n: int) -> bool:
 	var o := Caminhos.no(id)
 	return Jogo.concluidos.has(id) or not o.is_empty() and not Caminhos.repete(o) and feito(o["condicoes"][n])
 
-# O que a receita do primeiro passo por fazer gasta; {} = ele não se faz com material, ou a coisa já está na mochila.
-func material_de_agora(n: Dictionary) -> Dictionary:
+# O primeiro passo por fazer.
+func passo_de_agora(n: Dictionary) -> int:
 	for i in n["passos"].size():
-		if passo_feito(n["id"], i):
-			continue
-		var c: String = _alternativas(n["condicoes"][i])[0][0]
-		var id := c.get_slice(":", 1)
-		if not c.get_slice(":", 0) in ["fabricou", "construiu"] or Jogo.inventario.contar(StringName(id)) > 0:
-			return {}
-		for r: Dictionary in Dados.receitas_arr:
-			if r["saida"] == id:
-				return r["custo"]
+		if not passo_feito(n["id"], i):
+			return i
+	return 0
+
+# A receita que ele pede; {} = não se faz com material, ou a coisa já está na mochila.
+func receita_de_agora(n: Dictionary) -> Dictionary:
+	var c: String = _alternativas(n["condicoes"][passo_de_agora(n)])[0][0]
+	var id := c.get_slice(":", 1)
+	if not c.get_slice(":", 0) in ["fabricou", "construiu"] or Jogo.inventario == null or Jogo.inventario.contar(StringName(id)) > 0:
 		return {}
+	for r: Dictionary in Dados.receitas_arr:
+		if r["saida"] == id:
+			return r
 	return {}
+
+# O passo de agora, pra ler sozinho: antes de colocar, tem que fabricar.
+func ordem_de_agora(n: Dictionary) -> String:
+	var r := receita_de_agora(n)
+	if not r.is_empty() and String(n["condicoes"][passo_de_agora(n)]).begins_with("construiu"):
+		return "Fabricar " + Dados.nome(StringName(r["saida"])).to_lower()
+	return n["passos"][passo_de_agora(n)]
+
+# Vai direto pra mochila; o que não couber cai no pé.
+func _premiar(id: String) -> void:
+	var da: Dictionary = Caminhos.no(id)["recompensa"]
+	for item: String in da if Jogo.inventario != null else {}:
+		var sobra := Jogo.inventario.adicionar(StringName(item), int(da[item]))
+		if sobra > 0 and is_instance_valid(Jogo.drops) and is_instance_valid(Jogo.jogador):
+			Jogo.drops.soltar(StringName(item), sobra, Jogo.jogador.corpo.position + Vector3.UP, Interacao.ATRASO_LARGADO)
 
 func vezes(id: String) -> int:
 	return _vezes.get(id, 0)

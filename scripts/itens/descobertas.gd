@@ -53,7 +53,8 @@ func _da_pra_saber(r: Dictionary) -> bool:
 	return r["custo"].keys().all(func(id: String) -> bool: return _vistos.has(id)) and (r["estacao"] == "" or _vistos.has(MESAS[r["estacao"]]))
 
 func _avisar() -> void:
-	Eventos.aviso.emit(frase(_pra_avisar))
+	if not _pra_avisar.is_empty():  # abriu uma partida no meio: nada daquilo é novo
+		Eventos.aviso.emit(frase(_pra_avisar))
 	_pra_avisar = []
 
 # "Receita nova: Fogueira" ou "Receitas novas: Fogueira, Barco e mais 6".
@@ -76,6 +77,7 @@ func salvar() -> Dictionary:
 	return {"vistos": _vistos.keys(), "receitas": Jogo.receitas.keys()}
 
 func carregar(d: Dictionary) -> void:
+	_pra_avisar = []
 	_vistos.clear()
 	Jogo.receitas = {}
 	for id: String in d.get("receitas", []):

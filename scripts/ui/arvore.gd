@@ -14,6 +14,7 @@ const SOMBRA := Color("#6b5a48")
 
 var escolhido := ""
 var tapado := 0.0                 # quanto da direita a ficha cobre
+var rodape := 0.0                 # e quanto de baixo os botões cobrem
 var centro := Vector2.ZERO        # o que está no meio, em nós: x pra direita, y pra cima
 var zoom := 1.0
 var _de := Vector2.ZERO
@@ -36,11 +37,14 @@ static func passo() -> Vector2:
 static func lugar(n: Dictionary) -> Vector2:
 	return Vector2(n["onde"][0], n["onde"][1])
 
+func _livre() -> Vector2:
+	return size - Vector2(tapado, rodape)
+
 func na_tela(onde: Vector2) -> Vector2:
-	return Vector2(size.x - tapado, size.y) / 2.0 + (onde - centro) * passo() * Vector2(1, -1) * zoom
+	return _livre() / 2.0 + (onde - centro) * passo() * Vector2(1, -1) * zoom
 
 func na_arvore(ponto: Vector2) -> Vector2:
-	return centro + (ponto - Vector2(size.x - tapado, size.y) / 2.0) / (passo() * Vector2(1, -1) * zoom)
+	return centro + (ponto - _livre() / 2.0) / (passo() * Vector2(1, -1) * zoom)
 
 static func a_vista() -> Array:
 	var ramos := Caminhos.RAMOS.keys().filter(func(r: String) -> bool: return Caminhos.ramo_a_vista(r, Jogo.concluidos))
@@ -61,7 +65,7 @@ func _moldura() -> Rect2:
 	return r
 
 func _menor() -> float:
-	var cabe := size / (passo() * (_moldura().size + Vector2(1.2, 1.2)))
+	var cabe := (size - Vector2(0, rodape)) / (passo() * (_moldura().size + Vector2(1.2, 1.2)))
 	return minf(LONGE, minf(cabe.x, cabe.y))
 
 func ir_pra(id: String) -> void:
@@ -69,7 +73,7 @@ func ir_pra(id: String) -> void:
 	_segurar()
 
 func aproximar(quanto: float, em := Vector2.INF) -> void:
-	var ponto := em if em != Vector2.INF else Vector2(size.x - tapado, size.y) / 2.0
+	var ponto := em if em != Vector2.INF else _livre() / 2.0
 	var antes := na_arvore(ponto)
 	zoom = clampf(zoom * quanto, _menor(), PERTO)
 	centro += antes - na_arvore(ponto)
@@ -81,7 +85,7 @@ func _andar(pixels: Vector2) -> void:
 
 func _segurar() -> void:
 	var r := _moldura()
-	var cabe := Vector2(size.x - tapado, size.y) / (passo() * zoom)
+	var cabe := _livre() / (passo() * zoom)
 	for eixo: int in [Vector2.AXIS_X, Vector2.AXIS_Y]:  # coube tudo: fica no meio
 		centro[eixo] = r.get_center()[eixo] if r.size[eixo] + 1.0 < cabe[eixo] else clampf(centro[eixo], r.position[eixo], r.end[eixo])
 	queue_redraw()

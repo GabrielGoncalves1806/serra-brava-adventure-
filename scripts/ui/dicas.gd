@@ -22,8 +22,8 @@ const PASSOS := [
 	["visao", "{camera} troca a visão: 1ª pessoa, 3ª pessoa e de cima",
 		"Aperte {o camera} pra trocar a visão: 1ª pessoa, 3ª pessoa e de cima",
 		"O botão da câmera troca a visão: 1ª pessoa, 3ª pessoa e de cima"],
-	["jornada", "{jornada} mostra a jornada inteira e o que fazer em cada objetivo",
-		"{jornada} mostra a jornada inteira e o que fazer em cada objetivo", "Toque no objetivo, no alto da tela, pra ver os passos. Na mochila, a aba Jornada mostra todos"],
+	["jornada", "{jornada} mostra a jornada: os caminhos, e como se faz cada coisa",
+		"{jornada} mostra a jornada: os caminhos, e como se faz cada coisa", "Toque no quadro do alto da tela pra ver os passos. Na mochila, a aba Jornada mostra os caminhos"],
 ]
 # igual às de cima, mas só aparece com um bicho vindo pra cima
 const ROLAR := ["rolar", "{rolar} rola pro lado em que você anda. No começo nada te acerta", "{rolar} rola pro lado em que você anda. No começo nada te acerta",
@@ -51,6 +51,7 @@ const PRAIA := 102.0  # m do meio da ilha de casa
 const DENTRO := 3.0  # metros de rocha em cima: já entrou
 
 var jogador: Jogador
+var quadro: Control  # o PainelObjetivo: aberto, no celular, ele desce até a altura da dica
 var _texto := Jornada.texto("", 21 if Toque.usando else 17, Color.WHITE)
 var _olhar_em := 0.0
 var _comeco := Vector3.INF
@@ -81,6 +82,11 @@ func _process(dt: float) -> void:
 	if _olhar_em <= 0:
 		_olhar_em = OLHA_A_CADA
 		_mostrar(_qual())
+	if visible and quadro != null:
+		var dele := quadro.get_global_rect()
+		var passa := get_viewport_rect().size.x / 2.0 + size.x / 2.0 - (dele.position.x - 10.0) if quadro.visible and dele.end.y > offset_top else 0.0
+		offset_left = -maxf(0.0, passa)  # chega pro lado, em vez de ficar por cima
+		offset_right = offset_left
 
 func _mostrar(dica: String) -> void:
 	visible = dica != ""

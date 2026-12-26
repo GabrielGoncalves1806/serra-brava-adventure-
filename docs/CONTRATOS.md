@@ -409,7 +409,10 @@ A árvore de caminhos. Nó novo é uma linha em `data/objetivos.json`: `{id, ram
     func atual() -> Dictionary                    # o que ele segue ou, sem escolha, o que o jogo sugere; nunca {}
     func seguir(id: String) -> void; func largar() -> void; func seguindo() -> String
     func vezes(id: String) -> int                 # voltas de um nó que não acaba
-    func material_de_agora(n: Dictionary) -> Dictionary   # o que gasta a receita do primeiro passo por fazer; {} = nenhum
+    func passo_de_agora(n: Dictionary) -> int                # o primeiro por fazer
+    func receita_de_agora(n: Dictionary) -> Dictionary       # a que ele pede; {} = não se faz com material, ou já está na mochila
+    func ordem_de_agora(n: Dictionary) -> String             # o passo pra ler sozinho: antes de colocar, "Fabricar fornalha"
+A recompensa de um nó entra na mochila quando ele se cumpre, antes de `objetivo_concluido`. Texto que quebra linha no `PainelObjetivo` passa por `_medir()`, senão ele pisca enorme.
 A aba `Jornada` tem a `Arvore` (`ui/arvore.gd`, o desenho) e a `FichaDoNo` (`ui/ficha_do_no.gd`). `icone` de um nó é um item ou um dos `ui_` de `tools/icones_da_arvore.tscn`. `tests/test_caminhos.gd` reprova nó em cima de nó e linha que passa por outro.
 
 Partida de antes da árvore (sem `concluidos` no save): `Passado.lembrar` (`sistemas/passado.gd`) diz o que ela já fez pelo que tem, vestiu, construiu e viu; nada disso comemora nem dá recompensa. Nó novo com condição que a partida já cumpriu também abre feito, em silêncio.
