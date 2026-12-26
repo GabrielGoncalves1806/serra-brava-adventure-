@@ -146,6 +146,7 @@ O que está decidido está na tabela "Decisões do dono". O que vem com "sugest�
 - [x] (L57 a L64) Terra nova do outro lado do mar (pedido dele em 25 e 26/12/2026): o mar ficou fundo, tem um barco a remo feito cedo no jogo, a Ilha do Farol (uma torre com luz de noite e um baú no alto), a Ilha Partida (uma baía escondida com um naufrágio) e a Terra Grande (umas 3,5 vezes a de casa, com serra, mata, pântano, dois rios, duas cavernas ricas e cinco baús). As ilhas se veem da praia. Guardados lá, dois lugares pra ruína grande. **Falta o teste na mão do dono e medir no aparelho.**
 - [x] (L65 a L68) Revisão da noite, com tudo junto: o que cai no mar fundo boia e se pega de volta, a fornalha acesa volta a esquentar, na luta com o ogro o quadro do objetivo some de verdade no celular, as descrições não falam em clique pra quem joga no dedo, e o que está parado no mundo não gasta mais conta (metade do quadro em casa, mais da metade na Terra Grande). **Falta medir no celular.**
 - [x] (L69 a L71) Cama (D79 do plano): 8 madeiras, 3 peles e 2 cipós, desde o começo do jogo. Dormir pula a noite, e o mundo inteiro anda junto: fábrica, horta, muda, lago, carne no chão, ogro e bando. Quem usou uma cama acorda nela quando desmaia, em qualquer ilha; de dia, com bicho atrás ou sem espaço do lado, ela diz por quê. **Falta o teste na mão do dono.**
+- [x] (L72, L73) O corpo de quem desmaiou (pedido dele em 26/12/2026): fica no lugar, dormindo encostado na mochila, com metade de cada pilha dentro, e um toque pega tudo. Nunca some, vai no save, boia no mar, fica do lado do barco e se alcança em qualquer lugar. Aparece no minimapa, no mapa e como facho, com a mochila e a distância, até se pegar tudo. Dormindo, o boneco fecha o olho. **Falta o teste na mão do dono.**
 - [ ] Armadura.
 - [ ] Um monstro por lugar, cada um com um jeito de lutar. Sugestão: aranha que pula da árvore (mata), sapo gigante que puxa com a língua (pântano), morcego que vem na luz da tocha (caverna), golem que finge ser pedra e só sente picareta (fundo da caverna).
 - [ ] Medir no aparelho do dono com muitos inimigos juntos, a cada monstro novo.
@@ -166,7 +167,7 @@ O que está decidido está na tabela "Decisões do dono". O que vem com "sugest�
 ## Decisões do dono
 | Quando | Pergunta | Sugestão |
 |---|---|---|
-| decidido em 24/12/2026 | O que se perde ao desmaiar? | **metade de cada pilha cai onde você desmaiou e dá pra buscar; ferramenta nunca** |
+| decidido em 24/12/2026 | O que se perde ao desmaiar? | **metade de cada pilha fica onde você desmaiou e dá pra buscar; ferramenta nunca** (desde a L72, dentro do corpo) |
 | decidido em 24/12/2026 | Multiplayer? | **co-op, mais pra frente** (marco Co-op) |
 | decidido em 24/12/2026 | Como a energia chega na máquina? | **fio esticado de poste em poste, como no Immersive Engineering** |
 | decidido em 24/12/2026 | Como funciona o frio? | **barra de calor só na neve; tocha, fogueira e casaco de pele** |
