@@ -15,6 +15,7 @@ const DO_ALTO_SE_VE := 300.0
 var prontas: Dictionary = {}    # id -> Ilha
 var visitadas: Dictionary = {}  # id -> true: alguém já pisou
 var _achados: Dictionary = {}   # id -> true: os baús dela já foram postos, e daí em diante são do save
+var _rascunhos: Dictionary = {} # id -> Ilha que ninguém levantou: só diz a forma, pro mapa
 var _fazendo: Dictionary = {}   # id -> {tarefa, ilha}
 var _semente := 0
 var _visao: VisaoMundo
@@ -84,11 +85,12 @@ func _por(ilha: Ilha) -> void:
 	_objetos.somar(ilha.objetos, ilha.por_chunk)
 	if Jogo.mapa != null:
 		Jogo.mapa.somar(ilha)
-	_por_baus(ilha)
 	chegou.emit(ilha)
+	ilha.esquecer()
 
+# Só quando alguém pisa lá: baú é construção, e com ela a ilha teria que ser levantada toda vez que a partida abre.
 func _por_baus(ilha: Ilha) -> void:
-	if _abrindo or _achados.has(ilha.info["id"]):
+	if _achados.has(ilha.info["id"]):
 		return
 	_achados[ilha.info["id"]] = true
 	for b: Dictionary in ilha.baus:
@@ -101,6 +103,7 @@ func _pisar(info: Dictionary, p: Vector3, quem: Pessoa) -> void:
 	var ilha: Ilha = prontas[info["id"]]
 	if not visitadas.has(info["id"]) and Ilhas.em(p).get("id") == info["id"] and Jogo.mundo.bioma(p) != Terreno.Bioma.MAR and not (quem is Jogador and quem.barco != null):
 		visitadas[info["id"]] = true
+		_por_baus(ilha)
 		Eventos.aviso.emit("Você chegou: %s" % info["nome"])
 	if ilha.mirante != Vector3.INF and not visitadas.has(info["id"] + ":alto") and p.distance_to(ilha.mirante) < NO_ALTO:
 		visitadas[info["id"] + ":alto"] = true
@@ -113,17 +116,24 @@ func _do_alto(info: Dictionary, p: Vector3) -> String:
 			return "Daqui de cima se vê longe. Tem uma terra enorme pro %s" % Ilhas.pra_que_lado(p, Vector3(outra["centro"].x, 0, outra["centro"].y))
 	return "Daqui de cima se vê longe: o mapa ganhou o mar em volta da %s" % info["nome"]
 
-var _abrindo := false
+# O que tem nesta coluna, como em Ilha.ponto, se ela é de uma ilha que ainda não foi levantada; 0 = não é. Assim quem viu de longe já vê a forma dela no mapa.
+func rascunho(x: int, z: int) -> int:
+	for info in Ilhas.lista(_semente):
+		var dentro := Vector2i(x, z) - (info["origem"] as Vector2i)
+		if prontas.has(info["id"]) or dentro.x < 0 or dentro.y < 0 or dentro.x >= info["lado"] or dentro.y >= info["lado"]:
+			continue
+		if not _rascunhos.has(info["id"]):
+			_rascunhos[info["id"]] = Ilha.new(info, _semente)
+		return _rascunhos[info["id"]].ponto(dentro.x, dentro.y)
+	return 0
 
 # A partida vai abrir: o que ela tem fora de casa precisa de chão antes. Quem chama é o Salvar.
 func preparar(sistemas: Dictionary) -> void:
-	_abrindo = true
 	var onde := Salvar.fora_de_casa(sistemas)
 	for info in Ilhas.lista(_semente):
 		var dela := Rect2(Vector2(info["origem"]), Vector2.ONE * info["lado"])
 		if onde.any(func(p: Array) -> bool: return dela.has_point(Vector2(p[0], p[2]))):
 			garantir(info["id"])
-	_abrindo = false
 
 func id_save() -> StringName:
 	return &"arquipelago"
@@ -138,5 +148,3 @@ func carregar(d: Dictionary) -> void:
 		visitadas[id] = true
 	for id: String in d.get("achados", []):
 		_achados[id] = true
-	for ilha: Ilha in prontas.values():  # a construção já voltou: o que falta é o baú de quem nunca teve
-		_por_baus(ilha)

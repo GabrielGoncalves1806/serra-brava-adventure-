@@ -34,7 +34,7 @@ void fragment() {
 	if (brilha > 0.5) {
 		chega = aparece;
 	}
-	float ar = brilha > 0.5 ? 0.5 * claro : mix(0.42, 0.80, smoothstep(90.0, 620.0, longe));  // o ar no meio do caminho
+	float ar = brilha > 0.5 ? 0.5 * claro : mix(0.38, 0.66, smoothstep(90.0, 620.0, longe));  // o ar no meio do caminho
 	vec3 corpo = brilha > 0.5 ? cor : cor * mix(0.13, 1.0, claro);
 	vec3 dia = mix(corpo, neblina, max(ar, 1.0 - chega));
 	ALBEDO = dia;

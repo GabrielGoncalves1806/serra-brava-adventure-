@@ -99,7 +99,25 @@ func _medir(x0: int, z0: int, lado: int) -> void:
 func _topo(x: int, z: int) -> int:
 	return _topos[x - _x0 + (z - _z0) * _lado]
 
+# Ilha que só se viu de longe: a forma e o bioma, sem árvore nem rio.
+func _de_longe(tem: int) -> Color:
+	if tem < 0:
+		return RASO.lerp(FUNDO, clampf((-tem - 1) / FUNDURA, 0.0, 1.0))
+	var y := tem & 255
+	var bioma := tem >> 8 & 15
+	var cor: Color = GRAMA * VisaoMundo.TINTAS[bioma]
+	if tem >> 12 != 0:
+		cor = CHAO.get(tem >> 12, PEDRA)
+	elif bioma != Terreno.Bioma.CAMPO:
+		cor = CHAO[Mundo.Bloco.LAMA] if bioma == Terreno.Bioma.PANTANO else COPAS["arvore_mata"].lightened(0.10) if bioma == Terreno.Bioma.MATA \
+			else CHAO[Mundo.Bloco.NEVE] if y - Mundo.NIVEL_AGUA >= Gerador.NEVE_DE else PEDRA
+	return cor.lerp(FUNDO, 0.18)
+
 func _cor(x: int, z: int) -> Color:
+	if Jogo.arquipelago != null and not Mundo.em_casa(x, z):
+		var tem := Jogo.arquipelago.rascunho(x, z)
+		if tem != 0:
+			return _de_longe(tem)
 	var y := _topo(x, z)
 	var feito := _construido(x, y, z)
 	if feito.a > 0.0:

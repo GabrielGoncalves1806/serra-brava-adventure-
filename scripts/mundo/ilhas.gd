@@ -9,12 +9,14 @@ const CASA := {"id": "casa", "nome": "Sua ilha", "centro": Vector2i(Mundo.MEIO, 
 # raio = até a praia, mais ou menos; lado = do quadrado dela, múltiplo de 16 e com mar em toda a beirada; longe = m entre o meio dela e o da ilha de casa
 const FORMAS := {
 	"farol": {"nome": "Ilha do Farol", "raio": 46.0, "lado": 128, "longe": 250.0},
+	"grande": {"nome": "Terra Grande", "raio": 214.0, "lado": 512, "longe": 543.06},
 }
 # Quem mora em cada ilha. Bicho manso: por bioma, como em Fauna.SORTEIO (sem o bioma, vale o de lá). lobo = quantos andam juntos de dia; 0 = não tem.
 # Inimigo novo: uma linha em cada ilha em que ele mora, e quem faz ele nascer pergunta Ilhas.mora("nome", onde).
 const MORAM := {
 	"casa": {"lobo": 3, "ogro": 1, "goblin": 1},
 	"farol": {"bichos": {Terreno.Bioma.MATA: ["coelho", "cervo"], Terreno.Bioma.CAMPO: ["coelho"]}},
+	"grande": {"lobo": 4, "goblin": 1, "bichos": {Terreno.Bioma.CAMPO: ["cervo", "cervo", "javali", "coelho"], Terreno.Bioma.MATA: ["cervo", "javali", "javali"]}},
 }
 
 static var _semente := -1
@@ -39,8 +41,10 @@ static func lista(semente: int) -> Array[Dictionary]:
 	_semente = semente
 	return nova
 
-# As pequenas ficam de frente pra um lado da ilha de casa: assim o quadrado delas nunca encosta no dela.
-static func _rumo(_id: String, quina: int, pro_lado: int, torce: float) -> Vector2:
+# A grande vai num canto do mundo; as pequenas, de frente pra um lado da ilha de casa. Assim nenhum quadrado encosta em outro.
+static func _rumo(id: String, quina: int, pro_lado: int, torce: float) -> Vector2:
+	if id == "grande":
+		return Vector2.from_angle((quina + 0.5) * PI / 2.0)
 	return Vector2.from_angle((quina + pro_lado) * PI / 2.0 + torce * 0.5)
 
 # A ilha em que p está, contando o mar em volta dela; {} = mar aberto.

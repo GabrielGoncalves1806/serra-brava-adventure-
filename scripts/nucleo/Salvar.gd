@@ -63,17 +63,21 @@ static func fora_de_casa(sistemas: Dictionary) -> Array:
 	onde.append_array(sistemas.get("drops", {}).get("itens", []).map(func(i: Array) -> Array: return i.slice(2, 5)))
 	onde.append_array(sistemas.get("pomar", {}).get("lista", []).map(func(pe: Array) -> Array: return [pe[1] + Mundo.MEIO, pe[2], pe[3] + Mundo.MEIO]))
 	onde.append_array(sistemas.get("barcos", {}).get("lista", []).map(func(b: Array) -> Array: return [b[0], 0, b[1]]))
+	onde.append_array(sistemas.get("tocas", {}).get("faltando", []).map(func(t: Array) -> Array: return [t[0] + Mundo.MEIO, t[1], t[2] + Mundo.MEIO]))
 	var mundo: Dictionary = sistemas.get("mundo", {})
 	var objetos: Dictionary = sistemas.get("objetos", {})
-	var indices: Array = objetos.get("removidos", []).map(func(par: Array) -> int: return int(par[0]))
-	indices.append_array(objetos.get("frutas", []).map(func(par: Array) -> int: return int(par[0])))
+	var fora: Array[int] = []  # índice de bloco ou de árvore: quase todos são de casa, e isto roda a cada vez que se salva
+	for lista: Array in [objetos.get("removidos", []), objetos.get("frutas", [])]:
+		for par: Array in lista:
+			if par[0] >= Mundo.CASA:
+				fora.append(int(par[0]))
 	for lista: Array in [mundo.get("diferencas", []), mundo.get("corrente", [])]:
 		for k in range(0, lista.size(), 2):
-			indices.append(int(lista[k]))
-	for i: int in indices:
-		if i >= Mundo.CASA:
-			var p := Mundo.lugar(i)
-			onde.append([p.x, p.y, p.z])
+			if lista[k] >= Mundo.CASA:
+				fora.append(int(lista[k]))
+	for i in fora:
+		var p := Mundo.lugar(i)
+		onde.append([p.x, p.y, p.z])
 	return onde.filter(func(p: Array) -> bool: return not Mundo.em_casa(floori(p[0]), floori(p[2])))
 
 # 0 = não tem save que dê pra usar.

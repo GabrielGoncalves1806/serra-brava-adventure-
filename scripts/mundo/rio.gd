@@ -9,10 +9,10 @@ const LADOS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vect
 # graus a partir do começo da serra, e metros até o centro. Os das pontas só dão a curva.
 const PONTOS := [[84, 78], [62, 60], [26, 31], [-8, 18], [-42, 42], [-60, 88], [-62, 142], [-62, 180]]
 
-static func cavar(t: Terreno) -> Dictionary:
-	var meio := Vector2(Terreno.MEIO, Terreno.MEIO)
+static func cavar(t: Terreno, por_onde := PONTOS) -> Dictionary:
+	var meio := Vector2(t.meio, t.meio)
 	var pontos := PackedVector2Array()
-	for p: Array in PONTOS:
+	for p: Array in por_onde:
 		pontos.append(meio + Vector2.from_angle(t.giro + t.sentido * deg_to_rad(p[0])) * p[1])
 	var caminho := PackedVector2Array()
 	for i in range(1, pontos.size() - 2):
@@ -26,9 +26,9 @@ static func cavar(t: Terreno) -> Dictionary:
 	for i in caminho.size():
 		var p := caminho[i]
 		var c := Vector2i(p.floor())
-		if c.x < 3 or c.y < 3 or c.x > Terreno.TAM - 4 or c.y > Terreno.TAM - 4:
+		if c.x < 3 or c.y < 3 or c.x > t.tam - 4 or c.y > t.tam - 4:
 			break
-		no_mar = no_mar + 1 if t.topo[c.x + c.y * Terreno.TAM] == 0 else 0
+		no_mar = no_mar + 1 if t.topo[c.x + c.y * t.tam] == 0 else 0
 		if no_mar > 12:
 			break
 		# só vira quando o outro eixo ganha com folga, pra correnteza não ziguezaguear na diagonal
@@ -39,7 +39,7 @@ static func cavar(t: Terreno) -> Dictionary:
 		for x in range(floori(p.x - raio), floori(p.x + raio) + 1):
 			for z in range(floori(p.y - raio), floori(p.y + raio) + 1):
 				var aqui := Vector2i(x, z)
-				if not leito.has(aqui) and Vector2(x + 0.5, z + 0.5).distance_to(p) <= raio and t.topo[x + z * Terreno.TAM] > 0:
+				if not leito.has(aqui) and Vector2(x + 0.5, z + 0.5).distance_to(p) <= raio and t.topo[x + z * t.tam] > 0:
 					leito[aqui] = Vector2i.ZERO if i == 0 else corre
 	return _so_o_ligado(leito, Vector2i(caminho[0].floor()))
 
@@ -56,25 +56,25 @@ static func _so_o_ligado(leito: Dictionary, nascente: Vector2i) -> Dictionary:
 	return ligado
 
 # Distância de cada coluna até a água do rio. Espalha a partir dela, cada uma lembrando de que bloco de água veio.
-static func margem(rio: Dictionary) -> PackedFloat32Array:
+static func margem(rio: Dictionary, tam := Terreno.TAM) -> PackedFloat32Array:
 	var longe := PackedFloat32Array()
-	longe.resize(Terreno.TAM * Terreno.TAM)
+	longe.resize(tam * tam)
 	longe.fill(Terreno.VALE)
 	var fila: Array[Vector2i] = []
 	var de: Array[Vector2i] = []
 	for c: Vector2i in rio:
-		longe[c.x + c.y * Terreno.TAM] = 0.0
+		longe[c.x + c.y * tam] = 0.0
 		fila.append(c)
 		de.append(c)
 	var k := 0
 	while k < fila.size():
 		for d in LADOS:
 			var v := fila[k] + d
-			if v.x < 0 or v.y < 0 or v.x >= Terreno.TAM or v.y >= Terreno.TAM:
+			if v.x < 0 or v.y < 0 or v.x >= tam or v.y >= tam:
 				continue
 			var ate := Vector2(v - de[k]).length()
-			if ate < longe[v.x + v.y * Terreno.TAM] - 0.001:
-				longe[v.x + v.y * Terreno.TAM] = ate
+			if ate < longe[v.x + v.y * tam] - 0.001:
+				longe[v.x + v.y * tam] = ate
 				fila.append(v)
 				de.append(de[k])
 		k += 1

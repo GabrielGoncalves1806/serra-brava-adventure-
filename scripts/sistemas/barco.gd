@@ -91,6 +91,7 @@ func _process(dt: float) -> void:
 		da_pra_descer = onde_descer() != null
 	if piloto == null and position.distance_squared_to(Jogo.jogador.corpo.position if Jogo.jogador != null else position) > Barcos.FAZ_ONDA * Barcos.FAZ_ONDA:
 		return
+	_mundo.sombrear(self, position)
 	var t := Jogo.tempo
 	_desenho.position.y = 0.035 * sin(t * 1.3 + position.x * 0.9) + 0.02 * sin(remada * TAU) * remando
 	_desenho.rotation = Vector3(0.022 * sin(t * 1.1 + position.z) - 0.012 * anda / RAPIDO, 0, 0.028 * sin(t * 0.9 + position.x))

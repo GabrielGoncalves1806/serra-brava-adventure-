@@ -2,7 +2,7 @@ extends Node3D
 class_name Horizonte
 # As ilhas vistas de longe: uma silhueta barata de cada uma, que aparece além de onde a neblina fecha. É o que chama pra atravessar o mar, e o que mostra o caminho de volta.
 
-const PASSO := {"farol": 2}      # m entre um ponto e outro; o resto usa PASSO_COMUM
+const PASSO := {"farol": 2, "grande": 11}      # m entre um ponto e outro; o resto usa PASSO_COMUM
 const PASSO_COMUM := 8
 const SAI_DE_CASA := [112.0, 150.0]  # m do meio: a ilha de casa só se vê de longe por quem saiu dela
 const CORES := {Terreno.Bioma.CAMPO: Color("#6f9a4e"), Terreno.Bioma.MATA: Color("#3f6b45"), Terreno.Bioma.SERRA: Color("#8f949c"), Terreno.Bioma.PANTANO: Color("#6b6b45")}
@@ -10,6 +10,7 @@ const NEVE := Color("#e6eef6")
 const PEDRA := Color("#83868d")
 const LUZ := Color(0.80, 0.93, 1.0, 0.0)  # sem alfa = brilha
 const TAMANHO_DA_LUZ := 1.7  # m: maior que o cristal, pra ser um ponto na tela do celular
+const ESTICA := 1.4       # a serra de longe é mais alta que a de verdade: senão a neve se perde no céu
 const COPA := {Terreno.Bioma.MATA: 3.5, Terreno.Bioma.CAMPO: 0.6}  # m: as árvores também fazem a silhueta
 
 var _nos: Dictionary = {}        # id -> MeshInstance3D
@@ -21,12 +22,13 @@ func montar(semente: int) -> void:
 	var de_casa := Terreno.da(semente)
 	var topo := de_casa.topo
 	var bioma := de_casa.bioma
+	var outras := Ilhas.lista(semente).duplicate()
 	var conta := func() -> void:
 		var casa := _desenhar(256, PASSO_COMUM, func(x: int, z: int) -> int:
 			var i := x + z * 256
 			return topo[i] + bioma[i] * 256 if topo[i] > 0 else -1)
 		var prontas := {"casa": casa}
-		for info in Ilhas.lista(semente):
+		for info: Dictionary in outras:
 			var ilha := Ilha.new(info, semente)
 			prontas[info["id"]] = _desenhar(info["lado"], PASSO.get(info["id"], PASSO_COMUM), ilha.ponto)
 			if ilha.farol() != Vector3.INF:
@@ -62,6 +64,10 @@ static func _desenhar(lado: int, passo: int, coluna: Callable) -> Malha:
 				cor = PEDRA
 			elif bioma == Terreno.Bioma.SERRA and y - Mundo.NIVEL_AGUA >= Gerador.NEVE_DE:
 				cor = NEVE
+			if bioma == Terreno.Bioma.SERRA and lado > 256:
+				altos.append(Mundo.NIVEL_AGUA + (y - Mundo.NIVEL_AGUA) * ESTICA)
+				cores.append(cor)
+				continue
 			altos.append(y + 1.0 + (0.0 if capa != 0 else COPA.get(bioma, 0.0) * (0.6 + 0.8 * Gerador._hash(3, x, z))))
 			cores.append(cor)
 	for z in n:

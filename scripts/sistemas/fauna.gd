@@ -136,7 +136,7 @@ func terra_de_lobo(p: Vector3) -> bool:
 
 # Lobo da noite que passou do que cabe de dia.
 func sobra(l: Lobo) -> bool:
-	return not Relogio.e_noite() and bichos.filter(func(a: Animal) -> bool: return a is Lobo).find(l) >= MATILHA
+	return not Relogio.e_noite() and bichos.filter(func(a: Animal) -> bool: return a is Lobo).find(l) >= maxi(MATILHA, Ilhas.mora("lobo", l.corpo.position))
 
 func _lobos() -> int:
 	return bichos.filter(func(a: Animal) -> bool: return a is Lobo).size()
@@ -151,7 +151,7 @@ func _nascer_bando(especie: String, primeiro: Variant = null) -> void:
 	if primeiro == null:
 		return
 	_bandos += 1
-	for i in 2 if especie == "javali" or especie == "lobo" and Relogio.dia() == 1 else sorte.randi_range(2, 3):
+	for i in 2 if especie == "javali" or especie == "lobo" and Relogio.dia() == 1 else sorte.randi_range(2, maxi(3, Ilhas.mora("lobo", primeiro)) if especie == "lobo" else 3):
 		var onde: Variant = primeiro if i == 0 else lugar(primeiro, 1.4, 3.6, 5.0, 10.0, 4.0, terra_de_lobo if especie == "lobo" else Callable())
 		if onde != null and bichos.size() - _lobos() < MAXIMO:
 			var a := criar(especie, onde)

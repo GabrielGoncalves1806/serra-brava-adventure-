@@ -17,18 +17,33 @@ var _aqui := PertoPrimeiro.NENHUM
 func montar(mundo: Mundo, semente: int, ocupadas: Dictionary, tudo := true) -> void:
 	_mundo = mundo
 	var c := Terreno.da(semente).cavernas
-	for p in c.pisos:
-		_no_chao(p, c, semente, ocupadas)
-	for p in c.tetos:
-		_no_teto(p, c, semente)
+	_por_chunk = achar(c, semente, ocupadas, Vector2i.ZERO)
 	for b: Dictionary in c.bocas:
-		_por_arco(b)
+		_por_arco(b, Vector2i.ZERO)
 	_fila.encher(_por_chunk.keys())
 	while tudo and _encher(_fila.proximo()):
 		pass
 	Eventos.bloco_mudou.connect(func(p: Vector3i) -> void:
 		if _nos.has(Mundo.pedaco(p.x, p.z)):
 			_fila.pedir(Mundo.pedaco(p.x, p.z)))
+
+# As cavernas de uma ilha nova.
+func somar(ilha: Ilha) -> void:
+	for j in ilha.janelas:
+		for c: Vector2i in j["enfeites"]:
+			_por_chunk.get_or_add(c, []).append_array(j["enfeites"][c])
+		_fila.encher(j["enfeites"].keys())
+		for b: Dictionary in j["cavernas"].bocas:
+			_por_arco(b, j["de"])
+
+# O que vai em cada pedaço: Vector2i -> [[malha, célula, apoio, Transform3D]]. Só faz conta. de = onde o plano da caverna começa no mundo.
+static func achar(c: Cavernas, semente: int, ocupadas: Dictionary, de: Vector2i) -> Dictionary:
+	var onde := {}
+	for p in c.pisos:
+		_no_chao(onde, p, c, semente, ocupadas, de)
+	for p in c.tetos:
+		_no_teto(onde, p, c, semente, de)
+	return onde
 
 func _process(_dt: float) -> void:
 	_encher(_fila.proximo(VE_ATE + Mundo.CHUNK))
@@ -41,32 +56,34 @@ func _process(_dt: float) -> void:
 		_nos.erase(c)
 		_fila.pedir(c)
 
-func _anotar(malha: int, celula: Vector3i, apoio: Vector3i, sorte: RandomNumberGenerator, cresce := Vector2(0.75, 1.3)) -> void:
+static func _anotar(em: Dictionary, de: Vector2i, malha: int, celula: Vector3i, apoio: Vector3i, sorte: RandomNumberGenerator, cresce := Vector2(0.75, 1.3)) -> void:
+	celula += Vector3i(de.x, 0, de.y)
+	apoio += Vector3i(de.x, 0, de.y)
 	var onde := Vector3(celula) + Vector3(sorte.randf_range(0.3, 0.7), 0.0 if apoio.y < celula.y else 1.0, sorte.randf_range(0.3, 0.7))
 	var base := Basis(Vector3.UP, sorte.randf() * TAU).scaled(Vector3.ONE * sorte.randf_range(cresce.x, cresce.y))
-	_por_chunk.get_or_add(Mundo.pedaco(celula.x, celula.z), []).append([malha, celula, apoio, Transform3D(base, onde)])
+	em.get_or_add(Mundo.pedaco(celula.x, celula.z), []).append([malha, celula, apoio, Transform3D(base, onde)])
 
-func _sorte(p: Vector3i, semente: int) -> RandomNumberGenerator:
+static func _sorte(p: Vector3i, semente: int) -> RandomNumberGenerator:
 	var s := RandomNumberGenerator.new()
 	s.seed = hash(p * 7 + Vector3i(semente, 3, semente))
 	return s
 
-func _no_chao(p: Vector3i, c: Cavernas, semente: int, ocupadas: Dictionary) -> void:
+static func _no_chao(em: Dictionary, p: Vector3i, c: Cavernas, semente: int, ocupadas: Dictionary, de: Vector2i) -> void:
 	var i := Mundo.indice(p)
 	var sorte := _sorte(p, semente)
 	var dado := sorte.randf()
 	if dado > 0.09 or ocupadas.has(i) or c.vazios.has(i - Cavernas.AREA):
 		return
 	if dado < 0.035 and c.encostado(i):
-		_anotar(COGUMELO, p, p + Vector3i.DOWN, sorte, Vector2(0.9, 1.6))
+		_anotar(em, de, COGUMELO, p, p + Vector3i.DOWN, sorte, Vector2(0.9, 1.6))
 	elif dado > 0.05 and (c.encostado(i) or c.na_sala(p) and dado > 0.075):
-		_anotar(CHAO if c.na_sala(p) else CHAO_BAIXO, p, p + Vector3i.DOWN, sorte)
+		_anotar(em, de, CHAO if c.na_sala(p) else CHAO_BAIXO, p, p + Vector3i.DOWN, sorte)
 
-func _no_teto(p: Vector3i, c: Cavernas, semente: int) -> void:
+static func _no_teto(em: Dictionary, p: Vector3i, c: Cavernas, semente: int, de: Vector2i) -> void:
 	var sorte := _sorte(p, semente)
 	if sorte.randf() > (0.10 if c.vazios.has(Mundo.indice(p) - 4 * Cavernas.AREA) else 0.045):
 		return
-	_anotar(TETO if c.vazios.has(Mundo.indice(p) - 4 * Cavernas.AREA) else TETO_BAIXO, p, p + Vector3i.UP, sorte)
+	_anotar(em, de, TETO if c.vazios.has(Mundo.indice(p) - 4 * Cavernas.AREA) else TETO_BAIXO, p, p + Vector3i.UP, sorte)
 
 # O que perdeu o apoio, ou ficou dentro de um bloco, não aparece.
 func _encher(c: Vector2i) -> bool:
@@ -111,9 +128,9 @@ func _luz(onde: Vector3) -> OmniLight3D:
 	return luz
 
 # Atravessado no caminho, com os pés no chão dos dois lados.
-func _por_arco(b: Dictionary) -> void:
+func _por_arco(b: Dictionary, de: Vector2i) -> void:
 	var rumo := Vector3(b["rumo"].x, 0, b["rumo"].y)
-	var meio := Vector3(b["pos"]) + Vector3(0.5, 0, 0.5) + rumo * 1.5
+	var meio := Vector3(b["pos"]) + Vector3(de.x + 0.5, 0, de.y + 0.5) + rumo * 1.5
 	var lado := rumo.cross(Vector3.UP) * VAO
 	var arco := MeshInstance3D.new()
 	arco.mesh = Modelos.malha("arco_pedra")

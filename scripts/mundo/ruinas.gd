@@ -26,11 +26,14 @@ var _t: Terreno
 var _sorte := RandomNumberGenerator.new()
 var _centro := Vector3i.ZERO
 var _giro := 0
+var _com_paginas := true             # o diário está inteiro na ilha de casa
 
-func _init(terreno: Terreno) -> void:
+# quais = os TIPOS que têm aqui
+func _init(terreno: Terreno, quais: Array = TIPOS.keys(), com_paginas := true) -> void:
 	_t = terreno
+	_com_paginas = com_paginas
 	_sorte.seed = hash(terreno.semente * 17 + 3)
-	for tipo: String in TIPOS:
+	for tipo: String in quais:
 		var onde := _achar_lugar(TIPOS[tipo])
 		if onde == Vector2i.ZERO:
 			push_warning("Ilha %d: sem lugar pra %s" % [_t.semente, tipo])
@@ -38,7 +41,8 @@ func _init(terreno: Terreno) -> void:
 		_aplainar(onde, TIPOS[tipo][1])
 		lista.append({"tipo": tipo, "pos": _centro, "raio": TIPOS[tipo][1]})
 		call("_" + tipo)
-	_no_fundo()
+	if com_paginas:
+		_no_fundo()
 
 # O lugar mais plano entre muitos sorteados, longe de boca, de rio e das outras.
 func _achar_lugar(info: Array) -> Vector2i:
@@ -107,6 +111,8 @@ func _bloco(x: int, y: int, z: int, id := Mundo.Bloco.RUINA) -> void:
 	blocos[p.x + p.z * TAM + p.y * AREA] = id
 
 func _objeto(tipo: String, x: int, y: int, z: int, vira := 0.0) -> void:
+	if not _com_paginas and tipo.begins_with("pagina_"):
+		return
 	objetos.append({"tipo": tipo, "pos": _em(x, y, z), "giro": _giro * PI / 2.0 + vira})
 
 # Bloco com a página em cima, na altura da mão.

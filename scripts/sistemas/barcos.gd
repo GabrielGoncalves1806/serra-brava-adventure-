@@ -86,7 +86,7 @@ func salvar() -> Dictionary:
 func carregar(d: Dictionary) -> void:
 	for b in lista:
 		if b.piloto != null:
-			b.piloto.barco = null
+			b.piloto.desembarcar(b.piloto.corpo.position)
 		b.queue_free()
 	lista.clear()
 	for b: Array in d.get("lista", []):

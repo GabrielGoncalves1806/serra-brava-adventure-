@@ -5,7 +5,8 @@ class_name Ilha
 
 const NIVEL := Mundo.NIVEL_AGUA
 const FUNDO := NIVEL - Ilhas.FUNDO   # y até onde é tudo rocha
-const PASSOS := [22.0, 10.0, 26.0, 8.0, 34.0, 19.0]  # m entre um sorteio e outro em cada ruído: morro, morrinho, costa, praia, divisa, pedreira
+# m entre um sorteio e outro em cada ruído: morro, morrinho, costa, praia, divisa, pedreira
+const PASSOS := {"farol": [22.0, 10.0, 26.0, 8.0, 34.0, 19.0], "grande": [30.0, 11.0, 70.0, 14.0, 48.0, 24.0]}
 const DEGRAU_DE_AREIA := 2.5  # m de mar pra cada bloco mais fundo
 
 # o Farol: uma torre de pedra antiga, com um caminho em caracol por fora até o topo
@@ -14,6 +15,18 @@ const LARGO := 3.0        # do caminho
 const VOLTAS := 2.35
 const ALTURA := 22.0
 const PE := 4.0           # degraus acima do mar em que ela começa
+
+# a Terra Grande: uma serra comprida de dois picos no meio; de um lado a mata, do outro o campo e o pântano
+const ALTO := 28.0        # degraus acima do mar, no máximo
+const SERRA := 62.0       # metade do comprimento da crista
+const MATA := [0.30, 2.85]        # rad, a partir de uma ponta da crista
+const PANTANO := [-2.95, -2.05]
+const RIOS := [[[40, 58], [42, 84], [36, 118], [45, 154], [40, 190], [45, 228], [43, 270], [43, 310]],
+	[[-140, 58], [-143, 84], [-149, 118], [-140, 152], [-147, 188], [-143, 226], [-143, 268], [-143, 308]]]  # [graus, m do meio], como em Rio.PONTOS
+# Cada caverna é planejada num quadrado do tamanho da ilha de casa, com 17 m de rocha inteira no meio: é ali que fica o terreiro de uma ruína grande.
+const CAVERNA_A := 112.0  # m do meio da ilha, uma na mata e outra no campo
+const RUINAS := [["casa", "torre", "acampamento"], ["templo", "acampamento"]]
+const TERREIRO := 13.0
 
 var info: Dictionary
 var semente := 0
@@ -24,20 +37,30 @@ var objetos: Dictionary = {}             # Mundo.indice -> {tipo, pos, giro}, co
 var por_chunk: Dictionary = {}           # Vector2i -> índices
 var baus: Array[Dictionary] = []         # {pos, giro, tem}
 var ruinas: Array[Vector2i] = []         # colunas em que tem bloco posto por cima do terreno
+var rio: Dictionary = {}                 # Vector2i do mundo -> Vector2i da correnteza
+var janelas: Array[Dictionary] = []      # as cavernas: {cavernas, de: onde o plano dela começa no mundo, semente, enfeites}
+var terreiros: Array[Dictionary] = []    # lugar guardado pra uma ruína grande: {pos: Vector3i, onde se pisa no meio, raio (chão plano), rocha (raio sem caverna embaixo), bioma}
 var mirante := Vector3.INF               # quem chega aqui vê o mundo em volta
 var _topo := PackedByteArray()
 var _bioma := PackedByteArray()
 var _capa := PackedByteArray()           # Bloco de cima, ou AR = o do bioma
 var _fundo := PackedByteArray()          # blocos de água, onde é mar
+var _margem := PackedFloat32Array()      # m até a água do rio; vazio = não tem rio
 var _blocos_a_mais: Dictionary = {}      # Vector3i local -> Bloco
 var _limpas: Dictionary = {}             # colunas em que nada nasce
+var _passos: Array = []
+var _cos := 1.0
+var _sin := 0.0
 var _dentes: Array[Vector3] = []         # x, z, altura das pedras em pé em volta do Farol
 
 func _init(qual: Dictionary, da_semente: int) -> void:
 	info = qual
 	semente = da_semente * 7 + hash(String(qual["id"])) % 10007
 	lado = qual["lado"]
+	_passos = PASSOS[qual["id"]]
 	origem = qual["origem"]
+	_cos = cos(qual["giro"])
+	_sin = sin(qual["giro"])
 	if info["id"] == "farol":
 		for k in 4:
 			var d := Vector2.from_angle(info["giro"] + k * 1.45 + Gerador._hash(semente, k, 1) * 0.7) * (18.0 + 12.0 * Gerador._hash(semente, k, 2))
@@ -46,7 +69,7 @@ func _init(qual: Dictionary, da_semente: int) -> void:
 # O que tem na coluna, de uma vez só: negativo = mar, com tantos blocos de fundo; senão topo + bioma * 256 + bloco de cima * 4096.
 # dx e dz contam do meio da ilha; de `a` a `f`, os ruídos de PASSOS.
 func _coluna(dx: float, dz: float, a: float, b: float, c: float, d: float, e: float, f: float) -> int:
-	return _farol(dx, dz, a, b, c, d, e, f)
+	return _farol(dx, dz, a, b, c, d, e, f) if _dentes.size() > 0 else _grande(dx, dz, a, b, c, d, e, f)
 
 static func _mar(ate_a_praia: float) -> int:
 	return -clampi(1 + int(-ate_a_praia / DEGRAU_DE_AREIA), 1, Ilhas.FUNDO)
@@ -73,11 +96,41 @@ func _farol(dx: float, dz: float, _a: float, b: float, c: float, d: float, _e: f
 	var bioma := Terreno.Bioma.MATA if praia > 9.0 + 5.0 * c and r > BASE + 1.0 else Terreno.Bioma.CAMPO  # na torre o ar é limpo
 	return NIVEL + int(alto) + bioma * 256 + capa * 4096
 
+func _grande(dx: float, dz: float, a: float, b: float, c: float, d: float, e: float, f: float) -> int:
+	var praia := minf((0.70 + 0.33 * c + 0.05 * d) * 240.0, 240.0) - sqrt(dx * dx + dz * dz)  # com baías e pontas
+	if praia <= 0.0:
+		return _mar(praia)
+	var ao_longo := dx * _cos + dz * _sin
+	var de_lado := dz * _cos - dx * _sin
+	var torto := de_lado + (e - 0.5) * 44.0
+	var fora := maxf(0.0, absf(ao_longo) - SERRA)
+	var sobe := (1.0 - smoothstep(8.0, 86.0, sqrt(fora * fora + torto * torto))) * smoothstep(0.0, 34.0, praia)
+	var alto := clampf((a * 0.7 + b * 0.3 - 0.22) * 10.0 + 1.0, 1.0, 6.9)
+	alto = minf(alto, 0.5 + praia * 0.2)  # praia rasa em volta toda: dá pra desembarcar em qualquer canto
+	var bioma := Terreno.Bioma.CAMPO
+	var volta := atan2(de_lado, ao_longo) + (e - 0.5) * 0.35
+	if volta > MATA[0] and volta < MATA[1] and praia > 9.0 + 9.0 * d:
+		bioma = Terreno.Bioma.MATA
+	elif volta > PANTANO[0] and volta < PANTANO[1]:
+		var r := sqrt(dx * dx + dz * dz)
+		var peso := smoothstep(0.0, 9.0, minf(volta - PANTANO[0], PANTANO[1] - volta) * r) * smoothstep(3.0, 12.0, praia)
+		alto = lerpf(alto, 0.4, peso)
+		if peso > 0.5:
+			bioma = Terreno.Bioma.PANTANO
+	var peso_da_serra := smoothstep(0.08, 0.24, sobe)
+	if peso_da_serra > 0.0:
+		var pico := 1.0 - smoothstep(0.0, 36.0, sqrt((ao_longo - 54.0) * (ao_longo - 54.0) + torto * torto))
+		var outro := 1.0 - smoothstep(0.0, 27.0, sqrt((ao_longo + 50.0) * (ao_longo + 50.0) + torto * torto))
+		alto = lerpf(alto, minf(4.0 + 19.0 * sobe * (0.36 + 0.64 * f) + 9.0 * pico + 6.0 * outro, ALTO), peso_da_serra)
+		if peso_da_serra > 0.5:
+			bioma = Terreno.Bioma.SERRA
+	return NIVEL + int(alto) + bioma * 256
+
 # De um ponto só, em coluna local. Pra quem desenha de longe.
 func ponto(x: int, z: int) -> int:
 	var r := PackedFloat32Array()
-	for k in PASSOS.size():
-		r.append(Gerador._noise(semente + k * 40, x / PASSOS[k], z / PASSOS[k]))
+	for k in _passos.size():
+		r.append(Gerador._noise(semente + k * 40, x / _passos[k], z / _passos[k]))
 	return _coluna(x + 0.5 - lado / 2.0, z + 0.5 - lado / 2.0, r[0], r[1], r[2], r[3], r[4], r[5])
 
 # Onde, em blocos contando da origem, brilha de noite o que se vê de longe; INF = nada.
@@ -86,6 +139,11 @@ func farol() -> Vector3:
 
 func levantar() -> Ilha:
 	_relevo()
+	if info["id"] == "grande":
+		_correr_rios()
+		_guardar_terreiros()
+		for k in terreiros.size():
+			_abrir_caverna(k)
 	_enfeitar()
 	_por_blocos()
 	_plantar()
@@ -93,8 +151,8 @@ func levantar() -> Ilha:
 
 func _relevo() -> void:
 	var r: Array[PackedFloat32Array] = []
-	for k in PASSOS.size():
-		r.append(Ruido.mapa(semente + k * 40, PASSOS[k], lado))
+	for k in _passos.size():
+		r.append(Ruido.mapa(semente + k * 40, _passos[k], lado))
 	for m: PackedByteArray in [_topo, _bioma, _capa, _fundo]:
 		m.resize(lado * lado)
 	var meio := lado / 2.0
@@ -109,6 +167,122 @@ func _relevo() -> void:
 				_topo[i] = tem & 255
 				_bioma[i] = tem >> 8 & 15
 				_capa[i] = tem >> 12
+
+# Já está no mundo: larga o rascunho, que na Terra Grande pesa mais que ela.
+func esquecer() -> void:
+	janelas.clear()
+	objetos = {}
+	por_chunk = {}
+	_blocos_a_mais.clear()
+	_limpas.clear()
+	for m: PackedByteArray in [_capa, _fundo]:
+		m.clear()
+	_margem.clear()
+
+# O mesmo rio da ilha de casa: nasce no pé da serra, rebaixa o vale em volta e deságua no mar. E as poças do pântano.
+func _correr_rios() -> void:
+	var t := Terreno.new()
+	t.semente = semente
+	t.tam = lado
+	t.meio = lado / 2
+	t.giro = info["giro"]
+	t.topo = _topo
+	var leito := {}
+	for por_onde: Array in RIOS:
+		leito.merge(Rio.cavar(t, por_onde))
+	_margem = Rio.margem(leito, lado)
+	for c: Vector2i in leito:
+		rio[c + origem] = leito[c]
+	var poca := Ruido.mapa(semente + 611, 7.0, lado)
+	for i in lado * lado:
+		if _topo[i] == 0:
+			continue
+		if _margem[i] == 0.0:
+			_topo[i] = 0
+			_fundo[i] = 1
+		elif _margem[i] < Terreno.VALE:
+			_topo[i] = mini(_topo[i], NIVEL + maxi(0, ceili(_margem[i] - Terreno.MARGEM_PLANA)))
+		if _bioma[i] == Terreno.Bioma.PANTANO and _topo[i] == NIVEL and _margem[i] > 2.0 and poca[i] > 0.62:
+			_topo[i] = 0
+			_fundo[i] = 1
+
+# Dois chãos planos, um na mata e um no campo, com rocha inteira embaixo. Umas pedras em pé dizem que já teve alguma coisa ali.
+func _guardar_terreiros() -> void:
+	for k in 2:
+		var pra := Vector2.from_angle(info["giro"] + (PI / 2.0 if k == 0 else -PI / 2.0)) * CAVERNA_A
+		var c := Vector2i(lado / 2 + roundi(pra.x), lado / 2 + roundi(pra.y))
+		var y := maxi(_topo[c.x + c.y * lado], NIVEL + 1)
+		for x in range(-30, 31):
+			for z in range(-30, 31):
+				var r := Vector2(x, z).length()
+				var i := c.x + x + (c.y + z) * lado
+				if r <= TERREIRO:
+					_topo[i] = y
+					_limpas[i] = true
+				elif _topo[i] > 0:  # a rampa em volta, pra ninguém ficar preso
+					_topo[i] = clampi(_topo[i], y - ceili(r - TERREIRO), y + ceili(r - TERREIRO))
+		terreiros.append({"pos": Vector3i(origem.x + c.x, y + 1, origem.y + c.y), "raio": TERREIRO, "rocha": Cavernas.LONGE_DO_COMECO, "bioma": _bioma[c.x + c.y * lado]})
+		for n in 7:
+			var d := Vector2.from_angle(n * TAU / 7.0) * 10.0
+			_por_objeto(["menir", "menir_2", "coluna_quebrada"][n % 3], Vector3i(c.x + roundi(d.x), y + 1, c.y + roundi(d.y)), atan2(-d.x, -d.y))
+
+# Planeja a caverna, os filões e as ruínas num quadrado igual ao da ilha de casa, e traz pra cá.
+func _abrir_caverna(k: int) -> void:
+	var n := Terreno.TAM
+	var meio: Vector3i = terreiros[k]["pos"]
+	var de := Vector2i(meio.x - origem.x, meio.z - origem.y) - Vector2i.ONE * Terreno.MEIO
+	var t := Terreno.new()
+	t.semente = semente + 17 + k * 31
+	for z in n:
+		var i := de.x + (de.y + z) * lado
+		t.topo.append_array(_topo.slice(i, i + n))
+		t.bioma.append_array(_bioma.slice(i, i + n))
+		t.margem.append_array(_margem.slice(i, i + n))
+	var sem_boca := t.topo.duplicate()
+	for vez in 10:  # quase sempre a primeira serve
+		t.topo = sem_boca.duplicate()
+		t.cavernas = Cavernas.new(t, vez)
+		if t.cavernas.inteira():
+			break
+	t.ruinas = Ruinas.new(t, RUINAS[k], false)
+	for z in n:
+		for x in n:
+			_topo[de.x + x + (de.y + z) * lado] = t.topo[x + z * n]
+	for i: int in t.cavernas.vazios:
+		_blocos_a_mais[_do_plano(i, de)] = Mundo.Bloco.AR
+	for i: int in t.ruinas.blocos:
+		var p := _do_plano(i, de)
+		_blocos_a_mais[p] = t.ruinas.blocos[i]
+		ruinas.append(origem + Vector2i(p.x, p.z))
+	var minerio := Filoes.achar(t)
+	for i: int in minerio:
+		_blocos_a_mais[_do_plano(i, de)] = minerio[i]
+	for i: int in t.cavernas.rampas.keys() + t.cavernas.limpas.keys():
+		_limpas[de.x + i % n + (de.y + i / n) * lado] = true
+	var achados := []
+	Gerador._encher_cavernas(t.semente, t, achados)
+	var ocupadas := {}
+	for o: Dictionary in achados + t.ruinas.objetos:
+		var p: Vector3i = o["pos"]
+		ocupadas[Mundo.indice(p)] = true
+		_por_objeto(_mais_rico(o["tipo"], p), p + Vector3i(de.x, 0, de.y), o.get("giro", INF))
+	for b: Dictionary in t.ruinas.baus:
+		var tem := {}
+		for id: String in b["tem"]:
+			tem[id] = b["tem"][id] * 2
+		baus.append({"pos": b["pos"] + Vector3i(origem.x + de.x, 0, origem.y + de.y), "giro": b["giro"], "tem": tem})
+	janelas.append({"cavernas": t.cavernas, "de": origem + de, "semente": t.semente, "enfeites": Grutas.achar(t.cavernas, t.semente, ocupadas, origem + de)})
+
+static func _do_plano(i: int, de: Vector2i) -> Vector3i:
+	return Vector3i(i % Terreno.TAM + de.x, i / (Terreno.TAM * Terreno.TAM), i / Terreno.TAM % Terreno.TAM + de.y)
+
+# Longe de casa o minério é melhor: não tem veio pobre, e metade dos comuns é rico.
+func _mais_rico(tipo: String, p: Vector3i) -> String:
+	if not tipo.begins_with("veio_") or tipo == "veio_carvao" or tipo.ends_with("_rico"):
+		return tipo
+	if tipo.ends_with("_pobre"):
+		return tipo.trim_suffix("_pobre")
+	return tipo + "_rico" if Gerador._hash(semente + p.y, p.x + 100, p.z + 300) < 0.5 else tipo
 
 # O que alguém deixou lá.
 func _enfeitar() -> void:
@@ -152,20 +326,22 @@ func _por_objeto(tipo: String, local: Vector3i, giro := INF) -> void:
 func _por_blocos() -> void:
 	var camada := lado * lado
 	var blocos := PackedByteArray()
-	blocos.resize(camada * (FUNDO + 1))
+	blocos.resize(camada * NIVEL)
 	blocos.fill(Mundo.Bloco.PEDRA)
 	blocos.resize(camada * Mundo.TAM.y)  # o que cresce vem AR
 	for i in camada:
 		var y := _topo[i]
 		if y == 0:
-			for k in range(FUNDO + 1, NIVEL + 1):
-				blocos[i + k * camada] = Mundo.Bloco.AGUA if k > NIVEL - _fundo[i] else Mundo.Bloco.PEDRA
+			for k in range(NIVEL - _fundo[i] + 1, NIVEL + 1):
+				blocos[i + k * camada] = Mundo.Bloco.AGUA
 			continue
+		for k in range(y + 1, NIVEL):  # rampa de caverna
+			blocos[i + k * camada] = Mundo.Bloco.AR
 		var capa := Gerador._capa(_bioma[i], y - NIVEL, i) if _capa[i] == Mundo.Bloco.AR else Vector2i(_capa[i], Mundo.Bloco.PEDRA)
 		var obra := _capa[i] == Mundo.Bloco.RUINA
 		if obra:
 			capa.y = Mundo.Bloco.RUINA
-		for k in range(FUNDO + 1, y - 2):
+		for k in range(NIVEL, y - 2):
 			blocos[i + k * camada] = Mundo.Bloco.RUINA if obra and k > NIVEL + 1 else Mundo.Bloco.PEDRA
 		blocos[i + (y - 2) * camada] = capa.y
 		blocos[i + (y - 1) * camada] = capa.y
@@ -176,13 +352,14 @@ func _por_blocos() -> void:
 	trecho.blocos = blocos
 	trecho.topo = _topo
 	trecho.bioma = _bioma
+	trecho.rio = rio
 
 func _plantar() -> void:
 	for z in lado:
 		for x in lado:
 			var i := x + z * lado
 			var y := _topo[i]
-			if y == 0 or _capa[i] != Mundo.Bloco.AR or _limpas.has(i):
+			if y == 0 or _capa[i] != Mundo.Bloco.AR or _limpas.has(i) or not _margem.is_empty() and _margem[i] < Gerador.LONGE_DO_RIO:
 				continue
 			var planta: Array = Gerador.NATUREZA[_bioma[i]]
 			if Gerador._hash(semente, x + 500, z + 500) < planta[0]:

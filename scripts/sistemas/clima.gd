@@ -16,7 +16,7 @@ const NEVANDO := {"sol": 0.85, "ambiente": 1.05, "de": 14.0, "ate": 105.0, "tom"
 const EMBAIXO := {"de": 3.0, "ate": 42.0, "tom": Color("#040509")}
 const AVISOS := {
 	Terreno.Bioma.MATA: ["mata", "Mata fechada. Aqui tem lobo até de dia"],
-	Terreno.Bioma.SERRA: ["serra", "Serra. O ferro está aqui, e lá em cima faz frio"],
+	Terreno.Bioma.SERRA: ["serra", "Serra. Lá em cima faz frio"],
 	Terreno.Bioma.PANTANO: ["pantano", "Pântano. Procure a flor que brilha"],
 }
 
@@ -104,7 +104,8 @@ func passar(dt: float) -> void:
 	puxa = lerpf(puxa, lerpf(alvo["puxa"], NEVANDO["puxa"], frio), k)
 	_ha = _ha + dt if aqui == _bioma else 0.0
 	_bioma = aqui
-	if _ha > 1.5 and embaixo < 0.5 and AVISOS.has(aqui) and Jogo.progressao != null and not Jogo.progressao.feito("viu:" + AVISOS[aqui][0]):
+	if _ha > 1.5 and embaixo < 0.5 and AVISOS.has(aqui) and Jogo.progressao != null and not Jogo.progressao.feito("viu:" + AVISOS[aqui][0]) \
+			and (aqui != Terreno.Bioma.MATA or Ilhas.mora("lobo", Jogo.jogador.corpo.position) > 0):
 		Jogo.progressao.marcar("viu:" + AVISOS[aqui][0])
 		Eventos.aviso.emit(AVISOS[aqui][1])
 

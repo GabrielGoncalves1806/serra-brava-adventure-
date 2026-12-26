@@ -92,6 +92,8 @@ func _ready() -> void:
 	Jogo.arquipelago = Arquipelago.new()  # depois da construção e da fábrica: põe os baús que ainda faltam
 	Jogo.arquipelago.montar(visao, objetos, Jogo.semente)
 	add_child(Jogo.arquipelago)
+	Jogo.arquipelago.chegou.connect(grutas.somar)
+	Jogo.arquipelago.chegou.connect(Jogo.tocas.somar)
 	ao_longe = Horizonte.new()
 	ao_longe.montar(Jogo.semente)
 	add_child(ao_longe)

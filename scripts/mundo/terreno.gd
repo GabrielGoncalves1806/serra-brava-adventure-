@@ -18,6 +18,8 @@ const VALE := 28              # até onde o rio rebaixa o terreno
 static var _ultimo: Terreno
 
 var semente := 0
+var tam := TAM                    # do lado; só a ilha grande, na hora de cavar o rio, tem outro
+var meio := MEIO
 var topo := PackedByteArray()     # y do bloco de cima; 0 = água
 var bioma := PackedByteArray()
 var rio: Dictionary = {}          # Vector2i -> Vector2i da correnteza (ZERO = nascente)

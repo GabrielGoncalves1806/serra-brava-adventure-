@@ -42,7 +42,13 @@ func montar(mundo: Mundo, objetos: Objetos) -> void:
 	_objetos = objetos
 	add_to_group("persistente")
 	Modelos.partes("goblin")  # monta o corpo agora, e não na hora em que aparecem
-	_das_cavernas()
+	_das_cavernas(Terreno.da(Jogo.semente).cavernas, Jogo.semente, Vector2i.ZERO)
+
+# As de uma ilha nova.
+func somar(ilha: Ilha) -> void:
+	if Ilhas.MORAM[ilha.info["id"]].get("goblin", 0) > 0:
+		for j in ilha.janelas:
+			_das_cavernas(j["cavernas"], j["semente"], j["de"])
 
 # Mais um lugar com bando: o meio da sala, no chão, e o raio dela.
 func morar(lugar: Vector3, raio: float, quantos: int) -> void:
@@ -54,18 +60,17 @@ func morar(lugar: Vector3, raio: float, quantos: int) -> void:
 	t.casa = _livre_perto(lugar)
 	lista.append(t)
 
-# As mesmas sempre na mesma ilha.
-func _das_cavernas() -> void:
-	var c := Terreno.da(Jogo.semente).cavernas
+# As mesmas sempre na mesma ilha. de = onde o plano da caverna começa no mundo.
+func _das_cavernas(c: Cavernas, semente: int, de: Vector2i) -> void:
 	var sorte := RandomNumberGenerator.new()
-	sorte.seed = hash(Jogo.semente * 97 + 3)
+	sorte.seed = hash(semente * 97 + 3)
 	for andar in c.salas.size():
 		for s: Dictionary in c.salas[andar]:
 			var mora: bool = sorte.randf() < PARTE[andar]
 			var quantos := 3 if andar == 0 else sorte.randi_range(3, 4)
 			var na_entrada: bool = c.bocas.any(func(b: Dictionary) -> bool: return Fauna._distancia(Vector3(b["pos"]), s["pos"]) < LONGE_DA_BOCA[andar])
 			if mora and not na_entrada:
-				morar(s["pos"], s["raio"], quantos)
+				morar((s["pos"] as Vector3) + Vector3(de.x, 0, de.y), s["raio"], quantos)
 
 func _physics_process(dt: float) -> void:
 	_olha_em -= dt
