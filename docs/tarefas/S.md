@@ -39,3 +39,16 @@ Fazer:
 - A luz da tocha sai de onde ela aparece.
 Na mão: bata, coloque, coma e troque de item na 1ª pessoa, no campo e na caverna.
 Não fazer: mão esquerda, pernas, mudar tempo ou dano do golpe.
+
+## S5 Cópia da partida antes da versão nova
+Pedido em 25/12/2026: a partida do celular só existe no aparelho, e versão nova do jogo abre e grava por cima dela.
+Ler: CONTRATOS §Autoloads.
+Teste: `tests/test_copia_da_partida.gd`
+Pode mexer: `scripts/nucleo/Salvar.gd`
+Fazer:
+- O save guarda em `jogo` a versão que o gravou, que é `application/config/version`. No projeto ela fica vazia; quem faz o APK carimba com o commit.
+- Ao carregar uma partida gravada por outra versão, copia o arquivo como estava pra `<nome>.antes`, ao lado, antes de qualquer gravação. Uma cópia por partida, a da última troca de versão.
+- A cópia não aparece na lista de partidas. Sem versão (editor e testes), não copia nada.
+- Não deu pra copiar: avisa, e o jogo abre assim mesmo.
+Pronto quando: o teste passa.
+Não fazer: tela pra voltar pra cópia, mais de uma cópia, mudar `VERSAO`.

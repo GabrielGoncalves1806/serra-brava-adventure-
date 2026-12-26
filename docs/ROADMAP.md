@@ -75,6 +75,7 @@ Por causa do co-op: a conta de energia, máquina e esteira fica num lugar só, s
 - [x] (S2) Item preso no mouse, como no Minecraft.
 - [x] (S3) Inventário bonito, barra rápida que se vê, interface que cresce com a janela.
 - [x] (S4) Mão e ferramenta na primeira pessoa, com animação. **Falta o teste na mão do dono.**
+- [x] (S5) Cópia da partida antes da versão nova.
 
 ## Celular (pedido em 25/12/2026; tarefas em `tarefas/D.md`)
 - [x] (D1) Dedo na tela: direcional, botão que muda com o item, vários dedos.
