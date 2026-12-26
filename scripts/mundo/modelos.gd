@@ -17,14 +17,6 @@ const ITENS := {
 	"semente_milho": ["semente", {"fita": "#f2bd2c", "grao": "#ffdc6b"}],
 	"assada": ["carne", {"carne": "#8b4a29", "gordura": "#c98c56"}],
 	"ui_calor": ["chama", {}],
-	"machado1": ["machado_pedra", {"metal": "#84786a"}],
-	"machado2": ["machado_pedra", {"cabo": "#7d4f2e", "metal": "#b9c0c6"}],
-	"machado3": ["machado_metal", {"metal": "#dd7a35", "metal_claro": "#ffb47c"}],
-	"machado4": ["machado_metal", {}],
-	"picareta1": ["picareta_pedra", {"metal": "#84786a"}],
-	"picareta2": ["picareta_pedra", {"cabo": "#7d4f2e", "metal": "#b9c0c6"}],
-	"picareta3": ["picareta_metal", {"metal": "#dd7a35", "metal_claro": "#ffb47c"}],
-	"picareta4": ["picareta_metal", {}],
 }
 
 const CUBINHOS := 7.0  # da maior medida, na versão de longe

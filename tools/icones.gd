@@ -6,6 +6,7 @@ const LADO := 128
 const FINO := 4  # fotografa maior e encolhe, pra borda sair lisa
 const DE_LADO := Vector3(0.75, 0.62, 1.0)  # de onde a câmera olha
 const FERRAMENTA := Vector3(0.25, 0.12, 1.0)
+const ENXADA := Vector3(1.0, 0.2, 0.9)  # de frente, a pá dela fica de quina
 
 func _ready() -> void:
 	var tela := SubViewport.new()
@@ -33,7 +34,8 @@ func _ready() -> void:
 	for id: String in Dados.itens.keys() + ["ui_vida", "ui_folego", "ui_calor"]:
 		item.mesh = Modelos.item(StringName(id))
 		var ferramenta: bool = Dados.item(StringName(id)).get("tool", "shield") != "shield"  # escudo não vai deitado
-		_enquadrar(camera, item.mesh, FERRAMENTA if ferramenta or id.begins_with("ui_") else DE_LADO, -PI / 4.0 if ferramenta else 0.0)
+		var de := FERRAMENTA if ferramenta or id.begins_with("ui_") else DE_LADO
+		_enquadrar(camera, item.mesh, ENXADA if id == "enxada" else de, -PI / 4.0 if ferramenta else 0.0)
 		for i in 3:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw

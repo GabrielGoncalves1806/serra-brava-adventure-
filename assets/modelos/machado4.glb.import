@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cettl5oqm65c8"
-path="res://.godot/imported/machado_pedra.glb-3729b2c51d958e2a43f40552414ddee7.scn"
+uid="uid://uilofa6j3clj"
+path="res://.godot/imported/machado4.glb-9fe0c91f7fd1f3899b3b6ff3ba2d1f51.scn"
 
 [deps]
 
-source_file="res://assets/modelos/machado_pedra.glb"
-dest_files=["res://.godot/imported/machado_pedra.glb-3729b2c51d958e2a43f40552414ddee7.scn"]
+source_file="res://assets/modelos/machado4.glb"
+dest_files=["res://.godot/imported/machado4.glb-9fe0c91f7fd1f3899b3b6ff3ba2d1f51.scn"]
 
 [params]
 

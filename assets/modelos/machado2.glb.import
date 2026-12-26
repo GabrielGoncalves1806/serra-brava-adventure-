@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c80mmw72fr8nw"
-path="res://.godot/imported/machado_metal.glb-9b957243504e6048af74c4c16a40a7d1.scn"
+uid="uid://dwc858lxnepj2"
+path="res://.godot/imported/machado2.glb-de43940c1d89c3c5267d39ed1706f61b.scn"
 
 [deps]
 
-source_file="res://assets/modelos/machado_metal.glb"
-dest_files=["res://.godot/imported/machado_metal.glb-9b957243504e6048af74c4c16a40a7d1.scn"]
+source_file="res://assets/modelos/machado2.glb"
+dest_files=["res://.godot/imported/machado2.glb-de43940c1d89c3c5267d39ed1706f61b.scn"]
 
 [params]
 
