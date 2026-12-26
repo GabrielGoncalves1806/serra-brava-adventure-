@@ -27,6 +27,7 @@ func _limpar() -> void:
 
 func _passar(segundos: float) -> void:
 	for i in int(segundos / DT):
+		Jogo.tempo += DT
 		t._physics_process(DT)
 
 func _goblins() -> Array:
@@ -97,13 +98,13 @@ func test_de_outro_andar_ou_de_longe_ninguem_nasce() -> bool:
 	_montar()
 	var toca := _fundo()
 	Jogo.jogador._pular_pra(Vector3(toca.lugar.x, Jogo.mundo.altura(int(toca.lugar.x), int(toca.lugar.z)), toca.lugar.z))
-	_passar(2.0)
+	_passar(4.0)
 	var em_cima := _goblins().size()
 	Jogo.jogador._pular_pra(_ao_lado(toca))
-	_passar(2.0)
+	_passar(4.0)
 	var perto := toca.bichos.size()
 	Jogo.jogador._pular_pra(Jogo.mundo.comeco())
-	_passar(2.0)
+	_passar(4.0)
 	var certo := em_cima == 0 and perto == toca.quantos and _goblins().is_empty() and toca.vivos == toca.quantos
 	if not certo:
 		print("em cima ", em_cima, ", perto ", perto, ", depois ", _goblins().size())
@@ -118,10 +119,10 @@ func test_luz_acesa_ou_construcao_na_sala_impede() -> bool:
 		var lado := _ao_lado(toca)
 		Jogo.jogador._pular_pra(lado)
 		Jogo.construcao.colocar(id, Vector3i(toca.meio().floor()), 0)
-		_passar(2.0)
+		_passar(4.0)
 		var com := toca.bichos.size()
 		(Jogo.construcao.em(Vector3i(toca.meio().floor())) as Estrutura).destruido.emit(Jogo.construcao.em(Vector3i(toca.meio().floor())))
-		_passar(2.0)
+		_passar(4.0)
 		if com != 0 or toca.bichos.size() != toca.quantos:
 			print(id, ": com ela ", com, ", sem ela ", toca.bichos.size())
 			certo = false
@@ -133,25 +134,25 @@ func test_quem_caiu_demora_a_voltar_e_o_save_lembra() -> bool:
 	var toca := _fundo()
 	var lado := _ao_lado(toca)
 	Jogo.jogador._pular_pra(lado)
-	_passar(2.0)
+	_passar(4.0)
 	var avisos := []
 	var ouve := func(texto: String) -> void: avisos.append(texto)
 	Eventos.aviso.connect(ouve)
 	for g: Goblin in toca.bichos.duplicate():
 		g.apanhar(99.0, lado)
 	Eventos.aviso.disconnect(ouve)
-	_passar(2.0)
+	_passar(4.0)
 	var vazia := toca.bichos.is_empty() and toca.vivos == 0
 	var falou := avisos.any(func(texto: String) -> bool: return "tocha" in texto)
 	var guardado: Dictionary = JSON.parse_string(JSON.stringify(t.salvar()))
 	t.carregar({})  # partida de antes das tocas: todas cheias
-	_passar(2.0)
+	_passar(4.0)
 	var antiga := _fundo().bichos.size() == _fundo().quantos
 	t.carregar(guardado)
-	_passar(2.0)
+	_passar(4.0)
 	var lembra := _fundo().vivos == 0 and _fundo().bichos.is_empty()
 	Jogo.tempo += float(Dados.const_("dia_segundos")) * (Tocas.DIAS + 0.1)
-	_passar(2.0)
+	_passar(4.0)
 	var voltou := _fundo().bichos.size() == _fundo().quantos
 	var certo := vazia and falou and antiga and lembra and voltou and Tocas.DIAS >= 2
 	if not certo:
@@ -172,7 +173,7 @@ func test_serve_pra_sala_de_ruina() -> bool:
 	t.lista.clear()
 	t.morar(Trilha.meio(o), 5.0, 3)
 	Jogo.jogador._pular_pra(Trilha.meio(o + Vector3i(18, 0, 0)))
-	_passar(2.0)
+	_passar(4.0)
 	var certo := t.lista[0].bichos.size() == 3 and t.lista[0].bichos.all(func(g: Goblin) -> bool: return absi(int(g.corpo.position.x) - 150) < 6 and absf(g.corpo.position.y - y) < 0.1)
 	for g: Goblin in t.lista[0].bichos.duplicate():
 		Jogo.fauna.sumir(g)
@@ -182,7 +183,33 @@ func test_serve_pra_sala_de_ruina() -> bool:
 				Jogo.mundo.definir_bloco(o + Vector3i(x, h, z), Mundo.Bloco.AR)
 	t.lista.clear()
 	t.morar(Trilha.meio(o), 2.5, 3)
-	_passar(2.0)
+	_passar(4.0)
 	certo = certo and t.lista[0].bichos.is_empty()
+	_limpar()
+	return certo
+
+# Túnel reto de 32 m até a sala: ele enxergaria o meio dela, se não fosse escuro. O bando está lá quando ele chega.
+func test_tunel_reto_e_comprido_nao_deixa_a_sala_vazia() -> bool:
+	_montar()
+	var o := Vector3i(128, 8, 128)  # embaixo do começo nunca tem caverna
+	for x in range(-6, 7):
+		for z in range(-6, 7):
+			for h in 4:
+				Jogo.mundo.definir_bloco(o + Vector3i(x, h, z), Mundo.Bloco.AR)
+	for x in range(6, 36):
+		for z in range(-1, 2):
+			for h in 3:
+				Jogo.mundo.definir_bloco(o + Vector3i(x, h, z), Mundo.Bloco.AR)
+			Jogo.mundo.definir_bloco(o + Vector3i(x, -1, z), Mundo.Bloco.PEDRA)
+	t.lista.clear()
+	t.morar(Trilha.meio(o), 5.5, 4)
+	Jogo.jogador._pular_pra(Trilha.meio(o + Vector3i(14, 0, 0)))
+	_passar(4.0)
+	var na_cara := t.lista[0].bichos.size()
+	Jogo.jogador._pular_pra(Trilha.meio(o + Vector3i(32, 0, 0)))
+	_passar(4.0)
+	var certo := na_cara == 0 and t.lista[0].bichos.size() == 4
+	if not certo:
+		print("a 14 m ", na_cara, ", a 32 m ", t.lista[0].bichos.size())
 	_limpar()
 	return certo

@@ -705,13 +705,14 @@ Não fazer: a ruína, marcador no mapa, goblin fora da caverna.
 ## L46 A luta com o bando, acertada jogando
 Um boneco que joga de verdade derrubou o bando em 4 segundos, porque eles ficavam presos na parede da sala; e o vídeo mostrou coisa que o teste não vê.
 Ler: CONTRATOS §Atencao, §Ataque.
-Teste: `tests/test_goblin.gd`, `tests/test_dica_da_caverna.gd`
+Teste: `tests/test_goblin.gd`, `tests/test_dica_da_caverna.gd`, `tests/test_tocas.gd`
 Pode mexer: `scripts/sistemas/goblin.gd`, `scripts/sistemas/pose_de_goblin.gd`, `scripts/sistemas/tocas.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/ataque.gd`, `scripts/ui/dicas.gd`, `data/constantes.json`
 Fazer:
 - Quem recua escorrega pela parede em vez de parar nela, e já recua quando está só encarando.
 - Covarde: vai bater quem está pelas costas da pessoa, se houver algum. Metade rodeia por um lado, metade pelo outro.
 - Quem leva pancada escapa na hora, sem ficar de guarda aberta. A faca pula de mais longe que o alcance da espada.
 - Encolhido, dá pra ver a cara dele. O fogo da sala clareia um pouco mais.
+- Nascer e fugir sem engasgo: procura lugar só até achar o bastante, e uma tentativa a cada 3 s. Túnel reto comprido não impede a sala de encher.
 - A dica da fumaça da serra não aparece embaixo da terra.
 Pronto quando: os testes passam, e o boneco leva de 6 a 25 segundos com a espada de cobre.
 Na mão: lute de costas pra parede, e depois no meio da sala.
