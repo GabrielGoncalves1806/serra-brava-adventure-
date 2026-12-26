@@ -10,6 +10,8 @@ uniform float fim = 400.0;     // da câmera
 uniform float claro = 1.0;     // 0 = noite
 uniform float aparece = 1.0;
 
+const float CRISTAL = 34.0;    // m: daqui pra perto a luz do farol é a do cristal de verdade
+
 varying vec3 cor;
 varying float longe;
 varying flat float brilha;
@@ -27,7 +29,7 @@ void vertex() {
 }
 
 void fragment() {
-	if (longe < vista * 0.98) {
+	if (longe < (brilha > 0.5 ? CRISTAL : vista * 0.98)) {
 		discard;
 	}
 	float chega = smoothstep(vista * 0.98, vista + 50.0, longe) * aparece;

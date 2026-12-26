@@ -9,7 +9,7 @@ const CORES := {Terreno.Bioma.CAMPO: Color("#6f9a4e"), Terreno.Bioma.MATA: Color
 const NEVE := Color("#e6eef6")
 const PEDRA := Color("#83868d")
 const LUZ := Color(0.80, 0.93, 1.0, 0.0)  # sem alfa = brilha
-const TAMANHO_DA_LUZ := 1.7  # m: maior que o cristal, pra ser um ponto na tela do celular
+const TAMANHO_DA_LUZ := 1.4  # m: maior que o cristal, pra ser um ponto na tela do celular
 const ESTICA := 1.4       # a serra de longe é mais alta que a de verdade: senão a neve se perde no céu
 const COPA := {Terreno.Bioma.MATA: 3.5, Terreno.Bioma.CAMPO: 0.6}  # m: as árvores também fazem a silhueta
 
