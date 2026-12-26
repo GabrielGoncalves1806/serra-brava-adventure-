@@ -184,3 +184,15 @@ Fazer:
 Pronto quando: a trava passa e, nos quadros do tamanho de uma tela de celular, dá pra saber que vem golpe nas duas câmeras.
 Na mão: deixe um lobo e um javali baterem, nas três câmeras, de dia e de noite com tocha.
 Não fazer: mexer em tempo, dano ou alcance sem o teste da L9 continuar passando; inimigo novo.
+
+## L12 Lobo que briga não larga a briga
+Achado pelo roteiro da noite (`m5`) depois da L9: passa um coelho, o lobo larga a pessoa no meio da briga e vai caçar. A noite sem fogueira deixou de ser perigosa. E o lobo que caça continua segurando a vez de bater.
+Ler: CONTRATOS §Animal, §Ataque.
+Teste: `tests/test_lobos.gd`
+Pode mexer: `scripts/sistemas/lobo.gd`
+Fazer:
+- Com gente a menos de 10 m, lobo não começa caçada nenhuma, e larga a que estava fazendo.
+- Lobo caçando, passeando ou fugindo não segura a vez do bando.
+Pronto quando: o teste e o `m5` passam.
+Na mão: passe a primeira noite sem fogueira, parado.
+Não fazer: mexer em dano, tempo ou quantos lobos nascem.

@@ -111,3 +111,40 @@ func test_some_quando_amanhece() -> bool:
 		print("de noite ", de_noite, ", de dia ", _lobos().size())
 	_limpar()
 	return certo
+
+# Passa um coelho do lado no meio da briga: ninguém larga a pessoa (tarefa L12).
+func test_brigando_nao_larga_a_pessoa_pra_cacar() -> bool:
+	_montar(160.0)
+	fauna._lobo_em = 99999.0
+	var a := fauna.criar("lobo", MEIO + Vector3(6, 0, 0))
+	var b := fauna.criar("lobo", MEIO + Vector3(6, 0, 3))
+	_passar(3.0)
+	for i in 4:
+		fauna.criar("coelho", MEIO + Vector3(7 + i * 0.5, 0, 7))
+	var antes := a.ataque.acertos + b.ataque.acertos
+	var longe := [0.0]
+	_passar(12.0, func() -> void:
+		Jogo.jogador.status.vida = 100.0
+		for l: Animal in [a, b]:
+			longe[0] = maxf(longe[0], Fauna._distancia(l.corpo.position, MEIO)))
+	var mordidas := a.ataque.acertos + b.ataque.acertos - antes
+	_limpar()
+	if longe[0] > 9.0 or mordidas < 5:
+		print("o lobo foi até ", longe[0], " m; mordidas ", mordidas)
+		return false
+	return true
+
+# O que está caçando longe não prende a vez de quem está brigando.
+func test_quem_caca_nao_segura_a_vez() -> bool:
+	_montar(160.0)
+	fauna._lobo_em = 99999.0
+	var caca := fauna.criar("lobo", MEIO + Vector3(12.5, 0, 0))
+	fauna.criar("coelho", MEIO + Vector3(16, 0, 0)).vida = 1000.0
+	caca._avanca = true
+	var briga := fauna.criar("lobo", MEIO + Vector3(4, 0, 0))
+	_passar(1.0)
+	var certo: bool = not caca._avanca and (briga._avanca or briga.ataque.ativo())
+	if not certo:
+		print("caçando com a vez: ", caca._avanca, "; quem briga: ", briga._avanca, " ", briga.ataque.fase)
+	_limpar()
+	return certo
