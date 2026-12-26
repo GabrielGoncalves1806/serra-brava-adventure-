@@ -17,7 +17,7 @@ Feito em [Godot](https://godotengine.org) 4.7, com GDScript tipado e sem plugins
 | ![Cristais de cobre e de carvão na parede, à luz da tocha](docs/fotos/cristais.jpg) | ![Linha de produção com gerador, esteiras e serraria](docs/fotos/fabrica.jpg) |
 | **Minério de verdade.** Carvão, cobre, estanho e ferro saem da rocha em cristais. Ferramenta melhor se sente no primeiro bloco. | **Automação.** Roda d'água, gerador, fios, esteiras, serraria e fornalha elétrica trabalhando sozinhos. |
 | ![Casa de dois andares com as janelas acesas de noite](docs/fotos/casa.jpg) | ![Barco a remo no mar, com a ilha ao fundo](docs/fotos/barco.jpg) |
-| **Sua casa.** Paredes, telhado, escada e segundo andar, com cama pra passar a noite. | **Mar aberto.** Outras ilhas pra alcançar remando. |
+| **Sua casa, do seu jeito.** Bloco por bloco: o pilar, a viga e o telhado inclinado nascem sozinhos, em qualquer planta. | **Mar aberto.** Outras ilhas pra alcançar remando. |
 | ![A mata fechada](docs/fotos/mata.jpg) | ![A serra coberta de neve](docs/fotos/serra.jpg) |
 | **Mata, pântano e campo,** em ilhas geradas por semente, com lobo, javali, cervo e coelho. | **A serra,** onde o frio cobra um casaco. |
 
