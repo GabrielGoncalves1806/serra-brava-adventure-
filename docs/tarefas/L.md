@@ -1083,3 +1083,15 @@ Fazer:
 Pronto quando: o teste passa.
 Na mão: desmaie longe e siga a marca, no PC e no celular.
 Não fazer: marcador novo pra bicho ou lugar.
+
+## L74 A mão no lugar
+Do dono, em 26/12/2026: "vi que o personagem ta viciado em por a mao nas partes intimas". O golpe torce o braço em volta dele mesmo, e parado ninguém destorcia: depois da primeira espadada a mão ficava na frente da virilha pra sempre.
+Teste: `tests/test_mao_no_lugar.gd`
+Pode mexer: `scripts/jogador/boneco.gd`, `scripts/jogador/pose_de_descanso.gd`, `scripts/jogador/pose_de_descanso.gd.uid`, `tests/test_mao_no_lugar.gd.uid`, `docs/CONTRATOS.md`
+Fazer:
+- Braço e perna voltam pro lugar depois de bater, defender e rolar.
+- Parado com arma ou ferramenta, a mão fica do lado do corpo, com a ponta pra baixo e pra fora. Lança em pé, como cajado. Tocha, lampião e escudo como já eram.
+- Andando, correndo, no ar, lutando, defendendo, remando e dormindo, como já era.
+Pronto quando: o teste passa com todas as armas e ferramentas.
+Na mão: bata com cada arma, pare, e olhe de frente; abra a mochila.
+Não fazer: mexer nos golpes ou na 1ª pessoa.
