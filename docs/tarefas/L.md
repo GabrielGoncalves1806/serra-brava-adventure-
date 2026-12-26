@@ -419,3 +419,21 @@ Fazer:
 Pronto quando: o teste passa e a simulação `fabricar` não falha.
 Na mão: no celular, role a oficina começando em cima de um Fabricar.
 Não fazer: mudar tamanho ou lugar de nada.
+
+## L28 Mochila grande no celular
+Queixa do dono em 25/12/2026: "tá chato a troca de abas [...] talvez só melhor isso e deixar maior melhore uns 100%". Medido: aba e Fabricar têm uns 4 mm no aparelho dele, e o dedo pede 9.
+Ler: CONTRATOS §Toque, §Craft, §Construcao.
+Teste: `tests/test_mochila_no_dedo.gd`
+Pode mexer: `scripts/ui/tamanhos.gd`, `scripts/ui/tamanhos.gd.uid`, `scripts/ui/botao_dedo.gd`, `scripts/ui/botao_dedo.gd.uid`, `scripts/ui/oficina.gd`, `scripts/ui/oficina.gd.uid`, `scripts/ui/mochila.gd`, `scripts/ui/cartao_receita.gd`, `scripts/ui/jornada.gd`, `scripts/ui/slot.gd`, `scripts/ui/estilo.gd`, `scripts/ui/tela_maquina.gd`, `scripts/ui/tela_opcoes.gd`, `scripts/ui/tela_diario.gd`, `scripts/ui/pausa.gd`, `scripts/ui/menu.gd`, `scripts/sistemas/construcao.gd`
+Fazer:
+- No celular a mochila usa quase a tela toda. As abas viram botões grandes, com desenho, na lateral esquerda; Mapa e Fechar embaixo delas.
+- Aba, filtro, Fabricar, Mapa e Fechar com 9 mm ou mais; slot do maior tamanho que couber. Letra uns 30% maior.
+- Abre na aba em que ele fechou. Perto de uma mesa, a oficina já vem nas receitas da mais próxima; "Todos" mostra o resto.
+- O que dá pra fabricar agora vem primeiro. A ordem não muda enquanto ele fabrica.
+- Segurar Fabricar faz vários, e para quando acaba o material ou o lugar.
+- Baú e máquina: mochila do lado, com os mesmos tamanhos. A regra da fornalha não muda.
+- Com a tela cheia sobra pouco lugar fora: um lugar "Jogar fora" na mochila joga no chão o que está no dedo.
+- As medidas ficam num lugar só, pra tela nova da fornalha usar.
+Pronto quando: o teste passa, e as fotos mostram celular grande e PC igual a antes.
+Na mão: no celular, abra perto da mesa, role, segure Fabricar, troque de aba, mexa no baú.
+Não fazer: receita, regra de fornalha, trocar de aba deslizando.
