@@ -37,6 +37,7 @@ func _praia() -> int:
 func _remar(p: Principal, pra: Vector3, segundos: float) -> void:
 	for k in int(segundos * 60):
 		p.jogador.barco.remar(pra, 1.0 / 60.0)
+		p.jogador.corpo.position = p.jogador.barco.assento()
 
 func test_se_faz_cedo_e_custa_menos_que_uma_ponte() -> bool:
 	var r: Dictionary = Dados.receitas().filter(func(x: Dictionary) -> bool: return x["id"] == "barco")[0]
