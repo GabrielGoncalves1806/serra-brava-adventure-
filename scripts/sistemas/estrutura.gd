@@ -180,6 +180,8 @@ func interagir(quem: Node = null) -> void:
 			Jogo.drops.soltar(StringName(cultura), int(Dados.const_("colheita")[cultura]), position + Vector3.UP)
 			Jogo.drops.soltar(StringName("semente_" + cultura), 1, position + Vector3.UP)
 			cultura = ""
+			if quem == null or quem == Jogo.jogador:
+				Eventos.fez.emit("colheu", 1)
 		return
 	if tipo == "esteira":
 		_pegar_de_cima(quem as Jogador if quem != null else Jogo.jogador)

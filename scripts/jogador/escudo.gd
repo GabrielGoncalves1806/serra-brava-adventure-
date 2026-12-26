@@ -108,6 +108,10 @@ func receber(golpe: Dictionary, de: Vector3) -> Defesa:
 	numero += 1
 	defesa = _segurar(golpe, dano)
 	_mostrar(vem.normalized(), golpe.get("esmaga", false))
+	if _quem == Jogo.jogador and defesa in [Defesa.SEGUROU, Defesa.APAROU]:
+		Eventos.fez.emit("defendeu", 1)
+		if defesa == Defesa.APAROU:
+			Eventos.fez.emit("aparou", 1)
 	return defesa
 
 func _segurar(golpe: Dictionary, dano: float) -> Defesa:

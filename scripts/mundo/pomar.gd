@@ -95,6 +95,7 @@ func plantar(muda: StringName, p: Vector3i) -> void:
 	_pes[p] = {"muda": muda, "em": Jogo.tempo, "fase": 0}
 	_mostrar(p)
 	Sons.tocar("golpe_terra", Vector3(p) + Vector3(0.5, 0, 0.5))
+	Eventos.fez.emit("plantou_muda", 1)
 
 func _mostrar(p: Vector3i, fruta_em := 0.0) -> void:
 	var pe: Dictionary = _pes[p]
@@ -130,6 +131,8 @@ func crescer() -> void:
 			pe["no"].arrancar()
 			pe["fase"] = fase
 			_mostrar(p)
+			if fase == 2:
+				Eventos.fez.emit("cresceu_muda", 1)
 
 # Gente ou bicho: o tronco não nasce em cima de ninguém.
 func _alguem_perto(p: Vector3i) -> bool:

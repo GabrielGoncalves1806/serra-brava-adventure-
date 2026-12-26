@@ -105,7 +105,10 @@ func _olhar() -> void:
 		if _estavam.get(pessoa.get_instance_id()) != q:
 			_estavam[pessoa.get_instance_id()] = q
 			var embaixo := Jogo.mundo.fundo(onde + Vector3.UP) >= Mundo.ESCURO
+			var antes := _vistas.size()
 			revelar(Vector2(onde.x, onde.z), RAIO_EMBAIXO if embaixo else RAIO)
+			if _vistas.size() > antes:
+				Eventos.fez.emit("descobriu", _vistas.size() - antes)
 
 func _pintar(ate_us: float) -> void:
 	var comeco := Time.get_ticks_usec()
@@ -138,6 +141,7 @@ func _aplicar_pedido(pedido: Dictionary) -> String:
 		_proximo += 1
 		marcadores.append(dados)
 		marcou.emit()
+		Eventos.fez.emit("marcou", 1)
 		return ""
 	for i in marcadores.size():
 		if marcadores[i]["id"] == pedido["id"]:

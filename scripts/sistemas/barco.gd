@@ -124,6 +124,8 @@ func texto_acao() -> String:
 func interagir(quem: Jogador) -> void:
 	if piloto == null:
 		quem.embarcar(self)
+		if quem == Jogo.jogador:
+			Eventos.fez.emit("navegou", 1)
 	elif piloto == quem:
 		var onde: Variant = onde_descer()
 		if onde == null:

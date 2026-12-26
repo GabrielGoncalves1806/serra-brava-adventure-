@@ -9,7 +9,7 @@ Leia só as seções que a tarefa citar. 1 bloco = 1 unidade = 1 m. Y é pra cim
 ## Autoloads (só estes quatro)
 No `project.godot` o caminho leva `*` na frente; sem ele o nome não vira global.
 - `Eventos` – só sinais:
-  `bloco_mudou(p: Vector3i)`, `inventario_mudou()`, `aviso(texto: String)`, `item_fabricado(id: StringName)`, `construido(id: StringName, p: Vector3i)`, `dia_mudou(dia: int)`, `estacao_aberta(estacao: StringName)`, `ferido(dano: float)`, `extraiu(id: StringName)`, `plantou(cultura: String)`, `objetivo_concluido(id: String)`, `jornada_mudou()`, `receitas_novas(ids: Array)`, `peca_aberta(e: Estrutura)`, `automatizou(condicao: String)`, `pagina_lida(n: int)`, `qualidade_mudou()`
+  `bloco_mudou(p: Vector3i)`, `inventario_mudou()`, `aviso(texto: String)`, `item_fabricado(id: StringName)`, `construido(id: StringName, p: Vector3i)`, `dia_mudou(dia: int)`, `estacao_aberta(estacao: StringName)`, `ferido(dano: float)`, `extraiu(id: StringName)`, `plantou(cultura: String)`, `objetivo_concluido(id: String)`, `jornada_mudou()`, `receitas_novas(ids: Array)`, `peca_aberta(e: Estrutura)`, `automatizou(condicao: String)`, `fez(condicao: String, quantos: int)`, `pagina_lida(n: int)`, `qualidade_mudou()`
 - `Dados` – `item(id: StringName) -> Dictionary`, `receitas() -> Array`, `objetivos() -> Array`, `const_(chave: String) -> Variant`, `nome(id) -> String`, `icone(id) -> Texture2D`
 - `Jogo` – `semente: int`, `mundo: Mundo`, `jogador: Jogador` (o desta máquina), `pessoas: Array[Pessoa]` (todas na ilha), `mais_perto(p: Vector3) -> Pessoa` (no plano, sem altura), `inventario: Inventario`, `drops: Drops`, `construcao: Construcao`, `fauna: Fauna`, `tempo: float` (segundos jogados), `concluidos: Array` (ids de objetivo; quem escreve é a `Progressao`), `receitas: Dictionary` (as conhecidas; quem escreve é a `Descobertas`), `progressao: Progressao`, `mapa: Mapa`, `pomar: Pomar`, `sono: Sono`, `pausado: bool` (estou num menu), `em_rede: bool` (menu aberto não para o mundo), `pausar(valor: bool)`
 - `Salvar` – `salvar() -> Error`, `carregar() -> bool`, `partidas() -> Array[Dictionary]`, `comecar(nome: String, semente: int) -> void`, `abrir(qual: String) -> bool`, `apagar(qual: String) -> void`, `do_jogo: String` (versão do jogo, carimbada no APK; partida gravada por outra vira `<nome>.antes` ao carregar)
@@ -398,6 +398,8 @@ Receita: `{id, saida, qtd, custo:{id:n}, estacao, exige, desc}`. Objetivo não t
     func passo_feito(obj_id: String, n: int) -> bool
     func atual() -> Dictionary                    # objetivo em andamento; {} = acabou o que existe
     func feitos() -> Array                        # todas as condições já cumpridas
+
+Quem faz a coisa acontecer emite `Eventos.fez`: `matou:<espécie>`, `venceu` (bicho que briga), `defendeu`, `aparou`, `dormiu`, `navegou`, `marcou`, `descobriu` (quadras do mapa), `colheu`, `plantou_muda`, `cresceu_muda`, `ergueu` (bloco). `Pegadas` (`sistemas/pegadas.gd`) emite `chegou:<ilha>`, `chegou:baia`, `entrou:caverna` e `vestiu:casaco`. Nunca ao abrir uma partida.
 
 ## Descobertas (`itens/descobertas.gd`, Node)
 As receitas que a pessoa conhece, em `Jogo.receitas` (id -> true). Cada uma aparece, com um aviso curto, quando ela já teve na mochila tudo o que está no `custo` e a mesa da `estacao`. O que se aprendeu não se esquece.

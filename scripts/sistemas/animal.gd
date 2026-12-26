@@ -306,6 +306,9 @@ func apanhar(dano: float, de: Vector3, forca := 1.0, rende := true) -> void:
 				Jogo.drops.soltar(StringName(tem[fauna.sorte.randi() % tem.size()]), 1, corpo.position + Vector3(0, 0.4, 0))
 			for id: String in dados().get("solta", {}):
 				Jogo.drops.soltar(StringName(id), dados()["solta"][id], corpo.position + Vector3(fauna.sorte.randf_range(-0.8, 0.8), 0.5, fauna.sorte.randf_range(-0.8, 0.8)))
+			Eventos.fez.emit("matou:" + especie, 1)
+			if not dados()["arisco"]:
+				Eventos.fez.emit("venceu", 1)
 		morreu.emit(self)
 		_cair(_longe_de(de))
 		queue_free()

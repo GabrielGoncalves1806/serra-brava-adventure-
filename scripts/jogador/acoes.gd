@@ -181,4 +181,6 @@ func _colocar(p: Vector3i, item: StringName, autor: Jogador, giro: int, face: Ve
 	if autor.inventario.remover(item, 1):
 		mundo.definir_bloco(p, SOLTOS[item])
 		Sons.tocar("colocar", Vector3(p) + Vector3.ONE * 0.5)
+		if item != &"terra":
+			Eventos.fez.emit("ergueu", 1)
 	return ""

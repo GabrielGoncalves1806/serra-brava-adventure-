@@ -1,0 +1,36 @@
+extends Node
+class_name Pegadas
+# Conta pra jornada onde a pessoa desta máquina já pisou, e o que ela veste. Olha de segundo em segundo.
+
+const A_CADA_S := 1.0
+const DENTRO := 3.0   # metros de rocha em cima: já entrou na caverna
+const BAIA := 24.0    # m do meio da Ilha Partida: aí é a água de dentro dela
+const PRAIA := 3.0    # m de folga na areia
+
+var _olha_em := 0.0
+
+func _process(dt: float) -> void:
+	_olha_em -= dt
+	if _olha_em <= 0:
+		_olha_em = A_CADA_S
+		olhar()
+
+func olhar() -> void:
+	var j := Jogo.jogador
+	if j == null or Jogo.mundo == null:
+		return
+	var p := j.corpo.position
+	if j.vestido():
+		_fez("vestiu:casaco")
+	if Jogo.mundo.fundo(p + Vector3.UP) >= DENTRO:
+		_fez("entrou:caverna")
+	var ilha := Ilhas.em(p)
+	if ilha.is_empty() or ilha["id"] == "casa" or Ilhas.ate(ilha, p) > PRAIA:
+		return
+	if j.barco == null:
+		_fez("chegou:" + ilha["id"])
+	elif ilha["id"] == "partida" and Ilhas.ate(ilha, p) < BAIA - ilha["raio"]:
+		_fez("chegou:baia")
+
+func _fez(condicao: String) -> void:
+	Eventos.fez.emit(condicao, 1)

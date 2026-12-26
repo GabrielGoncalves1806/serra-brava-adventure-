@@ -131,6 +131,7 @@ func _amanhecer() -> void:
 		pessoa.status.dormir(_noite)
 		if pessoa is Jogador:
 			pessoa.estamina = pessoa.estamina_max
+	Eventos.fez.emit("dormiu", 1)
 	Salvar.salvar()  # com a tela ainda escura
 	_ir(Fase.MANHA)
 
