@@ -1310,3 +1310,11 @@ Fazer:
 - "Número do golpe" se desliga nas Opções. A barra fica.
 Pronto quando: o teste passa, e as fotos nas três câmeras, no PC e no celular, não tapam o que importa.
 Não fazer: número no dano que a pessoa leva, mudar dano.
+
+## L93 A linha do baú só existe no dedo
+Achado relendo a L90: no PC, ela era criada, nunca ia pra tela e sobrava na memória.
+Teste: `tests/test_ficha.gd`
+Pode mexer: `scripts/ui/tela_maquina.gd`
+Fazer:
+- Criar a linha dos números do baú só no celular.
+Pronto quando: o teste passa.

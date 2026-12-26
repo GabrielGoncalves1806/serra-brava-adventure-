@@ -215,6 +215,7 @@ func test_no_mouse_segue_o_slot_apontado_e_some_com_item_preso() -> bool:
 	await _quadros(2)
 	j.inventario.slots[7] = {"id": &"picareta4", "n": 1}
 	p.mochila._atualizar()
+	certo.append(p.tela_maquina._tira == null)  # criada e nunca posta na tela, sobra na memória
 	certo.append(p.mochila.slots[7].item == &"picareta4" and p.mochila.slots[7].tooltip_text == "")
 	for id: String in Dados.itens:
 		f.mostrar(StringName(id))
