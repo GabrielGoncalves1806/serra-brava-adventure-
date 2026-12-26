@@ -389,6 +389,56 @@ def objetivo(v):
     x = soma(1.9, *[(sino(f), .11 * i, .7) for i, f in enumerate([523.25, 659.25, 783.99, 1046.5])])
     return borda(sala(x, .3, .3), .002, .4)
 
+# ---------- dungeon ----------
+def arrasta(s, de, ate, forca=1.0):
+    """Pedra raspando em pedra, aos trancos."""
+    t = tempo(s)
+    return ruido(s, de, ate) * (.55 + .45 * np.abs(np.sin(2 * np.pi * 5.5 * t + 1.5 * np.sin(2 * np.pi * 1.7 * t)))) * forca
+
+def baque(f=62, tau=.12):
+    return soma(.6, (ressoa(.6, [(f, tau, 1), (f * 1.9, tau * .6, .5)]), 0, 1), (ruido(.2, 300, 2600) * cai(.2, .03), 0, .5), (graos(.5, 14, 900, 5000, .004), .03, .3))
+
+def alavanca(v):
+    return soma(.9, (golpe_metal(0), 0, .35), (arrasta(.3, 500, 2600) * cai(.3, .14), .03, .4), (golpe_metal(1), .3, .6), (baque(80, .08), .32, .7))
+
+def arca(v):
+    range_ = desliza(.5, [(0, 210), (.25, 330), (.5, 260)], (1, .6, .5, .4, .3)) * np.interp(tempo(.5), [0, .08, .4, .5], [0, 1, .7, 0])
+    return soma(1.5, (golpe_madeira(2), 0, .4), (range_, .06, .16), (golpe_madeira(0), .5, .5), (sala(sino(783.99), .2, .3), .58, .3), (sala(sino(1174.66), .2, .3), .7, .26))
+
+def trancada(v):
+    return soma(.6, (golpe_metal(0), 0, .5), (golpe_metal(1), .13, .4), (golpe_madeira(2), .02, .5))
+
+def destranca(v):
+    return soma(.8, (golpe_metal(1), 0, .5), (ressoa(.3, [(2600, .03, .5), (3900, .02, .3)]), .12, .5), (golpe_metal(0), .24, .8), (golpe_madeira(1), .26, .5))
+
+def porta_sobe(v):
+    s = 1.35
+    return borda(soma(s + .5, (arrasta(s, 140, 1500) * np.interp(tempo(s), [0, .1, s - .1, s], [0, 1, .8, 0]), 0, .8), (ressoa(s, [(48, .8, 1)]), 0, .3), (baque(70, .1), s - .06, .9)), .01, .1)
+
+def porta_grande(v):
+    s = 2.1
+    return borda(sala(soma(s + .9, (arrasta(s, 70, 900) * np.interp(tempo(s), [0, .15, s - .1, s], [0, 1, .9, 0]), 0, .9), (ressoa(s, [(37, 1.4, 1), (55, 1.1, .5)]), 0, .45), (baque(46, .22), 0, .8), (baque(44, .26), s - .05, 1.2)), .35, .35), .01, .3)
+
+def grade_desce(v):
+    x = np.zeros(int(.9 * TAXA))
+    for k in range(5):
+        por(x, golpe_metal(k % 2), .045 * k, .16 + .04 * k)
+    return soma(1.2, (x, 0, 1), (golpe_metal(0), .26, .9), (golpe_metal(1), .285, .7), (baque(58, .12), .26, 1.1))
+
+def grade_sobe(v):
+    x = np.zeros(int(1.3 * TAXA))
+    for k in range(9):
+        por(x, golpe_metal(k % 2), .115 * k, .22)
+    return soma(1.5, (x, 0, .8), (arrasta(1.05, 300, 2000), 0, .16), (golpe_metal(0), 1.05, .5))
+
+def sala_feita(v):
+    """Quatro notas que sobem: deu certo, olha em volta."""
+    return borda(sala(soma(1.7, *[(sino(f), .1 * i, .6) for i, f in enumerate([392.0, 466.16, 587.33, 783.99])]), .3, .35), .002, .3)
+
+def chave(v):
+    """Tilintar e uma terça clara."""
+    return borda(sala(soma(1.4, (ressoa(.4, [(3100, .05, .5), (4700, .04, .4)]), 0, .35), (ressoa(.4, [(3500, .05, .5), (5200, .03, .3)]), .07, .3), (sino(1046.5), .1, .6), (sino(1318.5), .2, .6), (sino(1568.0), .3, .5)), .25, .3), .002, .3)
+
 # ---------- laços: tudo aqui é periódico, pra emendar ----------
 def fogo(v):
     s = 12
@@ -479,7 +529,8 @@ def caverna(v):
 EFEITOS = {racha: 2, resvala: 2, segura_madeira: 2, segura_ferro: 2, apara: 1, abre_guarda: 1, goblin: 2, risada: 2, atica: 2, pavor: 1, ogro: 2, resmunga: 2, ergue: 1, gira: 1, dispara: 1, urro: 1, porretada: 1, passo_ogro: 2, ronco: 1,
     passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2, golpe_folha: 2, vento: 3, lamina: 2, rolar: 2,
     quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, quebra_folha: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, rosna: 2, ameaca: 2, ronca: 1, bufa: 2, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
-    pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1}
+    pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1,
+    alavanca: 1, arca: 1, trancada: 1, destranca: 1, porta_sobe: 1, porta_grande: 1, grade_desce: 1, grade_sobe: 1, sala_feita: 1, chave: 1}
 LACOS = [fogo, agua, noite, roda, serra, motor, caverna]
 
 

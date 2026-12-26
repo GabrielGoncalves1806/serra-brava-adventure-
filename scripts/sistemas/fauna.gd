@@ -43,7 +43,7 @@ func _physics_process(dt: float) -> void:
 	if Jogo.mais_perto(Vector3.ZERO) == null:
 		return
 	for a: Animal in bichos.duplicate():
-		if a is Ogro or a is Goblin:  # quem cuida deles é o Covil e as Tocas
+		if a is Ogro or a is Goblin or a.cerca.has_volume():  # quem cuida deles é o Covil, as Tocas e as dungeons
 			continue
 		var perto := Jogo.mais_perto(a.corpo.position)
 		if perto == null or _distancia(a.corpo.position, perto.corpo.position) > (LOBO_SOME_A if a is Lobo else SOME_A):

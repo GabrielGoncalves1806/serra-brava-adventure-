@@ -245,6 +245,14 @@ Só conta. Uma grade de casas de 14 × 14 blocos; a sala tem 1 casa, a central e
     Masmorra: planta; canto; giro; desce; pecas; caixa; no_mundo(local) -> Vector3i; daqui(p) -> Vector3i; sala_em(p: Vector3) -> int; miolo(sala) -> AABB; dela(p) -> bool; porta_de_fora() -> Vector3i
 Só entra em rocha inteira: nunca corta caverna, nem fica a menos de `Lote.FOLGA` do que é de alguém. A pedra dela entra por `Mundo.assentar(novos)`, que troca **como a ilha nasceu**: não vai pras `diferencas`, e o que alguém mudou continua por cima. No save, em `masmorras`, vão a planta inteira e o lugar, contado de `Mundo.MEIO`; quem põe de volta é `preparar`, antes de o mundo abrir. Sem nenhuma dungeon, o save sai igual ao de antes. Numa ilha que ainda não foi levantada, ela espera a ilha chegar.
 
+## SalasVivas (`sistemas/salas_vivas.gd`, em `Masmorra.vivas`), EstadoDaMasmorra (`sistemas/estado_da_masmorra.gd`, em `Masmorra.estado`), MovelDeMasmorra e PortaDeMasmorra; `tests/test_salas_vivas.gd` segura, com o robô de `tests/robo_de_dungeon.gd`
+`EstadoDaMasmorra` é só a conta, e é o que vai no save: `vistas`, `feitas`, `pegos`, `abertas`, `ligadas`, `vitorias`.
+    func chaves() -> int; func tem_mestra() -> bool     # as que estão com a pessoa: valem só nesta dungeon e não vão pra mochila
+    func aberta(porta) -> bool; func motivo(porta, sala) -> String; func abrir(porta, sala) -> String   # "" = abriu; sala = de que lado se mexe nela
+Sala **feita**: os inimigos caíram, ou todas as alavancas estão ligadas. É aí que a chave dela aparece (pega-se passando). Tipo que está em `SalasVivas.TRANCAM` desce a `grade` em todos os vãos enquanto há gente dentro e bicho vivo; vencida, nunca mais tranca. Quem desmaia lá dentro deixa a sala como estava.
+Os inimigos nascem quando alguém chega na sala do lado, um por `i` do desenho, e somem duas salas depois. `Animal.cerca: AABB` prende qualquer bicho dentro da sala dele, também empurrado; quem tem `cerca` não é da `Fauna`.
+`PortaDeMasmorra`: `fechada()`, `presa` (a grade), `prender(sim) -> bool` (false = tem alguém embaixo). `MovelDeMasmorra.MOVEIS`: alavanca, arca, chave, mestra, braseiro. Nada disso é `Construcao`. O desenho é da `Ferragem` (`mundo/ferragem.gd`). A luz do braseiro só acende na sala em que se está e nas do lado, sem sombra.
+
 ## MalhaChunk (`mundo/malha_chunk.gd`)
     static func construir(mundo: Mundo, c: Vector3i, tetos := PackedByteArray(), funda: Malha = null) -> ArrayMesh   # só faces expostas; null se vazio
     static func janela(mundo: Mundo, c: Vector3i) -> PackedByteArray   # os blocos do pedaço e uma coluna em volta: 18 x 18 x 64

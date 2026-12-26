@@ -58,6 +58,7 @@ var bando := 0
 var lider := false
 var casa := Vector3.INF     # onde mora: passeia até `quintal` metros dela. INF = anda por aí
 var quintal := 12.0
+var cerca := AABB()         # não sai daqui de dentro, nem empurrado; sem tamanho = anda solto. Quem mora em dungeon tem a sala, e quem cuida dele é ela
 var jeito := ""             # o que faz calmo, e a pose disso: uma de PoseDeBicho, ou nada
 var foge_de := Vector3.ZERO
 var fauna: Fauna
@@ -161,6 +162,9 @@ func _physics_process(dt: float) -> void:
 	_de = corpo.position
 	var abre := _abrir_espaco()
 	corpo.mover(quer if _molha(corpo.position + abre * 0.2) else quer + abre, dt)
+	if cerca.has_volume():
+		var beira := Vector3(corpo.largura, 0, corpo.largura) / 2.0
+		corpo.position = corpo.position.clamp(cerca.position + beira, cerca.end - beira)
 	var andou := Vector2(corpo.position.x - _de.x, corpo.position.z - _de.z).length()
 	if not ataque.ativo() and quer.length() > 0.5 and andou < quer.length() * dt * 0.3 and _desvio <= 0:
 		_desvio = 0.7

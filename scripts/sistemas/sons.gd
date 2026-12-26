@@ -18,6 +18,8 @@ const LISTA := {
 	"goblin": [2, -1, 0.10, 40], "risada": [2, -3, 0.12, 40], "atica": [2, -1, 0.10, 40], "pavor": [1, 0, 0.08, 45],
 	"pegar": [1, -9, 0.10, 20], "colocar": [1, -2, 0.08, 25], "comer": [1, -4, 0.08, 20], "ferido": [1, -4, 0.06, 20],
 	"fabricar": [1, -4, 0.04, 20], "fio": [1, -4, 0.08, 25], "objetivo": [1, -4, 0.0, 20],
+	"alavanca": [1, 0, 0.05, 35], "arca": [1, -2, 0.03, 30], "trancada": [1, -2, 0.05, 30], "destranca": [1, -1, 0.03, 35], "porta_sobe": [1, 0, 0.04, 40], "porta_grande": [1, 2, 0.0, 70],
+	"grade_desce": [1, 1, 0.04, 45], "grade_sobe": [1, -2, 0.04, 40], "sala_feita": [1, -3, 0.0, 30], "chave": [1, -2, 0.0, 30],
 }
 const MATERIAL := {
 	"arvore_mata": "madeira", "pinheiro_neve": "madeira", "arvore_brejo": "madeira", "tronco": "madeira", "pedra_neve": "pedra",

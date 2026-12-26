@@ -104,5 +104,10 @@ func id_save() -> StringName:
 func salvar() -> Dictionary:
 	return {"lista": lista.map(func(m: Masmorra) -> Dictionary: return m.salvar())}
 
-func carregar(_d: Dictionary) -> void:
-	pass
+func carregar(d: Dictionary) -> void:
+	for m in lista:
+		var dela := {}
+		for s: Dictionary in d.get("lista", []):
+			if Masmorra.lugar_do_save(s)["canto"] == m.canto:
+				dela = s.get("estado", {})
+		m.carregar(dela)

@@ -71,6 +71,23 @@ func _sumir_de_longe() -> void:
 func ajustar_sombra() -> void:
 	_luz.shadow_enabled = sombra
 
+# O das dungeons: chama sem fumaça, e luz sem sombra. Quem acende e apaga a luz é a sala.
+static func de_braseiro() -> Fogo:
+	var f := Fogo.new()
+	f._acender(Vector3(0, 0.7, 0), 1.9, 10.0)
+	f._sumir_de_longe()
+	var chama := MeshInstance3D.new()
+	chama.mesh = Modelos.malha("chama")
+	chama.material_override = ShaderMaterial.new()
+	chama.material_override.shader = load("res://scripts/sistemas/fogo.gdshader")
+	chama.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	chama.scale = Vector3(0.62, 0.72, 0.62)
+	f.add_child(chama)
+	return f
+
+func alumiar(sim: bool) -> void:
+	_luz.visible = sim
+
 # A luz na mão muda com o que se segura.
 func na_mao(id: StringName) -> void:
 	visible = Dados.item(id).has("light")

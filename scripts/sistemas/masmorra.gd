@@ -9,12 +9,15 @@ var giro := 0               # quartos de volta da planta
 var desce := 0              # degraus da escada
 var pecas: Array[Dictionary] = []  # {o_que, onde: Vector3i do mundo, sala}
 var caixa: AABB             # tudo, com a casca e a escada
+var estado: EstadoDaMasmorra
+var vivas: SalasVivas       # o que tem dentro; null enquanto a ilha dela não chega
 var _mundo: Mundo
 var _miolos: Array[AABB] = []
 
 func montar(mundo: Mundo, da: Planta, lugar: Dictionary) -> void:
 	_mundo = mundo
 	planta = da
+	estado = EstadoDaMasmorra.new(da)
 	canto = lugar["canto"]
 	giro = lugar["giro"]
 	desce = lugar["desce"]
@@ -49,20 +52,37 @@ func assentar() -> void:
 	pecas.clear()
 	for peca in obra.pecas:
 		pecas.append({"o_que": peca["o_que"], "onde": no_mundo(peca["onde"]), "sala": peca["sala"]})
+	vivas = SalasVivas.new()
+	vivas.montar(self, _mundo)
+	add_child(vivas)
 
 # Lá em cima ela não tapa nada: a casca só existe embaixo do chão, e a escada sai a céu aberto.
 func _na_saida(blocos: Dictionary) -> void:
 	for p: Vector3i in blocos.keys():
-		if p.y > _mundo.nasceu(p.x, p.z) and blocos[p] != Mundo.Bloco.AR:
-			blocos.erase(p)
+		if blocos[p] != Mundo.Bloco.AR:
+			var chao := _mundo.nasceu(p.x, p.z)
+			if p.y > (chao if chao > 0 else Mundo.NIVEL_AGUA - 1):  # 0 = passa embaixo de rio ou de mar, e lá é tudo casca
+				blocos.erase(p)
 
-# O número da sala em que o ponto está, contando o vão das portas até o meio; -1 = em nenhuma.
+# O número da sala em que o ponto está; -1 = em nenhuma.
 func sala_em(p: Vector3) -> int:
 	if caixa.has_point(p):
 		for k in _miolos.size():
 			if _miolos[k].has_point(p):
 				return k
 	return -1
+
+# As salas de um ponto: a dele ou, no vão de uma porta, as duas; na escada, a da entrada. [] = lá fora.
+func em_volta(p: Vector3) -> Array:
+	var sala := sala_em(p)
+	if sala >= 0:
+		return [sala]
+	if not caixa.has_point(p):
+		return []
+	for v in planta.portas:
+		if Lote.no_mundo(Alvenaria.vao(v), canto, giro).grow(0.05).has_point(p):
+			return [v.de, v.ate]
+	return [Planta.ENTRADA] if dela(Vector3i(p.floor())) else []
 
 func miolo(sala: int) -> AABB:
 	return _miolos[sala]
@@ -85,7 +105,12 @@ func porta_de_fora() -> Vector3i:
 	return no_mundo(Alvenaria.pe_da_escada(planta) + Vector3i(0, desce + 1, desce + 1))
 
 func salvar() -> Dictionary:
-	return {"planta": planta.salvar(), "canto": [canto.x - Mundo.MEIO, canto.y, canto.z - Mundo.MEIO], "giro": giro, "desce": desce}
+	return {"planta": planta.salvar(), "canto": [canto.x - Mundo.MEIO, canto.y, canto.z - Mundo.MEIO], "giro": giro, "desce": desce, "estado": estado.salvar()}
+
+func carregar(d: Dictionary) -> void:
+	estado.carregar(d)
+	if vivas != null:
+		vivas.refazer()
 
 static func lugar_do_save(d: Dictionary) -> Dictionary:
 	return {"canto": Vector3i(int(d["canto"][0]) + Mundo.MEIO, int(d["canto"][1]), int(d["canto"][2]) + Mundo.MEIO), "giro": int(d["giro"]), "desce": int(d["desce"])}
