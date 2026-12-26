@@ -18,7 +18,6 @@ const int CARVAO = 13;
 const int ABERTO = 64;  // MalhaChunk.ABERTO
 const int MINERIO_CAMADA = 8;  // cobre; estanho e ferro vêm depois
 const vec3 COR_GRAMA = vec3(0.435, 0.620, 0.298);
-const vec3 COR_PEDRA = vec3(0.56, 0.57, 0.585);
 
 varying vec3 tinta;  // a cor do bloco
 varying vec3 verde;  // a da grama que escorre na borda
@@ -44,7 +43,7 @@ void vertex() {
 	int codigo = int(round(COLOR.a * 255.0));
 	int id = codigo & (ABERTO - 1);
 	bool em_cima = NORMAL.y > 0.5;
-	folha = (eixo.y > 0.5 ? lugar.xz : (eixo.x > 0.5 ? lugar.zy : lugar.xy)) / 8.0;
+	folha = (eixo.y > max(eixo.x, eixo.z) ? lugar.xz : (eixo.x > eixo.z ? lugar.zy : lugar.xy)) / 8.0;  // o cristal é torto: vale o eixo mais perto
 	claro = ceu_leve(lugar);
 	float tom = 0.93 + 0.14 * mancha((lugar.xz + lugar.y * 0.7) / 7.0);  // de lugar pra lugar, pra um morro não parecer papel de parede
 	tinta = COLOR.rgb * tom;
@@ -67,8 +66,6 @@ void vertex() {
 	} else if (id == LAMA) {
 		camada = 6.0;
 	} else if ((id >= MINERIO_DE && id <= MINERIO_ATE) || id == CARVAO) {
-		verde = tinta;  // no minério, o alfa do desenho é o metal
-		tinta = COR_PEDRA * tom;
 		camada = float(id == CARVAO ? id : MINERIO_CAMADA + id - MINERIO_DE);
 	} else if (id >= TABUA) {
 		camada = float(id);

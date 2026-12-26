@@ -134,47 +134,8 @@ def tabua(z=121):    # de 4 pixels, com emenda desencontrada, veio e nó
     return media(np.where((Y%4==0)|(qx%32==0),.64,f),.955)
 def tijolo(z=129):
     f,junta=corta(8,16,8,z,False); f=f*.5+.5+grao(z,.05)+(mancha(20,z+1)-.5)*.10; return media(np.where(junta,.62,f),.955)
-# Minério na rocha: a pedra é a mesma da parede em volta, então não aparece quadrado em volta dele. A = quanto é metal.
-def minerio(p,fazer):
-    f=pedra()[...,0].copy(); f=.35+.65*f; a=np.zeros((N,N)); r=np.random.default_rng(p)
-    for y in range(0,N,16):
-        for x in range(0,N,16): fazer(f[y:y+16,x:x+16],a[y:y+16,x:x+16],r)
-    return camada(f,a)
-def por(f,a,x,y,v):
-    if 0<=x<16 and 0<=y<16: f[y,x]=v; a[y,x]=1
-def funda(f,a,x,y):     # a pedra em volta escurece: o metal parece encaixado nela
-    if 0<=x<16 and 0<=y<16 and a[y,x]==0: f[y,x]=.62
-def pepitas(f,a,r):     # bolotas redondas
-    for cx,cy in [(4,4),(11,5),(5,11),(12,12)]:
-        cx+=r.integers(-1,2); cy+=r.integers(-1,2); g=r.integers(2,4)
-        for y in range(-g-1,g+2):
-            for x in range(-g-1,g+2):
-                d=np.hypot(x,y)
-                if d<g-.3: por(f,a,cx+x,cy+y,1.25 if x+y<-1 else (.98 if x+y<2 else .72))
-                elif d<=g+.9: funda(f,a,cx+x,cy+y)
-def cristais(f,a,r):    # pontas em pé, claras de um lado
-    for cx,alto,pe in [(3,8,14),(7,12,15),(11,9,14),(13,5,8),(2,4,5)]:
-        cx+=r.integers(-1,1); alto+=r.integers(-1,2)
-        for k in range(alto):
-            w=0 if k>alto-2 else 1
-            for x in range(-w,w+1): por(f,a,cx+x,pe-k,1.22 if x<0 else (1.05 if x==0 else .74))
-            funda(f,a,cx+w+1,pe-k); funda(f,a,cx-w-1,pe-k)
-def faixas(f,a,r):      # camadas deitadas, que ondulam
-    for y0 in (2,7,12):
-        y0+=r.integers(-1,2); fase=r.uniform(0,6); de=r.integers(0,3); ate=16-r.integers(0,3)
-        for x in range(de,ate):
-            y=y0+int(round(np.sin(x/2.6+fase)*1.1))
-            for k,v in enumerate((1.45,1.0,.62)): por(f,a,x,y+k,v)
-            funda(f,a,x,y-1); funda(f,a,x,y+3)
-def cacos_de_carvao(f,a,r):       # cacos pretos de quina viva, encostados um no outro, com uma faísca clara em cada
-    for cx,cy,g,inc in [(4,11,4.3,.45),(11,12,3.5,-.5),(10,5,4.5,.3),(3,4,3.4,-.35)]:
-        cx+=r.integers(-1,2); cy+=r.integers(-1,2)
-        for y in range(-6,7):
-            for x in range(-6,7):
-                u=x+inc*y; d=max(abs(u),abs(y-inc*x*.6))+.45*abs(u*.7+y*.7)   # quadrado torto com uma ponta cortada
-                if d<g: por(f,a,cx+x,cy+y,1.5 if u+y>g*.55 else (.7 if u-y>g*.4 else 1.05))
-        for x,y in ((-1,1),(0,1)) if g>3 else ((0,1),):   # sem metal: sai na cor da pedra, bem clara
-            if 0<=cx+x<16 and 0<=cy+y<16: f[cy+y,cx+x]=1.75; a[cy+y,cx+x]=.25
+# O cristal do minério (scripts/mundo/cristais.gd): quem dá a cor é o vértice, e aqui vai só um fiapo de pixel. A pedra em volta é a da parede.
+def pele(z): return camada(media(degraus(1+.05*(mancha(26,z,64)-.5)+grao(z,.07),40)),np.ones((N,N)))
 chao=terra(41); desce=16-(Y%16)-.5; pe=sorte(X,Y//16,3); vizinho=np.minimum(anda(pe,1,0),anda(pe,-1,0))    # a grama escorre em tufos
 ate=2.2+np.floor(np.clip(pe*.6+mancha(32,4)*.5,0,1)*4.6)+(pe>vizinho+.45); e=(desce<ate)*1.
 folha=media(grama(33))*(1.06-.045*desce)[...,None]*np.where((ate-desce<1)&(pe>.4),1.12,1.)[...,None]
@@ -183,6 +144,6 @@ n,brilho=neve(); l,agua=lama()
 onda=.55*mancha(9,5)+.45*mancha(18,6)
 saida=[camada(grama(33),np.ones((N,N))),camada(chao),camada(chao*sombra*(1-e[...,None])+folha*.97*e[...,None],e),camada(pedra()),camada(ruina()),
     camada(n,brilho),camada(l,agua),camada(onda),    # 7 é a onda da água
-    minerio(89,pepitas),minerio(97,cristais),minerio(105,faixas),    # 8 a 10, na ordem do Mundo.Bloco: cobre, estanho, ferro
-    camada(tabua()),camada(tijolo()),minerio(113,cacos_de_carvao)]    # 11 em diante, o número do Mundo.Bloco
+    pele(89),pele(97),pele(105),    # 8 a 10, na ordem do Mundo.Bloco: cobre, estanho, ferro
+    camada(tabua()),camada(tijolo()),pele(113)]    # 11 em diante, o número do Mundo.Bloco
 Image.fromarray(np.vstack(saida)).save(SAIDA,optimize=True); print(VERSAO,len(saida),'camadas em',SAIDA)

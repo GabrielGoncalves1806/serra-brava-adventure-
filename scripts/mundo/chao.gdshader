@@ -18,7 +18,6 @@ const int CARVAO = 13;
 const int ABERTO = 64;  // MalhaChunk.ABERTO
 const int MINERIO_CAMADA = 8;  // cobre; estanho e ferro vêm depois
 const vec3 COR_GRAMA = vec3(0.435, 0.620, 0.298);
-const vec3 COR_PEDRA = vec3(0.56, 0.57, 0.585);
 const float PIXEL = 1.0 / 128.0;
 const float RELEVO = 1.3;  // quanto o claro e o escuro do desenho viram altura
 
@@ -58,8 +57,8 @@ void vertex() {
 
 void fragment() {
 	vec3 eixo = abs(lado);
-	vec3 pro_u = eixo.x > 0.5 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);
-	vec3 pro_v = eixo.y > 0.5 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
+	vec3 pro_u = eixo.x > eixo.z && eixo.x > eixo.y ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);
+	vec3 pro_v = eixo.y > max(eixo.x, eixo.z) ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
 	vec3 onde = vec3(dot(lugar, pro_u) / 8.0, dot(lugar, pro_v) / 8.0, camada);
 	vec4 desenho = texture(camadas, onde);
 	int id = codigo & (ABERTO - 1);
@@ -73,9 +72,8 @@ void fragment() {
 	if (id <= TERRA_ATE) {
 		outra = COR_GRAMA * texture(tintas, lugar.xz / LADO).rgb * 2.0 * tom * (em_cima ? COLOR.g / COR_GRAMA.g : 1.0);
 	} else if (minerio) {
-		outra = COLOR.rgb;
-		cor = COR_PEDRA * tom;
-		aspero = id == CARVAO ? 1.0 : mix(1.0, 0.45, desenho.a);
+		outra = COLOR.rgb;  // só o cristal traz o número do minério: a face do bloco dele é pedra
+		aspero = 0.45;
 	} else if (id == NEVE) {
 		cor = mix(COLOR.rgb, cor, 0.3);
 		cor = em_cima ? cor * 0.985 : mix(cor, vec3(0.70, 0.80, 0.92), 0.28);

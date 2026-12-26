@@ -61,6 +61,14 @@ func quadro(pontos: Array, normal: Vector3, cores: Array) -> void:
 	for i: int in [0, 1, 2, 0, 2, 3]:
 		_indices.push_back(base + i)
 
+# Um desenho pronto, no lugar e no giro dados.
+func somar(molde: Molde, onde: Transform3D) -> void:
+	var base := _vertices.size()
+	_vertices.append_array(onde * molde.pontos)
+	_normais.append_array(Transform3D(onde.basis, Vector3.ZERO) * molde.normais)
+	_cores.append_array(molde.cores)
+	_indices.append_array(PackedInt32Array(range(base, _vertices.size())))
+
 # Com `junto`, entra como mais uma superfície da malha que já existe.
 func fechar(junto: ArrayMesh = null, mat: Material = material()) -> ArrayMesh:
 	if _vertices.is_empty():

@@ -38,7 +38,7 @@ Som novo = uma linha em `LISTA` e `assets/sons/<nome>_1.wav` (até `_n`, sortead
 
 ## Blocos
 `enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA, NEVE, LAMA, TABUA, TIJOLO, CARVAO }`
-O número vai no save e no desenho: bloco novo entra no fim, e cabem até 63. De `TABUA` em diante o número é também o da camada em `assets/chao_leve.png` (`referencia/chao_leve.py`). Esse desenho serve às duas pinturas: 14 camadas de 128 × 128, 16 pixels por bloco, que se repetem a cada 8 blocos sem emenda. O alfa diz onde é grama, metal, poça ou floco que brilha. A média de cada camada é a cor que se vê de longe e combina com `FolhasDoMapa.CHAO`: não mude uma sem a outra. `./tools/chao.sh lascas|placas|suave|antigo` troca o desenho do jogo. O que a pessoa coloca solto está em `Acoes.SOLTOS` (item -> bloco).
+O número vai no save e no desenho: bloco novo entra no fim, e cabem até 63. De `TABUA` em diante o número é também o da camada em `assets/chao_leve.png` (`referencia/chao_leve.py`). Esse desenho serve às duas pinturas: 14 camadas de 128 × 128, 16 pixels por bloco, que se repetem a cada 8 blocos sem emenda. O alfa diz onde é grama, poça ou floco que brilha. As camadas de minério são a pele dos cristais: quase lisas, com a cor vindo do vértice. A média de cada camada é a cor que se vê de longe e combina com `FolhasDoMapa.CHAO`: não mude uma sem a outra. `./tools/chao.sh lascas|placas|suave|antigo` troca o desenho do jogo. O que a pessoa coloca solto está em `Acoes.SOLTOS` (item -> bloco).
 
 ## Mundo (`mundo/mundo.gd`, class_name Mundo)
 O mundo tem 1280 x 1280, com a ilha de casa no meio. **Ela vai de 0 a 255 em x e z, como sempre foi, e o resto em volta tem coordenada negativa também**: nada do que já existe mudou de lugar. Divisão e resto de coordenada pedem cuidado: use `pedaco()`, `floori` e `posmod`, nunca `/` e `%` direto.
@@ -193,6 +193,12 @@ Planejadas pelo `Terreno`, depois das cavernas; o `Gerador` põe os blocos e os 
     static func faces(blocos: PackedByteArray, c: Vector3i, tetos: PackedByteArray, funda: Malha) -> Malha   # só conta: roda em outra linha
 Com `tetos` (o topo mais baixo em volta de cada coluna da janela, 18 x 18, `MapaDaLuz.tetos_de`), as faces sem luz do dia vão pra `funda`, e não pra malha devolvida.
     const ABERTO := 64   # a transparência da cor leva o número do bloco, mais isto se não há bloco em cima; o mesmo número está nos dois shaders do chão
+Bloco de minério é desenhado como `PEDRA`, e o número dele só aparece nos cristais que saem da face.
+
+## Cristais (`mundo/cristais.gd`)
+    static func tem(id: int) -> bool   # este bloco solta cristal da face?
+    static func por(malha: Malha, blocos: PackedByteArray, i: int, p: Vector3i, k: int, id: int) -> void   # os da face k do bloco p, índice i da janela; roda em outra linha
+Metal novo = uma linha em `JEITOS` (cores, forma e tamanho das peças). Os arranjos se fazem uma vez, ao carregar; o pedaço só copia. A raiz fica dentro da pedra, e a ponta a até `ALTO` da face, menos quem encosta em bloco do lado.
 
 ## MalhaAgua (`mundo/malha_agua.gd`)
     static func construir(mundo: Mundo, c: Vector3i, tetos := PackedByteArray(), funda: Malha = null) -> ArrayMesh   # null se não tem

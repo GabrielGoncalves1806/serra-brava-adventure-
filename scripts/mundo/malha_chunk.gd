@@ -101,7 +101,9 @@ static func faces(blocos: PackedByteArray, c: Vector3i, tetos: PackedByteArray, 
 				var x := x0 + dx
 				var p := Vector3i(x, y, z)
 				# o shader do chão precisa saber qual é o bloco e se tem algo em cima
-				var codigo := id if y < ALTURA - 1 and _tapa(blocos[i + VIZINHO[0]]) else id + ABERTO
+				var cristais := Cristais.tem(id)
+				var pele := Mundo.Bloco.PEDRA if cristais else id  # o minério é pedra igual à da parede, com os cristais saindo dela
+				var codigo := pele if y < ALTURA - 1 and _tapa(blocos[i + VIZINHO[0]]) else pele + ABERTO
 				for k in 6:
 					var fora := k == 0 and y == ALTURA - 1  # em cima do mapa não tem vizinho pra ler
 					if k == 1 and y == 0:  # e embaixo é rocha
@@ -112,12 +114,14 @@ static func faces(blocos: PackedByteArray, c: Vector3i, tetos: PackedByteArray, 
 							continue
 					var f: Dictionary = FACES[k]
 					# um tico de diferença por bloco: mais que isso vira listra, porque o desenho passa de um pro outro. A variação de lugar é do shader
-					var cor := _cor_bloco(id, f["normal"]).darkened(posmod(x * 7 + z * 13 + y * 5, 5) * 0.005)
+					var cor := _cor_bloco(pele, f["normal"]).darkened(posmod(x * 7 + z * 13 + y * 5, 5) * 0.005)
 					cor.a8 = codigo
 					var qual := malha
 					if funda != null and not fora and tetos[(i + VIZINHO[k]) % CAMADA] - (y + 1) >= Mundo.ESCURO:
 						qual = funda
 					qual.face(Vector3(p), Vector3.ONE, f, cor)
+					if cristais:
+						Cristais.por(qual, blocos, i, p, k, id)
 	return malha
 
 static func _tapa(id: int) -> bool:
