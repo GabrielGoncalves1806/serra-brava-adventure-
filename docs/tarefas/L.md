@@ -963,3 +963,12 @@ Fazer:
 - O barco ao alcance que está na mira, na frente do objeto, ganha dele. Sem mirar no barco, o objeto mirado continua ganhando, e sem nada na mira vale o barco mais perto.
 Pronto quando: o teste passa e a viagem às três ilhas não falha.
 Não fazer: mudar o que se pega sem barco por perto.
+
+## L64 A luz do farol não apaga quando se chega perto
+Visto no filme da viagem, de noite: a luz é parte do desenho de longe e some onde a ilha de verdade aparece, e o cristal de verdade só se vê a uns 30 m. No meio do caminho o farol fica apagado.
+Pode mexer: `scripts/mundo/horizonte.gdshader`, `scripts/mundo/horizonte.gd`
+Fazer:
+- A luz se vê desde a praia de casa até uns 34 m dela, onde o cristal assume, nas duas qualidades, e some atrás de morro e de árvore.
+Pronto quando: na sequência de fotos de noite, da praia até o pé da torre, ela nunca apaga.
+Na mão: vá até lá de noite.
+Não fazer: luz que ilumina o chão.
