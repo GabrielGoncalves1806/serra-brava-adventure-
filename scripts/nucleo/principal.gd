@@ -134,6 +134,7 @@ func _ready() -> void:
 	add_child(desempenho)
 	desenhar_com(Qualidade.agora())
 	Eventos.qualidade_mudou.connect(func() -> void: desenhar_com(Qualidade.agora()))
+	add_child(Cortina.new())  # depois das telas e do toque: dormindo, segura o que se aperta
 	add_child(Controle.new())  # por último: recebe o botão antes de todo mundo
 	if not Salvar.carregar():
 		_encher_baus()

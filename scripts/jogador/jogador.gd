@@ -122,6 +122,9 @@ func _physics_process(dt: float) -> void:
 		return
 	if dormindo and not Jogo.pausado and Input.is_action_just_pressed("interagir"):
 		Jogo.sono.levantar(self)
+	if dormindo and Jogo.sono.apagou():  # some o botão da cama
+		alvo = {}
+		contorno.mostrar(alvo)
 	if Jogo.pausado or dormindo:
 		_correndo = false
 		_dir = Vector3.ZERO
@@ -197,17 +200,17 @@ func _process(dt: float) -> void:
 	var primeira := camera_rig.modo == CameraRig.Modo.PRIMEIRA
 	var embaixo := boneco.cambalhota.embaixo() if primeira else 0.0
 	var inclina: bool = Opcoes.pegar("inclina_camera")
-	camera_rig.seguir(onde + OLHOS + Vector3.DOWN * (embaixo * (ABAIXA if inclina else 0.3) + (SENTADO if barco != null else 0.0)), dt)
+	camera_rig.seguir(leito * PoseDeDormir.OLHOS if dormindo else onde + OLHOS + Vector3.DOWN * (embaixo * (ABAIXA if inclina else 0.3) + (SENTADO if barco != null else 0.0)), dt)
 	# uma luz só: com tocha numa mão e lampião na outra, vale o lampião, que vai mais longe
 	var na_direita := mao() == &"lampiao" or mao() == &"tocha" and segunda() != &"lampiao"
 	_tocha.na_mao(mao() if na_direita else segunda())
 	_tocha.rotation.y = camera_rig.rotation.y + PI if primeira else boneco.rotation.y
 	_tocha.position = onde + Basis(Vector3.UP, _tocha.rotation.y) * Vector3(-0.35 if na_direita else 0.35, 0, 0.35)
 	boneco.visible = not primeira
-	de_perto.visible = primeira and barco == null
+	de_perto.visible = primeira and barco == null and not dormindo
 	de_perto.embaixo = embaixo
 	esquerda.embaixo = embaixo
-	esquerda.visible = primeira and segunda() != &"" and barco == null
+	esquerda.visible = primeira and segunda() != &"" and barco == null and not dormindo
 	de_perto.animar(dt, _dir != Vector3.ZERO, _correndo, _golpe, Vector2(camera_rig.rotation.y, camera_rig.rotation.x), camera_rig.camera.fov)
 	if esquerda.visible:
 		esquerda.animar(dt, _dir != Vector3.ZERO, _correndo, 0.0, Vector2(-camera_rig.rotation.y, camera_rig.rotation.x), camera_rig.camera.fov)
@@ -347,7 +350,10 @@ func _mover_boneco(onde: Vector3, dt: float) -> void:
 		olha = escudo.frente()
 	if rolamento.ativo():
 		olha = Vector3.ZERO if rolamento.de_costas else rolamento.dir
-	if barco != null:
+	boneco.deitado = dormindo
+	if dormindo:
+		boneco.transform = leito
+	elif barco != null:
 		boneco.position = onde
 		boneco.rotation.y = barco.giro
 	elif olha.x != 0 or olha.z != 0:

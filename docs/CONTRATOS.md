@@ -454,6 +454,7 @@ Sistema novo que conta tempo: guarde a hora em `Jogo.tempo` e nada mais precisa.
     func onde_acordar() -> Dictionary        # {onde, aviso} de quem desmaiou; sem `onde`, no centro da ilha; {} = nunca usou cama
     func ao_lado(e: Estrutura) -> Vector3    # onde ficar em pé encostado nela; INF = tapada
 A noite só passa com todas as `Jogo.pessoas` com `dormindo`; passa em pedaços, com a tela escura, e salva no fim. `Pessoa.leito` é onde ela está deitada; o corpo continua em pé do lado. No save, a cama vai contada de `Mundo.MEIO`.
+`Cortina` (`ui/cortina.gd`) é a tela escura, com a lua, e segura o que se aperta enquanto ela dura; `PoseDeDormir` deita o boneco no `leito`, pelas medidas do `cama.glb`.
 `Fauna.amanhecer()`: some o lobo que só veio pela noite. `Status.dormir(segundos)`: a fome cai o mesmo, com um piso, e a vida volta um pouco.
 
 ## Fabrica (`sistemas/fabrica.gd`, Node)

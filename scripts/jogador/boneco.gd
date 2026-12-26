@@ -38,6 +38,9 @@ var cambalhota := PoseDeRolar.new()
 var defende: Escudo               # o de quem é dono do boneco; null = só carrega
 var defesa := PoseDeEscudo.new()
 var barco: Barco                  # o em que está sentado, ou null
+var deitado := false              # na cama, com as pernas embaixo da coberta
+var _com_casaco := false
+var _levanta := false             # estava deitado até o último quadro
 
 func montar() -> void:
 	corpo = _junta(self, 0, 0)
@@ -87,6 +90,7 @@ func _peca(partes: Array) -> MeshInstance3D:
 	return m
 
 func agasalhar(sim: bool) -> void:
+	_com_casaco = sim
 	agasalho.visible = sim
 	for m in _mangas:
 		m.visible = sim
@@ -96,6 +100,9 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, no_ar := fal
 	_relogio += dt
 	if cambalhota.ativa():
 		corpo.transform = Transform3D.IDENTITY
+	if _levanta and not deitado:
+		PoseDeDormir.tirar(self, _com_casaco)
+	_levanta = deitado
 	cambalhota.passar(dt, rola)
 	if andando and not cambalhota.ativa():
 		_passo += dt * (13.0 if correndo else 9.0)
@@ -146,7 +153,9 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, no_ar := fal
 	if cambalhota.ativa() and is_visible_in_tree():
 		cambalhota.vestir(self)
 	for m in [ferramenta, na_esquerda]:  # as mãos estão nos remos
-		m.visible = barco == null
+		m.visible = barco == null and not deitado
+	if deitado:
+		PoseDeDormir.vestir(self)
 	if barco != null:
 		PoseDeRemar.vestir(self, barco)
 
