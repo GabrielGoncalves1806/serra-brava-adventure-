@@ -382,3 +382,15 @@ Fazer:
 Pronto quando: o teste passa e na foto dá pra dizer qual é qual, na Leve e na Alta.
 Na mão: faça um degrau na frente da porta e uma mureta.
 Não fazer: escada, meio bloco, vidro.
+
+## L25 Montar na visão de cima
+Na 1ª e na 3ª pessoa cada peça sai com um aperto. Na visão de cima a câmera fica a 20 m, e a procura da vaga não chega lá.
+Ler: CONTRATOS §CameraRig, §Peca.
+Pode mexer: `scripts/jogador/jogador.gd`, `scripts/sistemas/encaixe.gd`, `scripts/sistemas/construcao.gd`
+Fazer:
+- De cima, a mira das peças começa um pouco acima da cabeça do boneco, no mesmo raio do cursor ou do dedo.
+- Parede vai na borda mais perto do ponto do chão que se aponta; piso e telhado, em cima das paredes apontadas.
+- Montar uma casa grande não engasga: procurar a vaga e refazer o desenho cabem num quadro.
+Pronto quando: a simulação `casa` monta um cômodo e uma casa em L com `MODO=2`, sem falha.
+Na mão: V até a visão de cima, e monte uma casa de dois cômodos.
+Não fazer: girar a câmera sozinha, esconder parede.
