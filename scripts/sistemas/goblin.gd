@@ -18,6 +18,8 @@ const ESCONDE_S := [6.0, 10.0]
 const ESPIA_S := 6.0
 const PERTO := 6.0          # m: daqui pra dentro, sozinho, sai correndo de novo
 const VIU := 10.0           # m em que para pra espiar
+const CONTRA_ARCO := 3       # quantos avançam juntos em quem está puxando o arco
+const PEDRA_VOA := 24.0     # m/s
 const PEGADA := 1.1         # m entre um ponto e outro do rastro que ele deixa pra saber voltar
 
 var arma := "faca"
@@ -102,6 +104,8 @@ func _investir() -> Vector3:
 	if pessoa == null:
 		return Vector3.ZERO
 	var falta := _ate(pessoa.corpo.position)
+	if _nao_chega > 0 and not _alcanca(pessoa):
+		return _apedrejar(falta)
 	if _corre > 0:
 		if falta.length() > RODA_LONGE + 1.0:
 			_corre = 0.0
@@ -121,10 +125,46 @@ func _investir() -> Vector3:
 # Um só, sempre: a graça é que os outros ficam olhando e rindo.
 func _tem_vez() -> bool:
 	var outros := _companheiros()
+	var pessoa := Jogo.mais_perto(corpo.position)
+	if pessoa is Jogador and (pessoa as Jogador).arco.puxando():  # de arco esticado ninguém se defende: vão juntos
+		return _corre <= 0 and outros.filter(func(g: Goblin) -> bool: return g._avanca or g.ataque.ativo()).size() < CONTRA_ARCO
 	if _corre > 0 or outros.any(func(g: Goblin) -> bool: return g._avanca or g.ataque.ativo()):
 		return false
 	# covarde: prefere que vá quem está pelas costas da pessoa
 	return not _na_cara() or not outros.any(func(g: Goblin) -> bool: return g._pode_ir() and not g._na_cara())
+
+# Quem ele não alcança leva pedra. Anda de lado enquanto junta outra.
+func _apedrejar(falta: Vector3) -> Vector3:
+	var pedra: Dictionary = dados()["de_longe"]
+	_graca = ""
+	_encara = falta.normalized()
+	if falta.length() > pedra["de"]:
+		return _encara * dados()["corrida"]
+	if ataque.pronto() and falta.length() > 1.5:
+		ataque.comecar(pedra)
+		return Vector3.ZERO
+	return (_encara.rotated(Vector3.UP, PI / 2.0 * _lado) - _encara * float(falta.length() < RODA_LONGE)).limit_length() * RODA
+
+# Subiram onde ele não chega: em vez de ir embora, passa a jogar pedra.
+func _desistir_da_flecha() -> void:
+	_tentando = 0.0
+	_nao_chega = LEMBRA_S
+	_brabo = maxf(_brabo, BRABEZA_S)
+
+func _voa_a_pedra() -> void:
+	var pessoa := Jogo.mais_perto(corpo.position)
+	if pessoa == null:
+		return
+	var pedra := MeshInstance3D.new()
+	pedra.mesh = Modelos.malha("pedrinha")
+	pedra.scale = Vector3.ONE * 0.6
+	get_parent().add_child(pedra)
+	var ate := corpo.position + ataque.rumo * _ate(pessoa.corpo.position).length()
+	ate.y = pessoa.corpo.position.y + 1.1
+	pedra.position = corpo.position + Vector3.UP * 1.1
+	var t := pedra.create_tween()
+	t.tween_property(pedra, "position", ate, maxf(0.1, pedra.position.distance_to(ate) / PEDRA_VOA))
+	t.tween_callback(pedra.queue_free)
 
 func _pode_ir() -> bool:
 	return atencao.fase == Atencao.Fase.BRAVO and _corre <= 0 and _susto <= 0 and ataque.pronto() and _ate(atencao.ultimo).length() < RODA_LONGE * 1.5
@@ -170,10 +210,14 @@ func _correr_de(p: Vector3) -> Vector3:
 
 func _atacar(dt: float) -> Vector3:
 	var antes := ataque.acertos
+	var era := ataque.fase
+	var pedrada: bool = ataque.golpe == dados()["de_longe"]
 	var quer := super(dt)
+	if pedrada and era == Ataque.Fase.AVISA and ataque.fase == Ataque.Fase.BATE:
+		_voa_a_pedra()
 	_acertou = _acertou or ataque.acertos != antes
 	if not ataque.ativo():
-		_corre = CORRE_S
+		_corre = 0.0 if pedrada else CORRE_S
 		if _acertou:
 			Sons.tocar("risada", corpo.position)
 	return quer

@@ -343,7 +343,7 @@ Encara pelo menos `ENCARA_S` antes de atacar, a não ser que apanhe. Quem não a
 ### Flechado (`tests/test_flechado.gd` segura)
     func flechado(dano: float, de: Vector3, forca: float) -> void   # Animal: chama `apanhar`, e quem vem é só ele; com `grita` em ESPECIES, o bando todo
     func ouvir_flecha(onde: Vector3, de: Vector3) -> void           # uma bateu a menos de `Flechas.ASSUSTA`: o arisco dispara, o calmo vira pra olhar
-Levando flecha de quem não alcança (`_alcanca(pessoa)`), preso ou no pé de quem subiu por `DESISTE_S`, chama `_desistir_da_flecha()`: corre pra longe `SOME_S`, e por `LEMBRA_S` nem tenta. O ogro, em vez de correr, vai pra casa e sara. Bicho que alcança mais alto troca `_alcanca`; o que é segurado por outra coisa que não parede (o fogo, no lobo) marca `_barrado` no passo.
+Levando flecha de quem não alcança (`_alcanca(pessoa)`), preso ou no pé de quem subiu por `DESISTE_S`, chama `_desistir_da_flecha()`: corre pra longe `SOME_S`, e por `LEMBRA_S` nem tenta. O ogro, em vez de correr, vai pra casa e sara. No chão, flechado, ele vem `Ogro.FLECHADO` vezes mais depressa. O goblin fica e joga pedra (`de_longe`, em `ESPECIES`), e em quem está puxando o arco avançam até `Goblin.CONTRA_ARCO` juntos. Bicho que alcança mais alto troca `_alcanca`; o que é segurado por outra coisa que não parede (o fogo, no lobo) marca `_barrado` no passo.
 
 ## Ataque (`sistemas/ataque.gd`, RefCounted), em `Animal.ataque`
 O golpe do bicho: avisa, bate, descansa. Dano em gente só sai daqui, nunca direto por `ferir`.
@@ -398,6 +398,7 @@ Segura `quebrar` pra puxar, solta pra atirar. É arma quem tem `tool` = `bow` (`
     func puxando() -> bool; func mirando() -> bool   # mirando = puxando, ou acabou de atirar: o corpo olha pra `rumo()`
     func proxima() -> StringName; func quantas() -> int   # vai a primeira da mochila, na ordem dos lugares
     func parar() -> void          # larga sem gastar; quem segura o botão tem que soltar pra puxar de novo
+    func abalar() -> void         # levou pancada: volta pro zero e segue puxando
 Colocar, defender, rolar, trocar de item, tela aberta e barco largam a puxada. O escudo fica no braço: puxando não protege, e levantar larga.
 A flecha sai reta pro que está na mira. No dedo e no controle ela entorta até `AJUDA_DEDO` ou `AJUDA_CONTROLE` graus, pra pegar o bicho perto da mira ou contar a queda; no mouse, nunca. De cima vai no ponto do cursor. No modo touch, puxando, o dedo leva a mira e a câmera só gira na beirada da tela (`ToqueDireto.leva_a_mira`). `MiraDoArco` (`ui/mira_do_arco.gd`) é o anel que enche.
 
@@ -414,7 +415,7 @@ Um GLB por item, com o nome do item. Em pé: pé do cabo em y 0, cabo em +Y pass
 
 ## Régua do dano (`tests/test_dano.gd` segura; `data/itens.json`, `constantes.json` e `Animal.ESPECIES` guardam)
 Vida da pessoa: 100. Golpes que pegam, com a sequência da espada. Arma ou bicho novo entra por aqui.
-- Arma, por golpe: mão 1; picaretas 2 a 3; machados 2,5 a 3,5; espada de cobre 4; lança 5 (de longe, um por vez); flecha de pedra 5 e de cobre 8, com a força toda, a 0,8 por segundo: de perto perde da lança e de toda espada; bronze 6; ferro 9. Ferramenta sempre perde da espada mais fraca.
+- Arma, por golpe: mão 1; picaretas 2 a 3; machados 2,5 a 3,5; espada de cobre 4; lança 5 (de longe, um por vez); flecha de pedra 5 e de cobre 8, com a força toda, a 0,7 por segundo: de perto perde da lança e de toda espada; bronze 6; ferro 9. Ferramenta sempre perde da espada mais fraca.
 - Fraco de bando (goblin, 15 de vida) e lobo (15): 6 com o machado primitivo, 3 com a lança, 4 com cobre, 3 com bronze, 2 com ferro. Javali (17): 7, 4, 5, 3 e 2.
 - Regra pra bicho comum: 3 a 6 golpes da arma da hora, e cada espada nova leva menos que a anterior em todo bicho que já existia. Um sozinho dura 2 a 5 s; um bando de três, 8 a 20 s com a arma da hora.
 - Chefe (ogro, 580): uns 70 s com bronze, 105 com cobre, 47 com ferro.

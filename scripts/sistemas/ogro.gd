@@ -8,6 +8,7 @@ const URRO_S := 1.25
 const FURIA_S := 1.6
 const PERTO_DE_CASA := 5.0
 const SUBIDO := 3.0        # m: mais alto que isto o porrete não chega
+const FLECHADO := 1.55     # levando flecha ele vem correndo, e investe com o dobro da pressa
 const TREME_ATE := 18.0    # m em que a câmera sente o peso dele
 const BRACOS := ["cabeca", "braco_d", "braco_e"]
 
@@ -49,7 +50,7 @@ func repara() -> float:
 
 func _decidir(dt: float) -> Vector3:
 	_urro -= dt
-	_investe_em -= dt
+	_investe_em -= dt * (2.0 if _alvejado > 0 else 1.0)
 	var longe := _ate(casa).length() if casa != Vector3.INF else 0.0
 	if voltando and longe < PERTO_DE_CASA:
 		voltando = false
@@ -135,7 +136,7 @@ func _investir() -> Vector3:
 			_vez += 1
 			_bater(qual)
 		return Vector3.ZERO
-	return falta.normalized() * (dados()["furia"]["corrida"] if furia else dados()["corrida"])
+	return falta.normalized() * (dados()["furia"]["corrida"] if furia else dados()["corrida"]) * (FLECHADO if _alvejado > 0 else 1.0)
 
 func _bater(qual: String) -> void:
 	golpe_atual = qual

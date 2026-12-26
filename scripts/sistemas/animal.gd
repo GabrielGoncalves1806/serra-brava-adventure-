@@ -48,8 +48,8 @@ const ESPECIES := {
 		"sequencia": ["porretada", "porretada", "varrida"],
 		"furia": {"abaixo": .5, "avisa": .75, "descansa": .8, "corrida": 4.0},
 		"coleira": 22.0, "cura_s": 25.0},
-	# sorteia = solta uma destas, e só; golpes = um por arma: ver Goblin; grita = flechado, chama o bando (os outros vêm sozinhos)
-	"goblin": {"grita": true, "arisco": false, "passeio": 1.5, "corrida": 4.7, "carne": 0, "pele": 0, "sorteia": ["carvao_pedra", "carvao_pedra", "cobre", "tocha", "cipo"], "caixa": Vector3(.75, 1.25, .75), "corpo": Vector2(.5, 1.15), "pulo": 0.0,
+	# sorteia = solta uma destas, e só; golpes = um por arma: ver Goblin; grita = flechado, chama o bando (os outros vêm sozinhos); de_longe = o golpe em quem está onde ele não chega
+	"goblin": {"grita": true, "de_longe": {"dano": 5.0, "de": 15.0, "avisa": .9, "bate": .3, "descansa": .7, "folga": 1.6, "alcance": 17.0, "largura": .5, "altura": 9.0, "vem": 1.0, "jeito": "paulada", "som": "atica", "dor": "golpe_pedra"}, "arisco": false, "passeio": 1.5, "corrida": 4.7, "carne": 0, "pele": 0, "sorteia": ["carvao_pedra", "carvao_pedra", "cobre", "tocha", "cipo"], "caixa": Vector3(.75, 1.25, .75), "corpo": Vector2(.5, 1.15), "pulo": 0.0,
 		"olho": {"ve": 12.0, "abre": 210.0, "ouve": 5.0, "tolera": 6.0, "pavio": 1.3, "larga": 18.0, "persegue": 26.0, "cansa": 25.0, "procura": 5.0, "insiste": 4.0, "cacador": true, "som": "risada"},
 		"golpes": {
 			"faca": {"dano": 6.0, "de": 3.3, "avisa": .6, "bate": .2, "descansa": .5, "folga": 1.3, "alcance": 3.2, "largura": .9, "avanca": 2.3, "jeito": "facada", "som": "atica", "dor": "lamina"},

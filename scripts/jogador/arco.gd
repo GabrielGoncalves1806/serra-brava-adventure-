@@ -2,9 +2,9 @@ extends RefCounted
 class_name Arco
 # Segura pra puxar, solta pra atirar. Quem voa é o Flechas; aqui se decide quando sai, com que força e pra que lado.
 
-const PUXA_S := 0.9      # até a força toda
+const PUXA_S := 1.0      # até a força toda
 const MINIMO := 0.2      # soltou antes disto: a flecha fica
-const ENTRE_S := 0.35    # depois de atirar, até poder puxar de novo
+const ENTRE_S := 0.4    # depois de atirar, até poder puxar de novo
 const LENTO := 0.45      # da velocidade de andar
 const LONGE := 60.0      # m até onde a mira procura no que aponta
 const AJUDA_DEDO := 5.0  # graus que a flecha entorta sozinha, no máximo; no mouse, nada
@@ -56,6 +56,11 @@ func parar() -> void:
 	puxada = 0.0
 	flecha = &""
 	_travado = true
+
+# Levou uma pancada: a flecha escapa da corda, e a puxada começa de novo.
+func abalar() -> void:
+	puxada = 0.0
+	_espera = maxf(_espera, ENTRE_S)
 
 # Um passo, com a mira já no lugar. livre = pode começar a puxar (de cima, o cursor pode estar na barra).
 func passo(dt: float, livre: bool) -> void:

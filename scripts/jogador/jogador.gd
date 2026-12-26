@@ -419,6 +419,7 @@ func receber(golpe_dele: Dictionary, de: Vector3) -> Escudo.Defesa:
 		status.vida = maxf(0.0, status.vida - doi)
 	elif doi > 0:
 		ferir(doi)
+		arco.abalar()
 	return deu
 
 func id_save() -> StringName:
