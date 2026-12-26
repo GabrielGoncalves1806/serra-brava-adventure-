@@ -136,3 +136,22 @@ func test_nadar_no_mar_aberto_nao_chega_longe() -> bool:
 	certo.append_array([is_equal_approx(Nado.passar(j, 7.0, 0.1), 7.0), j.estamina == 5.0])
 	_fechar(p)
 	return _certo(certo)
+
+# Com alguma coisa atrás dele: olhando pro barco se entra nele; olhando por cima, se pega a coisa.
+func test_o_barco_na_mira_ganha_do_que_esta_atras() -> bool:
+	var p := _abrir()
+	var j := p.jogador
+	j.corpo.position = Vector3(300.5, 33.0, 128.5)
+	var b := Jogo.barcos.por(Vector2(302.2, 128.5), 0.0)
+	Jogo.construcao.colocar(&"bau", Vector3i(303, 33, 128), 0)
+	var bau := Jogo.construcao.em(Vector3i(303, 33, 128))
+	j.alvo = {"bloco": Vector3i(303, 33, 128), "normal": Vector3i.ZERO, "objeto": bau}
+	var olho := j.corpo.position + Jogador.OLHOS
+	j.raio = {"origem": olho, "dir": (b.position + Vector3.UP * 0.4 - olho).normalized(), "ate": 9.0}
+	var certo := [bau.texto_acao() != "", j.interacao.alvo() == b]
+	j.raio = {"origem": olho, "dir": Vector3(1, 0.05, 0).normalized(), "ate": 9.0}
+	certo.append(j.interacao.alvo() == bau)
+	j.alvo = {}
+	certo.append(j.interacao.alvo() == b)
+	_fechar(p)
+	return _certo(certo)

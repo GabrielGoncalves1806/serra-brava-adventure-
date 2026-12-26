@@ -953,3 +953,12 @@ Fazer:
 - O teste das ilhas levanta a Terra Grande menos vezes, e fora da linha principal.
 Pronto quando: a trava leva perto do que levava antes.
 Não fazer: tirar o que os testes provam, ou mexer no limite da trava.
+
+## L63 Olhar pro barco é escolher o barco
+Achado jogando a viagem à Ilha Partida: com um graveto, um baú ou uma fogueira atrás do barco, o E pegava o que estava atrás, e não entrava.
+Teste: `tests/test_barco.gd`
+Pode mexer: `scripts/jogador/interacao.gd`, `scripts/sistemas/barcos.gd`
+Fazer:
+- O barco ao alcance que está na mira, na frente do objeto, ganha dele. Sem mirar no barco, o objeto mirado continua ganhando, e sem nada na mira vale o barco mais perto.
+Pronto quando: o teste passa e a viagem às três ilhas não falha.
+Não fazer: mudar o que se pega sem barco por perto.
