@@ -7,11 +7,11 @@ static func aplicar(pedido: Dictionary, executar: Callable) -> String:
 	if not is_instance_valid(quem) or not quem is Jogador or quem.corpo == null:
 		return "Jogador inválido"
 	var tipo: StringName = pedido.get("tipo", &"")
-	if tipo not in [&"quebrar", &"colocar", &"golpear", &"interagir", &"arar", &"semear", &"largar", &"ligar", &"guardar", &"retirar", &"bau", &"marcador", &"peca", &"melhorar"]:
+	if tipo not in [&"quebrar", &"colocar", &"golpear", &"interagir", &"arar", &"semear", &"largar", &"ligar", &"guardar", &"retirar", &"bau", &"marcador", &"peca", &"melhorar", &"barco"]:
 		return "Pedido inválido"
 	if typeof(pedido.get("item")) != TYPE_STRING_NAME or pedido["item"] != quem.mao():
 		return "Item errado"
-	if tipo == &"largar":
+	if tipo in [&"largar", &"barco"]:  # onde o barco cai quem escolhe é o Barcos, pertinho de quem pede
 		return String(executar.call(pedido))
 	if tipo == &"marcador":
 		return _conferir_marcador(pedido, executar)
@@ -67,7 +67,7 @@ static func aplicar(pedido: Dictionary, executar: Callable) -> String:
 		var objeto: Node3D = alvo.get("objeto")
 		if not is_instance_valid(objeto) or objeto.is_queued_for_deletion():
 			return "Pedido inválido"
-		if objeto.position.distance_to(quem.corpo.position) >= Interacao.ALCANCE:
+		if not Barcos.alcanca(quem, objeto) if objeto is Barco else objeto.position.distance_to(quem.corpo.position) >= Interacao.ALCANCE:
 			return "Longe demais"
 	return String(executar.call(pedido))
 

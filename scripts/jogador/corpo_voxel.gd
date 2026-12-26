@@ -46,6 +46,8 @@ func mover(desejo: Vector3, dt: float) -> void:
 	_desprender()
 	_encostado = false
 	velocidade_y = maxf(velocidade_y - GRAVIDADE * dt, -QUEDA_MAX)
+	if position.y < Nado.BOIA + 0.3 and velocidade_y < NADO and mundo.mar_aberto(position):  # lá não dá pé: boia
+		velocidade_y = clampf((Nado.BOIA - position.y) * 4.0, -3.0, 3.0)
 	var leva := mundo.rumo(Vector3i((position + Vector3(0, 0.1, 0)).floor())) * CORRENTEZA
 	var desloc := Vector3(desejo.x + leva.x, velocidade_y, desejo.z + leva.y) * dt
 	var passos := ceili(maxf(maxf(absf(desloc.x), absf(desloc.z)), absf(desloc.y)) / PASSO_MAX)

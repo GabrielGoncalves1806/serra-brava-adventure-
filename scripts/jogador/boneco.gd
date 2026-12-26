@@ -37,6 +37,7 @@ var rola: Rolamento               # o de quem é dono do boneco; null = não rol
 var cambalhota := PoseDeRolar.new()
 var defende: Escudo               # o de quem é dono do boneco; null = só carrega
 var defesa := PoseDeEscudo.new()
+var barco: Barco                  # o em que está sentado, ou null
 
 func montar() -> void:
 	corpo = _junta(self, 0, 0)
@@ -144,6 +145,10 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, no_ar := fal
 		_defender(defesa.peso())
 	if cambalhota.ativa() and is_visible_in_tree():
 		cambalhota.vestir(self)
+	for m in [ferramenta, na_esquerda]:  # as mãos estão nos remos
+		m.visible = barco == null
+	if barco != null:
+		PoseDeRemar.vestir(self, barco)
 
 const BRACO := [.3, .33]
 const PERNA := [.43, .45]

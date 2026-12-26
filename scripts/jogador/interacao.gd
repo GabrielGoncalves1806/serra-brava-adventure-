@@ -12,13 +12,20 @@ func _init(dono: Jogador) -> void:
 # O interagível sob a mira e perto, ou null.
 func alvo(quem: Jogador = null) -> Node:
 	var autor := quem if quem != null else jogador
+	if autor.barco != null:  # longe da terra a tela fica limpa
+		return autor.barco if autor.barco.da_pra_descer else null
 	var no: Node3D = autor.alvo.get("objeto")
-	if no == null or not no.is_in_group("interagivel") or no.texto_acao() == "":
-		return null
-	return no if no.position.distance_to(autor.corpo.position) < ALCANCE else null
+	if no != null and no.is_in_group("interagivel") and no.texto_acao() != "" and no.position.distance_to(autor.corpo.position) < ALCANCE:
+		return no
+	return Jogo.barcos.perto(autor) if Jogo.barcos != null and autor.alvo.get("bicho") == null else null
 
 func interagir(quem: Jogador = null) -> void:
-	_pedir(&"interagir", quem if quem != null else jogador)
+	var autor := quem if quem != null else jogador
+	var no: Node = autor.barco if autor.barco != null else alvo(autor)
+	if no is Barco:  # ele não está preso numa célula: a mira não acha
+		Pedidos.aplicar({"tipo": &"interagir", "alvo": {"objeto": no}, "item": autor.mao(), "quem": autor}, _aplicar_pedido)
+	else:
+		_pedir(&"interagir", autor)
 
 func largar() -> void:
 	_pedir(&"largar", jogador)

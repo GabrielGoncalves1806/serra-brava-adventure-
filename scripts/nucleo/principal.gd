@@ -82,6 +82,9 @@ func _ready() -> void:
 	Jogo.tocas = Tocas.new()
 	Jogo.tocas.montar(visao.mundo, objetos)
 	add_child(Jogo.tocas)
+	Jogo.barcos = Barcos.new()  # depois do jogador: o save dele diz quem está dentro
+	Jogo.barcos.montar(visao.mundo)
+	add_child(Jogo.barcos)
 	Jogo.mapa = Mapa.new()
 	Jogo.mapa.montar(visao.mundo, objetos, Jogo.construcao)
 	add_child(Jogo.mapa)
@@ -168,6 +171,7 @@ func _exit_tree() -> void:
 	Jogo.fauna = null
 	Jogo.covil = null
 	Jogo.tocas = null
+	Jogo.barcos = null
 	Jogo.fabrica = null
 	Jogo.progressao = null
 	Jogo.mapa = null

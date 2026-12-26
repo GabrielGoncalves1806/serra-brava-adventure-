@@ -23,15 +23,16 @@ func coluna(x: int, z: int) -> int:
 func indice(p: Vector3i) -> int:
 	return p.x - origem.x + (p.z - origem.y) * lado.x + p.y * lado.x * lado.y
 
-# Um pedaço de mar, igual ao que se vê em volta: rocha até embaixo da água.
+# Um pedaço de mar, igual ao que se vê em volta.
 static func de_mar(c: Vector2i) -> Trecho:
 	var t := Trecho.new(c * Mundo.CHUNK, Vector2i.ONE * Mundo.CHUNK)
 	var camada := t.area()
-	t.blocos.resize(camada * Mundo.NIVEL_AGUA)
+	t.blocos.resize(camada * (Mundo.NIVEL_AGUA - Ilhas.FUNDO + 1))
 	t.blocos.fill(Mundo.Bloco.PEDRA)
 	t.blocos.resize(camada * Mundo.TAM.y)  # o que cresce vem AR
 	for i in camada:
-		t.blocos[i + camada * Mundo.NIVEL_AGUA] = Mundo.Bloco.AGUA
+		for y in range(Mundo.NIVEL_AGUA - Ilhas.FUNDO + 1, Mundo.NIVEL_AGUA + 1):
+			t.blocos[i + camada * y] = Arredores.do_mar(t.origem.x + i % Mundo.CHUNK, y, t.origem.y + i / Mundo.CHUNK)
 	t.topo.resize(camada)
 	t.bioma.resize(camada)  # 0 = MAR
 	return t

@@ -112,6 +112,8 @@ func vida_restante(alvo: Dictionary) -> float:
 func colocar(alvo: Dictionary, quem: Jogador = null) -> String:
 	var autor := quem if quem != null else Jogo.jogador
 	var item := quem.mao() if quem != null else mao
+	if item == Barcos.ITEM:
+		return Pedidos.aplicar({"tipo": &"barco", "item": item, "quem": autor}, func(_p: Dictionary) -> String: return Jogo.barcos.lancar(autor))
 	if Peca.e_peca(item):
 		var vaga: Dictionary = Jogo.construcao.vaga(autor)
 		if vaga.is_empty():

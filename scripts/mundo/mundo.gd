@@ -254,6 +254,13 @@ func correnteza(p: Vector3i) -> Vector3i:
 	var d: Vector2i = rio.get(Vector2i(p.x, p.z), Vector2i.ZERO)
 	return Vector3i(d.x, 0, d.y)
 
+# Fora das ilhas, onde não dá pé: lá se boia, e só de barco se vai longe.
+func mar_aberto(p: Vector3) -> bool:
+	var x := floori(p.x)
+	var z := floori(p.z)
+	return not em_casa(x, z) and bloco(Vector3i(x, NIVEL_AGUA - 2, z)) == Bloco.AGUA and bloco(Vector3i(x, NIVEL_AGUA, z)) == Bloco.AGUA \
+		and fora.bioma(x, z) == Terreno.Bioma.MAR and not biomas.is_empty()
+
 # O que o corpo não atravessa: bloco sólido, objeto sólido ou a borda do mapa.
 func barra(p: Vector3i) -> bool:
 	if p.x < DE or p.x >= ATE or p.z < DE or p.z >= ATE:

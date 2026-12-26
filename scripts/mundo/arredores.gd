@@ -6,7 +6,7 @@ signal brotou(c: Vector2i)  # este pedaço era só mar e agora tem blocos própr
 
 var _trechos: Dictionary = {}  # Vector2i do pedaço (16 x 16) -> Trecho
 var _nasceu: Dictionary = {}   # Mundo.indice -> o bloco de antes, só onde mexeram
-static var _de_mar: Array[PackedByteArray] = []  # 16 blocos seguidos: embaixo da água, nela, e em cima
+static var _de_mar: Array[PackedByteArray] = []  # 16 blocos seguidos: embaixo do fundo, na água, e em cima
 
 func por(t: Trecho) -> void:
 	for x in t.lado.x / Mundo.CHUNK:
@@ -26,12 +26,14 @@ func tem(c: Vector2i) -> bool:
 func trecho(x: int, z: int) -> Trecho:
 	return _trechos.get(Mundo.pedaco(x, z))
 
-static func do_mar(y: int) -> int:
-	return Mundo.Bloco.PEDRA if y < Mundo.NIVEL_AGUA else (Mundo.Bloco.AGUA if y == Mundo.NIVEL_AGUA else Mundo.Bloco.AR)
+static func do_mar(x: int, y: int, z: int) -> int:
+	if y > Mundo.NIVEL_AGUA:
+		return Mundo.Bloco.AR
+	return Mundo.Bloco.AGUA if y > Mundo.NIVEL_AGUA - Ilhas.fundura(x, z) else Mundo.Bloco.PEDRA
 
 func bloco(p: Vector3i) -> int:
 	var t := trecho(p.x, p.z)
-	return t.blocos[t.indice(p)] if t != null else do_mar(p.y)
+	return t.blocos[t.indice(p)] if t != null else do_mar(p.x, p.y, p.z)
 
 func bioma(x: int, z: int) -> int:
 	var t := trecho(x, z)
@@ -81,4 +83,9 @@ func linha(x: int, y: int, z: int, n: int) -> PackedByteArray:
 			l.resize(Mundo.CHUNK)
 			l.fill(id)
 			_de_mar.append(l)
-	return _de_mar[0 if y < Mundo.NIVEL_AGUA else (1 if y == Mundo.NIVEL_AGUA else 2)].slice(0, n)
+	if y >= Mundo.NIVEL_AGUA or y <= Mundo.NIVEL_AGUA - Ilhas.FUNDO:
+		return _de_mar[0 if y < Mundo.NIVEL_AGUA else (1 if y == Mundo.NIVEL_AGUA else 2)].slice(0, n)
+	var saida := PackedByteArray()
+	for k in n:
+		saida.append(do_mar(x + k, y, z))
+	return saida

@@ -15,6 +15,7 @@ var mapa: Mapa
 var pomar: Pomar
 var covil: Covil
 var tocas: Tocas
+var barcos: Barcos
 var concluidos: Array = []  # ids de objetivos; quem escreve é a Progressao
 var pausado := false  # um menu está aberto
 var em_rede := false

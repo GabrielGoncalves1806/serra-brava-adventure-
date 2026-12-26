@@ -49,7 +49,7 @@ static func voltou(oque: int) -> bool:
 	return true
 
 static func se_coloca(id: StringName) -> bool:
-	return Acoes.SOLTOS.has(id) or id == Fiacao.FIO or Construcao.conhece(id) or Pomar.MUDAS.has(id)
+	return Acoes.SOLTOS.has(id) or id == Fiacao.FIO or Construcao.conhece(id) or Pomar.MUDAS.has(id) or id == Barcos.ITEM
 
 func montar(barra: Barra) -> void:
 	_barra = barra
@@ -258,15 +258,18 @@ func _process(dt: float) -> void:
 			jogador.interacao.largar()
 			_larga_em = SEGURA_S
 	var sem := direto()
-	if _nos["agir"].visible == sem:  # trocou de modo nas opções
-		_nos["agir"].visible = not sem
+	var a_pe := jogador.barco == null  # remando, só se olha, se rema e se desce
+	if _nos["agir"].visible != (a_pe and not sem):  # trocou de modo nas opções, ou entrou no barco
+		_nos["agir"].visible = a_pe and not sem
 		_ajeitar()
+	for nome: String in ["pular", "rolar"]:
+		_nos[nome].visible = a_pe
 	var id := jogador.mao()
 	_nos["agir"].figura = Dados.icone(id) if id != &"" else null
 	_nos["agir"].texto = _verbo(id)
-	_nos["quebrar"].visible = se_coloca(id) and not sem
-	_nos["girar"].visible = Construcao.conhece(id)
-	_nos["defender"].visible = jogador.escudo.tem()
+	_nos["quebrar"].visible = se_coloca(id) and not sem and a_pe
+	_nos["girar"].visible = Construcao.conhece(id) and a_pe
+	_nos["defender"].visible = jogador.escudo.tem() and a_pe
 	_nos["defender"].modulate.a = 0.45 if jogador.escudo.aberta() else 1.0
 	_nos["rolar"].modulate.a = 1.0 if jogador.rolamento.pode() else 0.45
 	_nos["direcional"].folego = jogador.estamina / jogador.estamina_max

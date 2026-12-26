@@ -9,6 +9,7 @@ const ENTRE_BLOCOS := 0.25
 const DE_CIMA := 5.0         # m acima do pé: por cima da parede, por baixo do cursor
 const ABAIXA := 0.8          # m que a câmera da 1ª pessoa desce rolando
 const INCLINA := Vector2(0.2, 0.32)  # rad, pra frente e pro lado
+const SENTADO := 0.52        # m que o olho desce no barco
 
 @export var velocidade_andar := 4.2
 @export var velocidade_correr := 7.0
@@ -43,6 +44,7 @@ var _pos_uma := false  # segurar o botão põe uma peça da casa só, ou uma mud
 var golpe := Golpe.new(self)  # o de luta
 var rolamento := Rolamento.new(self)
 var escudo := Escudo.new(self)
+var barco: Barco             # o que ele está remando, ou null
 var _golpe := 0.0         # o de quebrar e cortar: 1 no começo, 0 no fim
 var _dir := Vector3.ZERO
 var _correndo := false
@@ -130,14 +132,19 @@ func _physics_process(dt: float) -> void:
 		return
 	var entrada := Input.get_vector("mover_esquerda", "mover_direita", "mover_frente", "mover_tras")
 	_dir = camera_rig.direcao(entrada)
+	if barco != null:
+		_navegar(dt)
+		return
 	rolamento.ouvir(_dir, dt)
 	escudo.ouvir(dt)
-	_correndo = _folego(Input.is_action_pressed("correr") and entrada != Vector2.ZERO and not rolamento.ativo() and not escudo.erguido, dt)
+	var nadando := Nado.nadando(self)
+	_correndo = not nadando and _folego(Input.is_action_pressed("correr") and entrada != Vector2.ZERO and not rolamento.ativo() and not escudo.erguido, dt)
 	var velocidade := velocidade_correr if _correndo else velocidade_andar
 	if status.fome <= 0:
 		velocidade *= 0.7
 	if escudo.erguido:
 		velocidade *= Escudo.LENTO
+	velocidade = Nado.passar(self, velocidade, dt)
 	_de = corpo.position
 	if rolamento.ativo():
 		corpo.mover(rolamento.passo(dt), dt)
@@ -149,6 +156,37 @@ func _physics_process(dt: float) -> void:
 		_mirar()
 		_agir(dt)
 
+# No barco: andar é remar, e a mão só serve pra descer.
+func _navegar(dt: float) -> void:
+	_correndo = _folego(false, dt)
+	_de = corpo.position
+	barco.remar(_dir, dt)
+	corpo.position = barco.assento()
+	corpo.velocidade_y = 0.0
+	alvo = {}
+	contorno.mostrar(alvo)
+	if Input.is_action_just_pressed("interagir"):
+		interacao.interagir(self)
+
+func embarcar(em: Barco) -> void:
+	golpe.parar()
+	rolamento.parar()
+	escudo.largar()
+	barco = em
+	barco.piloto = self
+	boneco.barco = em
+	_pular_pra(em.assento())
+	boneco.rotation.y = em.giro
+	Sons.tocar("passo_agua", em.position)
+
+func desembarcar(onde: Vector3) -> void:
+	if barco != null:
+		barco.piloto = null
+	barco = null
+	boneco.barco = null
+	boneco.corpo.transform = Transform3D.IDENTITY
+	_pular_pra(onde)
+
 # A física anda a 60 Hz e a tela não: desenha o ponto entre os dois últimos passos.
 func _process(dt: float) -> void:
 	var onde := _de.lerp(corpo.position, Engine.get_physics_interpolation_fraction())
@@ -156,17 +194,17 @@ func _process(dt: float) -> void:
 	var primeira := camera_rig.modo == CameraRig.Modo.PRIMEIRA
 	var embaixo := boneco.cambalhota.embaixo() if primeira else 0.0
 	var inclina: bool = Opcoes.pegar("inclina_camera")
-	camera_rig.seguir(onde + OLHOS + Vector3.DOWN * embaixo * (ABAIXA if inclina else 0.3), dt)
+	camera_rig.seguir(onde + OLHOS + Vector3.DOWN * (embaixo * (ABAIXA if inclina else 0.3) + (SENTADO if barco != null else 0.0)), dt)
 	# uma luz só: com tocha numa mão e lampião na outra, vale o lampião, que vai mais longe
 	var na_direita := mao() == &"lampiao" or mao() == &"tocha" and segunda() != &"lampiao"
 	_tocha.na_mao(mao() if na_direita else segunda())
 	_tocha.rotation.y = camera_rig.rotation.y + PI if primeira else boneco.rotation.y
 	_tocha.position = onde + Basis(Vector3.UP, _tocha.rotation.y) * Vector3(-0.35 if na_direita else 0.35, 0, 0.35)
 	boneco.visible = not primeira
-	de_perto.visible = primeira
+	de_perto.visible = primeira and barco == null
 	de_perto.embaixo = embaixo
 	esquerda.embaixo = embaixo
-	esquerda.visible = primeira and segunda() != &""
+	esquerda.visible = primeira and segunda() != &"" and barco == null
 	de_perto.animar(dt, _dir != Vector3.ZERO, _correndo, _golpe, Vector2(camera_rig.rotation.y, camera_rig.rotation.x), camera_rig.camera.fov)
 	if esquerda.visible:
 		esquerda.animar(dt, _dir != Vector3.ZERO, _correndo, 0.0, Vector2(-camera_rig.rotation.y, camera_rig.rotation.x), camera_rig.camera.fov)
@@ -279,7 +317,7 @@ func _agir(dt: float) -> void:
 		Eventos.aviso.emit(problema)
 
 static func _uma_por_aperto(id: StringName) -> bool:
-	return Peca.e_peca(id) or Pomar.MUDAS.has(id)
+	return Peca.e_peca(id) or Pomar.MUDAS.has(id) or id == Barcos.ITEM
 
 func _folego(quer_correr: bool, dt: float) -> bool:
 	if estamina <= 0:
@@ -306,9 +344,12 @@ func _mover_boneco(onde: Vector3, dt: float) -> void:
 		olha = escudo.frente()
 	if rolamento.ativo():
 		olha = Vector3.ZERO if rolamento.de_costas else rolamento.dir
-	if olha.x != 0 or olha.z != 0:
+	if barco != null:
+		boneco.position = onde
+		boneco.rotation.y = barco.giro
+	elif olha.x != 0 or olha.z != 0:
 		boneco.rotation.y = lerp_angle(boneco.rotation.y, atan2(olha.x, olha.z), minf(1.0, dt * (24.0 if golpe.ativo() or rolamento.ativo() or escudo.erguido else 12.0)))
-	boneco.animar(dt, _dir != Vector3.ZERO, _correndo, _golpe, not corpo.no_chao)
+	boneco.animar(dt, _dir != Vector3.ZERO and barco == null, _correndo, _golpe, not corpo.no_chao and barco == null)
 
 func barulho() -> float:
 	return 12.0 if _golpe > 0 or golpe.ativo() else 0.0
@@ -366,6 +407,8 @@ func renascer() -> void:
 	rolamento.parar()
 	escudo.largar()
 	var caiu := _derrubar_metade()
+	if barco != null:
+		desembarcar(corpo.position)
 	_pular_pra(corpo.mundo.comeco())
 	status.vida = 100.0
 	status.fome = 50.0

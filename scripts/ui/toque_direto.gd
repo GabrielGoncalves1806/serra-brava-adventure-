@@ -81,7 +81,13 @@ func _qual(j: Jogador) -> String:
 	var e := j.alvo.get("objeto") as Estrutura
 	if id == Fiacao.FIO and e != null and e.dados().has("fio"):
 		return "colocar"
-	if j.interacao.alvo() != null:
+	var no := j.interacao.alvo()
+	if no is Barco:  # estar perto não basta: tem que ser em cima dele. E descer é só pelo botão, senão se cai no mar olhando em volta
+		if j.barco == null and (no as Barco).caixa().intersects_ray(j.raio["origem"], j.raio["dir"]) != null:
+			return "interagir"
+		if j.barco != null:
+			return ""
+	elif no != null:
 		return "interagir"
 	if j.alvo.get("bicho") != null:
 		return "" if item.has("food") else "quebrar"

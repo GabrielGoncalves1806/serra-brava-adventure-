@@ -343,5 +343,9 @@
   "telhado": {
     "n": "Telhado",
     "place": 1
+  },
+  "barco": {
+    "n": "Barco",
+    "place": 1
   }
 }

@@ -346,6 +346,19 @@
     "desc": "Funde minério, queimando madeira ou carvão"
   },
   {
+    "id": "barco",
+    "saida": "barco",
+    "qtd": 1,
+    "custo": {
+      "madeira": 10,
+      "cipo": 4
+    },
+    "estacao": "",
+    "requer_objetivo": "",
+    "exige": null,
+    "desc": "Leva pro outro lado do mar. Com ele na mão, ponha na água. Ele fica onde você parar"
+  },
+  {
     "id": "cerca",
     "saida": "cerca",
     "qtd": 2,

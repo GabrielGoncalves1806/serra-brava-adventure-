@@ -63,6 +63,7 @@ static func _saiu_de_casa(sistemas: Dictionary) -> bool:
 	onde.append_array(sistemas.get("construcoes", {}).get("lista", []).map(func(c: Array) -> Array: return c.slice(1, 4)))
 	onde.append_array(sistemas.get("drops", {}).get("itens", []).map(func(i: Array) -> Array: return i.slice(2, 5)))
 	onde.append_array(sistemas.get("pomar", {}).get("lista", []).map(func(pe: Array) -> Array: return [pe[1] + Mundo.MEIO, pe[2], pe[3] + Mundo.MEIO]))
+	onde.append_array(sistemas.get("barcos", {}).get("lista", []).map(func(b: Array) -> Array: return [b[0], 0, b[1]]))
 	return onde.any(func(p: Array) -> bool: return not Mundo.em_casa(floori(p[0]), floori(p[2])))
 
 # 0 = não tem save que dê pra usar.

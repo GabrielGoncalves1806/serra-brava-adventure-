@@ -37,6 +37,8 @@ static func tingida(nome: String, cores: Dictionary) -> ArrayMesh:
 static func item(id: StringName) -> ArrayMesh:
 	if Carpintaria.desenha(id):
 		return Carpintaria.solta(id)
+	if id == &"barco":
+		return Estaleiro.casco()
 	if id == &"cerca":  # poste sozinho parece estaca
 		return cerca([Vector3i.LEFT, Vector3i.RIGHT])
 	if id == &"calha":
