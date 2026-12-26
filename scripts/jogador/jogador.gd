@@ -110,6 +110,7 @@ func _ao_mudar_mao() -> void:
 	esquerda.equipar(segunda())
 	for m: MaoDePerto in [de_perto, esquerda]:
 		m.agasalhar(vestido())
+		m.vestir(inventario.no(Inventario.ARMADURA))
 
 func _unhandled_input(event: InputEvent) -> void:
 	if Jogo.pausado:

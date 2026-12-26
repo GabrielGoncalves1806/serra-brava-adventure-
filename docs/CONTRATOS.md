@@ -426,6 +426,7 @@ Armadura nova: a linha em `data/itens.json` (`armor`, `tier`, `defende`), a rece
 - Elmo fechado atrás e dos lados: o cabelo some com ela, e o teste olha dali. O que se reconhece de longe mora na cabeça e nos ombros, que a mochila tapa as costas; ela recua `RECUO`.
 - O que cobre a perna vai em `coxa`, nunca no `tronco`: saia presa no tronco a coxa fura. Espinho vai em `ombreira`, que segue só `SEGUE` do braço, ou nas costas do antebraço: do lado de fora ele fura o escudo.
 - O tronco passa por cima do casaco (0,25 de meia largura, 0,17 de meia grossura), e o lampião pendura em `Cinto.COM_ARMADURA`.
+- Na 1ª pessoa, `MaoDePerto.vestir(id)` mostra o `ante_d` dela deitado no braço, nas duas mãos.
 - Metal que brilha (rugosidade abaixo de 0,6) é um desenho a mais na junta: só na cabeça, no tronco e na ombreira.
 
 ## Pessoa (`jogador/pessoa.gd`) e Pedidos (`nucleo/pedidos.gd`)

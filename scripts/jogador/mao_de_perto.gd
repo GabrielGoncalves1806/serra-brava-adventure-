@@ -31,6 +31,9 @@ var _luz := OmniLight3D.new()
 var _item := MeshInstance3D.new()
 var _manga: MeshInstance3D
 var _pele: MeshInstance3D
+var _punho: MeshInstance3D       # a gola da manga do casaco: some embaixo da braçadeira
+var _chapa := MeshInstance3D.new()  # a braçadeira da armadura
+var _com_casaco := false
 var _id: StringName = &""
 var _quer: StringName = &""
 var _tipo := ""
@@ -62,8 +65,12 @@ func _init() -> void:
 	_braco.add_child(braco)
 	braco.add_child(_peca([[.13, .14, .14, 0, 0, 0, Boneco.SOMBRA], [.05, .06, .11, -.075, .03, -.015, Boneco.PELE], [.115, .125, .26, 0, 0, .19, Boneco.PELE]]))
 	_manga = _peca([[.17, .18, .06, 0, 0, .33, Boneco.CAMISA2], [.15, .16, .6, 0, 0, .65, Boneco.CAMISA]])
-	_pele = _peca([[.18, .19, .07, 0, 0, .11, Boneco.GOLA], [.165, .175, .8, 0, 0, .54, Boneco.PELO]])
-	for no: Node3D in [_manga, _pele]:
+	_pele = _peca([[.165, .175, .8, 0, 0, .54, Boneco.PELO]])
+	_punho = _peca([[.18, .19, .07, 0, 0, .11, Boneco.GOLA]])
+	_chapa.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_chapa.layers = CAMADA
+	_chapa.transform = Transform3D(Basis(Vector3.LEFT, Vector3.BACK, Vector3.UP), Vector3(0, 0, .32))  # o antebraço do boneco, deitado
+	for no: Node3D in [_manga, _pele, _punho, _chapa]:
 		braco.add_child(no)
 	_item.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_item.layers = CAMADA
@@ -83,8 +90,15 @@ func _peca(partes: Array) -> MeshInstance3D:
 	return m
 
 func agasalhar(sim: bool) -> void:
+	_com_casaco = sim
 	_pele.visible = sim
+	_punho.visible = sim and _chapa.mesh == null
 	_manga.visible = not sim
+
+# A armadura (&"" = nenhuma): daqui só se vê a braçadeira.
+func vestir(armadura: StringName) -> void:
+	_chapa.mesh = Vestuario.pecas(armadura)["ante_d"]["malha"] if Dados.item(armadura).has("defende") else null
+	agasalhar(_com_casaco)
 
 # Só troca quando o gesto acaba: a última comida ainda vai até a boca.
 func equipar(id: StringName) -> void:
