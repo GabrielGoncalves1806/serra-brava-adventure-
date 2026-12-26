@@ -58,7 +58,7 @@ func test_diz_o_passo_e_quanto_ja_tem() -> bool:
 	q._process(0.1)
 	certo.append(_texto() == "Colocar a fogueira no chão")  # já está na mochila: não pede material
 	# antes de colocar, tem que fabricar: é isso que ele lê, e onde se faz
-	for caso: Array in [["cobre", &"fornalha", "Fabricar fornalha", "já dá pra fazer"], ["casa", &"fundacao", "Fabricar fundação", "já dá pra fazer na mesa de pedreiro"], ["cobre", &"", "Fundir um lingote de cobre", "já dá pra fazer na fornalha"]]:
+	for caso: Array in [["cobre", &"fornalha", "Fabricar fornalha", "já dá pra fazer"], ["casa", &"bloco_tabua", "Fabricar bloco de tábua", "já dá pra fazer na mesa de pedreiro"], ["cobre", &"", "Fundir um lingote de cobre", "já dá pra fazer na fornalha"]]:
 		Jogo.concluidos = Caminhos.no(caso[0])["pede"].duplicate()
 		Jogo.progressao.seguir(caso[0])
 		if caso[1] == &"":

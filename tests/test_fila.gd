@@ -65,6 +65,7 @@ func test_segura_e_sai_uma_fila() -> bool:
 	_segura(j, Vector3(3, 0, 5), [Vector3(1.5, 0, 1.5), Vector3(3.5, 0.5, 1.5), Vector3(5.4, 0.7, 1.9)])  # pro lado, com a mão tremendo
 	certo = _certo("pro lado", _postos(Mundo.Bloco.TABUA) == [Vector3i(1, 0, 1), Vector3i(2, 0, 1), Vector3i(3, 0, 1), Vector3i(4, 0, 1), Vector3i(5, 0, 1)], _postos(Mundo.Bloco.TABUA)) and certo
 	certo = _certo("gastou o que pôs", j.inventario.contar(&"bloco_tabua") == 25) and certo
+	certo = _certo("a dica já serviu", Jogo.progressao.feito("dica:fila")) and certo
 	_na_mao(j, &"tijolo_pedra")
 	_segura(j, Vector3(7, 0, 5), [Vector3(8.5, 0, 1.5), Vector3(8.5, 3.6, 1.5)], 8)  # pra cima
 	certo = _certo("pra cima", _postos(Mundo.Bloco.TIJOLO) == [Vector3i(8, 0, 1), Vector3i(8, 1, 1), Vector3i(8, 2, 1), Vector3i(8, 3, 1)], _postos(Mundo.Bloco.TIJOLO)) and certo

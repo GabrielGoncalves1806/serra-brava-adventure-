@@ -73,7 +73,7 @@ func test_bronze_leva_dois_lingotes() -> bool:
 func test_cada_coisa_no_seu_lugar() -> bool:
 	var m := Maquina.new("fornalha")
 	# sem dizer onde, como a esteira faz
-	var certo := m.inserir(&"madeira", 3) == 0 and m.inserir(&"ferro", 4) == 0 and m.inserir(&"carvao", 1) == 0 and m.inserir(&"pedra", 1) == 1
+	var certo := m.inserir(&"madeira", 3) == 0 and m.inserir(&"ferro", 4) == 0 and m.inserir(&"carvao", 1) == 0 and m.inserir(&"terra", 1) == 1
 	certo = certo and m.combustivel == {&"madeira": 3, &"carvao": 1} and m.entrada == {&"ferro": 4} and m.proximo() == &""
 	# e com o lugar certo, como a tela faz
 	certo = certo and m.inserir(&"ferro", 1, &"fogo") == 1 and m.inserir(&"carvao", 1, &"entra") == 1 and m.inserir(&"madeira", 2, &"entra") == 0

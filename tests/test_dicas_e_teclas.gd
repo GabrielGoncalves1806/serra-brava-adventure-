@@ -62,13 +62,13 @@ func test_a_dica_segue_a_troca() -> bool:
 			["inventario", KEY_I, "I abre a mochila"], ["girar_peca", KEY_U, "U gira"], ["mover_frente", KEY_UP, "↑"], ["correr", KEY_Z, "Z corre"], ["colocar", KEY_X, "X na terra"],
 			["quebrar", KEY_B, "segure B"]]:
 		Teclas.trocar(par[0], par[1])
-		var tudo := "\n".join((Dicas.PASSOS + [Dicas.ROLAR, Dicas.MUDA, Dicas.NO_BRACO, Dicas.DEFENDER]).map(func(q: Array) -> String: return Teclas.dizer(q[1])))
+		var tudo := "\n".join((Dicas.PASSOS + [Dicas.ROLAR, Dicas.MUDA, Dicas.FILA, Dicas.NO_BRACO, Dicas.DEFENDER]).map(func(q: Array) -> String: return Teclas.dizer(q[1])))
 		certo.append(tudo.contains(par[2]) and not tudo.contains("{"))
 	Teclas.voltar_ao_padrao()
 	Controle.usando = true
 	for par: Array in [["rolar", JOY_BUTTON_LEFT_SHOULDER, "LB rola"], ["inventario", JOY_BUTTON_BACK, "Back abre a mochila"], ["colocar", Teclas.RT, "Segure RT pra defender"], ["camera", JOY_BUTTON_A, "Aperte A pra trocar a visão"]]:
 		Teclas.trocar(par[0], par[1], true)
-		var tudo := "\n".join((Dicas.PASSOS + [Dicas.ROLAR, Dicas.MUDA, Dicas.NO_BRACO, Dicas.DEFENDER]).map(func(q: Array) -> String: return Teclas.dizer(q[2])))
+		var tudo := "\n".join((Dicas.PASSOS + [Dicas.ROLAR, Dicas.MUDA, Dicas.FILA, Dicas.NO_BRACO, Dicas.DEFENDER]).map(func(q: Array) -> String: return Teclas.dizer(q[2])))
 		certo.append(tudo.contains(par[2]) and not tudo.contains("{"))
 	Controle.usando = false
 	Teclas.voltar_ao_padrao(true)

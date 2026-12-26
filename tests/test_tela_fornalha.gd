@@ -84,11 +84,11 @@ func test_funde_com_a_tela_aberta_e_o_mundo_parado() -> bool:
 func test_shift_manda_pro_lugar_certo() -> bool:
 	var m: Maquina = await _abrir(&"fornalha")
 	var inv := p.jogador.inventario
-	for par: Array in [[&"madeira", 3], [&"ferro", 4], [&"pedra", 2]]:
+	for par: Array in [[&"madeira", 3], [&"ferro", 4], [&"terra", 2]]:
 		inv.adicionar(par[0], par[1])
 	for i in 3:
 		tela.mochila[i].clicado.emit(false, true)
-	var certo := _diz(m.combustivel == {&"madeira": 3} and m.entrada == {&"ferro": 4} and inv.contar(&"pedra") == 2, m.salvar())
+	var certo := _diz(m.combustivel == {&"madeira": 3} and m.entrada == {&"ferro": 4} and inv.contar(&"terra") == 2, m.salvar())
 	_fechar()
 	return certo
 

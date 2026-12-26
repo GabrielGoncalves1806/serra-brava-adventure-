@@ -132,7 +132,7 @@ func test_horta_muda_e_obra() -> bool:
 	for i in 2:
 		j.selecionar(i)
 		j.acoes.colocar({"bloco": Vector3i(68 + i, y - 1, 65), "normal": Vector3i.UP, "objeto": null}, j)
-	certo.append(j.inventario.contar(&"tijolo_pedra") == 1 and j.inventario.contar(&"terra") == 1 and veio.get("ergueu", 0) == 1)
+	certo.append(j.inventario.contar(&"tijolo_pedra") == 1 and j.inventario.contar(&"terra") == 1 and veio.get("ergueu", 0) == 1 and veio.get("ergueu:parede", 0) == 1)
 	_fechar()
 	return _certo(certo)
 

@@ -74,3 +74,17 @@ Fazer:
 - O mundo não muda: só a malha dos pedaços em volta dele, um por quadro.
 Pronto quando: o teste passa, e na foto se vê o andar em que ele está.
 Não fazer: mexer em caverna; rocha continua empurrando a câmera.
+
+## W7 A casa de bloco se fabrica, e as peças prontas saem da lista
+Decidido antes (D20): dois jeitos de construir ao mesmo tempo confundem, e nada do que ele fez pode sumir.
+Ler: CONTRATOS §Craft, §Caminhos, §Descobertas, §Formas.
+Teste: `tests/test_mesa_de_pedreiro.gd`, `tests/test_receitas_que_aparecem.gd`, `tests/test_caminhos.gd`, `tests/test_acontecimentos.gd`, `tests/test_quadro_e_recompensa.gd`, `tests/test_dicas_e_teclas.gd`, `tests/test_fila.gd`, `tests/test_pecas.gd`, `tests/test_paridade.gd`, `tests/test_fornalha.gd`, `tests/test_tela_fornalha.gd`
+Pode mexer: `assets/icones/barro.png`, `assets/icones/barro.png.import`, `data/itens.json`, `data/objetivos.json`, `data/receitas.json`, `scripts/jogador/acoes.gd`, `scripts/jogador/fila.gd`, `scripts/jogador/sombra.gd`, `scripts/mundo/amostra.gd`, `scripts/mundo/formas.gd`, `scripts/mundo/modelos.gd`, `scripts/sistemas/caminhos.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/progressao.gd`, `scripts/ui/dicas.gd`, `scripts/ui/oficina.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Tudo que se assenta tem receita: na mesa de pedreiro, ou na fornalha (o barro do pântano vira tijolo, a pedra vira vidro). Uma madeira dá 4 tábuas ou 4 telhas, e duas pedras dão 4 tijolos: a pedra agora custa a sair do morro.
+- O bloco do pântano solta barro, e não terra.
+- Fundação, parede, porta, janela, piso, escada e telhado prontos saem da lista. Quem já pôs continua com eles; quebrados, devolvem a madeira e a pedra.
+- Na jornada, a casa e o segundo andar se cumprem com bloco. Quem já fechou, continua fechado.
+- Uma dica, com um monte de bloco na mão, ensina a pôr em fila, até ele fazer uma.
+Pronto quando: o teste passa.
+Não fazer: mudar o que as outras coisas custam.

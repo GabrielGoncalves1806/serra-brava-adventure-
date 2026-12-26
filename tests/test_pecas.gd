@@ -85,7 +85,7 @@ func test_pilar_dividido() -> bool:
 	var pilar := Q + Vector3i(0, 2, 0)
 	c.quebrar(Q + Vector3i(2, 1, 0))
 	certo = _ve("quebrou uma, o pilar fica", Jogo.mundo.barra(pilar) and not Jogo.mundo.barra(Q + Vector3i(2, 2, 0))) and certo
-	certo = _ve("a peça voltou inteira", Jogo.drops.lista().size() == 1 and Jogo.drops.lista()[0].id == &"parede") and certo
+	certo = _ve("a madeira voltou inteira", Jogo.drops.lista().size() == 1 and Jogo.drops.lista()[0].id == &"madeira" and Jogo.drops.lista()[0].n == 3) and certo
 	c.quebrar(Q + Vector3i(0, 1, 2))
 	certo = _ve("quebrou a outra, o pilar some", not Jogo.mundo.barra(pilar)) and certo
 	certo = _ve("e dá pra pôr de novo", c.pode_colocar(&"parede", Q + Vector3i(1, 1, 0)) == "") and certo

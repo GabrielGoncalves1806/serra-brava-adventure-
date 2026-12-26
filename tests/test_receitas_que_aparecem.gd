@@ -1,6 +1,8 @@
 extends RefCounted
 # Objetivo não trava receita: ela aparece quando a pessoa já teve tudo de que a coisa é feita (tarefa L79).
 
+const PRONTAS := ["fundacao", "piso", "piso_escada", "parede", "parede_porta", "parede_janela", "telhado"]
+
 var d: Descobertas
 var pr: Progressao
 var avisos: Array = []
@@ -66,7 +68,7 @@ func test_a_lista_cresce_com_o_que_ele_pega() -> bool:
 	certo.append(com_madeira.has("fogueira") and com_madeira.has("mesa_pedreiro") and com_madeira.has("picareta2") and com_madeira.size() <= 15)
 	certo.append(not com_madeira.has("parede") and not com_madeira.has("machado3") and not com_madeira.has("casaco"))
 	_pega(&"mesa_pedreiro")
-	certo.append(_sabe().has("parede") and _sabe().has("telhado"))
+	certo.append(_sabe().has("bloco_tabua") and _sabe().has("telha") and _sabe().has("porta") and not _sabe().has("escada_tabua"))  # o corte aparece com o bloco na mão
 	Jogo.inventario.remover(&"madeira", 1)  # gastou tudo: o que se aprendeu não se esquece
 	Jogo.inventario.remover(&"pedra", 1)
 	certo.append(_sabe().has("fogueira") and _sabe().has("machado1"))
@@ -122,7 +124,9 @@ func test_partida_antiga_nao_perde_receita() -> bool:
 	for o: Dictionary in antiga["objetivos"]:
 		for id: String in o["libera"]:
 			todas[id] = true
-	certo.append(todas.size() == 63 and todas.keys().all(func(id: String) -> bool: return Dados.receitas().any(func(r: Dictionary) -> bool: return r["id"] == id)))
+	for id: String in PRONTAS:  # saíram da lista de todo mundo (W7)
+		certo.append(todas.erase(id))
+	certo.append(todas.size() == 56 and todas.keys().all(func(id: String) -> bool: return Dados.receitas().any(func(r: Dictionary) -> bool: return r["id"] == id)))
 	for ate in 12:
 		var feitos := []
 		var via: Array = antiga["sempre"].duplicate()
@@ -132,7 +136,7 @@ func test_partida_antiga_nao_perde_receita() -> bool:
 		pr.carregar({"feitos": feitos})
 		d.carregar({})
 		var sabe := _sabe()
-		var sumiu := via.filter(func(id: String) -> bool: return not sabe.has(id))
+		var sumiu := via.filter(func(id: String) -> bool: return not sabe.has(id) and id not in PRONTAS)
 		certo.append(sumiu.is_empty())
 		if not sumiu.is_empty():
 			print("   até o objetivo ", ate, " sumiu ", sumiu)
@@ -175,8 +179,8 @@ func test_receita_nova_entra_no_fim_da_lista_aberta() -> bool:
 		if c.receita["id"] == "mesa_pedreiro":
 			c.botao.pressed.emit()
 	var depois := p.mochila.cartoes.map(func(c: CartaoReceita) -> String: return c.receita["id"])
-	var certo := [antes.size() > 10, depois.slice(0, antes.size()) == antes, depois.has("parede"), not antes.has("parede"),
-		faltam.contains(str(Dados.receitas().size() - Jogo.receitas.size() + 9)), p.mochila.oficina.faltam.text != faltam]
+	var certo := [antes.size() > 10, depois.slice(0, antes.size()) == antes, depois.has("telha"), not antes.has("telha"),
+		faltam.contains(str(Dados.receitas().size() - Jogo.receitas.size() + depois.size() - antes.size())), p.mochila.oficina.faltam.text != faltam]
 	p.free()
 	Jogo.pausar(false)
 	return _certo(certo, [antes, depois, faltam])
