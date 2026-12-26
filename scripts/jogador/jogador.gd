@@ -439,7 +439,9 @@ func renascer() -> void:
 	var caido: Caido = Jogo.caidos.deixar(self, _separar_metade(), vestido(), inventario.veste()) if Jogo.caidos != null else null
 	if barco != null:
 		desembarcar(corpo.position)
-	var acorda: Dictionary = Jogo.sono.onde_acordar() if Jogo.sono != null else {}
+	var acorda: Dictionary = Jogo.masmorras.onde_acordar(self) if Jogo.masmorras != null else {}
+	if acorda.is_empty() and Jogo.sono != null:
+		acorda = Jogo.sono.onde_acordar()
 	_pular_pra(acorda.get("onde", corpo.mundo.comeco()))
 	status.vida = 100.0
 	status.fome = 50.0

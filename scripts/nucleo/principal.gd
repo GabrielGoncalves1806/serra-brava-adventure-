@@ -115,6 +115,7 @@ func _ready() -> void:
 	add_child(fachos)
 	barra = Barra.new()
 	barra.montar(jogador)
+	barra.add_child(ChavesNaTela.new(jogador))
 	add_child(barra)
 	if Toque.usando:
 		toque = Toque.new()

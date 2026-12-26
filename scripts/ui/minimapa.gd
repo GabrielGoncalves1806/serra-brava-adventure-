@@ -11,6 +11,7 @@ const ENTERRADO := Color(0.42, 0.40, 0.46)
 var jogador: Jogador
 var apertado := false       # é um botão do Toque, como os outros
 var _folha := DesenhoMapa.new()
+var _planta := PlantaNaTela.new()  # dentro da dungeon, ela no lugar da folha
 var _por_cima := Control.new()
 var _embaixo := false       # dentro da caverna
 var _olhar_em := 0.0
@@ -26,12 +27,13 @@ func _init(dono: Jogador) -> void:
 	_folha.material.shader = load("res://scripts/ui/redondo.gdshader")
 	_por_cima.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_por_cima.draw.connect(_enfeitar)
-	for c: Control in [_folha, _por_cima]:
+	_planta.material = _folha.material
+	for c: Control in [_folha, _planta, _por_cima]:
 		c.set_anchors_preset(Control.PRESET_FULL_RECT)
 		add_child(c)
 
 func na_tela(lugar: Vector2) -> Vector2:
-	return size / 2.0 + (lugar - _aqui()) * size.x / METROS
+	return size / 2.0 + (lugar - _aqui()) * size.x / (PlantaNaTela.METROS if _planta.visible else METROS)
 
 func _aqui() -> Vector2:
 	return Vector2(jogador.corpo.position.x, jogador.corpo.position.z)
@@ -67,6 +69,9 @@ func _process(dt: float) -> void:
 	if _olhar_em <= 0:
 		_olhar_em = OLHA_A_CADA
 		_embaixo = Jogo.mundo.fundo(jogador.corpo.position + Vector3.UP) >= Mundo.ESCURO
+	var dentro := PlantaNaTela.de(jogador)
+	_planta.olhar(dentro, jogador)
+	_folha.visible = dentro == null
 	_folha.modulate = ENTERRADO if _embaixo else Color.WHITE
 	_folha.olhar(_aqui().snapped(Vector2.ONE * 0.1), size.x / METROS)
 	var agora := [_aqui().snapped(Vector2.ONE * 0.1), olhar().snapped(Vector2.ONE * 0.02), size, apertado, Jogo.mapa.marcadores.hash(), Jogo.caidos.marcas().hash()]

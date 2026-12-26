@@ -265,6 +265,11 @@ Dorme até a primeira vitória. Depois aceita o `invocador` e chama o chefe de n
     EstadoDaMasmorra: chamado; pronto_em (Jogo.tempo); falta() -> float; motivo_do_altar(mochila) -> String; cai_o_raro(vitoria, semente) -> bool
 A sorte do raro sai da ilha e do número da vitória: salvar e abrir não muda. Quem desmaia na revanche perde o invocador, e a espera não recomeça. Salvo no meio, o chefe volta inteiro e o invocador continua gasto.
 
+## PlantaNaTela (`ui/planta_na_tela.gd`) e ChavesNaTela (`ui/chaves_na_tela.gd`); `tests/test_planta_na_tela.gd` segura
+    static func PlantaNaTela.de(quem: Jogador) -> Masmorra   # a dungeon em que a pessoa está, contando os vãos e a escada; null = lá fora
+Dentro dela, o `Minimapa` troca a folha pela planta: as salas em `estado.vistas`, com porta, grade, chave à vista, baú por abrir, chefe e altar pronto. As chaves ficam do lado da vida, e somem na rua.
+Quem desmaia dentro de uma dungeon acorda na sala da entrada (`Masmorras.onde_acordar`), e não na cama.
+
 ## MalhaChunk (`mundo/malha_chunk.gd`)
     static func construir(mundo: Mundo, c: Vector3i, tetos := PackedByteArray(), funda: Malha = null) -> ArrayMesh   # só faces expostas; null se vazio
     static func janela(mundo: Mundo, c: Vector3i) -> PackedByteArray   # os blocos do pedaço e uma coluna em volta: 18 x 18 x 64
