@@ -7,11 +7,13 @@ enum Medo { NADA, FOGE, ESCONDE, ESPIA }
 
 const SUSTO_S := 0.85       # caiu um do bando: os outros pulam pra trás
 const CORRE_S := 1.5        # bateu, e sai de perto
-const RODA_LONGE := 4.4     # m de quem espera a vez
-const RECUA := 3.4          # avançaram nele: sai de perto
+const RODA_LONGE := 5.6     # m de quem espera a vez
+const RECUA := 4.2          # avançaram nele: sai de perto
 const GRACA_S := [0.9, 1.6] # provocando parado
 const GRACAS := ["rebola", "pula", "ri"]
 const FUGA := 24            # passos que procura pra fugir
+const FUGA_BASTA := 16.0     # m da pessoa: mais longe que isto não vale mais
+const ESCONDIDO := 9.0      # e fora da vista vale tantos metros
 const ESCONDE_S := [6.0, 10.0]
 const ESPIA_S := 6.0
 const PERTO := 6.0          # m: daqui pra dentro, sozinho, sai correndo de novo
@@ -50,6 +52,7 @@ func _montar_modelo() -> void:
 	_modelo.scale = Vector3.ONE * fauna.sorte.randf_range(0.93, 1.07)
 	_olhos = OlhosNoEscuro.new(Vector3(0.092, 0.2, 0.225))
 	_partes["cabeca"].add_child(_olhos)
+	_lado = 1.0 if fauna.sorte.randf() < 0.5 else -1.0  # metade por um lado, metade pelo outro
 	armar("porrete" if fauna.sorte.randf() < 0.4 else "faca")
 
 func armar(qual: String) -> void:
@@ -75,11 +78,13 @@ func _decidir(dt: float) -> Vector3:
 	medo = Medo.NADA
 	if _susto > 0:
 		_encara = _ate(atencao.ultimo).normalized()
-		return _longe_de(atencao.ultimo) * dados()["corrida"] * 0.8
+		return _escapar(atencao.ultimo) * 0.8
 	var quer: Variant = atencao.passo(dt)
 	if quer == null:
 		return _passear()
 	jeito = ""
+	if atencao.fase == Atencao.Fase.ENCARA and _ate(atencao.ultimo).length() < RECUA:  # ri, mas de longe
+		return _escapar(atencao.ultimo)
 	return quer
 
 func _companheiros() -> Array[Goblin]:
@@ -100,7 +105,7 @@ func _investir() -> Vector3:
 	if _corre > 0:
 		if falta.length() > RODA_LONGE + 1.0:
 			_corre = 0.0
-		return -falta.normalized() * dados()["corrida"]
+		return _escapar(pessoa.corpo.position)
 	_avanca = ataque.pronto() and (_avanca or _tem_vez())
 	if not _avanca:
 		return _provocar(falta)
@@ -115,14 +120,27 @@ func _investir() -> Vector3:
 
 # Um só, sempre: a graça é que os outros ficam olhando e rindo.
 func _tem_vez() -> bool:
-	return _corre <= 0 and not _companheiros().any(func(g: Goblin) -> bool: return g._avanca or g.ataque.ativo())
+	var outros := _companheiros()
+	if _corre > 0 or outros.any(func(g: Goblin) -> bool: return g._avanca or g.ataque.ativo()):
+		return false
+	# covarde: prefere que vá quem está pelas costas da pessoa
+	return not _na_cara() or not outros.any(func(g: Goblin) -> bool: return g._pode_ir() and not g._na_cara())
+
+func _pode_ir() -> bool:
+	return atencao.fase == Atencao.Fase.BRAVO and _corre <= 0 and _susto <= 0 and ataque.pronto() and _ate(atencao.ultimo).length() < RODA_LONGE * 1.5
+
+# A pessoa está olhando pra ele?
+func _na_cara() -> bool:
+	var pessoa := Jogo.mais_perto(corpo.position)
+	var olha := Vector3(sin(pessoa.boneco.rotation.y), 0, cos(pessoa.boneco.rotation.y))
+	return olha.angle_to(-_ate(pessoa.corpo.position)) < deg_to_rad(60.0)
 
 func _provocar(falta: Vector3) -> Vector3:
 	var pra := falta.normalized()
 	if falta.length() < RECUA:
 		_graca = ""
-		return -pra * dados()["corrida"]
-	if falta.length() > RODA_LONGE * 1.7:
+		return _escapar(corpo.position + falta)
+	if falta.length() > RODA_LONGE * 1.5:
 		_graca = ""
 		return pra * dados()["corrida"]
 	if _graca_em <= 0:
@@ -138,6 +156,15 @@ func _provocar(falta: Vector3) -> Vector3:
 	var volta := pra.rotated(Vector3.UP, PI / 2.0 * _lado)
 	return (volta + pra * clampf(falta.length() - RODA_LONGE, -1.0, 1.0)).limit_length() * RODA
 
+# Pra longe de `de`, escorregando pela parede em vez de parar nela.
+func _escapar(de: Vector3) -> Vector3:
+	var pra := _longe_de(de)
+	for giro: float in [0.0, 0.7, -0.7, 1.3, -1.3, 1.8, -1.8]:
+		var vai := pra.rotated(Vector3.UP, giro * _lado)
+		if not corpo.mundo.barra(Vector3i((corpo.position + vai * 1.2 + Vector3.UP * 1.1).floor())):
+			return vai * dados()["corrida"]
+	return Vector3.ZERO
+
 func _atacar(dt: float) -> Vector3:
 	var antes := ataque.acertos
 	var quer := super(dt)
@@ -152,7 +179,12 @@ func apanhar(dano: float, de: Vector3, forca := 1.0, rende := true) -> void:
 	super(dano, de, forca * 1.35, rende)  # leve: voa longe
 	if lider:
 		Sons.tocar("golpe_metal", corpo.position)  # a panela
-	if vida <= 0:
+	if vida > 0:
+		_corre = CORRE_S * 0.7
+		_acertou = false
+		if ataque.fase == Ataque.Fase.DESCANSA:  # levou uma: não fica pra ver
+			ataque.largar()
+	else:
 		for g in _companheiros():
 			g._assustar_se(de)
 
@@ -162,7 +194,8 @@ func _assustar_se(de: Vector3) -> void:
 	_graca = ""
 	_avanca = false
 	atencao.ultimo = de
-	ataque.interromper()
+	if ataque.fase != Ataque.Fase.BATE:
+		ataque.largar()
 
 func sossegar(de: Vector3) -> void:
 	super(de)
@@ -239,10 +272,8 @@ func _fugir() -> void:
 	var de := atencao.ultimo
 	var melhor := aqui
 	var nota := _nota_da_fuga(aqui, de) + 2.0
-	var k := 0
 	for c: Vector3i in chao:
-		k += 1
-		if k % 3 != 0 and Fauna._distancia(Trilha.meio(c), de) < 12.0:  # olhar todas custa caro
+		if minf(Fauna._distancia(Trilha.meio(c), de), FUGA_BASTA) + ESCONDIDO <= nota:  # nem escondida ganharia: ver custa caro
 			continue
 		var n := _nota_da_fuga(c, de)
 		if n > nota:
@@ -258,7 +289,7 @@ func _fugir() -> void:
 func _nota_da_fuga(c: Vector3i, de: Vector3) -> float:
 	var p := Trilha.meio(c)
 	var escondido := not Atencao.ve_daqui(corpo.mundo, de + Vector3.UP * 1.6, p + Vector3.UP * 0.9)
-	return minf(Fauna._distancia(p, de), 16.0) + (9.0 if escondido else 0.0)
+	return minf(Fauna._distancia(p, de), FUGA_BASTA) + (ESCONDIDO if escondido else 0.0)
 
 # ---------- andar por túnel ----------
 

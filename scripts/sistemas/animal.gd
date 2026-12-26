@@ -46,7 +46,7 @@ const ESPECIES := {
 	"goblin": {"arisco": false, "passeio": 1.5, "corrida": 4.7, "carne": 0, "pele": 0, "sorteia": ["carvao_pedra", "carvao_pedra", "cobre", "tocha", "cipo"], "caixa": Vector3(.75, 1.25, .75), "corpo": Vector2(.5, 1.15), "pulo": 0.0,
 		"olho": {"ve": 12.0, "abre": 210.0, "ouve": 5.0, "tolera": 6.0, "pavio": 1.3, "larga": 18.0, "persegue": 26.0, "cansa": 25.0, "procura": 5.0, "insiste": 4.0, "cacador": true, "som": "risada"},
 		"golpes": {
-			"faca": {"dano": 6.0, "de": 2.5, "avisa": .6, "bate": .16, "descansa": .55, "folga": 1.3, "alcance": 2.5, "largura": .9, "avanca": 1.6, "jeito": "facada", "som": "atica", "dor": "lamina"},
+			"faca": {"dano": 6.0, "de": 3.3, "avisa": .6, "bate": .2, "descansa": .5, "folga": 1.3, "alcance": 3.2, "largura": .9, "avanca": 2.3, "jeito": "facada", "som": "atica", "dor": "lamina"},
 			"porrete": {"dano": 9.0, "de": 2.1, "avisa": .85, "bate": .18, "descansa": .85, "folga": 1.5, "alcance": 2.2, "arco": 110.0, "avanca": .7, "jeito": "paulada", "som": "atica", "dor": "golpe_bicho"}}},
 }
 

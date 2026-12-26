@@ -54,6 +54,11 @@ func interromper() -> void:
 	if fase == Fase.AVISA:
 		_entrar(Fase.DESCANSA)
 
+# Desiste de vez, sem ficar de guarda aberta.
+func largar() -> void:
+	_folga = golpe.get("folga", 0.0)
+	_entrar(Fase.NADA)
+
 func descansar(dt: float) -> void:
 	if not ativo():
 		_folga -= dt

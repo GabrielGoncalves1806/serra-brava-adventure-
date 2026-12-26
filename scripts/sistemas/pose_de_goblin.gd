@@ -135,7 +135,7 @@ func _foge_rindo(_raiva: float) -> Dictionary:
 # Agachado, tremendo, as mãos na cabeça.
 func _encolhe(_raiva: float) -> Dictionary:
 	var v := sin(_t * 38.0) * 0.035
-	return {"quadril": Vector3(v * 0.4, -0.17, 0), "corpo": Vector3(0.75 + v, 0, v), "cabeca": Vector3(0.3, 0, v * 2.0), "orelha": Vector3(0.3, 0.5, -1.0), "braco_d": Vector3(-2.75, 0.3, 0.12 + v), "braco_e": Vector3(-2.75, -0.3, -0.12 + v), "arma": Vector3(0.6, 0, 0.9),
+	return {"quadril": Vector3(v * 0.4, -0.17, 0), "corpo": Vector3(0.6 + v, 0, v), "cabeca": Vector3(-0.62, 0, v * 2.0), "orelha": Vector3(0.3, 0.5, -1.0), "braco_d": Vector3(-2.5, 0.25, 0.1 + v), "braco_e": Vector3(-2.5, -0.25, -0.1 + v), "arma": Vector3(1.4, 0, 0.6),
 		"perna_d": Vector3(-0.5, 0, -0.2), "perna_e": Vector3(-0.5, 0, 0.2)}
 
 # Torto pro lado, só com a cabeça de fora; as orelhas vão e vêm.

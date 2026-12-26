@@ -152,7 +152,8 @@ func _falta_fundir() -> bool:
 # Com a primeira espada na mão, até chegar perto dele. Só aparece um tempo por partida aberta, pra não ficar na tela pra sempre.
 func _falta_ver_o_ogro() -> bool:
 	var c := Jogo.covil
-	if c == null or c.visto or not c.em_casa() or c.lugar == Vector3.INF or Jogo.fauna == null or not Acoes.so_luta(jogador.mao()):
+	if c == null or c.visto or not c.em_casa() or c.lugar == Vector3.INF or Jogo.fauna == null or not Acoes.so_luta(jogador.mao()) \
+			or Jogo.mundo.fundo(jogador.corpo.position + Vector3.UP) >= DENTRO:
 		return false
 	_fumaca_por -= OLHA_A_CADA
 	return _fumaca_por > 0
