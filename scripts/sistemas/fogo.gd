@@ -112,6 +112,8 @@ func _mostrar() -> void:
 	for no in get_children():
 		if no is CPUParticles3D:
 			no.emitting = _aceso
+		elif no is MeshInstance3D:
+			no.visible = _aceso
 		elif no is AudioStreamPlayer3D and no.is_inside_tree():
 			if not _aceso:
 				no.stop()

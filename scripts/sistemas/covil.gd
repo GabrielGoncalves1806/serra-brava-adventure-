@@ -16,7 +16,7 @@ const LONGE_DE_LOBO := 24.0
 const AQUECE := 5.0
 const FOGO_A := 3.4              # m entre onde ele senta e a fogueira
 const PASSO := 3
-const OLHA_DE_PERTO := 60        # quantos dos melhores lugares se conferem árvore por árvore
+const OLHA_DE_PERTO := 40        # quantos dos melhores lugares se conferem árvore por árvore
 const LIMPO := 8                 # m em volta
 
 var lugar := Vector3.INF         # onde ele senta; INF = ainda não escolhido, ou não há onde
@@ -28,6 +28,7 @@ var _objetos: Objetos
 var _olha_em := 0.0
 var _abriu := 2                  # as primeiras olhadas depois de abrir a partida
 var _acampamento: Node3D
+var _fogo: Fogo
 var _procurou := false
 
 func montar(mundo: Mundo, objetos: Objetos) -> void:
@@ -65,8 +66,10 @@ func _physics_process(dt: float) -> void:
 		if lugar == Vector3.INF or not _serve(lugar, EM_CIMA):
 			_escolher()
 		_acampar()
-	if _acampamento != null:
-		_acampamento.visible = em_casa()
+	elif _acampamento == null and lugar != Vector3.INF:
+		_acampar()
+	if _fogo != null:  # sem ele, o fogo apaga e os ossos ficam
+		_fogo.acender(em_casa())
 	if not em_casa() or lugar == Vector3.INF:
 		return
 	var d := Fauna._distancia(lugar, pessoa.corpo.position)
@@ -89,8 +92,8 @@ func _ao_morrer(_quem: Animal) -> void:
 	visto = true
 	volta_em = Jogo.tempo + DIAS * float(Dados.const_("dia_segundos"))
 	_procurou = false
-	if _acampamento != null:
-		_acampamento.visible = false
+	if _fogo != null:
+		_fogo.acender(false)
 	Eventos.aviso.emit("O ogro da serra caiu!")
 
 func _do_fogo() -> Vector3:
@@ -113,6 +116,12 @@ func _candidatos() -> Array[Vector2i]:
 	var t := Terreno.da(Jogo.semente)
 	var notas := {}
 	var evita: Array = t.cavernas.bocas + t.ruinas.lista
+	var volta: Array[int] = []  # quanto somar ao índice pra cada ponto em volta
+	var folga: Array[float] = []
+	for raio: int in [3, 6, 9]:
+		for k in 8:
+			volta.append(roundi(cos(k * TAU / 8) * raio) + roundi(sin(k * TAU / 8) * raio) * Terreno.TAM)
+			folga.append(raio / 4.0)
 	for x in range(Mundo.MEIO - int(CENTRO[1]), Mundo.MEIO + int(CENTRO[1]) + 1, PASSO):
 		for z in range(Mundo.MEIO - int(CENTRO[1]), Mundo.MEIO + int(CENTRO[1]) + 1, PASSO):
 			var i := x + z * Terreno.TAM
@@ -122,10 +131,9 @@ func _candidatos() -> Array[Vector2i]:
 			if evita.any(func(b: Dictionary) -> bool: return Vector2(b["pos"].x - x, b["pos"].z - z).length() < LONGE_DE_LUGAR):
 				continue
 			var torto := 0.0  # precisa de chão pra lutar: cada ponto em volta que foge da altura dele tira nota
-			for raio: int in [3, 6, 9]:
-				for k in 8:
-					var y: int = t.topo[x + roundi(cos(k * TAU / 8) * raio) + (z + roundi(sin(k * TAU / 8) * raio)) * Terreno.TAM]
-					torto += maxf(0.0, absf(y - t.topo[i]) - raio / 4.0) * (1.6 if y > t.topo[i] else 1.0)
+			for k in volta.size():
+				var y: int = t.topo[i + volta[k]]
+				torto += maxf(0.0, absf(y - t.topo[i]) - folga[k]) * (1.6 if y > t.topo[i] else 1.0)
 			notas[Vector2i(x, z)] = t.topo[i] - Terreno.NIVEL - torto * 0.8
 	var lista: Array[Vector2i] = []
 	lista.assign(notas.keys())
@@ -140,10 +148,11 @@ func _candidatos() -> Array[Vector2i]:
 
 func _estorvos(c: Vector2i) -> int:
 	var quantos := 0
+	var t := Terreno.da(Jogo.semente)
 	for x in range(-LIMPO, LIMPO + 1):
 		for z in range(-LIMPO, LIMPO + 1):
 			if x * x + z * z <= LIMPO * LIMPO:
-				var o: Variant = _mundo.ocupados.get(Vector3i(c.x + x, _mundo.altura(c.x + x, c.y + z), c.y + z))
+				var o: Variant = _mundo.ocupados.get(Vector3i(c.x + x, t.topo[c.x + x + (c.y + z) * Terreno.TAM] + 1, c.y + z))
 				quantos += 1 if o is ObjetoMundo and o.tapa(o.celula) else 0
 	return quantos
 
@@ -171,6 +180,7 @@ func _acampar() -> void:
 	if _acampamento != null:
 		_acampamento.queue_free()
 		_acampamento = null
+		_fogo = null
 	if lugar == Vector3.INF:
 		return
 	_acampamento = Node3D.new()
@@ -182,6 +192,7 @@ func _acampar() -> void:
 	fogo.scale = Vector3.ONE * 1.35
 	fogo.fumaca_de_longe()
 	_acampamento.add_child(fogo)
+	_fogo = fogo
 	var frente := (onde - lugar).normalized()
 	var lado := frente.cross(Vector3.UP).normalized()
 	for o: Array in [["ossada", lado * 4.6, 0.8, 1.5], ["ossada", lado * -4.2 + frente * 1.2, 2.6, 1.1], ["tronco_caido", frente * 3.0 + lado, 1.9, 1.0]]:
