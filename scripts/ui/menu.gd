@@ -28,7 +28,7 @@ func _ready() -> void:
 	coluna.custom_minimum_size.x = LARGURA
 	coluna.add_theme_constant_override("separation", 26)
 	margem.add_child(coluna)
-	var titulo := Jornada.texto("Serra Brava", 64, Color("#fff4dc"))
+	var titulo := Jornada.texto("Valbrava", 64, Color("#fff4dc"))
 	titulo.add_theme_constant_override("outline_size", 14)
 	titulo.add_theme_color_override("font_outline_color", Color(0.12, 0.07, 0.05, 0.75))
 	coluna.add_child(titulo)

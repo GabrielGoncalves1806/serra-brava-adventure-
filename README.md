@@ -1,6 +1,6 @@
-# Serra Brava
+# Valbrava
 
-![Fim de tarde na Serra Brava, com a fogueira acesa](assets/menu.jpg)
+![Fim de tarde em Valbrava, com a fogueira acesa](assets/menu.jpg)
 
 Um RPG de sobrevivência em blocos, low poly e em português. Você acorda sem nada numa ilha fora do tempo, e decide o que fazer dela: lutar, explorar, construir, plantar ou automatizar. Nada obriga.
 

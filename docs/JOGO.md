@@ -1,7 +1,7 @@
 # O jogo (ler só quando a tarefa mandar)
 
 ## Premissa
-A Serra Brava é um lugar fora do tempo, onde vão parar pedaços de épocas diferentes. O jogador acorda lá sem nada. As ruínas são de gente que caiu antes e tentou voltar. Numa delas há um acampamento igual ao seu, com um diário na **sua letra**: ele já tentou isso antes.
+Valbrava é um lugar fora do tempo, onde vão parar pedaços de épocas diferentes. O jogador acorda lá sem nada. As ruínas são de gente que caiu antes e tentou voltar. Numa delas há um acampamento igual ao seu, com um diário na **sua letra**: ele já tentou isso antes.
 
 ## Objetivo e final
 Construir a passagem de volta. Ao ligar, o jogador escolhe **voltar** ou **ficar**. Ficando, o jogo continua.
