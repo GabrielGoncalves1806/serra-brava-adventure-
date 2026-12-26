@@ -1350,3 +1350,15 @@ Fazer:
 - O cristal que brilha e o item de cada minério (na mochila, no chão e o ícone) entram na mesma família. O de ferro deixa de ser o de cobre pintado.
 Pronto quando: as fotos com tocha, de perto e de longe, e os ícones lado a lado com os de antes.
 Não fazer: mudar a caixa de colisão, o que cada um solta, nem onde nasce.
+
+## L97 Cada caminho é uma aba, e as quests dela se arrumam sozinhas
+Do dono, em 26/12/2026: "A árvore eu pensei como "abas" tipo exploração e as quests, tecnologia...".
+Ler: CONTRATOS §Caminhos.
+Teste: `tests/test_arrumacao.gd`, `tests/test_caminhos.gd`
+Pode mexer: `scripts/sistemas/arrumacao.gd`, `scripts/sistemas/arrumacao.gd.uid`, `tests/test_arrumacao.gd.uid`, `scripts/sistemas/caminhos.gd`, `docs/CONTRATOS.md`
+Fazer:
+- O tronco se chama Principal, e a Automação, Tecnologia. O id de cada um, que vai no save, não muda.
+- `Caminhos` diz quais são as abas, com que nó do tronco cada uma abre e quanto dela já foi feito, sem contar o que não acaba.
+- `Arrumacao` dá a coluna e a fileira de cada nó a partir do que ele pede: a corrente mais comprida vai reta, e os desvios nas fileiras do lado, sem linha em cima de nó nem encostada em outra.
+Pronto quando: os testes passam, com as abas de hoje em até 6 colunas e 3 fileiras.
+Não fazer: a tela (L98), quest nova, regra, recompensa ou save.

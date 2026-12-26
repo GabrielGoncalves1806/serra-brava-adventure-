@@ -51,6 +51,28 @@ func test_todo_no_esta_inteiro() -> bool:
 				ruins.append(n["id"] + " pede " + pede + ", que não existe")
 	return _certo([ruins.is_empty(), _nos().size() >= 40], ruins)
 
+# Cada ramo é uma aba da Jornada: toda quest numa só, nenhuma aba vazia, e cada uma diz de que nó do tronco nasce (tarefa L97).
+func test_cada_ramo_e_uma_aba() -> bool:
+	var ruins := []
+	var abas := Caminhos.abas()
+	var nomes: Array = abas.map(func(r: String) -> String: return Caminhos.RAMOS[r]["nome"])
+	var vistos := []
+	for ramo: String in abas:
+		if Caminhos.do_ramo(ramo).is_empty():
+			ruins.append(ramo + " vazia")
+		vistos.append_array(Caminhos.do_ramo(ramo).map(func(n: Dictionary) -> String: return n["id"]))
+		if ramo != Caminhos.TRONCO:
+			var abre := Caminhos.abre_com(ramo)
+			if abre.get("ramo", "") != Caminhos.TRONCO or not Caminhos.ramo_a_vista(ramo, Caminhos.com_o_tronco([abre["id"]])):
+				ruins.append(ramo + " não diz o que a abre")
+	for n: Dictionary in _nos():
+		if vistos.count(n["id"]) != 1:
+			ruins.append(n["id"] + " em %d abas" % vistos.count(n["id"]))
+	var certo := [ruins.is_empty(), nomes == ["Principal", "Luta", "Exploração", "Casa", "Terra", "Tecnologia"], Caminhos.abre_com("casa")["id"] == "pedra", Caminhos.abre_com(Caminhos.TRONCO).is_empty()]
+	# quanto já foi não conta o que não acaba: senão a aba nunca fecharia a conta
+	certo.append(Caminhos.quantos("casa", []) == Vector2i(0, 5) and Caminhos.quantos("casa", ["mesa", "obra", "pedra"]) == Vector2i(1, 5))
+	return _certo(certo, [ruins, nomes])
+
 func test_nenhum_ramo_tranca_outro() -> bool:
 	var ruins := []
 	for n: Dictionary in _nos():
