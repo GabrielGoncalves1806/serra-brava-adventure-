@@ -145,3 +145,16 @@ Fazer:
 - O que se fez vai e volta no save.
 Pronto quando: o robô sai da entrada e chega no chefe só andando e abrindo com o que pegou, em várias sementes, e nas fotos se conhece cada porta de longe.
 Não fazer: selo, chefe, altar, chave na tela.
+
+## W13 A pedra selada, e o chefe com ponto fraco
+"regra nao deixa quebrar os blocos da dungeon ate matar o boss daquela dungeon"; "o boss tem um olho que abre sempre que ele termina o ataque, nesse momento ele tá vulnerável e toma dano, fase 2 de boas".
+Ler: CONTRATOS §Masmorra, §SalasVivas, §Ataque, §Ogro, §Régua do dano, §Agua.
+Teste: `tests/test_selo.gd`, `tests/test_ponto_fraco.gd`, `tests/test_dungeon_no_jogo.gd`, `tests/test_salas_vivas.gd`
+Pode mexer: `assets/sons/olho_abre_1.wav`, `assets/sons/olho_abre_1.wav.import`, `assets/sons/olho_fecha_1.wav`, `assets/sons/olho_fecha_1.wav.import`, `assets/sons/selo_1.wav`, `assets/sons/selo_1.wav.import`, `assets/sons/selo_2.wav`, `assets/sons/selo_2.wav.import`, `assets/sons/selo_cai_1.wav`, `assets/sons/selo_cai_1.wav.import`, `data/masmorras.json`, `data/salas.json`, `referencia/sons/gerar.py`, `scripts/jogador/acoes.gd`, `scripts/mundo/pomar.gd`, `scripts/sistemas/agua.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/construcao.gd`, `scripts/sistemas/encaixe.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/masmorra.gd`, `scripts/sistemas/masmorras.gd`, `scripts/sistemas/movel_de_masmorra.gd`, `scripts/sistemas/ogro.gd`, `scripts/sistemas/ponto_fraco.gd`, `scripts/sistemas/ponto_fraco.gdshader`, `scripts/sistemas/salas_vivas.gd`, `scripts/sistemas/selo.gd`, `scripts/sistemas/selo.gdshader`, `scripts/sistemas/sons.gd`, `scripts/ui/barra_de_luta.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Nada da dungeon se quebra, se cobre nem se molha, por dentro, por fora ou por baixo, até o chefe daquela cair. Quem tenta vê a runa acender na pedra, ouve e lê por quê. Em cima de cada vão, uma runa acesa enquanto está selada.
+- O chefe caiu: a onda de runas corre as paredes e some, as portas se destrancam, o baú dele aparece. A sala dele continua inquebrável.
+- O chefe só apanha com o olho aberto, que abre quando o golpe dele termina e dura uns três golpes de espada. Fechado, o golpe resvala com faísca, sem número. Na metade da vida, outra ordem de golpes.
+- Tudo do chefe em dados, por cima da linha de um bicho que já existe. O ogro da serra não muda.
+Pronto quando: os testes passam, e nas fotos se lê de longe, também em 3ª pessoa, quando o olho abriu.
+Não fazer: altar, chave na tela.

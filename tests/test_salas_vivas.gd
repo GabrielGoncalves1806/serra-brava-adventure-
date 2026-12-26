@@ -68,6 +68,7 @@ func test_a_sala_que_tranca() -> bool:
 	porta.interagir(t.j)
 	certo.append(porta.fechada())
 	viva.bichos[0].apanhar(9999.0, t.j.corpo.position)
+	certo.append(viva.bichos.size() == bando - 1)  # na hora: logo depois ele sai da memória
 	t.olhar()
 	certo.append_array([viva.presa, viva.bichos.size() == bando - 1])
 	t.ir(t.dentro(Planta.ENTRADA))  # desmaiou
