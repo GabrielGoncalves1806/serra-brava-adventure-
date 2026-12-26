@@ -188,6 +188,8 @@ func _no(n: Dictionary, agora: bool) -> void:
 	var icone := _icone(n["icone"])
 	if icone != null:
 		draw_texture_rect(icone, folha.grow(-11.0 * zoom), false, Color(0.05, 0.03, 0.02, 0.9) if estado == Caminhos.Estado.FECHADO else Color.WHITE)
+		if estado != Caminhos.Estado.FECHADO:
+			MarcaDeNivel.tracar(self, folha.grow(-5.0 * zoom), Ficha.nivel(StringName(n["icone"])))
 	if estado == Caminhos.Estado.FEITO:
 		_visto(folha.position + Vector2(lado * 0.93, lado * 0.09))
 	if estado != Caminhos.Estado.FECHADO and zoom > 0.62:

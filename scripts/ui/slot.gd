@@ -64,6 +64,7 @@ func numerar(n: int) -> void:
 func mostrar(novo: Variant, destacado: bool, vazio: StringName = &"") -> void:
 	item = &"" if novo == null else novo["id"]
 	_icone.texture = Dados.icone(vazio) if novo == null and vazio != &"" else (null if novo == null else Dados.icone(item))
+	MarcaDeNivel.por(_icone, item)
 	_icone.modulate.a = 0.22 if novo == null else 1.0
 	_conta.text = "" if novo == null or novo["n"] == 1 else str(novo["n"])
 	tooltip_text = Dados.nome(vazio) if novo == null and vazio != &"" else ("" if _pega or novo == null else Dados.nome(item))  # nos que pegam, quem fala é a FichaDoItem

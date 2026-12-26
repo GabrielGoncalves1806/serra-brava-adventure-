@@ -118,4 +118,5 @@ func _icone(id: StringName, lado: int) -> TextureRect:
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	MarcaDeNivel.por(t, id)
 	return t

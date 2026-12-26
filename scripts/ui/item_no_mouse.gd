@@ -31,5 +31,6 @@ func _process(_dt: float) -> void:
 	visible = preso != null
 	if visible:
 		_figura.texture = Dados.icone(preso["id"])
+		MarcaDeNivel.por(_figura, preso["id"])
 		_conta.text = "" if preso["n"] == 1 else str(preso["n"])
 		position = get_global_mouse_position() - size / 2.0

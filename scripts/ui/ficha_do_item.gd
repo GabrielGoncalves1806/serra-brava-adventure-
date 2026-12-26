@@ -66,6 +66,8 @@ func mostrar(id: StringName) -> void:
 		return
 	var largura := (sobre.size.x + FOLGA * 2.0 if Toque.usando else 300.0) - 24.0
 	_texto(Dados.nome(id), 17, Estilo.OURO, largura)
+	if Ficha.nivel(id) > 0:
+		_texto("Nível %d" % Ficha.nivel(id), 14, Estilo.CREME, largura)
 	var info := Dados.item(id)
 	if Ficha.tipo(id) in ["pick", "axe"]:
 		_texto("Golpes pra quebrar", 13, Estilo.FRACO, largura)

@@ -119,6 +119,8 @@ func _quadrinho(n: Dictionary, lado: int) -> Control:
 	caixa.add_theme_stylebox_override("panel", estilo)
 	var f := _figura(n["icone"], lado)
 	f.modulate = Color(0.05, 0.03, 0.02, 0.9) if fechado else Color.WHITE
+	if fechado:
+		MarcaDeNivel.por(f, &"")
 	caixa.add_child(f)
 	return caixa
 
@@ -145,6 +147,7 @@ static func _figura(nome: String, lado: int) -> TextureRect:
 	i.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	i.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	i.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	MarcaDeNivel.por(i, StringName(nome))
 	return i
 
 func _ao_seguir() -> void:

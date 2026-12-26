@@ -321,6 +321,7 @@ Os números de um item pra quem joga. `Ficha` só lê: `Regua`, `Acoes`, `Golpe.
     static func compara(n: Dictionary, outro: StringName) -> int   # 1 melhor, -1 pior, 0 igual
     static func serve(id) -> String
 `FichaDoItem.new(jogador)` numa tela (CanvasLayer) segue o cursor em cima de qualquer `Slot` que pega item; no dedo, cobre `sobre` enquanto há item preso. `FichaDoItem.tira(id, jogador, letra)` é a mesma coisa numa linha, pra pôr em qualquer lugar; null = item sem número.
+`Ficha.nivel(id)` é o degrau (`tier`), 0 pra quem não tem. `MarcaDeNivel.por(desenho, id)` põe a plaquinha no canto de um `TextureRect`; `MarcaDeNivel.tracar(em, onde, n)` é pra quem desenha na mão. Desenho de item em tela nova chama uma das duas.
 Tipo novo (armadura, arco, lanterna na cintura) = um caso em `tipo()` e outro em `numeros()`, e a parte do `test_ficha.gd` que prova o número no jogo. Nome curto: no dedo, a linha inteira tem 240 pontos.
 ## Rolamento (`jogador/rolamento.gd`, RefCounted), em `Jogador.rolamento`
 O desvio: um aperto, uns 3 m em `DURA` (0,5 s) pra onde se anda, ou pra trás. Custa `CUSTO` (4,5) de fôlego.

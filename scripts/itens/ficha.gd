@@ -13,6 +13,11 @@ static func tipo(id: StringName) -> String:
 		return "arma"
 	return "casaco" if id == &"casaco" else (tool if tool in ["pick", "axe", "shield"] else "")
 
+# O degrau dela entre as do mesmo tipo; 0 = não tem degrau (lança, enxada, material).
+static func nivel(id: StringName) -> int:
+	var item := Dados.item(id)
+	return int(item["tier"]) if item.get("tool", "") in ["pick", "axe", "sword", "shield"] else 0
+
 # [{nome, texto, valor, menor, icone}]: menor = quanto menos, melhor. valor INF = não dá.
 static func numeros(id: StringName) -> Array[Dictionary]:
 	var lista: Array[Dictionary] = []
