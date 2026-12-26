@@ -1,5 +1,5 @@
 extends RefCounted
-# Joga a dungeon de prova no mundo: só anda por onde dá pra andar, só mexe no que está do lado, e abre as portas na ordem que o sorteio mandar.
+# Joga uma dungeon no mundo: só anda por onde dá pra andar, só mexe no que está do lado, e abre as portas na ordem que o sorteio mandar.
 
 var t: RefCounted  # dungeon_de_teste
 var d: Masmorra
@@ -37,6 +37,9 @@ func _cuidar_das_salas(chao: Dictionary, salas: Dictionary) -> bool:
 				return viva.chave == null
 		if d.estado.feitas.has(k):
 			continue
+		var enigma := resolver(k, chao)
+		if enigma != 0:
+			return enigma == 1
 		if s.tipo == "luta":
 			t.ir(salas[k])
 			if viva.bichos.is_empty():
@@ -53,6 +56,56 @@ func _cuidar_das_salas(chao: Dictionary, salas: Dictionary) -> bool:
 					m.interagir(t.j)
 					return m.usado()
 	return false
+
+# O vagonete e as lanternas, por tentativa: 1 = resolveu, -1 = não tem jeito, 0 = não é um destes. Quem anda com o carrinho é este robô, passo a passo.
+func resolver(k: int, chao: Dictionary) -> int:
+	var daqui: Array = d.vivas.moveis.filter(func(m: MovelDeMasmorra) -> bool: return m.sala == k)
+	var lanternas := daqui.filter(func(m: MovelDeMasmorra) -> bool: return m is LanternaApagada)
+	for m: MovelDeMasmorra in lanternas:
+		var onde: Variant = t.do_lado(chao, m.celula)
+		if onde == null:
+			return -1
+		t.ir(onde)
+		m.interagir(t.j)
+	if not lanternas.is_empty():
+		return 1 if d.estado.feitas.has(k) else -1
+	var carro := daqui.find_custom(func(m: MovelDeMasmorra) -> bool: return m is Vagonete)
+	if carro == -1:
+		return 0
+	var chaves := daqui.filter(func(m: MovelDeMasmorra) -> bool: return m is ChaveDoTrilho)
+	for jeito in 1 << chaves.size():
+		for n in chaves.size():
+			if chaves[n].virou != (jeito >> n & 1 == 1):
+				var onde: Variant = t.do_lado(chao, chaves[n].celula)
+				if onde == null:
+					return -1
+				t.ir(onde)
+				chaves[n].interagir(t.j)
+		var la: Variant = t.do_lado(chao, daqui[carro].celula)
+		if la == null:
+			return -1
+		t.ir(la)
+		daqui[carro].interagir(t.j)
+		t.j._pular_pra(Trilha.meio(canto_livre(k)))
+		for passo in 1500:
+			daqui[carro].andar(t.DT)
+			if daqui[carro].caminho.is_empty():
+				break
+		t.olhar()
+		if d.estado.feitas.has(k):
+			return 1
+	return -1
+
+# Uma célula em que se pisa, longe do trilho.
+func canto_livre(k: int) -> Vector3i:
+	var linha := Recheio.trilho_de(d, k)
+	var m := d.miolo(k)
+	for x in range(int(m.position.x), int(m.end.x)):
+		for z in range(int(m.position.z), int(m.end.z)):
+			var c := Vector3i(x, int(m.position.y), z)
+			if not t.mundo.barra(c) and linha.keys().all(func(l: Vector3i) -> bool: return (l - c).length_squared() > 4):
+				return c
+	return t.dentro(k)
 
 func _abrir_porta(chao: Dictionary, sorte: RandomNumberGenerator) -> bool:
 	var numeros: Array = d.vivas.portas.keys()

@@ -111,12 +111,15 @@ func test_o_desenho_das_salas() -> bool:
 					push_error(d["nome"])
 					return false
 		var tudo := "".join(PackedStringArray(linhas))
-		var pede: String = {"luta": "iC", "enigma": "AC", "tesouro": "B", "chefe": "XL"}.get(d["tipo"], "")
+		var pede: String = {"luta": "iC", "enigma": "C", "tesouro": "B", "chefe": "XL"}.get(d["tipo"], "")
 		for letra in pede:
 			if not tudo.contains(letra):
 				push_error("%s: falta %s" % [d["nome"], letra])
 				return false
-		if tudo.count("T") > 2 or tudo.count("C") > 1 or tudo.count("B") > 1 or d["tipo"] == "luta" and tudo.count("i") < 3:
+		if d["tipo"] == "enigma" and not ["A", "a", "K"].any(func(l: String) -> bool: return tudo.contains(l)):
+			push_error("%s: enigma sem nada pra mexer" % d["nome"])
+			return false
+		if tudo.count("T") > (2 if n == 11 else 4) or tudo.count("C") > 1 or tudo.count("B") > 1 or d["tipo"] == "luta" and tudo.count("i") < 3:
 			push_error(d["nome"])
 			return false
 	return true

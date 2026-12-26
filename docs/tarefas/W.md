@@ -225,3 +225,17 @@ Fazer:
 - Na `BarraDeLuta`, o nome do chefe não encosta mais na borda que acende quando o ponto fraco abre.
 Pronto quando: os testes da dungeon passam.
 Não fazer: letra, sala ou regra nova.
+
+## W20 A mina antiga: a cara dela, as salas e os enigmas
+A primeira dungeon que se joga: "pega uma chave abre a porta de uma sala, enfrenta uns inimigo, acha uma sala central com uma porta grande". Esta parte ainda não aparece no jogo.
+Ler: CONTRATOS §Planta, §Alvenaria, §SalasVivas, §Formas, §Sons.
+Teste: `tests/dungeon_de_teste.gd`, `tests/robo_de_dungeon.gd`, `tests/test_planta.gd`, `tests/test_mina.gd`
+Pode mexer: `scripts/mundo/mundo.gd`, `docs/CONTRATOS.md`, `data/masmorras.json`, `data/salas.json`, `referencia/sons/gerar.py`, `scripts/mundo/alvenaria.gd`, `scripts/mundo/ferragem.gd`, `scripts/mundo/planta.gd`, `scripts/sistemas/fogo.gd`, `scripts/sistemas/masmorra.gd`, `scripts/sistemas/movel_de_masmorra.gd`, `scripts/sistemas/recheio.gd`, `scripts/sistemas/salas_vivas.gd`, `scripts/sistemas/sons.gd`, `assets/modelos/cristais_mina.glb`, `assets/modelos/cristais_mina.glb.import`, `assets/modelos/lanterna_mina.glb`, `assets/modelos/lanterna_mina.glb.import`, `assets/modelos/rei_da_mina.glb`, `assets/modelos/rei_da_mina.glb.import`, `assets/modelos/torre_da_mina.glb`, `assets/modelos/torre_da_mina.glb.import`, `assets/modelos/tralha_mina.glb`, `assets/modelos/tralha_mina.glb.import`, `assets/modelos/vagonete.glb`, `assets/modelos/vagonete.glb.import`, `assets/sons/acende_lanterna_1.wav`, `assets/sons/acende_lanterna_1.wav.import`, `assets/sons/apaga_lanterna_1.wav`, `assets/sons/apaga_lanterna_1.wav.import`, `assets/sons/batida_de_ferro_1.wav`, `assets/sons/batida_de_ferro_1.wav.import`, `assets/sons/estouro_1.wav`, `assets/sons/estouro_1.wav.import`, `assets/sons/pavio_1.wav`, `assets/sons/pavio_1.wav.import`, `assets/sons/rei_apita_1.wav`, `assets/sons/rei_apita_1.wav.import`, `assets/sons/rei_ri_1.wav`, `assets/sons/rei_ri_1.wav.import`, `assets/sons/vagonete_1.wav`, `assets/sons/vagonete_1.wav.import`, `referencia/modelos/cristais_mina.json`, `referencia/modelos/lanterna_mina.json`, `referencia/modelos/rei_da_mina.json`, `referencia/modelos/torre_da_mina.json`, `referencia/modelos/tralha_mina.json`, `referencia/modelos/vagonete.json`, `scripts/mundo/trilhos.gd`, `scripts/sistemas/chave_do_trilho.gd`, `scripts/sistemas/lanterna_apagada.gd`, `scripts/sistemas/vagonete.gd`
+Fazer:
+- Tema: cada dungeon tem a sua pedra, o seu chão e as suas salas. O da mina é rocha com minério, chão batido, escora de madeira em toda porta, trilho, vagonete, lanterna no poste e cristal.
+- A sala da entrada ensina sem texto: a grade do salão só sobe quando o vagonete para em cima da placa.
+- Dois enigmas por mina, um pra cada chave pequena, sorteados de três: um desvio, dois desvios, e as lanternas que se acendem todas antes que a primeira apague. Errou, tudo volta pro começo sozinho.
+- Uma sala com um painel de pedra vazio, reservado pra história.
+Pronto quando: o robô vai da entrada ao chefe empurrando, virando e acendendo por tentativa, e nas fotos se lê o que mexe e o que é enfeite.
+- A pedra da dungeon é só do mundo dela: não vaza pra cópia que o gerador guarda, nem pra próxima partida aberta na mesma sessão.
+Não fazer: chefe próprio, baú com raridade, entrada na ilha.

@@ -23,7 +23,7 @@ static func chato() -> Mundo:
 	m.iniciar(_pedra, {}, PackedByteArray(), _topo)
 	return m
 
-func montar(semente: int, giro := 0, salvo := {}) -> Masmorra:
+func montar(semente: int, giro := 0, salvo := {}, qual := "prova") -> Masmorra:
 	mundo = chato()
 	Jogo.mundo = mundo
 	Jogo.semente = semente
@@ -43,7 +43,7 @@ func montar(semente: int, giro := 0, salvo := {}) -> Masmorra:
 	Jogo.masmorras = Masmorras.new()
 	Jogo.masmorras.montar(mundo)
 	if salvo.is_empty():
-		d = Jogo.masmorras.por(Planta.gerar("prova", semente), {"canto": Vector3i(120, PE, 120), "giro": giro, "desce": CHAO - PE - 1})
+		d = Jogo.masmorras.por(Planta.gerar(qual, semente), {"canto": Vector3i(120, PE, 120), "giro": giro, "desce": CHAO - PE - 1})
 	else:
 		Jogo.masmorras.preparar(salvo)
 		mundo.carregar(salvo["mundo"])
@@ -96,7 +96,7 @@ func olhar() -> void:
 
 # Aonde se chega a pé de onde se está: {célula: a anterior}
 func chao() -> Dictionary:
-	return Trilha.chao(mundo, Vector3i((j.corpo.position + Vector3.UP * 0.1).floor()), 400, 5000)
+	return Trilha.chao(mundo, Vector3i((j.corpo.position + Vector3.UP * 0.1).floor()), 400, 12000)  # a escada dá na rua, e a rua também conta
 
 func salas_de(ate: Dictionary) -> Dictionary:
 	var lista := {}
