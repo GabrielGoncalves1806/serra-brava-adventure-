@@ -189,6 +189,7 @@ O golpe do bicho: avisa, bate, descansa. Dano em gente só sai daqui, nunca dire
     func ativo() -> bool; func armado() -> bool # armado = avisando ou batendo
     func preso() -> bool                        # a mira travou (`TRAVA`, 0,15 s antes): a área não muda mais
     func interromper() -> void                  # só no aviso; a pancada forte chama, menos em quem é `firme`
+    func largar() -> void                       # desiste em qualquer fase, sem ficar de guarda aberta
 Inimigo novo = a linha em `ESPECIES` com `golpe` (os campos estão no topo de `ataque.gd`) e com `olho` (§Atencao), que quando fica bravo chama `_investir()`: chega perto, espera a vez no bando (`_tem_vez`), rodeia (`_rodear`) e começa o golpe.
 O aviso tem no mínimo 0,5 s. A pose é um `_jeito` novo em `pose_de_bicho.gd` (quatro patas), e o "!" (`marca_de_golpe.gd`) vem sozinho.
 
@@ -224,6 +225,22 @@ O desvio: um aperto, uns 3 m em `DURA` (0,5 s) pra onde se anda, ou pra trás. C
     func pode() -> bool           # tem fôlego e não está na água
     func parar() -> void          # abriu menu, desmaiou, caiu na água
 Para na beirada de 3 blocos ou mais e não atravessa bicho. A cambalhota do boneco é `jogador/pose_de_rolar.gd`, em `Boneco.cambalhota`: tem relógio próprio e sempre termina a volta.
+
+## Goblin (`sistemas/goblin.gd`, extends Animal), Tocas (`sistemas/tocas.gd`, Node3D, em `Jogo.tocas`) e Trilha (`sistemas/trilha.gd`, tudo estático)
+Bando na caverna: atrevido junto, medroso sozinho. Os números estão na linha `goblin` de `Animal.ESPECIES`; a vida, em `constantes.json`.
+    enum Medo { NADA, FOGE, ESCONDE, ESPIA }    # só quando não sobrou ninguém do `bando`; aí ele nunca bate
+    func armar(qual: String) -> void            # `faca` ou `porrete`: cada arma é um golpe em `golpes`
+    func apavorado() -> bool
+Em bando usa a `Atencao` como todo mundo; bate um por vez, de preferência quem está pelas costas da pessoa, e quem bateu corre. `sorteia`, em `ESPECIES`, pra qualquer bicho: solta uma das coisas da lista, e só.
+    Tocas: var lista: Array[Toca]               # Toca: lugar, raio, quantos, vivos, volta_em, bichos, meio()
+    Tocas: func morar(lugar: Vector3, raio: float, quantos: int) -> void   # mais uma sala com bando; serve pra ruína: basta ter chão, parede e teto
+    Tocas: func ocupada(t: Toca) -> bool        # tem luz de gente ou construção na sala: ninguém nasce
+As da caverna saem de `Cavernas.salas`: nas rasas, só a `LONGE_DA_BOCA`. Nascem com alguém a menos de 34 m no mesmo andar e fora da vista; até `MAXIMO` vivos somando todas. Quem caiu volta em `Tocas.DIAS`. No save, só as que faltam alguém, contadas de `Mundo.MEIO`.
+    Trilha: static func chao(mundo: Mundo, de: Vector3i, passos: int, maximo := 700) -> Dictionary   # as células de pisar a que se chega: {célula: a anterior}
+    Trilha: static func ate(veio: Dictionary, alvo: Vector3i) -> Array[Vector3]                      # o caminho até uma delas
+    Trilha: static func meio(c: Vector3i) -> Vector3
+`Trilha.chao` custa uns milissegundos no celular a cada centena de células: chame uma vez e guarde.
+Embaixo da terra: `Atencao` não ouve quem está a 4 m ou mais de altura, e bicho abaixo do nível do rio não toma ele por água.
 
 ## Pessoa (`jogador/pessoa.gd`) e Pedidos (`nucleo/pedidos.gd`)
 `Pessoa` é todo boneco de gente: `nome`, `corpo`, `boneco`, `status`, `ocupa(p)`, `ferir(dano)`, `intocavel()` (rolando, `ferir` não tira nada). `barulho()`: de quantos metros um bicho ouve o que ela faz com as mãos. `Jogador extends Pessoa`: câmera, tecla, mira e mochila.
