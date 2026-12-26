@@ -45,6 +45,7 @@ func _ar(de: Vector3i, caixa: AABB) -> Dictionary:
 func test_da_rua_se_chega_em_toda_sala() -> bool:
 	for k in PLANAS:
 		var d := _por_no_chato(k * 13 + 2, k % 4)
+		d.estado.vitorias = 1  # com as portas abertas
 		for x in range(-7, 8):  # um cercado em volta da saída, pra conta não se espalhar pelo campo
 			for z in range(-7, 8):
 				if maxi(absi(x), absi(z)) == 7:

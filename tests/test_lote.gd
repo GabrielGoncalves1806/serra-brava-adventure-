@@ -62,6 +62,7 @@ func test_nao_encosta_no_que_e_de_alguem() -> bool:
 		# é caverna de verdade lá dentro, e a rua fica perto dela
 		certo.append(mundo.camada(d.miolo(Planta.CENTRO).get_center()) == Mundo.SEM_SOL)
 		certo.append(mundo.fundo(Vector3(d.porta_de_fora()) + Vector3(0.5, 0.1, 0.5)) == 0.0)
+		d.estado.vitorias = 1  # com as portas abertas
 		var entrada := d.no_mundo(Alvenaria.pe_da_escada(d.planta) + Vector3i(0, 0, -5))
 		certo.append(Trilha.chao(mundo, d.porta_de_fora(), 60, 9000).has(entrada))
 		certo.append(Trilha.chao(mundo, entrada, 120, 9000).keys().any(func(c: Vector3i) -> bool: return d.sala_em(Vector3(c) + Vector3.ONE * 0.5) == Planta.CHEFE))
