@@ -9,6 +9,7 @@ const ENTRE_BLOCOS := 0.25
 const DE_CIMA := 5.0         # m acima do pé: por cima da parede, por baixo do cursor
 const ABAIXA := 0.8          # m que a câmera da 1ª pessoa desce rolando
 const INCLINA := Vector2(0.2, 0.32)  # rad, pra frente e pro lado
+const APROXIMA := 0.1        # da lente, com o arco todo puxado
 const SENTADO := 0.52        # m que o olho desce no barco
 
 @export var velocidade_andar := 4.2
@@ -49,6 +50,7 @@ var rolamento := Rolamento.new(self)
 var escudo := Escudo.new(self)
 var lampiao := Lampiao.new(self)  # o da cintura
 var arco := Arco.new(self)
+var _perto := 0.0
 var barco: Barco             # o que ele está remando, ou null
 var _golpe := 0.0         # o de quebrar e cortar: 1 no começo, 0 no fim
 var _dir := Vector3.ZERO
@@ -64,8 +66,12 @@ func montar(mundo: Mundo) -> void:
 	boneco.luta = golpe
 	boneco.rola = rolamento
 	boneco.defende = escudo
+	boneco.arco = arco
 	esquerda.defesa = boneco.defesa
 	de_perto.luta = golpe
+	de_perto.tiro = boneco.tiro
+	esquerda.tiro = boneco.tiro
+	esquerda.do_arco = de_perto
 	for no: Node in [camera_rig, contorno, rachadura, sombra, _tocha, fiacao, _rastro]:
 		add_child(no)
 	esquerda.scale.x = -1.0
@@ -224,7 +230,8 @@ func _process(dt: float) -> void:
 	de_perto.na_cintura = lampiao.alumia
 	de_perto.embaixo = embaixo
 	esquerda.embaixo = embaixo
-	esquerda.visible = primeira and segunda() != &"" and barco == null and not dormindo
+	esquerda.visible = primeira and (segunda() != &"" or boneco.tiro.peso > 0) and barco == null and not dormindo
+	_aproximar()
 	de_perto.animar(dt, _dir != Vector3.ZERO, _correndo, _golpe, Vector2(camera_rig.rotation.y, camera_rig.rotation.x), camera_rig.camera.fov)
 	if esquerda.visible:
 		esquerda.animar(dt, _dir != Vector3.ZERO, _correndo, 0.0, Vector2(-camera_rig.rotation.y, camera_rig.rotation.x), camera_rig.camera.fov)
@@ -237,6 +244,14 @@ func _process(dt: float) -> void:
 	Frio.passar(self, dt)
 	if status.vida <= 0:
 		renascer()
+
+# Puxando o arco a lente fecha um pouco. No modo touch não: o alvo sairia de baixo do dedo.
+func _aproximar() -> void:
+	var quanto := boneco.tiro.puxou * boneco.tiro.quanto() if camera_rig.modo != CameraRig.Modo.CIMA and not Toque.direto() else 0.0
+	if quanto > 0.0 or _perto > 0.0:
+		camera_rig.ajustar_lente()
+		camera_rig.camera.fov *= 1.0 - APROXIMA * quanto
+	_perto = quanto
 
 # O alcance conta a partir do jogador, não da câmera.
 func _mirar() -> void:

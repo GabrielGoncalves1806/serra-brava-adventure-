@@ -84,6 +84,7 @@ func passo(dt: float, livre: bool) -> void:
 			Eventos.aviso.emit("Sem flecha: faça na mochila")
 			return
 		puxada = minf(1.0, dt / PUXA_S)
+		Sons.tocar("estica", _quem.corpo.position + Vector3.UP)
 	if puxando():
 		_raio = _quem.raio.duplicate()
 		_rumo = pra_onde(_saida(_raio["dir"]), puxada)
@@ -97,6 +98,7 @@ func _soltar() -> void:
 		return
 	_rumo = pra
 	numero += 1
+	Sons.tocar("solta_corda", _quem.corpo.position + Vector3.UP)
 	solto = 0.0
 	_espera = ENTRE_S
 	_quem.golpe.tranco = maxf(_quem.golpe.tranco, 0.5 * puxada)

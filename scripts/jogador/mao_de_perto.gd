@@ -17,11 +17,16 @@ const JEITO := {
 	"hoe": {"segura": 0.24, "giro": Vector3(-18, 142, 10), "tam": 0.74},
 	"spear": {"segura": 0.14, "giro": Vector3(-64, 0, 14), "tam": 0.6},
 	"sword": {"segura": 0.15, "giro": Vector3(-24, 150, 14), "tam": 0.72},
+	"bow": {"segura": Corda.MEIO, "giro": Vector3(0, 78, -24), "tam": 0.56},
 	"shield": {"segura": 0.32, "giro": Vector3(-8, 205, 0), "tam": 0.78},
 	"tocha": {"segura": 0.24, "giro": Vector3(-14, 20, 8), "tam": 0.62},
 	"lampiao": {"segura": 0.5, "giro": Vector3(0, 25, 0), "tam": 0.54, "sobe": 0.22},
 }
 const ERGUIDO := Vector3(0.36, -0.25, -0.72)  # o escudo
+const NO_TIRO := Vector3(0.23, -0.17, -1.1)  # o arco, puxando: do lado da cruz, com a flecha embaixo dela
+const ARCO_NO_TIRO := Vector3(15, 107, -16)  # a flecha vem de baixo e da direita, apontando pra cruz
+const NO_RABO := Vector3(0.025, -0.06, 0.035)  # a mão pega a corda por baixo: a flecha fica à vista
+const DE_BAIXO := [Vector3(0.1, -0.9, 0.12), Vector3(-0.2, -0.75, 0.35)]  # pra onde vai o antebraço do arco, e o da corda: nenhum passa em cima da flecha
 const NA_PALMA := 0.27  # a maior medida do que não tem cabo
 
 var _raiz := Node3D.new()
@@ -54,6 +59,9 @@ var _pose := PoseDeLuta.new(PoseDeLuta.PERTO)
 var _rastro := Rastro.new(CAMADA)
 var defesa: PoseDeEscudo  # a do boneco, na mão do escudo
 var _em_pe := Quaternion()  # como o item fica no pulso parado
+var tiro: PoseDeArco     # a do boneco
+var do_arco: MaoDePerto  # só na segunda mão: a que segura o arco, com a corda que esta puxa
+var _corda := Corda.new(CAMADA)
 
 func _init() -> void:
 	add_child(_raiz)
@@ -75,6 +83,7 @@ func _init() -> void:
 	_item.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_item.layers = CAMADA
 	_pulso.add_child(_item)
+	_pulso.add_child(_corda)
 	_luz.light_cull_mask = CAMADA
 	_luz.position = Vector3(-0.08, 0.16, 0.02)
 	_luz.omni_range = 1.5
@@ -174,6 +183,10 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, olhar: Vecto
 
 	if _tipo == "shield" and defesa != null:
 		_defender()
+	_item.visible = true
+	_corda.visible = false
+	if tiro != null and tiro.peso > 0:
+		_atirar(tiro.quanto())
 	_pose.passar(dt, luta)
 	if _pose.peso > 0:
 		_lutar(smoothstep(0.0, 1.0, _pose.peso))
@@ -187,6 +200,28 @@ func _defender() -> void:
 	_pulso.rotation += Vector3(0.1, -0.42, 0.0) * quanto + Vector3(-0.3, 0, 0) * defesa.balanco()
 	_braco.position += Vector3(0.3, -0.12, 0.1) * defesa.abre
 	_pulso.rotation += Vector3(-0.5, 0.6, -0.7) * defesa.abre
+
+# A direita leva o arco pro lado da cruz; a esquerda larga o que segurava e vai na corda.
+func _atirar(quanto: float) -> void:
+	if do_arco != null:
+		var na_corda := do_arco.no_da_corda()
+		_item.visible = quanto < 0.3
+		_braco.position = _braco.position.lerp(Vector3(-na_corda.x, na_corda.y, na_corda.z), quanto)
+		_braco.quaternion = _braco.quaternion.slerp(Quaternion(BRACO.normalized(), DE_BAIXO[1].normalized()), quanto)
+	elif _tipo == "bow":
+		var tranco := sin(tiro.solta * PI) * float(tiro.flecha == &"")
+		_braco.position = _braco.position.lerp(NO_TIRO + Vector3(0, 0.02, 0.06) * tranco, quanto)
+		var giro := ARCO_NO_TIRO * PI / 180.0
+		var braco := Quaternion(BRACO.normalized(), DE_BAIXO[0].normalized())
+		_braco.quaternion = _braco.quaternion.slerp(braco, quanto)
+		_pulso.quaternion = _pulso.quaternion.slerp(braco.inverse() * Quaternion(Basis(Vector3.BACK, giro.z) * Basis(Vector3.RIGHT, giro.x) * Basis(Vector3.UP, giro.y)) * _em_pe.inverse(), quanto)
+		_item.visible = false
+		_corda.transform = _item.transform
+		_corda.mostrar(tiro.puxada, tiro.flecha)
+
+# Onde a mão da corda está, no espaço da câmera.
+func no_da_corda() -> Vector3:
+	return _braco.transform * _pulso.transform * _corda.transform * Corda.no(tiro.puxou) + NO_RABO
 
 # O antebraço sai sempre do mesmo cotovelo, fora da tela; a lâmina vai aonde o golpe manda.
 func _lutar(quanto: float) -> void:

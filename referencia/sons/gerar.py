@@ -175,6 +175,29 @@ def abre_guarda(v):
     return soma(.75, (ressoa(.4, [(68, .1, 1), (131, .07, .6)]), 0, 1.1), (golpe_madeira(2), .01, .6), (vento(2), .06, .5),
         (golpe_madeira(1), .22, .25), (golpe_madeira(0), .33, .15))
 
+# o arco: a madeira rangendo enquanto verga, a corda que estala e canta, e a ponta entrando
+def estica(v):
+    s, n = .85, 26
+    x = np.zeros(int(s * TAXA))
+    for i in range(n):
+        p = i / n
+        por(x, ressoa(.05, [(210 + 190 * p, .010, 1), (560 + 420 * p, .006, .55), (1500 + 700 * p, .003, .25)]) * sorte.uniform(.55, 1), .02 + s * .88 * p ** .85, .35 + .5 * p)
+    return borda(x + ruido(s, 300, 1500) * .05 * np.linspace(.3, 1, len(x)), .02, .08)
+
+
+def solta_corda(v):
+    tom = [118, 131][v - 1]
+    corda = desliza(.34, [(0, tom * 1.5), (.03, tom * 1.08), (.34, tom)], (1, .7, .5, .32, .2, .12)) * cai(.34, .07)
+    return soma(.42, (corda, .004, .8), (ruido(.05, 1200, 7000) * cai(.05, .006), 0, .9), (ressoa(.12, [(300, .02, 1), (720, .012, .5)]), 0, .5),
+        (ruido(.3, 700, 3200) * np.sin(np.pi * tempo(.3) / .3) ** 2, .03, .35))
+
+
+def crava(v):
+    tom = [235, 268][v - 1]
+    treme = desliza(.2, [(0, tom * .62), (.2, tom * .55)], (1, .4)) * (1 + .6 * np.sin(2 * np.pi * 34 * tempo(.2))) * cai(.2, .05)
+    return soma(.3, (ressoa(.14, [(tom, .022, 1), (tom * 2.3, .012, .5), (tom * 4.1, .006, .3)]), 0, 1), (ruido(.03, 900, 6000) * cai(.03, .004), 0, .7), (treme, .012, .35))
+
+
 def quebra(golpe, de, ate, tau, farelo):
     x = soma(.85, (golpe(0), 0, 1), (golpe(1), .045, .7), (golpe(0), .11, .5), (graos(.75, farelo, de, ate, tau), .04, .7))
     return x
@@ -554,7 +577,7 @@ def caverna(v):
     return x
 
 
-EFEITOS = {racha: 2, resvala: 2, segura_madeira: 2, segura_ferro: 2, apara: 1, abre_guarda: 1, goblin: 2, risada: 2, atica: 2, pavor: 1, ogro: 2, resmunga: 2, ergue: 1, gira: 1, dispara: 1, urro: 1, porretada: 1, passo_ogro: 2, ronco: 1,
+EFEITOS = {estica: 1, solta_corda: 2, crava: 2, racha: 2, resvala: 2, segura_madeira: 2, segura_ferro: 2, apara: 1, abre_guarda: 1, goblin: 2, risada: 2, atica: 2, pavor: 1, ogro: 2, resmunga: 2, ergue: 1, gira: 1, dispara: 1, urro: 1, porretada: 1, passo_ogro: 2, ronco: 1,
     passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2, golpe_folha: 2, vento: 3, lamina: 2, rolar: 2,
     quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, quebra_folha: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, rosna: 2, ameaca: 2, ronca: 1, bufa: 2, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
     pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1,

@@ -24,6 +24,7 @@ var mao: Node3D
 var ferramenta: MeshInstance3D
 var na_esquerda: MeshInstance3D    # a segunda mão
 var _tipo := ""                    # o `tool` do que está na direita
+var _segunda_e_escudo := false
 var _maos: Array[Node3D] = []      # esquerda, direita
 var cinto := Cinto.new()            # o lampião, pendurado
 var agasalho := Node3D.new()       # o casaco: caixas por cima do tronco; as mangas vão nos braços
@@ -39,6 +40,9 @@ var rola: Rolamento               # o de quem é dono do boneco; null = não rol
 var cambalhota := PoseDeRolar.new()
 var defende: Escudo               # o de quem é dono do boneco; null = só carrega
 var defesa := PoseDeEscudo.new()
+var arco: Arco                    # o de quem é dono do boneco; null = só carrega
+var tiro := PoseDeArco.new()
+var corda := Corda.new()          # o arco enquanto se puxa
 var barco: Barco                  # o em que está sentado, ou null
 var deitado := false              # na cama, com as pernas embaixo da coberta
 var _com_casaco := false
@@ -76,6 +80,7 @@ func montar() -> void:
 	mao = _maos[1]
 	na_esquerda = _maos[0].get_child(0)
 	ferramenta = mao.get_child(0)
+	mao.add_child(corda)
 	vestes = Vestuario.new(self, _partes, [aberto, fechado])
 	_costurar()
 
@@ -170,6 +175,9 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, no_ar := fal
 	_pose.passar(dt, luta)
 	if _pose.peso > 0:
 		_lutar(smoothstep(0.0, 1.0, _pose.peso))
+	tiro.passar(dt, arco)
+	if tiro.peso > 0:
+		_atirar(tiro.quanto())
 	defesa.passar(dt, defende)
 	if defesa.peso() > 0:
 		_defender(defesa.peso())
@@ -177,6 +185,7 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, no_ar := fal
 		cambalhota.vestir(self)
 	for m in [ferramenta, na_esquerda]:  # as mãos estão nos remos
 		m.visible = barco == null and not deitado
+	_vergar()
 	if deitado:
 		PoseDeDormir.vestir(self)
 	if barco != null:
@@ -204,6 +213,33 @@ func _lutar(quanto: float) -> void:
 	var no_pulso := (corpo.transform * tronco.transform * bracos[1].transform * cotovelos[1].transform).basis.orthonormalized().inverse()
 	mao.quaternion = mao.quaternion.slerp(Quaternion(no_pulso * Basis(_pose.lamina) * PEGADA.inverse()), quanto)
 
+# De lado, o arco na frente e a corda no queixo. Andando, a perna é do passo.
+func _atirar(quanto: float) -> void:
+	tronco.quaternion = tronco.quaternion.slerp(Quaternion(Basis(Vector3.RIGHT, -tiro.sobe * .3) * Basis(Vector3.UP, PoseDeArco.TRONCO)), quanto)
+	cabeca.quaternion = cabeca.quaternion.slerp(Quaternion(tronco.basis.inverse() * Basis(Vector3.RIGHT, -tiro.sobe * .8) * Basis(Vector3.UP, .12)), quanto)
+	var no_tronco := (corpo.transform * tronco.transform).affine_inverse()
+	var maos := [tiro.mao_da_corda(), tiro.mao_do_arco()]
+	for i in 2:
+		var fora := 1.0 if i == 0 else -1.0
+		PoseDeLuta.alcancar(bracos[i], cotovelos[i], BRACO[0], BRACO[1], no_tronco * (maos[i] as Vector3), no_tronco.basis * (Vector3(.75, .1, -.65) if i == 0 else Vector3(-.7, -.7, 0)), -1.0, quanto)
+		PoseDeLuta.alcancar(pernas[i], joelhos[i], PERNA[0], PERNA[1], PoseDeArco.PES[i] - corpo.position, Vector3(fora * .3, 0, 1), 1.0, quanto * (1.0 - _anda) * (1.0 - _voa))
+	var no_pulso := (corpo.transform * tronco.transform * bracos[1].transform * cotovelos[1].transform).basis.orthonormalized().inverse()
+	mao.quaternion = mao.quaternion.slerp(Quaternion(no_pulso * tiro.lamina() * PEGADA.inverse()), quanto)
+	# o escudo fica por fora do braço da corda, deitado nele
+	var braco := (corpo.transform * tronco.transform * bracos[0].transform * cotovelos[0].transform).basis.orthonormalized()
+	var frente := (Vector3.UP.cross(-braco.y).normalized() - braco.y * .35).normalized()  # um pouco aberto, pra braçadeira ficar atrás dele
+	var alto := (Vector3.UP - frente * frente.y).normalized()
+	_maos[0].quaternion = _maos[0].quaternion.slerp(Quaternion(braco.inverse() * Basis(alto.cross(frente), alto, frente) * NO_BRACO.inverse()), quanto)
+
+# Puxando, o arco parado dá lugar ao que verga, e a tocha some da mão da corda.
+func _vergar() -> void:
+	corda.visible = false
+	if _tipo == "bow" and tiro.peso > 0 and ferramenta.visible:
+		corda.transform = ferramenta.transform
+		corda.mostrar(tiro.puxada, tiro.flecha)
+		ferramenta.visible = false
+		na_esquerda.visible = na_esquerda.visible and (_segunda_e_escudo or tiro.peso < 0.3)
+
 # Agachado atrás do escudo, com o ombro dele na frente. Andando, a perna é do passo.
 func _defender(quanto: float) -> void:
 	var giro := defesa.tronco()
@@ -228,6 +264,7 @@ func equipar(id: StringName, segunda: StringName = &"") -> void:
 	_tipo = _tipo_na_mao(id)
 	_por_na_mao(ferramenta, id)
 	_por_na_mao(na_esquerda, segunda)
+	_segunda_e_escudo = _tipo_na_mao(segunda) == "shield"
 
 # Armadura guardada na barra não se segura como ferramenta.
 static func _tipo_na_mao(id: StringName) -> String:
@@ -237,7 +274,7 @@ func _por_na_mao(o: MeshInstance3D, id: StringName) -> void:
 	var tipo := _tipo_na_mao(id)
 	var tocha := Dados.item(id).has("light")
 	o.mesh = Modelos.item(id) if tipo != "" or tocha else null
-	o.transform = Transform3D(PEGADA, Vector3(0, 0, -0.45 if tipo == "spear" else -0.125))
+	o.transform = Transform3D(PEGADA, Vector3(0, 0, -{"spear": 0.45, "bow": Corda.MEIO}.get(tipo, 0.125)))
 	if id == &"lampiao":  # pendurado pela alça
 		o.transform = Transform3D(Basis(), Vector3(0, -0.5, 0.05))
 	elif tipo == "shield" and o == na_esquerda:

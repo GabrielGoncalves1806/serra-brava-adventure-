@@ -6,6 +6,7 @@ const OMBRO := Vector3(0.04, 0, -0.15)   # do braço direito; z é quanto abre p
 const COTOVELO := -0.24
 # pra onde vão o cabo e o fio, no corpo, como em PoseDeLuta: frente +Z, direita -X
 const LAMINA := [0.0, "", Vector3(-0.34, -0.6, 0.72), Vector3(-0.1, -0.75, -0.6)]
+const ARCO := [0.0, "", Vector3(-0.14, -0.38, 0.9), Vector3(-0.1, -0.9, -0.38)]  # pego pelo meio, de comprido, com a corda pra cima
 const CAJADO := [0.0, "", Vector3(-0.06, 1, 0.05), Vector3(0, 0, 1)]
 
 # Só a mão direita: na esquerda só vão escudo, tocha e lampião, que já têm o seu jeito.
@@ -17,5 +18,5 @@ static func vestir(b: Boneco, tipo: String, quanto: float) -> void:
 	braco.rotation = braco.rotation.lerp(OMBRO + Vector3(0, 0, braco.rotation.z * 0.3), quanto)
 	cotovelo.rotation.x = lerpf(cotovelo.rotation.x, COTOVELO, quanto)
 	var no_pulso := (b.tronco.basis * braco.basis * cotovelo.basis).orthonormalized().inverse()
-	var giro := PoseDeLuta._giro(CAJADO if tipo == "spear" else LAMINA)
+	var giro := PoseDeLuta._giro(CAJADO if tipo == "spear" else ARCO if tipo == "bow" else LAMINA)
 	b.mao.quaternion = b.mao.quaternion.slerp(Quaternion(no_pulso * Basis(giro) * Boneco.PEGADA.inverse()), quanto)

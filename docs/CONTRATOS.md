@@ -396,10 +396,12 @@ Segura `quebrar` pra puxar, solta pra atirar. É arma quem tem `tool` = `bow` (`
 Colocar, defender, rolar, trocar de item, tela aberta e barco largam a puxada. O escudo fica no braço: puxando não protege, e levantar larga.
 A flecha sai reta pro que está na mira. No dedo e no controle ela entorta até `AJUDA_DEDO` ou `AJUDA_CONTROLE` graus, pra pegar o bicho perto da mira ou contar a queda; no mouse, nunca. De cima vai no ponto do cursor. No modo touch, puxando, o dedo leva a mira e a câmera só gira na beirada da tela (`ToqueDireto.leva_a_mira`). `MiraDoArco` (`ui/mira_do_arco.gd`) é o anel que enche.
 
+Desenho: `PoseDeArco` (`jogador/pose_de_arco.gd`), em `Boneco.tiro`, vale pras duas câmeras, e `Corda` (`jogador/corda.gd`) é o arco enquanto se puxa: a vara vergada (`arco_puxado.glb`, sem corda), a corda em V e a flecha. A direita segura o arco, a esquerda puxa; o escudo fica no braço dela, e a tocha some da mão, não a luz. Mudou a medida do modelo, mude as constantes da `Corda`. `tests/test_pose_de_arco.gd` segura.
+
 ## Modelo de arma e ferramenta (`assets/modelos/<id>.glb`; `tests/test_armas_na_mao.gd` segura)
 Um GLB por item, com o nome do item. Em pé: pé do cabo em y 0, cabo em +Y passando por x 0 e z 0, lâmina ou ponta que bate em +X. Escudo: em pé, frente em +Z, alça na altura de `PoseDeEscudo.PEGA`.
 - A mão fecha a 0,125 m do pé na 3ª pessoa (lança 0,45, tocha 0,2) e na altura `segura` de `MaoDePerto.JEITO` na 1ª. Ali o cabo fica no eixo, com 5 a 8 cm de grossura: galho torto entorta acima disso.
-- Comprimento: ferramenta 0,85 a 0,91, enxada 0,95, lança 1,74, tocha 0,99, espadas 0,84, 0,98 e 1,12. As poses e o rastro contam com ele.
+- Comprimento: ferramenta 0,85 a 0,91, enxada 0,95, lança 1,74, arco 1,28 (pego pelo meio, a 0,64; atira pra +X, corda em -X), tocha 0,99, espadas 0,84, 0,98 e 1,12. As poses e o rastro contam com ele.
 - Cada degrau se conhece sem a cor. Primitivo (e escudo de madeira): galho torto `#8f6238`, cipó verde `#7f9a4a`, pedra lascada `#8a7f73`. Pedra: cabo reto `#7d4f2e`, pedra polida `#9b9992`, corda em xis `#cdb27a`. Cobre: chapa `#c4642c` que atravessa o cabo. Bronze `#a87428`. Ferro: olho e martelo forjados `#7f8992` e `#5f6973`, couro azul `#3b3f58`.
 - Material `metal` é o corpo, mais escuro; `metal_claro` é o fio. De 180 a 340 triângulos. Ícone: `tools/icones.tscn`.
 

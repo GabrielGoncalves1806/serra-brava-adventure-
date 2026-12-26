@@ -167,10 +167,9 @@ func _fincar(f: Flecha, alvo: Dictionary, dir: Vector3) -> void:
 	var objeto: ObjetoMundo = alvo["objeto"]
 	if objeto != null:
 		Lascas.do_objeto(_mira.mundo, objeto.tipo, f.position, -dir, false)
-		Sons.golpe(objeto.tipo, f.position, false)
 	else:
 		Lascas.do_bloco(_mira.mundo, _mira.mundo.bloco(c), f.position, -dir, false)
-		Sons.golpe(Acoes._som(_mira.mundo.bloco(c)), f.position, false)
+	Sons.tocar("crava", f.position)
 	if _quebrou(f, dir):
 		return
 	_abrir_lugar()
