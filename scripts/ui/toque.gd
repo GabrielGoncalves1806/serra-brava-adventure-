@@ -282,7 +282,7 @@ func _verbo(id: StringName) -> String:
 	var item := Dados.item(id)
 	if se_coloca(id):
 		return "Plantar" if Pomar.MUDAS.has(id) else "Colocar"
-	if jogador.alvo.get("bicho") != null and not Arco.e_arco(id):
+	if jogador.alvo.get("bicho") != null and not jogador.alvo["bicho"].disfarcado() and not Arco.e_arco(id):
 		return "Atacar"
 	if item.has("food"):
 		return "Comer"

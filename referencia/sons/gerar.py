@@ -454,6 +454,35 @@ def asas(v):
         por(x, ruido(.05, 700, 2600) * cai(.05, .02), em + .035, .22 * forca)
     return x
 
+# ---------- o golem ----------
+def raspando(s, de, ate, grao):
+    """Pedra raspando em pedra: grave, aos trancos."""
+    t = tempo(s)
+    tranco = .35 + .65 * np.clip(np.sin(2 * np.pi * np.cumsum(np.interp(t, [0, s], grao)) / TAXA), 0, 1)
+    return (ruido(s, de, ate) + .5 * ruido(s, de * 3, ate * 3)) * tranco
+
+def golem(v):
+    """Levou uma de picareta: a pedra estala e solta um 'uh' de barril."""
+    k = [1, 1.12][v]
+    return soma(.42, (ressoa(.2, [(210 * k, .03, 1), (540 * k, .018, .7), (1300 * k, .01, .5)]), 0, 1), (graos(.3, 16, 900, 5200, .006), .02, .5), (borda(gutural(.32, [74 * k, 58 * k], [(180, 80, 1), (420, 140, .5)], .1), .01, .12), .04, .8))
+
+def raspa(v):
+    """O aviso: uma laje sendo erguida, cada vez mais aguda."""
+    s = [1.05, .95][v]
+    x = raspando(s, 90, 520, (9, 24)) * np.interp(tempo(s), [0, .1, s - .15, s], [0, .6, 1, 0])
+    return soma(s + .02, (x, 0, 1), (borda(gutural(s, [48, 60, 84], [(170, 70, 1), (380, 120, .6)], .12), .05, .1) * np.interp(tempo(s), [0, s], [.4, 1]), 0, .7))
+
+def ressona(v):
+    """Encolhido: um suspiro fundo dentro da pedra e umas pedrinhas caindo."""
+    s = [1.3, 1.2][v]
+    sopro = ruido(s, 60, 260) * np.hanning(int(s * TAXA))
+    return soma(1.6, (sopro, 0, .8), (borda(gutural(s, [44, 52, 40], [(150, 60, 1)], .08) * np.hanning(int(s * TAXA)), .02, .1), 0, .5), (graos(.5, 7, 1500, 6000, .004), .9, .35))
+
+def pedra_acorda(v):
+    """A pedra se levanta: racha, ronca e assenta."""
+    x = raspando(1.35, 70, 420, (7, 19)) * np.interp(tempo(1.35), [0, .2, 1.1, 1.35], [.2, 1, .8, 0])
+    return soma(1.6, (ressoa(.3, [(120, .06, 1), (330, .03, .6)]), 0, 1), (x, .08, .9), (graos(1.1, 40, 800, 5000, .006), .15, .4), (ressoa(.34, [(82, .08, 1), (190, .04, .5)]), 1.2, 1))
+
 # ---------- o que o jogador faz ----------
 def pegar(v):
     gota = lambda a, b: borda(desliza(.07, [(0, a), (.07, b)], (1, .2)) * cai(.07, .028))
@@ -700,7 +729,7 @@ def caverna(v):
     return x
 
 
-EFEITOS = {morcego: 2, guincha: 2, asas: 2, aranha: 2, chia: 2, farfalha: 2, coaxa: 2, incha: 1, estala: 1, sapo: 2, estica: 1, solta_corda: 2, crava: 2, racha: 2, resvala: 2, segura_madeira: 2, segura_ferro: 2, apara: 1, abre_guarda: 1, goblin: 2, risada: 2, atica: 2, pavor: 1, ogro: 2, resmunga: 2, ergue: 1, gira: 1, dispara: 1, urro: 1, porretada: 1, passo_ogro: 2, ronco: 1,
+EFEITOS = {golem: 2, raspa: 2, ressona: 2, pedra_acorda: 1, morcego: 2, guincha: 2, asas: 2, aranha: 2, chia: 2, farfalha: 2, coaxa: 2, incha: 1, estala: 1, sapo: 2, estica: 1, solta_corda: 2, crava: 2, racha: 2, resvala: 2, segura_madeira: 2, segura_ferro: 2, apara: 1, abre_guarda: 1, goblin: 2, risada: 2, atica: 2, pavor: 1, ogro: 2, resmunga: 2, ergue: 1, gira: 1, dispara: 1, urro: 1, porretada: 1, passo_ogro: 2, ronco: 1,
     passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2, golpe_folha: 2, vento: 3, lamina: 2, rolar: 2,
     quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, quebra_folha: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, rosna: 2, ameaca: 2, ronca: 1, bufa: 2, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
     pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1,

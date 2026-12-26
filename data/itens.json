@@ -110,6 +110,10 @@
     "n": "Adubo de morcego",
     "aduba": 1
   },
+  "coracao_golem": {
+    "n": "Coração de golem",
+    "queima": 40
+  },
   "gosma": {
     "n": "Gosma de sapo"
   },

@@ -24,7 +24,7 @@ func _init(fauna: Fauna, mundo: Mundo, objetos: Objetos) -> void:
 	_objetos = objetos
 
 static func de_tocaia(a: Animal) -> bool:
-	return a is Aranha or a is Sapo or a is Morcego
+	return a is Aranha or a is Sapo or a is Morcego or a is Golem
 
 func passo(dt: float) -> void:
 	_olha_em -= dt

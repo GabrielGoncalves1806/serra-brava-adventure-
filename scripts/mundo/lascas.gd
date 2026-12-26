@@ -53,6 +53,7 @@ const DE_OBJETO := {
 	"sapo": ["#5d8f3f", "#e6dc9c", "#9fd65a"],
 	"rei_da_mina": ["#8b929b", "#7a5233", "#ffb84d", "#a8483a"],
 	"adubo": ["#5a4331", "#d9d2bd", "#7fb043"],
+	"golem": ["#8d8b86", "#a5a29b", "#66645f"],
 	"morcego": ["#5b6592", "#a8485c", "#e3cfb4"],
 }
 const DE_BLOCO := {

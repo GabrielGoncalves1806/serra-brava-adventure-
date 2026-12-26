@@ -196,10 +196,14 @@ func cabe(p: Vector3i, bloco: int, autor: Jogador) -> String:
 			return "Tem alguém em cima"
 	return ""
 
+# com = o que bateu: tem bicho que sente mais uma coisa que outra (`Animal.sofre`).
 # O golpe e a flecha chegam no bicho por aqui: o número na tela, e a dor. Na casca do chefe, nem um nem outro.
-static func acertar(bicho: Animal, dano: float, de: Vector3, forca: float, cansado: bool, autor: Jogador, flecha := false) -> void:
+static func acertar(bicho: Animal, dano: float, de: Vector3, forca: float, cansado: bool, autor: Jogador, com: StringName, flecha := false) -> void:
 	if bicho.resvala(de):
 		return
+	dano *= bicho.sofre(com)
+	if bicho.sofre(com) < 1.0:
+		bicho.so_arranhou(de)
 	if autor == Jogo.jogador:
 		Eventos.acertou.emit(bicho, dano, forca, cansado)
 	if flecha:
@@ -216,7 +220,7 @@ func _aplicar_pedido(pedido: Dictionary) -> String:
 			var cansado := autor.estamina < SEM_FOLEGO
 			var forca: float = pedido["forca"]
 			var dano := dano_em_bicho(item) * forca * (0.5 if cansado else 1.0) * guarda_aberta(item, alvo["bicho"])
-			acertar(alvo["bicho"], dano, autor.golpe.de_onde(), forca, cansado, autor)
+			acertar(alvo["bicho"], dano, autor.golpe.de_onde(), forca, cansado, autor, item)
 			return ""
 		var objeto: ObjetoMundo = alvo["objeto"]
 		if so_luta(item) and objeto.dados().has("vida") and not objeto.dados().has("mole"):

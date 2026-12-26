@@ -36,7 +36,7 @@ func montar(mundo: Mundo, objetos: Objetos = null) -> void:
 
 func criar(especie: String, onde: Vector3) -> Animal:
 	var tipo: String = Animal.linha(especie).get("de", especie)  # o chefe de dungeon se mexe como o bicho de que ele parte
-	var a: Animal = Lobo.new() if tipo == "lobo" else Ogro.new() if tipo == "ogro" else Goblin.new() if tipo == "goblin" else Aranha.new() if tipo == "aranha" else Sapo.new() if tipo == "sapo" else Morcego.new() if tipo == "morcego" else ReiDaMina.new() if tipo == "rei_da_mina" else Animal.new()
+	var a: Animal = Lobo.new() if tipo == "lobo" else Ogro.new() if tipo == "ogro" else Goblin.new() if tipo == "goblin" else Aranha.new() if tipo == "aranha" else Sapo.new() if tipo == "sapo" else Morcego.new() if tipo == "morcego" else Golem.new() if tipo == "golem" else ReiDaMina.new() if tipo == "rei_da_mina" else Animal.new()
 	a.configurar(especie, onde, self, _mundo)
 	a.morreu.connect(_ao_morrer)
 	bichos.append(a)
@@ -47,7 +47,7 @@ func _physics_process(dt: float) -> void:
 	if Jogo.mais_perto(Vector3.ZERO) == null:
 		return
 	for a: Animal in bichos.duplicate():
-		if a is Ogro or a is Goblin or a is Morcego or a.cerca.has_volume():  # quem cuida deles é o Covil, as Tocas e as dungeons
+		if a is Ogro or a is Goblin or a is Morcego or a is Golem or a.cerca.has_volume():  # quem cuida deles é o Covil, as Tocas e as dungeons
 			continue
 		var perto := Jogo.mais_perto(a.corpo.position)
 		if perto == null or _distancia(a.corpo.position, perto.corpo.position) > (LOBO_SOME_A if a is Lobo else SOME_A):

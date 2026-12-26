@@ -128,7 +128,7 @@ func _no_bicho(f: Flecha, a: Animal, dir: Vector3) -> void:
 		return
 	if not _quebrou(f, dir):
 		_prender(f, a, dir)
-	Acoes.acertar(a, dano(f.id, f.forca) * (0.5 if f.cansado else 1.0), f.saiu, f.forca * LEVE, f.cansado, f.autor, true)
+	Acoes.acertar(a, dano(f.id, f.forca) * (0.5 if f.cansado else 1.0), f.saiu, f.forca * LEVE, f.cansado, f.autor, f.id, true)
 	if f.autor == Jogo.jogador and Jogo.progressao != null:
 		Jogo.progressao.marcar("dica:arco")
 		if a.vida <= 0:

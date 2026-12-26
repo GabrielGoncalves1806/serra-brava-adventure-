@@ -431,6 +431,7 @@ Vida da pessoa: 100. Golpes que pegam, com a sequência da espada. Arma ou bicho
 - Arma, por golpe: mão 1; picaretas 2 a 3; machados 2,5 a 3,5; espada de cobre 4; lança 5 (de longe, um por vez); flecha de pedra 5 e de cobre 8, com a força toda, a 0,7 por segundo: de perto, contra lobos, perde da lança e de toda espada; contra o bando de goblins, a de pedra apanha mais que a lança, e a de cobre é mais rápida que a espada de bronze (12 s contra 17), apanhando mais; bronze 6; ferro 9. Ferramenta sempre perde da espada mais fraca.
 - Fraco de bando (goblin, 15 de vida), aranha (15) e lobo (15): 6 com o machado primitivo, 3 com a lança, 4 com cobre, 3 com bronze, 2 com ferro. Javali e sapo (17): 7, 4, 5, 3 e 2.
 - Regra pra bicho comum: 3 a 6 golpes da arma da hora, e cada espada nova leva menos que a anterior em todo bicho que já existia. Um sozinho dura 2 a 5 s; um bando de três, 8 a 20 s com a arma da hora.
+- Morcego (9): fraco e em trio, 3 golpes com cobre, 2 com bronze ou lança, 1 com ferro. Golem (280): fora da régua, porque nele a arma é a picareta (35, 30, 27 e 24 golpes, da primitiva à de ferro); espada e flecha tiram 16% do que tirariam.
 - Chefe (ogro, 580): uns 70 s com bronze, 105 com cobre, 47 com ferro.
 - Pancadas que a pessoa aguenta: comum, 10 ou mais (goblin 6 e 9, aranha 7 e 8, sapo 6 e 10, lobo 9, javali 10); chefe, 3 ou mais (20 a 34). Quem avisa mais dói mais. Parada, ela cai em uns 25 s com um lobo, 12 com três, 10 com o ogro.
 - Armadura (`tool` = `armor`, `defende` em `data/itens.json`): couro 0,2; ferro 0,35; ogro 0,5; a do dragão vai até 0,62. Pancadas que se aguenta sem nada, de couro, ferro e ogro: mordida de lobo 12, 14, 18 e 23; porrete de goblin o mesmo; chifrada 10, 13, 16 e 20; porretada do ogro 3, 4, 5 e 6; varrida 5, 6, 7 e 9. Cada uma ganha ao menos uma pancada da anterior em todo golpe.
@@ -527,6 +528,14 @@ O da caverna, que voa. Os números estão na linha `morcego` de `Animal.ESPECIES
     func ve_luz(pessoa: Pessoa) -> bool         # `Pessoa.alumia()`: luz acesa na mão ou na cintura. Com `cerca`, sempre
 Não usa `CorpoVoxel.mover`: `_voar` anda um eixo por vez contra `_colide_em`, sem gravidade. Quando não vê a pessoa, segue o chão da caverna por `Trilha`, a `SOBE_NO` m dele. Sem luz não enxerga, e larga a briga. Com goblin ou golem em cima da pessoa, os que dormem não acordam.
 `Estrutura.adubar() -> String` ("" = adubou) adianta `ADUBO` da espera do canteiro; o item é quem tem `aduba` em `data/itens.json`.
+
+## Golem (`sistemas/golem.gd`, extends Animal), PoseDeGolem e QuedaDoGolem; `tests/test_golem.gd` segura
+O do fundo, que finge ser pedra com minério. Os números estão na linha `golem` de `Animal.ESPECIES`; a vida, em `constantes.json`.
+    enum Sono { DORME, ESPIA, LEVANTA, DE_PE }; var sono: Sono; func encolhido() -> bool
+    func fingir(bloco: int, giro: float) -> void   # de que minério (`Golem.MINERIOS`) ele se veste, com as peças de `Cristais`, e pra onde olha. Solta esse minério
+    func levantar() -> void                        # acorda na hora; apanhar também acorda
+Encolhido, `Animal.disfarcado()` é verdade: a tela não pode chamar de bicho. A menos de `ESPIA_DE` m abre os olhos; a menos de `ENCOSTOU`, por `PACIENCIA` s, levanta. Largou a briga, volta pro lugar dele e sara. Na sala de uma dungeon (`cerca`) levanta sozinho em `NA_SALA_S`.
+Bicho que sente mais uma ferramenta que outra: `Animal.sofre(com: StringName) -> float` multiplica o dano, e abaixo de 1 `Acoes.acertar` chama `so_arranhou(de)`, que avisa quem bateu. Vale pro golpe e pra flecha: os dois dizem com o que foi (`com`).
 
 ## Lampiao (`jogador/lampiao.gd`, RefCounted), em `Jogador.lampiao`, e Cinto (`jogador/cinto.gd`, Node3D), em `Boneco.cinto`
     var aceso: bool; var alumia: bool   # vai no save do jogador; é dele a luz de agora
