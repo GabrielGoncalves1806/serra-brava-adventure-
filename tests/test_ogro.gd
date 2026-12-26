@@ -133,7 +133,9 @@ func test_rolar_escapa_de_cada_golpe() -> bool:
 			for pra: Vector3 in [Vector3.FORWARD, Vector3.BACK, Vector3.LEFT]:
 				if qual == "investida" and pra == Vector3.LEFT:  # essa vem mais longe do que se rola: é de lado
 					continue
-				for parte: float in [0.75, 0.88, 0.99]:
+				for parte: float in [0.6, 0.82, 0.9, 0.99]:
+					if parte < 0.8 and (qual == "investida" or qual == "varrida" and pra != Vector3.LEFT):  # cedo demais ele ainda mira
+						continue
 					_montar(Vector3(-7, 0, 0) if qual == "investida" else NA_FRENTE)
 					if furia:
 						o.vida = o.vida_cheia() * 0.4
@@ -211,7 +213,7 @@ func test_na_metade_da_vida_urra_e_fica_mais_rapido() -> bool:
 	var urrou := _ate(func() -> bool: return o.urrando(), 3.0)
 	_avisando("porretada")
 	var depois: float = o.ataque.golpe["avisa"] + o.ataque.golpe["descansa"]
-	var certo := calmo and o.furia and urrou and depois < antes * 0.9 and _tabela()["golpes"].size() == 3
+	var certo: bool = calmo and o.furia and urrou and depois < antes * 0.9 and _tabela()["golpes"].size() == 3
 	if not certo:
 		print("fúria ", o.furia, ", urrou ", urrou, ", ", antes, " s viraram ", depois)
 	_limpar()
@@ -247,7 +249,7 @@ func test_nao_sai_de_perto_de_casa_e_sara_quando_volta() -> bool:
 	j.corpo.position = Vector3(5, 34, 5)
 	for i in int(40.0 / DT):
 		o._physics_process(DT)
-	var certo := largou and longe < _tabela()["coleira"] + 9.0 and Fauna._distancia(o.corpo.position, o.casa) < 9.0 and o.vida == o.vida_cheia()
+	var certo: bool = largou and longe < _tabela()["coleira"] + 9.0 and Fauna._distancia(o.corpo.position, o.casa) < 9.0 and o.vida == o.vida_cheia()
 	if not certo:
 		print("largou ", largou, ", foi até ", longe, " m, acabou a ", Fauna._distancia(o.corpo.position, o.casa), " m com ", o.vida)
 	_limpar()
