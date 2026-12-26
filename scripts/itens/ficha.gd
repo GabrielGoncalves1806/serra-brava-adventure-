@@ -6,13 +6,15 @@ const DUREZAS := {"pick": {"pedra": &"pedra", "carvao": &"carvao_pedra", "cobre"
 const NOME_DA_DUREZA := {"arvore": "Árvore"}  # as outras se chamam como o que soltam
 const ARMAS := ["sword", "spear"]
 
-# O que se compara com o quê: "arma", "pick", "axe", "shield", "armor", "casaco", "luz", ou "" pra quem não tem número.
+# O que se compara com o quê: "arma", "pick", "axe", "shield", "armor", "casaco", "luz", "arco", "flecha", ou "" pra quem não tem número.
 static func tipo(id: StringName) -> String:
 	var tool: String = Dados.item(id).get("tool", "")
 	if tool in ARMAS:
 		return "arma"
 	if Fogo.ALCANCE.has(id):
 		return "luz"
+	if tool == "bow" or Dados.item(id).has("flecha"):
+		return "arco" if tool == "bow" else "flecha"
 	return "casaco" if id == &"casaco" else (tool if tool in ["pick", "axe", "shield", "armor"] else "")
 
 # O degrau dela entre as do mesmo tipo; 0 = não tem degrau (lança, enxada, material).
@@ -29,6 +31,13 @@ static func numeros(id: StringName) -> Array[Dictionary]:
 			lista.append(_um("Dano", Acoes.dano_em_bicho(id)))
 			lista.append(_um("Ritmo", snappedf(Golpe.por_segundo(id), 0.1), " golpes/s"))
 			lista.append(_um("Alcance", Acoes.alcance_em_bicho(id), " m"))
+		"arco":
+			lista.append(_um("Ritmo", snappedf(1.0 / (Arco.PUXA_S + Arco.ENTRE_S), 0.1), " tiros/s"))
+			lista.append(_um("Voa reto", roundf(Flechas.reto(1.0)), " m"))
+			lista.append(_um("Meio puxado", roundf(Flechas.reto(0.5)), " m"))
+		"flecha":
+			lista.append(_um("Dano", Flechas.dano(id, 1.0)))
+			lista.append(_um("Volta", roundf((1.0 - Flechas.QUEBRA) * 10.0), " em 10"))
 		"pick", "axe":
 			for dureza: String in DUREZAS[item["tool"]]:
 				var n := Regua.golpes(dureza, id)
@@ -82,7 +91,7 @@ static func em_uso(id: StringName, quem: Jogador) -> StringName:
 	return usa if usa != id else &""
 
 static func _forca(id: StringName) -> float:
-	return Dados.item(id).get("dano", 0.0) + Dados.item(id).get("segura", 0.0) + Dados.item(id).get("defende", 0.0) + Fogo.ALCANCE.get(id, 0.0)
+	return Dados.item(id).get("dano", 0.0) + Dados.item(id).get("flecha", 0.0) + Dados.item(id).get("segura", 0.0) + Dados.item(id).get("defende", 0.0) + Fogo.ALCANCE.get(id, 0.0)
 
 # 1 = melhor que o outro, -1 = pior, 0 = igual ou não dá pra comparar.
 static func compara(n: Dictionary, outro: StringName) -> int:

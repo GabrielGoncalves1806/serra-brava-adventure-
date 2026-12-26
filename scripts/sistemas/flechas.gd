@@ -26,6 +26,10 @@ func montar(mundo: Mundo) -> void:
 static func velocidade(forca: float) -> float:
 	return RAPIDA * forca
 
+# Quantos metros ela anda, solta reta na altura do peito, até bater no chão.
+static func reto(forca: float) -> float:
+	return velocidade(forca) * sqrt(2.0 * 1.5 / PESO)
+
 static func dano(id: StringName, forca: float) -> float:
 	return maxf(0.5, snappedf(float(Dados.item(id).get("flecha", 0.0)) * forca, 0.5))
 
@@ -121,6 +125,10 @@ func _no_bicho(f: Flecha, a: Animal, dir: Vector3) -> void:
 	if not _quebrou(f, dir):
 		_prender(f, a, dir)
 	Acoes.acertar(a, dano(f.id, f.forca) * (0.5 if f.cansado else 1.0), f.saiu, f.forca * LEVE, f.cansado, f.autor, true)
+	if f.autor == Jogo.jogador and Jogo.progressao != null:
+		Jogo.progressao.marcar("dica:arco")
+		if a.vida <= 0:
+			Eventos.fez.emit("flechou:" + a.especie, 1)
 
 # Vai no corpo dele, até ele cair.
 func _prender(f: Flecha, a: Animal, dir: Vector3) -> void:

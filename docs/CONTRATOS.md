@@ -403,6 +403,8 @@ A flecha sai reta pro que está na mira. No dedo e no controle ela entorta até 
 
 Desenho: `PoseDeArco` (`jogador/pose_de_arco.gd`), em `Boneco.tiro`, vale pras duas câmeras, e `Corda` (`jogador/corda.gd`) é o arco enquanto se puxa: a vara vergada (`arco_puxado.glb`, sem corda), a corda em V e a flecha. A direita segura o arco, a esquerda puxa; o escudo fica no braço dela, e a tocha some da mão, não a luz. Mudou a medida do modelo, mude as constantes da `Corda`. `tests/test_pose_de_arco.gd` segura.
 
+`Eventos.fez` conta `flechou:<bicho>` quando é a flecha que derruba. Na barra, `Slot.contar` põe no arco as flechas que sobraram.
+
 ## Modelo de arma e ferramenta (`assets/modelos/<id>.glb`; `tests/test_armas_na_mao.gd` segura)
 Um GLB por item, com o nome do item. Em pé: pé do cabo em y 0, cabo em +Y passando por x 0 e z 0, lâmina ou ponta que bate em +X. Escudo: em pé, frente em +Z, alça na altura de `PoseDeEscudo.PEGA`.
 - A mão fecha a 0,125 m do pé na 3ª pessoa (lança 0,45, tocha 0,2) e na altura `segura` de `MaoDePerto.JEITO` na 1ª. Ali o cabo fica no eixo, com 5 a 8 cm de grossura: galho torto entorta acima disso.
@@ -412,7 +414,7 @@ Um GLB por item, com o nome do item. Em pé: pé do cabo em y 0, cabo em +Y pass
 
 ## Régua do dano (`tests/test_dano.gd` segura; `data/itens.json`, `constantes.json` e `Animal.ESPECIES` guardam)
 Vida da pessoa: 100. Golpes que pegam, com a sequência da espada. Arma ou bicho novo entra por aqui.
-- Arma, por golpe: mão 1; picaretas 2 a 3; machados 2,5 a 3,5; espada de cobre 4; lança 5 (de longe, um por vez); bronze 6; ferro 9. Ferramenta sempre perde da espada mais fraca.
+- Arma, por golpe: mão 1; picaretas 2 a 3; machados 2,5 a 3,5; espada de cobre 4; lança 5 (de longe, um por vez); flecha de pedra 5 e de cobre 8, com a força toda, a 0,8 por segundo: de perto perde da lança e de toda espada; bronze 6; ferro 9. Ferramenta sempre perde da espada mais fraca.
 - Fraco de bando (goblin, 15 de vida) e lobo (15): 6 com o machado primitivo, 3 com a lança, 4 com cobre, 3 com bronze, 2 com ferro. Javali (17): 7, 4, 5, 3 e 2.
 - Regra pra bicho comum: 3 a 6 golpes da arma da hora, e cada espada nova leva menos que a anterior em todo bicho que já existia. Um sozinho dura 2 a 5 s; um bando de três, 8 a 20 s com a arma da hora.
 - Chefe (ogro, 580): uns 70 s com bronze, 105 com cobre, 47 com ferro.
@@ -436,7 +438,7 @@ Nível = `tier` da ferramenta certa (`ferramenta(dureza)`: machado na árvore, p
 Quem mostra a resistência: `Rachadura` (`jogador/rachadura.gd`), no bloco de `Acoes.rachando()`, por `rachado()` (0 a 1); `Sons.golpe(tipo, onde, quebrou, golpes, ja_foi)`, mais grave no que aguenta muito e com um estalo no penúltimo golpe; `Lascas.faisca` e o som `resvala` quando a ferramenta não dá conta.
 ## Ficha (`itens/ficha.gd`, tudo estático) e FichaDoItem (`ui/ficha_do_item.gd`); `tests/test_ficha.gd` segura
 Os números de um item pra quem joga. `Ficha` só lê: `Regua`, `Acoes`, `Golpe.por_segundo` e `data/itens.json`. Número que o jogo não usa não entra.
-    static func tipo(id) -> String                       # "arma", "pick", "axe", "shield", "armor", "casaco", "luz" ou "": o que se compara com o quê
+    static func tipo(id) -> String                       # "arma", "pick", "axe", "shield", "armor", "casaco", "luz", "arco", "flecha" ou "": o que se compara com o quê
     static func numeros(id) -> Array[Dictionary]         # {nome, texto, valor, menor, icone}; menor = quanto menos, melhor; valor INF = não dá
     static func em_uso(id, quem: Jogador) -> StringName  # com o que se compara: o da mão, do braço ou do corpo; senão, o melhor do tipo que ele carrega
     static func compara(n: Dictionary, outro: StringName) -> int   # 1 melhor, -1 pior, 0 igual
@@ -444,7 +446,7 @@ Os números de um item pra quem joga. `Ficha` só lê: `Regua`, `Acoes`, `Golpe.
     static func serve(id) -> String
 `FichaDoItem.new(jogador)` numa tela (CanvasLayer) segue o cursor em cima de qualquer `Slot` que pega item; no dedo, cobre `sobre` enquanto há item preso. `FichaDoItem.tira(id, jogador, letra)` é a mesma coisa numa linha, pra pôr em qualquer lugar; null = item sem número.
 `Ficha.nivel(id)` é o degrau (`tier`), 0 pra quem não tem. `MarcaDeNivel.por(desenho, id)` põe a plaquinha no canto de um `TextureRect`; `MarcaDeNivel.tracar(em, onde, n)` é pra quem desenha na mão. Desenho de item em tela nova chama uma das duas.
-Tipo novo (arco) = um caso em `tipo()` e outro em `numeros()`, e a parte do `test_ficha.gd` que prova o número no jogo. Nome curto: no dedo, a linha inteira tem 240 pontos.
+Tipo novo = um caso em `tipo()` e outro em `numeros()`, e a parte do `test_ficha.gd` que prova o número no jogo. Nome curto: no dedo, a linha inteira tem 240 pontos.
 ## Rolamento (`jogador/rolamento.gd`, RefCounted), em `Jogador.rolamento`
 O desvio: um aperto, uns 3 m em `DURA` (0,5 s) pra onde se anda, ou pra trás. Custa `CUSTO` (4,5) de fôlego.
     var p: float                  # 0 a 1; 1 = acabou

@@ -45,6 +45,11 @@ func _ao_mexer(event: InputEvent) -> void:
 				s.clicado.emit(clique.button_index == MOUSE_BUTTON_RIGHT, false)
 	accept_event()
 
+# O arco na barra mostra quantas flechas ele ainda tem.
+func contar(n: int) -> void:
+	_conta.text = str(n)
+	_conta.add_theme_color_override("font_color", Color("#ff9a7a") if n == 0 else Color.WHITE)
+
 func cobre(ponto: Vector2) -> bool:
 	return is_visible_in_tree() and get_global_rect().has_point(ponto)
 
@@ -66,6 +71,7 @@ func mostrar(novo: Variant, destacado: bool, vazio: StringName = &"") -> void:
 	_icone.texture = Dados.icone(vazio) if novo == null and vazio != &"" else (null if novo == null else Dados.icone(item))
 	MarcaDeNivel.por(_icone, item)
 	_icone.modulate.a = 0.22 if novo == null else 1.0
+	_conta.remove_theme_color_override("font_color")
 	_conta.text = "" if novo == null or novo["n"] == 1 else str(novo["n"])
 	tooltip_text = Dados.nome(vazio) if novo == null and vazio != &"" else ("" if _pega or novo == null else Dados.nome(item))  # nos que pegam, quem fala é a FichaDoItem
 	add_theme_stylebox_override("normal", Estilo.slot("escolhido" if destacado else "normal"))

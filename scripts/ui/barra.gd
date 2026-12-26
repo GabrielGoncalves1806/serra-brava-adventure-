@@ -130,6 +130,8 @@ func _por(no: Control, ancora: Control.LayoutPreset, y: float) -> void:
 func atualizar() -> void:
 	for i in slots.size():
 		slots[i].mostrar(jogador.inventario.slots[i], i == jogador.selecionado)
+		if Arco.e_arco(slots[i].item):
+			slots[i].contar(jogador.arco.quantas())
 	segunda.mostrar(jogador.inventario.slots[Inventario.SEGUNDA], false)
 	segunda.visible = jogador.segunda() != &""
 	if jogador.mao() != _mao:

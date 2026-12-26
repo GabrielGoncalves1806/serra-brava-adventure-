@@ -162,6 +162,42 @@
     "desc": ""
   },
   {
+    "id": "arco",
+    "saida": "arco",
+    "qtd": 1,
+    "custo": {
+      "madeira": 3,
+      "cipo": 3
+    },
+    "estacao": "",
+    "exige": null,
+    "desc": "Segure pra puxar e solte pra atirar. Gasta flecha"
+  },
+  {
+    "id": "flecha",
+    "saida": "flecha",
+    "qtd": 6,
+    "custo": {
+      "graveto": 2,
+      "pedra": 1
+    },
+    "estacao": "",
+    "exige": null,
+    "desc": "Pro arco. Quase sempre dá pra pegar de volta"
+  },
+  {
+    "id": "flecha_cobre",
+    "saida": "flecha_cobre",
+    "qtd": 6,
+    "custo": {
+      "lingote_cobre": 1,
+      "graveto": 2
+    },
+    "estacao": "",
+    "exige": null,
+    "desc": "Pro arco. Dói bem mais que a de pedra"
+  },
+  {
     "id": "espada_cobre",
     "saida": "espada_cobre",
     "qtd": 1,
