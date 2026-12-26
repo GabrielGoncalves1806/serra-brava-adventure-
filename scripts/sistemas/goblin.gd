@@ -317,7 +317,11 @@ func _passear() -> Vector3:
 		estado = Estado.ATENTO
 		_pensa_em = minf(_pensa_em, 0.5)
 		return Vector3.ZERO
-	return falta.normalized() * dados()["passeio"]
+	return _em_volta_do_fogo(falta.normalized()) * dados()["passeio"]
+
+func _em_volta_do_fogo(pra: Vector3) -> Vector3:
+	var sai := -_ate(fogo) if fogo != Vector3.INF else Vector3.INF
+	return (pra + sai.normalized() * 1.5).normalized() if sai.length() < 1.0 else pra
 
 func repara() -> float:
 	return 0.75 if jeito != "" else 1.0
