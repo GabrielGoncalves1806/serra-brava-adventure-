@@ -253,6 +253,13 @@ Sala **feita**: os inimigos caíram, ou todas as alavancas estão ligadas. É a�
 Os inimigos nascem quando alguém chega na sala do lado, um por `i` do desenho, e somem duas salas depois. `Animal.cerca: AABB` prende qualquer bicho dentro da sala dele, também empurrado; quem tem `cerca` não é da `Fauna`.
 `PortaDeMasmorra`: `fechada()`, `presa` (a grade), `prender(sim) -> bool` (false = tem alguém embaixo). `MovelDeMasmorra.MOVEIS`: alavanca, arca, chave, mestra, braseiro. Nada disso é `Construcao`. O desenho é da `Ferragem` (`mundo/ferragem.gd`). A luz do braseiro só acende na sala em que se está e nas do lado, sem sombra.
 
+## Selo (`sistemas/selo.gd`) e PontoFraco (`sistemas/ponto_fraco.gd`, em `Animal.ponto`); `tests/test_selo.gd`, `tests/test_ponto_fraco.gd` e `tests/test_dungeon_no_jogo.gd` seguram
+`Mundo.selado(p)`: ninguém quebra, põe nem molha ali. Vale pra tudo que é da dungeon (`Masmorra.dela`: salas, escada e casca) até o chefe **dela** cair; depois, só pra sala do chefe, pra sempre. Já perguntam: `Acoes` (golpe, fila e sombra, por `cabe`), `Construcao._celula_livre`, `Encaixe.problema`, `Pomar.pode_plantar`, `Agua.entra`, `Fauna.lugar`. **Jeito novo de mudar o mundo pergunta também.** Quem recusa devolve `Selo.negar(mundo, p, face)`, que acende a runa, toca e diz por quê.
+O chefe de dungeon é a espécie `chefe_<id da dungeon>`: a linha do bicho `de`, com o que está em `chefe`, em `data/masmorras.json`, por cima (`Animal.linha(especie)`). Campos: `de`, `chefe` (o nome), `vida`, `sequencia`, `golpes` e `furia` (só o que muda; `furia.sequencia` é a ordem da segunda fase) e
+    ponto: {parte, onde [x, y, z] (m, do pé), raio, dura (s), depois_de ([] = qualquer golpe, ou os `jeito`), furia (por quanto `dura` se multiplica na segunda fase), cor}
+O olho abre quando o golpe acaba (`BATE` -> `DESCANSA`), e o bicho fica parado enquanto ele está aberto. Fechado, `Animal.resvala(de)` devolve true, faz a faísca e o som, e **nada tira vida**: quem mostra número de dano (`acertou`) pergunta antes. A `BarraDeLuta` mostra o olho e acende quando ele abre. Bicho comum tem `ponto` null.
+`SalasVivas._vencer`: a vitória. Na primeira, o selo cai à vista, as portas se destrancam e o baú do chefe (`bau_do_chefe`, no `B` da arena) aparece.
+
 ## MalhaChunk (`mundo/malha_chunk.gd`)
     static func construir(mundo: Mundo, c: Vector3i, tetos := PackedByteArray(), funda: Malha = null) -> ArrayMesh   # só faces expostas; null se vazio
     static func janela(mundo: Mundo, c: Vector3i) -> PackedByteArray   # os blocos do pedaço e uma coluna em volta: 18 x 18 x 64

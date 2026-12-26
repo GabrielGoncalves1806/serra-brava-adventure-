@@ -120,6 +120,8 @@ static func problema(id: StringName, p: Vector3i, dir: int, obras: Construcao) -
 		return "A escada precisa de piso embaixo"
 	var t := Estrutura.tamanho(id, dir)
 	for c in Peca.lugares(id, p, dir):
+		if mundo.selado(c):
+			return Selo.AVISO
 		var dela: Variant = mundo.ocupados.get(c)
 		var no_miolo := c.x >= p.x and c.z >= p.z and c.x < p.x + t.x and c.z < p.z + t.z
 		if dela != null and not _leve(dela) and (no_miolo or not dela is Peca) and not (dela is Peca and not (dela as Peca).miolo(c)):

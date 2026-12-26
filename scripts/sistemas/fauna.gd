@@ -32,7 +32,8 @@ func montar(mundo: Mundo) -> void:
 	_mundo = mundo
 
 func criar(especie: String, onde: Vector3) -> Animal:
-	var a: Animal = Lobo.new() if especie == "lobo" else Ogro.new() if especie == "ogro" else Goblin.new() if especie == "goblin" else Animal.new()
+	var tipo: String = Animal.linha(especie).get("de", especie)  # o chefe de dungeon se mexe como o bicho de que ele parte
+	var a: Animal = Lobo.new() if tipo == "lobo" else Ogro.new() if tipo == "ogro" else Goblin.new() if tipo == "goblin" else Animal.new()
 	a.configurar(especie, onde, self, _mundo)
 	a.morreu.connect(_ao_morrer)
 	bichos.append(a)
@@ -212,7 +213,7 @@ func lugar(centro: Vector3, de: float, ate: float, longe_do_fogo: float, longe_d
 			var perto := Jogo.mais_perto(nascimento)
 			if perto != null and _distancia(nascimento, perto.corpo.position) < longe_das_pessoas:
 				continue
-		if livre and not Formas.de_obra(_mundo.bloco(Vector3i(c.x, chao - 1, c.z))) and not _mundo.coberto(nascimento) and fogo_perto(Vector3(p.x, chao, p.z), longe_do_fogo) == null and not a_vista(nascimento):
+		if livre and not Formas.de_obra(_mundo.bloco(Vector3i(c.x, chao - 1, c.z))) and not _mundo.coberto(nascimento) and not _mundo.selado(Vector3i(nascimento)) and fogo_perto(Vector3(p.x, chao, p.z), longe_do_fogo) == null and not a_vista(nascimento):
 			return nascimento
 	return null
 

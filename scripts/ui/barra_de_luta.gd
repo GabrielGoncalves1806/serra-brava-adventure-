@@ -74,5 +74,19 @@ func _draw() -> void:
 	var onde := Rect2(0, 27, LARGO, ALTO)
 	draw_rect(onde.grow(3), Color(0.06, 0.05, 0.05, 0.75))
 	draw_rect(Rect2(onde.position, Vector2(LARGO * _atras, ALTO)), PERDEU)
-	draw_rect(Rect2(onde.position, Vector2(LARGO * _vida, ALTO)), FURIA if _quem is Ogro and (_quem as Ogro).furia else COR)
+	var olho: PontoFraco = _quem.ponto if _quem != null else null
+	if olho != null and olho.aberto:  # é agora: a barra inteira acende
+		draw_rect(onde.grow(5), Color("#ffd166"), false, 4.0)
+	draw_rect(Rect2(onde.position, Vector2(LARGO * _vida, ALTO)), FURIA if _quem != null and _quem.get("furia") == true else COR)
+	if olho != null:
+		_olho(Vector2(-18.0, onde.get_center().y), olho.aberto)
 	draw_rect(Rect2(onde.position, Vector2(LARGO * _vida, ALTO * 0.35)), Color(1, 1, 1, 0.16))
+
+# Do lado da barra: fechado, golpe não entra; aberto, é a hora.
+func _olho(meio: Vector2, aberto: bool) -> void:
+	draw_circle(meio, 14.0, Color(0.06, 0.05, 0.05, 0.85), true, -1.0, true)
+	if aberto:
+		draw_circle(meio, 9.5, Color("#ffc23f"), true, -1.0, true)
+		draw_rect(Rect2(meio - Vector2(1.6, 7.0), Vector2(3.2, 14.0)), Color("#1a0d08"))
+	else:
+		draw_line(meio - Vector2(8.5, 0), meio + Vector2(8.5, 0), Color("#a9a49a"), 3.0, true)

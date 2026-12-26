@@ -89,7 +89,8 @@ func somar(_ilha: Ilha) -> void:
 			m.assentar()
 
 func selado(p: Vector3i) -> bool:
-	return em(p) != null
+	var m := em(p)
+	return m != null and m.selada(p)
 
 # Antes de o mundo abrir a partida: a pedra delas faz parte da ilha, e o que mudou nela vem por cima.
 func preparar(sistemas: Dictionary) -> void:

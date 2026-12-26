@@ -82,6 +82,8 @@ func _golpear_bloco(p: Vector3i, face: Vector3i, item: StringName) -> String:
 	var dele := quebra(id)
 	if not Mundo.dentro(p) or dele.is_empty():
 		return ""
+	if mundo.selado(p):
+		return Selo.negar(mundo, p, face)
 	var meio := Vector3(p) + Vector3.ONE * 0.5
 	if so_luta(item):
 		Lascas.do_bloco(mundo, id, meio + Vector3(face) * 0.52, Vector3(face), false)
@@ -181,6 +183,8 @@ func cabe(p: Vector3i, bloco: int, autor: Jogador) -> String:
 	var completa := mundo.solido(p) and mundo.bloco(p) >= Formas.CORTE and Cortes.material(mundo.bloco(p)) == bloco
 	if not Mundo.dentro(p) or mundo.solido(p) and not completa or mundo.ocupados.has(p):
 		return "Não cabe aqui"
+	if mundo.selado(p):
+		return Selo.AVISO
 	if autor.ocupa(p):
 		return "Você está em cima"
 	for pessoa: Pessoa in Jogo.pessoas:
@@ -194,6 +198,8 @@ func _aplicar_pedido(pedido: Dictionary) -> String:
 	if pedido["tipo"] == &"golpear":
 		var alvo: Dictionary = pedido["alvo"]
 		if alvo.has("bicho"):
+			if (alvo["bicho"] as Animal).resvala(autor.golpe.de_onde()):
+				return ""
 			var cansado := autor.estamina < SEM_FOLEGO
 			var forca: float = pedido["forca"]
 			var dano := dano_em_bicho(item) * forca * (0.5 if cansado else 1.0)
@@ -217,6 +223,8 @@ func _aplicar_pedido(pedido: Dictionary) -> String:
 
 func _erguer(item: StringName, p: Vector3i, dir: int, autor: Jogador) -> String:
 	var problema: String = Jogo.construcao.pode_colocar(item, p, dir)
+	if problema == Selo.AVISO:
+		return Selo.negar(mundo, p + Vector3i.DOWN, Vector3i.UP)
 	if problema == "" and autor.inventario.remover(item, 1):
 		Jogo.construcao.colocar(item, p, dir)
 	return problema
@@ -240,7 +248,7 @@ func _colocar(mirado: Vector3i, item: StringName, autor: Jogador, giro: int, fac
 	var onde := destino(mirado, face, item, giro, na_fila)
 	var problema := cabe(onde["p"], onde["bloco"], autor)
 	if problema != "":
-		return problema
+		return problema if problema != Selo.AVISO else Selo.negar(mundo, mirado, face)
 	if autor.inventario.remover(item, 1):
 		posto = onde["p"]
 		jeito_posto = giro

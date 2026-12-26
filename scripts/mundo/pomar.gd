@@ -66,6 +66,8 @@ static func _em_volta(p: Vector3i, longe: int, de: int, ate: int) -> Array[Vecto
 func pode_plantar(muda: StringName, p: Vector3i) -> String:
 	if not Mundo.dentro(p) or _mundo.bloco(p) != Mundo.Bloco.AR or _mundo.ocupados.has(p):
 		return "Não cabe aqui"
+	if _mundo.selado(p):
+		return Selo.AVISO
 	if not _mundo.bloco(p + Vector3i.DOWN) in SOLO:
 		return "Só dá pra plantar na terra"
 	if _mundo.altura(p.x, p.z) > p.y or _mundo.coberto(Vector3(p)):

@@ -85,10 +85,17 @@ func interagir(quem: Node = null) -> void:
 	elif tipo == "arca":
 		masmorra.estado.pegos[sala] = true
 		Sons.tocar("arca", position)
-		var tem: Dictionary = masmorra.dados()["bau"][masmorra.planta.salas[sala].bau % masmorra.dados()["bau"].size()]
+		var tem := masmorra.vivas.do_bau(sala)
 		for id: String in tem:
 			Jogo.drops.soltar(StringName(id), int(tem[id]), position + Vector3(0, 0.9, 0) + Vector3(sin(virado), 0, cos(virado)) * 0.5, 0.35)
 	masmorra.vivas.mexeram(sala, quem as Jogador)
+
+# Bater na alavanca puxa, e no baú abre. O resto é selado como a pedra, e continua dela depois que o selo cai.
+func golpear(_item: StringName, quem: Jogador = null) -> String:
+	if texto_acao() != "":
+		interagir(quem)
+		return ""
+	return Selo.negar(_mundo, celula, Vector3i.UP)
 
 func _process(dt: float) -> void:
 	super(dt)

@@ -100,6 +100,8 @@ func _celula_livre(c: Vector3i, na_agua: bool) -> String:
 	var vazia := _mundo.bloco(c) == Mundo.Bloco.AR or na_agua and _mundo.bloco(c) == Mundo.Bloco.AGUA
 	if not Mundo.dentro(c) or not vazia or _mundo.ocupados.has(c):
 		return "Não cabe aqui"
+	if _mundo.selado(c):
+		return Selo.AVISO
 	if Jogo.jogador != null and Jogo.jogador.ocupa(c):
 		return "Você está em cima"
 	for pessoa: Pessoa in Jogo.pessoas:

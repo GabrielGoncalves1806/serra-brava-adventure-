@@ -112,7 +112,7 @@ func encher(p: Vector3i) -> void:
 
 # Célula vazia em que a água pode entrar.
 func entra(p: Vector3i) -> bool:
-	return Mundo.dentro(p) and _mundo.bloco(p) == Mundo.Bloco.AR and (_deixa(_mundo.ocupados[p]) if _mundo.ocupados.has(p) else not _mundo.segura_de_longe(p))
+	return Mundo.dentro(p) and _mundo.bloco(p) == Mundo.Bloco.AR and (_deixa(_mundo.ocupados[p]) if _mundo.ocupados.has(p) else not _mundo.segura_de_longe(p)) and not _mundo.selado(p)
 
 # A roda fica dentro da água sem segurar.
 func _deixa(o: ObjetoMundo) -> bool:

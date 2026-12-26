@@ -435,6 +435,27 @@ def sala_feita(v):
     """Quatro notas que sobem: deu certo, olha em volta."""
     return borda(sala(soma(1.7, *[(sino(f), .1 * i, .6) for i, f in enumerate([392.0, 466.16, 587.33, 783.99])]), .3, .35), .002, .3)
 
+def selo(v):
+    """A pedra responde: um 'ommm' curto de vidro, e nada quebra."""
+    k = [1, 1.12][v]
+    return borda(sala(soma(.9, (ressoa(.9, [(330 * k, .2, .8), (495 * k, .22, .6), (742 * k, .16, .5), (1480 * k, .08, .25)]), 0, .8), (ruido(.12, 1200, 6000) * cai(.12, .012), 0, .5), (ressoa(.3, [(82, .06, 1)]), 0, .7)), .2, .35), .002, .25)
+
+def selo_cai(v):
+    """Vidro grande que se solta: sobe, estala e vira chuva de sininho."""
+    s = 1.5
+    sobe = desliza(s, [(0, 110), (1.1, 440), (s, 460)], (1, .5, .3)) * np.interp(tempo(s), [0, 1.0, 1.15, s], [0, 1, .5, 0])
+    chuva = np.zeros(int(3.2 * TAXA))
+    for k in range(26):
+        por(chuva, sino(sorte.choice([523.25, 659.25, 783.99, 987.77, 1174.66, 1568.0]), .8), .05 + k * .1 + sorte.uniform(0, .05), .34 * (1 - k / 30))
+    return borda(sala(soma(4.6, (sobe, 0, .5), (arrasta(1.1, 60, 700), 0, .4), (baque(52, .3), 1.12, 1.2), (quebra_pedra(0), 1.12, .5), (chuva, 1.15, .7)), .4, .4), .01, .5)
+
+def olho_abre(v):
+    """Agora: duas notas claras que sobem, com um sopro de brasa. Tem que se ouvir no meio da briga."""
+    return borda(sala(soma(.8, (sino(659.25, .6), 0, .7), (sino(987.77, .7), .07, .9), (ruido(.5, 700, 4200) * np.interp(tempo(.5), [0, .08, .5], [0, 1, 0]), 0, .35), (ressoa(.4, [(110, .1, 1)]), 0, .5)), .15, .25), .002, .2)
+
+def olho_fecha(v):
+    return soma(.45, (baque(96, .07), 0, .9), (golpe_pedra(0), 0, .6))
+
 def chave(v):
     """Tilintar e uma terça clara."""
     return borda(sala(soma(1.4, (ressoa(.4, [(3100, .05, .5), (4700, .04, .4)]), 0, .35), (ressoa(.4, [(3500, .05, .5), (5200, .03, .3)]), .07, .3), (sino(1046.5), .1, .6), (sino(1318.5), .2, .6), (sino(1568.0), .3, .5)), .25, .3), .002, .3)
@@ -530,7 +551,7 @@ EFEITOS = {racha: 2, resvala: 2, segura_madeira: 2, segura_ferro: 2, apara: 1, a
     passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2, golpe_folha: 2, vento: 3, lamina: 2, rolar: 2,
     quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, quebra_folha: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, rosna: 2, ameaca: 2, ronca: 1, bufa: 2, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
     pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1,
-    alavanca: 1, arca: 1, trancada: 1, destranca: 1, porta_sobe: 1, porta_grande: 1, grade_desce: 1, grade_sobe: 1, sala_feita: 1, chave: 1}
+    alavanca: 1, arca: 1, trancada: 1, destranca: 1, porta_sobe: 1, porta_grande: 1, grade_desce: 1, grade_sobe: 1, sala_feita: 1, chave: 1, selo: 2, selo_cai: 1, olho_abre: 1, olho_fecha: 1}
 LACOS = [fogo, agua, noite, roda, serra, motor, caverna]
 
 

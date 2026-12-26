@@ -25,7 +25,7 @@ var _z: Label3D            # o "z" de quem dorme
 var _ronca := 0.0
 
 func _montar_modelo() -> void:
-	var pivo := func(nome: String) -> Vector3: return Modelos.partes(especie)[nome]["pivo"]
+	var pivo := func(nome: String) -> Vector3: return Modelos.partes(modelo())[nome]["pivo"]
 	var tronco := _por_parte("corpo", _modelo)
 	for nome: String in BRACOS:
 		_por_parte(nome, tronco, pivo.call("corpo"))
@@ -111,7 +111,7 @@ func _investir() -> Vector3:
 		_investe_em = corre["a_cada"]
 		_bater("investida")
 		return Vector3.ZERO
-	var sequencia: Array = dados()["sequencia"]
+	var sequencia: Array = dados()["furia"].get("sequencia", dados()["sequencia"]) if furia else dados()["sequencia"]
 	var qual: String = sequencia[_vez % sequencia.size()]
 	if falta.length() < golpes[qual]["de"]:
 		if alcanca:

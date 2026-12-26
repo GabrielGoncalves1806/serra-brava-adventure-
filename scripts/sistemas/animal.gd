@@ -67,6 +67,7 @@ var _pensa_em := 0.0
 var _brabo := 0.0
 var ataque := Ataque.new(self)
 var _pose := PoseDeBicho.new()
+var ponto: PontoFraco    # só o chefe de dungeon tem: fora dele, golpe nenhum tira vida
 var _marca: MarcaDeGolpe
 var _tontura: Tontura
 var _olhos: OlhosNoEscuro
@@ -88,12 +89,35 @@ var _pisca := 0.0
 var _inclina := 0.0      # 1 = acabou de apanhar
 var _forca := 1.0
 static var _branco: StandardMaterial3D
+static var _chefes: Dictionary = {}
 
 func dados() -> Dictionary:
-	return ESPECIES[especie]
+	return linha(especie)
+
+# A linha de uma espécie. O chefe de dungeon, `chefe_<id dela>`, é a de um bicho daqui com o que está em `chefe`, em data/masmorras.json, por cima.
+static func linha(qual: String) -> Dictionary:
+	if ESPECIES.has(qual):
+		return ESPECIES[qual]
+	if not _chefes.has(qual):
+		var dele: Dictionary = Dados.masmorra(qual.trim_prefix("chefe_"))["chefe"]
+		var base: Dictionary = ESPECIES[dele["de"]].duplicate(true)
+		for campo: String in dele:
+			if campo in ["golpes", "furia"]:
+				for nome: String in dele[campo]:
+					base[campo][nome] = base[campo][nome].merged(dele[campo][nome], true) if dele[campo][nome] is Dictionary else dele[campo][nome]
+			else:
+				base[campo] = dele[campo]
+		var onde: Array = dele["ponto"]["onde"]
+		base["ponto"] = dele["ponto"].merged({"onde": Vector3(onde[0], onde[1], onde[2])}, true)
+		_chefes[qual] = base
+	return _chefes[qual]
+
+# De que bicho são o corpo, o som e as lascas.
+func modelo() -> String:
+	return dados().get("de", especie)
 
 func vida_cheia() -> float:
-	return Dados.const_("animais_vida")[especie]
+	return dados()["vida"] if dados().has("vida") else Dados.const_("animais_vida")[especie]
 
 func configurar(nova: String, onde: Vector3, da_fauna: Fauna, mundo: Mundo) -> void:
 	especie = nova
@@ -109,6 +133,10 @@ func configurar(nova: String, onde: Vector3, da_fauna: Fauna, mundo: Mundo) -> v
 	add_child(corpo)
 	add_child(_modelo)
 	_montar_modelo()
+	if dados().has("ponto"):
+		ponto = PontoFraco.new(self)
+		var parte: String = dados()["ponto"]["parte"]
+		ponto.montar(_partes[parte], Modelos.partes(modelo())[parte]["pivo"])
 	if dados().has("golpe") or dados().has("golpes"):
 		_marca = MarcaDeGolpe.new(caixa_dele.y)
 		if caixa_dele.y > 2.0 or dados().has("golpes"):  # nestes é a pose que se lê de longe
@@ -132,7 +160,7 @@ func _montar_modelo() -> void:
 		_por_parte(nome, _modelo)
 
 func _por_parte(nome: String, pai: Node3D, pivo_do_pai := Vector3.ZERO) -> MeshInstance3D:
-	var peca: Dictionary = Modelos.partes(especie)[nome]
+	var peca: Dictionary = Modelos.partes(modelo())[nome]
 	var m := MeshInstance3D.new()
 	m.mesh = peca["malha"]
 	m.position = peca["pivo"] - pivo_do_pai
@@ -154,6 +182,8 @@ func _physics_process(dt: float) -> void:
 	_brabo = maxf(0.0, _brabo - dt)
 	var quer := _atacar(dt) if ataque.ativo() else _decidir(dt)
 	ataque.descansar(dt)
+	if ponto != null:
+		ponto.passo(dt)
 	if _empurrao > 0:
 		_empurrao -= dt
 		quer = _longe_de(_empurra_de) * 7.0
@@ -286,7 +316,19 @@ func assustar(de: Vector3, espalhar := true) -> void:
 				outro.assustar(de, false)
 
 # forca: 1, ou mais no golpe forte, que empurra mais longe. rende = false: quem matou comeu, não sobra nada.
+# O golpe bate na casca do chefe e não tira nada? Quem mostra número de dano pergunta aqui antes; ele já faz a faísca, e fica bravo do mesmo jeito.
+func resvala(de: Vector3) -> bool:
+	if ponto == null or ponto.aberto:
+		return false
+	ponto.resvalar(de)
+	if atencao != null and atencao.fase < Atencao.Fase.BRAVO:
+		atencao.ultimo = de
+		atencao.enfurecer()
+	return true
+
 func apanhar(dano: float, de: Vector3, forca := 1.0, rende := true) -> void:
+	if resvala(de):
+		return
 	vida -= dano
 	var pesado: bool = dados().get("pesado", false)
 	_empurrao = 0.0 if pesado else EMPURRAO_S * forca
@@ -298,8 +340,8 @@ func apanhar(dano: float, de: Vector3, forca := 1.0, rende := true) -> void:
 	_forca = forca * (0.25 if pesado else 1.0)
 	if forca > 1.0 and not dados().get("firme", false):
 		ataque.interromper()
-	Lascas.do_objeto(get_parent(), especie, corpo.position + Vector3(0, dados()["caixa"].y * 0.6, 0), _longe_de(de), vida <= 0)
-	Sons.golpe(especie, corpo.position, vida <= 0)
+	Lascas.do_objeto(get_parent(), modelo(), corpo.position + Vector3(0, dados()["caixa"].y * 0.6, 0), _longe_de(de), vida <= 0)
+	Sons.golpe(modelo(), corpo.position, vida <= 0)
 	if vida <= 0:
 		if rende:
 			for id: String in ["carne", "pele"]:

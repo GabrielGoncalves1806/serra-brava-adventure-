@@ -100,6 +100,10 @@ func dela(p: Vector3i) -> bool:
 		return false
 	return c.y >= maxi(c.z + 1 - Alvenaria.CASCA, 0) - Alvenaria.CASCA and c.y < clampi(c.z + 1 + Alvenaria.CASCA, 0, desce) + Alvenaria.ESCADA + Alvenaria.CASCA
 
+# Ninguém quebra, põe nem molha aqui? Tudo dela, até o chefe cair; depois, só a sala dele, que é onde se luta de novo.
+func selada(p: Vector3i) -> bool:
+	return estado.selada() or _miolos[Planta.CHEFE].grow(Alvenaria.CASCA).has_point(Vector3(p) + Vector3.ONE * 0.5)
+
 # Onde se fica de pé do lado de fora, olhando pra escada.
 func porta_de_fora() -> Vector3i:
 	return no_mundo(Alvenaria.pe_da_escada(planta) + Vector3i(0, desce + 1, desce + 1))

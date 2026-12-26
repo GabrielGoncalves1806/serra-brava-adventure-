@@ -16,6 +16,7 @@ var estado: EstadoDaMasmorra
 var salas: Array[Viva] = []
 var portas: Dictionary = {}  # número -> PortaDeMasmorra
 var moveis: Array[MovelDeMasmorra] = []
+var runas: Selo              # em cima dos vãos, enquanto a pedra está selada
 var _mundo: Mundo
 var _olha_em := 0.0
 
@@ -50,7 +51,7 @@ func refazer() -> void:
 			"T":
 				moveis.append(_por("braseiro", p["onde"], p["sala"]))
 			"B":
-				if masmorra.planta.salas[p["sala"]].bau >= 0:
+				if masmorra.planta.salas[p["sala"]].bau >= 0 or p["sala"] == Planta.CHEFE and estado.vitorias > 0:
 					moveis.append(_por("arca", p["onde"], p["sala"]))
 			"A":
 				moveis.append(_por("alavanca", p["onde"], p["sala"], alavancas.get(p["sala"], 0)))
@@ -58,6 +59,12 @@ func refazer() -> void:
 	for k in salas.size():
 		_mostrar_chave(k)
 		_alumiar(k, false)
+	if runas != null:
+		runas.queue_free()
+		runas = null
+	if estado.selada():
+		runas = Selo.dos_vaos(masmorra)
+		add_child(runas)
 
 func tranca(sala: int) -> bool:
 	return masmorra.planta.salas[sala].tipo in TRANCAM
@@ -116,8 +123,7 @@ func _alumiar(sala: int, sim: bool) -> void:
 # Quem mora aqui nasce quando alguém chega na sala do lado, e some quando todo mundo foi pra longe.
 func _cuidar(k: int, dentro: Array, acordada: bool) -> void:
 	var v := salas[k]
-	v.bichos = v.bichos.filter(func(a: Animal) -> bool: return is_instance_valid(a) and a.vida > 0 and not a.is_queued_for_deletion())
-	if estado.feitas.has(k) or masmorra.planta.salas[k].inimigos.is_empty():
+	if estado.feitas.has(k) or moradores(k).is_empty():
 		return
 	if not acordada:
 		_esvaziar(v)
@@ -127,6 +133,11 @@ func _cuidar(k: int, dentro: Array, acordada: bool) -> void:
 		_fazer(k, dentro[0] if not dentro.is_empty() else null)
 	if tranca(k):
 		_prender(k, not dentro.is_empty() and not v.bichos.is_empty())
+	if k == Planta.CHEFE and v.presa:  # trancado com ele, não tem trégua
+		for a in v.bichos:
+			if a.atencao.fase < Atencao.Fase.BRAVO:
+				a.atencao.ultimo = dentro[0].corpo.position
+				a.atencao.enfurecer()
 
 func _prender(k: int, sim: bool) -> void:
 	var v := salas[k]
@@ -144,11 +155,18 @@ func _prender(k: int, sim: bool) -> void:
 			if a.atencao != null:
 				a.atencao.encarar()
 
+# Espécie -> quantos. O chefe só acorda com a porta grande aberta.
+func moradores(k: int) -> Dictionary:
+	if k != Planta.CHEFE:
+		return masmorra.planta.salas[k].inimigos
+	var grande := masmorra.planta.portas_de(k)[0] as int
+	return {"chefe_" + masmorra.planta.id: 1} if estado.aberta(grande) else {}
+
 func _povoar(k: int) -> void:
 	var v := salas[k]
 	var m := masmorra.miolo(k)
-	var vagas := letra("i", k)
-	var bando := masmorra.planta.salas[k].inimigos
+	var vagas := letra("X" if k == Planta.CHEFE else "i", k)
+	var bando := moradores(k)
 	Jogo.fauna._bandos += 1
 	for especie: String in bando:
 		for n in bando[especie]:
@@ -158,13 +176,20 @@ func _povoar(k: int) -> void:
 			a.casa = m.get_center() * Vector3(1, 0, 1) + Vector3(0, m.position.y, 0)
 			a.quintal = m.size.x / 2.0 - 1.0
 			a.cerca = m
+			a.morreu.connect(func(quem: Animal) -> void: v.bichos.erase(quem))
 			v.bichos.append(a)
 
 func _esvaziar(v: Viva) -> void:
 	for a in v.bichos:
-		if is_instance_valid(a) and Jogo.fauna != null:
-			Jogo.fauna.sumir(a)
+		Jogo.fauna.sumir(a)
 	v.bichos.clear()
+
+# O que tem no baú desta sala: {id: n}
+func do_bau(sala: int) -> Dictionary:
+	if sala == Planta.CHEFE:
+		return masmorra.dados()["bau_do_chefe"]
+	var todos: Array = masmorra.dados()["bau"]
+	return todos[masmorra.planta.salas[sala].bau % todos.size()]
 
 # Mexeram numa alavanca, ou abriram o baú.
 func mexeram(sala: int, quem: Jogador) -> void:
@@ -179,10 +204,28 @@ func _fazer(k: int, quem: Pessoa) -> void:
 	estado.feitas[k] = true
 	_prender(k, false)
 	_mostrar_chave(k)
+	if k == Planta.CHEFE:
+		_vencer(quem)
+		return
 	if quem == Jogo.jogador and quem != null:
 		Sons.tocar("sala_feita")
 		if masmorra.planta.salas[k].guarda != "":
 			Eventos.aviso.emit("Uma chave apareceu" if masmorra.planta.salas[k].guarda == "chave" else "A chave mestra apareceu")
+
+# O chefe caiu. Na primeira vez o selo se desfaz, o que estava trancado se destranca, e o baú dele aparece.
+func _vencer(quem: Pessoa) -> void:
+	estado.vitorias += 1
+	if estado.vitorias > 1:
+		return
+	for p: PortaDeMasmorra in portas.values():
+		p.set_process(true)
+	if runas != null:
+		runas.queue_free()
+		runas = null
+	for onde: Vector3i in letra("B", Planta.CHEFE):
+		moveis.append(_por("arca", onde, Planta.CHEFE))
+	Selo.cair(masmorra, quem.corpo.position if quem != null else masmorra.miolo(Planta.CHEFE).get_center())
+	Eventos.aviso.emit("O selo se desfez. Tirando esta sala, a ruína agora é sua")
 
 func _mostrar_chave(k: int) -> void:
 	var guarda := masmorra.planta.salas[k].guarda
