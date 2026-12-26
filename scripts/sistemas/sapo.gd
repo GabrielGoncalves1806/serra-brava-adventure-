@@ -12,6 +12,7 @@ const PUXA := 11.0           # m/s
 const PUXA_S := 0.55
 const PUXA_ATE := 1.75       # m: solta aqui
 const RECOLHE_S := 0.3
+const EMENDA_S := 3.0        # trouxe alguém: não se afasta, e a barrigada vem em seguida, com o aviso inteiro
 const SUBIDO := 6.5          # m: a língua alcança quem subiu até aqui
 const COAXA_A_CADA := [7.0, 15.0]
 const BOCA := Vector3(0, 0.8, 0.55)
@@ -21,6 +22,7 @@ var _presa: Pessoa           # quem a língua está trazendo
 var _dono_do_escudo: Pessoa  # quem aparou: é ele que vai até lá
 var _puxando := 0.0
 var _ponta := Vector3.ZERO   # da língua, no mundo
+var _emenda := 0.0
 var _comprida := 0.0         # m de língua pra fora
 var _sobe_lingua := 0.0      # m que ela sobe por metro
 var _coaxa_em := 4.0
@@ -56,6 +58,7 @@ func _alcanca(pessoa: Pessoa) -> bool:
 
 func _decidir(dt: float) -> Vector3:
 	_coaxar(dt)
+	_emenda -= dt
 	return _aos_pulos(super(dt), dt)
 
 func _sumir_dali(dt: float) -> Vector3:
@@ -125,11 +128,13 @@ func _investir() -> Vector3:
 		if longe < LINGUA_DE and absf(pessoa.corpo.position.y - corpo.position.y) < Ataque.ALTURA:
 			_bater(golpes["barrigada"], pessoa)
 			return Vector3.ZERO
-		if longe >= 1.2 and longe < golpes["lingua"]["de"] and _boca_livre(pessoa):
+		if _emenda <= 0 and longe >= 1.2 and longe < golpes["lingua"]["de"] and _boca_livre(pessoa):
 			_bater(golpes["lingua"], pessoa)
 			return Vector3.ZERO
 	if longe > GUARDA[1]:
 		return _encara * dados()["corrida"]
+	if _emenda > 0:
+		return _encara * dados()["corrida"] if longe > LINGUA_DE * 0.8 else Vector3.ZERO
 	if longe < GUARDA[0]:
 		return -_encara * dados()["corrida"] * 0.8
 	return _encara.rotated(Vector3.UP, PI / 2.0 * _lado) * dados()["passeio"]
@@ -153,7 +158,10 @@ func _atacar(dt: float) -> Vector3:
 		_apontar(Jogo.mais_perto(corpo.position))
 	var quer := super(dt)
 	if ataque.golpe["jeito"] != "lingua":
+		_emenda = 0.0
 		return quer
+	if not ataque.ativo() and _emenda > 0:
+		ataque._folga = 0.2
 	match ataque.fase:
 		Ataque.Fase.AVISA:
 			_comprida = 0.0
@@ -192,6 +200,8 @@ func acertou(pessoa: Pessoa, deu: Escudo.Defesa) -> void:
 	_presa = pessoa if deu in [Escudo.Defesa.PASSOU, Escudo.Defesa.ABRIU] else null
 	_dono_do_escudo = pessoa if deu == Escudo.Defesa.APAROU else null
 	_puxando = 0.0 if deu == Escudo.Defesa.SEGUROU else PUXA_S
+	if _presa != null:
+		_emenda = EMENDA_S
 	if _puxando > 0:
 		ataque.agarrou()
 

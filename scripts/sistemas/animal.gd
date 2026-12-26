@@ -59,7 +59,7 @@ const ESPECIES := {
 		"olho": {"ve": 10.0, "abre": 240.0, "ouve": 5.0, "alto": .6, "tolera": 5.0, "pavio": 1.3, "larga": 13.0, "persegue": 15.0, "cansa": 16.0, "procura": 3.0, "insiste": 3.0, "som": "chia"},
 		"golpes": {
 			"queda": {"dano": 8.0, "de": 0.0, "avisa": 1.3, "trava": .4, "bate": .32, "descansa": 1.1, "folga": .8, "raio": 1.1, "longe": 0.0, "altura": 6.0, "vem": .2, "jeito": "queda", "som": "chia"},
-			"bote": {"dano": 7.0, "de": 2.5, "avisa": .65, "bate": .2, "descansa": .65, "folga": .9, "alcance": 2.6, "largura": .9, "avanca": 1.7, "jeito": "bote", "som": "chia"}}},
+			"bote": {"dano": 7.0, "de": 2.5, "avisa": .65, "bate": .2, "descansa": .6, "folga": .5, "alcance": 2.6, "largura": .9, "avanca": 1.7, "jeito": "bote", "som": "chia"}}},
 	"sapo": {"arisco": false, "passeio": 1.6, "corrida": 3.4, "carne": 1, "pele": 0, "solta": {"gosma": 1}, "caixa": Vector3(1.25, 1.25, 1.3), "corpo": Vector2(.9, 1.2), "pulo": 0.0,
 		"olho": {"ve": 11.0, "abre": 280.0, "ouve": 6.0, "alto": 1.0, "tolera": 6.5, "pavio": 1.4, "larga": 15.0, "persegue": 14.0, "cansa": 18.0, "procura": 3.0, "insiste": 3.5, "som": "coaxa"},
 		"golpes": {

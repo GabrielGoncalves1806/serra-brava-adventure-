@@ -502,7 +502,7 @@ Bicho com mais de um golpe e que usa o `_investir` de `Animal` troca `_golpe_da_
 ## Sapo (`sistemas/sapo.gd`, extends Animal) e PoseDeSapo; `tests/test_sapo.gd` segura
 O gigante do pântano. Os números estão na linha `sapo` de `Animal.ESPECIES`: `lingua` (em linha, puxa) e `barrigada` (círculo, de perto).
     func puxando() -> bool; func na_agua() -> bool
-A língua que pega traz a pessoa até `PUXA_ATE` metros, por `Pessoa.arrastar(quanto: Vector3) -> bool` (não atravessa nada; no barco e na cama não arrasta). No escudo ela fica: ninguém é puxado. Aparada, quem anda é o sapo, até a pessoa, e fica tonto. Rolar ou bater nele solta. Alcança quem subiu até `SUBIDO` metros.
+A língua que pega traz a pessoa até `PUXA_ATE` metros, por `Pessoa.arrastar(quanto: Vector3) -> bool` (não atravessa nada; no barco e na cama não arrasta). No escudo ela fica: ninguém é puxado. Aparada, quem anda é o sapo, até a pessoa, e fica tonto. Rolar ou bater nele solta. Quem foi trazido leva a barrigada em seguida (`EMENDA_S`), com o aviso inteiro. Alcança quem subiu até `SUBIDO` metros.
 Em terra anda aos pulos (`_aos_pulos`), na água vai `NADA` vezes mais depressa. Só o mar aberto segura ele.
 Golpe que faz mais do que doer: `Animal.acertou(pessoa, deu)` é chamado a cada um que chega, com o que o escudo fez; `Ataque.agarrou()` para o golpe ali.
 

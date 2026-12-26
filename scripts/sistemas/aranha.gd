@@ -269,7 +269,7 @@ func _passear() -> Vector3:
 		_alto = Alto.SOBE
 		return Vector3.ZERO
 	estado = Estado.ANDA
-	return falta.normalized() * dados()["passeio"] * 1.6
+	return falta.normalized() * (dados()["corrida"] if _alvejado > 0 else dados()["passeio"] * 1.6)
 
 func apanhar(dano: float, de: Vector3, forca := 1.0, rende := true) -> void:
 	super(dano, de, forca, rende)
@@ -278,9 +278,18 @@ func apanhar(dano: float, de: Vector3, forca := 1.0, rende := true) -> void:
 	else:
 		_largar_o_casulo()
 
+# De onde ela não chega, não insiste: corre pra árvore, e lá em cima ninguém acerta.
 func flechado(dano: float, de: Vector3, forca: float) -> void:
 	despencar()
 	super(dano, de, forca)
+	if vida > 0 and not _alcanca(Jogo.mais_perto(corpo.position)):
+		_desistir_da_flecha()
+
+func _desistir_da_flecha() -> void:
+	super()
+	if galho != Vector3.INF:
+		_some = 0.0
+		atencao.desistir()
 
 # Uma flecha na copa: ela perdeu o susto que ia dar.
 func ouvir_flecha(onde: Vector3, de: Vector3) -> void:
