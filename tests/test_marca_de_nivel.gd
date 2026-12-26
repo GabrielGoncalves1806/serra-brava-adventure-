@@ -11,7 +11,7 @@ func test_so_quem_tem_degrau_leva_marca() -> bool:
 	var certo := true
 	for id: String in Dados.itens:
 		var item := Dados.item(StringName(id))
-		var era := int(item["tier"]) if item.get("tool", "") in ["pick", "axe", "sword", "shield"] else 0
+		var era := int(item["tier"]) if item.get("tool", "") in ["pick", "axe", "sword", "shield", "armor"] else 0
 		if Ficha.nivel(StringName(id)) != era:
 			certo = false
 	return certo and Ficha.nivel(&"picareta4") == 4 and Ficha.nivel(&"espada_bronze") == 2 and Ficha.nivel(&"lanca") == 0 and Ficha.nivel(&"madeira") == 0

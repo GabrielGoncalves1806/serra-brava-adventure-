@@ -1439,3 +1439,15 @@ Fazer:
 - Uma malha por junta, com o corpo dentro: só as ombreiras são desenho a mais.
 Pronto quando: o teste passa, e nas fotos de toda pose, com e sem casaco, nada atravessa.
 Não fazer: a mochila (L105), a 1ª pessoa (L106), a do dragão.
+
+## L105 A armadura na mochila e na ficha
+Ler: CONTRATOS §Ficha, §Tamanhos, §Inventario.
+Teste: `tests/test_ficha.gd`, `tests/test_marca_de_nivel.gd`, `tests/test_slots_do_corpo.gd`, `tests/test_mochila_no_dedo.gd`
+Pode mexer: `scripts/ui/mochila.gd`, `scripts/ui/grade_itens.gd`, `scripts/ui/retrato.gd`, `scripts/ui/tamanhos.gd`, `scripts/itens/ficha.gd`, `assets/modelos/armadura_couro.glb`, `referencia/modelos/armadura_couro.json`, `assets/icones/armadura_couro.png`, `assets/modelos/armadura_ferro.glb`, `referencia/modelos/armadura_ferro.json`, `assets/icones/armadura_ferro.png`, `assets/modelos/armadura_ogro.glb`, `referencia/modelos/armadura_ogro.json`, `assets/icones/armadura_ogro.png`, `docs/CONTRATOS.md`
+Fazer:
+- O lugar da armadura do lado do boneco. No PC, os quatro do corpo um embaixo do outro; no celular, em duas colunas, sem encolher os slots no aparelho dele.
+- Embaixo do boneco, "Defesa 35%" enquanto ele veste uma.
+- A ficha diz quanto ela segura, quantas mordidas de lobo e quantas porretadas do ogro se aguenta com ela, e compara com a que ele veste. O nível está no ícone.
+- O item e o ícone acompanham o desenho final da L104.
+Pronto quando: os testes passam, e nas fotos dos quatro jeitos de jogar nada fica cortado nem em cima de nada.
+Não fazer: quest (L107).

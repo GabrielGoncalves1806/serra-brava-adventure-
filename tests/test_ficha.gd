@@ -278,3 +278,30 @@ func test_a_luz_vai_ate_onde_a_ficha_diz() -> bool:
 	certo.append(_inteira(p.mochila.ficha, "lampião"))
 	_fechar()
 	return _certo(certo)
+
+# Quanto cada armadura segura, e quantas pancadas se aguenta com ela (tarefa L105): o mesmo que acontece apanhando.
+func test_a_armadura_segura_o_que_a_ficha_diz() -> bool:
+	await _abrir()
+	var certo := []
+	var mordida: Dictionary = Animal.ESPECIES["lobo"]["golpe"]
+	var porretada: Dictionary = Animal.ESPECIES["ogro"]["golpes"]["porretada"]
+	for id: StringName in [&"armadura_couro", &"armadura_ferro", &"armadura_ogro"]:
+		j.inventario.slots[Inventario.ARMADURA] = {"id": id, "n": 1}
+		for par: Array in [["Do lobo", mordida], ["Do ogro", porretada]]:
+			j.status.vida = 100.0
+			var n := 0
+			while j.status.vida > 0.001 and n < 99:
+				j.receber(par[1], j.corpo.position + Vector3.FORWARD)
+				n += 1
+				if n == 1:
+					certo.append(is_equal_approx(100.0 * (1.0 - (100.0 - j.status.vida) / par[1]["dano"]), _valor(id, "Segura")))
+			certo.append(float(n) == _valor(id, par[0]))
+	# compara com a que ele veste, e não com a melhor da mochila
+	j.status.vida = 100.0
+	j.inventario.slots[Inventario.ARMADURA] = {"id": &"armadura_couro", "n": 1}
+	j.inventario.slots[9] = {"id": &"armadura_ogro", "n": 1}
+	certo.append(Ficha.em_uso(&"armadura_ferro", j) == &"armadura_couro" and Ficha.em_uso(&"armadura_couro", j) == &"")
+	certo.append(Ficha.numeros(&"armadura_ferro").map(func(n: Dictionary) -> int: return Ficha.compara(n, &"armadura_couro")) == [1, 1, 1])
+	certo.append(Ficha.nivel(&"armadura_ogro") == 3 and Ficha.em_uso(&"espada_ferro", j) == &"")
+	_fechar()
+	return _certo(certo)
