@@ -28,7 +28,7 @@ func _torto(b: Boneco) -> float:
 	return maior
 
 func _armas() -> Array:
-	return Dados.itens.keys().filter(func(id: StringName) -> bool: return Dados.item(id).get("tool", "") not in ["", "shield"])
+	return Dados.itens.keys().filter(func(id: StringName) -> bool: return Dados.item(id).get("tool", "") not in ["", "shield", "armor"])
 
 func test_todo_golpe_devolve_o_braco() -> bool:
 	for jeito: Golpe.Jeito in Golpe.Jeito.values():

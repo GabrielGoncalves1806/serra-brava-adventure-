@@ -3,7 +3,7 @@ extends RefCounted
 
 # minério -> picareta mínima (os mesmos números da Regua)
 const MINERIOS := {"cobre": "picareta2", "estanho": "picareta2", "ferro": "picareta3"}
-const DE_GRACA := ["carvao_pedra", "graveto", "cipo", "pedra", "madeira", "terra", "barro", "fruta", "carne", "semente_cenoura", "semente_batata", "semente_milho", "cogumelo", "flor_brejo", "pele", "cristal"]
+const DE_GRACA := ["carvao_pedra", "graveto", "cipo", "pedra", "madeira", "terra", "barro", "fruta", "carne", "semente_cenoura", "semente_batata", "semente_milho", "cogumelo", "flor_brejo", "pele", "couro_ogro", "cristal"]
 const ESTACAO_DE := {"fire": "fogueira", "furn": "fornalha", "workshop": "oficina", "mason": "mesa_pedreiro"}
 
 func test_picareta_minima_e_a_do_jogo() -> bool:
@@ -75,8 +75,8 @@ func test_do_zero_ao_fim_sem_travar() -> bool:
 # O minério não volta: a ilha mais pobre, com o do chão da caverna e o da rocha, tem que dar pra uma fábrica inteira, com folga.
 const UMA_DE_CADA := {"machado3": 1, "picareta3": 1, "machado4": 1, "picareta4": 1, "oficina": 1, "roda_agua": 1, "serraria": 1,
 	"fio_cobre": 6, "poste": 4, "esteira": 10, "bau": 2, "gerador": 1, "bomba": 1, "calha": 8, "kit_eletrico": 2,
-	"espada_cobre": 1, "espada_bronze": 1, "espada_ferro": 1, "escudo_madeira": 1, "escudo_ferro": 1}
-const PRA_ARMADURA := {"cobre": 20, "ferro": 40}  # ainda não existe: dez e vinte lingotes, com sobra
+	"espada_cobre": 1, "espada_bronze": 1, "espada_ferro": 1, "escudo_madeira": 1, "escudo_ferro": 1, "armadura_ferro": 1}
+const PRO_QUE_VEM := {"cobre": 20, "ferro": 24}  # ainda não existe: dez e doze lingotes, com sobra
 const FABRICA_GRANDE := {"serraria": 1, "esteira": 20, "fio_cobre": 10}
 
 func _gastar(id: String, n: int, sobra: Dictionary, cru: Dictionary) -> void:
@@ -100,8 +100,8 @@ func test_o_minerio_da_ilha_da_pra_fabrica() -> bool:
 	var cru := {}
 	for id: String in UMA_DE_CADA:
 		_gastar(id, UMA_DE_CADA[id], sobra, cru)
-	for m: String in PRA_ARMADURA:
-		cru[m] += PRA_ARMADURA[m]
+	for m: String in PRO_QUE_VEM:
+		cru[m] += PRO_QUE_VEM[m]
 	var uma := cru.duplicate()
 	for id: String in FABRICA_GRANDE:
 		_gastar(id, FABRICA_GRANDE[id], sobra, cru)

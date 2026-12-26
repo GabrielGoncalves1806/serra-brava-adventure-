@@ -142,5 +142,5 @@ func test_lobo_fica_longe_e_o_fogo_dele_esquenta() -> bool:
 func test_couro_vira_pele() -> bool:
 	var inv := Inventario.new()
 	inv.adicionar(&"couro_ogro", 1)
-	var r: Dictionary = Dados.receitas().filter(func(x: Dictionary) -> bool: return x["custo"].has("couro_ogro"))[0]
+	var r: Dictionary = Dados.receitas().filter(func(x: Dictionary) -> bool: return x["id"] == "pele")[0]
 	return Craft.fabricar(r, inv, []) and inv.contar(&"pele") == 3

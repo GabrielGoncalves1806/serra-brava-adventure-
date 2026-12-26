@@ -1413,3 +1413,16 @@ Fazer:
 - Uma quest na aba Exploração, depois da "Luz que vai longe": "Mãos livres", com desenho próprio.
 Pronto quando: os testes passam, e a aba continua cabendo inteira na tela.
 Não fazer: número no cartão da Oficina, que já diz numa frase.
+
+## L103 A armadura tem lugar no corpo, e segura parte do golpe
+Do dono, em 26/12/2026: "logo mais quando tiver armadura, quero uns design diferentes", e "a gente tem que conseguir ver melhor o dano das armas e defesas".
+Ler: CONTRATOS §Inventario, §Régua do dano, §Escudo.
+Teste: `tests/test_armadura.gd`, `tests/test_dano.gd`, `tests/test_slots_do_corpo.gd`
+Pode mexer: `scripts/itens/inventario.gd`, `scripts/itens/craft.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/boneco.gd`, `data/itens.json`, `data/receitas.json`, `tests/test_armadura.gd.uid`, `tools/icones.gd`, `assets/modelos/armadura_couro.glb`, `assets/modelos/armadura_couro.glb.import`, `referencia/modelos/armadura_couro.json`, `assets/icones/armadura_couro.png`, `assets/icones/armadura_couro.png.import`, `assets/modelos/armadura_ferro.glb`, `assets/modelos/armadura_ferro.glb.import`, `referencia/modelos/armadura_ferro.json`, `assets/icones/armadura_ferro.png`, `assets/icones/armadura_ferro.png.import`, `assets/modelos/armadura_ogro.glb`, `assets/modelos/armadura_ogro.glb.import`, `referencia/modelos/armadura_ogro.json`, `assets/icones/armadura_ogro.png`, `assets/icones/armadura_ogro.png.import`, `docs/CONTRATOS.md`
+Fazer:
+- Três armaduras, cada uma uma peça só: couro (6 peles e 4 cipós), ferro (8 lingotes e 2 peles) e ogro (4 couros de ogro, 2 peles e 4 cipós). Não gastam com o uso.
+- Um lugar novo no corpo, por cima do casaco. Shift + clique veste. Partida antiga abre com ele vazio e grava igual. Desmaiar não tira.
+- Do que o escudo deixou passar, a de couro segura 20%, a de ferro 35% e a de ogro 50%. Fome, frio e afogamento não passam por ela.
+- Ter uma melhor não tira da Oficina a receita da outra: cada uma tem a sua cara.
+Pronto quando: os testes passam, e o ogro ainda derruba quem está com a melhor delas em 6 porretadas.
+Não fazer: o desenho no boneco (L104), a mochila (L105), a 1ª pessoa (L106) e as quests (L107).
