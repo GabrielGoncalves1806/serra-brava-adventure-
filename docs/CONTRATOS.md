@@ -264,7 +264,7 @@ Tudo que fica fincado numa célula. Tipo novo = uma linha em `TIPOS` (natureza) 
     signal entrou(e: Estrutura)
     signal saiu(e: Estrutura, quebrada: bool)   # false = o save foi recarregado
 `p` é sempre o menor canto da construção (x, y, z). Na linha de `ESTRUTURAS`: `base` (tamanho em células, giro 0), `na_agua` (só na correnteza; a água passa por ela), `na_beira` (encostada na água), `parede` (vai no chão ou na parede: `dir` 4 a 7 = presa em `LADOS[dir - 4]`). Modelo montado: `Obras.obra(id)`.
-    func estacoes_perto(pos: Vector3) -> Array[StringName]
+    func estacoes_perto(pos: Vector3) -> Array[StringName]   # a mais perto primeiro
 
 ## Peca (`sistemas/peca.gd`, extends Estrutura), Encaixe (`sistemas/encaixe.gd`, estático) e Casario (`sistemas/casario.gd`)
 A casa de peças prontas. Repete de 4 em 4 nos três eixos: módulo (fundação, piso, telhado) de 4 × 4 com 1 de altura, e parede de 3 × 3 na divisa. Peça nova = uma linha em `ESTRUTURAS` com `casa` ("modulo" ou "parede"), o desenho em `Carpintaria` e a receita na estação `mason`.
@@ -315,6 +315,17 @@ Os três têm: `aceita(id) -> bool`, `inserir(id, n) -> int` (a sobra), `tirar(i
 `centro(nome) -> Vector2` e `lugar(nome) -> Rect2`: onde está um botão: `direcional`, `agir`, `quebrar`, `girar`, `pular`, `rolar`, `usar`, `mochila`, `camera`, `pausa`, `mapa` (o próprio minimapa), `objetivo`, `slot0` a `slot5`. `a_vista(nome) -> bool`. `arrumar(tela: Vector2)` põe todos no lugar.
 Lugar e tamanho de cada um saem de `LugaresToque` (`ui/lugares_toque.gd`, estático): o padrão mais o que a pessoa arrumou no `EditorToque`, guardado na opção `botoes` por modo. Botão novo = uma linha em `LADOS` e outra em `todos()`. `Toque.editando`: o editor está aberto.
 Como o controle, só traduz dedo pra ação ou tecla que já existe. No jogo o dedo não vira mouse; nos menus vira.
+
+## Tamanhos (`ui/tamanhos.gd`, tudo estático), Oficina (`ui/oficina.gd`) e BotaoDedo (`ui/botao_dedo.gd`)
+As medidas das telas de mexer com a mão. No PC devolvem o número que recebem; no celular, o que o dedo acerta.
+    const ALVO := 84.0   # 9 mm no aparelho do dono
+    static func letra(pc: int) -> int
+    static func lado(pc: int) -> int                      # ícone
+    static func slot(pc: int) -> int                      # doze deitados cabem na largura
+    static func botao(b: Button, largura := ALVO) -> Button
+    static func placa(dona: Node, cheio := false) -> PanelContainer   # a placa da tela; `cheio` estica até `Toque.recuo()`
+`BotaoDedo.new(desenho, nome)`: desenho em cima, nome embaixo; `desenho` é um traço ou o id de um item. `Mochila.oficina` é a aba das receitas: `abrir(estacao)`, `refazer()` (só aqui a ordem muda), `atualizar()`.
+Lista que rola: tudo que está dentro de um `ScrollContainer` e recebe toque (cartão, botão, `PanelContainer`) leva `mouse_filter = MOUSE_FILTER_PASS`, senão o arrasto do dedo morre nele. O dedo só vira rolagem depois de 12 pixels (`gui/common/default_scroll_deadzone`).
 
 ## Teclas (InputMap)
 WASD mover · Espaço pular/nadar · Shift correr · C rolar · clique esq. quebrar/usar item · clique dir. colocar · E interagir · Tab inventário · 1–6 e scroll barra · Shift+scroll zoom (3ª e de cima) · botão do meio girar (de cima) · V câmera · M mapa · J jornada · Q largar item · R gira a construção · F5 salvar · F6 carregar · Esc fechar/pausar

@@ -130,6 +130,7 @@ O que está decidido está na tabela "Decisões do dono". O que vem com "sugest�
 - [x] (L18, L19, L20) Minério só em caverna, no chão e dentro da rocha, em todas as ilhas: filão de 2 a 5 blocos na parede ou escondido atrás dela, mais fundo mais rico, cada metal com a sua forma. A jornada e uma dica dizem isso. A serra perdeu o ferro: quem dá motivo pra subir lá é o ogro. **Falta o teste na mão do dono.**
 - [x] (L21, L22, L23, L25) Casa de peças prontas, de madeira (pedido dele em 25/12/2026): fundação, parede, porta, janela, piso, escada e telhado, feitas na mesa de pedreiro. Encaixam de 4 em 4, um aperto por peça, em qualquer visão; o pilar, a cumeeira e o encontro dos telhados se acertam sozinhos, e a fundação enche o morro. **Falta o teste na mão do dono.**
 - [x] (L24) Blocos soltos pra detalhe: tábua, pedra e tijolo de pedra. **Falta o teste na mão do dono.**
+- [x] (L27, L28) Fabricar no celular sem raiva (pedido dele em 25/12/2026): a lista rola com o dedo em qualquer lugar, a mochila usa quase a tela toda, as abas viraram botões grandes na lateral, e segurar Fabricar faz vários. Perto de uma mesa já vem nas receitas dela. **Falta o teste na mão do dono.**
 - [ ] As mesmas peças em pedra e tijolo de barro, telha e vidro, e o que ele pedir depois de testar.
 - [ ] Ogro grande com padrão de ataque. Sugestão: na serra; levanta o porrete, dá tempo de sair, erra e abre a guarda; solta algo só dele.
 - [ ] Armadura.
