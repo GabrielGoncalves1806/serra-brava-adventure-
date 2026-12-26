@@ -302,6 +302,16 @@ Vida da pessoa: 100. Golpes que pegam, com a sequência da espada. Arma ou bicho
 - Pancadas que a pessoa aguenta: comum, 10 ou mais (goblin 6 e 9, lobo 9, javali 10); chefe, 3 ou mais (20 a 34). Quem avisa mais dói mais. Parada, ela cai em uns 25 s com um lobo, 12 com três, 10 com o ogro.
 - Ritmo, alcance, arco e empurrão não são da régua: o dono aprovou a sensação. Acerte dano e vida.
 
+## Régua da ferramenta (`sistemas/regua.gd`, tudo estático; `tests/test_regua.gd` segura)
+Quantos golpes cada coisa aguenta. O jogo bate por ela, e a ficha do item lê dela: número de golpe não se escreve em outro lugar.
+    const GOLPES: Dictionary                 # dureza -> golpes por nível: 0 mão, 1 primitiva, 2 pedra, 3 cobre, 4 ferro, 5 a 7 esperando metal novo; 0 golpes = nem arranha
+    static func golpes(dureza: String, item: StringName, vida := TAMANHO) -> int
+    static func minimo(dureza: String) -> int; static func precisa(dureza: String) -> String
+Nível = `tier` da ferramenta certa (`ferramenta(dureza)`: machado na árvore, picareta no resto); com qualquer outra coisa, 0.
+- Bloco: `Acoes.BLOCOS[id] = [dureza, item, quantos]`. Objeto: `dureza` e `vida` na linha dele em `TIPOS`; `vida` 24 é o tamanho normal, e a árvore da mata (32) aguenta um terço a mais. `ObjetoMundo.golpes(item)` diz quantos.
+- Um bloco de pedra: 12, 9, 7, 6, 5, 4, 3, 2. Um golpe a cada 0,42 s: túnel de 10 m (2 de alto) em 78, 60, 52 e 43 s com as quatro de hoje, e 34, 26 e 17 com as três que virão.
+- Coisa dura nova: uma linha em `GOLPES` e outra em `DURAS`. Nenhum nível empata com o de antes, e no ferro sobram pelo menos 4 golpes. Metal novo entra no nível 5, sem mexer na tabela.
+- O que é mole ou a pessoa assentou sai depressa, de propósito. Construção usa `ObjetoMundo.DANO`.
 ## Rolamento (`jogador/rolamento.gd`, RefCounted), em `Jogador.rolamento`
 O desvio: um aperto, uns 3 m em `DURA` (0,5 s) pra onde se anda, ou pra trás. Custa `CUSTO` (4,5) de fôlego.
     var p: float                  # 0 a 1; 1 = acabou

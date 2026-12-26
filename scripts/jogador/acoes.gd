@@ -4,23 +4,21 @@ class_name Acoes
 
 const RECUPERA_S := 5.0
 const SEM_FOLEGO := 0.7  # abaixo disto, metade do dano em bicho
-# vida, item que solta, quantos, tier mínimo de picareta
+# dureza (Regua.GOLPES), item que solta, quantos
 const BLOCOS := {
-	Mundo.Bloco.GRAMA: [3, &"terra", 1, 0],
-	Mundo.Bloco.TERRA: [3, &"terra", 1, 0],
-	Mundo.Bloco.PEDRA: [120, &"pedra", 1, 0],
-	Mundo.Bloco.RUINA: [150, &"pedra", 1, 1],
-	Mundo.Bloco.NEVE: [2, &"", 0, 0],  # derrete na mão
-	Mundo.Bloco.LAMA: [3, &"terra", 1, 0],
-	Mundo.Bloco.TABUA: [4, &"bloco_tabua", 1, 0],
-	Mundo.Bloco.TIJOLO: [12, &"tijolo_pedra", 1, 0],
-	Mundo.Bloco.COBRE: [24, &"cobre", 3, 2],
-	Mundo.Bloco.ESTANHO: [26, &"estanho", 3, 2],
-	Mundo.Bloco.FERRO: [30, &"ferro", 3, 3],
-	Mundo.Bloco.CARVAO: [12, &"carvao_pedra", 3, 1],
+	Mundo.Bloco.GRAMA: ["terra", &"terra", 1],
+	Mundo.Bloco.TERRA: ["terra", &"terra", 1],
+	Mundo.Bloco.PEDRA: ["pedra", &"pedra", 1],
+	Mundo.Bloco.RUINA: ["rocha", &"pedra", 1],
+	Mundo.Bloco.NEVE: ["neve", &"", 0],  # derrete na mão
+	Mundo.Bloco.LAMA: ["terra", &"terra", 1],
+	Mundo.Bloco.TABUA: ["tabua", &"bloco_tabua", 1],
+	Mundo.Bloco.TIJOLO: ["tijolo", &"tijolo_pedra", 1],
+	Mundo.Bloco.COBRE: ["cobre", &"cobre", 3],
+	Mundo.Bloco.ESTANHO: ["estanho", &"estanho", 3],
+	Mundo.Bloco.FERRO: ["ferro", &"ferro", 3],
+	Mundo.Bloco.CARVAO: ["carvao", &"carvao_pedra", 3],
 }
-# Pedra e ruína têm conta própria, pra cada picareta nova valer: na pedra são 12 golpes sem ela, e 8, 5, 3 e 2 com as quatro.
-const DANO_NA_PEDRA := [10, 15, 24, 40, 60]  # por tier; 0 = sem picareta
 
 # O que se coloca solto, e o bloco que vira.
 const SOLTOS := {&"terra": Mundo.Bloco.TERRA, &"bloco_tabua": Mundo.Bloco.TABUA, &"pedra": Mundo.Bloco.PEDRA, &"tijolo_pedra": Mundo.Bloco.TIJOLO}
@@ -28,7 +26,7 @@ const SOLTOS := {&"terra": Mundo.Bloco.TERRA, &"bloco_tabua": Mundo.Bloco.TABUA,
 var mundo: Mundo
 var mao: StringName = &""  # id do item na mão
 var _bloco := Vector3i(-1, -1, -1)
-var _dano := 0
+var _dano := 0.0  # do bloco: 1 = quebrou
 var _ultimo := 0.0
 
 # forca: quanto vale o golpe de luta, em dano e empurrão.
@@ -70,21 +68,19 @@ func _golpear_bloco(p: Vector3i, face: Vector3i, item: StringName) -> String:
 	var em_cima: Variant = mundo.ocupados.get(p + Vector3i.UP)
 	if em_cima != null and not (em_cima is Estrutura and em_cima.giro >= 4):  # tocha de parede não atrapalha
 		return "Tem coisa em cima"
-	var info := Dados.item(item)
-	var picareta: int = info.get("tier", 0) if info.get("tool", "") == "pick" else 0
-	if picareta < BLOCOS[id][3]:
-		return "Precisa de " + Dados.nome(StringName("picareta%d" % BLOCOS[id][3])).to_lower()
+	var golpes := Regua.golpes(BLOCOS[id][0], item)
+	if golpes == 0:
+		return Regua.precisa(BLOCOS[id][0])
 	if p != _bloco or Jogo.tempo - _ultimo >= RECUPERA_S:
-		_dano = 0
+		_dano = 0.0
 	_bloco = p
 	_ultimo = Jogo.tempo
-	var na_pedra := id == Mundo.Bloco.PEDRA or id == Mundo.Bloco.RUINA
-	_dano += DANO_NA_PEDRA[picareta] if na_pedra else ObjetoMundo.DANO[picareta]
-	var quebrou: bool = _dano >= BLOCOS[id][0]
+	_dano += 1.0 / golpes
+	var quebrou := _dano > 0.999
 	Lascas.do_bloco(mundo, id, meio + Vector3(face) * (0.35 if quebrou else 0.52), Vector3(face), quebrou)
 	Sons.golpe(_som(id), meio, quebrou)
 	if quebrou:
-		_dano = 0
+		_dano = 0.0
 		mundo.definir_bloco(p, Mundo.Bloco.AR)
 		if BLOCOS[id][2] > 0:
 			Jogo.drops.soltar(BLOCOS[id][1], BLOCOS[id][2], Vector3(p) + Vector3(0.5, 0.3, 0.5))
@@ -105,9 +101,9 @@ func vida_restante(alvo: Dictionary) -> float:
 		return alvo["bicho"].vida / alvo["bicho"].vida_cheia()
 	if alvo["objeto"] != null:
 		return (alvo["objeto"] as ObjetoMundo).vida_restante()
-	if alvo["bloco"] != _bloco or _dano == 0 or Jogo.tempo - _ultimo >= RECUPERA_S:
+	if alvo["bloco"] != _bloco or _dano == 0.0 or Jogo.tempo - _ultimo >= RECUPERA_S:
 		return 1.0
-	return 1.0 - float(_dano) / BLOCOS[mundo.bloco(_bloco)][0]
+	return 1.0 - _dano
 
 func colocar(alvo: Dictionary, quem: Jogador = null) -> String:
 	var autor := quem if quem != null else Jogo.jogador
