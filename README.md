@@ -24,6 +24,8 @@ Feito em [Godot](https://godotengine.org) 4.7, com GDScript tipado e sem plugins
 | **Sua casa, do seu jeito.** Bloco por bloco: o pilar, a viga e o telhado inclinado nascem sozinhos, em qualquer planta. | **Mar aberto.** Outras ilhas pra alcançar remando. |
 | ![Uma aranha roxa de meias laranja descendo da copa por um fio, com a mancha vermelha no chão onde vai cair](docs/fotos/aranha.jpg) | ![O sapo gigante no brejo, com a língua esticada pra cima do boneco](docs/fotos/sapo.jpg) |
 | **A mata tem dona.** A aranha mora na copa. O casulo branco diz em que árvore, e a mancha no chão, onde ela vai cair. | **O pântano também.** O sapo gigante puxa com a língua. Um passo pro lado, ou o escudo na hora certa. |
+| ![Um morcego azul de asas vermelhas e olhos amarelos, de asas abertas na caverna escura, com o ponto de exclamação do aviso](docs/fotos/morcego.jpg) | ![Uma pedra com cobre que abre dois olhos no escuro, e o golem de pé ao lado, com as duas mãos erguidas](docs/fotos/golem.jpg) |
+| **Quem mora no teto.** O morcego vem pela luz que você carrega. Um passo pro lado no mergulho, ou apague o lampião. | **Nem toda pedra é pedra.** O golem finge ser minério. Espada só arranha: aqui a picareta é a arma. |
 | ![A mata fechada](docs/fotos/mata.jpg) | ![A serra coberta de neve](docs/fotos/serra.jpg) |
 | **Mata, pântano e campo,** em ilhas geradas por semente, com lobo, javali, cervo, coelho e quem mora em cada canto. | **A serra,** onde o frio cobra um casaco. |
 
