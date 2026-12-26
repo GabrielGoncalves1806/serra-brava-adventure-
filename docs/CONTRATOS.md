@@ -179,7 +179,7 @@ O que o bicho sabe de gente. Só vê e ouve; nunca adivinha.
 Inimigo novo = o campo `olho` na linha dele em `ESPECIES` (os campos estão no topo de `atencao.gd`), com `de_noite` pro que muda no escuro. O `_decidir()` de `Animal` já usa: calmo, chama `_passear()`; bravo, `_investir()`. Troque só esses dois.
 Ganchos: `repara()` (0 a 1, o quanto enxerga agora), `briga_em(p)` (aceita brigar com quem está ali?), `sossegar(de)` (desistiu).
 Cada fase tem a sua pose, em `Animal.JEITOS`: `alerta`, `ameaca` (cresce com `raiva`) e `procura`, desenhadas em `pose_de_bicho.gd`. Pose nova = um `_nome(raiva)` lá. O som da ameaça é o `som` do `olho`. `OlhosNoEscuro` é o brilho do olho do lobo que te olha.
-Encara pelo menos `ENCARA_S` antes de atacar, a não ser que apanhe. Quem vê conta pro `bando` até 14 m. Olha a cada `OLHA_A_CADA`, cada um num quadro.
+Encara pelo menos `ENCARA_S` antes de atacar, a não ser que apanhe. Quem não andou na direção dele não o provoca, se `insiste` for 0. Quem vê conta pro `bando` até 14 m. Olha a cada `OLHA_A_CADA`, cada um num quadro.
 
 ## Ataque (`sistemas/ataque.gd`, RefCounted), em `Animal.ataque`
 O golpe do bicho: avisa, bate, descansa. Dano em gente só sai daqui, nunca direto por `ferir`.
