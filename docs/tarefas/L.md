@@ -487,3 +487,20 @@ Fazer:
 Pronto quando: os testes passam.
 Na mão: ponha cobre e madeira numa fornalha sem fio e espere 4 s.
 Não fazer: tela nova, melhoramento, carvão na caverna, partida antiga.
+
+## L32 A tela da fornalha, com os lugares
+Do mesmo pedido: "fornalha deveria ter os slots ao invés de interface de craft". A referência dele é o Minecraft.
+Ler: CONTRATOS §Maquina, §Tamanhos, §Pessoa e Pedidos, §Toque.
+Teste: `tests/test_tela_fornalha.gd`, `tests/test_mochila_no_dedo.gd`
+Pode mexer: `scripts/ui/painel_fornalha.gd`, `scripts/ui/tela_maquina.gd`, `scripts/ui/oficina.gd`, `scripts/jogador/interacao.gd`, `scripts/nucleo/pedidos.gd`, `scripts/sistemas/maquina.gd`
+Fazer:
+- Fundir (dois lugares, por causa do bronze), Fogo embaixo e Pronto do lado, com a seta enchendo e a chama baixando. A elétrica não tem Fogo: no lugar, um raio aceso quando tem energia.
+- Chegou mais coisa diferente pela esteira do que cabe? Aparece mais um lugar. Nada fica escondido.
+- Cada lugar só aceita o que é dele, e o que não serve fica na ponta do mouse. Madeira vale nos dois: em Fundir vira carvão.
+- Shift + clique na mochila: na comum, o que queima vai pro Fogo; o resto vai pra Fundir.
+- Com a tela de uma máquina aberta o mundo continua parado, mas a fábrica anda: dá pra ver o lingote sair.
+- O recado diz o que está fundindo, ou o que falta.
+- Sai o botão "Fundir à mão". No celular, os tamanhos da L28.
+Pronto quando: os testes passam e as fotos nos dois modos de toque e no PC estão boas.
+Na mão: funda três cobres com uma madeira e depois um bronze, no PC e no celular.
+Não fazer: melhoramento, carvão na caverna.

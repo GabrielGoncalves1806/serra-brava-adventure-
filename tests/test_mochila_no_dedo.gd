@@ -87,6 +87,9 @@ func test_tudo_do_tamanho_do_dedo_e_dentro_da_tela() -> bool:
 			_ao_lado(&"mesa_pedreiro")
 		var bau := _ao_lado(&"bau", 4)
 		var maquina := _ao_lado(&"fornalha", 6)
+		for id: StringName in [&"cobre", &"estanho", &"ferro", &"lingote_cobre", &"madeira", &"carvao"]:  # o pior caso: a esteira trouxe de tudo
+			Jogo.fabrica.peca(maquina).inserir(id, 9)
+		var eletrica := _ao_lado(&"fornalha_eletrica", 8)
 		Jogo.progressao.marcar("pagina:1")
 		Jogo.concluidos = Dados.objetivos().map(func(o: Dictionary) -> String: return o["id"])  # todas as receitas, com os avisos compridos
 		p.mochila.abrir()
@@ -96,7 +99,7 @@ func test_tudo_do_tamanho_do_dedo_e_dentro_da_tela() -> bool:
 			await _quadros(4)
 			certo = _confere("%s aba %d" % [tela, aba], p.mochila) and certo
 		p.mochila.fechar()
-		for e: Estrutura in [bau, maquina]:
+		for e: Estrutura in [bau, maquina, eletrica]:
 			p.tela_maquina.abrir(e)
 			await _quadros(4)
 			certo = _confere("%s %s" % [tela, e.tipo], p.tela_maquina) and certo
