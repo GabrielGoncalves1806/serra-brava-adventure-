@@ -108,3 +108,16 @@ Fazer:
 - Na mão, no chão e no ícone, as folhas ficam presas no caixilho por dobradiças, em vez de soltas na frente dele.
 Pronto quando: o teste passa, e nas fotos nada flutua nem tapa a porta.
 Não fazer: mudar a janela no meio da parede.
+
+## W10 A planta da dungeon, e a prova de que ela sempre se termina
+O pedido do dono: "dungeons, com salas que o player vai explorando, um boss no final, tipo zelda, pega uma chave abre a porta de uma sala, enfrenta uns inimigo, acha uma sala central com uma porta grande por exemplo que pede uma chave mestre". Da W10 em diante, o alicerce de todas elas, provado numa de prova que não aparece no jogo.
+Ler: CONTRATOS §Pastas, §Gerador.
+Teste: `tests/test_planta.gd`, `tests/resolvedor.gd`
+Pode mexer: `data/masmorras.json`, `data/salas.json`, `scripts/mundo/planta.gd`, `scripts/nucleo/Dados.gd`, `docs/CONTRATOS.md`
+Fazer:
+- O plano, só conta: salas numa grade, a sala central com a porta grande de frente pra quem chega, os galhos com chave, porta trancada e a chave mestra no fim do último, e um atalho que se abre por dentro.
+- Chave pequena serve em qualquer porta trancada, e a pessoa nunca fica presa, abrindo na ordem que quiser.
+- A dungeon é uma linha em `data/masmorras.json`; o recheio de cada sala é um desenho em letras em `data/salas.json`.
+- A planta inteira vai e volta no save: mexer no gerador depois não muda a dungeon de quem já tem uma.
+Pronto quando: o teste passa em 700 sementes.
+Não fazer: bloco, porta, bicho, tela.
