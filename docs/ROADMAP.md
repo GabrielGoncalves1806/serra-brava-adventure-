@@ -162,6 +162,7 @@ O que está decidido está na tabela "Decisões do dono". O que vem com "sugest�
 - [x] (E1) Cinco ruínas pela ilha, com baú e página do diário. **Falta o teste na mão do dono.**
 - [x] (E2) Diário: leitura e aba na mochila. Texto aprovado pelo dono em 25/12/2026.
 - [ ] Mina antiga, Fábrica abandonada, Laboratório do futuro.
+- [x] (W10 a W18) O alicerce das dungeons (pedido dele em 26/12/2026: "ruinas quero dungeons, com salas que o player vai explorando, um boss no final, tipo zelda"): salas que mudam a cada ilha, porta com chave, sala que tranca na briga, porta grande com chave mestra, atalho, pedra que não quebra até o chefe cair, chefe que só apanha com o olho aberto, e altar que chama ele de novo atrás do drop raro. De cima, a sala se abre. **Ainda não aparece no jogo:** a primeira que se joga é a mina antiga. **Falta a medida no celular.**
 - [ ] O prêmio de cada dungeon (**adiado pelo dono**; as peças do portal estão suspensas). Sugestão: aprender uma máquina nova em cada. Mina: broca que minera sozinha. Fábrica: máquina que monta peças. Laboratório: máquina que acelera o tempo em volta.
 - [ ] Virada do tempo.
 
