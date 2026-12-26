@@ -85,6 +85,9 @@ func _ready() -> void:
 	Jogo.tocas = Tocas.new()
 	Jogo.tocas.montar(visao.mundo, objetos)
 	add_child(Jogo.tocas)
+	Jogo.masmorras = Masmorras.new()
+	Jogo.masmorras.montar(visao.mundo)
+	add_child(Jogo.masmorras)
 	Jogo.barcos = Barcos.new()  # depois do jogador: o save dele diz quem está dentro
 	Jogo.barcos.montar(visao.mundo)
 	add_child(Jogo.barcos)
@@ -98,6 +101,7 @@ func _ready() -> void:
 	add_child(Jogo.arquipelago)
 	Jogo.arquipelago.chegou.connect(grutas.somar)
 	Jogo.arquipelago.chegou.connect(Jogo.tocas.somar)
+	Jogo.arquipelago.chegou.connect(Jogo.masmorras.somar)
 	Jogo.sono = Sono.new()
 	add_child(Jogo.sono)
 	ao_longe = Horizonte.new()
@@ -189,6 +193,7 @@ func _exit_tree() -> void:
 	Jogo.fauna = null
 	Jogo.covil = null
 	Jogo.tocas = null
+	Jogo.masmorras = null
 	Jogo.barcos = null
 	Jogo.caidos = null
 	Jogo.arquipelago = null

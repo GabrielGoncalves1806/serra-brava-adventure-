@@ -15,6 +15,7 @@ var mapa: Mapa
 var pomar: Pomar
 var covil: Covil
 var tocas: Tocas
+var masmorras: Masmorras
 var barcos: Barcos
 var caidos: Caidos
 var arquipelago: Arquipelago

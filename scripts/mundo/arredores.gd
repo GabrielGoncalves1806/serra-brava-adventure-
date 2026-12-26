@@ -63,6 +63,17 @@ func trocar(i: int, p: Vector3i, id: int) -> bool:
 	_nasceu.erase(i)
 	return false
 
+# Troca como nasceu. O que alguém já mudou ali fica.
+func assentar(i: int, p: Vector3i, id: int) -> void:
+	var c := Mundo.pedaco(p.x, p.z)
+	if not _trechos.has(c):
+		abrir(c)
+	if _nasceu.has(i):
+		_nasceu[i] = id
+		return
+	var t: Trecho = _trechos[c]
+	t.blocos[t.indice(p)] = id
+
 # Tudo como nasceu.
 func desfazer() -> void:
 	for i: int in _nasceu:

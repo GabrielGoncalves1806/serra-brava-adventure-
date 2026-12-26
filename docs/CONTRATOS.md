@@ -88,6 +88,8 @@ O mundo tem 1280 x 1280, com a ilha de casa no meio. **Ela vai de 0 a 255 em x e
     func nasceu(x: int, z: int) -> int      # y do bloco de cima quando a ilha nasceu; 0 = água
     func topo_da_luz(x: int, z: int) -> int # até onde a luz do dia desce agora
     func por_terra(t: Trecho) -> void       # uma ilha nova
+    func assentar(novos: Dictionary) -> void   # célula -> Bloco que passa a valer como se a ilha tivesse nascido assim
+    func selado(p: Vector3i) -> bool        # ninguém quebra, põe nem molha: é de uma dungeon com o chefe vivo
     func tem_coisa(p: Vector3i) -> bool     # algo fincado ali, mesmo que esteja longe e fora de `ocupados`
     func barra_mesmo_longe(p: Vector3i) -> bool   # o `barra` pra quem pergunta de longe (covil, água)
     func bloco(p: Vector3i) -> int          # fora do mundo = AR; y < 0 = PEDRA
@@ -231,6 +233,17 @@ Só conta. Uma grade de casas de 14 × 14 blocos; a sala tem 1 casa, a central e
     func salvar() -> Dictionary; static func ler(d) -> Planta   # inteira: mudar o gerador não muda a dungeon de quem já tem
 **Dungeon nova** = uma entrada em `data/masmorras.json`: `nome`; `chaves` (as pequenas; há um galho a mais que elas); `galho` [de, até] salas; `largo` (casas); `longe` (no mínimo tantas portas da mestra ao centro); `tipos` (peso de cada tipo nas salas do meio); `guarda` (que tipos guardam cada chave); `inimigos` (por galho, os bandos que podem sair); `bau` (o que tem em cada um); `chefe` (a espécie); `altar`. `fora_do_jogo` = só pra teste.
 **Sala nova** = um desenho em `data/salas.json`, 11 × 11 ou 25 × 25, com o meio de cada lado livre: `.` chão, `#` parede até o teto, `o` bloco baixo, `T` tocha (até 2), `C` onde a chave aparece, `B` baú, `A` alavanca, `i` inimigo, `L` altar, `X` chefe.
+
+## Alvenaria (`mundo/alvenaria.gd`), Lote (`mundo/lote.gd`), Masmorra (`sistemas/masmorra.gd`) e Masmorras (`sistemas/masmorras.gd`, em `Jogo.masmorras`); `tests/test_alvenaria.gd` e `tests/test_lote.gd` seguram
+    Alvenaria.new(planta, degraus)    # blocos: célula -> Bloco e pecas: [{o_que (a letra), onde, sala}], contando do canto da casa (0, 0); y 0 = onde se pisa. Só conta
+    static func miolo(planta, sala) -> AABB; static func vao(porta) -> AABB; static func pe_da_escada(planta) -> Vector3i
+    Lote.new(mundo, janela: Rect2i); proibir(p); achar(planta, nota: Callable) -> Dictionary   # {canto, giro, desce} do melhor lugar, ou {}; nota recebe um desses e devolve o quanto ele serve
+    Masmorras: lista; nova(id, janela, nota) -> Masmorra   # acha lugar e põe; null = não coube. É por aqui que uma dungeon entra no jogo (uns 2 s no Mac)
+          func procurar(id, janela, nota) -> Array   # [planta, lugar], sem pôr nada
+          func lote(janela) -> Lote     # já sem o que é de alguém: bloco mexido, construção, planta, corpo, item, barco, gente, covil e outra dungeon
+          func por(planta, lugar) -> Masmorra; func em(p: Vector3i) -> Masmorra; func selado(p) -> bool
+    Masmorra: planta; canto; giro; desce; pecas; caixa; no_mundo(local) -> Vector3i; daqui(p) -> Vector3i; sala_em(p: Vector3) -> int; miolo(sala) -> AABB; dela(p) -> bool; porta_de_fora() -> Vector3i
+Só entra em rocha inteira: nunca corta caverna, nem fica a menos de `Lote.FOLGA` do que é de alguém. A pedra dela entra por `Mundo.assentar(novos)`, que troca **como a ilha nasceu**: não vai pras `diferencas`, e o que alguém mudou continua por cima. No save, em `masmorras`, vão a planta inteira e o lugar, contado de `Mundo.MEIO`; quem põe de volta é `preparar`, antes de o mundo abrir. Sem nenhuma dungeon, o save sai igual ao de antes. Numa ilha que ainda não foi levantada, ela espera a ilha chegar.
 
 ## MalhaChunk (`mundo/malha_chunk.gd`)
     static func construir(mundo: Mundo, c: Vector3i, tetos := PackedByteArray(), funda: Malha = null) -> ArrayMesh   # só faces expostas; null se vazio

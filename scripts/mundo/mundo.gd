@@ -36,7 +36,9 @@ var topo := PackedByteArray()    # Terreno.topo da ilha de casa: y do bloco de c
 var ausente := Callable()        # (célula) -> tipo do que nasceu ali e não está montado, por estar longe, ou "". Quem sabe é o Objetos
 var fora := Arredores.new()      # o resto do mundo
 var mexidas: Dictionary = {}     # Vector2i da coluna -> true: nela o topo de quando nasceu já não vale
+var selo := Callable()           # (célula) -> true onde ninguém quebra, põe nem molha. Quem sabe é o Masmorras
 var _base := PackedByteArray()
+var _abertas: Dictionary = {}    # colunas em que uma dungeon abriu o chão: Vector2i -> true
 
 func _init() -> void:
 	_base.resize(CASA)
@@ -52,6 +54,7 @@ func iniciar(gerado: PackedByteArray, novo_rio := {}, novos_biomas := PackedByte
 	topo = novo_topo
 	fora.limpar()
 	mexidas.clear()
+	_abertas.clear()
 	_base = gerado
 	blocos = gerado.duplicate()
 	diferencas.clear()
@@ -62,6 +65,25 @@ func por_terra(t: Trecho) -> void:
 	fora.por(t)
 	if not t.rio.is_empty():
 		rio = rio.merged(t.rio)
+
+# Pedra que passa a valer como se a ilha tivesse nascido com ela: não vai pro save, e o que alguém já mudou ali continua por cima. célula -> Bloco
+func assentar(novos: Dictionary) -> void:
+	for p: Vector3i in novos:
+		if not dentro(p):
+			continue
+		var i := indice(p)
+		if i >= CASA:
+			fora.assentar(i, p, novos[p])
+		else:
+			_base[i] = novos[p]
+			if not diferencas.has(i):
+				blocos[i] = novos[p]
+		if novos[p] == Bloco.AR and p.y >= nasceu(p.x, p.z):
+			_abertas[Vector2i(p.x, p.z)] = true
+	mexidas.merge(_abertas)
+
+func selado(p: Vector3i) -> bool:
+	return selo.is_valid() and selo.call(p)
 
 static func dentro(p: Vector3i) -> bool:
 	return p.y >= 0 and p.y < TAM.y and p.x >= DE and p.x < ATE and p.z >= DE and p.z < ATE
@@ -337,7 +359,7 @@ func carregar(d: Dictionary) -> void:
 	fora.desfazer()
 	diferencas.clear()
 	corrente.clear()
-	mexidas.clear()
+	mexidas = _abertas.duplicate()
 	var lista: Array = d.get("diferencas", [])
 	for k in range(0, lista.size() - 1, 2):
 		var i := int(lista[k])

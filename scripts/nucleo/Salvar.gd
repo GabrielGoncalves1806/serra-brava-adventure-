@@ -105,6 +105,8 @@ func carregar() -> bool:
 			_copiar_como_estava(".mapa_pequeno")
 	if Jogo.arquipelago != null:
 		Jogo.arquipelago.preparar(d["sistemas"])
+	if Jogo.masmorras != null:
+		Jogo.masmorras.preparar(d["sistemas"])
 	for no in get_tree().get_nodes_in_group("persistente"):
 		no.carregar(d["sistemas"].get(String(no.id_save()), {}))
 	return true

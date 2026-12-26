@@ -1,0 +1,108 @@
+extends Node3D
+class_name Masmorras
+# As dungeons do mundo. Quem põe uma nova chama `por`; as que já existem voltam do save, com a mesma planta, no mesmo lugar.
+# Sem nenhuma, não entra no save: a partida grava igual a antes de elas existirem.
+
+const OUTRAS_PLANTAS := 6
+
+var lista: Array[Masmorra] = []
+var _mundo: Mundo
+
+func montar(mundo: Mundo) -> void:
+	_mundo = mundo
+	mundo.selo = selado
+
+# Uma nova, no melhor lugar deste pedaço do mundo. Se a planta não couber, tenta outras. nota: ver Lote.achar. null = não coube em lugar nenhum.
+func nova(id: String, janela: Rect2i, nota: Callable) -> Masmorra:
+	var onde := procurar(id, janela, nota)
+	return por(onde[0], onde[1]) if not onde.is_empty() else null
+
+# [planta, lugar], sem pôr nada; [] = não coube.
+func procurar(id: String, janela: Rect2i, nota: Callable) -> Array:
+	var terreno := lote(janela)
+	for vez in OUTRAS_PLANTAS:
+		var planta := Planta.gerar(id, Jogo.semente, vez)
+		var lugar := terreno.achar(planta, nota)
+		if not lugar.is_empty():
+			return [planta, lugar]
+	return []
+
+# Uma nova, em lugar que o Lote achou. Refaz o desenho do chão em volta.
+func por(planta: Planta, lugar: Dictionary) -> Masmorra:
+	var m := _acrescentar(planta, lugar)
+	_mundo.recarregado.emit()
+	return m
+
+func _acrescentar(planta: Planta, lugar: Dictionary) -> Masmorra:
+	var m := Masmorra.new()
+	m.montar(_mundo, planta, lugar)
+	if _tem_terra(m):
+		m.assentar()
+	lista.append(m)
+	add_child(m)
+	add_to_group("persistente")
+	return m
+
+# Este pedaço do mundo, sem o que é de alguém: bloco mexido, construção, planta, corpo, coisa no chão, barco, gente. Nem as outras dungeons e o covil.
+func lote(janela: Rect2i) -> Lote:
+	var l := Lote.new(_mundo, janela)
+	for i: int in _mundo.diferencas:
+		l.proibir(Mundo.lugar(i))
+	for e: Estrutura in Jogo.construcao.todas() if Jogo.construcao != null else []:
+		for c in e.celulas():
+			l.proibir(c)
+	var pontos: Array[Vector3] = []
+	for quem: Pessoa in Jogo.pessoas:
+		pontos.append(quem.corpo.position)
+	for no: Node3D in (Jogo.caidos.lista if Jogo.caidos != null else []) + (Jogo.barcos.lista if Jogo.barcos != null else []) + (Jogo.drops.get_children() if Jogo.drops != null else []):
+		pontos.append(no.position)
+	if Jogo.covil != null and Jogo.covil.lugar != Vector3.INF:
+		pontos.append(Jogo.covil.lugar)
+	for p in pontos:
+		l.proibir(Vector3i(p.floor()))
+	for pe: Array in Jogo.pomar.salvar().get("lista", []) if Jogo.pomar != null else []:
+		l.proibir(Vector3i(int(pe[1]) + Mundo.MEIO, int(pe[2]), int(pe[3]) + Mundo.MEIO))
+	for m in lista:
+		var c := m.caixa.grow(Lote.FOLGA)
+		for x in range(int(c.position.x), int(c.end.x), Lote.FOLGA):
+			for z in range(int(c.position.z), int(c.end.z), Lote.FOLGA):
+				for y in range(int(c.position.y), int(c.end.y), Lote.FOLGA):
+					l.proibir(Vector3i(x, y, z))
+	return l
+
+# A que é dona desta célula, ou null.
+func em(p: Vector3i) -> Masmorra:
+	for m in lista:
+		if m.dela(p):
+			return m
+	return null
+
+# A ilha dela já foi levantada?
+func _tem_terra(m: Masmorra) -> bool:
+	var id: String = Ilhas.em(Vector3(m.canto)).get("id", "")
+	return id in ["", "casa"] or Jogo.arquipelago == null or Jogo.arquipelago.prontas.has(id)
+
+# Chegou uma ilha: as dungeons de lá vão junto.
+func somar(_ilha: Ilha) -> void:
+	for m in lista:
+		if m.pecas.is_empty() and _tem_terra(m):
+			m.assentar()
+
+func selado(p: Vector3i) -> bool:
+	return em(p) != null
+
+# Antes de o mundo abrir a partida: a pedra delas faz parte da ilha, e o que mudou nela vem por cima.
+func preparar(sistemas: Dictionary) -> void:
+	for d: Dictionary in sistemas.get("masmorras", {}).get("lista", []):
+		var lugar := Masmorra.lugar_do_save(d)
+		if not lista.any(func(m: Masmorra) -> bool: return m.canto == lugar["canto"]):
+			_acrescentar(Planta.ler(d["planta"]), lugar)
+
+func id_save() -> StringName:
+	return &"masmorras"
+
+func salvar() -> Dictionary:
+	return {"lista": lista.map(func(m: Masmorra) -> Dictionary: return m.salvar())}
+
+func carregar(_d: Dictionary) -> void:
+	pass
