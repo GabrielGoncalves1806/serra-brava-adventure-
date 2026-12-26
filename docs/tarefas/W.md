@@ -331,3 +331,17 @@ Fazer:
 - O `com.serrabrava.jogo` não muda: é ele que guarda a partida no celular.
 Pronto quando: o teste passa, e por cima da versão de antes, no Mac e no Android, a mesma partida abre inteira.
 Não fazer: logo desenhado, mudar pasta de lugar, trocar o nome do arquivo do APK.
+
+## W29 A capa: três lutas com o ogro, e o nome feito do próprio lugar
+O nome era texto comum e a imagem, um boneco parado de costas. O dono viu três propostas e escolheu "as 3 cenas alternando, com a logo do C".
+Teste: `tests/test_capa.gd`
+Pode mexer: `scripts/ui/capa.gd`, `scripts/ui/capa.gd.uid`, `scripts/ui/menu.gd`, `assets/menu.jpg`, `assets/menu.jpg.import`, `assets/capa/`, `referencia/modelos/logo.json`, `README.md`
+Fazer:
+- Três imagens da mesma briga: manhã com neve, fim de tarde com o pulo na frente do sol, noite com fogo. O lado esquerdo fica calmo, pros botões.
+- O nome é um desenho nosso, letra por letra, em peças: o V é um vale com o sol, os A são picos com neve, o L, o B e o R são barranco com grama e janela acesa. Uma versão de luz pra cada cena, com as mesmas peças. A receita fica em `referencia/modelos/logo.json`.
+- Trocam sozinhas a cada 11 s, na ordem do dia, com passagem suave. Cada vez que o menu se abre, começa pela seguinte à da última vez.
+- A troca não mexe em botão, foco nem texto que se está escrevendo. A imagem seguinte é lida em paralelo, pouco antes, e a que passou sai da memória.
+- Nas opções, que ocupam a tela toda, o logo encolhe pro tamanho que o texto tinha.
+- O README abre com a do fim de tarde.
+Pronto quando: o teste passa; nas fotos das quatro páginas, no PC e a 1600 x 720, nada fica tapado nem fora da tela; o menu abre no mesmo tempo de antes e o APK cresce menos de 3 MB.
+Não fazer: animar o logo, trocar o ícone do app, baixar fonte ou imagem, opção pra desligar.
