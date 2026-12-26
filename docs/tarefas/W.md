@@ -214,3 +214,14 @@ Fazer:
 - O contrato diz que sala publicada não se edita: a dungeon salva guarda o nome do desenho.
 Pronto quando: o teste passa.
 Não fazer: inimigo que volta depois de uns dias.
+
+## W19 As salas vivas divididas, e o nome do chefe fora da borda
+Da W19 em diante, a primeira dungeon que se joga: a mina antiga.
+Ler: CONTRATOS §SalasVivas.
+Teste: `tests/test_salas_vivas.gd`
+Pode mexer: `scripts/sistemas/salas_vivas.gd`, `scripts/sistemas/recheio.gd`, `scripts/sistemas/recheio.gd.uid`, `scripts/sistemas/moradores.gd`, `scripts/sistemas/moradores.gd.uid`, `scripts/ui/barra_de_luta.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Pôr portas e móveis vai pro `Recheio`, e quem mora em cada sala, pro `Moradores`. Nada muda pra quem joga.
+- Na `BarraDeLuta`, o nome do chefe não encosta mais na borda que acende quando o ponto fraco abre.
+Pronto quando: os testes da dungeon passam.
+Não fazer: letra, sala ou regra nova.
