@@ -100,7 +100,7 @@ func _certo(partes: Array) -> bool:
 func test_segura_puxa_e_soltar_atira() -> bool:
 	var certo := []
 	await _abrir()
-	for caso: Array in [[0.05, 0, 0.0], [0.45, 1, 0.5], [0.95, 1, 1.0], [3.0, 1, 1.0]]:
+	for caso: Array in [[0.05, 0, 0.0], [0.5, 1, 0.5], [1.05, 1, 1.0], [3.0, 1, 1.0]]:
 		await _de_novo()
 		Input.action_press("quebrar")
 		_andar(caso[0])
@@ -129,7 +129,7 @@ func test_uma_de_cada_vez_e_devagar() -> bool:
 			j.inventario.adicionar(&"flecha", 1)
 		passou += DT
 	var por_segundo := tiros / 10.0
-	var certo := [por_segundo > 0.7, por_segundo * 5.0 < Golpe.por_segundo(&"lanca") * 5.0 * 0.7]  # de perto, a lança ganha com folga
+	var certo := [por_segundo > 0.65, por_segundo * 5.0 < Golpe.por_segundo(&"lanca") * 5.0 * 0.7]  # de perto, a lança ganha com folga
 	if not certo[0] or not certo[1]:
 		print(por_segundo, " tiros por segundo")
 	_fechar()
@@ -304,6 +304,19 @@ func test_touch_toque_rapido_nao_atira() -> bool:
 	await _dedo(0, onde, false)
 	await _quadros(12)
 	var certo := [Jogo.flechas.voando().is_empty(), is_equal_approx(a.vida, a.vida_cheia()), j.inventario.contar(&"flecha_cobre") == 4]
+	_fechar()
+	return _certo(certo)
+
+# Levou uma pancada puxando (tarefa L113): começa de novo, sem gastar a flecha e sem ter que soltar o botão.
+func test_pancada_larga_a_puxada() -> bool:
+	await _abrir()
+	Input.action_press("quebrar")
+	_andar(0.8)
+	var antes := j.arco.puxada
+	j.receber({"dano": 9.0}, j.corpo.position + Vector3.BACK)
+	var certo := [antes > 0.7, is_zero_approx(j.arco.puxada), Jogo.flechas.voando().is_empty()]
+	_andar(1.0)
+	certo.append(j.arco.puxada > 0.4 and j.arco.puxada < 0.8 and j.arco.quantas() == 8)
 	_fechar()
 	return _certo(certo)
 

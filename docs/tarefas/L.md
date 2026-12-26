@@ -1536,3 +1536,17 @@ Fazer:
 - Uma quest, "De longe", na aba Terra, depois da "Carne no fogo": fazer o arco e derrubar um cervo com flecha. A aba Luta está cheia, e caçar é o que ele abre primeiro.
 Pronto quando: os testes passam, com a aba inteira na tela, e as fotos da mochila, da ficha e da barra não têm nada cortado.
 Não fazer: mudar as quests que já existem, nem nível no arco.
+
+## L113 De perto e de cima de um pilar, o arco não resolve
+Medido depois da L112: contra o bando de goblins o arco era melhor que a espada de cobre (14 s contra 33, quase sem apanhar), e de cima de um pilar eles caíam sem risco nenhum.
+Ler: CONTRATOS §Arco, §Goblin, §Ataque, §Flechado.
+Teste: `tests/test_flechado.gd`, `tests/test_arco.gd`, `tests/test_ficha.gd`
+Pode mexer: `scripts/jogador/arco.gd`, `scripts/jogador/jogador.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/goblin.gd`, `scripts/sistemas/ogro.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Pancada que passa larga a puxada, sem gastar a flecha: começa de novo.
+- Puxar leva 1 s, e entre um tiro e outro são 0,4 s.
+- Vendo o arco esticado, o bando avança junto, até três de uma vez. De espada na mão, continua um por vez.
+- Ogro flechado vem correndo, e investe com o dobro da pressa.
+- Goblin que leva flecha de quem ele não alcança joga pedra: avisa, 5 de dano, sai da frente quem anda pro lado, e o escudo segura.
+Pronto quando: os testes passam, e na medida o arco perde da espada de cobre contra três lobos e contra o bando, e de cima do pilar se apanha.
+Não fazer: mudar nada de quem briga de espada, lança ou escudo.

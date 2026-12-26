@@ -8,6 +8,7 @@ const ENTRE := 1.25   # s entre um tiro e outro, com a força toda
 
 var p: Principal
 var j: Jogador
+var _levou := 0.0
 
 func _abrir(hora := 170.0) -> void:
 	p = load("res://scenes/principal.tscn").instantiate()
@@ -73,6 +74,7 @@ func _brigar(lista: Array, segundos: float, dano := 0.0, perto := 12.0) -> float
 				a._physics_process(DT)
 		if vivos.any(func(a: Animal) -> bool: return _longe(a) < perto):
 			ali += DT
+		_levou += 100.0 - j.status.vida
 		j.status.vida = 100.0
 	return ali
 
@@ -132,11 +134,11 @@ func test_flecha_do_lado_so_faz_o_calmo_olhar() -> bool:
 	_fechar()
 	return certo
 
-# Em cima de um pilar, ninguém fica embaixo servindo de alvo.
+# Em cima de um pilar, ninguém fica embaixo servindo de alvo. (O goblin fica, e joga pedra: ver abaixo.)
 func test_de_cima_do_pilar_eles_vao_embora() -> bool:
 	var certo := true
 	await _abrir()
-	for especie: String in ["lobo", "javali", "goblin"]:
+	for especie: String in ["lobo", "javali"]:
 		_de_novo()
 		_pilar(4)
 		var bando := [_bicho(especie, 9.0, 0.0, 5), _bicho(especie, 9.0, 0.3, 5)]
@@ -181,3 +183,51 @@ func test_o_ogro_no_chao_continua_vindo() -> bool:
 		print("vida ", a.vida, " de ", antes, ", acertou ", a.ataque.acertos, ", está a ", _longe(a))
 	_fechar()
 	return certo
+
+# O bando não cai de graça de cima de um pilar (tarefa L113): quem sobe leva pedra, e o escudo segura.
+func test_goblin_joga_pedra_em_quem_subiu() -> bool:
+	await _abrir()
+	var tirou := []
+	for escudo: bool in [false, true]:
+		_de_novo()
+		_pilar(4)
+		j.inventario.slots[Inventario.SEGUNDA] = {"id": &"escudo_ferro", "n": 1} if escudo else null
+		j.escudo.erguido = escudo
+		j.escudo._ha = 1.0
+		j.estamina = 1000.0
+		j.camera_rig._yaw = 0.0
+		var bando := [_bicho("goblin", 8.0, 0.0, 5), _bicho("goblin", 8.0, 0.25, 5), _bicho("goblin", 8.0, -0.25, 5)]
+		for a: Animal in bando:
+			a.vida = 1000.0
+		_levou = 0.0
+		_brigar(bando, 20.0, 5.0)
+		tirou.append(_levou)
+	_fechar()
+	var certo: bool = tirou[0] >= 30.0 and tirou[1] < tirou[0] * 0.5
+	if not certo:
+		print("de pedra levou ", tirou[0], ", e com escudo ", tirou[1])
+	return certo
+
+# De arco esticado na cara do bando, eles vão juntos; de espada, um por vez.
+func test_o_bando_avanca_junto_em_quem_puxa_o_arco() -> bool:
+	await _abrir()
+	var juntos := []
+	for puxa: bool in [false, true]:
+		_de_novo()
+		var bando := []
+		for k in 4:
+			bando.append(_bicho("goblin", 6.0, k * TAU / 4.0, 5))
+			bando[k].atencao.ultimo = j.corpo.position
+		bando[0].atencao.enfurecer()
+		var maior := 0
+		for i in 240:
+			j.arco.puxada = 0.8 if puxa else 0.0
+			for a: Goblin in bando:
+				a._physics_process(DT)
+			maior = maxi(maior, bando.filter(func(a: Goblin) -> bool: return a._avanca or a.ataque.armado()).size())
+		juntos.append(maior)
+	_fechar()
+	if juntos[0] != 1 or juntos[1] < 2 or juntos[1] > Goblin.CONTRA_ARCO:
+		print("avançam juntos: ", juntos)
+		return false
+	return true
