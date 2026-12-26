@@ -17,6 +17,7 @@ const ENCARA_S := 1.0        # nunca ataca sem encarar pelo menos isto, a não s
 const SUMIU_S := 2.0        # sem ver, ainda sabe pra onde foi
 const SOSSEGA_S := 3.5      # encarando quem não ameaça, até perder o interesse
 const FARTO_S := 15.0       # depois de desistir, só liga pra quem chega muito perto
+const AMEACA_A_CADA := [1.9, 2.8]  # s entre um rosnado e outro
 const ESCOLTA := 2.5        # m que anda atrás de quem recua, só pra mostrar quem manda
 
 var fase := Fase.CALMO
@@ -31,6 +32,7 @@ var _na_fase := 0.0
 var _sem_ver := 0.0
 var _sossego := 0.0
 var _farto := 0.0
+var _ameaca_em := 0.0
 var _sem_acertar := 0.0
 var _acertos := 0
 var _comecou := Vector3.ZERO  # onde encarou, ou onde a briga começou
@@ -155,6 +157,9 @@ func _encarar(passou: float, longe: float, anda: Vector3, como: Dictionary) -> v
 	else:
 		raiva -= passou * 0.2
 	raiva = clampf(raiva, 0.0, 1.0 if _dono.briga_em(_de) else 0.9)
+	_ameaca_em -= passou
+	if raiva > 0.0 and _ameaca_em <= 0:
+		_ameacar()
 	_sossego = _sossego + passou * (2.0 if vem < -PASSO else 1.0) if raiva <= 0.0 and vem < PASSO else 0.0
 	if raiva >= 1.0 and _na_fase >= ENCARA_S:
 		enfurecer()
@@ -189,11 +194,15 @@ func encarar(espalha := true) -> void:
 	_comecou = _dono.corpo.position
 	if not espalha:
 		return
-	Sons.tocar(olho()["som"], _dono.corpo.position)
+	_ameacar()
 	for outro in _bando():
 		if outro.atencao.fase < Fase.ENCARA:
 			outro.atencao._avisado(ultimo)
 			outro.atencao.encarar(false)
+
+func _ameacar() -> void:
+	_ameaca_em = randf_range(AMEACA_A_CADA[0], AMEACA_A_CADA[1])
+	Sons.tocar(olho()["som"], _dono.corpo.position)
 
 func enfurecer(espalha := true) -> void:
 	_ir(Fase.BRAVO)

@@ -18,17 +18,18 @@ const BANDO_M := 14.0    # de quão longe ainda conta como o mesmo bando brigand
 const UM_A_CADA := 3     # tantos no bando pra cada um que bate ao mesmo tempo
 const RODA_M := 3.9      # a que distância rodeiam os que esperam
 const RODA := 2.3        # m/s
+const JEITOS := {Atencao.Fase.DESCONFIA: "alerta", Atencao.Fase.ENCARA: "ameaca", Atencao.Fase.BRAVO: "", Atencao.Fase.PROCURA: "procura"}
 const PARTES := ["corpo", "cabeca", "perna_1", "perna_2", "perna_3", "perna_4"]
 # passeio e corrida em m/s; arisco = foge do jogador; carne = quantas solta; olho: ver Atencao; golpe: ver Ataque; firme = golpe forte não interrompe o dele
 const ESPECIES := {
 	"coelho": {"arisco": true, "passeio": 1.45, "corrida": 4.2, "carne": 1, "pele": 1, "caixa": Vector3(.45, .6, .65), "pulo": .14},
 	"cervo": {"arisco": true, "passeio": 1.45, "corrida": 5.3, "carne": 2, "pele": 2, "caixa": Vector3(.8, 1.8, 1.4), "pulo": .05},
 	"javali": {"arisco": false, "passeio": 1.15, "corrida": 3.7, "carne": 1, "pele": 1, "caixa": Vector3(.8, 1.05, 1.4), "pulo": .03, "firme": true,
-		"olho": {"ve": 9.0, "abre": 170.0, "ouve": 4.0, "tolera": 4.0, "pavio": 1.5, "larga": 11.0, "persegue": 14.0, "cansa": 12.0, "procura": 2.0, "insiste": 0.0, "som": "bufa"},
+		"olho": {"ve": 9.0, "abre": 170.0, "ouve": 4.0, "tolera": 4.0, "pavio": 1.5, "larga": 11.0, "persegue": 14.0, "cansa": 12.0, "procura": 2.0, "insiste": 0.0, "som": "ronca"},
 		"golpe": {"dano": 7.0, "de": 2.2, "avisa": .8, "bate": .2, "descansa": 1.0, "folga": .3, "alcance": 2.4, "arco": 110.0, "avanca": .9, "jeito": "chifrada", "som": "bufa"}},
 	"lobo": {"arisco": false, "passeio": 1.6, "corrida": 4.6, "cacando": 5.6, "carne": 1, "pele": 2, "caixa": Vector3(.6, 1.15, 1.5), "pulo": .05,
-		"olho": {"ve": 15.0, "abre": 200.0, "ouve": 6.0, "tolera": 7.0, "pavio": 1.5, "larga": 24.0, "persegue": 45.0, "cansa": 40.0, "procura": 7.0, "insiste": 0.0, "cacador": true, "som": "rosna",
-			"de_noite": {"tolera": 9.5, "pavio": 1.1, "insiste": 5.0}},
+		"olho": {"ve": 12.0, "abre": 200.0, "ouve": 5.0, "tolera": 5.5, "pavio": 1.5, "larga": 22.0, "persegue": 45.0, "cansa": 40.0, "procura": 7.0, "insiste": 0.0, "cacador": true, "som": "ameaca",
+			"de_noite": {"ve": 14.0, "tolera": 8.0, "pavio": 1.1, "insiste": 5.0}},
 		"golpe": {"dano": 9.0, "de": 2.6, "avisa": .65, "bate": .18, "descansa": .6, "folga": .6, "alcance": 2.7, "largura": 1.0, "avanca": 1.9, "jeito": "bote", "som": "rosna"}},
 }
 
@@ -40,6 +41,7 @@ var bando := 0
 var lider := false
 var casa := Vector3.INF     # onde mora: passeia até `quintal` metros dela. INF = anda por aí
 var quintal := 12.0
+var jeito := ""             # o que faz calmo, e a pose disso: uma de PoseDeBicho, ou nada
 var foge_de := Vector3.ZERO
 var fauna: Fauna
 var _destino := Vector3.ZERO
@@ -48,6 +50,7 @@ var _brabo := 0.0
 var ataque := Ataque.new(self)
 var _pose := PoseDeBicho.new()
 var _marca: MarcaDeGolpe
+var _olhos: OlhosNoEscuro
 var atencao: Atencao     # null em quem só foge
 var _avanca := false     # é a vez dele de bater
 var _empurrao := 0.0
@@ -95,6 +98,9 @@ func configurar(nova: String, onde: Vector3, da_fauna: Fauna, mundo: Mundo) -> v
 	if dados().has("golpe"):
 		_marca = MarcaDeGolpe.new(caixa_dele.y)
 		add_child(_marca)
+	if especie == "lobo":
+		_olhos = OlhosNoEscuro.new()
+		_partes["cabeca"].add_child(_olhos)
 	if dados().has("olho"):
 		atencao = Atencao.new(self)
 		atencao._olha_em = fauna.sorte.randf() * Atencao.OLHA_A_CADA  # cada um olha num quadro
@@ -152,6 +158,10 @@ func _decidir(dt: float) -> Vector3:
 	var quer: Variant = atencao.passo(dt)
 	return _passear() if quer == null else quer
 
+# O que sabe de gente manda na pose; calmo, vale o jeito da vida dele.
+func _jeito_de_agora() -> String:
+	return JEITOS.get(atencao.fase, jeito) if atencao != null and vida > 0 else jeito
+
 # Quanto ele enxerga agora, de 0 a 1: de cabeça baixa, comendo, repara menos.
 func repara() -> float:
 	return 0.7 if estado == Estado.PASTA else 1.0
@@ -163,6 +173,7 @@ func briga_em(_p: Vector3) -> bool:
 # Desistiu da briga: sai de perto de onde a pessoa estava.
 func sossegar(de: Vector3) -> void:
 	_avanca = false
+	jeito = ""
 	_ir_pra(corpo.position + _longe_de(de).rotated(Vector3.UP, fauna.sorte.randf_range(-0.7, 0.7)) * 6.0)
 	_pensa_em = 4.0
 
@@ -335,10 +346,12 @@ func _process(dt: float) -> void:
 	_modelo.rotation.x = tomba.z
 	_modelo.rotation.z = -tomba.x + sin(_treme * 60.0) * _treme * 0.4
 	_modelo.position.y += sin(_inclina * PI) * 0.12 * _forca
-	_pose.passar(ataque, dt)
+	_pose.passar(ataque, _jeito_de_agora(), atencao.raiva if atencao != null else 0.0, _ritmo, dt)
 	_pose.vestir(_modelo, _partes)
 	if _marca != null:
 		_marca.passar(ataque)
+	if _olhos != null:
+		_olhos.passar(atencao)
 	_piscar(dt)
 
 func _piscar(dt: float) -> void:

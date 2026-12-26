@@ -194,6 +194,18 @@ def rosna(v):
     grave = rouco(s, [[62, 70, 88, 104], [56, 68, 80, 98]][v], [(260, 110, 1), (700, 220, .8), (1700, 500, .35)], .3)
     return borda(np.tanh(2.2 * grave * (1 + .45 * np.sin(2 * np.pi * [27, 24][v] * tempo(s)))) * cresce, .01, .08)
 
+def ameaca(v):
+    """O lobo que te encara: ronco baixo e comprido, que sobe e desce, com a respiração por cima."""
+    s = [1.7, 1.5][v]
+    onda = np.interp(tempo(s), np.linspace(0, s, 7), [[0, .55, .75, .6, .95, .7, 0], [0, .7, .6, .9, .8, .6, 0]][v])
+    grave = rouco(s, [[44, 50, 54, 50, 58, 52], [40, 46, 52, 56, 50, 46]][v], [(190, 90, 1), (520, 180, .6), (1250, 400, .18)], .22)
+    return borda(np.tanh(1.8 * grave * (1 + .35 * np.sin(2 * np.pi * [19, 17][v] * tempo(s)))) * onda, .05, .25)
+
+def ronca(v):
+    """O javali que te encara: grunhido grosso, puxado três vezes."""
+    ronco = lambda s: rouco(s, [50, 64, 52], [(230, 90, 1), (600, 190, .55), (1400, 400, .2)], .45)
+    return soma(1.3, (ronco(.34), 0, .8), (ronco(.3), .42, .7), (ronco(.42), .8, 1))
+
 def bufa(v):
     """O aviso do javali: duas bufadas pelo nariz e a pata raspando a terra."""
     sopro = lambda s: ruido(s, 250, 2600) * np.interp(tempo(s), [0, .03, s], [0, 1, 0]) ** 1.5
@@ -342,7 +354,7 @@ def caverna(v):
 
 
 EFEITOS = {passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2, golpe_folha: 2, vento: 3, lamina: 2, rolar: 2,
-    quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, quebra_folha: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, rosna: 2, bufa: 2, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
+    quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, quebra_folha: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, rosna: 2, ameaca: 2, ronca: 1, bufa: 2, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
     pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1}
 LACOS = [fogo, agua, noite, roda, serra, motor, caverna]
 

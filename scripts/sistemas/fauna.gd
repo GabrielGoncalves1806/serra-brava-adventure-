@@ -75,7 +75,6 @@ func _lobo_da_noite(dt: float) -> void:
 	l.bando = _bandos
 	l.casa = (onde as Vector3).lerp(pessoa, 0.5)  # ronda por aqui, sem saber onde a pessoa está
 	l.quintal = RONDA
-	Sons.tocar("uivo", onde)
 
 # De dia moram na mata e na serra: a matilha já está lá quando alguém chega, longe e fora da vista.
 func _matilha_do_dia(dt: float) -> void:
@@ -151,6 +150,7 @@ func _nascer_bando(especie: String, primeiro: Variant = null) -> void:
 			if a is Lobo:
 				a.casa = primeiro
 				a._cheio = sorte.randf_range(10.0, 60.0)
+				a._uiva_em = Jogo.tempo + sorte.randf_range(8.0, 40.0)
 
 # Distribui os bandos sem aumentar o limite total de bichos.
 func _pessoa_para_nascer() -> Pessoa:

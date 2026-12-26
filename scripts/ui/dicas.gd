@@ -31,6 +31,8 @@ const ROLAR := ["rolar", "C rola pro lado em que tu anda. No começo nada te ace
 const MUDA := ["muda", "Clique direito na terra planta a muda. Em 3 dias ela cresce", "LT na terra planta a muda. Em 3 dias ela cresce",
 	"Mire na terra e toque em Plantar. Em 3 dias a muda cresce", "Toque na terra pra plantar a muda. Em 3 dias ela cresce"]
 const PERIGO := 9.0
+const ENCARADO := "Ele te viu. Recue andando e ele te deixa em paz. Chegar perto ou correr é briga"
+const REPAROU := 24.0  # m
 const NOITE := "Os lobos têm medo de fogo. Fique perto de uma fogueira"
 const CAVERNA := "Minério só tem em caverna. Procure um arco de pedra e leve uma tocha"
 const FORNALHA := "Abra a fornalha: minério em Fundir, madeira ou carvão no Fogo. Ela trabalha sozinha"
@@ -40,6 +42,7 @@ var jogador: Jogador
 var _texto := Jornada.texto("", 21 if Toque.usando else 17, Color.WHITE)
 var _olhar_em := 0.0
 var _comeco := Vector3.INF
+var _me_encaram := false
 
 func _init(dono: Jogador) -> void:
 	jogador = dono
@@ -74,6 +77,8 @@ func _mostrar(dica: String) -> void:
 func _qual() -> String:
 	if _comeco == Vector3.INF:
 		_comeco = jogador.corpo.position
+	if _encarado():
+		return ENCARADO
 	if _bicho_vindo():
 		return _nas_palavras_de(ROLAR)
 	if _de_noite_no_escuro():
@@ -97,6 +102,18 @@ func _ja_plantou() -> bool:
 
 func _nas_palavras_de(p: Array) -> String:
 	return p.back() if Toque.direto() else p[3] if Toque.usando else p[2] if Controle.usando else p[1]
+
+# Até escapar de um bicho sem briga.
+func _encarado() -> bool:
+	if Jogo.fauna == null or Jogo.progressao.feito("dica:encarado"):
+		return false
+	var perto := Jogo.fauna.bichos.filter(func(a: Animal) -> bool: return a.atencao != null and a.corpo.position.distance_to(jogador.corpo.position) < REPAROU)
+	var brigando := perto.any(func(a: Animal) -> bool: return a.atencao.fase == Atencao.Fase.BRAVO)
+	var agora := not brigando and perto.any(func(a: Animal) -> bool: return a.atencao.fase == Atencao.Fase.ENCARA)
+	if _me_encaram and not agora and not brigando:
+		Jogo.progressao.marcar("dica:encarado")
+	_me_encaram = agora
+	return agora
 
 # Até rolar uma vez.
 func _bicho_vindo() -> bool:
