@@ -406,3 +406,16 @@ Fazer:
 Pronto quando: o teste passa e a foto da casa de noite, na Leve, continua boa.
 Na mão: pregue três tochas na casa e troque a qualidade.
 Não fazer: limite de tochas, mexer na luz da mão ou na fogueira.
+
+## L27 Rolar com o dedo em qualquer lugar da lista
+Queixa do dono em 25/12/2026: "o scroll só pega se eu acertar a barra de scroll e não na lista". Reproduzido com dedo de mentira: o cartão da receita, o botão Fabricar, o cartão da jornada e o botão da página seguram o toque (`mouse_filter` padrão), e o arrasto não chega na lista.
+Ler: CONTRATOS §Toque.
+Teste: `tests/test_rolar_lista.gd`
+Pode mexer: `project.godot`, `scripts/ui/cartao_receita.gd`, `scripts/ui/jornada.gd`, `scripts/ui/mochila.gd`, `scripts/ui/menu.gd`, `scripts/ui/tela_opcoes.gd`
+Fazer:
+- Arrastar em cima de cartão, botão ou texto rola: oficina, jornada, diário, partidas do menu e opções.
+- Começou a rolar, o botão embaixo do dedo não vale. Dedo que só treme ainda é toque.
+- Barra de volume: dedo de lado muda o valor, dedo pra cima ou pra baixo rola e o valor fica como estava.
+Pronto quando: o teste passa e a simulação `fabricar` não falha.
+Na mão: no celular, role a oficina começando em cima de um Fabricar.
+Não fazer: mudar tamanho ou lugar de nada.
