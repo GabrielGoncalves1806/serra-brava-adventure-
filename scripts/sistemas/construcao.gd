@@ -74,7 +74,7 @@ func pode_colocar(id: StringName, p: Vector3i, dir := 0) -> String:
 		var dela := em(p + LADOS[dir - 4]) as Peca
 		if dela != null and not dela.prende(p + LADOS[dir - 4]):
 			return "Aqui não tem onde prender"
-		return _celula_livre(p, false) if _mundo.firme(p + LADOS[dir - 4]) else "Precisa de uma parede"
+		return _celula_livre(p, false) if _mundo.apoia(p + LADOS[dir - 4]) else "Precisa de uma parede"
 	var t := Estrutura.tamanho(id, dir)
 	var na_agua: bool = Estrutura.ESTRUTURAS[String(id)].has("na_agua")
 	if Estrutura.ESTRUTURAS[String(id)].has("na_beira") and not LADOS.any(func(d: Vector3i) -> bool: return _tem_agua(p + d)):
@@ -84,7 +84,7 @@ func pode_colocar(id: StringName, p: Vector3i, dir := 0) -> String:
 			var pe := p + Vector3i(x, 0, z)
 			if na_agua and _mundo.correnteza(pe) == Vector3i.ZERO:
 				return "Só gira onde a água corre"
-			if not _mundo.firme(pe + Vector3i.DOWN):
+			if not _mundo.apoia(pe + Vector3i.DOWN):
 				return "Precisa de chão embaixo" if t.x * t.z == 1 else "Precisa de chão plano embaixo dela toda"
 			for y in t.y:
 				var problema := _celula_livre(pe + Vector3i(0, y, 0), na_agua)
@@ -137,7 +137,7 @@ func _erguer(id: StringName, p: Vector3i, dir: int) -> void:
 
 # Tocha e lampião caem quando somem com o que segura eles.
 func _ao_mudar_bloco(p: Vector3i) -> void:
-	if _mundo.firme(p):
+	if _mundo.apoia(p):
 		return
 	for d: Vector3i in LADOS + [Vector3i.UP]:
 		var e := em(p + d)

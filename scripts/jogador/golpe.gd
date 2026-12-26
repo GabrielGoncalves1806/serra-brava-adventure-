@@ -163,6 +163,6 @@ func pegos() -> Array[Animal]:
 
 static func livre(mundo: Mundo, de: Vector3, ate: Vector3) -> bool:
 	for i in range(1, 8):
-		if mundo.firme(Vector3i(de.lerp(ate, i / 8.0).floor())):
+		if mundo.cheio(de.lerp(ate, i / 8.0)):
 			return false
 	return true

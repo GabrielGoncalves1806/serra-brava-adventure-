@@ -109,8 +109,8 @@ func _recuo() -> float:
 	var tras := Basis.from_euler(rotation).z
 	var d := 0.5
 	while mundo != null and d < _longe():
-		var c := Vector3i((position + tras * (d + 0.4)).floor())
-		if mundo.solido(c) if modo == Modo.CIMA else mundo.firme(c):  # de cima a casa se abre, em vez de empurrar a câmera
+		var onde := position + tras * (d + 0.4)
+		if mundo.solido(Vector3i(onde.floor())) if modo == Modo.CIMA else mundo.cheio(onde):  # de cima a casa se abre, em vez de empurrar a câmera
 			return d
 		d += 0.25
 	return _longe()

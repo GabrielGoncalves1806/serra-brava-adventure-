@@ -13,6 +13,7 @@ const JEITOS := {
 	Mundo.Bloco.TIJOLO: {"cores": DE_PEDRA, "larga": 0.3, "fora": 0.05, "pe": 0.26, "alto": 0.18, "cunhal": 0.46},
 }
 const PASSA := 0.06  # quanto a verga e o peitoril passam da moldura
+const _LADO_DA_TELHA := {1: 0, -1: 1, MalhaChunk.LADO: 2, -MalhaChunk.LADO: 3}  # o número do lado em Telhas.LADOS
 enum { SEGUE, ACABA, SOBRA }  # como a ponta de uma peça termina: emenda na do lado, para ali, ou passa por cima da do vão
 
 static var _lados := _virar()  # por face: [pra direita, quanto o índice da janela anda pra lá]
@@ -31,13 +32,18 @@ static func _virar() -> Array:
 static func _em(blocos: PackedByteArray, i: int) -> int:
 	return blocos[i] if i >= 0 and i < blocos.size() else Mundo.Bloco.AR
 
-# A parede continua pra lá? Mesmo material, e com a frente aberta.
+# A parede continua pra lá? Mesmo material, e com a frente aberta. Na empena ela segue até o telhado.
 static func _segue(blocos: PackedByteArray, i: int, pra: int, frente: int, id: int) -> bool:
-	return _em(blocos, i + pra) == id and not MalhaChunk._tapa(_em(blocos, i + pra + frente))
+	if MalhaChunk._tapa(_em(blocos, i + pra + frente)):
+		return false
+	var la := _em(blocos, i + pra)
+	return la == id or la == Formas.TELHA and _em(blocos, i + pra - MalhaChunk.CAMADA) == id and Telhas.empena(Formas.volta(blocos, i + pra), _LADO_DA_TELHA[frente])
 
 # As peças da face k (de lado) do bloco p, que está no índice i da janela.
 static func por(malha: Malha, blocos: PackedByteArray, i: int, p: Vector3i, k: int, id: int) -> void:
 	var frente: int = MalhaChunk.VIZINHO[k]
+	if _em(blocos, i + frente) == Formas.TELHA:  # encoberta pelo telhado
+		return
 	var dir: int = _lados[k][1]
 	var cima := MalhaChunk.CAMADA
 	var sobe := _segue(blocos, i, cima, frente, id)

@@ -38,9 +38,23 @@ Som novo = uma linha em `LISTA` e `assets/sons/<nome>_1.wav` (até `_n`, sortead
 
 ## Blocos
 `enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA, NEVE, LAMA, TABUA, TIJOLO, CARVAO, TRONCO, BARRO, LISA }`
-O número vai no save e no desenho: bloco novo entra no fim, e cabem até 63. De `TABUA` em diante o número é também o da camada em `assets/chao_leve.png` (`referencia/chao_leve.py`). Esse desenho serve às duas pinturas: 18 camadas de 128 × 128, 16 pixels por bloco, que se repetem a cada 8 blocos sem emenda. O alfa diz onde é grama, poça ou floco que brilha. As camadas de minério são a pele dos cristais: quase lisas, com a cor vindo do vértice. A média de cada camada é a cor que se vê de longe e combina com `FolhasDoMapa.CHAO`: não mude uma sem a outra. `./tools/chao.sh lascas|placas|suave|antigo` troca o desenho do jogo. O que a pessoa coloca solto está em `Acoes.SOLTOS` (item -> bloco).
+O número vai no save e no desenho: bloco novo entra no fim, e cabem até 63. Os que não enchem a célula vão de 64 em diante: ver §Formas. De `TABUA` em diante o número é também o da camada em `assets/chao_leve.png` (`referencia/chao_leve.py`). Esse desenho serve às duas pinturas: 18 camadas de 128 × 128, 16 pixels por bloco, que se repetem a cada 8 blocos sem emenda. O alfa diz onde é grama, poça ou floco que brilha. As camadas de minério são a pele dos cristais: quase lisas, com a cor vindo do vértice. A média de cada camada é a cor que se vê de longe e combina com `FolhasDoMapa.CHAO`: não mude uma sem a outra. `./tools/chao.sh lascas|placas|suave|antigo` troca o desenho do jogo. O que a pessoa coloca solto está em `Acoes.SOLTOS` (item -> bloco).
 
 De 14 em diante as camadas são: 14 lisa (viga e cantaria), 15 tijolo de barro, 16 telha, 17 tábua em pé, que é o lado do bloco de tábua. `Formas.pele(id, de_lado)` diz a camada de cada bloco que a pessoa põe; `Formas.de_obra(id)`, se ele só existe porque alguém pôs. `LISA` é a tábua sem viga: a do naufrágio.
+
+## Formas (`mundo/formas.gd`, tudo estático): os blocos que não enchem a célula, de `DE` (64) em diante
+    static func molde(v: PackedByteArray) -> Molde               # o desenho, a partir do canto da célula; roda em outra linha
+    static func caixas(mundo: Mundo, p: Vector3i) -> Array[AABB]  # onde ela é cheia, a partir do canto, de meio em meio metro
+    static func volta(blocos, i) -> PackedByteArray; static func volta_no_mundo(mundo, p)   # os 27 em volta: x + z * 3 + y * 9, com ela no 13
+    static func material(id: int) -> int                         # o bloco de que ela é feita: dureza, lasca, som, mapa
+A forma nunca vai pro save: sai da vizinhança. `Mundo.solido` e `Mundo.barra` respondem pela célula toda; pra saber num ponto, `Mundo.cheio(p: Vector3)`; pra apoiar móvel ou pregar tocha, `Mundo.apoia(c)`.
+`MalhaChunk._tapa(id)`: enche a célula e esconde a face do vizinho?
+
+## Telhas (`mundo/telhas.gd`, tudo estático; `tests/test_telhas.gd` segura)
+    static func lados(v) -> Array                                # o que há de cada lado, na ordem de `LADOS`: ABERTO, IGUAL, PAREDE, SOBE ou DESCE
+    static func jeito(v, l) -> Dictionary                        # {altos, baixos, cantos}: pra onde sobe e pra onde desce
+    static func alto(j, u: float, w: float) -> float             # quanto o telhado subiu nesse ponto da célula
+Telha um degrau acima ou abaixo manda; sem nenhuma, a beira de telhas na mesma altura desce e o miolo fica. A parede de baixo é desenhada até o forro, no material dela.
 
 ## Vigamento (`mundo/vigamento.gd`, tudo estático; `tests/test_vigamento.gd` segura)
 A madeira e a pedra que nascem sozinhas na parede de bloco. A regra é uma: onde a parede acaba, encosta em outra coisa ou muda de material, corre uma peça na beirada da face. Dali saem o pilar da quina e do encontro, a viga do alto e do pé, a moldura do vão e as duas vigas do andar.
@@ -71,7 +85,9 @@ O mundo tem 1280 x 1280, com a ilha de casa no meio. **Ela vai de 0 a 255 em x e
     func solido(p: Vector3i) -> bool        # AR e AGUA não são sólidos
     func barra(p: Vector3i) -> bool         # o corpo não passa: sólido, objeto sólido ou borda do mapa
     func firme(p: Vector3i) -> bool         # sólido ou peça da casa: segura o que se apoia, para o golpe, a câmera e o item que cai
-    func coberto(p: Vector3) -> bool        # tem peça da casa em cima
+    func cheio(p: Vector3) -> bool          # o mesmo num ponto certo: passa por cima do meio bloco
+    func apoia(p: Vector3i) -> bool         # segura móvel e tocha: bloco inteiro ou peça
+    func coberto(p: Vector3) -> bool        # tem peça da casa ou bloco de obra em cima
     var ocupados: Dictionary                # Vector3i -> ObjetoMundo fincado ali, só do que está montado em volta de quem joga; construção e muda estão sempre
     func bioma(p: Vector3) -> int           # Terreno.Bioma
     func fundo(p: Vector3) -> float         # metros de rocha acima; 0 = vê o céu
@@ -223,7 +239,7 @@ Metal novo = uma linha em `JEITOS` (cores, forma e tamanho das peças). Os arran
     func pular() -> void     # no chão, pula; na água, nada pra cima; no ar, nada
     func na_agua() -> bool   # funda o bastante pra nadar
     const CORRENTEZA := 1.3   # m/s que a corrente empurra
-Colisão AABB contra a grade, eixo por eixo; sobe 1 bloco sozinho; gravidade; se nascer ou cair encostado em parede, é empurrado pra fora (nunca fica preso). Jogador e animais usam isto. Sem CharacterBody3D.
+Colisão AABB contra a grade, eixo por eixo; sobe 1 bloco sozinho, e de meio em meio no que não enche a célula (§Formas); gravidade; se nascer ou cair encostado em parede, é empurrado pra fora (nunca fica preso). Jogador e animais usam isto. Sem CharacterBody3D.
 
 ## CameraRig (`jogador/camera_rig.gd`)
     enum Modo { PRIMEIRA, TERCEIRA, CIMA }     # V troca nesta ordem; só na de cima o cursor é solto
@@ -234,7 +250,7 @@ Colisão AABB contra a grade, eixo por eixo; sobe 1 bloco sozinho; gravidade; se
 
 ## Mira (`jogador/mira.gd`)
     func raio(origem: Vector3, dir: Vector3, alcance: float) -> Dictionary
-    # {} ou {bloco: Vector3i, normal: Vector3i, objeto: ObjetoMundo|null}; DDA na grade + objetos
+    # {} ou {bloco: Vector3i, normal: Vector3i, objeto: ObjetoMundo|null}; DDA na grade + objetos. Forma traz também `caixa: AABB`
 Peça da casa conta por célula, como bloco: vem com `objeto` e com `normal`. Os outros objetos vêm com `normal` ZERO.
     var teto: float   # peça daqui pra cima não conta (visão de cima, dentro de casa)
 `Jogador.alvo` tem o mesmo formato e ganha `bicho: Animal` quando há um na frente e ao alcance.

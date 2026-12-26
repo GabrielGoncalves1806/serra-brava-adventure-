@@ -23,6 +23,7 @@ const VIZINHO := [CAMADA, -CAMADA, 1, -1, LADO, -LADO]
 const ABERTO := 64  # somado ao número do bloco sem nada em cima; o shader separa de novo
 const TODOS := [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
 const PONTAS := [0, CHUNK - 1]
+const VAZADAS := -4557430888798830400  # 0xC0 em cada byte: tem número de Formas.DE pra cima entre os oito?
 enum { VAZIA, MISTA, CHEIA }
 
 static var _chao: ShaderMaterial
@@ -98,7 +99,11 @@ static func faces(blocos: PackedByteArray, c: Vector3i, tetos: PackedByteArray, 
 			for dx: int in xs:
 				var i := i0 + dx
 				var id := blocos[i]
-				if not _tapa(id):
+				if id == Mundo.Bloco.AR or id == Mundo.Bloco.AGUA:
+					continue
+				if id >= Formas.DE:
+					var no_escuro := funda != null and tetos[i % CAMADA] - (y + 1) >= Mundo.ESCURO
+					(funda if no_escuro else malha).somar(Formas.molde(Formas.volta(blocos, i)), Transform3D(Basis(), Vector3(x0 + dx, y, z)))
 					continue
 				var x := x0 + dx
 				var p := Vector3i(x, y, z)
@@ -115,7 +120,7 @@ static func faces(blocos: PackedByteArray, c: Vector3i, tetos: PackedByteArray, 
 						continue
 					if not fora:
 						var v := blocos[i + VIZINHO[k]]
-						if v != Mundo.Bloco.AR and v != Mundo.Bloco.AGUA:
+						if v != Mundo.Bloco.AR and v != Mundo.Bloco.AGUA and v < Formas.DE:
 							continue
 					var f: Dictionary = FACES[k]
 					# um tico de diferença por bloco: mais que isso vira listra, porque o desenho passa de um pro outro. A variação de lugar é do shader
@@ -131,8 +136,9 @@ static func faces(blocos: PackedByteArray, c: Vector3i, tetos: PackedByteArray, 
 						Vigamento.por(qual, blocos, i, p, k, id)
 	return malha
 
+# Enche a célula, e esconde a face do vizinho?
 static func _tapa(id: int) -> bool:
-	return id != Mundo.Bloco.AR and id != Mundo.Bloco.AGUA
+	return id != Mundo.Bloco.AR and id != Mundo.Bloco.AGUA and id < Formas.DE
 
 # Resumo de cada linha de 16 blocos do chunk, com uma de sobra em volta (y e z).
 # Em cima do mapa é vazio, e embaixo é rocha.
@@ -147,5 +153,6 @@ static func _faixas(blocos: PackedByteArray) -> PackedByteArray:
 			var linha := blocos.slice(i, i + CHUNK)
 			var furos := linha.count(Mundo.Bloco.AR) + linha.count(Mundo.Bloco.AGUA)
 			if furos < CHUNK:
-				faixas[(y + 1) * LADO + z] = CHEIA if furos == 0 else MISTA
+				var inteira := furos == 0 and (linha.decode_u64(0) | linha.decode_u64(8)) & VAZADAS == 0
+				faixas[(y + 1) * LADO + z] = CHEIA if inteira else MISTA
 	return faixas

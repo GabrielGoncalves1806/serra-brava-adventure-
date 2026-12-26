@@ -23,7 +23,7 @@ const ESCURO := 6.5     # metros de rocha em cima: daí pra baixo a luz do dia n
 const SOMBRA_DE_CASA := 3  # quanto de rocha o telhado vale, em metros
 const SEM_SOL := 4      # camada de desenho do que está lá: o sol não toca nela, tocha e fogo sim
 
-enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA, NEVE, LAMA, TABUA, TIJOLO, CARVAO, TRONCO, BARRO, LISA }
+enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA, NEVE, LAMA, TABUA, TIJOLO, CARVAO, TRONCO, BARRO, LISA }  # de Formas.DE em diante, os que não enchem a célula
 
 # A ilha de casa agora, na ordem de indice(). Leitura direta é pra quem percorre muito.
 var blocos := PackedByteArray()
@@ -284,11 +284,20 @@ func tem_coisa(p: Vector3i) -> bool:
 func firme(p: Vector3i) -> bool:
 	return solido(p) or ocupados.get(p) is Peca and ocupados[p].tapa(p)
 
-# Tem peça da casa em cima?
+# O mesmo num ponto certo: por cima do meio bloco e do lado da escada se passa.
+func cheio(p: Vector3) -> bool:
+	var c := Vector3i(p.floor())
+	return firme(c) and (bloco(c) < Formas.DE or Formas.caixas(self, c).any(func(q: AABB) -> bool: return q.has_point(p - Vector3(c))))
+
+# Dá pra pôr coisa em cima, ou pregar na parede?
+func apoia(c: Vector3i) -> bool:
+	return firme(c) and bloco(c) < Formas.DE
+
+# Tem telhado, piso ou peça da casa em cima?
 func coberto(p: Vector3) -> bool:
 	var c := Vector3i(p.floor())
 	for y in range(1, 24):
-		if ocupados.get(c + Vector3i(0, y, 0)) is Peca:
+		if ocupados.get(c + Vector3i(0, y, 0)) is Peca or Formas.de_obra(bloco(c + Vector3i(0, y, 0))):
 			return true
 	return false
 

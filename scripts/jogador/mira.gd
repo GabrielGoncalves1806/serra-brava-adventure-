@@ -4,7 +4,7 @@ class_name Mira
 var mundo: Mundo
 var teto := INF  # peça da casa daqui pra cima não conta: está escondida (ver Casario)
 
-# {} ou {bloco, normal, objeto}. Objeto que não é peça da casa vem com normal ZERO. Anda célula por célula e para na primeira coisa que encontrar.
+# {} ou {bloco, normal, objeto}. Objeto que não é peça da casa vem com normal ZERO. Bloco que não enche a célula traz também a `caixa` dele. Anda célula por célula e para na primeira coisa que encontrar.
 func raio(origem: Vector3, dir: Vector3, alcance: float) -> Dictionary:
 	if mundo == null or dir.is_zero_approx():
 		return {}
@@ -29,7 +29,11 @@ func raio(origem: Vector3, dir: Vector3, alcance: float) -> Dictionary:
 			var ponto: Variant = objeto.caixa().intersects_ray(origem, dir)
 			if ponto != null and origem.distance_to(ponto) <= alcance:
 				return {"bloco": celula, "normal": Vector3i.ZERO, "objeto": objeto}
-		if mundo.solido(celula):
+		if mundo.bloco(celula) >= Formas.DE:
+			var forma := _na_forma(celula, origem, dir, alcance)
+			if not forma.is_empty():
+				return forma
+		elif mundo.solido(celula):
 			return {"bloco": celula, "normal": normal, "objeto": null}
 		var eixo := proxima.min_axis_index()
 		andou = proxima[eixo]
@@ -38,3 +42,23 @@ func raio(origem: Vector3, dir: Vector3, alcance: float) -> Dictionary:
 		normal = Vector3i.ZERO
 		normal[eixo] = -passo[eixo]
 	return {}
+
+# Meio bloco, escada, telhado: o raio passa por onde eles não enchem.
+func _na_forma(celula: Vector3i, origem: Vector3, dir: Vector3, alcance: float) -> Dictionary:
+	var perto := alcance
+	var achou := {}
+	var toda := AABB()
+	for q in Formas.caixas(mundo, celula):
+		q.position += Vector3(celula)
+		toda = q if toda.size == Vector3.ZERO else toda.merge(q)
+		var ponto: Variant = q.intersects_ray(origem, dir)
+		if ponto != null and origem.distance_to(ponto) <= perto:
+			perto = origem.distance_to(ponto)
+			var longe: Vector3 = ((ponto as Vector3) - q.get_center()) / q.size
+			var eixo := longe.abs().max_axis_index()
+			var normal := Vector3i.ZERO
+			normal[eixo] = int(signf(longe[eixo]))
+			achou = {"bloco": celula, "normal": normal, "objeto": null}
+	if not achou.is_empty():
+		achou["caixa"] = toda
+	return achou

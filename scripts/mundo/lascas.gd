@@ -72,7 +72,7 @@ static func faisca(pai: Node, onde: Vector3, pra_onde: Vector3) -> void:
 	_soltar(pai, DE_OBJETO["faisca"], onde, pra_onde, false)
 
 static func do_bloco(pai: Node, id: int, onde: Vector3, pra_onde: Vector3, quebrou: bool) -> void:
-	_soltar(pai, DE_BLOCO.get(id, PEDRA), onde, pra_onde, quebrou)
+	_soltar(pai, DE_OBJETO["telhado"] if id == Formas.TELHA else DE_BLOCO.get(Formas.material(id), PEDRA), onde, pra_onde, quebrou)
 
 static func _soltar(pai: Node, cores: Array, onde: Vector3, pra_onde: Vector3, quebrou: bool) -> void:
 	if pai == null or not pai.is_inside_tree():  # teste sem cena

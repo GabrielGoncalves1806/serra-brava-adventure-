@@ -30,7 +30,7 @@ func _init() -> void:
 # quanto: 0 = inteiro, 1 = quebrou.
 func mostrar(mundo: Mundo, bloco: Vector3i, quanto: float) -> void:
 	var era := etapa
-	etapa = 0 if quanto <= 0.0 or not mundo.solido(bloco) else clampi(ceili(quanto * ETAPAS), 1, ETAPAS)
+	etapa = 0 if quanto <= 0.0 or not mundo.solido(bloco) or mundo.bloco(bloco) >= Formas.DE else clampi(ceili(quanto * ETAPAS), 1, ETAPAS)
 	visible = etapa > 0
 	if not visible:
 		return

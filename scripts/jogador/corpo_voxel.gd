@@ -17,15 +17,24 @@ const SAI_DA_AGUA := 9.0 # encostado no barranco, sobe os 2 blocos da margem
 
 var velocidade_y := 0.0
 var _encostado := false  # bateu numa parede no último passo
+var _na_forma := false   # o que barrou agora foi um bloco que não enche a célula
 
 func _colide_em(p: Vector3) -> bool:
 	var m := largura / 2.0
 	for x in range(floori(p.x - m), floori(p.x + m - 0.001) + 1):
 		for y in range(floori(p.y), floori(p.y + altura - 0.001) + 1):
 			for z in range(floori(p.z - m), floori(p.z + m - 0.001) + 1):
-				if mundo.barra(Vector3i(x, y, z)):
-					return true
+				var c := Vector3i(x, y, z)
+				if mundo.barra(c):
+					_na_forma = mundo.bloco(c) >= Formas.DE
+					if not _na_forma or _bate(c, p):
+						return true
 	return false
+
+# Meio bloco, escada, telhado: só bate onde eles são cheios.
+func _bate(c: Vector3i, p: Vector3) -> bool:
+	var eu := AABB(p - Vector3(largura / 2.0, 0, largura / 2.0) - Vector3(c), Vector3(largura, altura, largura)).grow(-0.001)
+	return Formas.caixas(mundo, c).any(func(q: AABB) -> bool: return q.intersects(eu))
 
 # Chamar a cada passo enquanto a tecla está apertada, antes de mover.
 func pular() -> void:
@@ -60,13 +69,16 @@ func _andar(d: Vector3) -> void:
 	if d == Vector3.ZERO:
 		return
 	var apoiado := _colide_em(position + Vector3(0, -0.05, 0))
-	var degrau := Vector3(position.x, floorf(position.y + 0.001) + 1.0, position.z)
 	if not _colide_em(position + d):
 		position += d
-	elif apoiado and not _colide_em(degrau) and not _colide_em(degrau + d):
-		position = degrau + d
-	else:
-		_encostado = true
+		return
+	var pe := floorf(position.y * 2.0 + 0.002) / 2.0
+	for sobe: float in [0.5, 1.0] if _na_forma or pe != floorf(pe) else [1.0]:  # meio degrau só onde tem um
+		var degrau := Vector3(position.x, pe + sobe, position.z)
+		if apoiado and not _colide_em(degrau) and not _colide_em(degrau + d):
+			position = degrau + d
+			return
+	_encostado = true
 
 func _cair(dy: float) -> void:
 	var alvo := position + Vector3(0, dy, 0)
@@ -75,11 +87,12 @@ func _cair(dy: float) -> void:
 		position = alvo
 		return
 	if dy < 0:
-		position.y = floorf(alvo.y) + 1.0
+		var meio := Vector3(alvo.x, floorf(alvo.y * 2.0) / 2.0 + 0.5, alvo.z)
+		position.y = meio.y if _na_forma and not _colide_em(meio) else floorf(alvo.y) + 1.0
 		no_chao = true
 	velocidade_y = 0.0
 
 # Nasceu ou ficou dentro de um bloco: sobe até caber.
 func _desprender() -> void:
 	while position.y < Mundo.TAM.y and _colide_em(position):
-		position.y = floorf(position.y) + 1.0
+		position.y = floorf(position.y * 2.0) / 2.0 + 0.5

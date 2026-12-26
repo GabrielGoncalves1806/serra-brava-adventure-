@@ -9,6 +9,7 @@ const TERRA_POSTA := Color("#a8794c")  # bloco que a pessoa colocou: por cima o 
 const PEDRA := Color("#9c9da1")
 const CHAO := {Mundo.Bloco.RUINA: Color("#a89f8d"), Mundo.Bloco.NEVE: Color("#d3dfea"), Mundo.Bloco.LAMA: Color("#6b5d3c"),
 	Mundo.Bloco.TABUA: Color("#c1935c"), Mundo.Bloco.LISA: Color("#c1935c"), Mundo.Bloco.TIJOLO: Color("#868b93")}
+const TELHA := Color("#9a5a48")
 const GRAMA := Color("#7fb556")
 const BEIRA := Color("#7cc6dc")  # água encostada em terra
 const RASO := Color("#4a9cc2")
@@ -144,7 +145,7 @@ func _cor(x: int, z: int) -> Color:
 
 func _do_chao(id: int, p: Vector3i) -> Color:
 	if id > Mundo.Bloco.TERRA:  # minério no alto sai como pedra: o mapa não entrega veio
-		return CHAO.get(id, PEDRA)
+		return TELHA if id == Formas.TELHA else CHAO.get(Formas.material(id), PEDRA)
 	if _mundo.diferencas.has(Mundo.indice(p)):
 		return TERRA_POSTA
 	return GRAMA * VisaoMundo.TINTAS[_mundo.bioma(Vector3(p))]
