@@ -161,7 +161,23 @@ Peça da casa conta por célula, como bloco: vem com `objeto` e com `normal`. Os
     Fauna: func criar(especie: String, onde: Vector3) -> Animal   # e a lista `bichos`
 Bicho não fica dentro de bicho (`Animal.ESPACO`). Carne crua no chão some em 5 minutos (`Drop.ESTRAGA`); o resto fica.
 Bicho novo = uma linha em `Animal.ESPECIES` e o GLB com as partes `corpo`, `cabeca` e `perna_1` a `perna_4`.
-De noite nasce lobo em todo lugar; de dia, em matilha, só onde `Fauna.terra_de_lobo(p)` (mata e serra). Com gente a menos de 10 m, lobo não começa a caçar. Vivos ao mesmo tempo: até 10 bichos e 6 lobos (3 de dia).
+    var casa: Vector3; var quintal: float                         # onde mora e até quantos metros passeia; INF = anda por aí
+Lobo mora: de dia, em matilha, onde `Fauna.terra_de_lobo(p)` (mata e serra); de noite, em todo lugar. Nasce a 26 m ou mais. Vivos ao mesmo tempo: até 10 bichos e 6 lobos (3 de dia).
+    Fauna: func a_vista(p: Vector3) -> bool                       # alguém está olhando pra lá
+    Fauna: func lugar(centro, de, ate, longe_do_fogo, longe_das_pessoas, morro, serve) -> Variant   # chão livre e fora da vista, ou null
+Nenhum bicho nasce onde `a_vista`.
+
+## Atencao (`sistemas/atencao.gd`, RefCounted), em `Animal.atencao` (null em quem só foge)
+O que o bicho sabe de gente. Só vê e ouve; nunca adivinha.
+    enum Fase { CALMO, DESCONFIA, ENCARA, BRAVO, PROCURA }
+    var raiva: float                            # 0 a 1, encarando: quanto do pavio já queimou
+    var ultimo: Vector3                         # onde viu ou ouviu gente por último
+    func passo(dt: float) -> Variant            # a velocidade dele, ou null: está calmo, cuide da vida
+    func encarar(); func enfurecer(); func desistir()   # as viradas, na mão (teste, roteiro, luta marcada)
+    static func ve_daqui(mundo, de, ate) -> bool        # nada tapando: bloco, peça, tronco, pedra, arbusto
+Inimigo novo = o campo `olho` na linha dele em `ESPECIES` (os campos estão no topo de `atencao.gd`), com `de_noite` pro que muda no escuro. O `_decidir()` de `Animal` já usa: calmo, chama `_passear()`; bravo, `_investir()`. Troque só esses dois.
+Ganchos: `repara()` (0 a 1, o quanto enxerga agora), `briga_em(p)` (aceita brigar com quem está ali?), `sossegar(de)` (desistiu).
+Encara pelo menos `ENCARA_S` antes de atacar, a não ser que apanhe. Quem vê conta pro `bando` até 14 m. Olha a cada `OLHA_A_CADA`, cada um num quadro.
 
 ## Ataque (`sistemas/ataque.gd`, RefCounted), em `Animal.ataque`
 O golpe do bicho: avisa, bate, descansa. Dano em gente só sai daqui, nunca direto por `ferir`.
@@ -171,7 +187,7 @@ O golpe do bicho: avisa, bate, descansa. Dano em gente só sai daqui, nunca dire
     func ativo() -> bool; func armado() -> bool # armado = avisando ou batendo
     func preso() -> bool                        # a mira travou (`TRAVA`, 0,15 s antes): a área não muda mais
     func interromper() -> void                  # só no aviso; a pancada forte chama, menos em quem é `firme`
-Inimigo novo = a linha em `ESPECIES` com `golpe` (os campos estão no topo de `ataque.gd`) e o seu `_decidir()`, que chama `_investir()`: chega perto, espera a vez no bando (`_tem_vez`), rodeia (`_rodear`) e começa o golpe.
+Inimigo novo = a linha em `ESPECIES` com `golpe` (os campos estão no topo de `ataque.gd`) e com `olho` (§Atencao), que quando fica bravo chama `_investir()`: chega perto, espera a vez no bando (`_tem_vez`), rodeia (`_rodear`) e começa o golpe.
 O aviso tem no mínimo 0,5 s. A pose é um `_jeito` novo em `pose_de_bicho.gd` (quatro patas), e o "!" (`marca_de_golpe.gd`) vem sozinho.
 
 ## Golpe (`jogador/golpe.gd`, RefCounted), em `Jogador.golpe`
@@ -196,7 +212,7 @@ O desvio: um aperto, uns 3 m em `DURA` (0,5 s) pra onde se anda, ou pra trás. C
 Para na beirada de 3 blocos ou mais e não atravessa bicho. A cambalhota do boneco é `jogador/pose_de_rolar.gd`, em `Boneco.cambalhota`: tem relógio próprio e sempre termina a volta.
 
 ## Pessoa (`jogador/pessoa.gd`) e Pedidos (`nucleo/pedidos.gd`)
-`Pessoa` é todo boneco de gente: `nome`, `corpo`, `boneco`, `status`, `ocupa(p)`, `ferir(dano)`, `intocavel()` (rolando, `ferir` não tira nada). `Jogador extends Pessoa`: câmera, tecla, mira e mochila.
+`Pessoa` é todo boneco de gente: `nome`, `corpo`, `boneco`, `status`, `ocupa(p)`, `ferir(dano)`, `intocavel()` (rolando, `ferir` não tira nada). `barulho()`: de quantos metros um bicho ouve o que ela faz com as mãos. `Jogador extends Pessoa`: câmera, tecla, mira e mochila.
     static func aplicar(pedido: Dictionary, executar: Callable) -> String   # "" ou o motivo; recusado não executa
 Todo clique que muda o mundo vira `{tipo, quem, item, celula, face, alvo}` e passa por aqui. Sozinho, é atendido na hora. Na fiação, `ate` é a outra ponta; na tela de máquina, `guardar` e `retirar` levam `que` e `n`, e `bau` leva o slot clicado. Na fornalha, `onde` diz o lugar (`Maquina.lugar`), e `melhorar` gasta um kit elétrico na fornalha a lenha.
 

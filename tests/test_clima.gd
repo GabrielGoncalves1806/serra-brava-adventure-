@@ -90,11 +90,12 @@ func test_lobo_de_dia_so_na_mata() -> bool:
 		return false
 	return true
 
-# Ele ataca dentro da mata, e desiste quando a gente sai pro sol.
+# Ele briga dentro da mata, e desiste quando a gente sai pro sol.
 func test_lobo_nao_sai_da_mata_de_dia() -> bool:
 	_montar(DIA, Vector3(160.5, 34, 128.5))
 	fauna._lobo_em = 99999.0
-	var l: Lobo = fauna.criar("lobo", Vector3(170.5, 34, 128.5))
+	var l: Lobo = fauna.criar("lobo", Vector3(168.5, 34, 128.5))
+	l.atencao.enfurecer()
 	_passar(1.0)
 	var certo := l.estado == Animal.Estado.ATACA
 	Jogo.jogador.corpo.position = Vector3(110.5, 34, 128.5)

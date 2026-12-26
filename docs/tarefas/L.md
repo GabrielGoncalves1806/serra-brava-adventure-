@@ -561,3 +561,35 @@ Fazer:
 Pronto quando: o teste passa.
 Na mão: comece uma partida e vá até o primeiro lingote só com o que a tela diz.
 Não fazer: objetivo novo.
+
+## L37 Bicho que te vê e fica bravo
+Do dono, em 25/12/2026: "ainda senti o paia os lobos me caçando ao invés de me ver próximo e ficarem bravos". Hoje a matilha nasce por causa dele e vem de longe atrás dele.
+Ler: CONTRATOS §Animal, §Ataque, §Atencao.
+Teste: `tests/test_atencao.gd`, `tests/test_matilha.gd`, `tests/test_lobos.gd`, `tests/test_caca.gd`, `tests/test_animais.gd`, `tests/test_clima.gd`, `tests/test_duas_pessoas.gd`
+Pode mexer: `scripts/sistemas/atencao.gd`, `scripts/sistemas/atencao.gd.uid`, `scripts/sistemas/animal.gd`, `scripts/sistemas/lobo.gd`, `scripts/sistemas/fauna.gd`, `scripts/jogador/pessoa.gd`, `scripts/jogador/jogador.gd`
+Fazer:
+- Uma peça só, `Atencao`, que todo inimigo usa com os seus números: calmo, desconfia, encara, bravo, procura, e volta a ficar calmo.
+- Só sabe de gente pelo que viu ou ouviu. Distância, costas, parede, morro, tronco e arbusto decidem se vê. Correr e bater se ouve de mais longe.
+- Encara pelo menos 1 s antes de atacar. Ataca quem continua chegando. O lobo ataca também quem corre dali; o javali deixa ir. Quem apanha ataca na hora, e o bando junto.
+- Recuar andando acalma. Sumiu de vista: vai aonde viu por último, procura e desiste. Também desiste de quem foi longe, de quem não alcança e, o lobo de dia, de quem saiu da mata.
+- De noite o lobo encara de mais longe e não tem paciência com quem fica parado, mas ainda precisa ver.
+- A matilha mora na mata e na serra: nasce a 26 m ou mais, fora da vista, e passeia em volta de onde mora. De noite ronda mais longe. Nenhum bicho nasce onde alguém está olhando.
+- Olhar custa: quatro vezes por segundo, cada bicho num quadro diferente. O limite de bichos vivos não sobe.
+Pronto quando: os testes passam.
+Na mão: chegue perto de um lobo na mata, recue quando ele rosnar, e depois insista.
+Não fazer: mexer no golpe avisado, bicho novo, andar agachado.
+
+## L38 O jeito do bicho
+O dono olha jeito, não número: tem que parecer bicho vivo, não máquina que persegue.
+Ler: CONTRATOS §Atencao, §Animal, §Sons.
+Teste: `tests/test_rotina.gd`
+Pode mexer: `scripts/sistemas/animal.gd`, `scripts/sistemas/lobo.gd`, `scripts/sistemas/atencao.gd`, `scripts/sistemas/pose_de_bicho.gd`, `scripts/sistemas/sons.gd`, `scripts/ui/dicas.gd`, `referencia/sons/gerar.py`, `assets/sons/ameaca_1.wav`, `assets/sons/ameaca_1.wav.import`, `assets/sons/ameaca_2.wav`, `assets/sons/ameaca_2.wav.import`, `assets/sons/ronca_1.wav`, `assets/sons/ronca_1.wav.import`
+Fazer:
+- Calmo, o lobo anda, fareja o chão, deita e uiva; o bando fica junto. De noite deita menos e anda mais.
+- Pose pra cada momento, que se leia de longe numa tela de celular: cabeça erguida quando desconfia; encarando, baixo na frente, pelo em pé e tremendo mais conforme o pavio acaba; procurando, focinho no chão de um lado pro outro.
+- Som próprio de ameaça, longo e baixo, diferente do rosnado que avisa o golpe.
+- De noite o olho do lobo que te olha brilha.
+- Dica na primeira vez que um bicho encara: recue andando, sem correr.
+Pronto quando: o teste passa e o vídeo mostra o lobo quieto, notando, encarando, a pessoa recuando e escapando, e depois insistindo e apanhando.
+Na mão: fique de longe olhando uma matilha por um minuto.
+Não fazer: marca nova em cima do bicho.

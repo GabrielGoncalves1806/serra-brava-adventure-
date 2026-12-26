@@ -1,5 +1,5 @@
 extends RefCounted
-# Lobo também de dia (tarefa L10). Mundo plano com campo, mata (x de 140 pra cima) e serra (z de 160 pra cima).
+# Lobo também de dia (tarefas L10 e L37): ele mora na mata e na serra, e não nasce atrás de ninguém. Mundo plano com campo, mata (x de 140 pra cima) e serra (z de 160 pra cima).
 
 const DT := 0.05
 const DIA := 5.0
@@ -70,70 +70,100 @@ func _chegou() -> bool:
 func _foram() -> bool:
 	return _lobos().is_empty()
 
-func test_nasce_de_dia_na_mata_e_na_serra_e_nao_no_campo() -> bool:
+# Mora lá: aparece longe e fora da vista, nunca no campo.
+func test_mora_na_mata_e_na_serra_e_nao_no_campo() -> bool:
 	var certo := true
 	for caso: Array in [[CAMPO, DIA, 0, 0], [MATA, DIA, 2, 2], [SERRA, DIA, 2, 2], [MATA, 240.0 * 4 + DIA, 2, 3], [SERRA, 240.0 * 4 + DIA, 2, 3]]:  # onde, hora, de quantos, até quantos
 		_montar(caso[0], caso[1])
-		var levou := _passar(60.0, _chegou)
+		_passar(20.0, _chegou)
 		var quantos := _lobos().size()
 		var perto := INF
+		var a_vista := false
 		for l: Lobo in _lobos():
 			perto = minf(perto, Fauna._distancia(l.corpo.position, j.corpo.position))
-		if quantos < caso[2] or quantos > caso[3] or perto < 10.0 or quantos > 0 and levou < 5.0:
-			print(caso, ": ", quantos, " lobos em ", levou, " s, o mais perto a ", perto, " m")
+			a_vista = a_vista or fauna.a_vista(l.corpo.position)
+		if quantos < caso[2] or quantos > caso[3] or perto < 22.0 or a_vista:
+			print(caso, ": ", quantos, " lobos, o mais perto a ", perto, " m, à vista: ", a_vista)
 			certo = false
 		_limpar()
 	return certo
 
-func test_uma_matilha_por_vez_e_descanso_entre_elas() -> bool:
+# Nenhum bicho, de espécie nenhuma, brota na frente de quem está olhando.
+func test_ninguem_nasce_a_vista() -> bool:
 	_montar(MATA)
-	_passar(60.0, _chegou)
+	var viu := []
+	for i in 60:
+		j.camera_rig._yaw = i * 0.7
+		fauna._nasce_em = 0.0
+		fauna._lobo_em = 0.0
+		fauna._matilha_em = 0.0
+		Jogo.tempo = DIA if i % 2 == 0 else 240.0 * 8 + 170.0
+		fauna._physics_process(DT)
+		for a: Animal in fauna.bichos.duplicate():
+			if fauna.a_vista(a.corpo.position):
+				viu.append(a.especie)
+			fauna.sumir(a)
+	_limpar()
+	if not viu.is_empty():
+		print("nasceram à vista: ", viu)
+		return false
+	return true
+
+# Cinco minutos parado na mata, de dia: eles ficam por lá, na terra deles, e ninguém vem buscar.
+func test_quem_fica_quieto_nao_e_cacado() -> bool:
+	_montar(MATA)
+	var fora := [0]
 	var maximo := [0]
-	_passar(60.0, func() -> bool:
+	var mordeu := [false]
+	_passar(300.0, func() -> bool:
 		maximo[0] = maxi(maximo[0], _lobos().size())
+		mordeu[0] = mordeu[0] or j.status.vida < 100.0
+		for l: Lobo in _lobos():
+			fora[0] += 0 if fauna.terra_de_lobo(l.corpo.position) else 1
 		return false)
+	var restam := _lobos().size()
+	_limpar()
+	if maximo[0] > 3 or restam < 1 or fora[0] > 20 or mordeu[0]:
+		print("no máximo ", maximo[0], " juntos, restam ", restam, ", passos fora da terra ", fora[0], ", mordeu ", mordeu[0])
+		return false
+	return true
+
+func test_morta_a_matilha_a_proxima_demora() -> bool:
+	_montar(MATA)
+	_passar(20.0, _chegou)
 	for l: Lobo in _lobos():
 		l.apanhar(100.0, j.corpo.position)
 	var descanso := _passar(240.0, _chegou)
 	_limpar()
-	if maximo[0] > 3 or descanso < 90.0 or descanso > 200.0:
-		print("juntos: ", maximo[0], ", descanso ", descanso, " s")
+	if descanso < 90.0 or descanso > 160.0:
+		print("descanso ", descanso, " s")
 		return false
 	return true
 
+# Briga começada na mata: quem sai dela, ou vai longe, fica em paz.
 func test_quem_sai_da_terra_deles_ou_vai_longe_fica_em_paz() -> bool:
 	var certo := true
 	for caso: Array in [[Vector3(150.5, 34, 100.5), Vector3(128.5, 34, 100.5)], [MATA, MATA + Vector3(-36, 0, 0)]]:  # onde brigam, pra onde foge
 		_montar(caso[0])
-		_passar(60.0, _chegou)
-		_passar(12.0)
-		var antes := _lobos().size()
+		fauna._matilha_em = 99999.0
+		for i in 2:
+			var l := fauna.criar("lobo", caso[0] + Vector3(6, 0, i * 2.0))
+			l.bando = 9
+			l.casa = caso[0] + Vector3(12, 0, 0)
+			l.atencao.enfurecer()
+		_passar(4.0)
+		var brigavam := _lobos().filter(func(l: Lobo) -> bool: return l.atencao.fase == Atencao.Fase.BRAVO).size()
 		j.corpo.position = caso[1]
-		var levou := _passar(1.5)  # o golpe que já vinha acaba
-		var saiu := [false]
-		levou = _passar(30.0, func() -> bool:
-			saiu[0] = saiu[0] or j.status.vida < 100.0
-			return _foram())
-		if antes < 2 or levou >= 30.0 or saiu[0]:
-			print(caso, ": ", antes, " lobos, foram em ", levou, " s, mordeu depois: ", saiu[0])
+		_passar(1.5)  # o golpe que já vinha acaba
+		var ruim := [0]
+		_passar(30.0, func() -> bool:
+			ruim[0] += 1 if j.status.vida < 100.0 or _lobos().any(func(l: Lobo) -> bool: return l.atencao.fase == Atencao.Fase.BRAVO) else 0
+			return false)
+		if brigavam != 2 or ruim[0] > 0:
+			print(caso, ": ", brigavam, " brigando; passos bravos depois de escapar: ", ruim[0])
 			certo = false
 		_limpar()
 	return certo
-
-# Em cima de uma torre ninguém alcança: não ficam a manhã inteira embaixo.
-func test_sem_conseguir_morder_cansa_e_vai_embora() -> bool:
-	_montar(MATA)
-	_passar(60.0, _chegou)
-	for y in 3:
-		Jogo.mundo.definir_bloco(Vector3i(185, 34 + y, 100), Mundo.Bloco.PEDRA)
-	j.corpo.position = MATA + Vector3(0, 3, 0)
-	var antes := _lobos().size()
-	var levou := _passar(90.0, _foram)
-	_limpar()
-	if antes < 2 or levou < 30.0 or levou > 75.0:
-		print(antes, " lobos, foram embora em ", levou, " s")
-		return false
-	return true
 
 func test_a_matilha_come_uma_presa_so() -> bool:
 	_montar(MATA)

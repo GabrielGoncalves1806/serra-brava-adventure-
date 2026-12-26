@@ -69,9 +69,10 @@ func test_susto_passa_pro_bando() -> bool:
 	_limpar()
 	return certo
 
+# De longe fica na dele; encostar demais já é outra história (test_atencao).
 func test_javali_so_ataca_se_apanhar() -> bool:
 	_montar()
-	var j := fauna.criar("javali", Vector3(66.5, 34, 64.5))
+	var j := fauna.criar("javali", Vector3(75.5, 34, 64.5))
 	_passar(j, 6.0)
 	var em_paz: bool = Jogo.jogador.status.vida == 100.0
 	j.corpo.position = Vector3(66.5, 34, 64.5)

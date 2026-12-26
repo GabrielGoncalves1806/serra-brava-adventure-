@@ -58,11 +58,12 @@ func test_so_de_noite_e_cada_dia_mais() -> bool:
 
 func test_ataca_quem_esta_no_escuro() -> bool:
 	_montar(160.0)
-	fauna.criar("lobo", MEIO + Vector3(12, 0, 0))
+	# de noite ele não tem paciência: viu, encara, e vem mesmo em quem está parado
+	fauna.criar("lobo", MEIO + Vector3(8, 0, 0))._modelo.rotation.y = -PI / 2.0
 	fauna._lobo_em = 99999.0
 	var mordidas := []
 	var antes := [100.0]
-	_passar(12.0, func() -> void:
+	_passar(18.0, func() -> void:
 		var v: float = Jogo.jogador.status.vida
 		if v < antes[0]:
 			mordidas.append(antes[0] - v)
@@ -88,13 +89,14 @@ func test_fogueira_protege_a_noite_toda() -> bool:
 	_limpar()
 	return certo
 
-func test_caca_coelho_antes_do_jogador() -> bool:
+# Longe de gente ele cuida da vida: caça, e não vem atrás de ninguém.
+func test_longe_da_pessoa_caca_o_coelho() -> bool:
 	_montar(160.0)
-	fauna.criar("coelho", MEIO + Vector3(20, 0, 0))
-	fauna.criar("lobo", MEIO + Vector3(26, 0, 0))
+	fauna.criar("coelho", MEIO + Vector3(27, 0, 0))
+	fauna.criar("lobo", MEIO + Vector3(21, 0, 0))
 	fauna._lobo_em = 99999.0
-	_passar(40.0)
-	var certo := fauna.bichos.size() == 1 and fauna.bichos[0] is Lobo
+	_passar(30.0)
+	var certo: bool = Jogo.jogador.status.vida == 100.0 and fauna.bichos.size() == 1 and fauna.bichos[0] is Lobo
 	if not certo:
 		print("sobraram ", fauna.bichos.map(func(a: Animal) -> String: return a.especie))
 	_limpar()
@@ -118,6 +120,8 @@ func test_brigando_nao_larga_a_pessoa_pra_cacar() -> bool:
 	fauna._lobo_em = 99999.0
 	var a := fauna.criar("lobo", MEIO + Vector3(6, 0, 0))
 	var b := fauna.criar("lobo", MEIO + Vector3(6, 0, 3))
+	a.atencao.enfurecer()
+	b.atencao.enfurecer()
 	_passar(3.0)
 	for i in 4:
 		fauna.criar("coelho", MEIO + Vector3(7 + i * 0.5, 0, 7))
@@ -142,6 +146,7 @@ func test_quem_caca_nao_segura_a_vez() -> bool:
 	fauna.criar("coelho", MEIO + Vector3(16, 0, 0)).vida = 1000.0
 	caca._avanca = true
 	var briga := fauna.criar("lobo", MEIO + Vector3(4, 0, 0))
+	briga.atencao.enfurecer()
 	_passar(1.0)
 	var certo: bool = not caca._avanca and (briga._avanca or briga.ataque.ativo())
 	if not certo:

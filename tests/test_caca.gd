@@ -49,8 +49,8 @@ func _arisco() -> int:
 
 func test_presa_do_lobo_nao_solta_nada_e_a_da_pessoa_solta() -> bool:
 	_montar()
-	fauna.criar("coelho", MEIO + Vector3(20, 0, 0))
-	fauna.criar("lobo", MEIO + Vector3(23, 0, 0))
+	fauna.criar("coelho", MEIO + Vector3(26, 0, 0))
+	fauna.criar("lobo", MEIO + Vector3(21, 0, 0))
 	_passar(30.0)
 	var cacou := _arisco() == 0
 	var no_chao := Jogo.drops.lista().size()
@@ -82,9 +82,9 @@ func test_depois_de_comer_descansa_da_caca() -> bool:
 			elif segunda[0] < 0:
 				segunda[0] = t[0])
 	var longe := Fauna._distancia(lobo.corpo.position, Jogo.jogador.corpo.position)
-	# chegou perto: ataca, mesmo de bucho cheio
+	# chegou perto e ficou: ataca, mesmo de bucho cheio
 	Jogo.jogador.corpo.position = lobo.corpo.position + Vector3(5, 0, 0)
-	for i in 100:
+	for i in 160:
 		lobo._physics_process(DT)
 	var vida := Jogo.jogador.status.vida
 	_limpar()
@@ -96,7 +96,7 @@ func test_depois_de_comer_descansa_da_caca() -> bool:
 func test_lobos_nao_ficam_um_dentro_do_outro() -> bool:
 	_montar()
 	for i in 4:
-		fauna.criar("lobo", MEIO + Vector3(10, 0, 0))  # nascem no mesmo ponto
+		fauna.criar("lobo", MEIO + Vector3(10, 0, 0)).atencao.enfurecer()  # nascem no mesmo ponto
 	var pior := [INF]
 	var mordeu := [0]
 	var t := [0.0]

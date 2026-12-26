@@ -49,6 +49,7 @@ func test_lobo_ataca_o_mais_perto_e_troca_quando_ele_se_afasta() -> bool:
 	Jogo.tempo = 180.0
 	await _lugares(56.5, 70.5)
 	var lobo := Jogo.fauna.criar("lobo", Vector3(66.5, Y, 64.5))
+	lobo.atencao.enfurecer()
 	await _quadros(150)
 	var certo := amigo.status.vida < 95 and eu.status.vida > 99
 	amigo.status.vida = 100.0
