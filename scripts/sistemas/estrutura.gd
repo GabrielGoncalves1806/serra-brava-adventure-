@@ -34,14 +34,14 @@ const ESTRUTURAS := {
 	"calha": {"nome": "calha", "vida": 3, "ferramenta": "axe", "solta": {"calha": 1}, "caixa": Vector3(1, .32, 1)},
 	"tocha": {"nome": "tocha", "vida": 1, "ferramenta": "axe", "solta": {"tocha": 1}, "caixa": Vector3(.35, .75, .35), "parede": true},
 	"lampiao": {"nome": "lampião", "vida": 1, "ferramenta": "axe", "solta": {"lampiao": 1}, "caixa": Vector3(.4, .6, .4), "parede": true},
-	# as da casa (Peca): casa = "modulo", um quadrado inteiro, ou "parede", a divisa entre dois
-	"fundacao": {"nome": "fundação", "vida": 10, "base": Vector3i(3, 1, 3), "ferramenta": "axe", "solta": {"fundacao": 1}, "caixa": Vector3(3, 1, 3), "casa": "modulo"},
-	"piso": {"nome": "piso", "vida": 8, "base": Vector3i(3, 1, 3), "ferramenta": "axe", "solta": {"piso": 1}, "caixa": Vector3(3, 1, 3), "casa": "modulo"},
-	"piso_escada": {"nome": "piso com escada", "vida": 8, "base": Vector3i(3, 1, 3), "ferramenta": "axe", "solta": {"piso_escada": 1}, "caixa": Vector3(3, 1, 3), "casa": "modulo"},
-	"parede": {"nome": "parede", "vida": 8, "base": Vector3i(3, 3, 1), "ferramenta": "axe", "solta": {"parede": 1}, "caixa": Vector3(3, 3, 1), "casa": "parede"},
-	"parede_porta": {"nome": "parede com porta", "vida": 8, "base": Vector3i(3, 3, 1), "ferramenta": "axe", "solta": {"parede_porta": 1}, "caixa": Vector3(3, 3, 1), "casa": "parede"},
-	"parede_janela": {"nome": "parede com janela", "vida": 8, "base": Vector3i(3, 3, 1), "ferramenta": "axe", "solta": {"parede_janela": 1}, "caixa": Vector3(3, 3, 1), "casa": "parede"},
-	"telhado": {"nome": "telhado", "vida": 8, "base": Vector3i(3, 1, 3), "ferramenta": "axe", "solta": {"telhado": 1}, "caixa": Vector3(3, 2, 3), "casa": "modulo"},
+	# as da casa (Peca): casa = "modulo", um quadrado inteiro, ou "parede", a divisa entre dois. Já não se fabricam (a casa é de bloco): quem tem continua com elas, e quebradas devolvem o material
+	"fundacao": {"nome": "fundação", "vida": 10, "base": Vector3i(3, 1, 3), "ferramenta": "axe", "solta": {"madeira": 2, "pedra": 6}, "caixa": Vector3(3, 1, 3), "casa": "modulo"},
+	"piso": {"nome": "piso", "vida": 8, "base": Vector3i(3, 1, 3), "ferramenta": "axe", "solta": {"madeira": 3}, "caixa": Vector3(3, 1, 3), "casa": "modulo"},
+	"piso_escada": {"nome": "piso com escada", "vida": 8, "base": Vector3i(3, 1, 3), "ferramenta": "axe", "solta": {"madeira": 5}, "caixa": Vector3(3, 1, 3), "casa": "modulo"},
+	"parede": {"nome": "parede", "vida": 8, "base": Vector3i(3, 3, 1), "ferramenta": "axe", "solta": {"madeira": 3}, "caixa": Vector3(3, 3, 1), "casa": "parede"},
+	"parede_porta": {"nome": "parede com porta", "vida": 8, "base": Vector3i(3, 3, 1), "ferramenta": "axe", "solta": {"madeira": 4}, "caixa": Vector3(3, 3, 1), "casa": "parede"},
+	"parede_janela": {"nome": "parede com janela", "vida": 8, "base": Vector3i(3, 3, 1), "ferramenta": "axe", "solta": {"madeira": 4}, "caixa": Vector3(3, 3, 1), "casa": "parede"},
+	"telhado": {"nome": "telhado", "vida": 8, "base": Vector3i(3, 1, 3), "ferramenta": "axe", "solta": {"madeira": 4}, "caixa": Vector3(3, 2, 3), "casa": "modulo"},
 	"porta": {"nome": "porta", "vida": 6, "base": Vector3i(1, 2, 1), "ferramenta": "axe", "solta": {"porta": 1}, "caixa": Vector3(1, 2, .2)},
 	"canteiro": {"nome": "canteiro", "vida": 3, "ferramenta": "hoe", "solta": {}, "caixa": Vector3(1, .3, 1)},
 }

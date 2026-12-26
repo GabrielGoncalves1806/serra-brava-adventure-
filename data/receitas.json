@@ -401,6 +401,28 @@
     "desc": "Ponha madeira pra fundir na fornalha. Queima por quatro madeiras"
   },
   {
+    "id": "vidro",
+    "saida": "vidro",
+    "qtd": 1,
+    "custo": {
+      "pedra": 1
+    },
+    "estacao": "furn",
+    "exige": null,
+    "desc": "Pedra derretida na fornalha. Junta com o vidro do lado, e vira vitrine"
+  },
+  {
+    "id": "tijolo_barro",
+    "saida": "tijolo_barro",
+    "qtd": 2,
+    "custo": {
+      "barro": 1
+    },
+    "estacao": "furn",
+    "exige": null,
+    "desc": "O barro do pântano, assado na fornalha. Parede vermelha de cantaria clara"
+  },
+  {
     "id": "lingote_cobre",
     "saida": "lingote_cobre",
     "qtd": 1,
@@ -650,106 +672,227 @@
     },
     "estacao": "",
     "exige": null,
-    "desc": "Faz as peças de montar casa: fundação, parede, porta, janela, piso e telhado"
-  },
-  {
-    "id": "fundacao",
-    "saida": "fundacao",
-    "qtd": 1,
-    "custo": {
-      "madeira": 2,
-      "pedra": 6
-    },
-    "estacao": "mason",
-    "exige": null,
-    "desc": "O começo da casa. Vai no chão, até em morro, e gruda na outra"
-  },
-  {
-    "id": "parede",
-    "saida": "parede",
-    "qtd": 1,
-    "custo": {
-      "madeira": 3
-    },
-    "estacao": "mason",
-    "exige": null,
-    "desc": "Vai na borda da fundação ou do piso. O pilar da quina nasce sozinho"
-  },
-  {
-    "id": "parede_porta",
-    "saida": "parede_porta",
-    "qtd": 1,
-    "custo": {
-      "madeira": 4
-    },
-    "estacao": "mason",
-    "exige": null,
-    "desc": "Parede com porta, que abre e fecha. Bicho não abre"
-  },
-  {
-    "id": "parede_janela",
-    "saida": "parede_janela",
-    "qtd": 1,
-    "custo": {
-      "madeira": 4
-    },
-    "estacao": "mason",
-    "exige": null,
-    "desc": "Parede com janela, pra ver o que vem lá fora"
-  },
-  {
-    "id": "telhado",
-    "saida": "telhado",
-    "qtd": 1,
-    "custo": {
-      "madeira": 4
-    },
-    "estacao": "mason",
-    "exige": null,
-    "desc": "Vai em cima da parede. Emenda sozinho com o do lado. Girar muda a cumeeira"
-  },
-  {
-    "id": "piso",
-    "saida": "piso",
-    "qtd": 1,
-    "custo": {
-      "madeira": 3
-    },
-    "estacao": "mason",
-    "exige": null,
-    "desc": "Teto de um andar e chão do outro. Vai em cima da parede"
-  },
-  {
-    "id": "piso_escada",
-    "saida": "piso_escada",
-    "qtd": 1,
-    "custo": {
-      "madeira": 5
-    },
-    "estacao": "mason",
-    "exige": null,
-    "desc": "Piso com o buraco e a escada pra subir. Girar muda o lado dela"
+    "desc": "Corta a madeira e a pedra: parede, telha, escada, porta, janela, pilar e arco"
   },
   {
     "id": "bloco_tabua",
     "saida": "bloco_tabua",
-    "qtd": 2,
+    "qtd": 4,
     "custo": {
       "madeira": 1
     },
     "estacao": "mason",
     "exige": null,
-    "desc": "Bloco solto, pra degrau e detalhe"
+    "desc": "Parede clara. O pilar, a viga e a moldura da janela nascem sozinhos"
   },
   {
     "id": "tijolo_pedra",
     "saida": "tijolo_pedra",
     "qtd": 4,
     "custo": {
-      "pedra": 4
+      "pedra": 2
     },
     "estacao": "mason",
     "exige": null,
-    "desc": "Bloco solto, pra mureta, lareira e caminho"
+    "desc": "Parede de pedra, com a cantaria nas quinas"
+  },
+  {
+    "id": "telha",
+    "saida": "telha",
+    "qtd": 4,
+    "custo": {
+      "madeira": 1
+    },
+    "estacao": "mason",
+    "exige": null,
+    "desc": "Inclina sozinha. Faça uma fileira na beira da parede; mirando nela com outra telha, a de cima sobe um degrau"
+  },
+  {
+    "id": "porta",
+    "saida": "porta",
+    "qtd": 1,
+    "custo": {
+      "madeira": 3
+    },
+    "estacao": "mason",
+    "exige": null,
+    "desc": "Vai num vão de um de largo e dois de alto. Duas lado a lado abrem juntas. Bicho não abre"
+  },
+  {
+    "id": "janela",
+    "saida": "janela",
+    "qtd": 2,
+    "custo": {
+      "madeira": 1,
+      "vidro": 1
+    },
+    "estacao": "mason",
+    "exige": null,
+    "desc": "Vai num vão da parede. As folhas ficam sempre do lado da rua"
+  },
+  {
+    "id": "escada_tabua",
+    "saida": "escada_tabua",
+    "qtd": 1,
+    "custo": {
+      "bloco_tabua": 1
+    },
+    "estacao": "mason",
+    "exige": null,
+    "desc": "Sobe pra onde você olha. Mirando no teto, fica de cabeça pra baixo"
+  },
+  {
+    "id": "meio_tabua",
+    "saida": "meio_tabua",
+    "qtd": 2,
+    "custo": {
+      "bloco_tabua": 1
+    },
+    "estacao": "mason",
+    "exige": null,
+    "desc": "Meio de altura, em cima ou embaixo, conforme onde você mira. Dois viram um inteiro"
+  },
+  {
+    "id": "bloco_tronco",
+    "saida": "bloco_tronco",
+    "qtd": 2,
+    "custo": {
+      "madeira": 1
+    },
+    "estacao": "mason",
+    "exige": null,
+    "desc": "Parede de toras, que se cruzam na quina"
+  },
+  {
+    "id": "tabua_lisa",
+    "saida": "tabua_lisa",
+    "qtd": 4,
+    "custo": {
+      "madeira": 1
+    },
+    "estacao": "mason",
+    "exige": null,
+    "desc": "Tábua sem viga nenhuma, pra piso e detalhe"
+  },
+  {
+    "id": "pilar_madeira",
+    "saida": "pilar_madeira",
+    "qtd": 2,
+    "custo": {
+      "madeira": 1
+    },
+    "estacao": "mason",
+    "exige": null,
+    "desc": "Fino. Bom pra varanda"
+  },
+  {
+    "id": "viga",
+    "saida": "viga",
+    "qtd": 2,
+    "custo": {
+      "madeira": 1
+    },
+    "estacao": "mason",
+    "exige": null,
+    "desc": "Sai da parede em que você encosta, desce até o pilar e se escora nele"
+  },
+  {
+    "id": "pilar_pedra",
+    "saida": "pilar_pedra",
+    "qtd": 2,
+    "custo": {
+      "pedra": 1
+    },
+    "estacao": "mason",
+    "exige": null,
+    "desc": "Fino, de oito lados, com base e capitel"
+  },
+  {
+    "id": "escada_pedra",
+    "saida": "escada_pedra",
+    "qtd": 1,
+    "custo": {
+      "pedra": 1
+    },
+    "estacao": "mason",
+    "exige": null,
+    "desc": "Degrau de pedra bruta"
+  },
+  {
+    "id": "meio_pedra",
+    "saida": "meio_pedra",
+    "qtd": 2,
+    "custo": {
+      "pedra": 1
+    },
+    "estacao": "mason",
+    "exige": null,
+    "desc": "Laje de pedra bruta, boa pra caminho"
+  },
+  {
+    "id": "escada_tijolo",
+    "saida": "escada_tijolo",
+    "qtd": 1,
+    "custo": {
+      "tijolo_pedra": 1
+    },
+    "estacao": "mason",
+    "exige": null,
+    "desc": "Degrau de tijolo de pedra"
+  },
+  {
+    "id": "meio_tijolo",
+    "saida": "meio_tijolo",
+    "qtd": 2,
+    "custo": {
+      "tijolo_pedra": 1
+    },
+    "estacao": "mason",
+    "exige": null,
+    "desc": "Laje de tijolo de pedra"
+  },
+  {
+    "id": "arco_tijolo",
+    "saida": "arco_tijolo",
+    "qtd": 1,
+    "custo": {
+      "tijolo_pedra": 1
+    },
+    "estacao": "mason",
+    "exige": null,
+    "desc": "Fecha o vão por cima. Em fila, vira um arco só, da largura que você quiser"
+  },
+  {
+    "id": "escada_barro",
+    "saida": "escada_barro",
+    "qtd": 1,
+    "custo": {
+      "tijolo_barro": 1
+    },
+    "estacao": "mason",
+    "exige": null,
+    "desc": "Degrau de tijolo de barro"
+  },
+  {
+    "id": "meio_barro",
+    "saida": "meio_barro",
+    "qtd": 2,
+    "custo": {
+      "tijolo_barro": 1
+    },
+    "estacao": "mason",
+    "exige": null,
+    "desc": "Laje de tijolo de barro"
+  },
+  {
+    "id": "arco_barro",
+    "saida": "arco_barro",
+    "qtd": 1,
+    "custo": {
+      "tijolo_barro": 1
+    },
+    "estacao": "mason",
+    "exige": null,
+    "desc": "Arco vermelho, de pedra clara na volta"
   }
 ]

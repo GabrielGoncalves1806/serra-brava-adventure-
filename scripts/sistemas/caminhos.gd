@@ -11,7 +11,7 @@ const RAMOS := {
 	"tronco": {"nome": "Principal", "cor": Color("#ffd166"), "icone": "picareta2"},
 	"luta": {"nome": "Luta", "cor": Color("#ff6f61"), "icone": "espada_cobre"},
 	"exploracao": {"nome": "Exploração", "cor": Color("#59c3f0"), "icone": "barco"},
-	"casa": {"nome": "Casa", "cor": Color("#f39c4a"), "icone": "parede_porta"},
+	"casa": {"nome": "Casa", "cor": Color("#f39c4a"), "icone": "porta"},
 	"terra": {"nome": "Terra", "cor": Color("#8ed35f"), "icone": "cenoura"},
 	"automacao": {"nome": "Tecnologia", "cor": Color("#c39bff"), "icone": "engrenagem"},
 	"historia": {"nome": "História", "cor": Color("#f2e6c8"), "icone": "tocha", "guardado": true},

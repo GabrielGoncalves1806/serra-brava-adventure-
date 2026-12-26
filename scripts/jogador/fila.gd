@@ -87,6 +87,8 @@ func passo() -> String:
 	var tinha := _j.inventario.contar(_item)
 	var problema := _j.acoes.por_na_fila(_ultimo, d, _item, _jeito, _j)
 	if _j.inventario.contar(_item) < tinha:
+		if _rumo == d and Jogo.progressao != null:
+			Jogo.progressao.marcar("dica:fila")  # três seguidos: aprendeu
 		_rumo = d
 		_ultimo += d
 		_mirado += d

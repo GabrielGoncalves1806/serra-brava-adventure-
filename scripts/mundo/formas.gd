@@ -20,6 +20,14 @@ static func material(id: int) -> int:
 		return Cortes.material(id)
 	return {COLUNA: Mundo.Bloco.TIJOLO, ARCO: Mundo.Bloco.TIJOLO, ARCO + 1: Mundo.Bloco.BARRO}.get(id, Mundo.Bloco.TABUA)
 
+# Que parte da casa ele é, pra jornada: "parede", "telha", "escada", "janela" ou "".
+static func parte(id: int) -> String:
+	if id in [Mundo.Bloco.TABUA, Mundo.Bloco.LISA, Mundo.Bloco.TRONCO, Mundo.Bloco.TIJOLO, Mundo.Bloco.BARRO]:
+		return "parede"
+	if id >= CORTE:
+		return "escada" if Cortes.jeito(id) >= Cortes.ESCADA else ""
+	return {TELHA: "telha", VIDRO: "janela", JANELA: "janela"}.get(id, "")
+
 # O número sem o jeito em que foi posto: é o que está em Acoes.SOLTOS.
 static func base(id: int) -> int:
 	if id < CORTE:

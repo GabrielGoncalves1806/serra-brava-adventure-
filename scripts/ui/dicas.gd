@@ -31,6 +31,10 @@ const ROLAR := ["rolar", "{rolar} rola pro lado em que você anda. No começo na
 # e esta, só com uma muda na mão, até plantar a primeira
 const MUDA := ["muda", "{colocar} na terra planta a muda. Em 3 dias ela cresce", "{colocar} na terra planta a muda. Em 3 dias ela cresce",
 	"Mire na terra e toque em Plantar. Em 3 dias a muda cresce", "Toque na terra pra plantar a muda. Em 3 dias ela cresce"]
+# e esta, com um monte de bloco na mão, até a primeira fila
+const FILA := ["fila", "Segure {o colocar} e leve a mira pro lado: os blocos saem em fila", "Segure {o colocar} e leve a mira pro lado: os blocos saem em fila",
+	"Segure Colocar e arraste: os blocos saem em fila", "Toque pra pôr um bloco. Tocou de novo na hora e arrastou, eles saem em fila"]
+const MONTE := 8
 # as do escudo: a primeira com ele na mochila; as outras com ele no braço e um bicho brigando
 const NO_BRACO := ["", "Ponha o escudo na 2ª mão: {inventario} abre a mochila, e o lugar fica do lado do boneco", "Ponha o escudo na 2ª mão: {inventario} abre a mochila, e o lugar fica do lado do boneco",
 	"Ponha o escudo na 2ª mão: abra a mochila, e o lugar fica do lado do boneco"]
@@ -128,6 +132,8 @@ func _qual() -> String:
 		Jogo.progressao.marcar("dica:" + p[0])
 	if _falta_ir_pro_mar():
 		return MAR
+	if Formas.parte(Acoes.SOLTOS.get(jogador.mao(), 0)) in ["parede", "telha"] and not Jogo.progressao.feito("dica:fila") and jogador.inventario.contar(jogador.mao()) >= MONTE:
+		return _nas_palavras_de(FILA)
 	return _nas_palavras_de(MUDA) if Pomar.MUDAS.has(jogador.mao()) and not _ja_plantou() else ""
 
 # De noite, com pele que chega, até fazer a primeira. Só aparece um tempo por partida aberta.

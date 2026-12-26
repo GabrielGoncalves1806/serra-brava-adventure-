@@ -3,6 +3,8 @@ class_name Progressao
 # A jornada: anota o que já foi feito e, por aí, quais nós da árvore de caminhos acabaram. Feito uma vez, continua feito.
 # Condição: "fabricou:machado1"; "a|b" = tanto faz qual; "matou:goblin*3" = três vezes.
 
+const COM_O_QUE := {"parede": "bloco_tabua", "telha": "telha", "escada": "escada_tabua", "janela": "janela"}  # "ergueu:parede" vale com qualquer material; a receita que se mostra é esta
+
 var _feitos: Dictionary = {}   # condição -> true
 var _conta: Dictionary = {}    # a que pede mais de uma vez, sem o "*3" -> quantas já foram
 var _rodada: Dictionary = {}   # nó que não acaba -> quantas nesta volta
@@ -101,8 +103,8 @@ func passo_de_agora(n: Dictionary) -> int:
 # A receita que ele pede; {} = não se faz com material, ou a coisa já está na mochila.
 func receita_de_agora(n: Dictionary) -> Dictionary:
 	var c: String = _alternativas(n["condicoes"][passo_de_agora(n)])[0][0]
-	var id := c.get_slice(":", 1)
-	if not c.get_slice(":", 0) in ["fabricou", "construiu"] or Jogo.inventario == null or Jogo.inventario.contar(StringName(id)) > 0:
+	var id: String = COM_O_QUE.get(c.get_slice(":", 1), "") if c.begins_with("ergueu:") else c.get_slice(":", 1)
+	if not c.get_slice(":", 0) in ["fabricou", "construiu", "ergueu"] or id == "" or Jogo.inventario == null or Jogo.inventario.contar(StringName(id)) > 0:
 		return {}
 	for r: Dictionary in Dados.receitas_arr:
 		if r["saida"] == id:
@@ -119,7 +121,7 @@ static func leva(r: Dictionary) -> Dictionary:
 # O passo de agora, pra ler sozinho: antes de colocar, tem que fabricar.
 func ordem_de_agora(n: Dictionary) -> String:
 	var r := receita_de_agora(n)
-	if not r.is_empty() and String(n["condicoes"][passo_de_agora(n)]).begins_with("construiu"):
+	if not r.is_empty() and not String(n["condicoes"][passo_de_agora(n)]).begins_with("fabricou"):  # construiu ou ergueu
 		return "Fabricar " + Dados.nome(StringName(r["saida"])).to_lower()
 	return n["passos"][passo_de_agora(n)]
 

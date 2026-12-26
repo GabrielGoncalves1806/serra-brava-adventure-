@@ -11,7 +11,7 @@ const BLOCOS := {
 	Mundo.Bloco.PEDRA: ["pedra", &"pedra", 1],
 	Mundo.Bloco.RUINA: ["rocha", &"pedra", 1],
 	Mundo.Bloco.NEVE: ["neve", &"", 0],  # derrete na mão
-	Mundo.Bloco.LAMA: ["terra", &"terra", 1],
+	Mundo.Bloco.LAMA: ["terra", &"barro", 1],
 	Mundo.Bloco.TABUA: ["tabua", &"bloco_tabua", 1],
 	Mundo.Bloco.LISA: ["tabua", &"tabua_lisa", 1],
 	Mundo.Bloco.TRONCO: ["tabua", &"bloco_tronco", 1],
@@ -24,7 +24,7 @@ const BLOCOS := {
 }
 
 # O que se coloca solto, e o bloco que vira.
-const SOLTOS := {&"terra": Mundo.Bloco.TERRA, &"bloco_tabua": Mundo.Bloco.TABUA, &"pedra": Mundo.Bloco.PEDRA, &"tijolo_pedra": Mundo.Bloco.TIJOLO, &"tijolo_barro": Mundo.Bloco.BARRO, &"telha": Formas.TELHA, &"tabua_lisa": Mundo.Bloco.LISA,
+const SOLTOS := {&"terra": Mundo.Bloco.TERRA, &"barro": Mundo.Bloco.LAMA, &"bloco_tabua": Mundo.Bloco.TABUA, &"pedra": Mundo.Bloco.PEDRA, &"tijolo_pedra": Mundo.Bloco.TIJOLO, &"tijolo_barro": Mundo.Bloco.BARRO, &"telha": Formas.TELHA, &"tabua_lisa": Mundo.Bloco.LISA,
 	&"bloco_tronco": Mundo.Bloco.TRONCO, &"vidro": Formas.VIDRO, &"janela": Formas.JANELA, &"pilar_madeira": Formas.PILAR, &"pilar_pedra": Formas.COLUNA,
 	&"viga": Formas.VIGA, &"arco_tijolo": Formas.ARCO, &"arco_barro": Formas.ARCO + 1,
 	# os cortes, na ordem de Cortes.DE_QUE; o número final sai de como se coloca
@@ -247,6 +247,9 @@ func _colocar(mirado: Vector3i, item: StringName, autor: Jogador, giro: int, fac
 		mirado_posto = mirado if onde["bloco"] == Formas.TELHA and posto != p else posto
 		mundo.definir_bloco(posto, onde["bloco"])
 		Sons.tocar("colocar", Vector3(posto) + Vector3.ONE * 0.5)
-		if item != &"terra":
+		if item not in [&"terra", &"barro"]:
 			Eventos.fez.emit("ergueu", 1)
+			var parte := Formas.parte(SOLTOS[item])
+			if parte != "":
+				Eventos.fez.emit("ergueu:" + parte, 1)
 	return ""

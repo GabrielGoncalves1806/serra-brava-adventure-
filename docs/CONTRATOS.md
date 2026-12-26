@@ -496,7 +496,7 @@ A `Jornada` (`ui/jornada.gd`) tem as `AbasDaJornada` (`ui/abas_da_jornada.gd`, u
 
 Partida de antes da árvore (sem `concluidos` no save): `Passado.lembrar` (`sistemas/passado.gd`) diz o que ela já fez pelo que tem, vestiu, construiu e viu; nada disso comemora nem dá recompensa. Nó novo com condição que a partida já cumpriu também abre feito, em silêncio.
 
-Quem faz a coisa acontecer emite `Eventos.fez`: `matou:<espécie>`, `venceu` (bicho que briga), `defendeu`, `aparou`, `dormiu`, `navegou`, `marcou`, `descobriu` (quadras do mapa), `colheu`, `plantou_muda`, `cresceu_muda`, `ergueu` (bloco). `Pegadas` (`sistemas/pegadas.gd`) emite `chegou:<ilha>`, `chegou:baia`, `entrou:caverna` `vestiu:casaco` e `vestiu:lampiao`. Nunca ao abrir uma partida.
+Quem faz a coisa acontecer emite `Eventos.fez`: `matou:<espécie>`, `venceu` (bicho que briga), `defendeu`, `aparou`, `dormiu`, `navegou`, `marcou`, `descobriu` (quadras do mapa), `colheu`, `plantou_muda`, `cresceu_muda`, `ergueu` (bloco) e `ergueu:parede`, `:telha`, `:escada` ou `:janela` (`Formas.parte`; vale com qualquer material, e `Progressao.COM_O_QUE` diz a receita que o quadro mostra). `Pegadas` (`sistemas/pegadas.gd`) emite `chegou:<ilha>`, `chegou:baia`, `entrou:caverna` `vestiu:casaco` e `vestiu:lampiao`. Nunca ao abrir uma partida.
 
 ## Descobertas (`itens/descobertas.gd`, Node)
 As receitas que a pessoa conhece, em `Jogo.receitas` (id -> true). Cada uma aparece, com um aviso curto, quando ela já teve na mochila tudo o que está no `custo` e a mesa da `estacao`. O que se aprendeu não se esquece.
@@ -533,7 +533,7 @@ Save: `pomar`, com cada pé contado de `Mundo.MEIO`, a fase e quando foi plantad
     func estacoes_perto(pos: Vector3) -> Array[StringName]   # a mais perto primeiro
 
 ## Peca (`sistemas/peca.gd`, extends Estrutura), Encaixe (`sistemas/encaixe.gd`, estático) e Casario (`sistemas/casario.gd`)
-A casa de peças prontas. Repete de 4 em 4 nos três eixos: módulo (fundação, piso, telhado) de 4 × 4 com 1 de altura, e parede de 3 × 3 na divisa. Peça nova = uma linha em `ESTRUTURAS` com `casa` ("modulo" ou "parede"), o desenho em `Carpintaria` e a receita na estação `mason`.
+A casa de peças prontas. **Já não se fabrica: a casa é de bloco (§Vigamento, §Telhas, §Formas).** O código fica pra quem já tem: continua de pé, e quebrada devolve o material. Repete de 4 em 4 nos três eixos: módulo (fundação, piso, telhado) de 4 × 4 com 1 de altura, e parede de 3 × 3 na divisa. Peça nova = uma linha em `ESTRUTURAS` com `casa` ("modulo" ou "parede"), o desenho em `Carpintaria` e a receita na estação `mason`.
 `celula` é o canto do miolo dela (3 × 3, ou 3 × 1 na parede), e por aí ela vai pro save, como qualquer construção. A beira de 1 em volta (pilar, borda) é dividida: `Mundo.ocupados` aponta pra quem chegou primeiro, e passa pra vizinha quando essa sai.
     Peca: func quina() -> Vector3i          # a célula do pilar de onde se conta tudo
           func miolo(c) -> bool; func prende(c) -> bool   # só dela; dá pra pregar tocha ali

@@ -6,7 +6,7 @@ const BARRO := ["#a5573f", "#96492f", "#b3654b", "#9d5038"]
 const BRUTA := ["#9aa0a6", "#8d939a", "#a5aaaf"]
 
 static func tem(id: StringName) -> bool:
-	return id == &"porta" or Acoes.SOLTOS.has(id) and id not in [&"terra", &"pedra", &"tijolo_pedra"]
+	return id == &"porta" or Acoes.SOLTOS.has(id) and id not in [&"terra", &"barro", &"pedra", &"tijolo_pedra"]
 
 static func molde(id: StringName) -> Molde:
 	var m := Molde.new()

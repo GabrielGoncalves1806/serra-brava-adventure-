@@ -2,7 +2,7 @@ extends BoxContainer
 class_name Oficina
 # Aba da mochila com as receitas. No PC, busca e filtros em cima da lista; no celular, do lado, pra lista ficar com a altura.
 
-const CATEGORIAS := {"Todos": "todos", "Ferramentas": "machado2", "Agricultura": "cenoura", "Construções": "fundacao", "Comida": "assada", "Materiais": "tabua"}  # nome -> desenho
+const CATEGORIAS := {"Todos": "todos", "Ferramentas": "machado2", "Agricultura": "cenoura", "Construções": "bloco_tabua", "Comida": "assada", "Materiais": "tabua"}  # nome -> desenho
 const DESENHO_DA_ESTACAO := {&"fire": "fogueira", &"workshop": "oficina", &"mason": "mesa_pedreiro"}
 
 var jogador: Jogador

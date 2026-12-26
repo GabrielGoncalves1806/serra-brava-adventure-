@@ -431,5 +431,9 @@
   "arco_barro": {
     "n": "Arco de barro",
     "place": 1
+  },
+  "barro": {
+    "n": "Barro",
+    "place": 1
   }
 }
