@@ -1382,3 +1382,10 @@ Pode mexer: `scripts/ui/painel_objetivo.gd`, `docs/CONTRATOS.md`
 Fazer:
 - No quadro da tela do jogo, a beirada fica da cor da aba da quest, e a linha de baixo diz o nome dela: "Aba Luta · J mostra como se faz". Recolhido, só a cor.
 Pronto quando: o teste passa, e o quadro continua do mesmo tamanho.
+
+## L100 A Jornada aberta não refaz a lista de quests a cada quadro
+Medido na L98: achar as abas que cada nó abre custava 0,5 ms por quadro no Mac, quase tudo refazendo `do_ramo`.
+Pode mexer: `scripts/sistemas/caminhos.gd`
+Fazer:
+- `Caminhos.do_ramo` guarda a lista de cada ramo: os nós não mudam com o jogo aberto.
+Pronto quando: a mesma medida cai pra menos de um quinto, e os testes da jornada passam.
