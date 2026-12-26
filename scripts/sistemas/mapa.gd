@@ -55,6 +55,16 @@ func revelar(em: Vector2, raio: float) -> void:
 			_vistas[q] = true
 			_enfileirar(q)
 
+# Chegou uma ilha onde o desenho mostrava mar.
+func somar(ilha: Ilha) -> void:
+	for c in ilha.ruinas:
+		folhas.mexeu(Vector3i(c.x, 0, c.y))
+	var de := quadra(ilha.origem.x, ilha.origem.y)
+	for x in ilha.lado / QUADRA:
+		for z in ilha.lado / QUADRA:
+			if _vistas.has(de + Vector2i(x, z)):
+				_enfileirar(de + Vector2i(x, z))
+
 func _enfileirar(q: Vector2i) -> void:
 	if not _na_fila.has(q):
 		_na_fila[q] = true

@@ -39,6 +39,9 @@ func limpar() -> void:
 	numero += 1
 	_mudou.clear()
 	_mexidas.clear()
+	for ilha: Ilha in Jogo.arquipelago.prontas.values() if Jogo.arquipelago != null else []:
+		for c in ilha.ruinas:
+			_mexidas[c] = true
 	for i: int in Terreno.da(Jogo.semente).ruinas.blocos.keys() + _mundo.diferencas.keys():
 		var p := Mundo.lugar(i)
 		_mexidas[Vector2i(p.x, p.z)] = true
@@ -105,7 +108,7 @@ func _cor(x: int, z: int) -> Color:
 	var cor := _da_copa(x, y, z)
 	if cor.a == 0.0:
 		if id == Mundo.Bloco.AGUA:
-			var fundo := Ilhas.fundura(x, z) if _mundo.bioma(Vector3(x, 0, z)) == Terreno.Bioma.MAR else 1  # na beirada da ilha de casa a água é rasa até o fim, e no mapa ficaria um quadrado
+			var fundo := Ilhas.fundura(x, z) if Mundo.em_casa(x, z) and _mundo.bioma(Vector3(x, 0, z)) == Terreno.Bioma.MAR else 1  # na beirada da ilha de casa a água é rasa até o fim, e no mapa ficaria um quadrado
 			while fundo < y and _mundo.bloco(Vector3i(x, y - fundo, z)) == Mundo.Bloco.AGUA:
 				fundo += 1
 			for vizinho: int in [_topo(x - 1, z), _topo(x + 1, z), _topo(x, z - 1), _topo(x, z + 1)]:

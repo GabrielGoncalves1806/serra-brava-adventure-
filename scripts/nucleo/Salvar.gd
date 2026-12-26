@@ -52,19 +52,29 @@ func salvar() -> Error:
 		return ERR_FILE_CANT_WRITE
 	return DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(caminho))
 
-# Tem bloco, construção, item no chão, planta ou gente fora da ilha de casa?
+# Tem bloco, construção, item no chão, planta, barco ou gente fora da ilha de casa?
 static func _saiu_de_casa(sistemas: Dictionary) -> bool:
-	var mundo: Dictionary = sistemas.get("mundo", {})
-	for lista: Array in [mundo.get("diferencas", []), mundo.get("corrente", [])]:
-		for k in range(0, lista.size(), 2):
-			if int(lista[k]) >= Mundo.CASA:
-				return true
-	var onde: Array = [sistemas.get("jogador", {}).get("pos", [Mundo.MEIO, 0, Mundo.MEIO])]  # [x, y, z] de tudo que tem lugar
+	return not fora_de_casa(sistemas).is_empty()
+
+# O lugar [x, y, z] de tudo que está fora da ilha de casa. Sistema novo que guarda lugar no mundo entra aqui: é daqui que se sabe que ilhas levantar antes de abrir.
+static func fora_de_casa(sistemas: Dictionary) -> Array:
+	var onde: Array = [sistemas.get("jogador", {}).get("pos", [Mundo.MEIO, 0, Mundo.MEIO])]
 	onde.append_array(sistemas.get("construcoes", {}).get("lista", []).map(func(c: Array) -> Array: return c.slice(1, 4)))
 	onde.append_array(sistemas.get("drops", {}).get("itens", []).map(func(i: Array) -> Array: return i.slice(2, 5)))
 	onde.append_array(sistemas.get("pomar", {}).get("lista", []).map(func(pe: Array) -> Array: return [pe[1] + Mundo.MEIO, pe[2], pe[3] + Mundo.MEIO]))
 	onde.append_array(sistemas.get("barcos", {}).get("lista", []).map(func(b: Array) -> Array: return [b[0], 0, b[1]]))
-	return onde.any(func(p: Array) -> bool: return not Mundo.em_casa(floori(p[0]), floori(p[2])))
+	var mundo: Dictionary = sistemas.get("mundo", {})
+	var objetos: Dictionary = sistemas.get("objetos", {})
+	var indices: Array = objetos.get("removidos", []).map(func(par: Array) -> int: return int(par[0]))
+	indices.append_array(objetos.get("frutas", []).map(func(par: Array) -> int: return int(par[0])))
+	for lista: Array in [mundo.get("diferencas", []), mundo.get("corrente", [])]:
+		for k in range(0, lista.size(), 2):
+			indices.append(int(lista[k]))
+	for i: int in indices:
+		if i >= Mundo.CASA:
+			var p := Mundo.lugar(i)
+			onde.append([p.x, p.y, p.z])
+	return onde.filter(func(p: Array) -> bool: return not Mundo.em_casa(floori(p[0]), floori(p[2])))
 
 # 0 = não tem save que dê pra usar.
 func semente_salva() -> int:
@@ -78,6 +88,8 @@ func carregar() -> bool:
 		_copiar_como_estava(".antes")
 		if not d.has("mapa"):  # de quando o mundo era só a ilha: esta cópia nenhuma versão seguinte troca
 			_copiar_como_estava(".mapa_pequeno")
+	if Jogo.arquipelago != null:
+		Jogo.arquipelago.preparar(d["sistemas"])
 	for no in get_tree().get_nodes_in_group("persistente"):
 		no.carregar(d["sistemas"].get(String(no.id_save()), {}))
 	return true

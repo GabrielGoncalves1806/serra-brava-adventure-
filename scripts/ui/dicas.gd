@@ -44,6 +44,8 @@ const NOITE := "Os lobos têm medo de fogo. Fique perto de uma fogueira"
 const CAVERNA := "Minério só tem em caverna. Procure um arco de pedra e leve uma tocha"
 const FORNALHA := "Abra a fornalha: minério em Fundir, madeira ou carvão no Fogo. Ela trabalha sozinha"
 const FUMACA := "Tem fumaça subindo na serra, pro %s. Alguma coisa enorme mora lá"
+const MAR := "Tem terra do outro lado do mar. Um barco chega lá: 10 madeiras e 4 cipós, na mochila"
+const PRAIA := 102.0  # m do meio da ilha de casa
 const DENTRO := 3.0  # metros de rocha em cima: já entrou
 
 var jogador: Jogador
@@ -54,6 +56,7 @@ var lutando := false       # com um grandão: só a dica de rolar
 var _me_encaram := false
 var _aparar_por := APAROU_BASTA
 var _fumaca_por := 25.0  # s que ainda fala da fumaça
+var _mar_por := 20.0     # e do outro lado do mar
 
 func _init(dono: Jogador) -> void:
 	jogador = dono
@@ -111,7 +114,18 @@ func _qual() -> String:
 		if not _cumpriu(p[0]):
 			return _nas_palavras_de(p)
 		Jogo.progressao.marcar("dica:" + p[0])
+	if _falta_ir_pro_mar():
+		return MAR
 	return _nas_palavras_de(MUDA) if Pomar.MUDAS.has(jogador.mao()) and not _ja_plantou() else ""
+
+# Na beira do mar, até fazer o primeiro barco. Só aparece um tempo por partida aberta.
+func _falta_ir_pro_mar() -> bool:
+	var p := jogador.corpo.position
+	if _mar_por <= 0.0 or Jogo.progressao.feito("fabricou:barco") or jogador.barco != null or not Mundo.em_casa(floori(p.x), floori(p.z)) \
+			or Vector2(p.x - Mundo.MEIO, p.z - Mundo.MEIO).length() < PRAIA or Jogo.mundo.fundo(p + Vector3.UP) >= DENTRO:
+		return false
+	_mar_por -= OLHA_A_CADA
+	return true
 
 func _ja_plantou() -> bool:
 	if not Jogo.progressao.feito("dica:muda") and Jogo.pomar != null and not Jogo.pomar.vazio():

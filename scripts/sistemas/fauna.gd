@@ -52,7 +52,11 @@ func _physics_process(dt: float) -> void:
 	if _nasce_em <= 0:
 		_nasce_em = sorte.randf_range(8.0, 15.0)
 		if bichos.size() - _lobos() < MAXIMO - 2:
-			var tipos: Array = SORTEIO.get(_mundo.bioma(_pessoa_para_nascer().corpo.position), SORTEIO[Terreno.Bioma.CAMPO])
+			var onde := _pessoa_para_nascer().corpo.position
+			var bioma := _mundo.bioma(onde)
+			var tipos := Ilhas.bichos(onde, bioma)
+			if tipos.is_empty():
+				tipos = SORTEIO.get(bioma, SORTEIO[Terreno.Bioma.CAMPO])
 			_nascer_bando(tipos[sorte.randi() % tipos.size()])
 	if Relogio.e_noite():
 		_lobo_da_noite(dt)
@@ -124,6 +128,8 @@ func _ao_morrer(quem: Animal) -> void:
 
 # Onde lobo anda: em qualquer lugar de noite, e na mata e na serra sempre. Perto do ogro, nunca.
 func terra_de_lobo(p: Vector3) -> bool:
+	if Ilhas.mora("lobo", p) == 0:
+		return false
 	if Jogo.covil != null and Jogo.covil.perto(p, Covil.LONGE_DE_LOBO):
 		return false
 	return Relogio.e_noite() or _mundo.bioma(p) in [Terreno.Bioma.MATA, Terreno.Bioma.SERRA]

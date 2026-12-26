@@ -36,8 +36,6 @@ var _aqui := PertoPrimeiro.NENHUM
 func montar(semente: int = 12345, tudo := true) -> void:
 	mundo = Mundo.new()
 	mundo.iniciar(Gerador.gerar(semente), Gerador.rio(semente), Terreno.da(semente).bioma, Terreno.da(semente).topo)
-	for t: Trecho in Gerador.terras(semente):
-		mundo.por_terra(t)
 	add_child(mundo)
 	_mar.shader = load("res://scripts/mundo/agua.gdshader")
 	luz.montar(mundo, _mar)
@@ -55,6 +53,20 @@ func montar(semente: int = 12345, tudo := true) -> void:
 func ver_ate(vista: float) -> void:
 	_ate = minf(vista, MAIS_LONGE) + PertoPrimeiro.ALEM
 	_aqui = PertoPrimeiro.NENHUM
+
+# Até onde se monta, em metros.
+func alcance() -> float:
+	return minf(_ate, MAIS_LONGE + PertoPrimeiro.ALEM)
+
+# Mais uma ilha no mundo.
+func somar(t: Trecho) -> void:
+	mundo.por_terra(t)
+	var novos := []
+	for x in t.lado.x / Mundo.CHUNK:
+		for z in t.lado.y / Mundo.CHUNK:
+			novos.append(t.origem / Mundo.CHUNK + Vector2i(x, z))
+	_fila.encher(novos)
+	_liso.mudou()
 
 func refazer_tudo() -> void:
 	for c: Vector3i in _chao:

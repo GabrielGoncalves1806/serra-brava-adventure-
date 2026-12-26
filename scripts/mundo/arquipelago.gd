@@ -1,0 +1,142 @@
+extends Node
+class_name Arquipelago
+# Põe no mundo as outras ilhas, uma por vez e só quando alguém sai pro mar pra perto dela: quem fica em casa não paga nada por elas.
+# A conta de levantar uma ilha roda fora da linha principal. Quando a partida aberta tem alguma coisa numa ilha, ela é levantada antes de abrir.
+
+signal chegou(ilha: Ilha)
+
+const COMECA_A := 270.0     # m da praia dela, pra quem já está perto do mar
+const PERTO_DO_MAR := 95.0  # m do meio da ilha de casa
+const NAO_PODE_FALTAR := 45.0  # se ainda não está pronta, espera
+const OLHA_A_CADA := 0.5
+const NO_ALTO := 4.5        # m do mirante
+const DO_ALTO_SE_VE := 300.0
+
+var prontas: Dictionary = {}    # id -> Ilha
+var visitadas: Dictionary = {}  # id -> true: alguém já pisou
+var _achados: Dictionary = {}   # id -> true: os baús dela já foram postos, e daí em diante são do save
+var _fazendo: Dictionary = {}   # id -> {tarefa, ilha}
+var _semente := 0
+var _visao: VisaoMundo
+var _objetos: Objetos
+var _olha_em := 0.0
+var _paralelo := DisplayServer.get_name() != "headless"
+
+func montar(visao: VisaoMundo, objetos: Objetos, semente: int) -> void:
+	_visao = visao
+	_objetos = objetos
+	_semente = semente
+	add_to_group("persistente")
+
+func _physics_process(dt: float) -> void:
+	_olha_em -= dt
+	if _olha_em > 0.0:
+		return
+	_olha_em = OLHA_A_CADA
+	for id: String in _fazendo.keys():
+		if WorkerThreadPool.is_task_completed(_fazendo[id]["tarefa"]):
+			_colher(id)
+	for quem: Pessoa in Jogo.fauna._gente() if Jogo.fauna != null else []:
+		var p := quem.corpo.position
+		var no_mar := Vector2(p.x, p.z).distance_to(Vector2(Ilhas.CASA["centro"])) > PERTO_DO_MAR
+		for info in Ilhas.lista(_semente):
+			var falta := Ilhas.ate(info, p)
+			if falta < NAO_PODE_FALTAR:
+				garantir(info["id"])
+				_pisar(info, p, quem)
+			elif falta < (COMECA_A if no_mar else _visao.alcance()):  # no PC se enxerga longe: a mais perto já aparece de casa
+				_comecar(info)
+
+func _comecar(info: Dictionary) -> void:
+	var id: String = info["id"]
+	if prontas.has(id) or _fazendo.has(id):
+		return
+	var ilha := Ilha.new(info, _semente)
+	if not _paralelo:
+		_por(ilha.levantar())
+		return
+	_fazendo[id] = {"ilha": ilha, "tarefa": WorkerThreadPool.add_task(ilha.levantar)}
+
+func _colher(id: String) -> void:
+	var ilha: Ilha = _fazendo[id]["ilha"]
+	WorkerThreadPool.wait_for_task_completion(_fazendo[id]["tarefa"])
+	_fazendo.erase(id)
+	_por(ilha)
+
+# Agora, custe o que custar.
+func garantir(id: String) -> void:
+	if prontas.has(id):
+		return
+	for info in Ilhas.lista(_semente):
+		if info["id"] == id:
+			_comecar(info)
+	if _fazendo.has(id):
+		_colher(id)
+
+func _exit_tree() -> void:
+	for id: String in _fazendo:
+		WorkerThreadPool.wait_for_task_completion(_fazendo[id]["tarefa"])
+	_fazendo.clear()
+
+func _por(ilha: Ilha) -> void:
+	prontas[ilha.info["id"]] = ilha
+	_visao.somar(ilha.trecho)
+	_objetos.somar(ilha.objetos, ilha.por_chunk)
+	if Jogo.mapa != null:
+		Jogo.mapa.somar(ilha)
+	_por_baus(ilha)
+	chegou.emit(ilha)
+
+func _por_baus(ilha: Ilha) -> void:
+	if _abrindo or _achados.has(ilha.info["id"]):
+		return
+	_achados[ilha.info["id"]] = true
+	for b: Dictionary in ilha.baus:
+		Jogo.construcao.achado(&"bau", b["pos"], b["giro"])
+		var bau: Bau = Jogo.fabrica.peca(Jogo.construcao.em(b["pos"]))
+		for id: String in b["tem"]:
+			bau.inserir(StringName(id), b["tem"][id])
+
+func _pisar(info: Dictionary, p: Vector3, quem: Pessoa) -> void:
+	var ilha: Ilha = prontas[info["id"]]
+	if not visitadas.has(info["id"]) and Ilhas.em(p).get("id") == info["id"] and Jogo.mundo.bioma(p) != Terreno.Bioma.MAR and not (quem is Jogador and quem.barco != null):
+		visitadas[info["id"]] = true
+		Eventos.aviso.emit("Você chegou: %s" % info["nome"])
+	if ilha.mirante != Vector3.INF and not visitadas.has(info["id"] + ":alto") and p.distance_to(ilha.mirante) < NO_ALTO:
+		visitadas[info["id"] + ":alto"] = true
+		Jogo.mapa.revelar(Vector2(p.x, p.z), DO_ALTO_SE_VE)
+		Eventos.aviso.emit(_do_alto(info, p))
+
+func _do_alto(info: Dictionary, p: Vector3) -> String:
+	for outra in Ilhas.lista(_semente):
+		if outra["id"] == "grande":
+			return "Daqui de cima se vê longe. Tem uma terra enorme pro %s" % Ilhas.pra_que_lado(p, Vector3(outra["centro"].x, 0, outra["centro"].y))
+	return "Daqui de cima se vê longe: o mapa ganhou o mar em volta da %s" % info["nome"]
+
+var _abrindo := false
+
+# A partida vai abrir: o que ela tem fora de casa precisa de chão antes. Quem chama é o Salvar.
+func preparar(sistemas: Dictionary) -> void:
+	_abrindo = true
+	var onde := Salvar.fora_de_casa(sistemas)
+	for info in Ilhas.lista(_semente):
+		var dela := Rect2(Vector2(info["origem"]), Vector2.ONE * info["lado"])
+		if onde.any(func(p: Array) -> bool: return dela.has_point(Vector2(p[0], p[2]))):
+			garantir(info["id"])
+	_abrindo = false
+
+func id_save() -> StringName:
+	return &"arquipelago"
+
+func salvar() -> Dictionary:
+	return {"visitadas": visitadas.keys(), "achados": _achados.keys()}
+
+func carregar(d: Dictionary) -> void:
+	visitadas.clear()
+	_achados.clear()
+	for id: String in d.get("visitadas", []):
+		visitadas[id] = true
+	for id: String in d.get("achados", []):
+		_achados[id] = true
+	for ilha: Ilha in prontas.values():  # a construção já voltou: o que falta é o baú de quem nunca teve
+		_por_baus(ilha)

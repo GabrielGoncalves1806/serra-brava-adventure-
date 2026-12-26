@@ -22,6 +22,7 @@ var tela_maquina: TelaMaquina
 var tela_diario: TelaDiario
 var tela_mapa: TelaMapa
 var fachos: Fachos
+var ao_longe: Horizonte
 var pausa: Pausa
 var _sol: DirectionalLight3D
 var _ambiente: Environment
@@ -88,6 +89,12 @@ func _ready() -> void:
 	Jogo.mapa = Mapa.new()
 	Jogo.mapa.montar(visao.mundo, objetos, Jogo.construcao)
 	add_child(Jogo.mapa)
+	Jogo.arquipelago = Arquipelago.new()  # depois da construção e da fábrica: põe os baús que ainda faltam
+	Jogo.arquipelago.montar(visao, objetos, Jogo.semente)
+	add_child(Jogo.arquipelago)
+	ao_longe = Horizonte.new()
+	ao_longe.montar(Jogo.semente)
+	add_child(ao_longe)
 	Jogo.progressao = Progressao.new()  # por último entre quem salva: deduz pelo que os outros carregaram
 	add_child(Jogo.progressao)
 	fachos = Fachos.new()
@@ -172,6 +179,7 @@ func _exit_tree() -> void:
 	Jogo.covil = null
 	Jogo.tocas = null
 	Jogo.barcos = null
+	Jogo.arquipelago = null
 	Jogo.fabrica = null
 	Jogo.progressao = null
 	Jogo.mapa = null
@@ -241,3 +249,5 @@ func _process(_dt: float) -> void:
 	_ceu.set_shader_parameter("sol", _sol.basis.z)
 	_ceu.set_shader_parameter("poente", poente)
 	_ceu.set_shader_parameter("noite", 1.0 - claro)
+	var camera := jogador.camera_rig.camera
+	ao_longe.mostrar(_ambiente.fog_light_color, claro, _ambiente.fog_depth_end, camera.far, camera.global_position)

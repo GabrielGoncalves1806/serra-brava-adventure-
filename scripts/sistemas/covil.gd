@@ -210,8 +210,7 @@ func _por(modelo: String, onde: Vector3, giro: float, tamanho: float) -> void:
 
 # "norte", "sudeste"... de quem está em p.
 func pra_que_lado(p: Vector3) -> String:
-	var falta := lugar - p
-	return ["leste", "sudeste", "sul", "sudoeste", "oeste", "noroeste", "norte", "nordeste"][posmod(roundi(atan2(falta.z, falta.x) / (TAU / 8.0)), 8)]
+	return Ilhas.pra_que_lado(p, lugar)
 
 func id_save() -> StringName:
 	return &"covil"

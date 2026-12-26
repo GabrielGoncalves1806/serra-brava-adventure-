@@ -50,6 +50,12 @@ func montar(mundo: Mundo, semente: int, tudo := true) -> void:
 	_fila.encher(_por_chunk.keys())
 	_montar_ate(INF if tudo else PertoPrimeiro.PERTO)
 
+# O que nasce numa ilha nova: índice -> {tipo, pos}, e os índices de cada pedaço.
+func somar(novos: Dictionary, por_chunk: Dictionary) -> void:
+	_originais.merge(novos)
+	_por_chunk.merge(por_chunk)
+	_fila.encher(por_chunk.keys())
+
 # vista = até onde se enxerga, em metros.
 func montar_ate(vista: float) -> void:
 	_ate = minf(vista, VisaoMundo.MAIS_LONGE) + PertoPrimeiro.ALEM
