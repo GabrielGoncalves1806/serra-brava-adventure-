@@ -37,3 +37,15 @@ Fazer:
 - Os itens já existem, com o desenho na mão; a receita vem depois.
 Pronto quando: o teste passa, e nas fotos os cortes encostam na parede sem viga espetada.
 Não fazer: quina de escada, receita, ícone.
+
+## W4 Colocar em fila, e a sombra do bloco
+Ler: CONTRATOS §Pessoa e Pedidos, §Toque, §Telhas, §Mira.
+Teste: `tests/test_fila.gd`
+Pode mexer: `scripts/jogador/fila.gd`, `scripts/jogador/sombra.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/acoes.gd`, `scripts/mundo/formas.gd`, `scripts/mundo/cortes.gd`, `scripts/mundo/telhas.gd`, `scripts/mundo/malha_chunk.gd`, `scripts/mundo/amostra.gd`, `scripts/ui/toque.gd`, `scripts/ui/toque_direto.gd`, `data/itens.json`, `docs/CONTRATOS.md`
+Fazer:
+- Segurar o botão de colocar põe um bloco atrás do outro, em linha reta, até onde a mira for: pro lado, pra frente ou pra cima. Todos entram do jeito do primeiro. Segurar parado é um só, e a fila para no que encontra.
+- No modo touch, o dedo põe um com o toque; tocou de novo na hora e arrastou, é fila, e a câmera não gira.
+- Telha sobre telha vai um degrau acima, pra dentro: a fileira de cima se põe mirando na de baixo.
+- A sombra mostra o bloco no lugar, já com a emenda e a inclinação, verde ou vermelha. Terra e pedra bruta vão sem.
+Pronto quando: o teste passa, e nos quatro jeitos de jogar uma fileira de parede e duas de telha saem com um aperto cada.
+Não fazer: apagar em fila, preencher área.
