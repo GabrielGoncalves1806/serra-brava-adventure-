@@ -67,9 +67,11 @@ func test_do_zero_ao_fim_sem_travar() -> bool:
 	Jogo.concluidos = []
 	return certo
 
-# O veio não volta: a ilha mais pobre, contando as cavernas, tem que dar pra uma fábrica inteira, com folga.
+# O minério não volta: a ilha mais pobre, com o do chão da caverna e o da rocha, tem que dar pra uma fábrica inteira, com folga.
 const UMA_DE_CADA := {"machado3": 1, "picareta3": 1, "machado4": 1, "picareta4": 1, "oficina": 1, "roda_agua": 1, "serraria": 1,
-	"fio_cobre": 6, "poste": 4, "esteira": 10, "bau": 2, "gerador": 1, "bomba": 1, "calha": 8}
+	"fio_cobre": 6, "poste": 4, "esteira": 10, "bau": 2, "gerador": 1, "bomba": 1, "calha": 8,
+	"espada_cobre": 1, "espada_bronze": 1, "espada_ferro": 1}
+const PRA_ARMADURA := {"cobre": 20, "ferro": 40}  # ainda não existe: dez e vinte lingotes, com sobra
 const FABRICA_GRANDE := {"serraria": 1, "esteira": 20, "fio_cobre": 10}
 
 func _gastar(id: String, n: int, sobra: Dictionary, cru: Dictionary) -> void:
@@ -93,6 +95,8 @@ func test_o_minerio_da_ilha_da_pra_fabrica() -> bool:
 	var cru := {}
 	for id: String in UMA_DE_CADA:
 		_gastar(id, UMA_DE_CADA[id], sobra, cru)
+	for m: String in PRA_ARMADURA:
+		cru[m] += PRA_ARMADURA[m]
 	var uma := cru.duplicate()
 	for id: String in FABRICA_GRANDE:
 		_gastar(id, FABRICA_GRANDE[id], sobra, cru)
@@ -100,10 +104,13 @@ func test_o_minerio_da_ilha_da_pra_fabrica() -> bool:
 	for semente: int in [1, 2, 3, 777, 12345, 99147, 99999]:
 		var tem := {"cobre": 0, "estanho": 0, "ferro": 0}
 		for o: Dictionary in Gerador.objetos(semente, PackedByteArray()):
-			var veio: String = Objetos.VEIOS[o["tipo"]] + o.get("riqueza", "") if o["tipo"] is int else o["tipo"]
+			var veio: String = o["tipo"]
 			if veio.begins_with("veio_"):
 				var solta: Dictionary = ObjetoMundo.TIPOS[veio]["solta"]
 				tem[solta.keys()[0]] += int(solta.values()[0])
+		var blocos := Gerador.gerar(semente)
+		for id: int in [Mundo.Bloco.COBRE, Mundo.Bloco.ESTANHO, Mundo.Bloco.FERRO]:
+			tem[String(Acoes.BLOCOS[id][1])] += blocos.count(id) * int(Acoes.BLOCOS[id][2])
 		for m: String in tem:
 			if uma[m] * 3 > tem[m] * 2 or cru[m] > tem[m]:
 				print("semente ", semente, ", ", m, ": tem ", tem[m], ", uma de cada gasta ", uma[m], ", a fábrica grande ", cru[m])

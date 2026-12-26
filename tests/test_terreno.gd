@@ -104,22 +104,6 @@ func test_da_pra_andar_por_todo_bioma() -> bool:
 				certo = false
 	return certo
 
-# O que só existe em cada um. Pântano e mata ganham o seu na I2.
-func test_ferro_so_na_serra() -> bool:
-	var certo := true
-	for semente: int in SEMENTES:
-		var t := Terreno.da(semente)
-		var por_bioma := {}
-		for o: Dictionary in Gerador.objetos(semente, PackedByteArray()):
-			var b := t.bioma[o["pos"].x + o["pos"].z * TAM]
-			por_bioma[b] = por_bioma.get(b, {})
-			por_bioma[b][o["tipo"]] = por_bioma[b].get(o["tipo"], 0) + 1
-		for b: int in por_bioma:
-			if b != Terreno.Bioma.SERRA and por_bioma[b].has(Mundo.Bloco.FERRO):
-				print("Semente ", semente, ": ferro no bioma ", b)
-				certo = false
-	return certo
-
 func test_mundo_sabe_o_bioma() -> bool:
 	var m := Mundo.new()
 	m.iniciar(Gerador.gerar(777), Gerador.rio(777), Terreno.da(777).bioma)

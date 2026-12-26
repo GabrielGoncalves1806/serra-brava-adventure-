@@ -77,7 +77,8 @@ func test_o_que_entra_na_caverna_perde_o_sol_e_o_que_sai_ganha() -> bool:
 func test_no_jogo_o_sol_nao_toca_a_camada_do_fundo_e_a_tocha_toca() -> bool:
 	var p: Principal = load("res://scenes/principal.tscn").instantiate()
 	Engine.get_main_loop().root.add_child(p)
-	await Engine.get_main_loop().process_frame
+	for i in 2:  # o sinal sai antes do _process: com um só, dependia de como o teste anterior acabou
+		await Engine.get_main_loop().process_frame
 	p.visao.terminar()
 	var fundas := 0
 	for no: Node in p.visao.get_children():

@@ -4,7 +4,7 @@ extends RefCounted
 const SEMENTES := [1, 777, 12345, 99147]
 const SO_EM := {
 	"arvore_mata": Terreno.Bioma.MATA, "cogumelo": Terreno.Bioma.MATA, "tronco": Terreno.Bioma.MATA,
-	"pinheiro_neve": Terreno.Bioma.SERRA, "pedra_neve": Terreno.Bioma.SERRA, Mundo.Bloco.FERRO: Terreno.Bioma.SERRA,
+	"pinheiro_neve": Terreno.Bioma.SERRA, "pedra_neve": Terreno.Bioma.SERRA,
 	"arvore_brejo": Terreno.Bioma.PANTANO, "flor_brejo": Terreno.Bioma.PANTANO,
 }
 const MINIMO := {"cogumelo": 40, "flor_brejo": 15, "tronco": 40, "pinheiro_neve": 40, "arvore_brejo": 100, "arvore_mata": 600}

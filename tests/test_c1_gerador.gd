@@ -1,12 +1,13 @@
 extends RefCounted
 
 const TAM := Mundo.TAM.x
+const MINERIOS := [Mundo.Bloco.COBRE, Mundo.Bloco.ESTANHO, Mundo.Bloco.FERRO]
 
 func test_usa_o_enum_do_mundo() -> bool:
 	var constantes := (load("res://scripts/mundo/gerador.gd") as GDScript).get_script_constant_map()
 	return not constantes.has("Bloco")
 
-# Em terra: 3 da cobertura do bioma em cima, PEDRA em tudo abaixo. Na água: AGUA em cima de PEDRA.
+# Em terra: 3 da cobertura do bioma em cima, PEDRA (ou minério) em tudo abaixo. Na água: AGUA em cima de PEDRA.
 # O tijolo das ruínas vem por cima do terreno: só o que está no plano delas é pulado.
 func test_colunas_sem_buraco() -> bool:
 	for semente in [12345, 777]:
@@ -40,7 +41,7 @@ func _coluna_certa(blocos: PackedByteArray, x: int, z: int, vazios: Dictionary, 
 			if not _id(blocos, x, y, z) in [Mundo.Bloco.TERRA, Mundo.Bloco.PEDRA, Mundo.Bloco.NEVE, Mundo.Bloco.LAMA]:
 				return false
 			continue
-		if _id(blocos, x, y, z) != esperado:
+		if _id(blocos, x, y, z) != esperado and not (esperado == Mundo.Bloco.PEDRA and _id(blocos, x, y, z) in MINERIOS):
 			print("Bloco errado em ", Vector3i(x, y, z), ": veio ", _id(blocos, x, y, z), ", esperado ", esperado)
 			return false
 	return true

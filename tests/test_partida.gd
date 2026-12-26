@@ -29,7 +29,7 @@ func test_anda_com_w_e_a_camera_vai_junto() -> bool:
 # Acha um caminho do centro até o mar por cada lado (sobe no máximo 1) e o corpo anda por ele.
 func test_da_pra_cruzar_a_ilha() -> bool:
 	var mundo := Mundo.new()
-	mundo.iniciar(Gerador.gerar_com_veios(12345))
+	mundo.iniciar(Gerador.gerar(12345))
 	var certo := true
 	for dir: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 		var caminho := _caminho_ate_o_mar(mundo, dir)

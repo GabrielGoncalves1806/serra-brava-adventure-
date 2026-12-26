@@ -20,8 +20,3 @@ func test_ilha_inteira_e_so_refaz_o_que_mudou() -> bool:
 	certo = certo and vm.pendentes().size() == 2
 	vm.free()
 	return certo
-
-func test_veios_viram_bloco() -> bool:
-	var blocos := Gerador.gerar_com_veios(12345)
-	return blocos.count(Mundo.Bloco.COBRE) > 0 and blocos.count(Mundo.Bloco.ESTANHO) > 0 \
-		and blocos.count(Mundo.Bloco.FERRO) > 0

@@ -1,5 +1,5 @@
 extends RefCounted
-# Minério é objeto 3D no mapa (tarefa V3b), com as mesmas exigências de quando era bloco.
+# Minério é objeto 3D no mapa (tarefa V3b), com as mesmas exigências do minério de dentro da rocha.
 
 const VEIOS := {"veio_cobre": &"cobre", "veio_estanho": &"estanho", "veio_ferro": &"ferro"}
 
@@ -35,14 +35,6 @@ func test_os_tres_nascem_no_chao() -> bool:
 			print("Problema com ", tipo)
 			certo = false
 	_limpar(o)
-	return certo
-
-func test_chao_do_jogo_nao_tem_minerio() -> bool:
-	var v := VisaoMundo.new()
-	v.montar(12345)
-	var certo := v.mundo.blocos.count(Mundo.Bloco.COBRE) + v.mundo.blocos.count(Mundo.Bloco.ESTANHO) \
-		+ v.mundo.blocos.count(Mundo.Bloco.FERRO) == 0
-	v.free()
 	return certo
 
 # [veio, ferramenta, golpes até quebrar; 0 = nem arranha]
@@ -116,12 +108,13 @@ func test_save_com_veio_que_nao_existe_mais() -> bool:
 func test_toda_ilha_tem_os_tres_e_sem_exagero() -> bool:
 	var certo := true
 	for semente: int in [1, 2, 3, 777, 12345, 99147, 99999]:
-		var conta := {Mundo.Bloco.COBRE: 0, Mundo.Bloco.ESTANHO: 0, Mundo.Bloco.FERRO: 0}
+		var conta := {"cobre": 0, "estanho": 0, "ferro": 0}
 		for v: Dictionary in Gerador.objetos(semente, PackedByteArray()):
-			if v["tipo"] is int:
-				conta[v["tipo"]] += 1
+			var nome: String = v["tipo"]
+			if nome.begins_with("veio_"):
+				conta[nome.get_slice("_", 1)] += 1
 		var soma: int = conta.values().reduce(func(a: int, b: int) -> int: return a + b)
-		if conta.values().min() < 20 or soma < 130 or soma > 320:
+		if conta.values().min() < 12 or soma < 55 or soma > 110:
 			print("Semente ", semente, ": ", conta)
 			certo = false
 	return certo

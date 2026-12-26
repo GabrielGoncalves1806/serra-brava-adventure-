@@ -277,3 +277,44 @@ Fazer:
 Pronto quando: o teste passa e a foto mostra o facho de dia, de noite, de longe na qualidade Leve e na Alta.
 Na mão: marque a base, ande pra longe, volte seguindo o facho.
 Não fazer: bússola, caminho até o marcador.
+
+## L18 Minério só em caverna, e dentro da rocha
+Pedido do dono em 25/12/2026: "além das versões de minério no chao a gente tem que ter a versão deles na pedra da caverna". Vale em todas as ilhas, inclusive a que ele joga. Hoje cada ilha tem uns 200 veios na superfície, e ninguém precisa descer.
+Ler: CONTRATOS §Blocos, §Mundo, §Gerador, §Cavernas.
+Teste: `tests/test_filoes.gd`
+Pode mexer: `scripts/mundo/filoes.gd`, `scripts/mundo/filoes.gd.uid`, `scripts/mundo/gerador.gd`, `scripts/mundo/objetos.gd`
+Fazer:
+- Veio deixa de nascer na superfície. O resto (árvore, pedra, planta) fica no mesmo lugar.
+- Filão: grupo de 2 a 5 blocos de `COBRE`, `ESTANHO` ou `FERRO` dentro da rocha, na parede de sala e de túnel, na altura da mão. Um terço não aparece: fica uns blocos pra dentro, e só se acha cavando.
+- Fundo mais rico: grupos maiores e mais ferro. No andar raso não tem ferro.
+- Conta fixa por andar e por metal: nenhuma ilha sai pobre por azar.
+- Só troca pedra. Nunca em cima de vazio, chão de caverna, ruína, nem perto do céu: o que é sólido continua igual, e por isso nada que a pessoa cavou, colocou ou construiu muda.
+- Com mais uma fonte, o chão da caverna fica com uns 60% dos veios, nos mesmos lugares de antes.
+- Some o que transformava bloco de minério em objeto (`Objetos.VEIOS`, `Gerador.gerar_com_veios`).
+Pronto quando: o teste passa, e a conta do `tests/test_paridade.gd`, agora com as espadas e uma reserva pra armadura, fecha em todas as ilhas.
+Na mão: abra uma cópia de uma partida de verdade, veja a base igual e desça numa caverna.
+Não fazer: mexer na forma da caverna ou da ilha, bloco novo, minério no mapa.
+
+## L19 Reconhecer o minério na parede
+Depois da L18 o filão existe, mas na pintura Leve ele é um bloco liso, e estanho e ferro se confundem à luz da tocha.
+Ler: CONTRATOS §MalhaChunk, §Qualidade.
+Pode mexer: `referencia/chao_leve.py`, `assets/chao_leve.png`, `assets/chao_leve.png.import`, `scripts/mundo/chao.gdshader`, `scripts/mundo/chao_leve.gdshader`, `scripts/mundo/malha_chunk.gd`, `scripts/nucleo/pintura.gd`
+Fazer:
+- Cada metal tem cor e forma próprias, no estilo do veio do chão: cobre em pepita redonda laranja, estanho em cristal azul-claro, ferro em faixa deitada cor de ferrugem.
+- O mesmo desenho nas duas pinturas, saído de `referencia/chao_leve.py`.
+- Leve não fica mais pesada: nenhuma leitura de textura a mais.
+Pronto quando: a trava passa e, na foto de 1600 × 720 com tocha, dá pra dizer qual é qual sem ler nada, na Leve e na Alta.
+Na mão: desça com tocha e ache os três.
+Não fazer: brilho no escuro, modelo 3D na parede.
+
+## L20 A jornada manda pra caverna
+Depois da L18 não há minério na superfície, e nada no jogo diz isso.
+Ler: CONTRATOS §Progressao.
+Teste: `tests/test_dica_da_caverna.gd`
+Pode mexer: `data/objetivos.json`, `scripts/ui/dicas.gd`
+Fazer:
+- Os objetivos de cobre, estanho e ferro dizem que o minério fica nas cavernas, como achar a entrada (o arco de pedra) e que o ferro fica mais fundo.
+- Uma dica a mais, depois da picareta de pedra: o minério fica nas cavernas, procure um arco de pedra e leve tocha. Some ao entrar numa caverna, e não aparece pra quem já tirou minério.
+Pronto quando: o teste passa.
+Na mão: comece um mundo novo e chegue até a picareta de pedra.
+Não fazer: marcador automático no mapa, seta até a caverna.

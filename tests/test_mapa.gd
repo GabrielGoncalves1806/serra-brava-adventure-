@@ -153,23 +153,32 @@ func _sozinho(tipo: String) -> ObjetoMundo:
 			return o
 	return null
 
-func test_arvore_aparece_e_minerio_nao() -> bool:
+func test_arvore_aparece() -> bool:
 	await _abrir()
 	p.objetos.terminar()
+	var o := _sozinho("arvore")
+	var c := o.celula
+	mapa.revelar(Vector2(c.x, c.z), 4.0)
+	mapa.terminar()
+	var com := _cor(c.x, c.z)
+	_tirar(o)
+	await _assentar()
+	var certo := [not _cor(c.x, c.z).is_equal_approx(com)]
+	_fechar()
+	return _certo(certo)
+
+# Quem cava até um filão, ou deixa um no alto, não o acha pelo mapa: sai da cor da pedra.
+func test_minerio_no_alto_sai_como_pedra() -> bool:
+	await _abrir()
+	var alto := Vector3i(Mundo.MEIO + 1, Jogo.mundo.altura(Mundo.MEIO + 1, Mundo.MEIO), Mundo.MEIO)
+	Jogo.mundo.definir_bloco(alto, Mundo.Bloco.PEDRA)
+	await _assentar()
+	var pedra := _cor(alto.x, alto.z)
 	var certo := []
-	for tipo: String in ["arvore", "veio_"]:
-		var o := _sozinho(tipo)
-		if o == null:
-			print("não achei ", tipo, " sozinho")
-			certo.append(false)
-			continue
-		var c := o.celula
-		mapa.revelar(Vector2(c.x, c.z), 4.0)
-		mapa.terminar()
-		var com := _cor(c.x, c.z)
-		_tirar(o)
+	for id: int in [Mundo.Bloco.COBRE, Mundo.Bloco.ESTANHO, Mundo.Bloco.FERRO]:
+		Jogo.mundo.definir_bloco(alto, id)
 		await _assentar()
-		certo.append(_cor(c.x, c.z).is_equal_approx(com) == (tipo != "arvore"))
+		certo.append(_cor(alto.x, alto.z).is_equal_approx(pedra))
 	_fechar()
 	return _certo(certo)
 

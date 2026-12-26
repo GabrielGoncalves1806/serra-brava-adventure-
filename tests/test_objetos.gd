@@ -2,7 +2,7 @@ extends RefCounted
 
 func _montar() -> Objetos:
 	var m := Mundo.new()
-	m.iniciar(Gerador.gerar_com_veios(12345))
+	m.iniciar(Gerador.gerar(12345))
 	Jogo.mundo = m
 	Jogo.jogador = null
 	Jogo.drops = Drops.new()

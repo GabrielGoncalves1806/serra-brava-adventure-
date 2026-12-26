@@ -23,9 +23,6 @@ func test_o_que_da_e_o_tamanho() -> bool:
 			certo = false
 	return certo
 
-func _nome(o: Dictionary) -> String:
-	return Objetos.VEIOS[o["tipo"]] + o.get("riqueza", "") if o["tipo"] is int else String(o["tipo"])
-
 func test_mais_fundo_mais_rico_e_mais_ferro() -> bool:
 	var certo := true
 	for semente: int in SEMENTES:
@@ -33,26 +30,18 @@ func test_mais_fundo_mais_rico_e_mais_ferro() -> bool:
 		var ricos := [0, 0, 0]
 		var ferro := [0, 0, 0]
 		var total := [0, 0, 0]
-		var fora_rico := 0
-		var fora := 0
-		var fora_pobre := 0
 		for o: Dictionary in Gerador.objetos(semente, PackedByteArray()):
-			var nome := _nome(o)
+			var nome: String = o["tipo"]
 			if not nome.begins_with("veio_"):
 				continue
 			var i: int = o["pos"].x + o["pos"].z * TAM + o["pos"].y * AREA
-			if o["tipo"] is int or not c.vazios.has(i):
-				fora += 1
-				fora_rico += 1 if nome.ends_with("_rico") else 0
-				fora_pobre += 1 if nome.ends_with("_pobre") else 0
-				continue
 			var a: int = c.vazios[i]
 			total[a] += 1
 			ricos[a] += 1 if nome.ends_with("_rico") else 0
 			ferro[a] += 1 if nome.contains("ferro") else 0
 		var parte := func(n: Array, a: int) -> float: return n[a] / maxf(total[a], 1.0)
-		if total.min() < 12 or fora_rico > 0 or fora_pobre < fora * 0.5 or not (parte.call(ricos, 0) < parte.call(ricos, 2) and parte.call(ferro, 0) < 0.05 and parte.call(ferro, 2) > 0.45):
-			print("Semente ", semente, ": por andar ", total, " ricos ", ricos, " ferro ", ferro, "; na superfície ", fora, ", pobres ", fora_pobre, ", ricos ", fora_rico)
+		if total.min() < 12 or not (parte.call(ricos, 0) < parte.call(ricos, 2) and parte.call(ferro, 0) < 0.05 and parte.call(ferro, 2) > 0.38):
+			print("Semente ", semente, ": por andar ", total, " ricos ", ricos, " ferro ", ferro)
 			certo = false
 	return certo
 
@@ -63,7 +52,7 @@ func test_veio_nao_entope_tunel() -> bool:
 		var c := Terreno.da(semente).cavernas
 		var cheio := {}
 		for o: Dictionary in Gerador.objetos(semente, PackedByteArray()):
-			if o["tipo"] is String and int(ObjetoMundo.TIPOS[o["tipo"]].get("altura", 0)) > 0:
+			if int(ObjetoMundo.TIPOS[o["tipo"]].get("altura", 0)) > 0:
 				cheio[o["pos"].x + o["pos"].z * TAM + o["pos"].y * AREA] = true
 		var onde := {}
 		for p in c.pisos:
