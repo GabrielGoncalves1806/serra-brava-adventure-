@@ -574,6 +574,11 @@ def rei_ri(v):
         partes.append((borda(gutural(.17, [f * 1.2, f, f * .75], [(620, 180, 1), (1250, 320, .8), (2500, 700, .3)], .25, 2.4) * np.hanning(int(.17 * TAXA)), .006, .05), .02 + i * .19, 1 - .06 * i))
     return borda(sala(soma(1.6, *partes), .3, .35), .004, .3)
 
+def rei_da_mina(v):
+    """Levou uma: 'Ugh!' de barrigudo, e o carrinho chacoalha."""
+    k = [1, .86][v]
+    return soma(.6, (borda(gutural(.32, [230 * k, 330 * k, 190 * k, 130 * k], [(600, 180, 1), (1200, 320, .7), (2400, 700, .25)], .2, 2.4) * cai(.32, .15), .006, .08), 0, 1), (golpe_metal(v), .04, .35), (golpe_metal(1 - v), .15, .2))
+
 def rei_apita(v):
     """O aviso da disparada: dois apitos de trem pequeno, e a roda que raspa."""
     apito = lambda s, f: borda(sum(np.sin(2 * np.pi * f * m * tempo(s)) * a for m, a in [(1, 1), (1.26, .8), (1.5, .6), (2, .2)]) + .5 * ruido(s, 1500, 5000), .02, .08)
@@ -679,7 +684,7 @@ EFEITOS = {aranha: 2, chia: 2, farfalha: 2, coaxa: 2, incha: 1, estala: 1, sapo:
     quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, quebra_folha: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, rosna: 2, ameaca: 2, ronca: 1, bufa: 2, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
     pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1,
     alavanca: 1, arca: 1, trancada: 1, destranca: 1, porta_sobe: 1, porta_grande: 1, grade_desce: 1, grade_sobe: 1, sala_feita: 1, chave: 1, selo: 2, selo_cai: 1, olho_abre: 1, olho_fecha: 1, altar_chama: 1,
-    vagonete: 1, batida_de_ferro: 1, acende_lanterna: 1, apaga_lanterna: 1, rei_ri: 1, rei_apita: 1, pavio: 1, estouro: 1}
+    vagonete: 1, batida_de_ferro: 1, acende_lanterna: 1, apaga_lanterna: 1, rei_ri: 1, rei_da_mina: 2, rei_apita: 1, pavio: 1, estouro: 1}
 LACOS = [fogo, agua, noite, roda, serra, motor, caverna]
 
 

@@ -262,7 +262,7 @@ Enigma novo = um `MovelDeMasmorra` que chama `SalasVivas.fazer(sala)` quando se 
 `Mundo.selado(p)`: ninguém quebra, põe nem molha ali. Vale pra tudo que é da dungeon (`Masmorra.dela`: salas, escada e casca) até o chefe **dela** cair; depois, só pra sala do chefe, pra sempre. Já perguntam: `Acoes` (golpe, fila e sombra, por `cabe`), `Construcao._celula_livre`, `Encaixe.problema`, `Pomar.pode_plantar`, `Agua.entra`, `Fauna.lugar`. **Jeito novo de mudar o mundo pergunta também.** Quem recusa devolve `Selo.negar(mundo, p, face)`, que acende a runa, toca e diz por quê.
 O chefe de dungeon é a espécie `chefe_<id da dungeon>`: a linha do bicho `de`, com o que está em `chefe`, em `data/masmorras.json`, por cima (`Animal.linha(especie)`). Campos: `de`, `chefe` (o nome), `vida`, `sequencia`, `golpes` e `furia` (só o que muda; `furia.sequencia` é a ordem da segunda fase) e
     ponto: {parte, onde [x, y, z] (m, do pé), raio, dura (s), depois_de ([] = qualquer golpe, ou os `jeito`), furia (por quanto `dura` se multiplica na segunda fase), cor}
-O olho abre quando o golpe acaba (`BATE` -> `DESCANSA`), e o bicho fica parado enquanto ele está aberto. Fechado, `Animal.resvala(de)` devolve true, faz a faísca e o som, e **nada tira vida**: quem mostra número de dano (`acertou`) pergunta antes. A `BarraDeLuta` mostra o olho e acende quando ele abre. Bicho comum tem `ponto` null.
+O olho abre quando o golpe acaba (`BATE` -> `DESCANSA`), e o bicho fica parado enquanto ele está aberto. Fechado, `Animal.resvala(de)` devolve true, faz a faísca e o som, e **nada tira vida**: quem mostra número de dano (`acertou`) pergunta antes. A `BarraDeLuta` mostra o olho e acende quando ele abre. Bicho comum tem `ponto` null. `ponto.batida` multiplica `dura` quando o golpe acabou em pedra (`bateu` no bicho); `ponto.forma` = "lanterna" troca o desenho (`PontoDeLanterna`), e `ponto.aviso`, a fala.
 `SalasVivas._vencer`: a vitória. Na primeira, o selo cai à vista, as portas se destrancam e o baú do chefe (`bau_do_chefe`, no `B` da arena) aparece.
 
 ## AltarDoChefe (`sistemas/altar_do_chefe.gd`, em `SalasVivas.altar`); `tests/test_altar.gd` segura
@@ -360,6 +360,7 @@ O golpe do bicho: avisa, bate, descansa. Dano em gente só sai daqui, nunca dire
     func interromper() -> void                  # só no aviso; a pancada forte chama, menos em quem é `firme`
     func largar() -> void                       # desiste em qualquer fase, sem ficar de guarda aberta
     func desequilibrar() -> void; var tonto: float   # apararam: fica `TONTO_S` (1,1 s) a mais de guarda aberta
+Golpe com `atropela` pega em volta do corpo enquanto ele corre, e passa por cima; com `joga`, quem machuca é o que ele jogou: a `Dinamite` (`sistemas/dinamite.gd`, `Dinamite.jogar(pai, mundo, de, ate, golpe)`), a única fora daqui, também por `Pessoa.receber`.
 Inimigo novo = a linha em `ESPECIES` com `golpe` (os campos estão no topo de `ataque.gd`) e com `olho` (§Atencao), que quando fica bravo chama `_investir()`: chega perto, espera a vez no bando (`_tem_vez`), rodeia (`_rodear`) e começa o golpe.
 O aviso tem no mínimo 0,5 s. A pose é um `_jeito` novo em `pose_de_bicho.gd` (quatro patas), e o "!" (`marca_de_golpe.gd`) vem sozinho.
 
@@ -374,6 +375,9 @@ Campos novos em `ESPECIES`, pra qualquer bicho: `corpo` (Vector2, largura e altu
 Campos novos de golpe, em `Ataque`: `raio` e `longe` (círculo que cai na frente), `miolo` (em volta, menos em quem está colado), `trava`, `altura`, `vem`, `dor`, `esmaga` (nem escudo segura). `MarcaNoChao` desenha a área no chão com a mesma conta: mudou a conta em `Ataque.pega`, mude no `marca_no_chao.gdshader`.
 Corpo de duas pernas: `Ogro._montar_modelo()` põe as juntas em cadeia (braço, antebraço, porrete) e `PoseDeOgro` diz os ângulos. O GLB tem as peças `corpo`, `cabeca`, `braco_d/e`, `ante_d/e`, `coxa_d/e`, `canela_d/e` e `porrete`; `_d` é a direita dele, -X.
 O `Covil` escolhe o lugar pelo `Terreno`, então a ilha dá sempre o mesmo, a 58 a 96 m do meio, longe de caverna, ruína e obra. Vai no save contado de `Mundo.MEIO`. Derrotado, volta em `Covil.DIAS`. Ele só existe com alguém a menos de 74 m. Lobo não entra a menos de 24 m de lá.
+
+## ReiDaMina (`sistemas/rei_da_mina.gd`, extends Animal), PoseDoRei e QuedaDoRei; `tests/test_rei_da_mina.gd` segura
+O chefe da mina. A ordem dos golpes está em `sequencia` e em `furia.sequencia`, na linha dele em `ESPECIES`; a vida e a lanterna, em `data/masmorras.json`. A `volta` corre a linha da sala dele, de um `F` ao outro; sala sem trilho, ele dispara no lugar. Quem não deixa chegar perto leva dinamite depois de `LARGA_S`.
 
 ## Golpe (`jogador/golpe.gd`, RefCounted), em `Jogador.golpe`
 O golpe de luta: bicho na mira, espada na mão ou lança no vazio. Quebrar e cortar não passam por aqui.

@@ -76,7 +76,7 @@ func olhar() -> void:
 	var clareia := {} # as mesmas, sem as que estão atrás de porta fechada: a luz delas não se vê
 	for quem: Pessoa in _gente():
 		var p := quem.corpo.position + Vector3.UP * 0.5
-		var sala := masmorra.sala_em(p)
+		var sala := masmorra.sala_em(p) if masmorra.sala_em(p) >= 0 else _no_recuo(p)
 		if sala >= 0:
 			onde.get_or_add(sala, []).append(quem)
 			estado.vistas[sala] = true
@@ -92,6 +92,14 @@ func olhar() -> void:
 	for k in salas.size():
 		_alumiar(k, clareia.has(k))
 		_cuidar(k, onde.get(k, []), acorda.has(k))
+
+# Com a grade descida, quem se enfia no recuo da porta continua dentro da sala: senão ela subia, e o chefe chamado ia embora. -1 = não está num.
+func _no_recuo(p: Vector3) -> int:
+	for porta: PortaDeMasmorra in portas.values():
+		if porta.presa and Lote.no_mundo(Alvenaria.vao(porta.vao), masmorra.canto, masmorra.giro).has_point(p):
+			var de_que_lado := porta._do_lado(p)
+			return de_que_lado if salas[de_que_lado].presa else -1
+	return -1
 
 func _alumiar(sala: int, sim: bool) -> void:
 	for m in moveis:

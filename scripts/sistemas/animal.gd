@@ -48,6 +48,16 @@ const ESPECIES := {
 		"sequencia": ["porretada", "porretada", "varrida"],
 		"furia": {"abaixo": .5, "avisa": .75, "descansa": .8, "corrida": 4.0},
 		"coleira": 22.0, "cura_s": 25.0},
+	# o chefe da mina, num carrinho: ver ReiDaMina. A vida e o ponto fraco dele estão em data/masmorras.json
+	"rei_da_mina": {"chefe": "Rei da mina", "arisco": false, "passeio": 1.2, "corrida": 3.6, "carne": 0, "pele": 0, "caixa": Vector3(1.9, 2.9, 2.4), "corpo": Vector2(1.5, 2.6), "pulo": 0.0, "firme": true, "pesado": true,
+		"olho": {"ve": 30.0, "abre": 300.0, "ouve": 12.0, "alto": 2.3, "tolera": 12.0, "pavio": 1.0, "larga": 60.0, "persegue": 60.0, "cansa": 9999.0, "procura": 5.0, "insiste": 1.0, "som": "rei_ri"},
+		"golpes": {
+			"picaretada": {"dano": 26.0, "de": 3.3, "avisa": .95, "trava": .28, "bate": .2, "descansa": 1.0, "folga": .35, "raio": 1.45, "longe": 2.6, "altura": 3.0, "vem": 2.0, "jeito": "picaretada", "som": "ergue", "dor": "golpe_bicho"},
+			"disparada": {"esmaga": true, "dano": 24.0, "de": 40.0, "avisa": 1.15, "trava": .3, "bate": 1.55, "descansa": 1.0, "folga": .4, "alcance": 18.0, "largura": 2.0, "altura": 2.4, "avanca": 18.0, "atropela": 1.1, "jeito": "disparada", "som": "rei_apita", "dor": "golpe_bicho"},
+			"dinamite": {"dano": 22.0, "de": 40.0, "avisa": .75, "bate": 1.75, "descansa": 1.0, "folga": .4, "raio": 2.3, "longe": 0.0, "altura": 2.4, "joga": true, "jeito": "dinamite", "som": "rei_ri", "dor": "golpe_bicho"},
+			"volta": {"esmaga": true, "dano": 28.0, "de": 40.0, "avisa": 1.5, "trava": .3, "bate": 4.0, "descansa": 1.2, "folga": .5, "altura": 2.4, "avanca": 0.0, "atropela": 1.15, "jeito": "disparada", "som": "rei_apita", "dor": "golpe_bicho"}},
+		"sequencia": ["disparada", "picaretada", "dinamite"],
+		"furia": {"abaixo": .5, "avisa": .85, "descansa": .9, "corrida": 4.3, "sequencia": ["volta", "disparada", "picaretada", "dinamite"]}},
 	# sorteia = solta uma destas, e só; golpes = um por arma: ver Goblin; grita = flechado, chama o bando (os outros vêm sozinhos); de_longe = o golpe em quem está onde ele não chega
 	"goblin": {"grita": true, "de_longe": {"dano": 5.0, "de": 15.0, "avisa": .9, "bate": .3, "descansa": .7, "folga": 1.6, "alcance": 17.0, "largura": .5, "altura": 9.0, "vem": 1.0, "jeito": "paulada", "som": "atica", "dor": "golpe_pedra"}, "arisco": false, "passeio": 1.5, "corrida": 4.7, "carne": 0, "pele": 0, "sorteia": ["carvao_pedra", "carvao_pedra", "cobre", "tocha", "cipo"], "caixa": Vector3(.75, 1.25, .75), "corpo": Vector2(.5, 1.15), "pulo": 0.0,
 		"olho": {"ve": 12.0, "abre": 210.0, "ouve": 5.0, "tolera": 6.0, "pavio": 1.3, "larga": 18.0, "persegue": 26.0, "cansa": 25.0, "procura": 5.0, "insiste": 4.0, "cacador": true, "som": "risada"},
@@ -158,7 +168,7 @@ func configurar(nova: String, onde: Vector3, da_fauna: Fauna, mundo: Mundo) -> v
 	add_child(_modelo)
 	_montar_modelo()
 	if dados().has("ponto"):
-		ponto = PontoFraco.new(self)
+		ponto = PontoFraco.de(self)
 		var parte: String = dados()["ponto"]["parte"]
 		ponto.montar(_partes[parte], Modelos.partes(modelo())[parte]["pivo"])
 	if dados().has("golpe") or dados().has("golpes"):

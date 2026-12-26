@@ -33,6 +33,22 @@ func comecar(dono: Animal) -> void:
 func cair_a(longe: float) -> void:
 	_tinta.set_shader_parameter("longe", longe)
 
+# Um círculo solto, sem bicho: a dinamite. Quem enche ele é quem chamou.
+func circulo(mundo: Mundo, meio: Vector3, raio: float) -> void:
+	_tinta.set_shader_parameter("forma", 0)
+	_tinta.set_shader_parameter("de", meio)
+	_tinta.set_shader_parameter("raio", raio)
+	_tinta.set_shader_parameter("longe", 0.0)
+	_tinta.set_shader_parameter("rumo", Vector2(0, 1))
+	if is_inside_tree():
+		mesh = _forrar(mundo, meio, raio)
+		mundo.sombrear(self, meio)
+
+func encher(p: float) -> void:
+	visible = true
+	_tinta.set_shader_parameter("p", p)
+	_tinta.set_shader_parameter("presa", 1.0 if p > 0.75 else 0.0)
+
 func passar(ataque: Ataque) -> void:
 	var racha := ataque.fase == Ataque.Fase.DESCANSA and ataque.golpe.has("raio")
 	visible = ataque.armado() or racha
