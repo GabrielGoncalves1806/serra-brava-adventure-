@@ -16,6 +16,8 @@ Feito em [Godot](https://godotengine.org) 4.7, com GDScript tipado e sem plugins
 | **Luta que se lê.** Todo inimigo avisa antes de bater. Dá pra rolar, defender e aparar. O ogro mora na serra. | **Cavernas com dono.** Os goblins vivem em bando no fundo delas, em volta do fogo. |
 | ![As três armaduras: couro com capuz de lobo, ferro de crista azul e pele de ogro](docs/fotos/armaduras.jpg) | ![De armadura de couro, puxando o arco no campo, com um cervo atrás](docs/fotos/arco.jpg) |
 | **Armadura com cara própria.** Couro, ferro e pele de ogro, cada uma com o seu desenho e o quanto segura. | **Arco e flecha.** Segure pra puxar, solte pra atirar. A flecha faz curva, finca onde bate e volta pra mochila. |
+| ![A torre de madeira que marca a entrada da mina antiga, com a lanterna acesa](docs/fotos/mina.jpg) | ![O Rei da mina no carrinho, com a lanterna da frente escancarada](docs/fotos/rei.jpg) |
+| **Uma mina pra desbravar.** Salas que mudam a cada ilha, vagonete, enigma, chave e porta grande. A torre se vê de longe. | **Chefe com ponto fraco.** O Rei da mina só apanha quando a lanterna do carrinho abre. O baú dele tem sempre uma arma única, e um altar chama ele de volta. |
 | ![Cristais de cobre e de carvão na parede, à luz da tocha](docs/fotos/cristais.jpg) | ![Linha de produção com gerador, esteiras e serraria](docs/fotos/fabrica.jpg) |
 | **Minério de verdade.** Carvão, cobre, estanho e ferro saem da rocha em cristais. Ferramenta melhor se sente no primeiro bloco. | **Automação.** Roda d'água, gerador, fios, esteiras, serraria e fornalha elétrica trabalhando sozinhos. |
 | ![Casa de dois andares com as janelas acesas de noite](docs/fotos/casa.jpg) | ![Barco a remo no mar, com a ilha ao fundo](docs/fotos/barco.jpg) |
@@ -63,7 +65,7 @@ Tudo se troca em Opções > Controles. Também joga com controle e no toque.
 
 ## Pra onde vai
 
-Dungeons com chaves e chefe, e bichos novos. O plano está em [docs/ROADMAP.md](docs/ROADMAP.md).
+Mais dungeons, cada uma com o seu chefe, e bichos novos. O plano está em [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Licença
 
