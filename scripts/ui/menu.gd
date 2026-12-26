@@ -6,6 +6,7 @@ const JOGO := "res://scenes/principal.tscn"
 const LARGURA := 420
 
 var opcoes := TelaOpcoes.new()
+var capa := Capa.new()
 var _inicio := VBoxContainer.new()
 var _novo := VBoxContainer.new()
 var _partidas := VBoxContainer.new()
@@ -18,7 +19,7 @@ func _ready() -> void:
 	Estilo.aplicar()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Jogo.tempo = 0.0  # a música do menu é a de dia
-	_fundo()
+	add_child(capa)
 	var margem := MarginContainer.new()
 	margem.set_anchors_preset(Control.PRESET_LEFT_WIDE)
 	margem.add_theme_constant_override("margin_left", 80)
@@ -28,14 +29,13 @@ func _ready() -> void:
 	coluna.custom_minimum_size.x = LARGURA
 	coluna.add_theme_constant_override("separation", 26)
 	margem.add_child(coluna)
-	var titulo := Jornada.texto("Valbrava", 64, Color("#fff4dc"))
-	titulo.add_theme_constant_override("outline_size", 14)
-	titulo.add_theme_color_override("font_outline_color", Color(0.12, 0.07, 0.05, 0.75))
-	coluna.add_child(titulo)
+	coluna.add_child(capa.logo)
 	_montar_novo()
 	_montar_partidas()
 	opcoes.fechou.connect(_mostrar.bind(_inicio))
 	for pagina: Control in [_inicio, _novo, _partidas, opcoes]:
+		pagina.custom_minimum_size.x = maxf(pagina.custom_minimum_size.x, LARGURA)
+		pagina.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN  # o logo é mais largo que os botões
 		coluna.add_child(pagina)
 	_espera.color = Color(0.06, 0.05, 0.07, 0.86)
 	_espera.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -51,6 +51,7 @@ func _ready() -> void:
 	add_child(musica)
 	add_child(Controle.new())
 	_mostrar(_inicio)
+	capa.abrir()
 
 func _notification(oque: int) -> void:
 	if Toque.voltou(oque):
@@ -69,6 +70,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _mostrar(pagina: Control) -> void:
 	for p: Control in [_inicio, _novo, _partidas, opcoes]:
 		p.visible = p == pagina
+	capa.encolher(pagina == opcoes)
 	if pagina == _inicio:
 		_montar_inicio()
 	elif pagina == _partidas:
@@ -147,27 +149,6 @@ func _entrar() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	get_tree().change_scene_to_file(JOGO)
-
-func _fundo() -> void:
-	var foto := TextureRect.new()
-	foto.texture = load("res://assets/menu.jpg")
-	foto.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	foto.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	foto.set_anchors_preset(Control.PRESET_FULL_RECT)
-	foto.resized.connect(func() -> void: foto.pivot_offset = foto.size * Vector2(0.65, 0.6))  # chega perto da fogueira
-	add_child(foto)
-	var t := create_tween().set_loops().set_trans(Tween.TRANS_SINE)
-	t.tween_property(foto, "scale", Vector2.ONE * 1.07, 26.0)
-	t.tween_property(foto, "scale", Vector2.ONE, 26.0)
-	var sombra := TextureRect.new()
-	var degrade := GradientTexture2D.new()
-	degrade.gradient = Gradient.new()
-	degrade.gradient.offsets = PackedFloat32Array([0.0, 0.32, 0.62])
-	degrade.gradient.colors = PackedColorArray([Color(0.05, 0.03, 0.05, 0.78), Color(0.05, 0.03, 0.05, 0.55), Color(0.05, 0.03, 0.05, 0.0)])
-	sombra.texture = degrade
-	sombra.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	sombra.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(sombra)
 
 static func botao(texto: String, acao: Callable) -> Button:
 	var b := Button.new()

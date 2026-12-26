@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bauwl4odgoh37"
-path="res://.godot/imported/menu.jpg-a7f183f0d28c225ed527af04a6522c74.ctex"
+uid="uid://dok5mogavyef8"
+path="res://.godot/imported/logo_noite.png-a7b57d148d520114d99c0fc323a9ea69.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/menu.jpg"
-dest_files=["res://.godot/imported/menu.jpg-a7f183f0d28c225ed527af04a6522c74.ctex"]
+source_file="res://assets/capa/logo_noite.png"
+dest_files=["res://.godot/imported/logo_noite.png-a7b57d148d520114d99c0fc323a9ea69.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
