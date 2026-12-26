@@ -191,7 +191,7 @@ Ler: CONTRATOS §Animal, §Ataque.
 Teste: `tests/test_lobos.gd`
 Pode mexer: `scripts/sistemas/lobo.gd`
 Fazer:
-- Com gente a menos de 10 m, lobo não começa caçada nenhuma, e larga a que estava fazendo.
+- Com gente a menos de 10 m, lobo não começa caçada nenhuma. A que já vinha de longe, ele termina.
 - Lobo caçando, passeando ou fugindo não segura a vez do bando.
 Pronto quando: o teste e o `m5` passam.
 Na mão: passe a primeira noite sem fogueira, parado.
