@@ -33,7 +33,7 @@ static func repete(n: Dictionary) -> bool:
 	return n.get("repete", false)
 
 static func estado(n: Dictionary, feitos: Array) -> Estado:
-	if feitos.has(n["id"]):
+	if feitos.has(n["id"]) and not repete(n):
 		return Estado.FEITO
 	return Estado.ABERTO if n["pede"].all(feitos.has) else Estado.FECHADO
 
