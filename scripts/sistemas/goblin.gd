@@ -165,6 +165,9 @@ func _escapar(de: Vector3) -> Vector3:
 			return vai * dados()["corrida"]
 	return Vector3.ZERO
 
+func _correr_de(p: Vector3) -> Vector3:
+	return _escapar(p)
+
 func _atacar(dt: float) -> Vector3:
 	var antes := ataque.acertos
 	var quer := super(dt)

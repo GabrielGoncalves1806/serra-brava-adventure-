@@ -8,7 +8,8 @@ const QUEBRA := 0.1    # das que batem, quantas se perdem
 const FINCADAS := 12   # na cena; passou disto, a mais velha vai pro montinho da vizinha
 const JUNTA_M := 12.0
 const NO_BICHO := 4    # quantas aparecem em cada um
-const LEVE := 0.7      # empurrão, perto do da espada
+const ASSUSTA := 4.0   # m de onde ela bateu
+const LEVE := 0.3      # empurrão, perto do da espada: com mais que isto o javali nunca chegava
 const DURA_S := 8.0
 const OLHA := 0.25     # m entre uma olhada e outra se tem água
 
@@ -119,7 +120,7 @@ func _no_bicho(f: Flecha, a: Animal, dir: Vector3) -> void:
 	_tirar(f)
 	if not _quebrou(f, dir):
 		_prender(f, a, dir)
-	Acoes.acertar(a, dano(f.id, f.forca) * (0.5 if f.cansado else 1.0), f.saiu, f.forca * LEVE, f.cansado, f.autor)
+	Acoes.acertar(a, dano(f.id, f.forca) * (0.5 if f.cansado else 1.0), f.saiu, f.forca * LEVE, f.cansado, f.autor, true)
 
 # Vai no corpo dele, até ele cair.
 func _prender(f: Flecha, a: Animal, dir: Vector3) -> void:
@@ -170,6 +171,9 @@ func _fincar(f: Flecha, alvo: Dictionary, dir: Vector3) -> void:
 	else:
 		Lascas.do_bloco(_mira.mundo, _mira.mundo.bloco(c), f.position, -dir, false)
 	Sons.tocar("crava", f.position)
+	for a in Jogo.fauna.bichos.duplicate() if Jogo.fauna != null else []:  # errou por pouco: ele ouve
+		if a.corpo.position.distance_to(f.position) < ASSUSTA:
+			a.ouvir_flecha(f.position, f.saiu)
 	if _quebrou(f, dir):
 		return
 	_abrir_lugar()

@@ -47,6 +47,7 @@ func _decidir(dt: float) -> Vector3:
 		_presa = null  # gente por perto: a caça fica pra depois
 	if fogo != null and quer.normalized().dot(_longe_de(fogo)) < 0.3:
 		quer = _longe_de(fogo).rotated(Vector3.UP, PI / 2.0 * _lado) * VOLTA
+		_barrado = true
 	return quer
 
 # De dia: quem é da mata volta pra ela. Quem só veio pela noite vai embora, e some longe da vista.

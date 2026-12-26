@@ -18,6 +18,12 @@ const BANDO_M := 14.0    # de quão longe ainda conta como o mesmo bando brigand
 const UM_A_CADA := 3     # tantos no bando pra cada um que bate ao mesmo tempo
 const RODA_M := 3.9      # a que distância rodeiam os que esperam
 const RODA := 2.3        # m/s
+const DISPARA_S := 4.0   # cervo e coelho, flechados ou com uma passando perto: correm isto sem olhar pra trás
+const ALVEJADO_S := 12.0 # depois de uma flecha, quanto ele repara se dá pra chegar em quem atira
+const DESISTE_S := 2.0   # e quanto tenta, sem conseguir
+const SOME_S := 7.0      # aí corre pra longe por este tempo
+const LEMBRA_S := 20.0   # e, se levar outra de lá, nem tenta
+const EMBAIXO := 7.5     # m: já está no pé de quem subiu, ou rodeando
 const JEITOS := {Atencao.Fase.DESCONFIA: "alerta", Atencao.Fase.ENCARA: "ameaca", Atencao.Fase.BRAVO: "", Atencao.Fase.PROCURA: "procura"}
 const PARTES := ["corpo", "cabeca", "perna_1", "perna_2", "perna_3", "perna_4"]
 # passeio e corrida em m/s; arisco = foge do jogador; carne = quantas solta; olho: ver Atencao; golpe: ver Ataque; firme = golpe forte não interrompe o dele
@@ -42,8 +48,8 @@ const ESPECIES := {
 		"sequencia": ["porretada", "porretada", "varrida"],
 		"furia": {"abaixo": .5, "avisa": .75, "descansa": .8, "corrida": 4.0},
 		"coleira": 22.0, "cura_s": 25.0},
-	# sorteia = solta uma destas, e só; golpes = um por arma: ver Goblin
-	"goblin": {"arisco": false, "passeio": 1.5, "corrida": 4.7, "carne": 0, "pele": 0, "sorteia": ["carvao_pedra", "carvao_pedra", "cobre", "tocha", "cipo"], "caixa": Vector3(.75, 1.25, .75), "corpo": Vector2(.5, 1.15), "pulo": 0.0,
+	# sorteia = solta uma destas, e só; golpes = um por arma: ver Goblin; grita = flechado, chama o bando (os outros vêm sozinhos)
+	"goblin": {"grita": true, "arisco": false, "passeio": 1.5, "corrida": 4.7, "carne": 0, "pele": 0, "sorteia": ["carvao_pedra", "carvao_pedra", "cobre", "tocha", "cipo"], "caixa": Vector3(.75, 1.25, .75), "corpo": Vector2(.5, 1.15), "pulo": 0.0,
 		"olho": {"ve": 12.0, "abre": 210.0, "ouve": 5.0, "tolera": 6.0, "pavio": 1.3, "larga": 18.0, "persegue": 26.0, "cansa": 25.0, "procura": 5.0, "insiste": 4.0, "cacador": true, "som": "risada"},
 		"golpes": {
 			"faca": {"dano": 6.0, "de": 3.3, "avisa": .6, "bate": .2, "descansa": .5, "folga": 1.3, "alcance": 3.2, "largura": .9, "avanca": 2.3, "jeito": "facada", "som": "atica", "dor": "lamina"},
@@ -73,6 +79,12 @@ var _tontura: Tontura
 var _olhos: OlhosNoEscuro
 var atencao: Atencao     # null em quem só foge
 var _avanca := false     # é a vez dele de bater
+var _dispara := 0.0
+var _alvejado := 0.0
+var _tentando := 0.0     # s sem conseguir chegar em quem atira nele
+var _some := 0.0         # s que ainda corre pra longe
+var _nao_chega := 0.0    # s que ainda lembra que lá não dá pra ir
+var _barrado := false    # neste passo, alguma coisa além da parede segurou ele (o fogo, no lobo)
 var _empurrao := 0.0
 var _empurra_de := Vector3.ZERO
 var _desvio := 0.0       # segundos contornando o que está na frente
@@ -88,6 +100,7 @@ var _trava := 0.0        # parado junto com a arma que acertou
 var _pisca := 0.0
 var _inclina := 0.0      # 1 = acabou de apanhar
 var _forca := 1.0
+var _calado := false     # flechado, sem chamar o bando
 static var _branco: StandardMaterial3D
 static var _chefes: Dictionary = {}
 
@@ -180,7 +193,12 @@ func _physics_process(dt: float) -> void:
 		return
 	_pensa_em -= dt
 	_brabo = maxf(0.0, _brabo - dt)
-	var quer := _atacar(dt) if ataque.ativo() else _decidir(dt)
+	_dispara -= dt
+	_alvejado -= dt
+	_nao_chega -= dt
+	_barrado = false
+	var quer := _atacar(dt) if ataque.ativo() else _sumir_dali(dt) if _some > 0 else _decidir(dt)
+	var queria := quer.length()
 	ataque.descansar(dt)
 	if ponto != null:
 		ponto.passo(dt)
@@ -199,6 +217,8 @@ func _physics_process(dt: float) -> void:
 	if not ataque.ativo() and quer.length() > 0.5 and andou < quer.length() * dt * 0.3 and _desvio <= 0:
 		_desvio = 0.7
 		_lado = -1.0 if fauna.sorte.randf() < 0.5 else 1.0
+	if _alvejado > 0 and not ataque.ativo():
+		_ver_se_chega(_barrado or queria > 0.5 and andou < queria * dt * 0.3 or _desvio > 0, dt)
 	_ritmo = lerpf(_ritmo, clampf(maxf(quer.length(), abre.length()) / 4.0, 0.0, 1.0), minf(1.0, dt * 8.0))
 	if ataque.ativo():
 		_virar(ataque.rumo, dt)
@@ -215,7 +235,7 @@ func _decidir(dt: float) -> Vector3:
 		if perigo != null:
 			assustar(perigo)
 		if estado == Estado.FOGE:
-			if _ate(foge_de).length() < SOSSEGA:
+			if _dispara > 0 or _ate(foge_de).length() < SOSSEGA:
 				return _longe_de(foge_de) * dados()["corrida"]
 			_pastar()
 		return _passear()
@@ -363,7 +383,67 @@ func apanhar(dano: float, de: Vector3, forca := 1.0, rende := true) -> void:
 	else:
 		_brabo = BRABEZA_S
 		atencao.ultimo = de
-		atencao.enfurecer()
+		atencao.enfurecer(not _calado)
+
+# Uma flecha. Dói como qualquer golpe, mas só ele sabe de onde veio; o bando só vem se ele gritar.
+func flechado(dano: float, de: Vector3, forca: float) -> void:
+	_alvejado = ALVEJADO_S
+	_dispara = DISPARA_S
+	_calado = not dados().get("grita", false)
+	apanhar(dano, de, forca)
+	if not _calado:
+		for outro in fauna.bichos:
+			if outro != self and bando != 0 and outro.bando == bando and outro.atencao != null and _ate(outro.corpo.position).length() < BANDO_M:
+				outro._brabo = BRABEZA_S
+				outro._alvejado = ALVEJADO_S
+	_calado = false
+	if vida > 0 and _nao_chega > 0 and not _alcanca(Jogo.mais_perto(corpo.position)):
+		_desistir_da_flecha()
+
+# Uma bateu do lado: o arisco dispara, e quem estava calmo vira pra olhar.
+func ouvir_flecha(onde: Vector3, de: Vector3) -> void:
+	if dados()["arisco"]:
+		_dispara = DISPARA_S
+		assustar(de)
+	elif atencao.fase == Atencao.Fase.CALMO:
+		atencao.desconfiar(onde)
+
+func _alcanca(pessoa: Pessoa) -> bool:
+	return pessoa != null and absf(pessoa.corpo.position.y - corpo.position.y) < Ataque.ALTURA
+
+# Levando flecha de quem está num lugar em que ele não chega, tenta um pouco e vai embora: ninguém fica parado servindo de alvo.
+func _ver_se_chega(preso: bool, dt: float) -> void:
+	if atencao == null or atencao.fase != Atencao.Fase.BRAVO or _some > 0:
+		_tentando = 0.0
+		return
+	var pessoa := Jogo.mais_perto(corpo.position)
+	var no_pe := pessoa != null and _ate(pessoa.corpo.position).length() < EMBAIXO and not _alcanca(pessoa)
+	_tentando = _tentando + dt if preso or no_pe else maxf(0.0, _tentando - dt)
+	if _tentando > DESISTE_S:
+		_desistir_da_flecha()
+
+func _desistir_da_flecha() -> void:
+	_tentando = 0.0
+	_nao_chega = LEMBRA_S
+	_some = SOME_S
+	_brabo = 0.0
+	_avanca = false
+	ataque.largar()
+
+func _sumir_dali(dt: float) -> Vector3:
+	_some -= dt
+	var pessoa := Jogo.mais_perto(corpo.position)
+	if _some <= 0 or pessoa == null:
+		_some = 0.0
+		if atencao != null:
+			atencao.desistir()
+		return Vector3.ZERO
+	estado = Estado.FOGE
+	foge_de = pessoa.corpo.position
+	return _correr_de(foge_de)
+
+func _correr_de(p: Vector3) -> Vector3:
+	return _longe_de(p) * dados()["corrida"]
 
 # Apararam o golpe dele: é jogado pra trás, sem dano. O grandão só balança.
 func cambalear(vinha: Vector3) -> void:

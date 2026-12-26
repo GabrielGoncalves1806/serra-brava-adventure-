@@ -7,6 +7,7 @@ class_name Ogro
 const URRO_S := 1.25
 const FURIA_S := 1.6
 const PERTO_DE_CASA := 5.0
+const SUBIDO := 3.0        # m: mais alto que isto o porrete não chega
 const TREME_ATE := 18.0    # m em que a câmera sente o peso dele
 const BRACOS := ["cabeca", "braco_d", "braco_e"]
 
@@ -55,6 +56,12 @@ func _decidir(dt: float) -> Vector3:
 	if longe > dados()["coleira"] and atencao.fase >= Atencao.Fase.ENCARA:
 		_brabo = 0.0
 		atencao.desistir()
+	if _nao_chega > 0 and not _alcanca(Jogo.mais_perto(corpo.position)):  # atiram nele lá de cima: dá as costas, vai pra casa e sara
+		_brabo = 0.0
+		if atencao.fase >= Atencao.Fase.ENCARA:
+			atencao.desistir()
+		_sarar(dt)
+		return _passear()
 	var quer: Variant = null if voltando else atencao.passo(dt)
 	_era = atencao.fase
 	if quer == null:
@@ -62,6 +69,16 @@ func _decidir(dt: float) -> Vector3:
 		return _passear()
 	jeito = ""
 	return quer
+
+func _alcanca(pessoa: Pessoa) -> bool:
+	return pessoa != null and absf(pessoa.corpo.position.y - corpo.position.y) < SUBIDO
+
+func _desistir_da_flecha() -> void:
+	if _nao_chega <= 0:
+		Eventos.aviso.emit("Ele não te alcança aí, e vai sarar. Desça pra brigar")
+	super()
+	_some = 0.0
+	atencao.desistir()
 
 func _urrar(quanto: float) -> void:
 	_urro = quanto
@@ -105,7 +122,7 @@ func _investir() -> Vector3:
 	if _urro > 0 or not ataque.pronto():
 		return Vector3.ZERO
 	var golpes: Dictionary = dados()["golpes"]
-	var alcanca := absf(pessoa.corpo.position.y - corpo.position.y) < 3.0
+	var alcanca := _alcanca(pessoa)
 	var corre: Dictionary = golpes["investida"]
 	if alcanca and _investe_em <= 0 and falta.length() > corre["perto"] and falta.length() < corre["de"] and Golpe.livre(corpo.mundo, corpo.position + Vector3.UP * 1.2, pessoa.corpo.position + Vector3.UP * 1.2):
 		_investe_em = corre["a_cada"]

@@ -204,6 +204,12 @@ func encarar(espalha := true) -> void:
 			outro.atencao._avisado(ultimo)
 			outro.atencao.encarar(false)
 
+# Um barulho ali: vira pra olhar.
+func desconfiar(onde: Vector3) -> void:
+	ultimo = onde
+	certeza = maxf(certeza, 0.6)
+	_ir(Fase.DESCONFIA)
+
 func _ameacar() -> void:
 	_ameaca_em = randf_range(AMEACA_A_CADA[0], AMEACA_A_CADA[1])
 	Sons.tocar(olho()["som"], _dono.corpo.position)

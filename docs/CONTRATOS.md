@@ -340,6 +340,11 @@ Ganchos: `repara()` (0 a 1, o quanto enxerga agora), `briga_em(p)` (aceita briga
 Cada fase tem a sua pose, em `Animal.JEITOS`: `alerta`, `ameaca` (cresce com `raiva`) e `procura`, desenhadas em `pose_de_bicho.gd`. Pose nova = um `_nome(raiva)` lá. O som da ameaça é o `som` do `olho`. `OlhosNoEscuro` é o brilho do olho do lobo que te olha.
 Encara pelo menos `ENCARA_S` antes de atacar, a não ser que apanhe. Quem não andou na direção dele não o provoca, se `insiste` for 0. Quem vê conta pro `bando` até 14 m. Olha a cada `OLHA_A_CADA`, cada um num quadro.
 
+### Flechado (`tests/test_flechado.gd` segura)
+    func flechado(dano: float, de: Vector3, forca: float) -> void   # Animal: chama `apanhar`, e quem vem é só ele; com `grita` em ESPECIES, o bando todo
+    func ouvir_flecha(onde: Vector3, de: Vector3) -> void           # uma bateu a menos de `Flechas.ASSUSTA`: o arisco dispara, o calmo vira pra olhar
+Levando flecha de quem não alcança (`_alcanca(pessoa)`), preso ou no pé de quem subiu por `DESISTE_S`, chama `_desistir_da_flecha()`: corre pra longe `SOME_S`, e por `LEMBRA_S` nem tenta. O ogro, em vez de correr, vai pra casa e sara. Bicho que alcança mais alto troca `_alcanca`; o que é segurado por outra coisa que não parede (o fogo, no lobo) marca `_barrado` no passo.
+
 ## Ataque (`sistemas/ataque.gd`, RefCounted), em `Animal.ataque`
 O golpe do bicho: avisa, bate, descansa. Dano em gente só sai daqui, nunca direto por `ferir`.
     enum Fase { NADA, AVISA, BATE, DESCANSA }

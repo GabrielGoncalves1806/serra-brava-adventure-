@@ -193,10 +193,13 @@ func cabe(p: Vector3i, bloco: int, autor: Jogador) -> String:
 	return ""
 
 # O golpe e a flecha chegam no bicho por aqui: o número na tela, e a dor.
-static func acertar(bicho: Animal, dano: float, de: Vector3, forca: float, cansado: bool, autor: Jogador) -> void:
+static func acertar(bicho: Animal, dano: float, de: Vector3, forca: float, cansado: bool, autor: Jogador, flecha := false) -> void:
 	if autor == Jogo.jogador:
 		Eventos.acertou.emit(bicho, dano, forca, cansado)
-	bicho.apanhar(dano, de, forca)
+	if flecha:
+		bicho.flechado(dano, de, forca)
+	else:
+		bicho.apanhar(dano, de, forca)
 
 func _aplicar_pedido(pedido: Dictionary) -> String:
 	var item: StringName = pedido["item"]
