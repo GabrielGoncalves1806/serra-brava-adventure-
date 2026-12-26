@@ -35,7 +35,8 @@ Canais de áudio: `Efeitos` e `Musica`, em `default_bus_layout.tres`.
 Som novo = uma linha em `LISTA` e `assets/sons/<nome>_1.wav` (até `_n`, sorteado).
 
 ## Blocos
-`enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA, NEVE, LAMA }`
+`enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA, NEVE, LAMA, TABUA, TIJOLO }`
+O número vai no save e no desenho: bloco novo entra no fim, e cabem até 15. De `TABUA` em diante o número é também o da camada em `assets/chao_leve.png` (`referencia/chao_leve.py`). O que a pessoa coloca solto está em `Acoes.SOLTOS` (item -> bloco).
 
 ## Mundo (`mundo/mundo.gd`, class_name Mundo)
     const TAM := Vector3i(256, 64, 256)
@@ -46,6 +47,8 @@ Som novo = uma linha em `LISTA` e `assets/sons/<nome>_1.wav` (até `_n`, sortead
     func definir_bloco(p: Vector3i, id: int) -> void   # emite bloco_mudou
     func solido(p: Vector3i) -> bool        # AR e AGUA não são sólidos
     func barra(p: Vector3i) -> bool         # o corpo não passa: sólido, objeto sólido ou borda do mapa
+    func firme(p: Vector3i) -> bool         # sólido ou peça da casa: segura o que se apoia, para o golpe, a câmera e o item que cai
+    func coberto(p: Vector3) -> bool        # tem peça da casa em cima
     var ocupados: Dictionary                # Vector3i -> ObjetoMundo fincado ali
     func bioma(p: Vector3) -> int           # Terreno.Bioma
     func fundo(p: Vector3) -> float         # metros de rocha acima; 0 = vê o céu
@@ -146,6 +149,8 @@ Colisão AABB contra a grade, eixo por eixo; sobe 1 bloco sozinho; gravidade; se
 ## Mira (`jogador/mira.gd`)
     func raio(origem: Vector3, dir: Vector3, alcance: float) -> Dictionary
     # {} ou {bloco: Vector3i, normal: Vector3i, objeto: ObjetoMundo|null}; DDA na grade + objetos
+Peça da casa conta por célula, como bloco: vem com `objeto` e com `normal`. Os outros objetos vêm com `normal` ZERO.
+    var teto: float   # peça daqui pra cima não conta (visão de cima, dentro de casa)
 `Jogador.alvo` tem o mesmo formato e ganha `bicho: Animal` quando há um na frente e ao alcance.
 
 ## Animal (`sistemas/animal.gd`) e Fauna (`sistemas/fauna.gd`)
@@ -247,6 +252,7 @@ Receita: `{id, saida, qtd, custo:{id:n}, estacao, requer_objetivo}`. Libera por 
 
 ## ObjetoMundo (`mundo/objeto_mundo.gd`) e Estrutura (`sistemas/estrutura.gd`)
 Tudo que fica fincado numa célula. Tipo novo = uma linha em `TIPOS` (natureza) ou `ESTRUTURAS` (construção) e o modelo em `mundo/modelos.gd`.
+    func tapa(c: Vector3i) -> bool   # o corpo não atravessa esta célula dela; quem pergunta é Mundo.barra
     func golpear(item: StringName, quem: Jogador = null) -> String   # "" ou o motivo de não funcionar; null = o jogador desta máquina
 
 ## Construcao (`sistemas/construcao.gd`)
@@ -259,6 +265,21 @@ Tudo que fica fincado numa célula. Tipo novo = uma linha em `TIPOS` (natureza) 
     signal saiu(e: Estrutura, quebrada: bool)   # false = o save foi recarregado
 `p` é sempre o menor canto da construção (x, y, z). Na linha de `ESTRUTURAS`: `base` (tamanho em células, giro 0), `na_agua` (só na correnteza; a água passa por ela), `na_beira` (encostada na água), `parede` (vai no chão ou na parede: `dir` 4 a 7 = presa em `LADOS[dir - 4]`). Modelo montado: `Obras.obra(id)`.
     func estacoes_perto(pos: Vector3) -> Array[StringName]
+
+## Peca (`sistemas/peca.gd`, extends Estrutura), Encaixe (`sistemas/encaixe.gd`, estático) e Casario (`sistemas/casario.gd`)
+A casa de peças prontas. Repete de 4 em 4 nos três eixos: módulo (fundação, piso, telhado) de 4 × 4 com 1 de altura, e parede de 3 × 3 na divisa. Peça nova = uma linha em `ESTRUTURAS` com `casa` ("modulo" ou "parede"), o desenho em `Carpintaria` e a receita na estação `mason`.
+`celula` é o canto do miolo dela (3 × 3, ou 3 × 1 na parede), e por aí ela vai pro save, como qualquer construção. A beira de 1 em volta (pilar, borda) é dividida: `Mundo.ocupados` aponta pra quem chegou primeiro, e passa pra vizinha quando essa sai.
+    Peca: func quina() -> Vector3i          # a célula do pilar de onde se conta tudo
+          func miolo(c) -> bool; func prende(c) -> bool   # só dela; dá pra pregar tocha ali
+          var aberta: bool                  # a porta (vai no save)
+          static func e_peca(id) -> bool; static func forma(id) -> String
+    Encaixe.achar(id, giro, raio, de, obras) -> Dictionary   # {p, dir} da vaga mais perto de onde se olha, ou {}; raio = Jogador.raio
+    Encaixe.problema(id, p, dir, obras) -> String            # é o pode_colocar das peças
+    Construcao.pecas: Array[Peca]; Construcao.no_canto(p) -> Estrutura; Construcao.vaga(j) -> Dictionary; Construcao.casario
+Colocar peça é o pedido `peca`, com a vaga pronta. Segurar o botão põe uma só.
+`Casario` junta num desenho só as peças do mesmo andar num pedaço de 32 m; a folha da porta é à parte. `Casario.teto`: na visão de cima, dentro de casa, o que fica acima some.
+`Telhado` (`mundo/telhado.gd`): `aguas(modulos: Dictionary) -> Array` acha os maiores retângulos do conjunto, `altura(aguas, p: Vector2)` vale o mais alto deles. Dali saem cumeeira, quina, empena e as células duras.
+`Molde` (`mundo/molde.gd`): desenho de caixas guardado solto, pra somar vários numa malha.
 
 ## Drop (`itens/drop.gd`)
     func configurar(id: StringName, n: int, atraso_coleta: float) -> void
