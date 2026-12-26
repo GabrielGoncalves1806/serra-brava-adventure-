@@ -114,6 +114,8 @@ func test_quem_mora_em_cada_uma() -> bool:
 	var certo := [Ilhas.em(casa)["id"] == "casa", Ilhas.em(la)["id"] == "farol", Ilhas.em(Vector3(128, 32, -300)).is_empty() or Ilhas.em(Vector3(-300, 32, 128)).is_empty()]
 	certo.append_array([Ilhas.mora("lobo", casa) > 0, Ilhas.mora("ogro", casa) == 1, Ilhas.mora("lobo", la) == 0, Ilhas.mora("ogro", la) == 0, Ilhas.mora("dragao", casa) == 0])
 	certo.append(Ilhas.bichos(la, Terreno.Bioma.MATA).size() > 0 and Ilhas.bichos(casa, Terreno.Bioma.MATA).is_empty())
+	for i in Ilhas.lista(777):  # quem está no barco, na beira dela, também chama só os de lá
+		certo.append(Ilhas.bichos(Vector3(i["centro"].x, 33, i["centro"].y), Terreno.Bioma.MAR) == Ilhas.bichos(Vector3(i["centro"].x, 33, i["centro"].y), Terreno.Bioma.CAMPO))
 	Jogo.semente = 0
 	return _certo(certo)
 
