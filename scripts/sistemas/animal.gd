@@ -24,9 +24,9 @@ const ESPECIES := {
 	"coelho": {"arisco": true, "passeio": 1.45, "corrida": 4.2, "carne": 1, "pele": 1, "caixa": Vector3(.45, .6, .65), "pulo": .14},
 	"cervo": {"arisco": true, "passeio": 1.45, "corrida": 5.3, "carne": 2, "pele": 2, "caixa": Vector3(.8, 1.8, 1.4), "pulo": .05},
 	"javali": {"arisco": false, "passeio": 1.15, "corrida": 3.7, "carne": 1, "pele": 1, "caixa": Vector3(.8, 1.05, 1.4), "pulo": .03, "firme": true,
-		"golpe": {"dano": 7.0, "de": 2.0, "avisa": .8, "bate": .2, "descansa": 1.0, "folga": .3, "alcance": 2.2, "arco": 110.0, "avanca": .9}},
+		"golpe": {"dano": 7.0, "de": 2.2, "avisa": .8, "bate": .2, "descansa": 1.0, "folga": .3, "alcance": 2.4, "arco": 110.0, "avanca": .9, "jeito": "chifrada", "som": "bufa"}},
 	"lobo": {"arisco": false, "passeio": 1.6, "corrida": 4.6, "cacando": 5.6, "carne": 1, "pele": 2, "caixa": Vector3(.6, 1.15, 1.5), "pulo": .05,
-		"golpe": {"dano": 9.0, "de": 2.6, "avisa": .65, "bate": .18, "descansa": .6, "folga": .6, "alcance": 2.7, "largura": 1.0, "avanca": 1.9}},
+		"golpe": {"dano": 9.0, "de": 2.6, "avisa": .65, "bate": .18, "descansa": .6, "folga": .6, "alcance": 2.7, "largura": 1.0, "avanca": 1.9, "jeito": "bote", "som": "rosna"}},
 }
 
 var especie: String
@@ -41,6 +41,8 @@ var _destino := Vector3.ZERO
 var _pensa_em := 0.0
 var _brabo := 0.0
 var ataque := Ataque.new(self)
+var _pose := PoseDeBicho.new()
+var _marca: MarcaDeGolpe
 var _avanca := false     # é a vez dele de bater
 var _empurrao := 0.0
 var _empurra_de := Vector3.ZERO
@@ -84,6 +86,9 @@ func configurar(nova: String, onde: Vector3, da_fauna: Fauna, mundo: Mundo) -> v
 		m.position = peca["pivo"]
 		_modelo.add_child(m)
 		_partes[nome] = m
+	if dados().has("golpe"):
+		_marca = MarcaDeGolpe.new(caixa_dele.y)
+		add_child(_marca)
 	_de = onde
 	position = onde
 	_modelo.rotation.y = fauna.sorte.randf() * TAU
@@ -299,6 +304,10 @@ func _process(dt: float) -> void:
 	_modelo.rotation.x = tomba.z
 	_modelo.rotation.z = -tomba.x + sin(_treme * 60.0) * _treme * 0.4
 	_modelo.position.y += sin(_inclina * PI) * 0.12 * _forca
+	_pose.passar(ataque, dt)
+	_pose.vestir(_modelo, _partes)
+	if _marca != null:
+		_marca.passar(ataque)
 	_piscar(dt)
 
 func _piscar(dt: float) -> void:

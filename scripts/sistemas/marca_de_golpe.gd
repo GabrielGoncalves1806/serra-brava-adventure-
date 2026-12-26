@@ -1,0 +1,46 @@
+extends Node3D
+class_name MarcaDeGolpe
+# O "!" em cima do bicho que vai bater. Aparece através de tudo: na 3ª pessoa o boneco tampa o bicho.
+
+const COR := Color("#ff7a1f")
+const DE_PERTO := 3.2    # m da câmera em que tem o tamanho certo; mais longe, cresce pra não sumir no celular
+const PRESA := Color("#fff6df")  # a mira travou: é agora
+
+static var _tintas: Array[StandardMaterial3D] = []
+var _pecas: Array[MeshInstance3D] = []
+
+func _init(altura: float) -> void:
+	position.y = altura + 0.5
+	visible = false
+	if _tintas.is_empty():
+		for cor: Color in [COR, PRESA]:
+			var t := StandardMaterial3D.new()
+			t.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			t.no_depth_test = true
+			t.render_priority = 10
+			t.albedo_color = cor
+			_tintas.append(t)
+	for medida: Array in [[0.095, 0.05, 0.3, 0.2], [0.062, 0.062, 0.1, -0.06]]:  # raio de cima, de baixo, altura, onde
+		var forma := CylinderMesh.new()
+		forma.top_radius = medida[0]
+		forma.bottom_radius = medida[1]
+		forma.height = medida[2]
+		forma.radial_segments = 6
+		forma.rings = 0
+		var m := MeshInstance3D.new()
+		m.mesh = forma
+		m.position.y = medida[3]
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_pecas.append(m)
+		add_child(m)
+
+func passar(ataque: Ataque) -> void:
+	visible = ataque.fase == Ataque.Fase.AVISA
+	if not visible:
+		return
+	var presa := ataque.preso()
+	for m in _pecas:
+		m.material_override = _tintas[1 if presa else 0]
+	var camera := get_viewport().get_camera_3d()
+	var longe := maxf(1.0, camera.global_position.distance_to(global_position) / DE_PERTO) if camera != null else 1.0
+	scale = Vector3.ONE * longe * (1.45 if presa else smoothstep(0.0, 0.12, ataque.p) * (1.0 + 0.3 * sin(minf(1.0, ataque.p / 0.25) * PI)))

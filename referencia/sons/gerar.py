@@ -175,6 +175,20 @@ def mordida(v):
     estalo = ruido(.05, 900, 4500) * cai(.05, .006)
     return soma(.4, (rouco(.36, [95, 120, 80], [(420, 160, 1), (1100, 300, .5)], .25), 0, .6), (estalo, .09, .9), (estalo, .135, .7), (ressoa(.1, [(140, .02, 1)]), .09, .6))
 
+def rosna(v):
+    """O aviso do lobo: garganta que cresce até o bote."""
+    s = .72
+    cresce = np.interp(tempo(s), [0, .06, .5, s], [0, .5, 1, .55])
+    grave = rouco(s, [[62, 70, 88, 104], [56, 68, 80, 98]][v], [(260, 110, 1), (700, 220, .8), (1700, 500, .35)], .3)
+    return borda(np.tanh(2.2 * grave * (1 + .45 * np.sin(2 * np.pi * [27, 24][v] * tempo(s)))) * cresce, .01, .08)
+
+def bufa(v):
+    """O aviso do javali: duas bufadas pelo nariz e a pata raspando a terra."""
+    sopro = lambda s: ruido(s, 250, 2600) * np.interp(tempo(s), [0, .03, s], [0, 1, 0]) ** 1.5
+    ronco = rouco(.5, [[58, 74, 66], [52, 68, 60]][v], [(240, 100, 1), (640, 200, .6)], .4)
+    raspa = graos(.3, 26, 300, 2600, .007)
+    return soma(.8, (sopro(.24), 0, .9), (sopro(.3), .34, 1), (ronco, .1, .6), (raspa, .12, .5), (raspa, .45, .5))
+
 def uivo(v):
     voz = desliza(3.3, [(0, 300), (.45, 455), (.8, 500), (2.1, 485), (2.7, 420), (3.3, 300)], (1, .42, .16, .07), (5.2, .008))
     forma = np.interp(tempo(3.3), [0, .35, 1, 2.2, 3.3], [0, .7, 1, .8, 0])
@@ -316,7 +330,7 @@ def caverna(v):
 
 
 EFEITOS = {passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2, vento: 3, lamina: 2, rolar: 2,
-    quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
+    quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, rosna: 2, bufa: 2, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
     pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1}
 LACOS = [fogo, agua, noite, roda, serra, motor, caverna]
 

@@ -2,14 +2,14 @@ extends RefCounted
 class_name Ataque
 # O golpe de um bicho: avisa, bate onde mirou e descansa de guarda aberta. É só daqui que sai dano em gente.
 # golpe, em Animal.ESPECIES: de = a que distância começa; avisa, bate, descansa e folga (até o próximo) em s;
-# alcance em m; arco em graus (360 = em volta) ou largura em m (em linha); avanca = m que o corpo anda batendo.
+# jeito = a pose (PoseDeBicho); som = o do aviso; alcance em m; arco em graus (360 = em volta) ou largura em m (em linha); avanca = m que o corpo anda batendo.
 
 enum Fase { NADA, AVISA, BATE, DESCANSA }
 
-const TRAVA := 0.1        # s antes de bater em que a mira para de seguir
+const TRAVA := 0.15       # s antes de bater em que a mira para de seguir
 const ALTURA := 1.5       # diferença de chão entre os dois
 const GENTE := 0.3        # meia largura de uma pessoa
-const ENCOSTA := 0.8      # m: batendo, não passa por dentro de ninguém
+const ENCOSTA := 0.4      # m entre o focinho e o meio da pessoa: batendo, não entra em ninguém
 
 var fase := Fase.NADA
 var p := 0.0              # de 0 a 1, dentro da fase
@@ -31,6 +31,10 @@ func ativo() -> bool:
 func armado() -> bool:
 	return fase == Fase.AVISA or fase == Fase.BATE
 
+# Vai bater, e a mira não segue mais ninguém.
+func preso() -> bool:
+	return fase == Fase.AVISA and (1.0 - p) * golpe["avisa"] <= TRAVA
+
 func pronto() -> bool:
 	return not ativo() and _folga <= 0
 
@@ -39,6 +43,8 @@ func comecar(qual: Dictionary) -> void:
 	_ja.clear()
 	_entrar(Fase.AVISA)
 	_mirar()
+	Sons.tocar(golpe["som"], _dono.corpo.position)
+	_poeira()
 
 func interromper() -> void:
 	if fase == Fase.AVISA:
@@ -55,21 +61,27 @@ func passo(dt: float) -> Vector3:
 	var anda := Vector3.ZERO
 	match fase:
 		Fase.AVISA:
-			if (1.0 - p) * dura > TRAVA:
+			if not preso():
 				_mirar()
 		Fase.BATE:
 			_pegar()
 			anda = rumo * golpe.get("avanca", 0.0) / dura
-			var segura := _na_frente.bind(ENCOSTA + anda.length() * dt)
+			var segura := _na_frente.bind(ENCOSTA + _dono.dados()["caixa"].z / 2.0 + anda.length() * dt)
 			if _gente().any(segura) or _dono.fauna.bichos.any(segura):
 				anda = Vector3.ZERO
 	if p >= 1.0:
 		if fase == Fase.AVISA:
 			_de = _dono.corpo.position
+			Sons.tocar("vento", _de)
+			_poeira()
 		elif fase == Fase.DESCANSA:
 			_folga = golpe["folga"]
 		_entrar((fase + 1) % Fase.size())
 	return anda
+
+func _poeira() -> void:
+	var pe := _dono.corpo.position + Vector3(0, 0.1, 0)
+	Lascas.poeira(_dono.corpo.mundo, _dono.corpo.mundo.bloco(Vector3i(pe.floor()) + Vector3i.DOWN), pe, -rumo)
 
 func _entrar(nova: int) -> void:
 	fase = nova as Fase
