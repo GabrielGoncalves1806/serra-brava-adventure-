@@ -1,0 +1,170 @@
+extends RefCounted
+# Portas, chaves, alavancas e a sala que tranca (tarefa W12), jogadas no mundo: só se vai aonde dá pra andar, e só se abre com o que já se pegou.
+
+const Dungeon := preload("res://tests/dungeon_de_teste.gd")
+const Vivo := preload("res://tests/robo_de_dungeon.gd")
+const JOGADAS := 12
+
+var t := Dungeon.new()
+
+func _deu(certo: Array, o_que := "") -> bool:
+	if certo.has(false):
+		push_error("%s %s" % [o_que, certo])
+	return not certo.has(false)
+
+# Entra pela porta da frente e só para na sala do chefe. A cada semente, abre as portas numa ordem.
+func test_o_robo_chega_no_chefe() -> bool:
+	for k in JOGADAS:
+		t.montar(k * 29 + 3, k % 4)
+		var fim := Vivo.new(t).jogar(k)
+		t.limpar()
+		if fim != "":
+			push_error("semente %d: %s" % [k * 29 + 3, fim])
+			return false
+	return true
+
+func test_a_chave_se_gasta_e_so_vale_o_que_se_tem() -> bool:
+	var d := t.montar(3)
+	var e := d.estado
+	var guardas := range(d.planta.salas.size()).filter(func(s: int) -> bool: return d.planta.salas[s].guarda == "chave")
+	var mestra := d.planta.salas.find_custom(func(s: Planta.Sala) -> bool: return s.guarda == "mestra")
+	var de := func(liga: int) -> Array: return range(d.planta.portas.size()).filter(func(p: int) -> bool: return d.planta.portas[p].liga == liga)
+	var trancadas: Array = de.call(Planta.Liga.CHAVE)
+	var grande: int = de.call(Planta.Liga.MESTRA)[0]
+	var atalho: int = de.call(Planta.Liga.ATALHO)[0]
+	var certo := [e.chaves() == 0, e.abrir(trancadas[0], 0) != "", not e.aberta(trancadas[0]), e.abrir(grande, 0) != ""]
+	e.pegos[guardas[0]] = true
+	certo.append_array([e.chaves() == 1, e.abrir(grande, 0) != "", e.abrir(trancadas[0], 0) == "", e.aberta(trancadas[0]), e.chaves() == 0, e.abrir(trancadas[1], 0) != ""])
+	certo.append_array([e.abrir(atalho, d.planta.portas[atalho].ate) != "", not e.aberta(atalho), e.abrir(atalho, d.planta.portas[atalho].de) == "", e.aberta(atalho)])
+	e.pegos[mestra] = true
+	certo.append_array([e.chaves() == 0, e.abrir(grande, 0) == "", e.aberta(grande), not e.aberta(trancadas[1])])
+	e.vitorias = 1
+	certo.append(e.aberta(trancadas[1]))
+	t.limpar()
+	return _deu(certo)
+
+func _sala_de_luta(d: Masmorra) -> int:
+	return range(d.planta.salas.size()).filter(func(s: int) -> bool: return d.planta.salas[s].tipo == "luta")[0]
+
+# A grade desce quando se entra e só sobe quando todos caem. Quem some de lá (desmaiou) deixa a sala como estava antes.
+func test_a_sala_que_tranca() -> bool:
+	var d := t.montar(3)
+	var k := _sala_de_luta(d)
+	for p in d.vivas.portas.values():  # todas destrancadas: aqui só interessa a grade
+		d.estado.abertas[p.numero] = true
+	var viva: SalasVivas.Viva = d.vivas.salas[k]
+	var dela := d.planta.portas_de(k)
+	var vizinha := d.planta.portas[dela[0]].outra(k)
+	t.ir(t.dentro(vizinha))
+	var bando := viva.bichos.size()
+	var certo := [bando >= 2, not viva.presa, t.salas_de(t.chao()).has(k)]
+	var os_mesmos := viva.bichos.duplicate()
+	t.ir(d.vivas.portas[dela[0]].celula)  # passando pela porta, ninguém some nem nasce de novo
+	certo.append(viva.bichos == os_mesmos and not viva.presa)
+	t.ir(t.dentro(k))
+	certo.append_array([viva.presa, dela.all(func(p: int) -> bool: return d.vivas.portas[p].fechada()), t.salas_de(t.chao()).size() == 1])
+	var porta: PortaDeMasmorra = d.vivas.portas[dela[0]]
+	certo.append_array([t.mundo.barra(porta.celula), t.mundo.firme(porta.celula + Vector3i.UP), porta.texto_acao() == ""])
+	porta.interagir(t.j)
+	certo.append(porta.fechada())
+	viva.bichos[0].apanhar(9999.0, t.j.corpo.position)
+	t.olhar()
+	certo.append_array([viva.presa, viva.bichos.size() == bando - 1])
+	t.ir(t.dentro(Planta.ENTRADA))  # desmaiou
+	certo.append_array([not viva.presa, not d.estado.feitas.has(k), viva.bichos.size() in [0, bando - 1]])
+	t.ir(t.dentro(k))
+	certo.append(viva.presa)
+	t.matar(k)
+	certo.append_array([not viva.presa, d.estado.feitas.has(k), t.salas_de(t.chao()).size() > 1])
+	t.ir(t.dentro(Planta.ENTRADA))
+	t.ir(t.dentro(k))
+	certo.append_array([not viva.presa, viva.bichos.is_empty()])
+	t.limpar()
+	return _deu(certo)
+
+func test_a_grade_nao_desce_em_cima_de_ninguem() -> bool:
+	var d := t.montar(3)
+	var k := _sala_de_luta(d)
+	var porta: PortaDeMasmorra = d.vivas.portas[d.planta.portas_de(k)[0]]
+	for p in d.vivas.portas.values():
+		d.estado.abertas[p.numero] = true
+	var amigo := Pessoa.new()
+	amigo.montar(t.mundo)
+	amigo.corpo.position = Trilha.meio(porta.celula)
+	Jogo.pessoas.append(amigo)
+	t.ir(t.dentro(k))
+	var viva: SalasVivas.Viva = d.vivas.salas[k]
+	var certo := [not viva.presa, not porta.fechada(), d.vivas.portas.values().all(func(p: PortaDeMasmorra) -> bool: return not p.presa)]
+	amigo.corpo.position = Trilha.meio(t.dentro(k))
+	t.olhar()
+	certo.append_array([viva.presa, porta.fechada()])
+	Jogo.pessoas.erase(amigo)
+	amigo.free()
+	t.limpar()
+	return _deu(certo)
+
+# Com a grade erguida e a pessoa do lado de fora, eles vêm até a porta e param. Nem empurrados saem.
+func test_ninguem_sai_da_sala_dele() -> bool:
+	var d := t.montar(3)
+	var k := _sala_de_luta(d)
+	for p in d.vivas.portas.values():
+		d.estado.abertas[p.numero] = true
+	var porta: PortaDeMasmorra = d.vivas.portas[d.planta.portas_de(k)[0]]
+	t.ir(porta.celula)
+	var m := d.miolo(k)
+	var andou := false
+	for a: Animal in d.vivas.salas[k].bichos:
+		a.atencao.ultimo = t.j.corpo.position
+		a.atencao.enfurecer()
+	var certo := [not d.vivas.salas[k].bichos.is_empty()]
+	for passo in 300:
+		for a: Animal in d.vivas.salas[k].bichos:
+			var antes := a.corpo.position
+			if passo % 60 == 30:
+				a.apanhar(0.01, m.get_center(), 3.0)
+			a._physics_process(Dungeon.DT)
+			andou = andou or antes.distance_to(a.corpo.position) > 0.01
+			if not m.grow(0.01).has_point(a.corpo.position + Vector3.UP * 0.1):
+				certo.append(false)
+	certo.append(andou)
+	t.limpar()
+	return _deu(certo)
+
+# O baú dá o que tem uma vez só, não é construção de ninguém, e nada disso se quebra nem se leva.
+func test_o_que_e_da_dungeon_fica_nela() -> bool:
+	var certo := []
+	for semente in range(1, 60):
+		var p := Planta.gerar("prova", semente)
+		if not p.salas.any(func(s: Planta.Sala) -> bool: return s.tipo == "tesouro"):
+			continue
+		var d := t.montar(semente)
+		var baus := d.vivas.moveis.filter(func(m: MovelDeMasmorra) -> bool: return m.tipo == "arca")
+		var arca: MovelDeMasmorra = baus[0]
+		certo.append_array([baus.size() == 1, Jogo.construcao.todas().is_empty(), Jogo.drops.lista().is_empty(), arca.texto_acao() != ""])
+		arca.interagir(t.j)
+		var caiu := Jogo.drops.lista().size()
+		certo.append_array([caiu > 0, arca.texto_acao() == "", d.estado.pegos.has(arca.sala)])
+		arca.interagir(t.j)
+		arca.golpear(&"picareta4", t.j)
+		certo.append_array([Jogo.drops.lista().size() == caiu, t.mundo.ocupados.get(arca.celula) == arca])
+		t.limpar()
+		break
+	return certo.size() > 0 and _deu(certo)
+
+# Salva no meio de tudo e abre: porta aberta continua aberta, chave gasta continua gasta, sala vencida continua vencida.
+func test_vai_e_volta_no_save() -> bool:
+	var d := t.montar(3)
+	Vivo.new(t).jogar(1, 9)
+	var antes := JSON.stringify(d.estado.salvar())
+	var fechadas := func(m: Masmorra) -> Array: return m.vivas.portas.keys().filter(func(p: int) -> bool: return m.vivas.portas[p].fechada())
+	var moveis := func(m: Masmorra) -> Array: return m.vivas.moveis.map(func(x: MovelDeMasmorra) -> Array: return [x.tipo, x.celula, x.tipo != "braseiro" and x.usado()])
+	var portas := str(fechadas.call(d))
+	var tem := str(moveis.call(d))
+	var salvo: Dictionary = t.salvo()
+	t.limpar()
+	d = t.montar(3, 0, salvo)
+	var certo := [d.estado.abertas.size() > 0, d.estado.feitas.size() > 0, JSON.stringify(d.estado.salvar()) == antes, str(fechadas.call(d)) == portas]
+	certo.append(str(moveis.call(d)) == tem)
+	certo.append(Vivo.new(t).jogar(2) == "")
+	t.limpar()
+	return _deu(certo)

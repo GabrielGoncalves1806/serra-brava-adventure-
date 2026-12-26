@@ -133,3 +133,15 @@ Fazer:
 - Partida sem dungeon grava igual a antes.
 Pronto quando: o teste passa, e nas fotos dá pra andar da rua até a sala do chefe.
 Não fazer: porta, chave, selo, bicho, tocha.
+
+## W12 Portas, chaves, alavancas e a sala que tranca
+Ler: CONTRATOS §Planta, §Alvenaria, §ObjetoMundo, §Interagivel, §Animal e Fauna, §Sons.
+Teste: `tests/test_salas_vivas.gd`, `tests/dungeon_de_teste.gd`, `tests/robo_de_dungeon.gd`
+Pode mexer: `assets/sons/alavanca_1.wav`, `assets/sons/alavanca_1.wav.import`, `assets/sons/arca_1.wav`, `assets/sons/arca_1.wav.import`, `assets/sons/chave_1.wav`, `assets/sons/chave_1.wav.import`, `assets/sons/destranca_1.wav`, `assets/sons/destranca_1.wav.import`, `assets/sons/grade_desce_1.wav`, `assets/sons/grade_desce_1.wav.import`, `assets/sons/grade_sobe_1.wav`, `assets/sons/grade_sobe_1.wav.import`, `assets/sons/porta_grande_1.wav`, `assets/sons/porta_grande_1.wav.import`, `assets/sons/porta_sobe_1.wav`, `assets/sons/porta_sobe_1.wav.import`, `assets/sons/sala_feita_1.wav`, `assets/sons/sala_feita_1.wav.import`, `assets/sons/trancada_1.wav`, `assets/sons/trancada_1.wav.import`, `referencia/sons/gerar.py`, `scripts/mundo/ferragem.gd`, `scripts/mundo/mundo.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/estado_da_masmorra.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/fogo.gd`, `scripts/sistemas/masmorra.gd`, `scripts/sistemas/masmorras.gd`, `scripts/sistemas/movel_de_masmorra.gd`, `scripts/sistemas/porta_de_masmorra.gd`, `scripts/sistemas/salas_vivas.gd`, `scripts/sistemas/sons.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Quatro portas: a que gasta uma chave, a grande da chave mestra, o atalho que só abre por dentro, e a grade que desce quando se entra numa sala de luta e sobe quando todos caem.
+- A chave aparece quando a sala é vencida, ou com todas as alavancas ligadas; pega-se passando por ela, e não vai pra mochila.
+- Baú que se abre uma vez, braseiro que só gasta luz perto de quem joga, inimigos que não saem da sala deles.
+- O que se fez vai e volta no save.
+Pronto quando: o robô sai da entrada e chega no chefe só andando e abrindo com o que pegou, em várias sementes, e nas fotos se conhece cada porta de longe.
+Não fazer: selo, chefe, altar, chave na tela.

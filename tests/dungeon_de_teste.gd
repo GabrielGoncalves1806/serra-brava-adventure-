@@ -1,0 +1,117 @@
+extends RefCounted
+# Uma dungeon de prova num mundo chato de pedra, com gente, bicho e item no chão. Os testes contam os passos na mão.
+
+const CHAO := 40
+const PE := 14
+const DT := 1.0 / 60.0
+
+static var _pedra := PackedByteArray()
+static var _topo := PackedByteArray()
+
+var mundo: Mundo
+var j: Jogador
+var d: Masmorra
+
+static func chato() -> Mundo:
+	if _pedra.is_empty():
+		_pedra.resize(Mundo.AREA * CHAO)
+		_pedra.fill(Mundo.Bloco.PEDRA)
+		_pedra.resize(Mundo.CASA)
+		_topo.resize(Mundo.AREA)
+		_topo.fill(CHAO - 1)
+	var m := Mundo.new()
+	m.iniciar(_pedra, {}, PackedByteArray(), _topo)
+	return m
+
+func montar(semente: int, giro := 0, salvo := {}) -> Masmorra:
+	mundo = chato()
+	Jogo.mundo = mundo
+	Jogo.semente = semente
+	Jogo.tempo = 5.0
+	Jogo.pessoas.clear()
+	Jogo.drops = Drops.new()
+	Jogo.construcao = Construcao.new()
+	Jogo.construcao.montar(mundo)
+	j = Jogador.new()
+	Jogo.jogador = j
+	j.montar(mundo)
+	Jogo.pessoas.append(j)
+	Jogo.inventario = j.inventario
+	Jogo.fauna = Fauna.new()
+	Jogo.fauna.sorte.seed = semente
+	Jogo.fauna.montar(mundo)
+	Jogo.masmorras = Masmorras.new()
+	Jogo.masmorras.montar(mundo)
+	if salvo.is_empty():
+		d = Jogo.masmorras.por(Planta.gerar("prova", semente), {"canto": Vector3i(120, PE, 120), "giro": giro, "desce": CHAO - PE - 1})
+	else:
+		Jogo.masmorras.preparar(salvo)
+		mundo.carregar(salvo["mundo"])
+		Jogo.masmorras.carregar(salvo["masmorras"])
+		d = Jogo.masmorras.lista[0]
+	ir(dentro(Planta.ENTRADA))
+	return d
+
+func limpar() -> void:
+	Jogo.masmorras.free()
+	Jogo.masmorras = null
+	Jogo.fauna.free()
+	Jogo.fauna = null
+	Jogo.pessoas.clear()
+	j.free()
+	Jogo.jogador = null
+	Jogo.construcao.free()
+	Jogo.construcao = null
+	Jogo.drops.free()
+	Jogo.drops = null
+	mundo.free()
+	Jogo.mundo = null
+	Jogo.semente = 0
+	Jogo.tempo = 0.0
+
+func salvo() -> Dictionary:
+	return JSON.parse_string(JSON.stringify({"masmorras": Jogo.masmorras.salvar(), "mundo": mundo.salvar()}))
+
+# Perto da porta de cima, fora do meio, onde nunca tem nada: a célula de pisar mais perto do centro da sala.
+func dentro(sala: int) -> Vector3i:
+	var m := d.miolo(sala)
+	var meio := Vector3i(m.get_center())
+	meio.y = int(m.position.y)
+	for longe in 6:
+		for x in range(-longe, longe + 1):
+			for z in range(-longe, longe + 1):
+				var c := meio + Vector3i(x, 0, z)
+				if not mundo.barra(c) and not mundo.ocupados.has(c) and d.pecas.all(func(p: Dictionary) -> bool: return p["onde"] != c):
+					return c
+	return meio
+
+func ir(c: Vector3i) -> void:
+	j._pular_pra(Trilha.meio(c))
+	olhar()
+
+func olhar() -> void:
+	d.vivas.olhar()
+
+# Aonde se chega a pé de onde se está: {célula: a anterior}
+func chao() -> Dictionary:
+	return Trilha.chao(mundo, Vector3i((j.corpo.position + Vector3.UP * 0.1).floor()), 400, 5000)
+
+func salas_de(ate: Dictionary) -> Dictionary:
+	var lista := {}
+	for c: Vector3i in ate:
+		var s := d.sala_em(Vector3(c) + Vector3.ONE * 0.5)
+		if s >= 0 and not lista.has(s):
+			lista[s] = c
+	return lista
+
+func matar(sala: int) -> void:
+	for a: Animal in d.vivas.salas[sala].bichos.duplicate():
+		a.apanhar(9999.0, j.corpo.position)
+	olhar()
+
+# Uma célula alcançável do lado desta, ou null.
+func do_lado(ate: Dictionary, onde: Vector3i) -> Variant:
+	for l in Trilha.LADOS:
+		if ate.has(onde + l):
+			return onde + l
+	return null
