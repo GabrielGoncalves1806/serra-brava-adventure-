@@ -318,3 +318,20 @@ Fazer:
 Pronto quando: o teste passa.
 Na mão: comece um mundo novo e chegue até a picareta de pedra.
 Não fazer: marcador automático no mapa, seta até a caverna.
+
+## L21 Peças que se encaixam: a regra
+Pedido do dono em 25/12/2026: "Tava pensando em como fazer a construção não parecer quadradão como no Minecraft" e "E se a gente tivesse pecas prontas? Tipo fundação, parede, parede com porta, com janela... Só não sei como encaixar isso na grade de hoje". Hoje só se coloca terra, e toda construção é sólida por inteiro.
+Ler: CONTRATOS §Mundo, §Construcao, §Mira, §CorpoVoxel.
+Teste: `tests/test_pecas.gd`
+Pode mexer: `scripts/sistemas/peca.gd`, `scripts/sistemas/peca.gd.uid`, `scripts/sistemas/encaixe.gd`, `scripts/sistemas/encaixe.gd.uid`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/construcao.gd`, `scripts/mundo/telhado.gd`, `scripts/mundo/telhado.gd.uid`, `scripts/mundo/molde.gd`, `scripts/mundo/molde.gd.uid`, `scripts/mundo/carpintaria.gd`, `scripts/mundo/carpintaria.gd.uid`, `scripts/mundo/mundo.gd`, `scripts/mundo/objeto_mundo.gd`, `scripts/jogador/mira.gd`, `scripts/jogador/acoes.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/golpe.gd`, `scripts/itens/drop.gd`, `data/itens.json`, `scripts/sistemas/sons.gd`
+Fazer:
+- Sete peças: `fundacao`, `piso`, `piso_escada`, `parede`, `parede_porta`, `parede_janela`, `telhado`. A casa se repete de 4 em 4 blocos: parede de 3 × 3, e entre uma e outra o pilar de 1, dividido por quem encosta. Fundação e piso têm 1 de altura.
+- Sólido por célula: o vão da porta aberta deixa passar, o resto da parede não. Porta abre e fecha com E; bicho não abre.
+- Fundação vai onde se mira, na altura do ponto mais alto do chão, e enche o vão embaixo dela. Perto de outra, gruda na borda.
+- Parede vai em qualquer borda de fundação ou piso. Piso e telhado vão em cima de parede, ou encostados noutro.
+- Telhado inclinado: quem dá a forma é o conjunto. Duas águas em cada retângulo de peças, e onde dois se cruzam vale o mais alto. Anda-se nele em degraus.
+- Fácil no dedo: quem escolhe a vaga é o jogo, a mais perto de onde se olha. Um toque, uma peça.
+- Construção de hoje (baú, mesa, tocha) apoia em fundação, piso e parede. Quebrar a de baixo não derruba a de cima; peça quebrada volta inteira.
+Pronto quando: o teste passa e as construções de antes continuam iguais.
+Na mão: monte uma casa de um cômodo só com toques.
+Não fazer: receita, mesa, ícone, blocos soltos.
