@@ -456,6 +456,13 @@ def olho_abre(v):
 def olho_fecha(v):
     return soma(.45, (baque(96, .07), 0, .9), (golpe_pedra(0), 0, .6))
 
+def altar_chama(v):
+    """Alguma coisa grande ouviu: acorde grave que incha, e um tranco no chão."""
+    s = 1.6
+    incha = np.interp(tempo(s), [0, 1.2, s], [0, 1, .2])
+    voz = sum(np.sin(2 * np.pi * f * tempo(s)) * a for f, a in [(73.4, 1), (110, .8), (116.5, .5), (220, .25)]) * incha
+    return borda(sala(soma(2.4, (voz, 0, .5), (ruido(s, 100, 900) * incha, 0, .35), (sino(233.08, 1.4), 0, .4), (baque(48, .3), 1.25, 1.3)), .35, .4), .01, .4)
+
 def chave(v):
     """Tilintar e uma terça clara."""
     return borda(sala(soma(1.4, (ressoa(.4, [(3100, .05, .5), (4700, .04, .4)]), 0, .35), (ressoa(.4, [(3500, .05, .5), (5200, .03, .3)]), .07, .3), (sino(1046.5), .1, .6), (sino(1318.5), .2, .6), (sino(1568.0), .3, .5)), .25, .3), .002, .3)
@@ -551,7 +558,7 @@ EFEITOS = {racha: 2, resvala: 2, segura_madeira: 2, segura_ferro: 2, apara: 1, a
     passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2, golpe_folha: 2, vento: 3, lamina: 2, rolar: 2,
     quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, quebra_folha: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, rosna: 2, ameaca: 2, ronca: 1, bufa: 2, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
     pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1,
-    alavanca: 1, arca: 1, trancada: 1, destranca: 1, porta_sobe: 1, porta_grande: 1, grade_desce: 1, grade_sobe: 1, sala_feita: 1, chave: 1, selo: 2, selo_cai: 1, olho_abre: 1, olho_fecha: 1}
+    alavanca: 1, arca: 1, trancada: 1, destranca: 1, porta_sobe: 1, porta_grande: 1, grade_desce: 1, grade_sobe: 1, sala_feita: 1, chave: 1, selo: 2, selo_cai: 1, olho_abre: 1, olho_fecha: 1, altar_chama: 1}
 LACOS = [fogo, agua, noite, roda, serra, motor, caverna]
 
 

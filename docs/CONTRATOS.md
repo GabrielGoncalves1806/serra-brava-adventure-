@@ -260,6 +260,11 @@ O chefe de dungeon é a espécie `chefe_<id da dungeon>`: a linha do bicho `de`,
 O olho abre quando o golpe acaba (`BATE` -> `DESCANSA`), e o bicho fica parado enquanto ele está aberto. Fechado, `Animal.resvala(de)` devolve true, faz a faísca e o som, e **nada tira vida**: quem mostra número de dano (`acertou`) pergunta antes. A `BarraDeLuta` mostra o olho e acende quando ele abre. Bicho comum tem `ponto` null.
 `SalasVivas._vencer`: a vitória. Na primeira, o selo cai à vista, as portas se destrancam e o baú do chefe (`bau_do_chefe`, no `B` da arena) aparece.
 
+## AltarDoChefe (`sistemas/altar_do_chefe.gd`, em `SalasVivas.altar`); `tests/test_altar.gd` segura
+Dorme até a primeira vitória. Depois aceita o `invocador` e chama o chefe de novo. Em `data/masmorras.json`, `altar`: `{invocador (id do item), dias (de espera, contados da última vitória), raro ({id: n}), chance (na primeira vitória), sobe (quanto a chance ganha a cada vitória sem ele)}`.
+    EstadoDaMasmorra: chamado; pronto_em (Jogo.tempo); falta() -> float; motivo_do_altar(mochila) -> String; cai_o_raro(vitoria, semente) -> bool
+A sorte do raro sai da ilha e do número da vitória: salvar e abrir não muda. Quem desmaia na revanche perde o invocador, e a espera não recomeça. Salvo no meio, o chefe volta inteiro e o invocador continua gasto.
+
 ## MalhaChunk (`mundo/malha_chunk.gd`)
     static func construir(mundo: Mundo, c: Vector3i, tetos := PackedByteArray(), funda: Malha = null) -> ArrayMesh   # só faces expostas; null se vazio
     static func janela(mundo: Mundo, c: Vector3i) -> PackedByteArray   # os blocos do pedaço e uma coluna em volta: 18 x 18 x 64

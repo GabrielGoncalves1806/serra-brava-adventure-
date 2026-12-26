@@ -16,6 +16,7 @@ var estado: EstadoDaMasmorra
 var salas: Array[Viva] = []
 var portas: Dictionary = {}  # número -> PortaDeMasmorra
 var moveis: Array[MovelDeMasmorra] = []
+var altar: AltarDoChefe
 var runas: Selo              # em cima dos vãos, enquanto a pedra está selada
 var _mundo: Mundo
 var _olha_em := 0.0
@@ -53,6 +54,9 @@ func refazer() -> void:
 			"B":
 				if masmorra.planta.salas[p["sala"]].bau >= 0 or p["sala"] == Planta.CHEFE and estado.vitorias > 0:
 					moveis.append(_por("arca", p["onde"], p["sala"]))
+			"L":
+				altar = AltarDoChefe.new()
+				moveis.append(_por("altar", p["onde"], p["sala"], 0, altar))
 			"A":
 				moveis.append(_por("alavanca", p["onde"], p["sala"], alavancas.get(p["sala"], 0)))
 				alavancas[p["sala"]] = alavancas.get(p["sala"], 0) + 1
@@ -69,8 +73,7 @@ func refazer() -> void:
 func tranca(sala: int) -> bool:
 	return masmorra.planta.salas[sala].tipo in TRANCAM
 
-func _por(tipo: String, onde: Vector3i, sala: int, numero := 0) -> MovelDeMasmorra:
-	var m := MovelDeMasmorra.new()
+func _por(tipo: String, onde: Vector3i, sala: int, numero := 0, m := MovelDeMasmorra.new()) -> MovelDeMasmorra:
 	m.masmorra = masmorra
 	m.sala = sala
 	m.numero = numero
@@ -125,7 +128,11 @@ func _cuidar(k: int, dentro: Array, acordada: bool) -> void:
 	var v := salas[k]
 	if estado.feitas.has(k) or moradores(k).is_empty():
 		return
-	if not acordada:
+	if k == Planta.CHEFE and estado.chamado and dentro.is_empty():
+		estado.largar()
+		_prender(k, false)
+		_esvaziar(v)
+	elif not acordada:
 		_esvaziar(v)
 	elif v.bichos.is_empty() and not v.presa and Jogo.fauna != null:
 		_povoar(k)
@@ -212,10 +219,24 @@ func _fazer(k: int, quem: Pessoa) -> void:
 		if masmorra.planta.salas[k].guarda != "":
 			Eventos.aviso.emit("Uma chave apareceu" if masmorra.planta.salas[k].guarda == "chave" else "A chave mestra apareceu")
 
-# O chefe caiu. Na primeira vez o selo se desfaz, o que estava trancado se destranca, e o baú dele aparece.
+# Puseram o invocador no altar: ele vem na hora, e a grade desce.
+func chamar(quem: Jogador) -> String:
+	var problema := estado.chamar(quem.inventario)
+	if problema == "":
+		Sons.tocar("altar_chama", altar.position)
+		olhar()
+	return problema
+
+# O chefe caiu. Na primeira vez o selo se desfaz, o que estava trancado se destranca, o altar acorda, e o baú dele aparece.
 func _vencer(quem: Pessoa) -> void:
-	estado.vitorias += 1
+	estado.vencer()
+	if estado.cai_o_raro(estado.vitorias, Jogo.semente):
+		var raro: Dictionary = estado.altar()["raro"]
+		for id: String in raro:
+			Jogo.drops.soltar(StringName(id), int(raro[id]), Trilha.meio(letra("X", Planta.CHEFE)[0]) + Vector3.UP * 0.8)
+			Eventos.aviso.emit("Coisa rara! O chefe deixou cair: " + Dados.nome(StringName(id)))
 	if estado.vitorias > 1:
+		Sons.tocar("sala_feita")
 		return
 	for p: PortaDeMasmorra in portas.values():
 		p.set_process(true)

@@ -8,6 +8,7 @@ const MOVEIS := {
 	"chave": {"nome": "chave", "caixa": Vector3(.7, 1.3, .7)},
 	"mestra": {"nome": "chave mestra", "caixa": Vector3(.7, 1.3, .7)},
 	"braseiro": {"nome": "braseiro", "altura": 1, "caixa": Vector3(.7, 1.1, .7)},
+	"altar": {"nome": "altar", "altura": 1, "caixa": Vector3(1.7, 1, 1.7)},
 	"porta": {"nome": "porta", "altura": 1, "caixa": Vector3.ONE},
 }
 const GIRA := 1.6            # rad/s da chave

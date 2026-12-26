@@ -10,6 +10,8 @@ var pegos := {}      # sala -> true: a chave ou o baú dela já foi
 var abertas := {}    # porta -> true
 var ligadas := {}    # "sala alavanca" -> true
 var vitorias := 0
+var chamado := false # o chefe que está lá veio pelo altar
+var pronto_em := 0.0 # Jogo.tempo em que o altar aceita outro invocador
 const PARTES := ["vistas", "feitas", "pegos", "abertas"]
 
 func _init(da: Planta) -> void:
@@ -49,14 +51,65 @@ func abrir(porta: int, sala: int) -> String:
 func selada() -> bool:
 	return vitorias == 0
 
+func altar() -> Dictionary:
+	return Dados.masmorra(planta.id)["altar"]
+
+# Segundos até o altar aceitar outro. Conta por Jogo.tempo: dormir adianta.
+func falta() -> float:
+	return maxf(0.0, pronto_em - Jogo.tempo)
+
+# "" = dá pra chamar o chefe com isto na mochila.
+func motivo_do_altar(mochila: Inventario) -> String:
+	if vitorias == 0 or chamado:
+		return "O altar está dormindo"
+	if falta() > 0:
+		return "O altar ainda descansa: " + por_extenso(falta())
+	return "" if mochila.contar(StringName(altar()["invocador"])) > 0 else "Falta o invocador: " + Dados.nome(StringName(altar()["invocador"])).to_lower()
+
+static func por_extenso(segundos: float) -> String:
+	var dias := segundos / float(Dados.const_("dia_segundos"))
+	return "faltam %d dias" % ceili(dias) if dias > 1.0 else "falta menos de 1 dia"
+
+func chamar(mochila: Inventario) -> String:
+	var problema := motivo_do_altar(mochila)
+	if problema == "" and mochila.remover(StringName(altar()["invocador"]), 1):
+		chamado = true
+		feitas.erase(Planta.CHEFE)
+	return problema
+
+# Quem chamou desmaiou, ou saiu: o chefe vai embora, e o invocador já foi.
+func largar() -> void:
+	chamado = false
+	feitas[Planta.CHEFE] = true
+
+func vencer() -> void:
+	vitorias += 1
+	chamado = false
+	feitas[Planta.CHEFE] = true
+	pronto_em = Jogo.tempo + float(altar()["dias"]) * float(Dados.const_("dia_segundos"))
+
+# O raro do chefe cai nesta vitória? A sorte é da ilha e do número da vitória: abrir o jogo de novo não muda. Cada vez sem ele, a chance da próxima sobe.
+func cai_o_raro(vitoria: int, semente: int) -> bool:
+	var sorte := RandomNumberGenerator.new()
+	var secas := 0
+	for n in range(1, vitoria + 1):
+		sorte.seed = hash("%s %d raro %d" % [planta.id, semente, n])
+		var caiu: bool = sorte.randf() < float(altar()["chance"]) + float(altar()["sobe"]) * secas
+		if n == vitoria:
+			return caiu
+		secas = 0 if caiu else secas + 1
+	return false
+
 func salvar() -> Dictionary:
-	var d := {"vitorias": vitorias, "ligadas": ligadas.keys()}
+	var d := {"vitorias": vitorias, "ligadas": ligadas.keys(), "chamado": chamado, "pronto_em": pronto_em}
 	for parte: String in PARTES:
 		d[parte] = get(parte).keys()
 	return d
 
 func carregar(d: Dictionary) -> void:
 	vitorias = int(d.get("vitorias", 0))
+	chamado = d.get("chamado", false)
+	pronto_em = d.get("pronto_em", 0.0)
 	ligadas.clear()
 	for nome: String in d.get("ligadas", []):
 		ligadas[nome] = true

@@ -158,6 +158,26 @@ static func haste() -> ArrayMesh:
 		_c(m, 0, 0.68, 0, 0.2, 0.2, 0.2, "#b8402e", PI / 4.0)
 		return m.malha())
 
+# A mesa do altar: pedra escura com friso de ouro. As três pedras que contam os dias e o que flutua em cima são do AltarDoChefe.
+static func altar() -> ArrayMesh:
+	return _guardada("altar", func() -> ArrayMesh:
+		var m := Molde.new()
+		_c(m, 0, 0.09, 0, 1.7, 0.18, 1.1, PEDRA[1])
+		_c(m, 0, 0.45, 0, 1.2, 0.56, 0.7, ESCURA[0])
+		for x: float in [-0.52, 0.52]:
+			_c(m, x, 0.45, 0, 0.2, 0.6, 0.82, ESCURA[2])
+		_c(m, 0, 0.8, 0, 1.6, 0.16, 1.0, ESCURA[1])
+		_c(m, 0, 0.74, 0, 1.66, 0.05, 1.06, OURO)
+		_c(m, 0, 0.9, 0, 0.62, 0.06, 0.62, OURO)
+		_c(m, 0, 0.92, 0, 0.44, 0.06, 0.44, BREU)
+		return m.malha())
+
+static func pedrinha() -> ArrayMesh:
+	return _guardada("pedrinha", func() -> ArrayMesh:
+		var m := Molde.new()
+		_c(m, 0, 0, 0, 0.17, 0.17, 0.1, "#ffffff", PI / 4.0)
+		return m.malha())
+
 static func braseiro() -> ArrayMesh:
 	return _guardada("braseiro", func() -> ArrayMesh:
 		var m := Molde.new()
