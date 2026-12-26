@@ -116,7 +116,7 @@ func test_vai_e_volta_no_save_sem_comemorar() -> bool:
 	pr.seguir("escudo")
 	var antes := Jogo.concluidos.duplicate()
 	var salvo: Dictionary = JSON.parse_string(JSON.stringify(pr.salvar()))
-	pr.carregar({"feitos": []})
+	pr.carregar({"feitos": [], "concluidos": []})
 	var certo := [Jogo.concluidos.is_empty(), pr.atual()["id"] == "ferramentas", pr.seguindo() == ""]
 	avisos.clear()
 	pr.carregar(salvo)

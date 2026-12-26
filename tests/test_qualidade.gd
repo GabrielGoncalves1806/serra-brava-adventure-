@@ -74,7 +74,7 @@ func test_longe_junta_e_ninguem_some_nem_dobra() -> bool:
 	var longe: ObjetoMundo = p.objetos._vivos.values().filter(func(o: ObjetoMundo) -> bool: return o.tipo == "arvore" and not o._corpo.visible)[0]
 	var tinha: int = p.objetos.bosque.juntos()
 	longe.destruido.emit(longe)
-	longe.queue_free()
+	longe.arrancar()  # só com queue_free() ele ficava em `ocupados`, e o mapa, com a máquina lenta, pintava em cima de um nó morto
 	await _quadros(60)
 	certo = _conta_certa(p, "depois de derrubar uma de longe") and certo and p.objetos.bosque.juntos() < tinha
 	p.free()
