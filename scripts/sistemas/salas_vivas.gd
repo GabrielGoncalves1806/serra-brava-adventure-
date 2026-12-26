@@ -1,6 +1,7 @@
 extends Node3D
 class_name SalasVivas
-# O que acontece dentro da dungeon: quem mora em cada sala, a grade que desce na briga, a chave que aparece depois, as tochas que se acendem.
+# O que acontece dentro da dungeon: a grade que desce na briga, a chave que aparece depois, as tochas que se acendem.
+# Quem põe as portas e os móveis é o Recheio; quem mora em cada sala é com o Moradores.
 
 const OLHA_A_CADA := 0.2
 const TRANCAM := ["luta", "chefe"]
@@ -31,7 +32,7 @@ func montar(da: Masmorra, mundo: Mundo) -> void:
 # Tudo de novo, como o estado diz.
 func refazer() -> void:
 	for v in salas:
-		_esvaziar(v)
+		Moradores.esvaziar(v)
 	for no: ObjetoMundo in moveis + portas.values():
 		no.arrancar()
 	moveis.clear()
@@ -39,28 +40,7 @@ func refazer() -> void:
 	salas.clear()
 	for k in masmorra.planta.salas.size():
 		salas.append(Viva.new())
-	for k in masmorra.planta.portas.size():
-		var vao := masmorra.planta.portas[k]
-		var grade := tranca(vao.de) or tranca(vao.ate)
-		if grade or vao.liga != Planta.Liga.ABERTA:
-			var p := PortaDeMasmorra.new()
-			p.por(masmorra, k, grade)
-			_fincar(p)
-			portas[k] = p
-	var alavancas := {}
-	for p in masmorra.pecas:
-		match p["o_que"]:
-			"T":
-				moveis.append(_por("braseiro", p["onde"], p["sala"]))
-			"B":
-				if masmorra.planta.salas[p["sala"]].bau >= 0 or p["sala"] == Planta.CHEFE and estado.vitorias > 0:
-					moveis.append(_por("arca", p["onde"], p["sala"]))
-			"L":
-				altar = AltarDoChefe.new()
-				moveis.append(_por("altar", p["onde"], p["sala"], 0, altar))
-			"A":
-				moveis.append(_por("alavanca", p["onde"], p["sala"], alavancas.get(p["sala"], 0)))
-				alavancas[p["sala"]] = alavancas.get(p["sala"], 0) + 1
+	Recheio.por_tudo(self)
 	for k in salas.size():
 		_mostrar_chave(k)
 		_alumiar(k, false)
@@ -73,20 +53,6 @@ func refazer() -> void:
 
 func tranca(sala: int) -> bool:
 	return masmorra.planta.salas[sala].tipo in TRANCAM
-
-func _por(tipo: String, onde: Vector3i, sala: int, numero := 0, m := MovelDeMasmorra.new()) -> MovelDeMasmorra:
-	m.masmorra = masmorra
-	m.sala = sala
-	m.numero = numero
-	var pro_meio := masmorra.miolo(sala).get_center() - Vector3(onde)
-	m.virado = atan2(signf(pro_meio.x), 0.0) if absf(pro_meio.x) > absf(pro_meio.z) else atan2(0.0, signf(pro_meio.z))
-	m.configurar(tipo, onde)
-	_fincar(m)
-	return m
-
-func _fincar(o: ObjetoMundo) -> void:
-	add_child(o)
-	o.fincar(_mundo)
 
 func letra(qual: String, sala: int) -> Array:
 	return masmorra.pecas.filter(func(p: Dictionary) -> bool: return p["o_que"] == qual and p["sala"] == sala).map(func(p: Dictionary) -> Vector3i: return p["onde"])
@@ -132,16 +98,16 @@ func _alumiar(sala: int, sim: bool) -> void:
 # Quem mora aqui nasce quando alguém chega na sala do lado, e some quando todo mundo foi pra longe.
 func _cuidar(k: int, dentro: Array, acordada: bool) -> void:
 	var v := salas[k]
-	if estado.feitas.has(k) or moradores(k).is_empty():
+	if estado.feitas.has(k) or Moradores.de(self, k).is_empty():
 		return
 	if k == Planta.CHEFE and estado.chamado and dentro.is_empty():
 		estado.largar()
 		_prender(k, false)
-		_esvaziar(v)
+		Moradores.esvaziar(v)
 	elif not acordada:
-		_esvaziar(v)
+		Moradores.esvaziar(v)
 	elif not v.nasceram and Jogo.fauna != null:
-		_povoar(k)
+		Moradores.povoar(self, k)
 	elif v.nasceram and v.bichos.is_empty():  # também quando caíram todos de fora, pela porta
 		_fazer(k, dentro[0] if not dentro.is_empty() else _gente()[0])
 	if tranca(k):
@@ -167,37 +133,6 @@ func _prender(k: int, sim: bool) -> void:
 		for a in v.bichos:
 			if a.atencao != null:
 				a.atencao.encarar()
-
-# Espécie -> quantos. O chefe só acorda com a porta grande aberta.
-func moradores(k: int) -> Dictionary:
-	if k != Planta.CHEFE:
-		return masmorra.planta.salas[k].inimigos
-	var grande := masmorra.planta.portas_de(k)[0] as int
-	return {"chefe_" + masmorra.planta.id: 1} if estado.aberta(grande) else {}
-
-func _povoar(k: int) -> void:
-	var v := salas[k]
-	var m := masmorra.miolo(k)
-	var vagas := letra("X" if k == Planta.CHEFE else "i", k)
-	var bando := moradores(k)
-	Jogo.fauna._bandos += 1
-	v.nasceram = true
-	for especie: String in bando:
-		for n in bando[especie]:
-			var a := Jogo.fauna.criar(especie, Trilha.meio(vagas[v.bichos.size() % vagas.size()]))
-			a.bando = Jogo.fauna._bandos
-			a.lider = v.bichos.is_empty()
-			a.casa = m.get_center() * Vector3(1, 0, 1) + Vector3(0, m.position.y, 0)
-			a.quintal = m.size.x / 2.0 - 1.0
-			a.cerca = m
-			a.morreu.connect(func(quem: Animal) -> void: v.bichos.erase(quem))
-			v.bichos.append(a)
-
-func _esvaziar(v: Viva) -> void:
-	for a in v.bichos:
-		Jogo.fauna.sumir(a)
-	v.bichos.clear()
-	v.nasceram = false
 
 # O que tem no baú desta sala: {id: n}
 func do_bau(sala: int) -> Dictionary:
@@ -253,7 +188,7 @@ func _vencer(quem: Pessoa) -> void:
 		runas.queue_free()
 		runas = null
 	for onde: Vector3i in letra("B", Planta.CHEFE):
-		moveis.append(_por("arca", onde, Planta.CHEFE))
+		Recheio.por(self, "arca", onde, Planta.CHEFE)
 	Selo.cair(masmorra, quem.corpo.position if quem != null else masmorra.miolo(Planta.CHEFE).get_center())
 	Eventos.aviso.emit("O selo se desfez. Tirando esta sala, a ruína agora é sua")
 
@@ -261,8 +196,7 @@ func _mostrar_chave(k: int) -> void:
 	var guarda := masmorra.planta.salas[k].guarda
 	if guarda == "" or estado.pegos.has(k) or not estado.feitas.has(k) or salas[k].chave != null:
 		return
-	salas[k].chave = _por(guarda, letra("C", k)[0], k)
-	moveis.append(salas[k].chave)
+	salas[k].chave = Recheio.por(self, guarda, letra("C", k)[0], k)
 
 func _pegar_chave(k: int, quem: Pessoa) -> void:
 	var c := salas[k].chave

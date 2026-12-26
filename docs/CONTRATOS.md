@@ -246,6 +246,7 @@ Só conta. Uma grade de casas de 14 × 14 blocos; a sala tem 1 casa, a central e
 Só entra em rocha inteira: nunca corta caverna, nem fica a menos de `Lote.FOLGA` do que é de alguém. A pedra dela entra por `Mundo.assentar(novos)`, que troca **como a ilha nasceu**: não vai pras `diferencas`, e o que alguém mudou continua por cima. No save, em `masmorras`, vão a planta inteira e o lugar, contado de `Mundo.MEIO`; quem põe de volta é `preparar`, antes de o mundo abrir. Sem nenhuma dungeon, o save sai igual ao de antes. Numa ilha que ainda não foi levantada, ela espera a ilha chegar.
 
 ## SalasVivas (`sistemas/salas_vivas.gd`, em `Masmorra.vivas`), EstadoDaMasmorra (`sistemas/estado_da_masmorra.gd`, em `Masmorra.estado`), MovelDeMasmorra e PortaDeMasmorra; `tests/test_salas_vivas.gd` segura, com o robô de `tests/robo_de_dungeon.gd`
+`Recheio` (`sistemas/recheio.gd`) põe as portas e um móvel por letra do desenho; `Moradores` (`sistemas/moradores.gd`) diz quem mora em cada sala, e faz nascer e sumir.
 `EstadoDaMasmorra` é só a conta, e é o que vai no save: `vistas`, `feitas`, `pegos`, `abertas`, `ligadas`, `vitorias`.
     func chaves() -> int; func tem_mestra() -> bool     # as que estão com a pessoa: valem só nesta dungeon e não vão pra mochila
     func aberta(porta) -> bool; func motivo(porta, sala) -> String; func abrir(porta, sala) -> String   # "" = abriu; sala = de que lado se mexe nela

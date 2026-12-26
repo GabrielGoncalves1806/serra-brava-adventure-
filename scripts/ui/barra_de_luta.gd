@@ -4,6 +4,7 @@ class_name BarraDeLuta
 
 const LARGO := 420.0
 const ALTO := 16.0
+const BARRA_Y := 33.0      # o nome fica em cima, com folga pra borda que acende
 const LONGE := 32.0       # m: mais que isto, não é com você
 const FICA_S := 1.6       # depois que ele cai
 const COR := Color("#d9442f")
@@ -20,7 +21,7 @@ var _jogador: Jogador
 func _init(jogador: Jogador) -> void:
 	_jogador = jogador
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	custom_minimum_size = Vector2(LARGO, 44)
+	custom_minimum_size = Vector2(LARGO, 50)
 	size = custom_minimum_size
 	_nome.size = Vector2(LARGO, 24)
 	_nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -71,7 +72,7 @@ func _achar() -> Animal:
 	return null
 
 func _draw() -> void:
-	var onde := Rect2(0, 27, LARGO, ALTO)
+	var onde := Rect2(0, BARRA_Y, LARGO, ALTO)
 	draw_rect(onde.grow(3), Color(0.06, 0.05, 0.05, 0.75))
 	draw_rect(Rect2(onde.position, Vector2(LARGO * _atras, ALTO)), PERDEU)
 	var olho: PontoFraco = _quem.ponto if _quem != null else null
