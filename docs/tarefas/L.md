@@ -196,3 +196,20 @@ Fazer:
 Pronto quando: o teste e o `m5` passam.
 Na mão: passe a primeira noite sem fogueira, parado.
 Não fazer: mexer em dano, tempo ou quantos lobos nascem.
+
+## L13 Arbusto que se quebra
+Pedido do dono em 25/12/2026: "poder quebrar os arbustos". Hoje o golpe no arbusto só colhe, e sem fruta não faz nada.
+Junto, um acerto: nas Opções do menu inicial o botão "Arrumar" some sem explicar, e o dono achou que a versão não tinha instalado.
+Ler: CONTRATOS §ObjetoMundo, §Sons, §Toque.
+Teste: `tests/test_arbusto.gd`
+Pode mexer: `scripts/mundo/objeto_mundo.gd`, `scripts/jogador/acoes.gd`, `scripts/sistemas/sons.gd`, `scripts/ui/tela_opcoes.gd`, `referencia/sons/gerar.py`, `assets/sons/golpe_folha_1.wav`, `assets/sons/golpe_folha_1.wav.import`, `assets/sons/golpe_folha_2.wav`, `assets/sons/golpe_folha_2.wav.import`, `assets/sons/quebra_folha_1.wav`, `assets/sons/quebra_folha_1.wav.import`
+Fazer:
+- O golpe quebra o arbusto: 3 na mão ou com qualquer coisa, 2 com machado primitivo, 1 com os outros machados. A espada também corta: é mato, não madeira.
+- Solta 2 gravetos e, se estava com fruta, 2 frutas. Colher com E continua dando 3, com chance de semente, e a fruta volta: quem quer fruta não quebra.
+- Quebrado fica quebrado, também no save. Não renasce.
+- Lasca verde e som de folha, no golpe e na quebra.
+- No modo touch, toque curto colhe e segurar quebra.
+- Opções fora da partida: no lugar do botão "Arrumar", um texto diz que os botões se arrumam dentro da partida.
+Pronto quando: o teste passa.
+Na mão: colha um arbusto, quebre outro com a mão, com machado e com espada; abra as opções no menu inicial com `-- --toque`.
+Não fazer: arbusto novo, mexer em árvore, quebrar mato do chão.
