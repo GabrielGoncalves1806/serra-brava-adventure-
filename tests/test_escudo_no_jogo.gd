@@ -149,6 +149,19 @@ func test_defendendo_anda_devagar_nao_corre_e_nao_bate() -> bool:
 	_fechar()
 	return _certo([ergueu, andou > 1.2, andou < 3.0, bateu == 0, depois > 0])
 
+func test_de_guarda_erguida_o_folego_nao_volta() -> bool:
+	await _abrir(&"espada_cobre")
+	Input.action_press("colocar")
+	await _quadros(3)
+	j.estamina = 5.0
+	await _quadros(40)
+	var erguido := j.estamina
+	Input.action_release("colocar")
+	await _quadros(90)
+	var depois := j.estamina
+	_fechar()
+	return _certo([is_equal_approx(erguido, 5.0), is_equal_approx(depois, 14.0)])
+
 # O escudo aponta pra onde a câmera olha, mesmo andando pro lado: é girando ela que se acompanha o bicho.
 func test_o_escudo_segue_a_camera() -> bool:
 	await _abrir(&"espada_cobre")
