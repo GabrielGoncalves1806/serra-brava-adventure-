@@ -1,6 +1,10 @@
 extends Node
 
 const MEDE_TEMPO := "test_visao_mundo.gd"  # precisa da máquina livre: fica fora das partes
+# Os mais demorados, do maior pro menor (medidos em 26/12/2026). Vão primeiro na divisão, senão caem vários na mesma parte e ela passa do tempo da trava.
+const PESADOS := ["cavernas", "rio", "terreno", "filoes", "escudo_no_jogo", "ruinas", "c1_gerador", "toque_modos", "arquipelago", "a_terra_grande", "partida", "tocas",
+	"paridade", "carvao", "mapa", "rolar", "golpe", "menu_aberto", "riqueza", "mundo_maior", "duas_pessoas", "veios", "mudas", "arbusto", "covil", "quadro_e_recompensa",
+	"slots_do_corpo", "arvore_na_tela", "naufragio", "tela_mapa", "mochila_no_dedo", "toque"]
 
 var falhas := 0
 var testes_rodados := 0
@@ -29,23 +33,35 @@ func _ready() -> void:
 		elif arg.begins_with("--so="):
 			so = arg.trim_prefix("--so=")
 
-	var arquivos := dir.get_files()
-	var vez := 0
+	var arquivos := _na_ordem(dir.get_files())
+	var partes := int(parte[1])
+	var vez := -1
 	for arquivo in arquivos:
 		if arquivo in ignorar or not arquivo.begins_with("test_") or not arquivo.ends_with(".gd"):
 			continue
 		if so != "":
 			if arquivo != so:
 				continue
-		elif int(parte[1]) > 1:
+		elif partes > 1:
 			if arquivo == MEDE_TEMPO:
 				continue
 			vez += 1
-			if vez % int(parte[1]) != int(parte[0]):
+			var volta := vez % (2 * partes)  # vai e volta: quem pegou o mais pesado pega o mais leve em seguida
+			if (volta if volta < partes else 2 * partes - 1 - volta) != int(parte[0]):
 				continue
 		await _rodar_arquivo(arquivo)
 
 	_finalizar()
+
+func _na_ordem(todos: PackedStringArray) -> Array[String]:
+	var ordem: Array[String] = []
+	for nome: String in PESADOS:
+		if todos.has("test_%s.gd" % nome):
+			ordem.append("test_%s.gd" % nome)
+	for arquivo in todos:
+		if not ordem.has(arquivo):
+			ordem.append(arquivo)
+	return ordem
 
 func _rodar_arquivo(arquivo: String) -> void:
 	var caminho := "res://tests/" + arquivo
