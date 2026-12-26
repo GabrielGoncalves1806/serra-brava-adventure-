@@ -496,6 +496,9 @@ Em bando usa a `Atencao` como todo mundo; bate um por vez, de preferência quem 
     Tocas: func morar(lugar: Vector3, raio: float, quantos: int) -> void   # mais uma sala com bando; serve pra ruína: basta ter chão, parede e teto
     Tocas: func ocupada(t: Toca) -> bool        # tem luz de gente ou construção na sala: ninguém nasce
 As da caverna saem de `Cavernas.salas`: nas rasas, só a `LONGE_DA_BOCA`. Nascem com alguém a menos de 34 m no mesmo andar e fora da vista; até `MAXIMO` vivos somando todas. Quem caiu volta em `Tocas.DIAS`. No save, só as que faltam alguém, contadas de `Mundo.MEIO`.
+    Tocas: var breu: Breu                       # morcego e golem, nas salas em que goblin não mora
+    Tocas: func cuidar(t, gente) -> bool; func da_pra_nascer(t, gente) -> bool   # as regras de todo mundo que mora em caverna
+`Breu` (`sistemas/breu.gd`; `tests/test_breu.gd` segura) escolhe as salas pela semente, sempre as mesmas, e garante um de cada por ilha. `Tocas.MAXIMO` soma os três; `Breu.JUNTOS` diz quantos de cada vivem ao mesmo tempo. Quem falta vai no mesmo `faltando` das tocas. Bicho de caverna novo = uma linha em `JUNTOS`, a parte dele em `das_salas` e o caso em `_povoar`.
     Trilha: static func chao(mundo: Mundo, de: Vector3i, passos: int, maximo := 700) -> Dictionary   # as células de pisar a que se chega: {célula: a anterior}
     Trilha: static func ate(veio: Dictionary, alvo: Vector3i) -> Array[Vector3]                      # o caminho até uma delas
     Trilha: static func meio(c: Vector3i) -> Vector3

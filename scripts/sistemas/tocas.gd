@@ -4,7 +4,7 @@ class_name Tocas
 # Luz de gente acesa na sala, ou qualquer construção nela, e ninguém nasce ali.
 
 const DIAS := 3                    # até quem caiu ser trocado por outro
-const MAXIMO := 8                  # vivos ao mesmo tempo, somando todas
+const MAXIMO := 8                  # vivos ao mesmo tempo, somando todas, e os morcegos e o golem do Breu
 const NASCE_ATE := 34.0            # m de quem está mais perto
 const NASCE_DE := 9.0
 const NO_ESCURO := 26.0            # mais longe que isto, sem luz, ninguém vê ninguém nascer; o túnel reto entre duas salas passa de 30
@@ -24,7 +24,7 @@ class Toca:
 	var vivos: int
 	var volta_em := 0.0            # Jogo.tempo em que a sala enche de novo
 	var tenta_em := 0.0
-	var bichos: Array[Goblin] = []
+	var bichos: Array[Animal] = []
 	var casa := Vector3.INF        # a célula livre mais perto do meio: é onde fica o fogo
 	var fogo: Fogo
 	var acampamento: Node3D
@@ -36,10 +36,12 @@ var lista: Array[Toca] = []
 var _mundo: Mundo
 var _objetos: Objetos
 var _olha_em := 0.0
+var breu: Breu                     # quem mora nas salas que sobraram
 
 func montar(mundo: Mundo, objetos: Objetos) -> void:
 	_mundo = mundo
 	_objetos = objetos
+	breu = Breu.new(self, mundo)
 	add_to_group("persistente")
 	Modelos.partes("goblin")  # monta o corpo agora, e não na hora em que aparecem
 	var c := Terreno.da(Jogo.semente).cavernas
@@ -65,13 +67,18 @@ func morar(lugar: Vector3, raio: float, quantos: int) -> void:
 func _das_cavernas(salas: Array, bocas: Array, semente: int, de: Vector2i) -> void:
 	var sorte := RandomNumberGenerator.new()
 	sorte.seed = hash(semente * 97 + 3)
+	var vazias: Array[Dictionary] = []
 	for andar in salas.size():
 		for s: Dictionary in salas[andar]:
 			var mora: bool = sorte.randf() < PARTE[andar]
 			var quantos := 3 if andar == 0 else sorte.randi_range(3, 4)
 			var na_entrada: bool = bocas.any(func(b: Dictionary) -> bool: return Fauna._distancia(Vector3(b["pos"]), s["pos"]) < LONGE_DA_BOCA[andar])
+			var aqui := (s["pos"] as Vector3) + Vector3(de.x, 0, de.y)
 			if mora and not na_entrada:
-				morar((s["pos"] as Vector3) + Vector3(de.x, 0, de.y), s["raio"], quantos)
+				morar(aqui, s["raio"], quantos)
+			else:
+				vazias.append({"pos": aqui, "raio": s["raio"], "andar": andar, "longe": bocas.reduce(func(m: float, b: Dictionary) -> float: return minf(m, Fauna._distancia(Vector3(b["pos"]), s["pos"])), INF)})
+	breu.das_salas(vazias, semente)
 
 func _physics_process(dt: float) -> void:
 	_olha_em -= dt
@@ -82,19 +89,32 @@ func _physics_process(dt: float) -> void:
 	if gente.is_empty():
 		return
 	for t in lista:
-		if t.vivos < t.quantos and Jogo.tempo >= t.volta_em and t.bichos.is_empty():
-			t.vivos = t.quantos
 		if t.fogo != null:
 			t.fogo.acender(t.vivos > 0)
-		if not t.bichos.is_empty():
-			for g in t.bichos.duplicate():
-				if not gente.any(func(p: Pessoa) -> bool: return _perto(p, g.corpo.position, SOME_A, SOME_ANDAR)):
-					t.bichos.erase(g)
-					Jogo.fauna.sumir(g)
-		elif not gente.any(func(p: Pessoa) -> bool: return _perto(p, t.lugar, SOME_A, SOME_ANDAR)):
+		if cuidar(t, gente):
+			continue
+		if not gente.any(func(p: Pessoa) -> bool: return _perto(p, t.lugar, SOME_A, SOME_ANDAR)):
 			_desmanchar(t)
-		elif t.vivos > 0 and gente.any(func(p: Pessoa) -> bool: return _perto(p, t.lugar, NASCE_ATE, MESMO_ANDAR)):
+		elif t.vivos > 0 and da_pra_nascer(t, gente):
 			_encher(t)
+	breu.passo(gente)
+
+# Quem caiu volta depois de uns dias, e quem ficou longe de todo mundo some. true = tem gente dela viva por aí.
+func cuidar(t: Toca, gente: Array[Pessoa]) -> bool:
+	if t.vivos < t.quantos and Jogo.tempo >= t.volta_em and t.bichos.is_empty():
+		t.vivos = t.quantos
+	for g in t.bichos.duplicate():
+		if not gente.any(func(p: Pessoa) -> bool: return _perto(p, g.corpo.position, SOME_A, SOME_ANDAR)):
+			t.bichos.erase(g)
+			Jogo.fauna.sumir(g)
+	return not t.bichos.is_empty()
+
+# Alguém chegando, vaga no limite, ninguém olhando, e a sala não é de ninguém?
+func da_pra_nascer(t: Toca, gente: Array[Pessoa]) -> bool:
+	if Jogo.tempo < t.tenta_em or not gente.any(func(p: Pessoa) -> bool: return _perto(p, t.lugar, NASCE_ATE, MESMO_ANDAR)):
+		return false
+	var vivos := Jogo.fauna.bichos.filter(func(a: Animal) -> bool: return a is Goblin or a is Morcego or a is Golem).size()
+	return vivos + t.vivos <= MAXIMO and not _tem_gente(t.meio()) and not ocupada(t) and not _mundo.selado(Vector3i(t.meio().floor()))
 
 func _perto(p: Pessoa, onde: Vector3, metros: float, andar: float) -> bool:
 	return absf(p.corpo.position.y - onde.y) < andar and Fauna._distancia(p.corpo.position, onde) < metros
@@ -107,9 +127,6 @@ func ocupada(t: Toca) -> bool:
 	return false
 
 func _encher(t: Toca) -> void:
-	var vivos := Jogo.fauna.bichos.filter(func(a: Animal) -> bool: return a is Goblin).size()
-	if vivos + t.vivos > MAXIMO or Jogo.tempo < t.tenta_em or _tem_gente(t.meio()) or ocupada(t):
-		return
 	t.tenta_em = Jogo.tempo + TENTA_A_CADA
 	var onde := cantos(t.lugar, t.raio, t.vivos)
 	if onde.size() < t.vivos:
@@ -127,10 +144,13 @@ func _encher(t: Toca) -> void:
 		g.morreu.connect(_ao_morrer.bind(t))
 		t.bichos.append(g)
 
-func _ao_morrer(quem: Animal, t: Toca) -> void:
+func caiu(quem: Animal, t: Toca) -> void:
 	t.bichos.erase(quem)
 	t.vivos -= 1
 	t.volta_em = Jogo.tempo + DIAS * float(Dados.const_("dia_segundos"))
+
+func _ao_morrer(quem: Animal, t: Toca) -> void:
+	caiu(quem, t)
 	if t.vivos == 0:
 		Eventos.aviso.emit("O bando caiu!" if ocupada(t) else "O bando caiu! Uma tocha acesa aqui não deixa eles voltarem")
 
@@ -203,13 +223,13 @@ func id_save() -> StringName:
 # Só as que não estão cheias, contadas do meio da ilha, que pode mudar de número quando o mapa crescer.
 func salvar() -> Dictionary:
 	var faltando := []
-	for t in lista:
+	for t: Toca in lista + breu.lista:
 		if t.vivos < t.quantos:
 			faltando.append([floori(t.lugar.x) - Mundo.MEIO, floori(t.lugar.y), floori(t.lugar.z) - Mundo.MEIO, t.vivos, t.volta_em])
 	return {"faltando": faltando}
 
 func carregar(d: Dictionary) -> void:
-	for t in lista:
+	for t: Toca in lista + breu.lista:
 		for g in t.bichos:
 			Jogo.fauna.sumir(g)
 		t.bichos.clear()
