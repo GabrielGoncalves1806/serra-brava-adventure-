@@ -213,3 +213,19 @@ Fazer:
 Pronto quando: o teste passa.
 Na mão: colha um arbusto, quebre outro com a mão, com machado e com espada; abra as opções no menu inicial com `-- --toque`.
 Não fazer: arbusto novo, mexer em árvore, quebrar mato do chão.
+
+## L14 O mapa do que já foi visto
+Pedido do dono em 25/12/2026: "vamo por minimapa, acho legal e poder abrir a tela do mapa e marcar como no mod journey maps do Minecraft". Aqui entra só a base, sem tela: o que se viu, o desenho e os marcadores.
+Ler: CONTRATOS §Persistência, §Mundo, §Terreno, §Construcao, §Pessoa e Pedidos.
+Teste: `tests/test_mapa.gd`
+Pode mexer: `scripts/sistemas/mapa.gd`, `scripts/mundo/folhas_do_mapa.gd`, `scripts/mundo/objetos.gd`, `scripts/nucleo/pedidos.gd`, `scripts/nucleo/Jogo.gd`, `scripts/nucleo/principal.gd`
+Fazer:
+- `Jogo.mapa`. Começa em branco e se revela em volta de cada pessoa na ilha: 32 m a céu aberto, 8 m dentro da caverna. Revelado fica revelado.
+- O desenho é visto de cima, um pixel por coluna, com a cor do terreno, sombra de altura, água mais escura no fundo, copa de árvore e o que a pessoa construiu. Minério não aparece.
+- Refaz só o pedaço que mudou, aos poucos, sem câmera nenhuma. Só guarda desenho de onde já se viu.
+- Marcador: nome, cor, lugar e se está à vista. Cria, muda e apaga por `Pedidos`.
+- Save: `mapa`. Visto e marcadores contados do centro da ilha, em metros, nunca pelo índice no mapa. Partida antiga abre com o mapa em branco.
+- Nenhum tamanho de mapa escrito à mão.
+Pronto quando: o teste passa.
+Na mão: nada, ainda não tem tela.
+Não fazer: tela, minimapa, facho, planta da caverna.
