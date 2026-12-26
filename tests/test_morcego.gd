@@ -267,3 +267,46 @@ func test_cai_depressa_e_solta_adubo() -> bool:
 	certo.append(Jogo.drops.get_children().any(func(d: Node) -> bool: return d is Drop and (d as Drop).id == &"adubo"))
 	_limpar()
 	return _certo(certo)
+
+# Sala trancada só abre quando todos caem: quem luta só de espada, andando, tem que conseguir acabar com o trio, e nenhum pode ficar no teto fora do alcance.
+func test_numa_sala_trancada_da_pra_acabar_com_o_trio() -> bool:
+	var certo := []
+	for caso: Array in [[5, 5, 1], [7, 7, 2], [7, 8, 3]]:  # meia largura, altura do teto, sorte
+		_montar(caso[0], caso[0], caso[1])
+		fauna.sorte.seed = caso[2]
+		var sala := AABB(MEIO - Vector3(caso[0] + 0.5, 0, caso[0] + 0.5), Vector3(caso[0] * 2 + 1, caso[1], caso[0] * 2 + 1))
+		for k in 3:
+			var b := _criar(3.0, k * 2.0)
+			b.cerca = sala
+			b.bando = 1
+			b.lider = k == 0
+		var espera := 0.0
+		var sem_alcance := 0.0
+		var pior := 0.0
+		var t := 0.0
+		while not fauna.bichos.is_empty() and t < 90.0:
+			var perto: Animal = fauna.bichos[0]
+			for a in fauna.bichos:
+				if Fauna._distancia(a.corpo.position, j.corpo.position) < Fauna._distancia(perto.corpo.position, j.corpo.position):
+					perto = a
+			var falta := perto.corpo.position - j.corpo.position
+			var alcanca := Vector2(falta.x, falta.z).length() - perto.corpo.largura / 2.0 < Acoes.alcance_em_bicho(&"espada_cobre") and absf(falta.y) < Golpe.ALTURA
+			falta.y = 0.0
+			if falta.length() > 0.1:
+				j.boneco.rotation.y = atan2(falta.x, falta.z)
+			_passo(falta.normalized() * j.velocidade_andar if falta.length() > 1.6 and t > 4.0 else Vector3.ZERO)
+			j.status.vida = 100.0
+			t += DT
+			espera -= DT
+			for a in fauna.bichos if caso[2] == 1 else []:  # quem desvia de tudo: sem acertar ninguém, em outro lugar qualquer eles já teriam cansado
+				a.atencao._sem_acertar = 99.0
+			sem_alcance = 0.0 if alcanca else sem_alcance + DT
+			pior = maxf(pior, sem_alcance if t > 8.0 else 0.0)
+			if alcanca and espera <= 0.0 and t > 45.0 * float(caso[2] == 1):  # e demora a começar a bater
+				espera = 0.9
+				perto.apanhar(4.0, j.corpo.position)
+		certo.append(fauna.bichos.is_empty() and pior < 8.0)
+		if certo.has(false):
+			print("   sala ", caso, ": sobraram ", fauna.bichos.size(), " aos ", t, " s, maior tempo sem alcançar ninguém ", pior)
+		_limpar()
+	return _certo(certo)

@@ -1655,7 +1655,7 @@ Fazer:
 - Voa de verdade: não atravessa pedra, não trava em túnel com curva, alcança quem subiu num pilar, e volta pro teto dele. Não sai da caverna.
 - Na vez dele, para no ar na frente da pessoa, empina, abre as asas e mergulha reto. Quem dá um passo pro lado escapa. Depois do mergulho fica zonzo na altura da espada. Em trio, mergulha um por vez. Aparado, cai no chão.
 - Com outro bicho já brigando com a pessoa, ele espera.
-- Mora em qualquer lugar com teto, e na sala de uma dungeon não sai da `cerca`, onde a luz é da sala.
+- Mora em qualquer lugar com teto, e na sala de uma dungeon não sai da `cerca`, onde a luz é da sala. Lá ele não cansa nem volta pro teto: sala trancada só abre quando todos caem.
 - Fraco: 3, 2 e 1 golpes de espada. Solta adubo, que espalhado num canteiro plantado tira metade da espera.
 Pronto quando: os testes passam, e em centenas de cavernas de sementes variadas nenhum entra na pedra nem trava.
 Não fazer: decidir onde ele nasce (L124), quest.
