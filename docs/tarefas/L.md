@@ -734,3 +734,19 @@ Fazer:
 Pronto quando: os testes passam.
 Na mão: brigue com um lobo só com o escudo, depois aparando, depois rolando.
 Não fazer: pose, som e dica (L48), durabilidade, bater com o escudo.
+
+## L48 O escudo no corpo, no som e nas dicas
+O dono olha jeito e encaixe: escudo é pose. Tem que se ler de longe, na tela do celular, se está erguido, se levou, se aparou e se a guarda abriu.
+Ler: CONTRATOS §Escudo, §Golpe, §Ataque, §Sons.
+Teste: `tests/test_som_de_tudo.gd`
+Pode mexer: `scripts/jogador/pose_de_escudo.gd`, `scripts/jogador/escudo.gd`, `scripts/jogador/boneco.gd`, `scripts/jogador/mao_de_perto.gd`, `scripts/jogador/jogador.gd`, `scripts/sistemas/tontura.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/ataque.gd`, `scripts/sistemas/sons.gd`, `scripts/mundo/lascas.gd`, `scripts/ui/dicas.gd`, `data/receitas.json`, `referencia/sons/gerar.py`, `assets/sons/segura_madeira_1.wav`, `assets/sons/segura_madeira_1.wav.import`, `assets/sons/segura_madeira_2.wav`, `assets/sons/segura_madeira_2.wav.import`, `assets/sons/segura_ferro_1.wav`, `assets/sons/segura_ferro_1.wav.import`, `assets/sons/segura_ferro_2.wav`, `assets/sons/segura_ferro_2.wav.import`, `assets/sons/apara_1.wav`, `assets/sons/apara_1.wav.import`, `assets/sons/abre_guarda_1.wav`, `assets/sons/abre_guarda_1.wav.import`
+Fazer:
+- 3ª pessoa: no braço esquerdo, virado pra fora. Erguido, na frente do peito, joelhos dobrados, a arma pronta atrás. Cada pancada empurra ele; aparar empurra pra frente; sem fôlego, o braço é jogado pro lado.
+- 1ª pessoa: embaixo, à esquerda, com as costas dele viradas pra quem joga. Erguido, sobe, e a mira continua livre.
+- Aparece no retrato da mochila.
+- Som de pancada na madeira e no ferro, um tinido claro no aparo e um tombo quando a guarda abre. Lasca de madeira, ou faísca. A tela não pisca vermelho quando o escudo segura.
+- Quem foi aparado é empurrado, cambaleia e fica com estrelinhas em volta da cabeça enquanto a guarda está aberta.
+- Dicas, até aprender: pôr no braço, defender e aparar, com as palavras de cada jeito de jogar.
+Pronto quando: a foto diz de longe em que pé está o escudo, nas duas câmeras.
+Na mão: olhe o boneco de frente, de lado e na 1ª pessoa, andando e batendo.
+Não fazer: mudar número da L47.
