@@ -494,6 +494,9 @@ A de tocaia: mora no alto, avisa, desce no fio e cai. Os números estão na linh
     func onde_cai() -> Vector3                                             # o meio da mancha
 Sem `morar`, briga no chão. Sem `firme` (o teto de uma sala), aparece pendurada lá em cima em vez de sumir na copa. Respeita a `cerca`.
 A queda é um golpe de círculo (`raio`, `longe`) em que `longe` acompanha a pessoa até a mira travar; `MarcaNoChao.cair_a(longe)` leva a mancha junto. Quem reage em 0,4 s sai andando. Escondida, `caixa()` não se mira.
+`Tocaias` (`sistemas/tocaias.gd`, em `Fauna.tocaias`; `tests/test_tocaias.gd` segura) diz onde cada uma mora: no máximo um lugar por quadra de `QUADRA` metros, sorteado pela semente, sempre o mesmo. Quantas vivem ao mesmo tempo sai de `Ilhas.mora`. Quem caiu volta em `Tocaias.DIAS`; isso não vai no save. Perto de construção ou fogo não nasce. Fora do limite dos bichos soltos (`Fauna.soltos`). Bicho de tocaia novo = uma linha em `PARTE`, um caso em `_escolher` e outro em `_nascer`.
+    func lugar(especie: String, q: Vector2i) -> Vector3   # INF = nesta quadra não mora
+    func livre(especie: String, p: Vector3) -> bool
 Bicho com mais de um golpe e que usa o `_investir` de `Animal` troca `_golpe_da_vez()`.
 
 ## Lampiao (`jogador/lampiao.gd`, RefCounted), em `Jogador.lampiao`, e Cinto (`jogador/cinto.gd`, Node3D), em `Boneco.cinto`

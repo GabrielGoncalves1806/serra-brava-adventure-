@@ -27,9 +27,12 @@ var _nasce_em := 0.0
 var _lobo_em := 0.0
 var _matilha_em := 2.0
 var _bandos := 0
+var tocaias: Tocaias          # quem mora sempre no mesmo lugar; null em teste sem ilha
 
-func montar(mundo: Mundo) -> void:
+func montar(mundo: Mundo, objetos: Objetos = null) -> void:
 	_mundo = mundo
+	if objetos != null:
+		tocaias = Tocaias.new(self, mundo, objetos)
 
 func criar(especie: String, onde: Vector3) -> Animal:
 	var tipo: String = Animal.linha(especie).get("de", especie)  # o chefe de dungeon se mexe como o bicho de que ele parte
@@ -49,10 +52,12 @@ func _physics_process(dt: float) -> void:
 		var perto := Jogo.mais_perto(a.corpo.position)
 		if perto == null or _distancia(a.corpo.position, perto.corpo.position) > (LOBO_SOME_A if a is Lobo else SOME_A):
 			sumir(a)
+	if tocaias != null:
+		tocaias.passo(dt)
 	_nasce_em -= dt
 	if _nasce_em <= 0:
 		_nasce_em = sorte.randf_range(8.0, 15.0)
-		if bichos.size() - _lobos() < MAXIMO - 2:
+		if soltos() < MAXIMO - 2:
 			var onde := _pessoa_para_nascer().corpo.position
 			var bioma := _mundo.bioma(onde)
 			var tipos := Ilhas.bichos(onde, bioma)
@@ -160,6 +165,10 @@ func sossegar(p: Vector3, metros: float) -> void:
 func _lobos() -> int:
 	return bichos.filter(func(a: Animal) -> bool: return a is Lobo).size()
 
+# Os que entram no limite: nem lobo, nem quem é de tocaia.
+func soltos() -> int:
+	return bichos.filter(func(a: Animal) -> bool: return not a is Lobo and not Tocaias.de_tocaia(a)).size()
+
 func sumir(a: Animal) -> void:
 	bichos.erase(a)
 	a.queue_free()
@@ -172,7 +181,7 @@ func _nascer_bando(especie: String, primeiro: Variant = null) -> void:
 	_bandos += 1
 	for i in 2 if especie == "javali" or especie == "lobo" and Relogio.dia() == 1 else sorte.randi_range(2, maxi(3, Ilhas.mora("lobo", primeiro)) if especie == "lobo" else 3):
 		var onde: Variant = primeiro if i == 0 else lugar(primeiro, 1.4, 3.6, 5.0, 10.0, 4.0, terra_de_lobo if especie == "lobo" else Callable())
-		if onde != null and bichos.size() - _lobos() < MAXIMO:
+		if onde != null and soltos() < MAXIMO:
 			var a := criar(especie, onde)
 			a.bando = _bandos
 			a.lider = i == 0

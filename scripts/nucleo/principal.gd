@@ -77,7 +77,7 @@ func _ready() -> void:
 	Jogo.pessoas.append(jogador)
 	Jogo.inventario = jogador.inventario
 	Jogo.fauna = Fauna.new()
-	Jogo.fauna.montar(visao.mundo)
+	Jogo.fauna.montar(visao.mundo, objetos)
 	add_child(Jogo.fauna)
 	Jogo.flechas = Flechas.new()
 	Jogo.flechas.montar(visao.mundo)

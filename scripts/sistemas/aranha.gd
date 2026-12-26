@@ -8,6 +8,7 @@ enum Alto { NAO, ESCONDIDA, DESCE, SOBE }
 const OUVE := 9.0          # m do pé da árvore em que as folhas farfalham
 const PULA := 4.9          # e em que ela desce
 const ESPERA := 0.4        # s com a pessoa ali
+const JA_BRIGA := 14.0      # m: com outro bicho em cima da pessoa, ela espera
 const ANDAR := 4.0         # m acima ou abaixo: já é outro lugar
 const PENDURA := 1.7       # m do chão, no fio, antes de cair: em 1ª pessoa ainda cabe na tela, com o "!"
 const SAI := 1.3           # m do meio do tronco
@@ -122,7 +123,7 @@ func _espreitar(dt: float) -> void:
 	if _farfalha_em <= 0:
 		_farfalhar()
 	_perto = _perto + 0.1 if longe < PULA else 0.0
-	if _perto >= ESPERA and ataque.pronto():
+	if _perto >= ESPERA and ataque.pronto() and not fauna.tem_atras(pessoa.corpo.position, JA_BRIGA):
 		_comecar_a_descer(pessoa)
 
 func _farfalhar() -> void:
