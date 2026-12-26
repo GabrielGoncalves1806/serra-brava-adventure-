@@ -367,3 +367,18 @@ Fazer:
 Pronto quando: o teste passa e uma casa de um cômodo sai com umas 5 árvores.
 Na mão: faça a mesa, abra, fabrique uma casa e monte.
 Não fazer: blocos soltos, pedra e tijolo como material de peça.
+
+## L24 Blocos soltos: tábua, pedra e tijolo de pedra
+O dono quer "pecas prontas e uns blocos": o bloco solto é pro detalhe, o degrau e o buraco que sobrou.
+Ler: CONTRATOS §Blocos, §MalhaChunk, §Mapa.
+Teste: `tests/test_blocos_soltos.gd`
+Pode mexer: `scripts/mundo/mundo.gd`, `scripts/mundo/malha_chunk.gd`, `scripts/mundo/lascas.gd`, `scripts/mundo/folhas_do_mapa.gd`, `scripts/mundo/chao.gdshader`, `scripts/mundo/chao_leve.gdshader`, `scripts/mundo/modelos.gd`, `scripts/mundo/carpintaria.gd`, `scripts/jogador/acoes.gd`, `scripts/sistemas/sons.gd`, `scripts/ui/toque.gd`, `scripts/ui/mochila.gd`, `referencia/chao_leve.py`, `assets/chao_leve.png`, `assets/chao_leve.png.import`, `data/itens.json`, `data/receitas.json`, `assets/icones/bloco_tabua.png`, `assets/icones/bloco_tabua.png.import`, `assets/icones/tijolo_pedra.png`, `assets/icones/tijolo_pedra.png.import`
+Fazer:
+- Dois blocos novos no fim do enum, `TABUA` e `TIJOLO`: os números de antes não mudam. Pedra se coloca do jeito que sai da rocha, sem receita.
+- Na mesa de pedreiro: 1 madeira dá 2 blocos de tábua; 4 pedras dão 4 tijolos.
+- Quebrado volta inteiro: tábua em 4 golpes na mão, tijolo em 12 na mão e menos com picareta.
+- Encostam em peça da casa, como em bloco, e coisa se apoia neles.
+- Desenho próprio nas duas pinturas, saído de `referencia/chao_leve.py`; som, lasca e cor no mapa.
+Pronto quando: o teste passa e na foto dá pra dizer qual é qual, na Leve e na Alta.
+Na mão: faça um degrau na frente da porta e uma mureta.
+Não fazer: escada, meio bloco, vidro.
