@@ -101,7 +101,7 @@ func test_cor_do_terreno() -> bool:
 			oque = "agua"
 		elif id == Mundo.Bloco.NEVE:
 			oque = "neve"
-		elif id == Mundo.Bloco.GRAMA and t.bioma[i] == Terreno.Bioma.CAMPO:
+		elif id in [Mundo.Bloco.GRAMA, Mundo.Bloco.TERRA] and t.bioma[i] == Terreno.Bioma.CAMPO:
 			oque = "grama"
 		if oque == "" or achou.has(oque) or p.objetos.copa_perto(x, z):
 			continue
