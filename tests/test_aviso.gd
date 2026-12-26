@@ -73,6 +73,8 @@ func _acaba_o_golpe(a: Animal) -> void:
 func test_so_tira_vida_depois_do_aviso_inteiro() -> bool:
 	var certo := _inimigos().size() >= 2
 	for especie: String in Animal.ESPECIES:
+		if Animal.ESPECIES[especie].has("golpes"):  # tem vários: test_ogro.gd
+			continue
 		_montar()
 		var golpe: Dictionary = Animal.ESPECIES[especie].get("golpe", {})
 		var a := _bravo(especie, MEIO + Vector3(5, 0, 0))
