@@ -1375,3 +1375,10 @@ Fazer:
 - Troca-se de aba com o clique, o dedo, 1 a 6 no teclado, e LB e RB no controle.
 Pronto quando: os testes passam, e as fotos de cada aba nos quatro jeitos de jogar não têm texto cortado nem linha que pareça ligar o nó errado.
 Não fazer: mudar regra, recompensa, receita ou save. O quadro da tela do jogo é a L99.
+
+## L99 O quadro diz de que aba é a quest
+Teste: `tests/test_quadro_e_recompensa.gd`
+Pode mexer: `scripts/ui/painel_objetivo.gd`, `docs/CONTRATOS.md`
+Fazer:
+- No quadro da tela do jogo, a beirada fica da cor da aba da quest, e a linha de baixo diz o nome dela: "Aba Luta · J mostra como se faz". Recolhido, só a cor.
+Pronto quando: o teste passa, e o quadro continua do mesmo tamanho.

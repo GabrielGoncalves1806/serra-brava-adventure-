@@ -74,6 +74,24 @@ func test_diz_o_passo_e_quanto_ja_tem() -> bool:
 	_fechar()
 	return _certo(certo)
 
+# O quadro diz de que aba da Jornada é a quest, pelo nome e pela cor (L99).
+func test_diz_de_que_aba_e() -> bool:
+	await _abrir()
+	for id: String in ["ferramentas", "fogo"]:
+		_fazer(id)
+	q._process(PainelObjetivo.FESTA_S + 0.1)
+	q._process(0.1)
+	var certo := [_texto().contains("Aba Principal")]
+	Jogo.progressao.seguir("lanca")
+	q._process(0.1)
+	var beira: Color = (q.get_theme_stylebox("panel") as StyleBoxFlat).border_color
+	certo.append(_texto().contains("Aba Luta") and Color(beira, 1.0) == Caminhos.RAMOS["luta"]["cor"])
+	q._process(PainelObjetivo.ABERTO_S)
+	q._process(0.1)
+	certo.append(not _texto().contains("Aba"))  # recolhido, só a cor
+	_fechar()
+	return _certo(certo)
+
 func test_comemora_e_diz_o_que_vem_agora() -> bool:
 	await _abrir()
 	_fazer("ferramentas")
@@ -119,7 +137,7 @@ func test_a_tecla_do_quadro_acompanha_o_controle() -> bool:
 	var no_teclado := _texto()
 	Controle.usando = true
 	q._process(0.1)
-	var certo := [no_teclado.contains(Teclas.dizer(PainelObjetivo.COMO)) == false and no_teclado.contains("J mostra"), _texto().contains(Teclas.dizer(PainelObjetivo.COMO)) and not _texto().contains("J mostra")]
+	var certo := [no_teclado.contains(Teclas.dizer(PainelObjetivo.COMO) % "Principal") == false and no_teclado.contains("J mostra"), _texto().contains(Teclas.dizer(PainelObjetivo.COMO) % "Principal") and not _texto().contains("J mostra")]
 	Controle.usando = false
 	q._process(0.1)
 	certo.append(_texto() == no_teclado)
