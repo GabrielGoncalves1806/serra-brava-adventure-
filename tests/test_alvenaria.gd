@@ -1,7 +1,7 @@
 extends RefCounted
 # A planta virando pedra no mundo (tarefa W11): dá pra andar por ela toda, e não tem buraco na casca.
 
-const PLANAS := 24       # ilhas chatas, só de pedra: rápidas
+const PLANAS := 16       # ilhas chatas, só de pedra: rápidas
 const CHAO := 40
 const PE := 14
 

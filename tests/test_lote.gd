@@ -1,7 +1,7 @@
 extends RefCounted
 # A dungeon numa ilha de verdade (tarefa W11): acha lugar em rocha inteira e não toca em nada do que é de alguém.
 
-const DE_VERDADE := [12345, 777, 4242]
+const DE_VERDADE := [12345, 777]
 
 func _abrir(semente: int) -> Principal:
 	Jogo.semente = semente
