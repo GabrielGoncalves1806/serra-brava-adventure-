@@ -309,3 +309,14 @@ Fazer:
 - Só com a grade descida. Na caverna, e na dungeon com a sala aberta, o medroso continua o mesmo.
 Pronto quando: os testes passam, e o robô que só anda termina todas as salas de luta em centenas de brigas.
 Não fazer: mudar vida, dano ou velocidade.
+
+## W27 De longe, a mina não se desenha
+Medido olhando pra ela do lugar em que se começa a jogar: 63 dos 426 desenhos do quadro eram móvel, trilho e porta embaixo da terra, que ninguém via.
+Ler: CONTRATOS §SalasVivas.
+Teste: `tests/test_salas_vivas.gd`
+Pode mexer: `docs/CONTRATOS.md`, `scripts/sistemas/recheio.gd`, `scripts/sistemas/salas_vivas.gd`
+Fazer:
+- Sem ninguém dentro nem embaixo da terra ali do lado, só se desenham a torre, o que está no chão de fora e a sala da entrada.
+- Vencido o rei a parede se quebra: aí basta estar perto, também por cima.
+Pronto quando: o teste passa, e do começo da ilha a conta de desenhos volta a ser quase a de antes da mina.
+Não fazer: mexer na luz.

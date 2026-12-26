@@ -203,6 +203,24 @@ func test_vai_e_volta_no_save() -> bool:
 	t.limpar()
 	return _deu(certo)
 
+# De longe só se desenham a torre e a sala da entrada; chegando, tudo. Quem está em cima dela, no chão de fora, também não vê o que está embaixo.
+func test_de_longe_so_a_boca_se_desenha() -> bool:
+	var d := t.montar(5, 1, {}, "mina")
+	var vivas := d.vivas
+	var some := func() -> Array: return vivas.get_children().filter(func(no: Node3D) -> bool: return not no.visible)
+	var tudo: Array = vivas.moveis + vivas.portas.values()
+	var certo := [some.call().is_empty(), tudo.size() > 40]
+	var porta := d.porta_de_fora()
+	for longe: Vector3i in [Vector3i(70, 0, 70), Vector3i(-3, 0, -12)]:  # longe, e em cima das salas
+		t.ir(Vector3i(porta.x + longe.x, Dungeon.CHAO, porta.z + longe.z))
+		var fora: Array = some.call()
+		var boca := d.miolo(Planta.ENTRADA).grow(2.0)
+		certo.append_array([fora.size() > tudo.size() / 2, tudo.all(func(m: Node3D) -> bool: return m.visible == (m is EntradaDaMina or m.position.y > porta.y - 3 or boca.has_point(m.position)))])
+	t.ir(t.dentro(Planta.ENTRADA))
+	certo.append(some.call().is_empty())
+	t.limpar()
+	return _deu(certo)
+
 # Derrubou todo mundo sem entrar, pela porta: a sala está vencida, a chave aparece, e ninguém nasce de novo pra render coisa pra sempre.
 func test_vencer_de_fora_vale() -> bool:
 	var d := t.montar(3)
