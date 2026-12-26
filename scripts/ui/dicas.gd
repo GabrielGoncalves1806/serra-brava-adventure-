@@ -33,6 +33,7 @@ const MUDA := ["muda", "Clique direito na terra planta a muda. Em 3 dias ela cre
 const PERIGO := 9.0
 const NOITE := "Os lobos têm medo de fogo. Fique perto de uma fogueira"
 const CAVERNA := "Minério só tem em caverna. Procure um arco de pedra e leve uma tocha"
+const FORNALHA := "Abra a fornalha: minério em Fundir, madeira ou carvão no Fogo. Ela trabalha sozinha"
 const DENTRO := 3.0  # metros de rocha em cima: já entrou
 
 var jogador: Jogador
@@ -79,6 +80,8 @@ func _qual() -> String:
 		return NOITE
 	if _falta_achar_caverna():
 		return CAVERNA
+	if _falta_fundir():
+		return FORNALHA
 	for p: Array in PASSOS:
 		if Jogo.progressao.feito("dica:" + p[0]):
 			continue
@@ -115,6 +118,12 @@ func _falta_achar_caverna() -> bool:
 		pr.marcar("dica:caverna")
 		return false
 	return true
+
+# Com fornalha no chão e minério na mochila, até sair o primeiro lingote.
+func _falta_fundir() -> bool:
+	var pr := Jogo.progressao
+	return pr.feito("construiu:fornalha") and not pr.feito("fabricou:lingote_cobre|fabricou:lingote_estanho|fabricou:lingote_ferro") \
+		and [&"cobre", &"estanho", &"ferro"].any(func(m: StringName) -> bool: return jogador.inventario.contar(m) >= 2)
 
 func _cumpriu(id: String) -> bool:
 	var pr := Jogo.progressao

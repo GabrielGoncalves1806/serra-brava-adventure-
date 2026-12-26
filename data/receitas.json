@@ -624,7 +624,7 @@
     "estacao": "workshop",
     "requer_objetivo": "obj_09",
     "exige": null,
-    "desc": "Queima madeira e dá energia em qualquer lugar, longe do rio"
+    "desc": "Queima madeira ou carvão e dá energia em qualquer lugar, longe do rio"
   },
   {
     "id": "mesa_pedreiro",

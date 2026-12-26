@@ -173,6 +173,8 @@ func _descrever(id: StringName) -> void:
 	for r: Dictionary in Dados.receitas():
 		if r["saida"] == String(id) and r["desc"] != "" and serve == "":
 			serve = r["desc"]
+	if Maquina.queima(id) > 0:
+		serve = "Queima na fornalha e no gerador" + ("" if id == &"madeira" else ", por %d madeiras" % int(Maquina.queima(id)))
 	_dica.text = Dados.nome(id) + ("" if serve == "" else ". " + serve)
 
 func _aba_diario() -> Control:

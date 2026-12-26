@@ -61,7 +61,7 @@
     "id": "obj_04",
     "era": "Era da Metalurgia",
     "name": "Dominar o cobre",
-    "desc": "O cobre fica nas cavernas: ache um arco de pedra na encosta e leve uma tocha. Funda os lingotes e faça ferramentas de metal.",
+    "desc": "O cobre fica nas cavernas: ache um arco de pedra na encosta e leve uma tocha. Na fornalha, ponha o minério em Fundir e madeira ou carvão no Fogo.",
     "passos": [
       "Extrair minério de cobre",
       "Fundir lingotes de cobre",
@@ -159,11 +159,11 @@
     "id": "obj_10",
     "era": "Era Industrial",
     "name": "Eletrificar a produção",
-    "desc": "Leve a energia pra longe do rio com um gerador e deixe a fornalha trabalhar por você.",
+    "desc": "Leve a energia pra longe do rio com um gerador. Com um kit elétrico, a fornalha troca a lenha pelo fio e funde duas vezes mais rápido.",
     "passos": [
       "Fabricar um motor",
       "Construir um gerador",
-      "Fundir minério numa fornalha com energia"
+      "Pôr o kit elétrico numa fornalha e fundir minério com energia"
     ],
     "condicoes": [
       "fabricou:motor",
