@@ -116,7 +116,7 @@ func test_de_frente_quase_nada_passa_e_de_lado_e_de_costas_passa_tudo() -> bool:
 				_leva(a, golpe, INF)
 				var levou := 100.0 - j.status.vida
 				var frente := absf(graus) < 60.0
-				var bom := levou <= golpe["dano"] * 0.25 if frente else is_equal_approx(levou, golpe["dano"])
+				var bom: bool = levou <= golpe["dano"] * 0.25 if frente else is_equal_approx(levou, golpe["dano"])
 				var gastou := CHEIO - j.estamina
 				if not bom or (gastou > 0.5) != frente:
 					print(escudo, " ", quem, " a ", graus, " graus: levou ", levou, " de ", golpe["dano"], ", fôlego ", gastou)
