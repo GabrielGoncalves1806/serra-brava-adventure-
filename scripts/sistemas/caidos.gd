@@ -7,6 +7,8 @@ signal mudou  # chegou um, ou um se esvaziou
 const DO_BARCO := 4.5     # m: de dentro dele se estica mais o braço
 const PRA_CIMA := 3.0     # m de altura entre os pés de quem pega e o corpo
 
+const COR := Color("#ff8fcf")  # nenhum marcador tem esta
+
 var lista: Array[Caido] = []
 var _mundo: Mundo
 
@@ -51,7 +53,7 @@ func perto(quem: Jogador) -> Caido:
 # "Suas coisas ficaram a 84 m, pro norte", contado de onde ele acordou.
 func onde_ficou(c: Caido, de: Vector3) -> String:
 	var ilha := Ilhas.em(c.position)
-	var outra: String = " na %s," % ilha["nome"] if not ilha.is_empty() and ilha["id"] != Ilhas.em(de).get("id") and ilha["id"] != "casa" else ""
+	var outra: String = " na %s," % ilha["nome"] if not ilha.is_empty() and ilha["id"] != Ilhas.em(de).get("id") and ilha["id"] != "casa" and _mundo.bioma(c.position) != Terreno.Bioma.MAR else ""
 	return "Suas coisas ficaram%s a %d m, pro %s" % [outra, roundi(Fauna._distancia(c.position, de)), Ilhas.pra_que_lado(de, c.position)]
 
 # O que o mapa e o facho mostram, um por corpo. O id é negativo: não é marcador de ninguém.

@@ -358,6 +358,7 @@ O que já se viu da ilha e os marcadores. São da partida, não de uma pessoa.
 Save: visto em quadras de 4 m e marcador em metros, os dois contados de `Mundo.MEIO`, nunca pelo índice. O desenho não vai pro save.
 `FolhasDoMapa` (`mundo/folhas_do_mapa.gd`), em `Jogo.mapa.folhas`: um pixel por coluna, em folhas de 64 × 64 que só existem onde já se viu. Quem muda o que se vê de cima emite um dos sinais que o Mapa ouve: `bloco_mudou`, `agua_mudou`, `Objetos.mudou`, `Construcao.entrou` e `saiu`. Minério sai da cor da pedra: o mapa não entrega veio.
 `DesenhoMapa` (`ui/desenho_mapa.gd`) põe as folhas na tela, norte (-z) pra cima; o `Minimapa` e a `TelaMapa` usam o mesmo. `Fachos` (`sistemas/fachos.gd`): o facho de luz e o nome de cada marcador à vista, no mundo.
+O corpo de quem desmaiou aparece nos três (minimapa, mapa e facho) por `Caidos.marcas()`, com a mochila (`DesenhoMapa.mochila`) no lugar do losango. Não é marcador: não entra em `marcadores` nem no save do mapa.
 
 ## Interagivel (qualquer nó no grupo `interagivel`)
     func texto_acao() -> String     # "" = nada a fazer agora

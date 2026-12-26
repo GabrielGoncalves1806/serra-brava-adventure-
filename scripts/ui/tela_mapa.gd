@@ -232,6 +232,10 @@ func _enfeitar() -> void:
 	DesenhoMapa.seta(_por_cima, desenho.na_tela(_aqui()), DesenhoMapa.frente(jogador), 13.0)
 	for m: Dictionary in Jogo.mapa.marcadores:
 		_desenhar(m["lugar"], m["nome"], Color(Mapa.CORES[m["cor"]], 1.0 if m["a_vista"] else 0.4), m["id"] == _marcado)
+	for c in Jogo.caidos.marcas():
+		var lugar := Vector2(c["lugar"].x, c["lugar"].z)
+		DesenhoMapa.mochila(_por_cima, desenho.na_tela(lugar), 12.0)
+		_escrever(desenho.na_tela(lugar), "%s · %d m" % [c["nome"], roundi(lugar.distance_to(_aqui()))], 1.0)
 	if _lugar != Vector3.INF:
 		_desenhar(_lugar, ficha.nome.text, Mapa.CORES[ficha.cor], true)
 
@@ -240,7 +244,10 @@ func _desenhar(lugar: Vector3, nome: String, cor: Color, escolhido: bool) -> voi
 	if escolhido:
 		_por_cima.draw_arc(onde, 19.0, 0, TAU, 32, Color.WHITE, 3.0, true)
 	DesenhoMapa.losango(_por_cima, onde, 10.0, cor)
+	_escrever(onde, nome, cor.a)
+
+func _escrever(onde: Vector2, nome: String, forca: float) -> void:
 	var letra := ThemeDB.fallback_font
 	var canto := onde + Vector2(-150, 32)
-	_por_cima.draw_string_outline(letra, canto, nome, HORIZONTAL_ALIGNMENT_CENTER, 300, 16, 6, Color(0.07, 0.04, 0.02, 0.85 * cor.a))
-	_por_cima.draw_string(letra, canto, nome, HORIZONTAL_ALIGNMENT_CENTER, 300, 16, Color(Estilo.CREME, cor.a))
+	_por_cima.draw_string_outline(letra, canto, nome, HORIZONTAL_ALIGNMENT_CENTER, 300, 16, 6, Color(0.07, 0.04, 0.02, 0.85 * forca))
+	_por_cima.draw_string(letra, canto, nome, HORIZONTAL_ALIGNMENT_CENTER, 300, 16, Color(Estilo.CREME, forca))

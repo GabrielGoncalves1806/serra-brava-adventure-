@@ -49,6 +49,16 @@ func pontos() -> Dictionary:
 			lista[m["id"]] = {"onde": size / 2.0 + pra.limit_length(ate), "longe": pra.length() > ate, "cor": Mapa.CORES[m["cor"]]}
 	return lista
 
+# O corpo de quem desmaiou: [{onde, longe, metros}].
+func coisas() -> Array[Dictionary]:
+	var todas: Array[Dictionary] = []
+	var ate := size.x / 2.0 - ARO - 8.0
+	for m in Jogo.caidos.marcas():
+		var lugar := Vector2(m["lugar"].x, m["lugar"].z)
+		var pra := na_tela(lugar) - size / 2.0
+		todas.append({"onde": size / 2.0 + pra.limit_length(ate), "longe": pra.length() > ate, "metros": roundi(lugar.distance_to(_aqui()))})
+	return todas
+
 func _process(dt: float) -> void:
 	visible = Opcoes.pegar("minimapa") and not Jogo.pausado
 	if not visible:
@@ -59,7 +69,7 @@ func _process(dt: float) -> void:
 		_embaixo = Jogo.mundo.fundo(jogador.corpo.position + Vector3.UP) >= Mundo.ESCURO
 	_folha.modulate = ENTERRADO if _embaixo else Color.WHITE
 	_folha.olhar(_aqui().snapped(Vector2.ONE * 0.1), size.x / METROS)
-	var agora := [_aqui().snapped(Vector2.ONE * 0.1), olhar().snapped(Vector2.ONE * 0.02), size, apertado, Jogo.mapa.marcadores.hash()]
+	var agora := [_aqui().snapped(Vector2.ONE * 0.1), olhar().snapped(Vector2.ONE * 0.02), size, apertado, Jogo.mapa.marcadores.hash(), Jogo.caidos.marcas().hash()]
 	if agora != _antes:
 		_antes = agora
 		_folha.material.set_shader_parameter("meio", size / 2.0)
@@ -81,4 +91,14 @@ func _enfeitar() -> void:
 	var lista := pontos()
 	for id: int in lista:
 		DesenhoMapa.losango(_por_cima, lista[id]["onde"], 5.0 if lista[id]["longe"] else 7.0, lista[id]["cor"])
+	for c in coisas():
+		DesenhoMapa.mochila(_por_cima, c["onde"], 9.0)
+		if c["longe"]:  # os metros vão pra dentro, onde o círculo não corta
+			var letra := _pra_dentro(c["onde"])
+			_por_cima.draw_string_outline(ThemeDB.fallback_font, letra, "%d m" % c["metros"], HORIZONTAL_ALIGNMENT_CENTER, 60, 13, 5, Color("#2a1c12"))
+			_por_cima.draw_string(ThemeDB.fallback_font, letra, "%d m" % c["metros"], HORIZONTAL_ALIGNMENT_CENTER, 60, 13, Color.WHITE)
 	DesenhoMapa.seta(_por_cima, meio, olhar(), 10.0)
+
+func _pra_dentro(marca: Vector2) -> Vector2:
+	var pro_meio := (size / 2.0 - marca).normalized()
+	return marca + Vector2(pro_meio.x * 28.0 - 30.0, pro_meio.y * 20.0 + 5.0)

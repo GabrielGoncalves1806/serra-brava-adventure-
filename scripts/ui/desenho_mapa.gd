@@ -51,6 +51,15 @@ static func losango(em: CanvasItem, onde: Vector2, raio: float, cor: Color) -> v
 		var r: float = par[0]
 		em.draw_colored_polygon(PackedVector2Array([onde + Vector2(0, -r), onde + Vector2(r, 0), onde + Vector2(0, r), onde + Vector2(-r, 0)]), par[1])
 
+# O corpo de quem desmaiou: uma mochila numa plaquinha redonda, que não se confunde com o losango.
+static func mochila(em: CanvasItem, onde: Vector2, raio: float, forca := 1.0) -> void:
+	em.draw_circle(onde, raio + 2.5, Color(0.08, 0.05, 0.03, forca), true, -1.0, true)
+	em.draw_circle(onde, raio, Color(Caidos.COR, forca), true, -1.0, true)
+	var u := raio / 10.0
+	for parte: Array in [[Rect2(-5, -4, 10, 10), "#4a2d18"], [Rect2(-4, -3, 8, 8), "#9a6a3c"], [Rect2(-6, -7, 12, 4), "#3f5a2c"], [Rect2(-4, -3, 8, 3), "#c08a50"], [Rect2(-1, -1, 2, 3), "#ffe2a0"]]:
+		var r: Rect2 = parte[0]
+		em.draw_rect(Rect2(onde + r.position * u, r.size * u), Color(Color(parte[1] as String), forca))
+
 # Quem joga, virado pra onde olha.
 static func seta(em: CanvasItem, onde: Vector2, pra: Vector2, tamanho: float) -> void:
 	var lado := pra.orthogonal()

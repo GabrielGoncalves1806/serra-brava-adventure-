@@ -9,6 +9,7 @@ const PONTAS: Array[float] = [-0.75, 0.0, 0.7]  # cabeça, meio e pés: o que pr
 const RECOSTA := 0.8      # rad que ele tomba pra trás, em cima da mochila; 0 = deitado bem de lado
 const RODEIA := 2.5        # m: até onde ele escorrega pra caber
 const AFUNDA := 0.22       # m do corpo que ficam embaixo da tona
+const CASCO := Vector2(1.2, 2.1)  # m do meio do barco: metade da largura e do comprimento, com folga pro corpo
 const CONFERE_A_CADA := 0.5
 const PERTO := 24.0        # m: de mais longe não confere; o que está em volta pode nem estar montado
 const SE_VE := 70.0
@@ -106,7 +107,7 @@ func _cabe(p: Vector3, g: float, y: float, chao: Dictionary) -> bool:
 		var c := Vector2i(floori(q.x), floori(q.z))
 		if not chao.has(c):
 			chao[c] = _chao(q)
-		if not is_equal_approx(chao[c], y):  # NAN nunca é igual
+		if not is_equal_approx(chao[c], y) or _no_casco(q):  # NAN nunca é igual
 			return false
 	return true
 
@@ -131,10 +132,15 @@ func _chao(p: Vector3) -> float:
 func _na_agua() -> bool:
 	return _mundo.agua(Vector3i(position.floor())) > 0
 
-# Longe do barco de onde ele caiu, e de outro corpo.
+# Longe de outro corpo.
 func _tem_lugar(p: Vector3) -> bool:
-	return not outros.any(func(c: Caido) -> bool: return c != self and c.position.distance_to(p) < 1.3) \
-		and (Jogo.barcos == null or not Jogo.barcos.lista.any(func(b: Barco) -> bool: return b.position.distance_to(p) < 1.9))
+	return not outros.any(func(c: Caido) -> bool: return c != self and c.position.distance_to(p) < 1.3)
+
+# Dentro do casco de um barco? Quem cai dele fica do lado.
+func _no_casco(p: Vector3) -> bool:
+	return Jogo.barcos != null and Jogo.barcos.lista.any(func(b: Barco) -> bool:
+		var dentro := b.global_transform.affine_inverse() * p
+		return absf(dentro.x) < CASCO.x and absf(dentro.y) < 2.0 and absf(dentro.z) < CASCO.y)
 
 # Dá pra escorregar daqui até lá, sem parede no meio?
 func _passa(de: Vector3, ate: Vector3) -> bool:

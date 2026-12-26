@@ -1,6 +1,6 @@
 extends Node3D
 class_name Fachos
-# O facho de luz de cada marcador à vista, com o nome e a distância. Depois do jogador na cena: usa a câmera já no lugar.
+# O facho de luz de cada marcador à vista e de cada corpo de quem desmaiou, com o nome e a distância. Depois do jogador na cena: usa a câmera já no lugar.
 
 const SOME := Vector2(7.0, 14.0)  # m: mais perto que o primeiro, nada; mais longe que o segundo, inteiro
 const ALTURA := 40.0
@@ -9,9 +9,9 @@ const NO_FUNDO := 0.8             # até que pedaço da vista da câmera ele fic
 const ACIMA := 0.05               # o nome sobe com a distância, pra não entrar no chão
 
 var nomes := Control.new()
-var _nos: Dictionary = {}         # id do marcador -> MeshInstance3D
+var _nos: Dictionary = {}         # id do marcador, ou da marca do corpo (negativo) -> MeshInstance3D
 var _folha := QuadMesh.new()
-var _na_tela: Array[Dictionary] = []  # {onde, nome, metros, cor}
+var _na_tela: Array[Dictionary] = []  # {onde, nome, metros, cor, corpo}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -23,14 +23,21 @@ func _ready() -> void:
 	camada.add_child(nomes)
 	add_child(camada)
 	Jogo.mapa.marcou.connect(_refazer)
+	Jogo.caidos.mudou.connect(_refazer)
 	_refazer()
+
+func _todos() -> Array[Dictionary]:
+	return Jogo.mapa.marcadores + Jogo.caidos.marcas()
+
+func _cor(m: Dictionary) -> Color:
+	return Mapa.CORES[m["cor"]] if m.has("cor") else Caidos.COR
 
 func _refazer() -> void:
 	for no: MeshInstance3D in _nos.values():
 		no.free()
 	_nos.clear()
-	for m: Dictionary in Jogo.mapa.marcadores:
-		if not m["a_vista"]:
+	for m in _todos():
+		if not m.get("a_vista", true):
 			continue
 		var no := MeshInstance3D.new()
 		no.mesh = _folha
@@ -38,7 +45,7 @@ func _refazer() -> void:
 		no.custom_aabb = AABB(Vector3(-200, -200, -200), Vector3.ONE * 400)  # quem dá o tamanho é o shader
 		var tinta := ShaderMaterial.new()
 		tinta.shader = load("res://scripts/sistemas/facho.gdshader")
-		tinta.set_shader_parameter("cor", Mapa.CORES[m["cor"]])
+		tinta.set_shader_parameter("cor", _cor(m))
 		no.material_override = tinta
 		_nos[m["id"]] = no
 		add_child(no)
@@ -57,7 +64,7 @@ func _process(_dt: float) -> void:
 	_na_tela.clear()
 	var olho := camera.global_position
 	var tela := nomes.size
-	for m: Dictionary in Jogo.mapa.marcadores:
+	for m in _todos():
 		if not _nos.has(m["id"]):
 			continue
 		var d := medir(m["lugar"], olho, camera.far)
@@ -73,7 +80,7 @@ func _process(_dt: float) -> void:
 		var ponto := camera.unproject_position(alto)
 		if Rect2(Vector2.ZERO, tela).has_point(ponto):
 			var no_meio := 1.0 - smoothstep(0.10, 0.28, ponto.distance_to(tela / 2.0) / tela.x)
-			_na_tela.append({"onde": ponto, "nome": m["nome"], "metros": d["metros"], "cor": Color(Mapa.CORES[m["cor"]], d["forca"] * lerpf(0.55, 1.0, no_meio))})
+			_na_tela.append({"onde": ponto, "nome": m["nome"], "metros": d["metros"], "cor": Color(_cor(m), d["forca"] * lerpf(0.55, 1.0, no_meio)), "corpo": not m.has("cor")})
 	nomes.queue_redraw()
 
 func _escrever() -> void:
@@ -81,8 +88,13 @@ func _escrever() -> void:
 	var tamanho := 20 if Toque.usando else 17
 	for n: Dictionary in _na_tela:
 		var cor: Color = n["cor"]
-		DesenhoMapa.losango(nomes, n["onde"], 7.0, cor)
+		var desce := 0.0
+		if n["corpo"]:  # escrito embaixo, pra não encavalar com um marcador no mesmo rumo
+			desce = 64.0
+			DesenhoMapa.mochila(nomes, n["onde"], 11.0, cor.a)
+		else:
+			DesenhoMapa.losango(nomes, n["onde"], 7.0, cor)
 		for linha: Array in [[n["nome"], -34.0, Color.WHITE], ["%d m" % n["metros"], -14.0, Estilo.CREME]]:
-			var canto: Vector2 = n["onde"] + Vector2(-150, linha[1])
+			var canto: Vector2 = n["onde"] + Vector2(-150, linha[1] + desce)
 			nomes.draw_string_outline(letra, canto, linha[0], HORIZONTAL_ALIGNMENT_CENTER, 300, tamanho, 6, Color(0.07, 0.04, 0.02, 0.85 * cor.a))
 			nomes.draw_string(letra, canto, linha[0], HORIZONTAL_ALIGNMENT_CENTER, 300, tamanho, Color(linha[2], cor.a))
