@@ -1510,3 +1510,16 @@ Fazer:
 - Três sons: a madeira rangendo, a corda soltando e a ponta entrando.
 Pronto quando: os testes passam, e nas fotos de frente, de lado e de costas, com cada armadura, com e sem escudo, nada atravessa nada.
 Não fazer: receita, ficha, quest, nem mudar o que o bicho faz ao levar uma.
+
+## L111 O que cada bicho faz ao levar uma flecha
+O arco não pode virar a arma que resolve tudo: quem leva flechada vem, e ninguém fica parado servindo de alvo.
+Ler: CONTRATOS §Animal, §Atencao, §Ogro, §Goblin, §Flechas, §Régua do dano.
+Teste: `tests/test_flechado.gd`
+Pode mexer: `scripts/sistemas/animal.gd`, `scripts/sistemas/atencao.gd`, `scripts/sistemas/lobo.gd`, `scripts/sistemas/goblin.gd`, `scripts/sistemas/ogro.gd`, `scripts/sistemas/flechas.gd`, `scripts/jogador/acoes.gd`, `tests/test_flechado.gd.uid`, `docs/CONTRATOS.md`
+Fazer:
+- Lobo e javali flechados vêm sozinhos: dá pra puxar um só da matilha. O goblin grita, e o bando vem junto.
+- Cervo e coelho disparam ao levar uma, ou quando uma bate do lado. O bicho calmo só vira pra olhar.
+- Quem leva flecha de um lugar em que não chega (em cima de um pilar, do outro lado da parede ou do fogo) tenta 2 segundos e vai embora; se levar outra de lá, nem tenta.
+- O ogro, nesse caso, dá as costas, volta pra casa e sara, e um aviso diz. Fora da coleira continua como era.
+Pronto quando: o teste passa, com quem atira sem errar nenhuma, e `$S/dano_luta` e `$S/ogro_luta` de arco dão a conta contra cada bicho.
+Não fazer: mudar vida, golpe, vista ou como eles brigam com quem está de espada.
