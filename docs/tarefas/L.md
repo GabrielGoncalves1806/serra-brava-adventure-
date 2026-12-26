@@ -666,3 +666,20 @@ Fazer:
 - Derrotado, só o fogo apaga: a lenha, os ossos e o tronco ficam.
 Pronto quando: o teste passa, e a escolha cai pra menos da metade do tempo.
 Não fazer: mudar a regra de onde ele mora.
+
+## L44 O goblin e o jeito dele
+Do dono, em 25/12/2026: "goblin" na lista de inimigos. Combinado: em bando na caverna, e não pode ser lobo de outra cor. Sozinho morre de medo; em bando é atrevido, ri, provoca, bate e sai correndo.
+Ler: CONTRATOS §Animal, §Atencao, §Ataque, §Sons, §Ogro (corpo de duas pernas).
+Teste: `tests/test_goblin.gd`
+Pode mexer: `scripts/sistemas/goblin.gd`, `scripts/sistemas/pose_de_goblin.gd`, `scripts/sistemas/trilha.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/atencao.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/olhos_no_escuro.gd`, `scripts/sistemas/sons.gd`, `scripts/mundo/lascas.gd`, `data/constantes.json`, `assets/modelos/goblin.glb`, `assets/modelos/goblin.glb.import`, `referencia/modelos/goblin.json`, `referencia/sons/gerar.py`, `assets/sons/risada_1.wav`, `assets/sons/risada_1.wav.import`, `assets/sons/risada_2.wav`, `assets/sons/risada_2.wav.import`, `assets/sons/goblin_1.wav`, `assets/sons/goblin_1.wav.import`, `assets/sons/goblin_2.wav`, `assets/sons/goblin_2.wav.import`, `assets/sons/atica_1.wav`, `assets/sons/atica_1.wav.import`, `assets/sons/atica_2.wav`, `assets/sons/atica_2.wav.import`, `assets/sons/pavor_1.wav`, `assets/sons/pavor_1.wav.import`
+Fazer:
+- Corpo de duas pernas, pouco mais alto que a cintura de uma pessoa: orelha que mexe, faca de osso ou porrete, e o que manda no bando usa uma panela na cabeça.
+- Em bando, bate um por vez. Quem bateu corre pra longe rindo, e outro toma a vez. Os que esperam rodeiam, pulam e mostram o traseiro, e recuam de quem avança neles.
+- A faca é um pulo rápido e fraco; o porrete é mais lento e dói mais. Os dois avisam, e rolar escapa.
+- Caiu um: os outros levam um susto e param o que faziam. Sobrou um: ele grita, foge pelo caminho que o leva pra longe da vista, se esconde tremendo e depois volta pra espiar. Encurralado, se encolhe com as mãos na cabeça e não bate.
+- Fraco: duas pancadas de espada de cobre.
+- Solta uma coisa só, do que se acha na caverna: carvão de pedra, minério de cobre, tocha ou cipó.
+- Dentro da caverna ele não confunde quem está no andar de cima ou de baixo, e anda por baixo do rio sem achar que é água.
+Pronto quando: o teste passa, e na foto dá pra dizer de longe quem está bravo, rindo ou com medo.
+Na mão: deixe um só vivo e tente chegar perto.
+Não fazer: onde ele mora (L45), roubar item, item novo, moeda.
