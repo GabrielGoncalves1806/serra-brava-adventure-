@@ -1070,3 +1070,15 @@ Fazer:
 Pronto quando: os testes passam, e a soma de tudo é a mesma antes e depois.
 Na mão: desmaie na serra, no mar e no barco, e vá buscar.
 Não fazer: sangue, a marca no mapa (L73).
+
+## L73 A marca do corpo
+Do dono, em 26/12/2026: "e um death point no mini mapa".
+Ler: CONTRATOS §Mapa.
+Teste: `tests/test_marca_do_corpo.gd`
+Pode mexer: `scripts/ui/minimapa.gd`, `scripts/ui/tela_mapa.gd`, `scripts/ui/desenho_mapa.gd`, `scripts/sistemas/fachos.gd`, `scripts/sistemas/caidos.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Cada corpo aparece sozinho no minimapa, no mapa grande e como facho no mundo, com o desenho de uma mochila, diferente do losango dos marcadores, e a distância. Fora do minimapa, fica na borda, apontando o lado.
+- Some quando o corpo se esvazia. Não entra na lista de marcadores dele, nem se apaga à mão.
+Pronto quando: o teste passa.
+Na mão: desmaie longe e siga a marca, no PC e no celular.
+Não fazer: marcador novo pra bicho ou lugar.
