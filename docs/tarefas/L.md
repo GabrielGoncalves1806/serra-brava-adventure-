@@ -504,3 +504,18 @@ Fazer:
 Pronto quando: os testes passam e as fotos nos dois modos de toque e no PC estão boas.
 Na mão: funda três cobres com uma madeira e depois um bronze, no PC e no celular.
 Não fazer: melhoramento, carvão na caverna.
+
+## L33 Kit elétrico: a fornalha vira elétrica pra sempre
+Do mesmo pedido: "uma forma de dar upgrade permanente pra fornalha elétrica".
+Ler: CONTRATOS §Craft, §Fabrica, §Maquina, §ObjetoMundo, §Pessoa e Pedidos.
+Teste: `tests/test_kit_eletrico.gd`
+Pode mexer: `data/itens.json`, `data/receitas.json`, `scripts/sistemas/maquina.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/estrutura.gd`, `scripts/jogador/interacao.gd`, `scripts/nucleo/pedidos.gd`, `scripts/ui/tela_maquina.gd`, `assets/modelos/kit_eletrico.glb`, `assets/modelos/kit_eletrico.glb.import`, `assets/icones/kit_eletrico.png`, `assets/icones/kit_eletrico.png.import`, `referencia/modelos/kit_eletrico.json`, `assets/modelos/fornalha_eletrica.glb`, `referencia/modelos/fornalha_eletrica.json`, `assets/icones/fornalha_eletrica.png`
+Fazer:
+- `kit_eletrico`, feito na oficina mecânica depois do objetivo 7: 3 fios de cobre, 2 lingotes de ferro e 1 de bronze.
+- Com o kit na mão, E na fornalha instala. Na tela dela também há o botão "Virar elétrica", que só aparece quando o kit já se fabrica; sem o kit, diz onde se faz.
+- Vira na hora, no mesmo lugar e virada pro mesmo lado, com o que tinha dentro. O que estava no Fogo volta pra mochila; se não couber, cai no chão. O kit é gasto.
+- Vai no save, e não volta atrás. Numa elétrica o kit não faz nada.
+- É um pedido (`melhorar`), como os outros que mudam o mundo.
+Pronto quando: o teste passa.
+Na mão: ponha o kit numa fornalha acesa e ligue o fio.
+Não fazer: kit pra outra máquina, tirar o kit de volta.
