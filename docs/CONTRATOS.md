@@ -223,6 +223,15 @@ Planejadas pelo `Terreno`, depois das cavernas; o `Gerador` põe os blocos e os 
     var objetos: Array[Dictionary]
     var baus: Array[Dictionary]   # {pos, giro, tem: {id: n}}; só mundo novo recebe
 
+## Planta (`mundo/planta.gd`; `tests/test_planta.gd` segura): o plano de uma dungeon
+Só conta. Uma grade de casas de 14 × 14 blocos; a sala tem 1 casa, a central e a do chefe têm 2 de lado. No fundo (-z) o chefe, na frente (+z) a escada.
+    static func gerar(qual: String, semente: int, vez := 0) -> Planta   # vez = outra planta pra mesma semente; null = a receita não tem jeito
+    var salas: Array[Sala]     # {tipo, casa, lado, galho, guarda ("chave", "mestra" ou ""), desenho, giro, inimigos, bau}; 0 = CENTRO, 1 = CHEFE, 2 = ENTRADA
+    var portas: Array[Vao]     # {de, ate, meio (em meias casas), lado, liga: ABERTA, CHAVE, MESTRA ou ATALHO}
+    func salvar() -> Dictionary; static func ler(d) -> Planta   # inteira: mudar o gerador não muda a dungeon de quem já tem
+**Dungeon nova** = uma entrada em `data/masmorras.json`: `nome`; `chaves` (as pequenas; há um galho a mais que elas); `galho` [de, até] salas; `largo` (casas); `longe` (no mínimo tantas portas da mestra ao centro); `tipos` (peso de cada tipo nas salas do meio); `guarda` (que tipos guardam cada chave); `inimigos` (por galho, os bandos que podem sair); `bau` (o que tem em cada um); `chefe` (a espécie); `altar`. `fora_do_jogo` = só pra teste.
+**Sala nova** = um desenho em `data/salas.json`, 11 × 11 ou 25 × 25, com o meio de cada lado livre: `.` chão, `#` parede até o teto, `o` bloco baixo, `T` tocha (até 2), `C` onde a chave aparece, `B` baú, `A` alavanca, `i` inimigo, `L` altar, `X` chefe.
+
 ## MalhaChunk (`mundo/malha_chunk.gd`)
     static func construir(mundo: Mundo, c: Vector3i, tetos := PackedByteArray(), funda: Malha = null) -> ArrayMesh   # só faces expostas; null se vazio
     static func janela(mundo: Mundo, c: Vector3i) -> PackedByteArray   # os blocos do pedaço e uma coluna em volta: 18 x 18 x 64

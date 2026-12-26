@@ -1,0 +1,16 @@
+{
+  "prova": {
+    "nome": "Ruína de prova",
+    "fora_do_jogo": true,
+    "chaves": 2,
+    "galho": [1, 2],
+    "largo": 5,
+    "longe": 3,
+    "tipos": {"luta": 2, "enigma": 1, "tesouro": 1, "passagem": 1},
+    "guarda": {"chave": ["luta", "enigma"], "mestra": ["luta"]},
+    "inimigos": [[{"goblin": 2}], [{"goblin": 2}, {"goblin": 3}], [{"goblin": 3}]],
+    "bau": [{"tocha": 4, "assada": 2}, {"lingote_cobre": 2, "tocha": 2}, {"remedio": 1, "bronze": 1}],
+    "chefe": "guarda_da_prova",
+    "altar": {"invocador": "couro_ogro", "dias": 3, "raro": {"lingote_ferro": 5}, "chance": 0.2, "sobe": 0.1}
+  }
+}
