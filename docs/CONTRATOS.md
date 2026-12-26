@@ -312,6 +312,7 @@ Nível = `tier` da ferramenta certa (`ferramenta(dureza)`: machado na árvore, p
 - Um bloco de pedra: 12, 9, 7, 6, 5, 4, 3, 2. Um golpe a cada 0,42 s: túnel de 10 m (2 de alto) em 78, 60, 52 e 43 s com as quatro de hoje, e 34, 26 e 17 com as três que virão.
 - Coisa dura nova: uma linha em `GOLPES` e outra em `DURAS`. Nenhum nível empata com o de antes, e no ferro sobram pelo menos 4 golpes. Metal novo entra no nível 5, sem mexer na tabela.
 - O que é mole ou a pessoa assentou sai depressa, de propósito. Construção usa `ObjetoMundo.DANO`.
+Quem mostra a resistência: `Rachadura` (`jogador/rachadura.gd`), no bloco de `Acoes.rachando()`, por `rachado()` (0 a 1); `Sons.golpe(tipo, onde, quebrou, golpes, ja_foi)`, mais grave no que aguenta muito e com um estalo no penúltimo golpe; `Lascas.faisca` e o som `resvala` quando a ferramenta não dá conta.
 ## Rolamento (`jogador/rolamento.gd`, RefCounted), em `Jogador.rolamento`
 O desvio: um aperto, uns 3 m em `DURA` (0,5 s) pra onde se anda, ou pra trás. Custa `CUSTO` (4,5) de fôlego.
     var p: float                  # 0 a 1; 1 = acabou

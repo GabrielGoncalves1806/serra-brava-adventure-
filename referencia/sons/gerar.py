@@ -108,6 +108,17 @@ def golpe_metal(v):
     k = [1, 1.13][v]
     return soma(.7, (golpe_pedra(v), 0, .8), (ressoa(.7, [(2090 * k, .16, .5), (3390 * k, .12, .35), (5240 * k, .07, .2)]), 0, .38))
 
+def racha(v):
+    """A coisa por um fio: estalo seco e farelo que escorre."""
+    k = [1, .88][v]
+    return soma(.5, (ruido(.05, 2200 * k, 9000) * cai(.05, .006), 0, 1), (ruido(.05, 1400 * k, 6000) * cai(.05, .007), .035, .7), (ressoa(.12, [(640 * k, .016, 1), (1490 * k, .01, .6)]), 0, .6),
+        (graos(.45, 26, 1800, 8000, .004), .04, .6))
+
+def resvala(v):
+    """A ferramenta escorrega: tinido curto e raspada, sem pancada nenhuma."""
+    k = [1, 1.09][v]
+    return soma(.5, (ressoa(.5, [(1870 * k, .07, .6), (2940 * k, .06, .5), (4630 * k, .035, .3)]), 0, .6), (ruido(.12, 2600, 9500) * cai(.12, .02), .006, .6))
+
 def golpe_terra(v):
     return soma(.34, (ruido(.25, 180, 1900) * cai(.25, .035), 0, 1), (ressoa(.2, [(76 + 6 * v, .04, 1)]), 0, .8), (graos(.3, 16, 700, 3800, .005), .02, .5))
 
@@ -465,7 +476,7 @@ def caverna(v):
     return x
 
 
-EFEITOS = {segura_madeira: 2, segura_ferro: 2, apara: 1, abre_guarda: 1, goblin: 2, risada: 2, atica: 2, pavor: 1, ogro: 2, resmunga: 2, ergue: 1, gira: 1, dispara: 1, urro: 1, porretada: 1, passo_ogro: 2, ronco: 1,
+EFEITOS = {racha: 2, resvala: 2, segura_madeira: 2, segura_ferro: 2, apara: 1, abre_guarda: 1, goblin: 2, risada: 2, atica: 2, pavor: 1, ogro: 2, resmunga: 2, ergue: 1, gira: 1, dispara: 1, urro: 1, porretada: 1, passo_ogro: 2, ronco: 1,
     passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2, golpe_folha: 2, vento: 3, lamina: 2, rolar: 2,
     quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, quebra_folha: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, rosna: 2, ameaca: 2, ronca: 1, bufa: 2, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
     pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1}

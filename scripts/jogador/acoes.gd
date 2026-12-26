@@ -70,6 +70,8 @@ func _golpear_bloco(p: Vector3i, face: Vector3i, item: StringName) -> String:
 		return "Tem coisa em cima"
 	var golpes := Regua.golpes(BLOCOS[id][0], item)
 	if golpes == 0:
+		Lascas.faisca(mundo, meio + Vector3(face) * 0.52, Vector3(face))
+		Sons.tocar("resvala", meio)
 		return Regua.precisa(BLOCOS[id][0])
 	if p != _bloco or Jogo.tempo - _ultimo >= RECUPERA_S:
 		_dano = 0.0
@@ -78,7 +80,7 @@ func _golpear_bloco(p: Vector3i, face: Vector3i, item: StringName) -> String:
 	_dano += 1.0 / golpes
 	var quebrou := _dano > 0.999
 	Lascas.do_bloco(mundo, id, meio + Vector3(face) * (0.35 if quebrou else 0.52), Vector3(face), quebrou)
-	Sons.golpe(_som(id), meio, quebrou)
+	Sons.golpe(_som(id), meio, quebrou, golpes, _dano)
 	if quebrou:
 		_dano = 0.0
 		mundo.definir_bloco(p, Mundo.Bloco.AR)
@@ -104,6 +106,13 @@ func vida_restante(alvo: Dictionary) -> float:
 	if alvo["bloco"] != _bloco or _dano == 0.0 or Jogo.tempo - _ultimo >= RECUPERA_S:
 		return 1.0
 	return 1.0 - _dano
+
+# O bloco que está apanhando, e quanto já foi, de 0 a 1.
+func rachando() -> Vector3i:
+	return _bloco
+
+func rachado() -> float:
+	return _dano if Jogo.tempo - _ultimo < RECUPERA_S else 0.0
 
 func colocar(alvo: Dictionary, quem: Jogador = null) -> String:
 	var autor := quem if quem != null else Jogo.jogador

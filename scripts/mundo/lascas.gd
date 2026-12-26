@@ -43,6 +43,7 @@ const DE_OBJETO := {
 	"lobo": ["#5b6270", "#a4abb6"],
 	"escudo_madeira": ["#a8713f", "#c9a86a", "#5b3c25"],
 	"escudo_ferro": ["#ffd166", "#fff1c4", "#aeb6bd"],
+	"faisca": ["#fff1c4", "#ffd166", "#ff9a3c"],
 	"aparo": ["#fff6df", "#ffd257", "#ffffff"],
 	"ogro": ["#9d5b43", "#c8926b", "#6a4c34"],
 	"goblin": ["#649a38", "#a8cc62", "#a8483a"],
@@ -64,6 +65,10 @@ const DE_BLOCO := {
 
 static func do_objeto(pai: Node, tipo: String, onde: Vector3, pra_onde: Vector3, quebrou: bool) -> void:
 	_soltar(pai, DE_OBJETO.get(tipo.trim_suffix("_pobre").trim_suffix("_rico"), MADEIRA), onde, pra_onde, quebrou)
+
+# A ferramenta não dá conta: só um risco de fogo, e nada sai do lugar.
+static func faisca(pai: Node, onde: Vector3, pra_onde: Vector3) -> void:
+	_soltar(pai, DE_OBJETO["faisca"], onde, pra_onde, false)
 
 static func do_bloco(pai: Node, id: int, onde: Vector3, pra_onde: Vector3, quebrou: bool) -> void:
 	_soltar(pai, DE_BLOCO.get(id, PEDRA), onde, pra_onde, quebrou)

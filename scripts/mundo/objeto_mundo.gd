@@ -251,14 +251,15 @@ func golpear(item: StringName, quem: Jogador = null) -> String:
 	var aguenta := golpes(item)
 	if aguenta == 0:
 		_apanhar(0.02, quem)
-		Sons.golpe(tipo, position, false)
+		Lascas.faisca(get_parent(), _onde_bateu(), -_pancada.normalized())
+		Sons.tocar("resvala", position)
 		return Regua.precisa(dados()["dureza"])
 	vida -= float(dados()["vida"]) / aguenta
 	if vida < 0.001 * dados()["vida"]:  # a conta em pedaços não fecha redonda
 		vida = 0.0
 	_apanhar(0.035 if dados().has("copa") else 0.075, quem)
 	Lascas.do_objeto(get_parent(), tipo, _onde_bateu(), -_pancada.normalized(), vida <= 0)
-	Sons.golpe(tipo, position, vida <= 0)
+	Sons.golpe(tipo, position, vida <= 0, aguenta, 1.0 - vida_restante())
 	if vida <= 0:
 		for id: String in dados()["solta"]:
 			Jogo.drops.soltar(StringName(id), dados()["solta"][id], position + Vector3(0, 0.6, 0))

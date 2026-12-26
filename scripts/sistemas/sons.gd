@@ -6,7 +6,7 @@ class_name Sons
 const LISTA := {
 	"passo_grama": [3, -8, 0.12, 20], "passo_pedra": [3, -9, 0.10, 20], "passo_agua": [3, -6, 0.12, 20],
 	"golpe_madeira": [3, 0, 0.07, 40], "golpe_pedra": [3, -2, 0.07, 40], "golpe_metal": [2, -2, 0.06, 40],
-	"golpe_terra": [2, -1, 0.09, 30], "golpe_folha": [2, -2, 0.09, 30], "golpe_bicho": [2, -1, 0.09, 30],
+	"golpe_terra": [2, -1, 0.09, 30], "golpe_folha": [2, -2, 0.09, 30], "racha": [2, -3, 0.06, 35], "resvala": [2, -4, 0.06, 35], "golpe_bicho": [2, -1, 0.09, 30],
 	"quebra_madeira": [1, 2, 0.08, 45], "quebra_pedra": [1, 1, 0.08, 45], "quebra_terra": [1, -1, 0.10, 30], "quebra_folha": [1, 0, 0.09, 30],
 	"arvore_cai": [1, -4, 0.06, 50], "arvore_bate": [1, 2, 0.06, 60],
 	"rolar": [2, -5, 0.07, 20], "vento": [3, -9, 0.08, 20], "lamina": [2, -4, 0.07, 35],
@@ -31,6 +31,8 @@ const MATERIAL := {
 	"veio_cobre_pobre": "metal", "veio_cobre_rico": "metal", "veio_estanho_pobre": "metal", "veio_estanho_rico": "metal", "veio_ferro_pobre": "metal", "veio_ferro_rico": "metal",
 	"coelho": "bicho", "cervo": "bicho", "javali": "bicho", "lobo": "bicho", "ogro": "bicho", "goblin": "bicho",
 }
+const PESADO := 0.78      # o tom do golpe em coisa que aguenta muito; a que cai em dois tem o tom normal
+const MUITO := 12.0       # e quantos golpes é muito
 const ESPERA := {"uivo": 25.0}  # segundos até poder tocar de novo
 const VOZES := 14
 const VOZES_SEM_LUGAR := 4
@@ -89,12 +91,21 @@ func _ready() -> void:
 		tocar("golpe_terra" if id == &"canteiro" else "colocar", Vector3(p) + Vector3.ONE * 0.5))
 
 # INF = sem lugar: soa igual dos dois lados.
-static func tocar(nome: String, onde := Vector3.INF) -> void:
+static func tocar(nome: String, onde := Vector3.INF, tom := 1.0) -> void:
 	if _vivo != null:
-		_vivo._tocar(nome, onde)
+		_vivo._tocar(nome, onde, tom)
+
+# Quanto mais golpes a coisa aguenta, mais grave soa cada um. 0 = não se sabe.
+static func peso(golpes: int) -> float:
+	return remap(clampf(golpes, 2.0, MUITO), 2.0, MUITO, 1.0, PESADO)
+
+# O golpe que deixa a coisa por um fio também estala: o ouvido avisa que o próximo leva.
+static func estala(golpes: int, ja_foi: float) -> bool:
+	return golpes >= 3 and ja_foi < 0.999 and ja_foi + 1.0 / golpes > 0.999
 
 # tipo de objeto, bicho ou material
-static func golpe(tipo: String, onde: Vector3, quebrou: bool) -> void:
+# golpes = quantos ela aguenta inteira; ja_foi = quanto já se tirou, de 0 a 1.
+static func golpe(tipo: String, onde: Vector3, quebrou: bool, golpes := 0, ja_foi := 0.0) -> void:
 	var material: String = MATERIAL.get(tipo, tipo)
 	if material == "bicho":
 		tocar("golpe_bicho", onde)
@@ -102,7 +113,9 @@ static func golpe(tipo: String, onde: Vector3, quebrou: bool) -> void:
 	elif quebrou:
 		tocar("quebra_" + ("pedra" if material == "metal" else material), onde)
 	else:
-		tocar("golpe_" + material, onde)
+		tocar("golpe_" + material, onde, peso(golpes))
+		if estala(golpes, ja_foi) and material in ["pedra", "metal", "madeira"]:
+			tocar("racha", onde)
 
 # Som contínuo pra pendurar num nó. Cada um começa num ponto, senão duas fogueiras soam como uma.
 static func laco(nome: String, volume: float, alcance: float) -> AudioStreamPlayer3D:
@@ -125,13 +138,13 @@ static func _volume(p: AudioStreamPlayer3D, volume: float, alcance: float) -> vo
 	p.unit_size = alcance / 8.0
 	p.max_distance = alcance
 
-func _tocar(nome: String, onde: Vector3) -> void:
+func _tocar(nome: String, onde: Vector3, peso_dele := 1.0) -> void:
 	if ESPERA.has(nome) and Jogo.tempo - _ultimo.get(nome, -INF) < ESPERA[nome]:
 		return
 	_ultimo[nome] = Jogo.tempo
 	var como: Array = LISTA[nome]
 	var arquivo: AudioStream = load("res://assets/sons/%s_%d.wav" % [nome, randi_range(1, como[0])])
-	var tom := randf_range(1.0 - como[2], 1.0 + como[2])
+	var tom := randf_range(1.0 - como[2], 1.0 + como[2]) * peso_dele
 	if onde == Vector3.INF:
 		_vez_plana = (_vez_plana + 1) % VOZES_SEM_LUGAR
 		var plana := _planas[_vez_plana]

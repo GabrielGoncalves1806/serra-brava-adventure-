@@ -21,6 +21,7 @@ var inventario := Inventario.do_jogador()
 var acoes := Acoes.new()
 var interacao := Interacao.new(self)
 var contorno := Contorno.new()
+var rachadura := Rachadura.new()  # no bloco que ele está quebrando
 var fiacao := Fiacao.new(self)
 var de_perto := MaoDePerto.new()
 var esquerda := MaoDePerto.new()  # a segunda mão, com tocha ou lampião
@@ -61,7 +62,7 @@ func montar(mundo: Mundo) -> void:
 	boneco.defende = escudo
 	esquerda.defesa = boneco.defesa
 	de_perto.luta = golpe
-	for no: Node in [camera_rig, contorno, _tocha, fiacao, _rastro]:
+	for no: Node in [camera_rig, contorno, rachadura, _tocha, fiacao, _rastro]:
 		add_child(no)
 	esquerda.scale.x = -1.0
 	for no: Node in [de_perto, esquerda]:
@@ -161,6 +162,7 @@ func _physics_process(dt: float) -> void:
 	if boneco != null:
 		_mirar()
 		_agir(dt)
+		rachadura.mostrar(corpo.mundo, acoes.rachando(), acoes.rachado())
 
 # No barco: andar é remar, e a mão só serve pra descer.
 func _navegar(dt: float) -> void:
