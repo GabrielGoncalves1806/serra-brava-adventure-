@@ -2,6 +2,9 @@ extends RefCounted
 class_name Malha
 # Junta faces de caixas numa malha só, com cor por vértice. Serve pro chão e pros modelos.
 
+const CONTAGEM := 1 << 16  # mais que os pontos de qualquer pedaço
+
+static var _contagem := PackedInt32Array(range(CONTAGEM))  # 0, 1, 2...: o índice de um desenho solto é só um pedaço daqui
 static var _material: ShaderMaterial
 static var _polido: ShaderMaterial
 static var _aceso: StandardMaterial3D
@@ -65,9 +68,10 @@ func quadro(pontos: Array, normal: Vector3, cores: Array) -> void:
 func somar(molde: Molde, onde: Transform3D) -> void:
 	var base := _vertices.size()
 	_vertices.append_array(onde * molde.pontos)
-	_normais.append_array(Transform3D(onde.basis, Vector3.ZERO) * molde.normais)
+	_normais.append_array(molde.normais if onde.basis == Basis.IDENTITY else Transform3D(onde.basis, Vector3.ZERO) * molde.normais)
 	_cores.append_array(molde.cores)
-	_indices.append_array(PackedInt32Array(range(base, _vertices.size())))
+	var ate := _vertices.size()
+	_indices.append_array(_contagem.slice(base, ate) if ate <= CONTAGEM else PackedInt32Array(range(base, ate)))
 
 func pontos() -> PackedVector3Array:
 	return _vertices

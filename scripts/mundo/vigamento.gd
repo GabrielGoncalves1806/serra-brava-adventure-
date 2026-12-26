@@ -17,6 +17,8 @@ const PASSA := 0.06  # quanto a verga e o peitoril passam da moldura
 const _LADO_DA_TELHA := {1: 0, -1: 1, MalhaChunk.LADO: 2, -MalhaChunk.LADO: 3}  # o número do lado em Telhas.LADOS
 enum { SEGUE, ACABA, SOBRA }  # como a ponta de uma peça termina: emenda na do lado, para ali, ou passa por cima da do vão
 
+static var _moldes: Dictionary = {}
+static var _trava := Mutex.new()  # o pedaço pode estar sendo montado em outra linha
 static var _lados := _virar()  # por face: [pra direita, quanto o índice da janela anda pra lá]
 
 static func tem(id: int) -> bool:
@@ -50,6 +52,11 @@ static func por(malha: Malha, blocos: PackedByteArray, i: int, p: Vector3i, k: i
 		return
 	var dir: int = _lados[k][1]
 	var cima := MalhaChunk.CAMADA
+	# o meio da parede, que é quase tudo: liso em volta, aberto na frente e atrás. Sai antes de fazer conta
+	if i > cima * 2 and i < blocos.size() - cima * 2 and blocos[i + cima] == id and blocos[i - cima] == id and blocos[i + dir] == id and blocos[i - dir] == id \
+			and blocos[i - frente] == Mundo.Bloco.AR and blocos[i + frente + cima] == Mundo.Bloco.AR and blocos[i + frente - cima] == Mundo.Bloco.AR \
+			and blocos[i + frente + dir] == Mundo.Bloco.AR and blocos[i + frente - dir] == Mundo.Bloco.AR:
+		return
 	var sobe := _segue(blocos, i, cima, frente, id)
 	var desce := _segue(blocos, i, -cima, frente, id)
 	var andar := _andar(blocos, i, frente, dir)
@@ -64,12 +71,12 @@ static func por(malha: Malha, blocos: PackedByteArray, i: int, p: Vector3i, k: i
 				var dele := i + dir * lado
 				ponta = SOBRA if _segue(blocos, dele, cima * e, frente, id) and not _andar(blocos, dele, frente, dir) else SEGUE
 			pontas = pontas * 3 + ponta
-		malha.somar(_molde([id, k, e, pontas, posmod(p.x + p.z, 3)]), onde)
+		malha.somar(_molde(id, k, e, pontas, posmod(p.x + p.z, 3)), onde)
 	for lado: int in [1, -1]:
 		if _segue(blocos, i, dir * lado, frente, id):
 			continue
 		var quina := not MalhaChunk._tapa(_em(blocos, i + dir * lado))
-		malha.somar(_molde([id, k, lado * 2, (2 if quina else 0) + (0 if sobe else 4) + (0 if desce else 8) + posmod(p.y, 2), posmod(p.x + p.z, 3)]), onde)
+		malha.somar(_molde(id, k, lado * 2, (2 if quina else 0) + (0 if sobe else 4) + (0 if desce else 8) + posmod(p.y, 2), posmod(p.x + p.z, 3)), onde)
 
 # Atrás desta parede tem piso? Aí passa uma viga embaixo e outra em cima dele. Na quina, atrás fica a outra parede, e o piso está do lado dela.
 static func _andar(blocos: PackedByteArray, i: int, frente: int, dir: int) -> bool:
@@ -78,8 +85,17 @@ static func _andar(blocos: PackedByteArray, i: int, frente: int, dir: int) -> bo
 static func _piso(blocos: PackedByteArray, i: int) -> bool:
 	return MalhaChunk._tapa(_em(blocos, i)) and not (MalhaChunk._tapa(_em(blocos, i + MalhaChunk.CAMADA)) and MalhaChunk._tapa(_em(blocos, i - MalhaChunk.CAMADA)))
 
-static func _molde(qual: Array) -> Molde:
-	return Molde.pronto(qual, func() -> Molde: return _deitada(qual) if absi(qual[2]) == 1 else _em_pe(qual))
+# peca = 1 a viga do alto, -1 a do pé, 2 o pilar da direita, -2 o da esquerda. A chave é um número só: são centenas por pedaço.
+static func _molde(id: int, k: int, peca: int, jeito: int, sorte: int) -> Molde:
+	var chave := (((id * 8 + k) * 5 + peca + 2) * 16 + jeito) * 3 + sorte
+	_trava.lock()
+	var m: Molde = _moldes.get(chave)
+	if m == null:
+		var qual := [id, k, peca, jeito, sorte]
+		m = _deitada(qual) if absi(peca) == 1 else _em_pe(qual)
+		_moldes[chave] = m
+	_trava.unlock()
+	return m
 
 static func _cor(j: Dictionary, n: int) -> Color:
 	return Color(Color(j["cores"][n]), PELE / 255.0)

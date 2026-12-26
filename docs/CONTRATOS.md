@@ -276,7 +276,7 @@ Bicho novo = uma linha em `Animal.ESPECIES` e o GLB com as partes `corpo`, `cabe
 Lobo mora: de dia, em matilha, onde `Fauna.terra_de_lobo(p)` (mata e serra); de noite, em todo lugar. Nasce a 26 m ou mais. Vivos ao mesmo tempo: até 10 bichos e 6 lobos (3 de dia).
     var jeito: String                                             # o que faz calmo e a pose disso: `fareja`, `deita`, `uiva` ou ""
     Fauna: func a_vista(p: Vector3) -> bool                       # alguém está olhando pra lá
-    Fauna: func lugar(centro, de, ate, longe_do_fogo, longe_das_pessoas, morro, serve) -> Variant   # chão livre e fora da vista, ou null
+    Fauna: func lugar(centro, de, ate, longe_do_fogo, longe_das_pessoas, morro, serve) -> Variant   # chão livre, fora da vista e nunca em cima de obra, ou null
 Nenhum bicho nasce onde `a_vista`.
 
 ## Atencao (`sistemas/atencao.gd`, RefCounted), em `Animal.atencao` (null em quem só foge)

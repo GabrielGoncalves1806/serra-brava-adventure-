@@ -194,7 +194,7 @@ func _gente() -> Array[Pessoa]:
 		validas.append(Jogo.mais_perto(Vector3.ZERO))
 	return validas
 
-# Um canto livre em volta de `centro`, em terra, longe de fogueira e onde ninguém está olhando; null se não achou.
+# Um canto livre em volta de `centro`, em terra e nunca em cima de telhado, longe de fogueira e onde ninguém está olhando; null se não achou.
 # morro = quanto o chão pode ser mais alto ou mais baixo; serve = mais uma condição, de Vector3.
 func lugar(centro: Vector3, de: float, ate: float, longe_do_fogo: float, longe_das_pessoas := 0.0, morro := 4.0, serve := Callable()) -> Variant:
 	for tentativa in 24:
@@ -212,7 +212,7 @@ func lugar(centro: Vector3, de: float, ate: float, longe_do_fogo: float, longe_d
 			var perto := Jogo.mais_perto(nascimento)
 			if perto != null and _distancia(nascimento, perto.corpo.position) < longe_das_pessoas:
 				continue
-		if livre and not _mundo.coberto(nascimento) and fogo_perto(Vector3(p.x, chao, p.z), longe_do_fogo) == null and not a_vista(nascimento):
+		if livre and not Formas.de_obra(_mundo.bloco(Vector3i(c.x, chao - 1, c.z))) and not _mundo.coberto(nascimento) and fogo_perto(Vector3(p.x, chao, p.z), longe_do_fogo) == null and not a_vista(nascimento):
 			return nascimento
 	return null
 

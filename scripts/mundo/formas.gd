@@ -12,6 +12,9 @@ const VIGA := 72    # ao longo do x; 73, do z
 const ARCO := 74    # de tijolo de pedra; 75, de barro
 const CORTE := 80  # daqui pra cima, meio bloco e escada: ver Cortes
 
+static var _vistos: Dictionary = {}  # a volta, em texto -> Molde
+static var _trava := Mutex.new()
+
 # De que ele é feito: quem diz a dureza, a lasca, o som e a cor no mapa.
 static func material(id: int) -> int:
 	if id < DE:
@@ -76,8 +79,18 @@ static func volta_no_mundo(mundo: Mundo, p: Vector3i) -> PackedByteArray:
 			v.append_array(mundo.linha(p.x - 1, p.y + y, p.z + z, 3))
 	return v
 
+# A mesma vizinhança dá sempre a mesma forma: a conta se faz uma vez só. O pedaço pode estar sendo montado em outra linha.
 static func molde(v: PackedByteArray) -> Molde:
-	return _quem(v[13]).molde(v)
+	var chave := v.hex_encode()
+	_trava.lock()
+	var m: Molde = _vistos.get(chave)
+	_trava.unlock()
+	if m == null:
+		m = _quem(v[13]).molde(v)
+		_trava.lock()
+		_vistos[chave] = m
+		_trava.unlock()
+	return m
 
 # Quem sabe a forma deste número.
 static func _quem(id: int) -> GDScript:
