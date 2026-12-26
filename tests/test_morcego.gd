@@ -176,6 +176,24 @@ func test_em_trio_mergulha_um_por_vez() -> bool:
 	_limpar()
 	return _certo([juntos == 1, golpes >= 6, golpes <= 20], [juntos, golpes])
 
+# O aviso é na frente de quem joga, pra onde a câmera olha, mesmo com o corpo virado pra outro lado.
+func test_avisa_onde_a_pessoa_ve() -> bool:
+	var na_frente := 0
+	var avisos := 0
+	for k in 8:
+		_montar()
+		_luz()
+		j.camera_rig._yaw = k * TAU / 8.0
+		j.boneco.rotation.y = 0.0
+		var b := _criar(5.0, 2.0)
+		_avisando(b)
+		var olha := j.camera_rig.direcao(Vector2(0, -1))
+		var falta := b.corpo.position - j.corpo.position
+		avisos += int(b.ataque.fase == Ataque.Fase.AVISA)
+		na_frente += int(Vector2(olha.x, olha.z).angle_to(Vector2(falta.x, falta.z)) < 1.25 and Vector2(olha.x, olha.z).angle_to(Vector2(falta.x, falta.z)) > -1.25)
+		_limpar()
+	return _certo([avisos == 8, na_frente >= 7], [avisos, na_frente])
+
 # Túnel de 3 de largo com curva, e a pessoa indo embora: nunca dentro da pedra, nunca parado de vez, e chega.
 func test_segue_por_tunel_com_curva_sem_atravessar() -> bool:
 	var certo := []
