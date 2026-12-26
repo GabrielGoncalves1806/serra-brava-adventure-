@@ -457,3 +457,15 @@ Fazer:
 Pronto quando: o teste passa, partida antiga abre igual e partida com pomar vai e volta inteira.
 Na mão: corte umas árvores, plante um pomar do lado da casa, espere 3 dias.
 Não fazer: adubo, regar, fruta em árvore, receita.
+
+## L30 Botões do mapa do tamanho do dedo
+No celular, os botões da tela do mapa e da ficha do marcador ficaram com o tamanho de antes da L28.
+Ler: CONTRATOS §Tamanhos, §Mapa.
+Teste: `tests/test_mapa_no_dedo.gd`
+Pode mexer: `scripts/ui/tela_mapa.gd`, `scripts/ui/ficha_marcador.gd`
+Fazer:
+- No celular, todo botão do mapa e da ficha com 9 mm ou mais, letra maior, dentro da folga dos lados. A ficha cabe na altura da tela e não tapa o lugar que se marca.
+- No PC, igual a antes.
+Pronto quando: o teste passa e as fotos mostram antes e depois.
+Na mão: no celular, abra o mapa, crie, mude a cor e apague um marcador.
+Não fazer: botão novo, mexer no desenho do mapa.
