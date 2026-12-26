@@ -6,6 +6,7 @@ const FOLEGO_PRA_CORRER := 2.0  # cansou de vez: espera recuperar isto
 const ALCANCE := 6.0
 const ENTRE_GOLPES := 0.42
 const ENTRE_BLOCOS := 0.25
+const DE_CIMA := 5.0         # m acima do pé: por cima da parede, por baixo do cursor
 const ABAIXA := 0.8          # m que a câmera da 1ª pessoa desce rolando
 const INCLINA := Vector2(0.2, 0.32)  # rad, pra frente e pro lado
 
@@ -180,6 +181,8 @@ func _mirar() -> void:
 	var recuo: float = camera_rig.camera.position.z
 	alvo = _mira.raio(raio["origem"], raio["dir"], ALCANCE + recuo * 1.5)
 	if Peca.e_peca(mao()):  # a peça é grande: alcança mais longe que o braço
+		if camera_rig.modo == CameraRig.Modo.CIMA:  # começa logo acima da cabeça, senão a câmera está longe demais
+			raio["origem"] += raio["dir"] * maxf(0.0, (raio["origem"].y - corpo.position.y - DE_CIMA) / maxf(0.1, -raio["dir"].y))
 		raio["ate"] = _ate(raio, _mira.raio(raio["origem"], raio["dir"], Encaixe.ALCANCE))
 	if not alvo.is_empty():
 		var centro := Vector3(alvo["bloco"]) + Vector3.ONE * 0.5

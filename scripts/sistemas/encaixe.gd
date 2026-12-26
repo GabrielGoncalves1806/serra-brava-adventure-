@@ -15,7 +15,7 @@ static func achar(id: StringName, giro: int, raio: Dictionary, de: Vector3, obra
 	var origem: Vector3 = raio["origem"]
 	var dir: Vector3 = raio["dir"]
 	var ate: float = raio["ate"]
-	var ponto := origem + dir * minf(ate, 6.0)
+	var ponto := origem + dir * minf(ate, 7.0)
 	var adiante := ponto + Vector3(dir.x, 0, dir.z).normalized() * 0.8
 	var melhor := {}
 	var nota := INF
