@@ -548,3 +548,16 @@ Fazer:
 Pronto quando: os testes passam, a partida antiga abre igual menos o carvão, e na foto com tocha dá pra dizer qual é qual sem ler nada.
 Na mão: entre numa caverna só com a picareta primitiva e saia com carvão.
 Não fazer: carvão fora da caverna.
+
+## L36 Jornada e dica da fornalha
+A jornada e as descrições ainda contam a fornalha de antes: lingote feito na lista, e energia em qualquer uma.
+Ler: CONTRATOS §Progressao.
+Teste: `tests/test_dica_da_fornalha.gd`
+Pode mexer: `data/objetivos.json`, `data/receitas.json`, `scripts/ui/dicas.gd`, `scripts/ui/mochila.gd`
+Fazer:
+- O objetivo do cobre diz onde vai o minério e onde vai a madeira ou o carvão. O da produção elétrica fala do kit. As condições não mudam: quem já fez continua com feito.
+- Dica com fornalha no chão e minério na mochila, até o primeiro lingote.
+- Na mochila, madeira e carvão dizem que queimam, e quanto valem.
+Pronto quando: o teste passa.
+Na mão: comece uma partida e vá até o primeiro lingote só com o que a tela diz.
+Não fazer: objetivo novo.
