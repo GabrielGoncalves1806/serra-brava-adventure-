@@ -62,10 +62,10 @@ func test_a_lista_cresce_com_o_que_ele_pega() -> bool:
 	_pega(&"cipo")
 	certo.append(_sabe() == ["tocha"])
 	_pega(&"pedra")
-	certo.append(_sabe() == ["enxada", "fornalha", "lanca", "machado1", "picareta1", "tocha"])
+	certo.append(_sabe() == ["enxada", "flecha", "fornalha", "lanca", "machado1", "picareta1", "tocha"])
 	_pega(&"madeira")
 	var com_madeira := _sabe()
-	certo.append(com_madeira.has("fogueira") and com_madeira.has("mesa_pedreiro") and com_madeira.has("picareta2") and com_madeira.size() <= 15)
+	certo.append(com_madeira.has("fogueira") and com_madeira.has("mesa_pedreiro") and com_madeira.has("picareta2") and com_madeira.has("arco") and com_madeira.size() <= 16)
 	certo.append(not com_madeira.has("parede") and not com_madeira.has("machado3") and not com_madeira.has("casaco"))
 	_pega(&"mesa_pedreiro")
 	certo.append(_sabe().has("bloco_tabua") and _sabe().has("telha") and _sabe().has("porta") and not _sabe().has("escada_tabua"))  # o corte aparece com o bloco na mão
@@ -86,7 +86,7 @@ func test_avisa_curto_uma_vez_e_depois_do_mais_tres() -> bool:
 	_pega(&"pedra")
 	Eventos.aviso.emit("+1 Pedra")
 	await Engine.get_main_loop().process_frame
-	var certo := [avisos.size() == 2 and avisos[0] == "+1 Pedra" and avisos[-1].begins_with("Receitas novas: ") and avisos[-1].ends_with(" e mais 4")]
+	var certo := [avisos.size() == 2 and avisos[0] == "+1 Pedra" and avisos[-1].begins_with("Receitas novas: ") and avisos[-1].ends_with(" e mais 5")]
 	_pega(&"pedra", 5)
 	await Engine.get_main_loop().process_frame
 	certo.append(avisos.size() == 2)
