@@ -1287,3 +1287,13 @@ Fazer:
 Pronto quando: o teste passa: ele bate, luta e defende, e compara com o que a ficha diz.
 Na mão: abra a mochila, o baú, a Oficina e a jornada com cada jeito de jogar.
 Não fazer: marca no ícone (L91), número na luta (L92), mudar dano, ritmo ou alcance.
+
+## L91 A marca do nível no desenho
+Ler: CONTRATOS §Ficha.
+Teste: `tests/test_marca_de_nivel.gd`
+Pode mexer: `scripts/ui/marca_de_nivel.gd`, `scripts/itens/ficha.gd`, `scripts/ui/slot.gd`, `scripts/ui/item_no_mouse.gd`, `scripts/ui/cartao_receita.gd`, `scripts/ui/ficha_do_no.gd`, `scripts/ui/arvore.gd`, `scripts/ui/ficha_do_item.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Picareta, machado, espada e escudo levam uma plaquinha dourada com o nível no canto do desenho: na barra, na mochila, no baú, na ponta do mouse, na Oficina e na jornada. O nível é o `tier` do item.
+- O que não tem degrau (lança, enxada, material) não leva, nem desenho pequeno demais.
+- A ficha escreve "Nível 4", pra plaquinha se explicar.
+Pronto quando: o teste passa, e nas fotos a plaquinha não tapa a ferramenta.
