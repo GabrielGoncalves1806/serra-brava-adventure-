@@ -1233,3 +1233,10 @@ Fazer:
 - O texto de quantas receitas faltam não sobra na memória de quem nunca abre a mochila.
 - O quadro troca a tecla pelo botão quando a pessoa pega o controle.
 Pronto quando: o teste passa.
+
+## L86 A trava reparte os testes pelo peso
+Com os testes da árvore, a divisão por ordem alfabética juntou os demorados: uma parte levava 124 s e outra 66, e o limite é 120.
+Pode mexer: `tests/rodar_testes.gd`
+Fazer:
+- Os 32 mais demorados entram primeiro na divisão, indo e voltando pelas partes. Cada arquivo continua rodando uma vez só.
+Pronto quando: as oito partes juntas rodam os mesmos testes de antes, e nenhuma passa de uns 110 s.
