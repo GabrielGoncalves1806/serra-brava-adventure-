@@ -1,6 +1,6 @@
 extends RefCounted
 class_name Emendas
-# O que muda de forma conforme a vizinha: cerca, esteira e calha. Só desenho.
+# O que muda de forma conforme a vizinha: cerca, porta, esteira e calha. Só desenho.
 
 const LADOS := Construcao.LADOS
 
@@ -14,6 +14,9 @@ static func refazer(obras: Construcao, p: Vector3i) -> void:
 			match e.tipo:
 				"cerca":
 					e.ligar_cerca(LADOS.filter(func(l: Vector3i) -> bool: return _tipo(obras, e.celula + l) == "cerca"))
+				"porta":  # duas lado a lado: cada uma prende no seu canto
+					var pra := Vector3i((Basis(Vector3.UP, e.giro * PI / 2.0) * Vector3.RIGHT).round())
+					(e as Porta).virar(_tipo(obras, e.celula - pra) == "porta" and _tipo(obras, e.celula + pra) != "porta")
 				"esteira":
 					e.curvar(_curva(obras, e))
 				"calha":

@@ -391,5 +391,45 @@
   "escada_barro": {
     "n": "Escada de barro",
     "place": 1
+  },
+  "tabua_lisa": {
+    "n": "Tábua lisa",
+    "place": 1
+  },
+  "bloco_tronco": {
+    "n": "Bloco de tronco",
+    "place": 1
+  },
+  "vidro": {
+    "n": "Vidro",
+    "place": 1
+  },
+  "janela": {
+    "n": "Janela",
+    "place": 1
+  },
+  "porta": {
+    "n": "Porta",
+    "place": 1
+  },
+  "pilar_madeira": {
+    "n": "Pilar de madeira",
+    "place": 1
+  },
+  "pilar_pedra": {
+    "n": "Pilar de pedra",
+    "place": 1
+  },
+  "viga": {
+    "n": "Viga de madeira",
+    "place": 1
+  },
+  "arco_tijolo": {
+    "n": "Arco de tijolo",
+    "place": 1
+  },
+  "arco_barro": {
+    "n": "Arco de barro",
+    "place": 1
   }
 }

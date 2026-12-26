@@ -24,7 +24,7 @@ const MATERIAL := {
 	"meia_arvore": "madeira", "meia_mata": "madeira", "meia_pinheiro": "madeira", "meia_brejo": "madeira", "meia_arbusto": "folha",
 	"arbusto": "folha", "arvore": "madeira", "cerca": "madeira", "oficina": "madeira", "fornalha": "pedra", "fornalha_eletrica": "pedra", "fogueira": "pedra", "canteiro": "terra",
 	"roda_agua": "madeira", "poste": "madeira", "serraria": "madeira", "bau": "madeira", "cama": "madeira", "calha": "madeira",
-	"mesa_pedreiro": "madeira", "fundacao": "pedra", "piso": "madeira", "piso_escada": "madeira", "parede": "madeira", "parede_porta": "madeira", "parede_janela": "madeira", "telhado": "madeira",
+	"mesa_pedreiro": "madeira", "fundacao": "pedra", "piso": "madeira", "piso_escada": "madeira", "parede": "madeira", "parede_porta": "madeira", "porta": "madeira", "parede_janela": "madeira", "telhado": "madeira",
 	"gerador": "metal", "bomba": "metal", "esteira": "metal",
 	"veio_cobre": "metal", "veio_estanho": "metal", "veio_ferro": "metal", "veio_carvao": "pedra",
 	"tocha": "madeira", "lampiao": "metal", "cristal_luz": "metal",
@@ -197,7 +197,7 @@ func _pisar(j: Jogador) -> void:
 
 func _som_do_pe(j: Jogador) -> void:
 	var pe := Vector3i((j.corpo.position + Vector3(0, 0.1, 0)).floor())
-	var chao := "pedra" if Formas.de_obra(Jogo.mundo.bloco(pe)) or Jogo.mundo.bloco(pe + Vector3i.DOWN) in [Mundo.Bloco.PEDRA, Mundo.Bloco.TABUA, Mundo.Bloco.LISA, Mundo.Bloco.TIJOLO, Mundo.Bloco.BARRO] or Jogo.mundo.ocupados.get(pe + Vector3i.DOWN) is Peca else "grama"
+	var chao := "pedra" if Formas.de_obra(Jogo.mundo.bloco(pe)) or Jogo.mundo.bloco(pe + Vector3i.DOWN) in [Mundo.Bloco.PEDRA, Mundo.Bloco.TABUA, Mundo.Bloco.LISA, Mundo.Bloco.TRONCO, Mundo.Bloco.TIJOLO, Mundo.Bloco.BARRO] or Jogo.mundo.ocupados.get(pe + Vector3i.DOWN) is Peca else "grama"
 	tocar("passo_" + ("agua" if Jogo.mundo.bloco(pe) == Mundo.Bloco.AGUA else chao), j.corpo.position)
 
 # O barulho da água vem do pedaço de rio, mar ou corrente mais perto. O rio não se ouve de dentro da terra; a corrente, sim.

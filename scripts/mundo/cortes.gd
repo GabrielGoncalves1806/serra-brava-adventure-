@@ -21,7 +21,10 @@ static func jeito(id: int) -> int:
 static func material(id: int) -> int:
 	return DE_QUE[mini((id - Formas.CORTE) / 16, DE_QUE.size() - 1)]
 
-static func caixas(id: int) -> Array[AABB]:
+static func caixas(v: PackedByteArray) -> Array[AABB]:
+	return de_um(v[13])
+
+static func de_um(id: int) -> Array[AABB]:
 	var j := jeito(id)
 	if not _caixas.has(j):
 		var alta := j == 1 or j >= VIRADA
@@ -44,7 +47,7 @@ static func molde(v: PackedByteArray) -> Molde:
 
 static func _fazer(id: int, some: Array) -> Molde:
 	var m := Molde.new()
-	var todas := caixas(id)
+	var todas := de_um(id)
 	var de := material(id)
 	for q in todas:
 		for k in 6:

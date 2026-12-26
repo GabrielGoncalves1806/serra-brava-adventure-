@@ -38,6 +38,8 @@ static func _segue(blocos: PackedByteArray, i: int, pra: int, frente: int, id: i
 	if MalhaChunk._tapa(_em(blocos, i + pra + frente)):
 		return false
 	var la := _em(blocos, i + pra)
+	if la in [Formas.ARCO, Formas.ARCO + 1]:  # o arco é parede
+		return Formas.material(la) == id
 	return la == id or la == Formas.TELHA and _em(blocos, i + pra - MalhaChunk.CAMADA) == id and Telhas.empena(Formas.volta(blocos, i + pra), _LADO_DA_TELHA[frente])
 
 # As peças da face k (de lado) do bloco p, que está no índice i da janela.

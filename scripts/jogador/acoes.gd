@@ -13,7 +13,8 @@ const BLOCOS := {
 	Mundo.Bloco.NEVE: ["neve", &"", 0],  # derrete na mão
 	Mundo.Bloco.LAMA: ["terra", &"terra", 1],
 	Mundo.Bloco.TABUA: ["tabua", &"bloco_tabua", 1],
-	Mundo.Bloco.LISA: ["tabua", &"bloco_tabua", 1],
+	Mundo.Bloco.LISA: ["tabua", &"tabua_lisa", 1],
+	Mundo.Bloco.TRONCO: ["tabua", &"bloco_tronco", 1],
 	Mundo.Bloco.TIJOLO: ["tijolo", &"tijolo_pedra", 1],
 	Mundo.Bloco.BARRO: ["tijolo", &"tijolo_barro", 1],
 	Mundo.Bloco.COBRE: ["cobre", &"cobre", 3],
@@ -23,7 +24,9 @@ const BLOCOS := {
 }
 
 # O que se coloca solto, e o bloco que vira.
-const SOLTOS := {&"terra": Mundo.Bloco.TERRA, &"bloco_tabua": Mundo.Bloco.TABUA, &"pedra": Mundo.Bloco.PEDRA, &"tijolo_pedra": Mundo.Bloco.TIJOLO, &"tijolo_barro": Mundo.Bloco.BARRO, &"telha": Formas.TELHA,
+const SOLTOS := {&"terra": Mundo.Bloco.TERRA, &"bloco_tabua": Mundo.Bloco.TABUA, &"pedra": Mundo.Bloco.PEDRA, &"tijolo_pedra": Mundo.Bloco.TIJOLO, &"tijolo_barro": Mundo.Bloco.BARRO, &"telha": Formas.TELHA, &"tabua_lisa": Mundo.Bloco.LISA,
+	&"bloco_tronco": Mundo.Bloco.TRONCO, &"vidro": Formas.VIDRO, &"janela": Formas.JANELA, &"pilar_madeira": Formas.PILAR, &"pilar_pedra": Formas.COLUNA,
+	&"viga": Formas.VIGA, &"arco_tijolo": Formas.ARCO, &"arco_barro": Formas.ARCO + 1,
 	# os cortes, na ordem de Cortes.DE_QUE; o número final sai de como se coloca
 	&"meio_tabua": Formas.CORTE, &"escada_tabua": Formas.CORTE + 2, &"meio_pedra": Formas.CORTE + 16, &"escada_pedra": Formas.CORTE + 18,
 	&"meio_tijolo": Formas.CORTE + 32, &"escada_tijolo": Formas.CORTE + 34, &"meio_barro": Formas.CORTE + 48, &"escada_barro": Formas.CORTE + 50}
@@ -110,7 +113,7 @@ func _golpear_bloco(p: Vector3i, face: Vector3i, item: StringName) -> String:
 
 static func _som(id: int) -> String:
 	id = Formas.material(id)
-	if id in [Mundo.Bloco.TABUA, Mundo.Bloco.LISA]:
+	if id in [Mundo.Bloco.TABUA, Mundo.Bloco.LISA, Mundo.Bloco.TRONCO]:
 		return "madeira"
 	var macio := id <= Mundo.Bloco.TERRA or id in [Mundo.Bloco.NEVE, Mundo.Bloco.LAMA]
 	return "pedra" if id in [Mundo.Bloco.PEDRA, Mundo.Bloco.RUINA, Mundo.Bloco.TIJOLO, Mundo.Bloco.BARRO, Mundo.Bloco.CARVAO] else ("terra" if macio else "metal")
@@ -161,6 +164,10 @@ func destino(mirado: Vector3i, face: Vector3i, item: StringName, jeito: int, na_
 	var bloco: int = SOLTOS[item]
 	if bloco == Formas.TELHA:
 		return {"p": p if na_fila else Telhas.proxima(mundo, mirado, face, jeito), "bloco": bloco}
+	if bloco == Formas.JANELA:
+		return {"p": p, "bloco": bloco + (Vidraca.rua(mundo, p, jeito) if not na_fila or Formas.base(mundo.bloco(mirado)) != bloco else mundo.bloco(mirado) - bloco)}
+	if bloco == Formas.VIGA:  # sai da face em que se clica; no chão e no teto, vai pra onde se olha
+		return {"p": p, "bloco": mundo.bloco(mirado) if na_fila and Formas.base(mundo.bloco(mirado)) == bloco else bloco + int(face.z != 0 or face.y != 0 and jeito >= 2)}
 	if Formas.base(jeito) == bloco:
 		bloco = jeito
 	var ja := mundo.bloco(mirado)

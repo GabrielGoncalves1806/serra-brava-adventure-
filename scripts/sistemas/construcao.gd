@@ -38,6 +38,10 @@ static func conhece(id: StringName) -> bool:
 func encaixe(id: StringName, mirada: Vector3i, dir: int, de: Vector3, face := Vector3i.UP) -> Dictionary:
 	if id == &"fundacao":
 		return Encaixe.solta(mirada, de, _mundo)
+	if id == &"porta":  # atravessada no vão; solta, de frente pra quem põe
+		var no_x := LADOS.slice(0, 2).filter(func(d: Vector3i) -> bool: return _mundo.solido(mirada + d) or em(mirada + d) is Porta).size()
+		var no_z := LADOS.slice(2).filter(func(d: Vector3i) -> bool: return _mundo.solido(mirada + d) or em(mirada + d) is Porta).size()
+		return {"p": mirada, "dir": int(no_z > no_x or no_z == no_x and absf(de.x - mirada.x - 0.5) > absf(de.z - mirada.z - 0.5))}
 	if Estrutura.ESTRUTURAS[String(id)].has("parede"):
 		return {"p": mirada, "dir": 4 + LADOS.find(-face) if face.y == 0 else 0}
 	if Estrutura.ESTRUTURAS[String(id)].has("na_agua"):
@@ -118,7 +122,7 @@ func achado(id: StringName, p: Vector3i, dir: int) -> void:
 	_erguer(id, p, dir)
 
 func _erguer(id: StringName, p: Vector3i, dir: int) -> void:
-	var e := Peca.new() if Peca.e_peca(id) else Estrutura.new()
+	var e: Estrutura = Peca.new() if Peca.e_peca(id) else (Porta.new() if id == &"porta" else Estrutura.new())
 	e.giro = dir
 	e.configurar(String(id), p)
 	if e is Peca:
@@ -294,7 +298,7 @@ func salvar() -> Dictionary:
 	var lista: Array = []
 	for e: Estrutura in _vivas.values():
 		lista.append([e.tipo, e.celula.x, e.celula.y, e.celula.z, e.giro, e.cultura, e.plantado_em])
-		if e is Peca and e.aberta:
+		if e.get("aberta") == true:
 			lista[-1].append(true)
 	return {"lista": lista}
 
@@ -311,4 +315,4 @@ func carregar(d: Dictionary) -> void:
 			if c.size() > 5 and c[5] != "":
 				em(Vector3i(int(c[1]), int(c[2]), int(c[3]))).plantar(c[5], float(c[6]))
 			if c.size() > 7 and c[7]:
-				(no_canto(Vector3i(int(c[1]), int(c[2]), int(c[3]))) as Peca).aberta = true
+				no_canto(Vector3i(int(c[1]), int(c[2]), int(c[3]))).set("aberta", true)

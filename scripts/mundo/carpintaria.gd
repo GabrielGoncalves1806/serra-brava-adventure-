@@ -105,6 +105,20 @@ static func folha() -> Molde:
 		_prontos["folha"] = m
 	return _prontos["folha"]
 
+# O caixilho do vão da porta de bloco, no meio da parede.
+static func molde_do_batente() -> Molde:
+	return guardado("batente", func() -> Molde:
+		var m := Molde.new()
+		for x: float in [-0.475, 0.475]:
+			m.caixa(Vector3(x, 1.0, 0), Vector3(0.05, 2.0, 0.24), Color(VIGA[1]))
+		m.caixa(Vector3(0, 1.975, 0), Vector3(0.9, 0.05, 0.24), Color(VIGA[1]))
+		return m)
+
+static func batente() -> ArrayMesh:
+	if not _prontos.has("malha do batente"):
+		_prontos["malha do batente"] = molde_do_batente().malha()
+	return _prontos["malha do batente"]
+
 static func malha_da_folha() -> ArrayMesh:
 	if not _prontos.has("malha da folha"):
 		_prontos["malha da folha"] = folha().malha()
@@ -200,7 +214,7 @@ static func _pro_lado(d: Vector3i) -> Basis:
 
 # O que se desenha aqui, e não na Bigorna.
 static func desenha(id: StringName) -> bool:
-	return id in [&"mesa_pedreiro", &"bloco_tabua", &"tijolo_pedra"] or Peca.e_peca(id) or Amostra.tem(id)
+	return id in [&"mesa_pedreiro", &"tijolo_pedra"] or Peca.e_peca(id) or Amostra.tem(id)
 
 # Tampo de pedra em cima de cavalete, com uma pedra meio talhada, a marreta e a talhadeira.
 static func _mesa() -> Molde:
@@ -222,13 +236,9 @@ static func _mesa() -> Molde:
 	m.caixa(Vector3(-0.1, 0.775, 0.24), Vector3(0.26, 0.04, 0.05), Color(FERRO), Basis(Vector3.UP, -0.3))
 	return m
 
-# O bloco solto na mão e no ícone: quatro tábuas empilhadas, ou duas fiadas de tijolo desencontradas.
-static func _bloco(id: StringName) -> Molde:
+# O tijolo de pedra na mão e no ícone: duas fiadas desencontradas.
+static func _tijolo() -> Molde:
 	var m := Molde.new()
-	if id == &"bloco_tabua":
-		for k in 4:
-			m.caixa(Vector3(0, 0.125 + k * 0.25, 0), Vector3(1.0 if k % 2 == 0 else 0.96, 0.24, 1.0 if k % 2 == 0 else 0.96), Color(CHAO[k]))
-		return m
 	m.caixa(Vector3(0, 0.5, 0), Vector3(0.94, 0.98, 0.94), Color(PEDRA[4]).darkened(0.25))
 	for k in 2:
 		var y := 0.25 + k * 0.5
@@ -242,7 +252,7 @@ static func solta(id: StringName) -> ArrayMesh:
 	var chave := "solta " + id
 	if not _prontos.has(chave):
 		if not Peca.e_peca(id):
-			_prontos[chave] = (_mesa() if id == &"mesa_pedreiro" else (Amostra.molde(id) if Amostra.tem(id) else _bloco(id))).malha()
+			_prontos[chave] = (_mesa() if id == &"mesa_pedreiro" else (Amostra.molde(id) if Amostra.tem(id) else _tijolo())).malha()
 			return _prontos[chave]
 		var m := Molde.new()
 		var meio := Transform3D(Basis(), Vector3(-2, 0, 0 if Peca.forma(id) == "parede" else -2))

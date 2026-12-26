@@ -49,7 +49,9 @@ De 14 em diante as camadas são: 14 lisa (viga e cantaria), 15 tijolo de barro, 
     static func material(id: int) -> int                         # o bloco de que ela é feita: dureza, lasca, som, mapa
     static func base(id: int) -> int                             # sem o jeito em que foi posto: o que está em `Acoes.SOLTOS`
     static func escolher(de: int, alvo, raio) -> int             # em que jeito o bloco `de` entra, pela face e pela altura da mira
-`Cortes` (`mundo/cortes.gd`; `tests/test_cortes.gd` segura): meio bloco e escada, 16 números por material a partir de `CORTE`; material novo = uma linha em `DE_QUE`, o item em `Acoes.SOLTOS` e a cor em `Amostra` (`mundo/amostra.gd`, o desenho na mão e no ícone). `Acoes.quebra(id)` diz a dureza e o que qualquer bloco solta.
+Quem desenha e diz as caixas de cada número é `Formas._quem(id)`: uma classe estática com `molde(v)` e `caixas(v)`. São `Telhas`, `Vidraca` (`VIDRO`; `JANELA` mais o lado da rua), `Esteios` (`PILAR`, `COLUNA`; `VIGA` no x, mais 1 no z), `Arcos` (`ARCO` de pedra, mais 1 de barro) e `Cortes`. O bloco de tronco enche a célula, e o lado dele quem desenha é `Toras`.
+`Porta` (`sistemas/porta.gd`, extends Estrutura) é a de bloco, 1 × 2: `aberta` vai no save, e `Emendas` faz o par de duas folhas.
+`Cortes` (`mundo/cortes.gd`; `tests/test_cortes.gd` segura): meio bloco e escada, 16 números por material a partir de `CORTE`; material novo = uma linha em `DE_QUE`, o item em `Acoes.SOLTOS` e as cores em `Amostra` (`mundo/amostra.gd`, o desenho na mão e no ícone). `Acoes.quebra(id)` diz a dureza e o que qualquer bloco solta.
 A forma da telha nunca vai pro save: sai da vizinhança. `Mundo.solido` e `Mundo.barra` respondem pela célula toda; pra saber num ponto, `Mundo.cheio(p: Vector3)`; pra apoiar móvel ou pregar tocha, `Mundo.apoia(c)`.
 `MalhaChunk._tapa(id)`: enche a célula e esconde a face do vizinho?
 

@@ -60,6 +60,8 @@ static func _cor_bloco(id: int, normal: Vector3) -> Color:
 			return Color("#b98a55")
 		Mundo.Bloco.TIJOLO:
 			return Color("#969ba2")
+		Mundo.Bloco.TRONCO:
+			return Color("#7a5133")
 		Mundo.Bloco.BARRO:
 			return Color("#a85c44")
 		Mundo.Bloco.CARVAO:
@@ -131,6 +133,9 @@ static func faces(blocos: PackedByteArray, c: Vector3i, tetos: PackedByteArray, 
 					var qual := malha
 					if funda != null and not fora and tetos[(i + VIZINHO[k]) % CAMADA] - (y + 1) >= Mundo.ESCURO:
 						qual = funda
+					if id == Mundo.Bloco.TRONCO and k > 1:
+						Toras.por(qual, blocos, i, p, k)
+						continue
 					qual.face(Vector3(p), Vector3.ONE, f, cor)
 					if cristais:
 						Cristais.por(qual, blocos, i, p, k, id)
@@ -156,6 +161,9 @@ static func um(mundo: Mundo, p: Vector3i, id: int) -> Malha:
 		return malha
 	for k in 6:
 		if not _tapa(blocos[i + VIZINHO[k]]):
+			if id == Mundo.Bloco.TRONCO and k > 1:
+				Toras.por(malha, blocos, i, p, k)
+				continue
 			malha.face(Vector3(p), Vector3.ONE, FACES[k], _cor_bloco(id, FACES[k]["normal"]))
 			if k > 1 and Vigamento.tem(id):
 				Vigamento.por(malha, blocos, i, p, k, id)

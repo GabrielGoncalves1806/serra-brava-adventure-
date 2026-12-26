@@ -6,20 +6,54 @@ const BARRO := ["#a5573f", "#96492f", "#b3654b", "#9d5038"]
 const BRUTA := ["#9aa0a6", "#8d939a", "#a5aaaf"]
 
 static func tem(id: StringName) -> bool:
-	return Acoes.SOLTOS.get(id, 0) >= Formas.CORTE or id in [&"tijolo_barro", &"telha"]
+	return id == &"porta" or Acoes.SOLTOS.has(id) and id not in [&"terra", &"pedra", &"tijolo_pedra"]
 
 static func molde(id: StringName) -> Molde:
-	var bloco: int = Acoes.SOLTOS[id]
 	var m := Molde.new()
+	var no_meio := Transform3D(Basis(), Vector3(-0.5, 0, -0.5))
+	if id == &"porta":
+		m.somar(Carpintaria.molde_do_batente())
+		m.somar(Carpintaria.folha(), Transform3D(Basis.from_scale(Vector3(Porta.LARGA, 0.96, 1)), Vector3(-Porta.LARGA / 2.0, 0, 0)))
+		return m
+	var bloco: int = Acoes.SOLTOS[id]
 	if bloco == Formas.TELHA:
 		_telhinha(m)
-		return m
-	var n := 0
-	var inteiro: Array[AABB] = [AABB(Vector3.ZERO, Vector3.ONE)]
-	for q in Cortes.caixas(bloco) if bloco >= Formas.CORTE else inteiro:
-		n += 1
-		_fiadas(m, AABB(q.position - Vector3(0.5, 0, 0.5), q.size), Formas.material(bloco), n)
+	elif bloco == Mundo.Bloco.TABUA:
+		_emoldurado(m, no_meio)
+	elif bloco == Mundo.Bloco.TRONCO:
+		_duas_toras(m, no_meio)
+	elif bloco in [Formas.VIDRO, Formas.JANELA]:  # na mão ele é azulado: sem parede atrás, só o reflexo não diz que é vidro
+		m.caixa(Vector3(0, 0.5, 0), Vector3(0.9, 0.9, 0.02), Color("#a9d3e6"))
+		m.somar(Vidraca._fazer(bloco + 2 if bloco == Formas.JANELA else bloco, [0, 1], [true, true], true, true, 0.52), no_meio)
+	elif bloco >= Formas.DE and bloco < Formas.CORTE:
+		m.somar(Formas.molde(_sozinho(bloco)), no_meio)
+	else:
+		var inteiro: Array[AABB] = [AABB(Vector3.ZERO, Vector3.ONE)]
+		var n := 0
+		for q in Cortes.de_um(bloco) if bloco >= Formas.CORTE else inteiro:
+			n += 1
+			_fiadas(m, AABB(q.position - Vector3(0.5, 0, 0.5), q.size), Mundo.Bloco.TABUA if bloco == Mundo.Bloco.LISA else Formas.material(bloco), n)
 	return m
+
+static func _sozinho(bloco: int) -> PackedByteArray:
+	var v := PackedByteArray()
+	v.resize(27)
+	v[13] = bloco
+	return v
+
+# A tábua que vira parede: clara, com a viga em volta.
+static func _emoldurado(m: Molde, onde: Transform3D) -> void:
+	m.caixa(Vector3(0, 0.5, 0), Vector3.ONE, MalhaChunk._cor_bloco(Mundo.Bloco.TABUA, Vector3.RIGHT))
+	m.caixa(Vector3(0, 0.99, 0), Vector3(0.999, 0.03, 0.999), Color(Carpintaria.CHAO[2]))
+	for k in range(2, 6):
+		for e: int in [1, -1]:
+			m.somar(Vigamento._deitada([Mundo.Bloco.TABUA, k, e, Vigamento.ACABA * 4, 0]), onde)
+			m.somar(Vigamento._em_pe([Mundo.Bloco.TABUA, k, e * 2, 14, 0]), onde)
+
+static func _duas_toras(m: Molde, onde: Transform3D) -> void:
+	for k in range(2, 6):
+		m.somar(Toras._cortada(k) if k < 4 else Toras._fazer(k, 0, 3, 0), onde)
+	m.quadro(Vector3(-0.5, 1, -0.5), Vector3(0.5, 1, -0.5), Vector3(0.5, 1, 0.5), Vector3(-0.5, 1, 0.5), Color(Toras.CASCA[2]))
 
 # Uma caixa cheia de tábuas deitadas, ou de fiadas de pedra desencontradas.
 static func _fiadas(m: Molde, q: AABB, de: int, sorte: int) -> void:
@@ -49,10 +83,10 @@ static func _fiadas(m: Molde, q: AABB, de: int, sorte: int) -> void:
 static func _telhinha(m: Molde) -> void:
 	for x: float in [-0.3, 0.3]:
 		m.viga(Vector3(x, 0.05, 0.48), Vector3(x, 0.86, -0.44), 0.1, 0.12, Color(Carpintaria.VIGA[0]))
-	var giro := Basis(Vector3.RIGHT, -atan2(0.81, 0.92))
+	var giro := Basis(Vector3.RIGHT, atan2(0.81, 0.92))
 	for f in 4:
 		for n in 3:
 			var folga := 0.17 if f % 2 == 1 else 0.0
 			var de := maxf(-0.5, -0.5 + n * 0.34 - folga)
 			var ate := minf(0.5, -0.5 + (n + 1) * 0.34 - folga) if n < 2 else 0.5
-			m.caixa(Vector3((de + ate) / 2.0, 0.17 + f * 0.21, 0.42 - f * 0.235), Vector3(ate - de - 0.015, 0.07, 0.36), Color(Telhado.TELHA[(f * 2 + n) % 5]), giro * Basis(Vector3.RIGHT, 0.12))
+			m.caixa(Vector3((de + ate) / 2.0, 0.17 + f * 0.21, 0.42 - f * 0.235), Vector3(ate - de - 0.015, 0.07, 0.36), Color(Telhado.TELHA[(f * 2 + n) % 5]), giro * Basis(Vector3.RIGHT, -0.12))

@@ -4,23 +4,31 @@ class_name Formas
 
 const DE := 64
 const TELHA := 64
+const VIDRO := 65
+const JANELA := 66  # até 69: mais o lado de Telhas.LADOS pra onde fica a rua, onde vão as folhas de madeira
+const PILAR := 70   # de madeira
+const COLUNA := 71  # de pedra
+const VIGA := 72    # ao longo do x; 73, do z
+const ARCO := 74    # de tijolo de pedra; 75, de barro
 const CORTE := 80  # daqui pra cima, meio bloco e escada: ver Cortes
 
 # De que ele é feito: quem diz a dureza, a lasca, o som e a cor no mapa.
 static func material(id: int) -> int:
 	if id < DE:
 		return id
-	return Mundo.Bloco.TABUA if id < CORTE else Cortes.material(id)
+	if id >= CORTE:
+		return Cortes.material(id)
+	return {COLUNA: Mundo.Bloco.TIJOLO, ARCO: Mundo.Bloco.TIJOLO, ARCO + 1: Mundo.Bloco.BARRO}.get(id, Mundo.Bloco.TABUA)
 
 # O número sem o jeito em que foi posto: é o que está em Acoes.SOLTOS.
 static func base(id: int) -> int:
 	if id < CORTE:
-		return id
+		return JANELA if id >= JANELA and id < PILAR else (VIGA if id == VIGA + 1 else id)
 	return id - Cortes.jeito(id) + (0 if Cortes.jeito(id) < Cortes.ESCADA else Cortes.ESCADA)
 
 # Em que jeito o bloco `de` entra no mundo, pela face mirada e por onde o raio bate nela.
 static func escolher(de: int, alvo: Dictionary, raio: Dictionary) -> int:
-	if de == TELHA:
+	if de in [TELHA, JANELA, VIGA]:  # estas ainda olham em volta: ver Acoes.destino
 		return Cortes.lado(raio["dir"])
 	if de < CORTE:
 		return de
@@ -61,10 +69,18 @@ static func volta_no_mundo(mundo: Mundo, p: Vector3i) -> PackedByteArray:
 	return v
 
 static func molde(v: PackedByteArray) -> Molde:
-	return Cortes.molde(v) if v[13] >= CORTE else Telhas.molde(v)
+	return _quem(v[13]).molde(v)
+
+# Quem sabe a forma deste número.
+static func _quem(id: int) -> GDScript:
+	if id >= CORTE:
+		return Cortes
+	if id == TELHA:
+		return Telhas
+	if id < PILAR:
+		return Vidraca
+	return Esteios if id < ARCO else Arcos
 
 # A partir do canto da célula.
 static func caixas(mundo: Mundo, p: Vector3i) -> Array[AABB]:
-	if mundo.bloco(p) >= CORTE:
-		return Cortes.caixas(mundo.bloco(p))
-	return Telhas.caixas(volta_no_mundo(mundo, p))
+	return _quem(mundo.bloco(p)).caixas(volta_no_mundo(mundo, p))

@@ -42,6 +42,7 @@ const ESTRUTURAS := {
 	"parede_porta": {"nome": "parede com porta", "vida": 8, "base": Vector3i(3, 3, 1), "ferramenta": "axe", "solta": {"parede_porta": 1}, "caixa": Vector3(3, 3, 1), "casa": "parede"},
 	"parede_janela": {"nome": "parede com janela", "vida": 8, "base": Vector3i(3, 3, 1), "ferramenta": "axe", "solta": {"parede_janela": 1}, "caixa": Vector3(3, 3, 1), "casa": "parede"},
 	"telhado": {"nome": "telhado", "vida": 8, "base": Vector3i(3, 1, 3), "ferramenta": "axe", "solta": {"telhado": 1}, "caixa": Vector3(3, 2, 3), "casa": "modulo"},
+	"porta": {"nome": "porta", "vida": 6, "base": Vector3i(1, 2, 1), "ferramenta": "axe", "solta": {"porta": 1}, "caixa": Vector3(1, 2, .2)},
 	"canteiro": {"nome": "canteiro", "vida": 3, "ferramenta": "hoe", "solta": {}, "caixa": Vector3(1, .3, 1)},
 }
 
