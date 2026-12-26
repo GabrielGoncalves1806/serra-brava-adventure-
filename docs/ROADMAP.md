@@ -173,6 +173,7 @@ O que está decidido está na tabela "Decisões do dono". O que vem com "sugest�
 **Em aberto (24/12/2026):** vai ter um final, mas ainda não se sabe se é o portal, um boss ou outra coisa. O dono planeja depois, junto com magia. Não preparar nada de portal até lá.
 - [ ] Portal e escolha.
 - [ ] Desempenho em PC fraco (novo): só foi medido num M4.
+- [x] (W29, W30) A capa do menu e o nome desenhado (pedido dele em 26/12/2026: "deixa essa capa mais interessante, mais legal o nome mais estilizado"). Três lutas com o ogro, manhã, fim de tarde e noite, que ele escolheu ver alternando, e o Valbrava feito do próprio lugar: vale com o sol, picos com neve, barrancos com janela acesa. Ao abrir o jogo aparece o logo, não mais o do Godot; os créditos do motor estão em `CREDITOS.md`. **Falta ver no celular dele.**
 - [ ] Exportar pra Windows, Linux e macOS.
 
 ## Decisões do dono
