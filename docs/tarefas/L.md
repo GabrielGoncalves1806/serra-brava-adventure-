@@ -245,3 +245,18 @@ Fazer:
 Pronto quando: o teste passa e, na foto de 1600 × 720, nada tapa nada nos dois modos de toque.
 Na mão: ande, gire, entre numa caverna; arrume o minimapa no editor; desligue nas opções.
 Não fazer: tela do mapa, facho, bicho no minimapa.
+
+## L16 A tela do mapa e os marcadores
+Ler: CONTRATOS §Mapa, §Toque, §Teclas.
+Teste: `tests/test_tela_mapa.gd`
+Pode mexer: `scripts/ui/tela_mapa.gd`, `scripts/ui/ficha_marcador.gd`, `scripts/ui/minimapa.gd`, `scripts/ui/desenho_mapa.gd`, `scripts/ui/mochila.gd`, `scripts/nucleo/principal.gd`, `scripts/nucleo/controle.gd`
+Fazer:
+- Abre com M, tocando no minimapa, com o direcional pra esquerda no controle (na visão de cima ele já gira, então lá não) e pelo botão "Mapa" da mochila, que serve pra todos. Fecha com M, Esc, B e "Fechar". Para o jogo, como a mochila.
+- Arrasta pra andar, roda ou pinça pra aproximar, e botões de mais e de menos. "Onde estou" volta pro boneco.
+- Toque ou clique num lugar vazio mostra ali um marcador novo, com nome pronto pra trocar num toque, cor e "Guardar". "Marcar aqui" faz o mesmo onde o boneco está. Dá pra digitar outro nome.
+- Toque num marcador abre a ficha dele: nome, cor, mostrar ou esconder, apagar. Escondido fica apagadinho no mapa.
+- Arrastar nunca cria marcador.
+- No PC, uma plaquinha "M" no minimapa diz a tecla.
+Pronto quando: o teste passa e, na foto de 1600 × 720, tudo cabe e dá pra tocar.
+Na mão: crie três marcadores, mude um, esconda outro e apague o terceiro, no teclado, no controle e com `-- --toque`.
+Não fazer: facho no mundo, lista de marcadores, marcador de morte.
