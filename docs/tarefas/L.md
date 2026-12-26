@@ -220,7 +220,7 @@ Ler: CONTRATOS §Persistência, §Mundo, §Terreno, §Construcao, §Pessoa e Ped
 Teste: `tests/test_mapa.gd`
 Pode mexer: `scripts/sistemas/mapa.gd`, `scripts/mundo/folhas_do_mapa.gd`, `scripts/mundo/objetos.gd`, `scripts/nucleo/pedidos.gd`, `scripts/nucleo/Jogo.gd`, `scripts/nucleo/principal.gd`
 Fazer:
-- `Jogo.mapa`. Começa em branco e se revela em volta de cada pessoa na ilha: 32 m a céu aberto, 8 m dentro da caverna. Revelado fica revelado.
+- `Jogo.mapa`. Começa em branco e se revela em volta de cada pessoa na ilha: 42 m a céu aberto (o que cabe no minimapa), 8 m dentro da caverna. Revelado fica revelado.
 - O desenho é visto de cima, um pixel por coluna, com a cor do terreno, sombra de altura, água mais escura no fundo, copa de árvore e o que a pessoa construiu. Minério não aparece.
 - Refaz só o pedaço que mudou, aos poucos, sem câmera nenhuma. Só guarda desenho de onde já se viu.
 - Marcador: nome, cor, lugar e se está à vista. Cria, muda e apaga por `Pedidos`.
@@ -236,7 +236,7 @@ Ler: CONTRATOS §Mapa, §Toque, §Opcoes.
 Teste: `tests/test_minimapa.gd`
 Pode mexer: `scripts/mundo/folhas_do_mapa.gd`, `scripts/ui/desenho_mapa.gd`, `scripts/ui/minimapa.gd`, `scripts/ui/redondo.gdshader`, `scripts/ui/barra.gd`, `scripts/ui/toque.gd`, `scripts/ui/lugares_toque.gd`, `scripts/ui/desenho_toque.gd`, `scripts/ui/editor_toque.gd`, `scripts/ui/desempenho.gd`, `scripts/ui/tela_opcoes.gd`, `scripts/nucleo/opcoes.gd`
 Fazer:
-- Redondo, norte sempre pra cima, com o boneco no centro e uma seta pra onde ele olha. Mostra uns 42 m pra cada lado; o que não se viu fica escuro.
+- Redondo, norte sempre pra cima, com o boneco no centro e uma seta pra onde ele olha. Mostra uns 40 m pra cada lado; o que não se viu fica escuro.
 - Marcador à vista aparece com a cor dele. Longe demais, fica na borda, do lado certo. Escondido não aparece.
 - Dentro da caverna, o desenho escurece; a seta continua.
 - PC: no canto de cima, à direita, e o objetivo desce pra baixo dele. Celular: à esquerda, entre as barras de vida e o direcional, sem encostar em nada. Entra no editor dos botões: muda de lugar e de tamanho.
@@ -265,7 +265,7 @@ Não fazer: facho no mundo, lista de marcadores, marcador de morte.
 Depois da L16 o marcador só se vê no mapa. No JourneyMap ele também é um facho de luz no lugar, que se vê de longe.
 Ler: CONTRATOS §Mapa, §Qualidade.
 Teste: `tests/test_fachos.gd`
-Pode mexer: `scripts/sistemas/fachos.gd`, `scripts/sistemas/facho.gdshader`, `scripts/nucleo/principal.gd`
+Pode mexer: `scripts/sistemas/fachos.gd`, `scripts/sistemas/facho.gdshader`, `scripts/nucleo/principal.gd`, `scripts/sistemas/mapa.gd`, `scripts/ui/minimapa.gd`
 Fazer:
 - Cada marcador à vista tem um facho da cor dele, com o nome e a distância em metros. Escondido ou apagado, some na hora.
 - De perto some: inteiro a mais de 14 m, nada a menos de 7 m.
@@ -273,6 +273,7 @@ Fazer:
 - O morro e a parede da frente tapam o facho; o nome não, e fica mais apagado fora do meio da tela.
 - O nome fica por baixo dos botões da tela, e some com menu aberto.
 - A neblina e a noite não apagam o facho.
+- Junto: o mapa revela tudo o que cabe no minimapa (42 m, antes 32), que ficava sempre com um aro preto.
 Pronto quando: o teste passa e a foto mostra o facho de dia, de noite, de longe na qualidade Leve e na Alta.
 Na mão: marque a base, ande pra longe, volte seguindo o facho.
 Não fazer: bússola, caminho até o marcador.

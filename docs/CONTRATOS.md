@@ -193,7 +193,7 @@ O que já se viu da ilha e os marcadores. São da partida, não de uma pessoa.
     var marcadores: Array[Dictionary]       # {id, nome, cor (posição em CORES), a_vista, lugar: Vector3}; só ler
     signal marcou                           # criou, mudou ou apagou um
     func visto(x: int, z: int) -> bool
-    func revelar(em: Vector2, raio: float) -> void   # sozinho ele revela em volta de cada pessoa: 32 m, ou 8 m na caverna
+    func revelar(em: Vector2, raio: float) -> void   # sozinho ele revela em volta de cada pessoa: 42 m, ou 8 m na caverna
     func criar(quem: Jogador, lugar: Vector3, nome: String, cor: int) -> String   # "" ou o motivo; passa por Pedidos
     func mudar(quem: Jogador, id: int, dados: Dictionary) -> String   # só o que muda: nome, cor, a_vista
     func apagar(quem: Jogador, id: int) -> String

@@ -46,7 +46,7 @@ func _tirar(o: ObjetoMundo) -> void:
 func test_revela_so_onde_andou() -> bool:
 	await _abrir()
 	var m := Mundo.MEIO
-	var certo := [mapa.visto(m, m), mapa.visto(m + 28, m), not mapa.visto(m + 40, m), not mapa.visto(m, m - 60),
+	var certo := [mapa.visto(m, m), mapa.visto(m + 38, m), not mapa.visto(m + 50, m), not mapa.visto(m, m - 60),
 		_cor(m, m).a == 1.0, _cor(m + 60, m).a == 0.0]
 	await _ir(m + 45, m)
 	certo.append_array([mapa.visto(m + 60, m), mapa.visto(m, m), not mapa.visto(m - 60, m), _cor(m + 60, m).a == 1.0])
@@ -71,7 +71,7 @@ func test_dentro_da_caverna_revela_pouco() -> bool:
 	await _abrir()
 	var fundo := Vector3i.ZERO
 	for piso: Vector3i in Terreno.da(Jogo.semente).cavernas.pisos:
-		var longe := Vector2(piso.x - Mundo.MEIO, piso.z - Mundo.MEIO).length() > 50.0
+		var longe := Vector2(piso.x - Mundo.MEIO, piso.z - Mundo.MEIO).length() > 62.0
 		if longe and Jogo.mundo.fundo(Vector3(piso) + Vector3(0.5, 1, 0.5)) >= Mundo.ESCURO + 1.0:
 			fundo = piso
 			break
@@ -80,7 +80,7 @@ func test_dentro_da_caverna_revela_pouco() -> bool:
 	var viu := 0
 	for x in range(fundo.x - 30, fundo.x + 30):
 		for z in range(fundo.z - 30, fundo.z + 30):
-			if Vector2(x - fundo.x, z - fundo.z).length() > 14.0 and Vector2(x - Mundo.MEIO, z - Mundo.MEIO).length() > 40.0:
+			if Vector2(x - fundo.x, z - fundo.z).length() > 14.0 and Vector2(x - Mundo.MEIO, z - Mundo.MEIO).length() > 50.0:
 				viu += int(mapa.visto(x, z))
 	var certo := [fundo != Vector3i.ZERO, mapa.visto(fundo.x, fundo.z), viu == 0]
 	_fechar()
