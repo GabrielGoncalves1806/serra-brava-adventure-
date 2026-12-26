@@ -163,6 +163,23 @@ func test_partida_antiga_lembra_do_que_ele_ja_teve() -> bool:
 	_limpar()
 	return _certo(certo)
 
+# Receita que nasceu depois não prova nada do que ele teve: quem fez tocha e remédio naquela época não viu gosma (tarefa L121).
+func test_partida_antiga_nao_conta_receita_que_veio_depois() -> bool:
+	_novo()
+	pr.carregar({"feitos": ["fabricou:tocha", "fabricou:remedio", "fabricou:espada_bronze"]})
+	d.carregar({})
+	var certo := [not d.visto(&"gosma"), not _sabe().has("remedio_gosma"), not _sabe().has("tocha_gosma")]
+	certo.append_array(["graveto", "cipo", "carvao", "carvao_pedra", "flor_brejo", "bronze", "pele"].map(func(id: String) -> bool: return d.visto(StringName(id))))
+	Dados.receitas_arr.append({"id": "tocha_de_teste", "saida": "tocha", "qtd": 1, "custo": {"cristal": 1}, "estacao": "", "exige": null, "desc": ""})
+	d.carregar({})
+	certo.append(not d.visto(&"cristal") and not Jogo.receitas.has("tocha_de_teste"))  # nem com material que já existia
+	Dados.receitas_arr.pop_back()
+	d.carregar({})
+	_pega(&"gosma")
+	certo.append(_sabe().has("remedio_gosma") and _sabe().has("tocha_gosma"))  # achou uma de verdade: aí sim
+	_limpar()
+	return _certo(certo)
+
 # Fabricando com a tela aberta, a receita nova entra no fim: nada troca de lugar embaixo do dedo.
 func test_receita_nova_entra_no_fim_da_lista_aberta() -> bool:
 	var p: Principal = load("res://scenes/principal.tscn").instantiate()

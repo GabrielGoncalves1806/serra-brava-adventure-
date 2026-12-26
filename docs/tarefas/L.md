@@ -1634,3 +1634,13 @@ Fazer:
 - Caiu em cima de quem não saiu: ela é jogada pro lado de onde veio, e não fica dentro das pernas da pessoa.
 Pronto quando: o teste passa, e a foto do golpe de perto não mostra uma dentro da outra.
 Não fazer: mudar dano, aviso ou tempo.
+
+## L121 Partida antiga não conhece o que veio depois dela
+Partida de quando objetivo travava receita abria sabendo o remédio e a tocha de gosma, sem ele nunca ter visto um sapo: o custo de toda receita de uma coisa já feita contava como visto, até o das que nasceram depois.
+Ler: CONTRATOS §Descobertas.
+Teste: `tests/test_receitas_que_aparecem.gd`
+Pode mexer: `scripts/itens/descobertas.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Só as receitas daquela época, as de `data/jornada_antiga.json`, dizem o que ele já teve na mão.
+Pronto quando: o teste passa, e a partida dele abre com a mesma lista da versão que está no celular.
+Não fazer: mexer em `data/jornada_antiga.json`.
