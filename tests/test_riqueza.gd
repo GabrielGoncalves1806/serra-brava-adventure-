@@ -17,7 +17,7 @@ func test_o_que_da_e_o_tamanho() -> bool:
 			quanto.append(info["solta"][m])
 			vida.append(info["vida"])
 			alto.append(Modelos.malha("veio_" + m + r).get_aabb().size.y)
-			certo = certo and info["tier"] == ObjetoMundo.TIPOS["veio_" + m]["tier"]
+			certo = certo and info["dureza"] == m
 		if quanto != [2, 4, 9] or not (alto[0] < alto[1] * 0.8 and alto[1] * 1.2 < alto[2]) or not (vida[0] < vida[1] and vida[1] < vida[2]):
 			print(m, ": dá ", quanto, ", altura ", alto, ", vida ", vida)
 			certo = false

@@ -125,11 +125,11 @@ func test_quebra_com_qualquer_picareta() -> bool:
 	var caiu := 0
 	for d in Jogo.drops.lista():
 		caiu += d.n if d.id == &"carvao_pedra" else 0
-	var certo: bool = levou[0] == 0 and levou[1] > 3 and levou[1] <= 7 and levou[2] < levou[1] and levou[3] < levou[2] and caiu == 9
+	var certo: bool = levou[0] == 0 and levou[1] > 3 and levou[1] <= 8 and levou[2] < levou[1] and levou[3] < levou[2] and caiu == 9
 	if not certo:
 		print(levou, " caiu ", caiu)
 	p.free()
-	return certo and int(ObjetoMundo.TIPOS["veio_carvao"]["tier"]) == 1
+	return certo and ObjetoMundo.TIPOS["veio_carvao"]["dureza"] == "carvao" and Regua.minimo("carvao") == 1
 
 # O número do bloco vai na transparência da cor. Antes cabiam 16; agora 64, e quem está a céu aberto continua marcado à parte.
 func test_cabem_mais_blocos_no_desenho() -> bool:

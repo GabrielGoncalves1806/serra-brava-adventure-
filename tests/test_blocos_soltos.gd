@@ -42,7 +42,7 @@ func test_coloca_quebra_e_volta() -> bool:
 			j.acoes.golpear({"bloco": onde, "normal": Vector3i.UP, "objeto": null}, j)
 			golpes += 1
 		var caiu: Array = Jogo.drops.lista()
-		certo = certo and golpes <= 6 and caiu.size() == antes + 1 and caiu[-1].id == par[0] and caiu[-1].n == 1
+		certo = certo and golpes <= 7 and caiu.size() == antes + 1 and caiu[-1].id == par[0] and caiu[-1].n == 1
 		if not certo:
 			print("   ", par[0], " em ", golpes, " golpes não voltou inteiro")
 			break

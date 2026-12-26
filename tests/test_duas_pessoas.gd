@@ -151,7 +151,7 @@ func test_cada_um_usa_a_sua_mochila_e_a_sua_ferramenta() -> bool:
 	amigo.selecionar(0)
 	var arvore := _objeto(p, "arvore", Vector3i(72, Y, 66))
 	amigo.acoes.golpear({"bloco": arvore.celula, "normal": Vector3i.ZERO, "objeto": arvore}, amigo)
-	certo = certo and arvore.vida == 20 and arvore._pancada.x > 0
+	certo = certo and is_equal_approx(arvore.vida_restante(), 1.0 - 1.0 / Regua.golpes("arvore", &"machado2")) and arvore._pancada.x > 0
 	amigo.selecionar(1)
 	amigo.acoes.colocar({"bloco": Vector3i(72, Y - 1, 62), "normal": Vector3i.UP, "objeto": null}, amigo)
 	certo = certo and amigo.inventario.contar(&"terra") == 2 and eu.inventario.contar(&"terra") == 9

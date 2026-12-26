@@ -37,9 +37,9 @@ func _golpes(a: Acoes) -> int:
 func test_golpes_por_ferramenta_e_exigencia() -> bool:
 	var certo := true
 	for caso: Array in [
-		[Mundo.Bloco.TERRA, &"", 3], [Mundo.Bloco.PEDRA, &"", 12], [Mundo.Bloco.PEDRA, &"picareta1", 8],
+		[Mundo.Bloco.TERRA, &"", 3], [Mundo.Bloco.PEDRA, &"", 12], [Mundo.Bloco.PEDRA, &"picareta1", 9],
 		[Mundo.Bloco.PEDRA, &"machado4", 12], [Mundo.Bloco.COBRE, &"", 99], [Mundo.Bloco.COBRE, &"picareta1", 99],
-		[Mundo.Bloco.COBRE, &"picareta2", 6], [Mundo.Bloco.FERRO, &"picareta2", 99], [Mundo.Bloco.FERRO, &"picareta3", 5],
+		[Mundo.Bloco.COBRE, &"picareta2", 9], [Mundo.Bloco.FERRO, &"picareta2", 99], [Mundo.Bloco.FERRO, &"picareta3", 10],
 	]:
 		var a := _preparar(caso[0], caso[1])
 		var n := _golpes(a)

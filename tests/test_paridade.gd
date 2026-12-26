@@ -1,7 +1,7 @@
 extends RefCounted
 # Joga a árvore de receitas do zero, no papel: cada receita só com o que já foi liberado e já dá pra conseguir.
 
-# minério -> picareta mínima (os mesmos números de ObjetoMundo.TIPOS)
+# minério -> picareta mínima (os mesmos números da Regua)
 const MINERIOS := {"cobre": "picareta2", "estanho": "picareta2", "ferro": "picareta3"}
 const DE_GRACA := ["carvao_pedra", "graveto", "cipo", "pedra", "madeira", "terra", "fruta", "carne", "semente_cenoura", "semente_batata", "semente_milho", "cogumelo", "flor_brejo", "pele", "cristal"]
 const ESTACAO_DE := {"fire": "fogueira", "furn": "fornalha", "workshop": "oficina", "mason": "mesa_pedreiro"}
@@ -9,8 +9,7 @@ const ESTACAO_DE := {"fire": "fogueira", "furn": "fornalha", "workshop": "oficin
 func test_picareta_minima_e_a_do_jogo() -> bool:
 	var certo := true
 	for m: String in MINERIOS:
-		var tier: int = ObjetoMundo.TIPOS["veio_" + m]["tier"]
-		certo = certo and Dados.item(StringName(MINERIOS[m]))["tier"] == tier
+		certo = certo and Dados.item(StringName(MINERIOS[m]))["tier"] == Regua.minimo(ObjetoMundo.TIPOS["veio_" + m]["dureza"])
 	return certo
 
 func test_do_zero_ao_fim_sem_travar() -> bool:

@@ -38,13 +38,13 @@ func test_os_tres_nascem_no_chao() -> bool:
 	return certo
 
 # [veio, ferramenta, golpes até quebrar; 0 = nem arranha]
-func test_picareta_certa_e_golpes_de_antes() -> bool:
+func test_picareta_certa_e_golpes_da_regua() -> bool:
 	var o := _montar()
 	var certo := true
 	for caso: Array in [
-		["veio_cobre", &"", 0], ["veio_cobre", &"machado4", 0], ["veio_cobre", &"picareta1", 0], ["veio_cobre", &"picareta2", 6],
-		["veio_estanho", &"picareta1", 0], ["veio_estanho", &"picareta2", 7],
-		["veio_ferro", &"picareta2", 0], ["veio_ferro", &"picareta3", 5],
+		["veio_cobre", &"", 0], ["veio_cobre", &"machado4", 0], ["veio_cobre", &"picareta1", 0], ["veio_cobre", &"picareta2", 9],
+		["veio_estanho", &"picareta1", 0], ["veio_estanho", &"picareta2", 10],
+		["veio_ferro", &"picareta2", 0], ["veio_ferro", &"picareta3", 10],
 	]:
 		var v := _primeiro(o, caso[0])
 		var cheia := v.vida

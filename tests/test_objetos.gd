@@ -55,7 +55,7 @@ func test_arvore_cai_solta_madeira_e_renasce_em_3_dias() -> bool:
 func test_pedra_exige_picareta() -> bool:
 	var o := _montar()
 	var pedra := _primeiro(o, "pedra")
-	var certo := pedra.golpear(&"machado4") != "" and pedra.vida == 24 and pedra.golpear(&"picareta1") == "" and pedra.vida == 22
+	var certo := pedra.golpear(&"machado4") != "" and pedra.vida == 24 and pedra.golpear(&"picareta1") == "" and pedra.vida == 22  # uma de 12
 	_limpar(o)
 	return certo
 

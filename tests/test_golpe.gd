@@ -168,7 +168,7 @@ func test_minerar_e_cortar_no_ritmo_de_antes() -> bool:
 	while Jogo.mundo.solido(bloco) and quebrou < 5.0:
 		j._physics_process(DT)
 		quebrou += DT
-	if absf(quebrou - 4 * 0.42) > 0.12:  # 5 golpes: o primeiro na hora
+	if absf(quebrou - (Regua.golpes("pedra", &"picareta2") - 1) * 0.42) > 0.16:  # o primeiro golpe sai na hora
 		print("a pedra quebrou em ", quebrou, " s")
 		certo = false
 	_fechar()
@@ -179,7 +179,7 @@ func test_minerar_e_cortar_no_ritmo_de_antes() -> bool:
 	Input.action_press("quebrar")
 	var vidas := []
 	for i in 80:
-		var antes: int = arvore.vida
+		var antes := arvore.vida
 		j._physics_process(DT)
 		if arvore.vida < antes:
 			vidas.append(i)

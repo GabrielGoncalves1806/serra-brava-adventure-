@@ -1,59 +1,7 @@
 extends RefCounted
-# L1: cada picareta nova quebra pedra mais rápido, e a receita da ferramenta que já se tem sai da lista.
+# L1: a receita da ferramenta que já se tem sai da lista. Quantos golpes cada uma leva está em test_regua.gd.
 
-const P := Vector3i(64, 30, 64)
 var p: Principal
-
-# Um jogador de verdade batendo no bloco até quebrar (99 = não quebrou).
-func _golpes(bloco: int, mao: StringName) -> int:
-	var m := Mundo.new()
-	m.definir_bloco(P, bloco)
-	var j := Jogador.new()
-	j.montar(m)
-	j.corpo.position = Vector3(P) + Vector3(-1.5, 1, 0.5)
-	Jogo.mundo = m
-	Jogo.jogador = j
-	Jogo.drops = Drops.new()
-	Jogo.inventario = j.inventario
-	if mao != &"":
-		j.inventario.adicionar(mao, 1)
-	var n := 99
-	for i in range(1, 99):
-		j.acoes.golpear({"bloco": P, "normal": Vector3i.UP, "objeto": null})
-		if not m.solido(P):
-			n = i
-			break
-	Jogo.drops.free()
-	j.free()
-	Jogo.jogador = null
-	m.free()
-	return n
-
-func _confere(casos: Array) -> bool:
-	var certo := true
-	for caso: Array in casos:
-		var n := _golpes(caso[0], caso[1])
-		if n != caso[2]:
-			print(caso, " levou ", n)
-			certo = false
-	return certo
-
-func test_pedra_e_ruina_por_picareta() -> bool:
-	var pedra := Mundo.Bloco.PEDRA
-	var ruina := Mundo.Bloco.RUINA
-	return _confere([
-		[pedra, &"", 12], [pedra, &"picareta1", 8], [pedra, &"picareta2", 5], [pedra, &"picareta3", 3], [pedra, &"picareta4", 2],
-		[pedra, &"machado4", 12],
-		[ruina, &"", 99], [ruina, &"picareta1", 10], [ruina, &"picareta2", 7], [ruina, &"picareta3", 4], [ruina, &"picareta4", 3],
-	])
-
-func test_o_resto_fica_como_estava() -> bool:
-	var certo := _confere([
-		[Mundo.Bloco.GRAMA, &"", 3], [Mundo.Bloco.TERRA, &"", 3], [Mundo.Bloco.TERRA, &"picareta1", 2],
-		[Mundo.Bloco.LAMA, &"", 3], [Mundo.Bloco.NEVE, &"", 2],
-		[Mundo.Bloco.COBRE, &"picareta2", 6], [Mundo.Bloco.ESTANHO, &"picareta2", 7], [Mundo.Bloco.FERRO, &"picareta3", 5],
-	])
-	return certo and ObjetoMundo.DANO == [1, 2, 4, 6, 10]  # árvore, pedra solta e veio
 
 func _abrir_mochila() -> void:
 	p = load("res://scenes/principal.tscn").instantiate()

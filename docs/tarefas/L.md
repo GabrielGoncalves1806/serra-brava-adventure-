@@ -1247,3 +1247,16 @@ Pode mexer: `scripts/sistemas/caminhos.gd`
 Fazer:
 - O nó que não acaba nunca conta como feito, nem se o save disser. Assim, se um marco futuro transformar um nó em "sem fim", quem já tinha fechado ele continua tendo um próximo.
 Pronto quando: o teste passa.
+
+## L88 A régua da ferramenta
+Do dono, em 26/12/2026: "rebalancear as ferramentas, na picareta de ferro eu minero em dois hits praticamente, logo mais quando tiver ferramentas melhores nao vai compensar fazer pq as atuais ja servem e nao 'doem'". Medido antes: o bloco de pedra levava 12 golpes na mão e 8, 5, 3 e 2 com as quatro picaretas; o túnel de 10 m, 17 s com a de ferro.
+Ler: CONTRATOS §Régua da ferramenta.
+Teste: `tests/test_regua.gd`, `tests/test_acoes.gd`, `tests/test_blocos_soltos.gd`, `tests/test_carvao.gd`, `tests/test_duas_pessoas.gd`, `tests/test_ferramentas.gd`, `tests/test_golpe.gd`, `tests/test_objetos.gd`, `tests/test_paridade.gd`, `tests/test_riqueza.gd`, `tests/test_veios.gd`
+Pode mexer: `scripts/sistemas/regua.gd`, `scripts/sistemas/regua.gd.uid`, `tests/test_regua.gd.uid`, `scripts/jogador/acoes.gd`, `scripts/mundo/objeto_mundo.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Uma tabela só diz quantos golpes cada dureza aguenta, por nível da ferramenta, já com lugar pra três níveis depois do ferro. Bloco, árvore, pedra solta, veio e cristal batem por ela.
+- Na pedra: mão 12, primitiva 9, pedra 7, cobre 6, ferro 5, e depois 4, 3 e 2. A primitiva quase não muda. Cada metal tem a sua dureza, e nenhum degrau empata com o de antes.
+- Terra, neve e o que a pessoa assentou (tábua, tijolo, móvel, peça) saem como antes.
+- Trocar de ferramenta no meio aproveita o que já se bateu.
+Pronto quando: o teste passa.
+Não fazer: mexer em dano de bicho, no que cada coisa solta, no custo das ferramentas nem no ritmo do golpe.
