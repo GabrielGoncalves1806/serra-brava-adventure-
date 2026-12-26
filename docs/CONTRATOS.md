@@ -11,7 +11,7 @@ No `project.godot` o caminho leva `*` na frente; sem ele o nome não vira global
 - `Eventos` – só sinais:
   `bloco_mudou(p: Vector3i)`, `inventario_mudou()`, `aviso(texto: String)`, `item_fabricado(id: StringName)`, `construido(id: StringName, p: Vector3i)`, `dia_mudou(dia: int)`, `estacao_aberta(estacao: StringName)`, `ferido(dano: float)`, `extraiu(id: StringName)`, `plantou(cultura: String)`, `objetivo_concluido(id: String)`, `jornada_mudou()`, `peca_aberta(e: Estrutura)`, `automatizou(condicao: String)`, `pagina_lida(n: int)`, `qualidade_mudou()`
 - `Dados` – `item(id: StringName) -> Dictionary`, `receitas() -> Array`, `objetivos() -> Array`, `const_(chave: String) -> Variant`, `nome(id) -> String`, `icone(id) -> Texture2D`
-- `Jogo` – `semente: int`, `mundo: Mundo`, `jogador: Jogador` (o desta máquina), `pessoas: Array[Pessoa]` (todas na ilha), `mais_perto(p: Vector3) -> Pessoa` (no plano, sem altura), `inventario: Inventario`, `drops: Drops`, `construcao: Construcao`, `fauna: Fauna`, `tempo: float` (segundos jogados), `concluidos: Array` (ids de objetivo; quem escreve é a `Progressao`), `progressao: Progressao`, `mapa: Mapa`, `pausado: bool` (estou num menu), `em_rede: bool` (menu aberto não para o mundo), `pausar(valor: bool)`
+- `Jogo` – `semente: int`, `mundo: Mundo`, `jogador: Jogador` (o desta máquina), `pessoas: Array[Pessoa]` (todas na ilha), `mais_perto(p: Vector3) -> Pessoa` (no plano, sem altura), `inventario: Inventario`, `drops: Drops`, `construcao: Construcao`, `fauna: Fauna`, `tempo: float` (segundos jogados), `concluidos: Array` (ids de objetivo; quem escreve é a `Progressao`), `progressao: Progressao`, `mapa: Mapa`, `pomar: Pomar`, `pausado: bool` (estou num menu), `em_rede: bool` (menu aberto não para o mundo), `pausar(valor: bool)`
 - `Salvar` – `salvar() -> Error`, `carregar() -> bool`, `partidas() -> Array[Dictionary]`, `comecar(nome: String, semente: int) -> void`, `abrir(qual: String) -> bool`, `apagar(qual: String) -> void`, `do_jogo: String` (versão do jogo, carimbada no APK; partida gravada por outra vira `<nome>.antes` ao carregar)
 
 ## Persistência
@@ -254,6 +254,18 @@ Receita: `{id, saida, qtd, custo:{id:n}, estacao, requer_objetivo}`. Libera por 
 Tudo que fica fincado numa célula. Tipo novo = uma linha em `TIPOS` (natureza) ou `ESTRUTURAS` (construção) e o modelo em `mundo/modelos.gd`.
     func tapa(c: Vector3i) -> bool   # o corpo não atravessa esta célula dela; quem pergunta é Mundo.barra
     func golpear(item: StringName, quem: Jogador = null) -> String   # "" ou o motivo de não funcionar; null = o jogador desta máquina
+
+## Pomar (`mundo/pomar.gd`, Node3D), em `Jogo.pomar` e `Objetos.pomar`
+O que alguém plantou. O que nasce com a ilha continua nos `Objetos`, pelo índice.
+    const MUDAS: Dictionary                 # item da muda -> tipo de `TIPOS` que ela vira
+    static func quantas() -> int            # mudas que caem de uma árvore: 0, 1 ou 2, 1,15 em média
+    func pode_plantar(muda: StringName, p: Vector3i) -> String   # "" ou o motivo; o pedido é o `colocar` de sempre
+    func plantar(muda: StringName, p: Vector3i) -> void
+    func em(p: Vector3i) -> ObjetoMundo; func copa_em(p: Vector3i) -> String
+    func crescer() -> void                  # sozinho, a cada 2 s, na ilha toda
+Fases: `muda_x` (pega com E), `meia_x` (aos 40% do tempo) e a árvore, em `Objetos.DIAS_PRA_RENASCER`. Só a última segura o corpo; ela espera se tem gente ou bicho a 2 m, bloco posto em cima ou `Peca` a 3 blocos (`LONGE_DA_CASA`). Plantada que se corta não renasce.
+Save: `pomar`, com cada pé contado de `Mundo.MEIO`, a fase e quando foi plantado. Árvore nova = uma linha em `MUDAS`, três em `TIPOS`, `muda` na adulta, o item e o GLB `muda_x`.
+`Objetos.em` e `Objetos.copa_em` respondem pelas duas.
 
 ## Construcao (`sistemas/construcao.gd`)
     func pode_colocar(id: StringName, p: Vector3i, dir := 0) -> String   # "" = pode
