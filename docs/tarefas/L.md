@@ -864,3 +864,20 @@ Fazer:
 Pronto quando: os testes passam, e o pior quadro andando fica igual ao de antes do mundo maior.
 Na mão: desmaie longe de casa e veja a ilha ao acordar.
 Não fazer: mudar até onde se enxerga.
+
+## L57 Mar fundo e o barco
+Do dono, em 25/12/2026, sobre o mundo maior: ilhas do outro lado do mar e uma terra bem maior, "Os dois são boas ideias". Hoje o mar tem 1 bloco de fundo e se atravessa a pé, então nenhuma ilha precisaria de barco.
+Nenhum bloco de 0 a 255 muda: é a ilha dele, com a beirada de mar dela.
+Ler: CONTRATOS §Mundo, §Trecho, §CorpoVoxel, §Persistência, §Pedidos.
+Teste: `tests/test_barco.gd`, `tests/test_mundo_maior.gd`
+Pode mexer: `scripts/mundo/ilhas.gd`, `scripts/mundo/ilhas.gd.uid`, `scripts/mundo/arredores.gd`, `scripts/mundo/trecho.gd`, `scripts/mundo/mundo.gd`, `scripts/mundo/folhas_do_mapa.gd`, `scripts/mundo/modelos.gd`, `scripts/sistemas/barco.gd`, `scripts/sistemas/barco.gd.uid`, `scripts/sistemas/barcos.gd`, `scripts/sistemas/barcos.gd.uid`, `scripts/mundo/estaleiro.gd`, `scripts/mundo/estaleiro.gd.uid`, `scripts/jogador/nado.gd`, `scripts/jogador/nado.gd.uid`, `scripts/jogador/pose_de_remar.gd`, `scripts/jogador/pose_de_remar.gd.uid`, `scripts/jogador/corpo_voxel.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/boneco.gd`, `scripts/jogador/interacao.gd`, `scripts/jogador/acoes.gd`, `scripts/nucleo/pedidos.gd`, `scripts/nucleo/Jogo.gd`, `scripts/nucleo/Salvar.gd`, `scripts/nucleo/principal.gd`, `scripts/ui/toque.gd`, `data/itens.json`, `data/receitas.json`, `assets/icones/barco.png`, `assets/icones/barco.png.import`
+Fazer:
+- Fora da ilha de casa o mar vai ficando fundo, até 6 blocos. Lá se boia: nadar é lento e gasta fôlego, e sem fôlego se afoga. Um aviso diz isso. Perto da praia continua dando pra andar.
+- Barco: 10 madeiras e 4 cipós, na mão, desde o começo do jogo. Com ele na mão, colocar põe na água.
+- E (ou A, ou o botão Pegar) entra e sai. Remar é o mesmo comando de andar, nos quatro jeitos de jogar. Só se desce onde dá pé; ele fica onde parou.
+- O boneco senta e rema. Na 1ª pessoa se vê a proa e os remos.
+- Vai no save, com quem está dentro. Barco fora da ilha de casa conta como coisa fora dela.
+- No mapa, o mar escurece aos poucos pra longe da terra.
+Pronto quando: os testes passam, e dá pra sair da praia, remar, descer numa ilha e voltar.
+Na mão: faça o barco, ponha no mar, reme até perder a praia de vista e volte.
+Não fazer: ilha nova, vela, baú no barco, bicho de mar.

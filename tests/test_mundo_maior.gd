@@ -53,9 +53,15 @@ func test_em_volta_e_mar_e_da_pra_andar_ate_o_fim_do_mundo() -> bool:
 	var m := Mundo.new()
 	m.iniciar(Gerador.gerar(777), Gerador.rio(777), Terreno.da(777).bioma, Terreno.da(777).topo)
 	var certo := []
-	for p: Vector2i in [Vector2i(-1, 100), Vector2i(256, 100), Vector2i(100, -40), Vector2i(700, 700), Vector2i(Mundo.DE, Mundo.DE)]:
-		certo.append(m.bloco(Vector3i(p.x, 32, p.y)) == Mundo.Bloco.AGUA and m.bloco(Vector3i(p.x, 31, p.y)) == Mundo.Bloco.PEDRA and m.bloco(Vector3i(p.x, 33, p.y)) == Mundo.Bloco.AR)
-		certo.append(m.agua(Vector3i(p.x, 32, p.y)) == Mundo.FONTE and m.bioma(Vector3(p.x, 32, p.y)) == Terreno.Bioma.MAR and m.altura(p.x, p.y) == 32)
+	for caso: Array in [[-1, 128, 1], [256, 128, 1], [100, -40, 6], [700, 700, 6], [Mundo.DE, Mundo.DE, 6]]:  # x, z, fundura
+		var p := Vector2i(caso[0], caso[1])
+		var chao: int = 33 - caso[2]  # y da água mais funda
+		certo.append(m.bloco(Vector3i(p.x, 32, p.y)) == Mundo.Bloco.AGUA and m.bloco(Vector3i(p.x, chao, p.y)) == Mundo.Bloco.AGUA and m.bloco(Vector3i(p.x, chao - 1, p.y)) == Mundo.Bloco.PEDRA and m.bloco(Vector3i(p.x, 33, p.y)) == Mundo.Bloco.AR)
+		certo.append(m.agua(Vector3i(p.x, 32, p.y)) == Mundo.FONTE and m.bioma(Vector3(p.x, 32, p.y)) == Terreno.Bioma.MAR and m.altura(p.x, p.y) == chao)
+		certo.append(m.mar_aberto(Vector3(p.x, 32, p.y)) == (caso[2] > 2))
+	for n in 40:  # nunca um paredão: na beira da ilha dele o fundo desce de degrau em degrau
+		certo.append(absi(m.altura(256 + n, 128) - m.altura(257 + n, 128)) <= 1)
+	certo.append(not m.mar_aberto(Vector3(1, 32, 1)))  # a beirada da ilha dele continua rasa
 	certo.append_array([not m.barra(Vector3i(256, 33, 50)), not m.barra(Vector3i(-1, 33, 50)), m.barra(Vector3i(Mundo.ATE, 33, 50)), m.barra(Vector3i(Mundo.DE - 1, 33, 50))])
 	certo.append(m.pedacos().size() == VisaoMundo.CHUNKS * VisaoMundo.CHUNKS)  # o mar não gasta nada
 	m.free()
@@ -65,7 +71,7 @@ func test_mexer_no_mar_vai_e_volta_no_save() -> bool:
 	var m := Mundo.new()
 	m.iniciar(Gerador.gerar(777), Gerador.rio(777), Terreno.da(777).bioma, Terreno.da(777).topo)
 	var pilha := Vector3i(-5, 33, -20)
-	var buraco := Vector3i(400, 30, 256)
+	var buraco := Vector3i(400, 20, 256)
 	m.definir_bloco(pilha, Mundo.Bloco.TIJOLO)
 	m.definir_bloco(buraco, Mundo.Bloco.AR)
 	m.por_agua(buraco, 5)
@@ -91,7 +97,7 @@ func test_uma_ilha_nova_funciona_como_a_de_casa() -> bool:
 	m.por_terra(_ilha_nova(Vector2i(-256, -384), 64))
 	var certo := [m.bloco(LONGE + Vector3i(0, -2, 0)) == Mundo.Bloco.TERRA, m.altura(LONGE.x, LONGE.z) == 39, m.bioma(Vector3(LONGE)) == Terreno.Bioma.MATA, m.nasceu(LONGE.x, LONGE.z) == 38]
 	# a linha que atravessa casa, mar e ilha é a mesma de bloco em bloco
-	for caso: Array in [[-260, 38, -350, 80], [-10, 32, 40, 20], [250, 31, 40, 18], [-1, 5, 0, 18]]:
+	for caso: Array in [[-260, 38, -350, 80], [-10, 32, 40, 20], [-30, 29, 128, 60], [250, 31, 40, 18], [-1, 5, 0, 18]]:
 		var linha := m.linha(caso[0], caso[1], caso[2], caso[3])
 		var igual: bool = linha.size() == caso[3]
 		for k in linha.size():
@@ -101,7 +107,7 @@ func test_uma_ilha_nova_funciona_como_a_de_casa() -> bool:
 	var malha := MalhaChunk.construir(m, Vector3i(c.x, 0, c.y))
 	certo.append(malha != null and malha.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size() == 4 * 256)  # só o chão: um pedaço do meio
 	var quina := Mundo.pedaco(-256, -384)
-	certo.append(MalhaChunk.construir(m, Vector3i(quina.x, 0, quina.y)).surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size() == 4 * (256 + 2 * 16 * 7))  # e o barranco de 7 em dois lados
+	certo.append(MalhaChunk.construir(m, Vector3i(quina.x, 0, quina.y)).surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size() == 4 * (256 + 2 * 16 * 12))  # e o barranco em dois lados, até o fundo do mar
 	m.free()
 	return _certo(certo)
 
