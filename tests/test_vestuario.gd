@@ -209,3 +209,22 @@ func test_no_jogo_no_retrato_e_no_corpo_de_quem_desmaiou() -> bool:
 	p.free()
 	Jogo.pausar(false)
 	return _certo(certo)
+
+# Na 1ª pessoa se vê a braçadeira, nas duas mãos, com a manga de sempre atrás dela (tarefa L106).
+func test_na_primeira_pessoa_aparece_a_bracadeira() -> bool:
+	var certo := []
+	for casaco: bool in [false, true]:
+		var m := MaoDePerto.new()
+		m.agasalhar(casaco)
+		certo.append(m._chapa.mesh == null and m._punho.visible == casaco)
+		for id in TODAS:
+			m.vestir(id)
+			certo.append_array([m._chapa.mesh == Vestuario.pecas(id)["ante_d"]["malha"], not m._punho.visible, m._pele.visible == casaco, m._manga.visible != casaco])
+			# nem passa da mão, nem deixa buraco até a manga
+			var onde := m._chapa.transform * m._chapa.mesh.get_aabb()
+			certo.append(onde.position.z > .05 and onde.end.z > .26 and onde.end.z < .45)
+		certo.append(m._chapa.layers == MaoDePerto.CAMADA and m._chapa.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		m.vestir(&"")
+		certo.append(m._chapa.mesh == null and m._punho.visible == casaco)
+		m.free()
+	return _certo(certo)

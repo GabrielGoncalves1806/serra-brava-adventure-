@@ -1451,3 +1451,20 @@ Fazer:
 - O item e o ícone acompanham o desenho final da L104.
 Pronto quando: os testes passam, e nas fotos dos quatro jeitos de jogar nada fica cortado nem em cima de nada.
 Não fazer: quest (L107).
+
+## L106 A armadura na 1ª pessoa
+Teste: `tests/test_vestuario.gd`
+Pode mexer: `scripts/jogador/mao_de_perto.gd`, `scripts/jogador/jogador.gd`, `assets/modelos/veste_couro.glb`, `referencia/modelos/veste_couro.json`, `assets/modelos/armadura_couro.glb`, `referencia/modelos/armadura_couro.json`, `assets/icones/armadura_couro.png`, `docs/CONTRATOS.md`
+Fazer:
+- Nas duas mãos aparece a braçadeira da armadura vestida, com a manga da camisa ou do casaco atrás dela. A gola da manga do casaco some embaixo.
+- A de couro, vista por quem joga de longe e de costas: orelha de lobo maior, e a nuca sem o desenho que parecia um rosto.
+Pronto quando: o teste passa, e nas fotos, parado, batendo e com escudo, com e sem casaco, a braçadeira não entra na mão nem na manga.
+
+## L107 As três armaduras na jornada
+Ler: CONTRATOS §Caminhos.
+Teste: `tests/test_acontecimentos.gd`, `tests/test_arrumacao.gd`, `tests/test_caminhos.gd`, `tests/test_arvore_na_tela.gd`
+Pode mexer: `data/objetivos.json`, `scripts/sistemas/pegadas.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Três quests na aba Luta: "Pele de lobo" depois da lança, "Vestido de ferro" depois dela e do Ferro, "Na pele do ogro" depois do ogro. Cada uma pede fazer e vestir, e quem já tem uma melhor passa nas de baixo.
+- As que já existem não mudam de lugar na corrente nem de condição.
+Pronto quando: os testes passam, com a aba inteira na tela, sem arrastar, no PC e no celular.
