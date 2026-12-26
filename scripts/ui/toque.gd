@@ -10,7 +10,7 @@ const CORRE := 1.12     # passou da borda do direcional
 const FOLGA := 18.0     # tremida de dedo parado, em pixels: ainda não é arrastar
 const MENU := 1.15      # as telas crescem: letra de PC fica miúda no aparelho
 const VERBOS := {"axe": "Cortar", "pick": "Minerar", "hoe": "Arar", "spear": "Atacar", "sword": "Atacar"}
-const TECLAS := {"girar": KEY_R, "mochila": KEY_TAB, "camera": KEY_V, "pausa": KEY_ESCAPE}
+const TECLAS := {"girar": KEY_R, "mochila": KEY_TAB, "camera": KEY_V, "pausa": KEY_ESCAPE, "mapa": KEY_M}
 const ANDAR := {"mover_esquerda": Vector2.LEFT, "mover_direita": Vector2.RIGHT, "mover_frente": Vector2.UP, "mover_tras": Vector2.DOWN}
 
 static var usando := OS.has_feature("mobile") or "--toque" in OS.get_cmdline_user_args()
@@ -21,7 +21,7 @@ static var editando := false  # o editor dos botões está aberto
 
 var jogador: Jogador
 var _barra: Barra
-var _nos: Dictionary = {}    # nome -> DesenhoToque
+var _nos: Dictionary = {}    # nome -> DesenhoToque, e o Minimapa
 var _dedos: Dictionary = {}  # qual dedo -> {nome, onde, acao, de, girando}; nome "" = no mundo
 var _direto := ToqueDireto.new(self)
 var _no_vidro: Dictionary = {}
@@ -56,7 +56,7 @@ func montar(barra: Barra) -> void:
 	jogador = barra.jogador
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for nome: String in LugaresToque.LADOS:
-		_nos[nome] = DesenhoToque.new(nome, LugaresToque.LADOS[nome], nome == "agir")
+		_nos[nome] = DesenhoToque.new(nome, LugaresToque.LADOS[nome], nome == "agir") if nome != "mapa" else Minimapa.new(jogador)
 		add_child(_nos[nome])
 	_nos["quebrar"].texto = "Quebrar"
 	add_child(_direto)
@@ -165,7 +165,7 @@ func _encostou(i: int, onde: Vector2) -> void:
 		"objetivo":
 			_barra.painel.alternar()
 			Jogo.progressao.marcar("dica:jornada")
-		"girar", "mochila", "camera", "pausa":
+		"girar", "mochila", "camera", "pausa", "mapa":
 			_tecla(TECLAS[nome])
 		_:
 			jogador.selecionar(int(nome.trim_prefix("slot")))

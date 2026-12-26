@@ -14,9 +14,12 @@ const BARRAS := [
 	["campo_visao", "Campo de visão", 50.0, 100.0, 1.0, "%d°"],
 ]
 
+const FORA_DA_ROLAGEM := 235.0  # título, botões de baixo e folga
+const TITULO_DO_MENU := 50.0      # o nome do jogo em cima, menos o botão de medir, que lá não tem
 const TOQUES := ["Botões e cruz (split)", "Direto na tela (touch)"]
 
 var _grade := GridContainer.new()
+var _rolagem := ScrollContainer.new()  # na tela baixa do celular nem tudo cabe
 var _medir := Button.new()
 var _arrumar: Button  # só no celular
 var _onde_arruma: Label  # fora da partida, no lugar dele
@@ -32,31 +35,15 @@ func _init() -> void:
 	coluna.add_child(titulo)
 	_grade.columns = 3
 	_grade.add_theme_constant_override("h_separation", 14)
-	_grade.add_theme_constant_override("v_separation", 10)
-	coluna.add_child(_grade)
+	_grade.add_theme_constant_override("v_separation", 7)
+	_rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_grade.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_rolagem.add_child(_grade)
+	coluna.add_child(_rolagem)
 	for b: Array in BARRAS:
 		_barra(b)
-	_texto("Inverter Y")
-	var inverter := CheckButton.new()
-	inverter.button_pressed = Opcoes.pegar("inverter_y")
-	inverter.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	inverter.toggled.connect(func(ligado: bool) -> void: Opcoes.mudar("inverter_y", ligado))
-	_grade.add_child(inverter)
-	_texto("")
-	_texto("Câmera inclina ao rolar")
-	var inclina := CheckButton.new()
-	inclina.button_pressed = Opcoes.pegar("inclina_camera")
-	inclina.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	inclina.toggled.connect(func(ligado: bool) -> void: Opcoes.mudar("inclina_camera", ligado))
-	_grade.add_child(inclina)
-	_texto("")
-	_texto("Quadros por segundo")
-	var fps := CheckButton.new()
-	fps.button_pressed = Opcoes.pegar("mostrar_fps")
-	fps.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	fps.toggled.connect(func(ligado: bool) -> void: Opcoes.mudar("mostrar_fps", ligado))
-	_grade.add_child(fps)
-	_texto("")
+	for par: Array in [["Inverter Y", "inverter_y"], ["Câmera inclina ao rolar", "inclina_camera"], ["Minimapa", "minimapa"], ["Quadros por segundo", "mostrar_fps"]]:
+		_chave(par[0], par[1])
 	if Toque.usando:
 		_texto("Toque")
 		var toque := Button.new()
@@ -70,7 +57,7 @@ func _init() -> void:
 		_arrumar.text = "Arrumar"
 		_arrumar.pressed.connect(func() -> void: arrumar.emit())
 		_texto("")
-		_onde_arruma = _texto("Os botões se arrumam dentro da partida: Pausa, Opções, Arrumar.")
+		_onde_arruma = _texto("Os botões se arrumam dentro da partida, na Pausa.")
 		_onde_arruma.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_onde_arruma.add_theme_font_size_override("font_size", 15)
 		_onde_arruma.add_theme_color_override("font_color", Estilo.FRACO)
@@ -100,10 +87,21 @@ func _process(_dt: float) -> void:
 		for i in range(_onde_arruma.get_index() - 1, _onde_arruma.get_index() + 2):
 			_grade.get_child(i).visible = not _medir.visible
 
+	_rolagem.custom_minimum_size.y = minf(_grade.get_combined_minimum_size().y, get_viewport_rect().size.y - FORA_DA_ROLAGEM - (0.0 if _medir.visible else TITULO_DO_MENU))
+
 func fechar() -> void:
 	Opcoes.guardar()
 	visible = false
 	fechou.emit()
+
+func _chave(nome: String, chave: String) -> void:
+	_texto(nome)
+	var c := CheckButton.new()
+	c.button_pressed = Opcoes.pegar(chave)
+	c.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	c.toggled.connect(func(ligado: bool) -> void: Opcoes.mudar(chave, ligado))
+	_grade.add_child(c)
+	_texto("")
 
 func _barra(b: Array) -> void:
 	_texto(b[1])

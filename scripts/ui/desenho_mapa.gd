@@ -1,0 +1,54 @@
+extends Control
+class_name DesenhoMapa
+# As folhas do mapa na tela, norte pra cima. O minimapa e a tela do mapa usam o mesmo.
+
+const ESCURO := Color("#17110c")  # onde ninguém andou ainda
+
+var centro := Vector2.ONE * Mundo.MEIO  # x e z do mundo no meio do desenho
+var escala := 2.0                       # pixels por metro
+var _antes := []
+
+func _init() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	clip_contents = true
+
+func na_tela(lugar: Vector2) -> Vector2:
+	return size / 2.0 + (lugar - centro) * escala
+
+func no_mundo(ponto: Vector2) -> Vector2:
+	return centro + (ponto - size / 2.0) / escala
+
+# Só redesenha se andou, aproximou ou apareceu folha nova: pixel que muda numa folha já aparece sozinho.
+func olhar(pra: Vector2, quanto: float) -> void:
+	centro = pra
+	escala = quanto
+	var agora := [centro, escala, size, Jogo.mapa.folhas.numero]
+	if agora != _antes:
+		_antes = agora
+		queue_redraw()
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), ESCURO)
+	var folhas := Jogo.mapa.folhas.folhas
+	var lado := FolhasDoMapa.LADO
+	var de := Vector2i((no_mundo(Vector2.ZERO) / lado).floor())
+	var ate := Vector2i((no_mundo(size) / lado).floor())
+	for x in range(de.x, ate.x + 1):
+		for z in range(de.y, ate.y + 1):
+			var f: Dictionary = folhas.get(Vector2i(x, z), {})
+			if f.get("textura") != null:
+				draw_texture_rect(f["textura"], Rect2(na_tela(Vector2(x, z) * lado), Vector2.ONE * lado * escala), false)
+
+# A plaquinha de um marcador: um losango da cor dele.
+static func losango(em: CanvasItem, onde: Vector2, raio: float, cor: Color) -> void:
+	for par: Array in [[raio + 2.5, Color(0.08, 0.05, 0.03, cor.a)], [raio, cor]]:
+		var r: float = par[0]
+		em.draw_colored_polygon(PackedVector2Array([onde + Vector2(0, -r), onde + Vector2(r, 0), onde + Vector2(0, r), onde + Vector2(-r, 0)]), par[1])
+
+# Quem joga, virado pra onde olha.
+static func seta(em: CanvasItem, onde: Vector2, pra: Vector2, tamanho: float) -> void:
+	var lado := pra.orthogonal()
+	for par: Array in [[tamanho + 3.0, Color("#2a1408")], [tamanho, Color("#fff4dc")]]:
+		var t: float = par[0]
+		em.draw_colored_polygon(PackedVector2Array([onde + pra * t, onde - pra * t * 0.7 + lado * t * 0.72, onde - pra * t * 0.25, onde - pra * t * 0.7 - lado * t * 0.72]), par[1])

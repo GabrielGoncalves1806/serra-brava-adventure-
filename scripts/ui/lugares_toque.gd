@@ -3,7 +3,7 @@ class_name LugaresToque
 # Onde fica e que tamanho tem cada botão do celular: o padrão, mais o que a pessoa arrumou no editor.
 # A arrumação mora na opção "botoes": "modo:nome" -> [dx, dy, tamanho], a distância do lugar padrão.
 
-const LADOS := {"direcional": 224.0, "agir": 168.0, "quebrar": 112.0, "girar": 112.0, "pular": 112.0, "rolar": 112.0, "mochila": 96.0, "camera": 80.0, "pausa": 80.0}
+const LADOS := {"direcional": 224.0, "agir": 168.0, "quebrar": 112.0, "girar": 112.0, "pular": 112.0, "rolar": 112.0, "mochila": 96.0, "camera": 80.0, "pausa": 80.0, "mapa": 164.0}
 const SO_NO_SPLIT := ["agir", "quebrar"]  # no touch quem faz isso é o dedo no mundo
 const TAMANHO := Vector2(0.7, 1.5)
 const FOLGA := 10.0                        # quanto um pode entrar no outro: de fábrica eles quase se tocam
@@ -17,7 +17,8 @@ static func todos(tela: Vector2, modo: int) -> Dictionary:
 		"rolar": agir + (Vector2(-128, -18) if touch else Vector2(-268, -110)),
 		"quebrar": agir + Vector2(-35, -165), "girar": agir + (Vector2(0, -135) if touch else Vector2(-165, -205)),
 		"direcional": Vector2(m + 122, tela.y - 164), "mochila": Vector2(tela.x / 2.0 + 330, tela.y - 67),
-		"pausa": Vector2(tela.x - m - 40, 56), "camera": Vector2(tela.x - m - 132, 56)}
+		"pausa": Vector2(tela.x - m - 40, 56), "camera": Vector2(tela.x - m - 132, 56),
+		"mapa": Vector2(m + 82, 226)}  # entre as barras de vida e o direcional
 	var lugares := {}
 	for nome: String in LADOS:
 		if touch and nome in SO_NO_SPLIT:

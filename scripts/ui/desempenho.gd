@@ -31,7 +31,7 @@ func montar(principal: Principal) -> void:
 	add_to_group("desempenho")
 	Estilo.contorno(_canto)
 	_canto.add_theme_font_size_override("font_size", 22)
-	_canto.position = Vector2(16 + (Toque.recuo() - 16.0 if Toque.usando else 0.0), 140)
+	_canto.position = Vector2(Toque.recuo() + 190.0, 6) if Toque.usando else Vector2(16, 140)  # no celular, embaixo das barras fica o minimapa
 	add_child(_canto)
 	_painel.set_anchors_preset(Control.PRESET_CENTER)
 	_painel.grow_horizontal = Control.GROW_DIRECTION_BOTH

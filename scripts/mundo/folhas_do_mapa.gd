@@ -17,6 +17,7 @@ const FUNDURA := 6.0      # blocos de água até a cor mais escura
 const COPAS := {"arvore": Color("#3f8f50"), "arvore_mata": Color("#22603a"), "pinheiro_neve": Color("#a9c4cf"), "arvore_brejo": Color("#6f7a38")}
 
 var folhas: Dictionary = {}  # Vector2i -> {imagem: Image, textura: ImageTexture}
+var numero := 0              # muda quando uma folha aparece ou some
 var _mundo: Mundo
 var _objetos: Objetos
 var _construcao: Construcao
@@ -36,6 +37,7 @@ func montar(mundo: Mundo, objetos: Objetos, construcao: Construcao) -> void:
 
 func limpar() -> void:
 	folhas.clear()
+	numero += 1
 	_mudou.clear()
 	var terreno := Terreno.da(Jogo.semente)
 	_nasceu = terreno.topo
@@ -68,6 +70,7 @@ func mostrar() -> void:
 		var f: Dictionary = folhas[qual]
 		if f["textura"] == null:
 			f["textura"] = ImageTexture.create_from_image(f["imagem"])
+			numero += 1
 		else:
 			f["textura"].update(f["imagem"])
 	_mudou.clear()

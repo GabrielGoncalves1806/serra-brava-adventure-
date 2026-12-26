@@ -7,6 +7,7 @@ var slots: Array[Slot] = []
 var segunda := Slot.new(56)  # do lado da barra, só quando tem alguma coisa
 var acao := Button.new()
 var painel := PainelObjetivo.new()
+var minimapa: Minimapa  # no celular ele é um botão do Toque
 var mensagem := Label.new()
 var _na_mao := Label.new()  # o nome do item que acabou de ir pra mão
 var _mao: StringName = &""
@@ -93,6 +94,9 @@ func montar(dono: Jogador) -> void:
 		_barra_folego.visible = false  # está em volta do direcional
 		_barra_calor.position.y = _barra_folego.position.y
 		painel.offset_right = -recuo - 200.0  # os botões de câmera e pausa ficam no canto
+	else:
+		minimapa = Minimapa.new(jogador)
+		add_child(minimapa)
 	add_child(Dicas.new(jogador))
 	Eventos.inventario_mudou.connect(atualizar)
 	Eventos.aviso.connect(avisar)
@@ -139,6 +143,9 @@ func _process(dt: float) -> void:
 	elif Toque.usando:
 		_vida.position = (get_viewport().get_visible_rect().size - _vida.size) / 2.0 + Vector2(0, 34)
 	_mira.visible = jogador.camera_rig.modo != CameraRig.Modo.CIMA and not Toque.direto()
+	if minimapa != null:  # canto de cima, à direita, com o objetivo embaixo
+		minimapa.position = Vector2(get_viewport().get_visible_rect().size.x - minimapa.size.x - 16.0, 14.0)
+		painel.offset_top = 14.0 + (minimapa.size.y + 10.0 if Opcoes.pegar("minimapa") else 0.0)
 	_dia.text = "Dia %d · %s" % [Relogio.dia(), Relogio.periodo()]
 	_barra_vida.value = jogador.status.vida
 	_barra_fome.value = jogador.status.fome
