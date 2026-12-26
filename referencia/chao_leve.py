@@ -117,8 +117,8 @@ def neve(z=73):
 def lama(z=81):
     r=np.random.default_rng(z); t=.72*mancha(9,z)+.28*mancha(17,z+7); f=.90+.13*mancha(14,z+1)+.12*mancha(30,z+2)+grao(z,.07)
     if VERSAO=='lascas': q,b,ox,oy=cacos(12,12,z,5); f=.91+.17*sorte(q,1,z)+(ox+oy)*.03
-    f=cor3(degraus(f,20)).copy(); poca=t>.71; beira=(t>.65)&~poca; seca=liso(.42,.80,mancha(7,40))*(sorte(X>>1,Y>>1,z+4)>.25)*(t<.6)
-    f[beira]*=np.array([.80,.79,.78]); f[poca]=np.array([.80,.98,1.50]); f[poca&anda(~poca,0,-1)]*=.80; f[poca&(mancha(12,z+6,40)>.62)]*=1.14
+    f=cor3(degraus(f,20)).copy(); poca=t>.745; beira=(t>.69)&~poca; seca=liso(.42,.80,mancha(7,40))*(sorte(X>>1,Y>>1,z+4)>.25)*(t<.6)
+    f[beira]*=np.array([.80,.79,.78]); f[poca]=np.array([.86,.97,1.22]); f[poca&anda(~poca,0,-1)]*=.80; f[poca&(mancha(12,z+6,40)>.62)]*=1.14
     if VERSAO!='suave':
         for k in range(5):    # rastro de casco: dois dedos afundados, com a borda levantada
             x,y=(int(v) for v in r.integers(0,N,2)); vx,vy=[(5,5),(-5,5),(6,2),(2,6)][r.integers(4)]
