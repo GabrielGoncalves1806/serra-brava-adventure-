@@ -10,12 +10,14 @@ const CASA := {"id": "casa", "nome": "Sua ilha", "centro": Vector2i(Mundo.MEIO, 
 const FORMAS := {
 	"farol": {"nome": "Ilha do Farol", "raio": 46.0, "lado": 128, "longe": 250.0},
 	"grande": {"nome": "Terra Grande", "raio": 214.0, "lado": 512, "longe": 543.06},
+	"partida": {"nome": "Ilha Partida", "raio": 60.0, "lado": 160, "longe": 272.0},
 }
 # Quem mora em cada ilha. Bicho manso: por bioma, como em Fauna.SORTEIO (sem o bioma, vale o de lá). lobo = quantos andam juntos de dia; 0 = não tem.
 # Inimigo novo: uma linha em cada ilha em que ele mora, e quem faz ele nascer pergunta Ilhas.mora("nome", onde).
 const MORAM := {
 	"casa": {"lobo": 3, "ogro": 1, "goblin": 1},
 	"farol": {"bichos": {Terreno.Bioma.MATA: ["coelho", "cervo"], Terreno.Bioma.CAMPO: ["coelho"]}},
+	"partida": {"bichos": {Terreno.Bioma.MATA: ["coelho", "cervo"], Terreno.Bioma.CAMPO: ["coelho", "coelho", "cervo"]}},
 	"grande": {"lobo": 4, "goblin": 1, "bichos": {Terreno.Bioma.CAMPO: ["cervo", "cervo", "javali", "coelho"], Terreno.Bioma.MATA: ["cervo", "javali", "javali"]}},
 }
 
@@ -45,7 +47,8 @@ static func lista(semente: int) -> Array[Dictionary]:
 static func _rumo(id: String, quina: int, pro_lado: int, torce: float) -> Vector2:
 	if id == "grande":
 		return Vector2.from_angle((quina + 0.5) * PI / 2.0)
-	return Vector2.from_angle((quina + pro_lado) * PI / 2.0 + torce * 0.5)
+	var do_outro_lado := 2 if id == "partida" else 0  # pra todo canto do mar tem alguma coisa
+	return Vector2.from_angle((quina + pro_lado + do_outro_lado) * PI / 2.0 + torce * 0.5)
 
 # A ilha em que p está, contando o mar em volta dela; {} = mar aberto.
 static func em(p: Vector3) -> Dictionary:
@@ -60,8 +63,10 @@ static func em(p: Vector3) -> Dictionary:
 static func mora(quem: String, p: Vector3) -> int:
 	return MORAM.get(em(p).get("id", ""), {}).get(quem, 0)
 
-# Os mansos deste lugar; [] = os de sempre do bioma.
+# Os mansos deste lugar; [] = os de sempre do bioma. De dentro da água, valem os do campo dela.
 static func bichos(p: Vector3, bioma: int) -> Array:
+	if bioma == Terreno.Bioma.MAR:
+		bioma = Terreno.Bioma.CAMPO
 	return MORAM.get(em(p).get("id", ""), {}).get("bichos", {}).get(bioma, [])
 
 # Metros de p até a praia, por fora.

@@ -4,9 +4,8 @@ class_name Ilha
 # A mesma semente dá sempre a mesma ilha. A forma de cada uma é uma função de coluna, que o Horizonte também usa pra desenhar ela de longe.
 
 const NIVEL := Mundo.NIVEL_AGUA
-const FUNDO := NIVEL - Ilhas.FUNDO   # y até onde é tudo rocha
 # m entre um sorteio e outro em cada ruído: morro, morrinho, costa, praia, divisa, pedreira
-const PASSOS := {"farol": [22.0, 10.0, 26.0, 8.0, 34.0, 19.0], "grande": [30.0, 11.0, 70.0, 14.0, 48.0, 24.0]}
+const PASSOS := {"farol": [22.0, 10.0, 26.0, 8.0, 34.0, 19.0], "grande": [30.0, 11.0, 70.0, 14.0, 48.0, 24.0], "partida": [18.0, 9.0, 24.0, 8.0, 30.0, 12.0]}
 const DEGRAU_DE_AREIA := 2.5  # m de mar pra cada bloco mais fundo
 
 # o Farol: uma torre de pedra antiga, com um caminho em caracol por fora até o topo
@@ -15,6 +14,12 @@ const LARGO := 3.0        # do caminho
 const VOLTAS := 2.35
 const ALTURA := 22.0
 const PE := 4.0           # degraus acima do mar em que ela começa
+
+# a Ilha Partida: um anel de pedra aberto pro lado da ilha de casa, com uma baía escondida em que se entra de barco
+const BAIA := 21.0        # raio
+const BAIA_PRA_FRENTE := 7.0
+const PASSAGEM := 6.5     # metade da largura dela
+const CHIFRE := 0.72      # rad, de cada lado da passagem: onde o anel é mais alto
 
 # a Terra Grande: uma serra comprida de dois picos no meio; de um lado a mata, do outro o campo e o pântano
 const ALTO := 28.0        # degraus acima do mar, no máximo
@@ -65,8 +70,12 @@ func _init(qual: Dictionary, da_semente: int) -> void:
 	lado = qual["lado"]
 	_passos = PASSOS[qual["id"]]
 	origem = qual["origem"]
-	_cos = cos(qual["giro"])
-	_sin = sin(qual["giro"])
+	var giro: float = qual["giro"]
+	if qual["id"] == "partida":  # a passagem olha pra casa: é por ela que se conhece a ilha de longe
+		var pra_casa := Vector2(Ilhas.CASA["centro"] - (qual["centro"] as Vector2i))
+		giro = pra_casa.angle() + (Gerador._hash(semente, 1, 1) - 0.5) * 0.5
+	_cos = cos(giro)
+	_sin = sin(giro)
 	if info["id"] == "farol":
 		for k in 4:
 			var d := Vector2.from_angle(info["giro"] + k * 1.45 + Gerador._hash(semente, k, 1) * 0.7) * (18.0 + 12.0 * Gerador._hash(semente, k, 2))
@@ -75,7 +84,9 @@ func _init(qual: Dictionary, da_semente: int) -> void:
 # O que tem na coluna, de uma vez só: negativo = mar, com tantos blocos de fundo; senão topo + bioma * 256 + bloco de cima * 4096.
 # dx e dz contam do meio da ilha; de `a` a `f`, os ruídos de PASSOS.
 func _coluna(dx: float, dz: float, a: float, b: float, c: float, d: float, e: float, f: float) -> int:
-	return _farol(dx, dz, a, b, c, d, e, f) if _dentes.size() > 0 else _grande(dx, dz, a, b, c, d, e, f)
+	if _dentes.size() > 0:
+		return _farol(dx, dz, a, b, c, d, e, f)
+	return _partida(dx, dz, a, b, c, d, e, f) if lado == 160 else _grande(dx, dz, a, b, c, d, e, f)
 
 static func _mar(ate_a_praia: float) -> int:
 	return -clampi(1 + int(-ate_a_praia / DEGRAU_DE_AREIA), 1, Ilhas.FUNDO)
@@ -101,6 +112,28 @@ func _farol(dx: float, dz: float, _a: float, b: float, c: float, d: float, _e: f
 			alto = PE + minf((volta + vira) / VOLTAS, 1.0) * ALTURA
 	var bioma := Terreno.Bioma.MATA if praia > 9.0 + 5.0 * c and r > BASE + 1.0 else Terreno.Bioma.CAMPO  # na torre o ar é limpo
 	return NIVEL + int(alto) + bioma * 256 + capa * 4096
+
+func _partida(dx: float, dz: float, a: float, b: float, c: float, d: float, e: float, f: float) -> int:
+	var praia: float = (0.84 + 0.20 * c + 0.05 * d) * info["raio"] - sqrt(dx * dx + dz * dz)
+	if praia <= 0.0:
+		return _mar(praia)
+	var ao_longo := dx * _cos + dz * _sin
+	var de_lado := dz * _cos - dx * _sin
+	var na_baia := BAIA + (e - 0.5) * 9.0 - sqrt((ao_longo - BAIA_PRA_FRENTE) * (ao_longo - BAIA_PRA_FRENTE) + de_lado * de_lado)
+	var na_passagem := PASSAGEM + (d - 0.5) * 2.0 - absf(de_lado + sin(ao_longo * 0.09) * 2.0) if ao_longo > 0.0 else -99.0
+	var agua := maxf(na_baia, na_passagem)
+	if agua > 0.0:
+		return -clampi(1 + int(agua / 1.7), 1, 5)
+	var volta := absf(atan2(de_lado, ao_longo))
+	var chifre := (volta - CHIFRE) / 0.62
+	var pico := 7.0 + 19.0 * exp(-chifre * chifre)
+	var perto_da_agua := minf(-na_baia, -na_passagem * 1.7)
+	var alto := 0.6 + minf(minf(-agua, praia) * 0.22, 2.4)
+	alto += pico * (0.62 + 0.38 * f + 0.12 * (b - 0.5)) * smoothstep(3.5, 13.0, perto_da_agua) * smoothstep(3.0, 13.0, praia)
+	alto = minf(alto + (a - 0.5) * 1.2, ALTO)
+	var degrau := int(maxf(alto, 0.0))
+	var bioma := Terreno.Bioma.MATA if volta > 1.7 and degrau > 2 else Terreno.Bioma.CAMPO
+	return NIVEL + degrau + bioma * 256 + (Mundo.Bloco.PEDRA if degrau > 9 else 0) * 4096
 
 func _grande(dx: float, dz: float, a: float, b: float, c: float, d: float, e: float, f: float) -> int:
 	var praia := minf((0.70 + 0.33 * c + 0.05 * d) * 240.0, 240.0) - sqrt(dx * dx + dz * dz)  # com baías e pontas
@@ -238,6 +271,9 @@ func _relevo() -> void:
 # Já está no mundo: larga o rascunho, que na Terra Grande pesa mais que ela.
 func esquecer() -> void:
 	janelas.clear()
+	for c in cavernas:  # ela e o terreno dela apontam um pro outro: sem soltar aqui, os dois ficariam na memória pra sempre
+		c.terreno.ruinas._t = null
+		c.terreno = null
 	cavernas.clear()
 	objetos = {}
 	por_chunk = {}
@@ -357,6 +393,67 @@ func _mais_rico(tipo: String, p: Vector3i) -> String:
 func _enfeitar() -> void:
 	if info["id"] == "farol":
 		_no_topo_do_farol()
+	elif info["id"] == "partida":
+		_no_fundo_da_baia()
+
+# No fundo da baía, de frente pra quem entra: um barco grande quebrado na areia, o que sobrou do acampamento de quem veio nele, e cristais nas pedras em volta.
+func _no_fundo_da_baia() -> void:
+	var pra := func(ao_longo: float, de_lado: float) -> Vector2i:
+		return Vector2i(roundi(lado / 2.0 + ao_longo * _cos - de_lado * _sin), roundi(lado / 2.0 + ao_longo * _sin + de_lado * _cos))
+	var fundo := BAIA_PRA_FRENTE
+	while _topo[pra.call(fundo, 0.0).x + pra.call(fundo, 0.0).y * lado] == 0 and fundo > -50.0:
+		fundo -= 0.5
+	var y := NIVEL + 1
+	for x in range(-9, 6):  # areia plana, da água até uns metros pra dentro
+		for z in range(-9, 10):
+			var c: Vector2i = pra.call(fundo - 5.0 + x, float(z))
+			for d: Vector2i in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(0, 1)]:
+				var i := c.x + d.x + (c.y + d.y) * lado
+				if _topo[i] > 0:
+					_topo[i] = mini(_topo[i], y + maxi(0, maxi(absi(z) - 6, -x - 6)))
+					_limpas[i] = true
+					_capa[i] = Mundo.Bloco.AR
+	# o casco, deitado de proa pra terra: costelas e tábuas, com um lado mais comido que o outro
+	for n in range(-5, 5):
+		var meia := 2 if n > -4 else 1 if n > -5 else 0
+		for z in range(-meia, meia + 1):
+			var c: Vector2i = pra.call(fundo - 5.0 + n, float(z))
+			var i := c.x + c.y * lado
+			if _topo[i] == 0:
+				continue
+			_blocos_a_mais[Vector3i(c.x, _topo[i], c.y)] = Mundo.Bloco.TABUA
+			if absi(z) == meia:
+				var sobra := 3 if meia == 0 else (2 if z < 0 else 1) + (1 if n % 3 == 0 else 0) - (1 if Gerador._hash(semente, n + 20, z + 9) < 0.35 else 0)
+				for k in sobra:
+					_blocos_a_mais[Vector3i(c.x, _topo[i] + 1 + k, c.y)] = Mundo.Bloco.TABUA
+				if sobra > 0:
+					ruinas.append(origem + c)
+	# o que restou do mastro, com a verga caída encostada nele: é o que se vê da entrada da baía
+	var mastro: Vector2i = pra.call(fundo - 3.0, 0.0)
+	var pe := _topo[mastro.x + mastro.y * lado] + 1
+	for k in 8:
+		_blocos_a_mais[Vector3i(mastro.x, pe + k, mastro.y)] = Mundo.Bloco.TABUA
+	ruinas.append(origem + mastro)
+	var verga := Vector2i(0, 1) if absf(_cos) > absf(_sin) else Vector2i(1, 0)
+	for k: int in [1, 2, 3, 4]:
+		for baixo in 2:
+			_blocos_a_mais[Vector3i(mastro.x + verga.x * k, pe + 6 - k - baixo, mastro.y + verga.y * k)] = Mundo.Bloco.TABUA
+		ruinas.append(origem + mastro + verga * k)
+	for o: Array in [["tenda_rasgada", -7.0, 5.0, 0.6], ["fogueira_velha", -5.0, -5.0, 0.0], ["ossada", -8.0, -3.5, 2.2], ["mesa_velha", -9.0, 3.0, 1.0]]:
+		_em_pe(o[0], pra.call(fundo + o[1], o[2]), o[3])
+	for k in 9:
+		var c: Vector2i = pra.call(BAIA_PRA_FRENTE + cos(1.1 + k * 0.51) * (BAIA + 6.5), sin(1.1 + k * 0.51) * (BAIA + 6.5))
+		_em_pe("cristal_luz" if k % 2 == 0 else "flor_brejo", c, k * 1.3)
+	var bau: Vector2i = pra.call(fundo - 5.0 - 1.0, 0.0)
+	baus.append({"pos": Vector3i(origem.x + bau.x, _topo[bau.x + bau.y * lado] + 1, origem.y + bau.y), "giro": 0,
+		"tem": {"remedio": 3, "lingote_cobre": 6, "fio_cobre": 4, "engrenagem": 2, "tocha": 8, "semente_milho": 4}})
+
+# Em cima do chão desta coluna, se ela é seca.
+func _em_pe(tipo: String, c: Vector2i, giro: float) -> void:
+	var i := c.x + c.y * lado
+	if _topo[i] > 0 and not _blocos_a_mais.has(Vector3i(c.x, _topo[i] + 1, c.y)):
+		_por_objeto(tipo, Vector3i(c.x, _topo[i] + 1, c.y), giro)
+		_limpas[i] = true
 
 func _no_topo_do_farol() -> void:
 	var m := lado / 2

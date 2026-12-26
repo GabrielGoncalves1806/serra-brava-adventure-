@@ -2,7 +2,7 @@ extends Node3D
 class_name Horizonte
 # As ilhas vistas de longe: uma silhueta barata de cada uma, que aparece além de onde a neblina fecha. É o que chama pra atravessar o mar, e o que mostra o caminho de volta.
 
-const PASSO := {"farol": 2, "grande": 11}      # m entre um ponto e outro; o resto usa PASSO_COMUM
+const PASSO := {"farol": 2, "partida": 3, "grande": 11}      # m entre um ponto e outro; o resto usa PASSO_COMUM
 const PASSO_COMUM := 8
 const SAI_DE_CASA := [112.0, 150.0]  # m do meio: a ilha de casa só se vê de longe por quem saiu dela
 const CORES := {Terreno.Bioma.CAMPO: Color("#6f9a4e"), Terreno.Bioma.MATA: Color("#3f6b45"), Terreno.Bioma.SERRA: Color("#8f949c"), Terreno.Bioma.PANTANO: Color("#6b6b45")}
