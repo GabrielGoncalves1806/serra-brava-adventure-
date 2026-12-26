@@ -384,13 +384,14 @@ func barulho() -> float:
 func intocavel() -> bool:
 	return rolamento.ileso() or dormindo and Jogo.sono.apagou()
 
-# Com o escudo erguido, o que raspa nele não pisca a tela nem geme: quem fala é o escudo.
+# Primeiro o escudo, e do que passou nele, a armadura. Com o escudo erguido, o que raspa nele não pisca a tela nem geme: quem fala é ele.
 func receber(golpe_dele: Dictionary, de: Vector3) -> Escudo.Defesa:
 	var deu := escudo.receber(golpe_dele, de)
+	var doi := escudo.passou * (1.0 - inventario.defesa())
 	if deu == Escudo.Defesa.SEGUROU:
-		status.vida = maxf(0.0, status.vida - escudo.passou)
-	elif escudo.passou > 0:
-		ferir(escudo.passou)
+		status.vida = maxf(0.0, status.vida - doi)
+	elif doi > 0:
+		ferir(doi)
 	return deu
 
 func id_save() -> StringName:

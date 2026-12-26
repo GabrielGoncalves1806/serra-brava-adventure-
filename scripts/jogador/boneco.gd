@@ -221,12 +221,16 @@ func _defender(quanto: float) -> void:
 const NO_BRACO := Basis(Vector3(0, 0, -1), Vector3(0, 1, 0), Vector3(1, 0, 0))
 
 func equipar(id: StringName, segunda: StringName = &"") -> void:
-	_tipo = Dados.item(id).get("tool", "")
+	_tipo = _tipo_na_mao(id)
 	_por_na_mao(ferramenta, id)
 	_por_na_mao(na_esquerda, segunda)
 
+# Armadura guardada na barra não se segura como ferramenta.
+static func _tipo_na_mao(id: StringName) -> String:
+	return String(Dados.item(id).get("tool", "")).replace("armor", "")
+
 func _por_na_mao(o: MeshInstance3D, id: StringName) -> void:
-	var tipo: String = Dados.item(id).get("tool", "")
+	var tipo := _tipo_na_mao(id)
 	var tocha := Dados.item(id).has("light")
 	o.mesh = Modelos.item(id) if tipo != "" or tocha else null
 	o.transform = Transform3D(PEGADA, Vector3(0, 0, -0.45 if tipo == "spear" else -0.125))

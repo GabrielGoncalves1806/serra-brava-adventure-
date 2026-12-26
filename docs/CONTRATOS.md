@@ -343,6 +343,8 @@ Vida da pessoa: 100. Golpes que pegam, com a sequência da espada. Arma ou bicho
 - Regra pra bicho comum: 3 a 6 golpes da arma da hora, e cada espada nova leva menos que a anterior em todo bicho que já existia. Um sozinho dura 2 a 5 s; um bando de três, 8 a 20 s com a arma da hora.
 - Chefe (ogro, 580): uns 70 s com bronze, 105 com cobre, 47 com ferro.
 - Pancadas que a pessoa aguenta: comum, 10 ou mais (goblin 6 e 9, lobo 9, javali 10); chefe, 3 ou mais (20 a 34). Quem avisa mais dói mais. Parada, ela cai em uns 25 s com um lobo, 12 com três, 10 com o ogro.
+- Armadura (`tool` = `armor`, `defende` em `data/itens.json`): couro 0,2; ferro 0,35; ogro 0,5; a do dragão vai até 0,62. Pancadas que se aguenta sem nada, de couro, ferro e ogro: mordida de lobo 12, 14, 18 e 23; porrete de goblin o mesmo; chifrada 10, 13, 16 e 20; porretada do ogro 3, 4, 5 e 6; varrida 5, 6, 7 e 9. Cada uma ganha ao menos uma pancada da anterior em todo golpe.
+- A armadura desconta em `Jogador.receber`, do que o escudo deixou passar (`Escudo.passou`). Fome, frio, afogamento e `ferir` direto não passam por ela. Não gasta.
 - Ritmo, alcance, arco e empurrão não são da régua: o dono aprovou a sensação. Acerte dano e vida.
 
 Na tela, quem mostra é `LutaNaTela` (`ui/luta_na_tela.gd`): o número de cada golpe, por `Eventos.acertou(bicho, dano, forca, cansado)`, e a barra de `com_barra(a)`. Arma que não passa por `Acoes.golpear` (flecha) emite `acertou` com o dano que tirou. Chefe não ganha essa barra: usa a `BarraDeLuta`. A opção `numero_do_golpe` desliga o número.
@@ -440,11 +442,12 @@ O corpo de quem desmaiou aparece nos três (minimapa, mapa e facho) por `Caidos.
 ## Inventario (`itens/inventario.gd`, RefCounted)
     const TAMANHO := 24   # 0..5 são a barra rápida
     const PILHA := 99     # ferramenta não empilha
-    const CASACO := 24; const SEGUNDA := 25; const CINTURA := 26   # casaco; tocha, lampião ou escudo; lampião. Só em `do_jogador()`; não contam como mochila (contar, cabe, remover, adicionar)
-    static func do_jogador() -> Inventario    # 27 slots; baú usa `new()`, com 24
+    const CASACO := 24; const SEGUNDA := 25; const CINTURA := 26; const ARMADURA := 27   # casaco; tocha, lampião ou escudo; lampião; armadura. Só em `do_jogador()`; não contam como mochila (contar, cabe, remover, adicionar)
+    static func do_jogador() -> Inventario    # 28 slots; baú usa `new()`, com 24
     static func limite(i: int, id: StringName) -> int   # quantos deste item cabem no slot `i` vazio; 0 = não é dali
     static func lugar_de(id: StringName) -> int   # o lugar do corpo que é deste item (Shift + clique vai pra ele), ou -1
-    func veste() -> Dictionary         # o que aparece no boneco além do casaco: {"cintura": id}; é o que vai pro `Boneco.vestir`, o `Retrato` e o `Caidos.deixar`
+    func veste() -> Dictionary         # o que aparece no boneco além do casaco: {"cintura": id, "armadura": id}; é o que vai pro `Boneco.vestir`, o `Retrato` e o `Caidos.deixar`
+    func defesa() -> float             # quanto de cada golpe de bicho fica na armadura vestida, de 0 a 1
     func no(i: int) -> StringName      # o id do slot, ou &""
     func salvar_corpo() -> Array; func carregar_corpo(lista: Variant) -> void   # chave `corpo` do jogador; null = save antigo, veste o casaco
     var slots: Array      # null ou {id: StringName, n: int}
@@ -458,7 +461,7 @@ O corpo de quem desmaiou aparece nos três (minimapa, mapa e facho) por `Caidos.
     func trocar_de_fileira(i: int) -> void            # barra <-> mochila
     func passar(i: int, pra: Inventario) -> void      # o slot inteiro pra outro inventário
     func devolver_preso() -> Dictionary               # o que não coube, ou {}
-Lugar novo no corpo (a armadura): a constante no fim, `do_jogador()`, `limite`, `lugar_de` e `VESTE` aqui; o nome em `Mochila._coluna_do_corpo` e o desenho apagado em `GradeItens.VAZIOS`; e o que aparece em `Boneco.vestir`. Save, desmaio, retrato e corpo caído vêm sozinhos: no save velho o lugar abre vazio.
+Lugar novo no corpo: a constante no fim, `do_jogador()`, `limite`, `lugar_de` e `VESTE` aqui; o nome em `Mochila._coluna_do_corpo` e o desenho apagado em `GradeItens.VAZIOS`; e o que aparece em `Boneco.vestir`. Save, desmaio, retrato e corpo caído vêm sozinhos: no save velho o lugar abre vazio.
 
 ## Craft (`itens/craft.gd`)
     static func visiveis(conhecidas: Dictionary, estacao: StringName) -> Array   # de Jogo.receitas, as desta estação; "" = todas

@@ -15,7 +15,7 @@ var _item := MeshInstance3D.new()
 func _ready() -> void:
 	_montar()
 	for id: String in Dados.itens.keys() + ["ui_vida", "ui_folego", "ui_calor"]:
-		var ferramenta: bool = Dados.item(StringName(id)).get("tool", "shield") != "shield"  # escudo não vai deitado
+		var ferramenta: bool = Dados.item(StringName(id)).get("tool", "shield") not in ["shield", "armor"]  # escudo e armadura não vão deitados
 		var de := FERRAMENTA if ferramenta or id.begins_with("ui_") else DE_LADO
 		await _gravar(id, Modelos.item(StringName(id)), ENXADA if id == "enxada" else de, -PI / 4.0 if ferramenta else 0.0)
 	print("Ícones gravados")

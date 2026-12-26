@@ -8,7 +8,8 @@ const PILHA := 99
 const CASACO := 24
 const SEGUNDA := 25  # a segunda mão
 const CINTURA := 26  # o lampião
-const VESTE := {"cintura": CINTURA}  # os que só aparecem no corpo; o nome vai no save de quem desmaiou
+const ARMADURA := 27  # por cima do casaco
+const VESTE := {"cintura": CINTURA, "armadura": ARMADURA}  # os que só aparecem no corpo; o nome vai no save de quem desmaiou
 
 var slots: Array = []  # null ou {id: StringName, n: int}
 var preso: Variant = null  # {id, n} na ponta do mouse, com uma tela aberta
@@ -18,7 +19,7 @@ func _init() -> void:
 
 static func do_jogador() -> Inventario:
 	var inv := Inventario.new()
-	inv.slots.resize(CINTURA + 1)
+	inv.slots.resize(ARMADURA + 1)
 	return inv
 
 # Quantos deste item cabem no slot `i`, se ele estivesse vazio.
@@ -27,16 +28,20 @@ static func limite(i: int, id: StringName) -> int:
 		return int(id == &"casaco")
 	if i == CINTURA:
 		return int(id == &"lampiao")
-	if i == SEGUNDA and not Dados.item(id).has("light") and not _escudo(id):  # tocha, lampião ou escudo
+	if i == ARMADURA:
+		return int(_e(id, "armor"))
+	if i == SEGUNDA and not Dados.item(id).has("light") and not _e(id, "shield"):  # tocha, lampião ou escudo
 		return 0
 	return pilha(id)
 
-static func _escudo(id: StringName) -> bool:
-	return Dados.item(id).get("tool", "") == "shield"
+static func _e(id: StringName, tool: String) -> bool:
+	return Dados.item(id).get("tool", "") == tool
 
 # O lugar do corpo que é deste item, ou -1. Tocha não tem: ela vai na mão que a pessoa quiser.
 static func lugar_de(id: StringName) -> int:
-	return SEGUNDA if _escudo(id) else {&"casaco": CASACO, &"lampiao": CINTURA}.get(id, -1)
+	if _e(id, "armor"):
+		return ARMADURA
+	return SEGUNDA if _e(id, "shield") else {&"casaco": CASACO, &"lampiao": CINTURA}.get(id, -1)
 
 # O que os outros veem pendurado nela: {lugar: id}.
 func veste() -> Dictionary:
@@ -45,6 +50,10 @@ func veste() -> Dictionary:
 		if no(VESTE[lugar]) != &"":
 			tem[lugar] = no(VESTE[lugar])
 	return tem
+
+# Quanto de cada golpe de bicho fica na armadura vestida, de 0 a 1.
+func defesa() -> float:
+	return Dados.item(no(ARMADURA)).get("defende", 0.0)
 
 # O id do que está no slot, ou &"".
 func no(i: int) -> StringName:

@@ -308,6 +308,24 @@
     "segura": 0.95,
     "cansa": 0.28
   },
+  "armadura_couro": {
+    "n": "Armadura de couro",
+    "tool": "armor",
+    "tier": 1,
+    "defende": 0.2
+  },
+  "armadura_ferro": {
+    "n": "Armadura de ferro",
+    "tool": "armor",
+    "tier": 2,
+    "defende": 0.35
+  },
+  "armadura_ogro": {
+    "n": "Armadura de ogro",
+    "tool": "armor",
+    "tier": 3,
+    "defende": 0.5
+  },
   "mesa_pedreiro": {
     "n": "Mesa de pedreiro",
     "place": 1

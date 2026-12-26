@@ -11,7 +11,7 @@ static func visiveis(conhecidas: Dictionary, estacao: StringName) -> Array:
 			ids.append(r["id"])
 	return ids
 
-# A ferramenta que a pessoa já tem, ou uma melhor do mesmo tipo, sai da lista. Na ponta do mouse ainda é dela.
+# A ferramenta que a pessoa já tem, ou uma melhor do mesmo tipo, sai da lista. Na ponta do mouse ainda é dela. Armadura não: cada uma tem a sua cara, e só sai a que ela tem.
 static func superada(receita: Dictionary, inv: Inventario) -> bool:
 	var saida := Dados.item(StringName(receita["saida"]))
 	if not saida.has("tool"):
@@ -19,6 +19,8 @@ static func superada(receita: Dictionary, inv: Inventario) -> bool:
 	return (inv.slots + [inv.preso]).any(func(s: Variant) -> bool:
 		if s == null:
 			return false
+		if saida["tool"] == "armor":
+			return s["id"] == StringName(receita["saida"])
 		var item := Dados.item(s["id"])
 		return item.get("tool", "") == saida["tool"] and int(item["tier"]) >= int(saida["tier"]))
 

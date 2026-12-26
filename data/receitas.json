@@ -225,6 +225,43 @@
     "desc": "Segura quase tudo e cansa bem menos que o de madeira"
   },
   {
+    "id": "armadura_couro",
+    "saida": "armadura_couro",
+    "qtd": 1,
+    "custo": {
+      "pele": 6,
+      "cipo": 4
+    },
+    "estacao": "",
+    "exige": null,
+    "desc": "Vista no lugar da armadura, por cima do casaco. Um quinto de cada golpe de bicho fica nela"
+  },
+  {
+    "id": "armadura_ferro",
+    "saida": "armadura_ferro",
+    "qtd": 1,
+    "custo": {
+      "lingote_ferro": 8,
+      "pele": 2
+    },
+    "estacao": "",
+    "exige": null,
+    "desc": "Chapa e rebite. Um terço de cada golpe de bicho fica nela"
+  },
+  {
+    "id": "armadura_ogro",
+    "saida": "armadura_ogro",
+    "qtd": 1,
+    "custo": {
+      "couro_ogro": 4,
+      "pele": 2,
+      "cipo": 4
+    },
+    "estacao": "",
+    "exige": null,
+    "desc": "Do couro que só o ogro tem: um ogro dá pra uma. Metade de cada golpe de bicho fica nela"
+  },
+  {
     "id": "tocha",
     "saida": "tocha",
     "qtd": 2,
