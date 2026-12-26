@@ -79,6 +79,9 @@ func _ready() -> void:
 	Jogo.fauna = Fauna.new()
 	Jogo.fauna.montar(visao.mundo)
 	add_child(Jogo.fauna)
+	Jogo.flechas = Flechas.new()
+	Jogo.flechas.montar(visao.mundo)
+	add_child(Jogo.flechas)
 	Jogo.covil = Covil.new()  # depois da construção: o save dele olha o que já foi erguido
 	Jogo.covil.montar(visao.mundo, objetos)
 	add_child(Jogo.covil)
@@ -192,6 +195,7 @@ func _exit_tree() -> void:
 	Jogo.pessoas.clear()
 	Jogo.jogador = null
 	Jogo.fauna = null
+	Jogo.flechas = null
 	Jogo.covil = null
 	Jogo.tocas = null
 	Jogo.masmorras = null

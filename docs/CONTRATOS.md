@@ -11,7 +11,7 @@ No `project.godot` o caminho leva `*` na frente; sem ele o nome não vira global
 - `Eventos` – só sinais:
   `bloco_mudou(p: Vector3i)`, `inventario_mudou()`, `aviso(texto: String)`, `item_fabricado(id: StringName)`, `construido(id: StringName, p: Vector3i)`, `dia_mudou(dia: int)`, `estacao_aberta(estacao: StringName)`, `ferido(dano: float)`, `extraiu(id: StringName)`, `plantou(cultura: String)`, `objetivo_concluido(id: String)`, `jornada_mudou()`, `receitas_novas(ids: Array)`, `peca_aberta(e: Estrutura)`, `automatizou(condicao: String)`, `fez(condicao: String, quantos: int)`, `pagina_lida(n: int)`, `qualidade_mudou()`
 - `Dados` – `item(id: StringName) -> Dictionary`, `receitas() -> Array`, `objetivos() -> Array`, `const_(chave: String) -> Variant`, `nome(id) -> String`, `icone(id) -> Texture2D`
-- `Jogo` – `semente: int`, `mundo: Mundo`, `jogador: Jogador` (o desta máquina), `pessoas: Array[Pessoa]` (todas na ilha), `mais_perto(p: Vector3) -> Pessoa` (no plano, sem altura), `inventario: Inventario`, `drops: Drops`, `construcao: Construcao`, `fauna: Fauna`, `tempo: float` (segundos jogados), `concluidos: Array` (ids de objetivo; quem escreve é a `Progressao`), `receitas: Dictionary` (as conhecidas; quem escreve é a `Descobertas`), `progressao: Progressao`, `mapa: Mapa`, `pomar: Pomar`, `sono: Sono`, `pausado: bool` (estou num menu), `em_rede: bool` (menu aberto não para o mundo), `pausar(valor: bool)`
+- `Jogo` – `semente: int`, `mundo: Mundo`, `jogador: Jogador` (o desta máquina), `pessoas: Array[Pessoa]` (todas na ilha), `mais_perto(p: Vector3) -> Pessoa` (no plano, sem altura), `inventario: Inventario`, `drops: Drops`, `construcao: Construcao`, `fauna: Fauna`, `flechas: Flechas`, `tempo: float` (segundos jogados), `concluidos: Array` (ids de objetivo; quem escreve é a `Progressao`), `receitas: Dictionary` (as conhecidas; quem escreve é a `Descobertas`), `progressao: Progressao`, `mapa: Mapa`, `pomar: Pomar`, `sono: Sono`, `pausado: bool` (estou num menu), `em_rede: bool` (menu aberto não para o mundo), `pausar(valor: bool)`
 - `Salvar` – `salvar() -> Error`, `carregar() -> bool`, `partidas() -> Array[Dictionary]`, `comecar(nome: String, semente: int) -> void`, `abrir(qual: String) -> bool`, `apagar(qual: String) -> void`, `do_jogo: String` (versão do jogo, carimbada no APK; partida gravada por outra vira `<nome>.antes` ao carregar)
 
 ## Persistência
@@ -376,6 +376,15 @@ O golpe de luta: bicho na mira, espada na mão ou lança no vazio. Quebrar e cor
 Arma nova = uma linha em `data/itens.json`: `tool`, `tier`, `dano`, `alcance`, `ritmo` (s) e `arco` (graus). Sem eles: 1, 2,3 m, 0,42 s e só o mirado.
 As poses moram em `jogador/pose_de_luta.gd`: `CORPO` pra 3ª pessoa e `PERTO` pra 1ª. `Rastro` é a fita da lâmina. A mão da ferramenta é a direita, -X do boneco.
 Parado, quem põe a mão e a arma é `jogador/pose_de_descanso.gd`, só na direita. Pose nova por cima de `Boneco.animar` pode torcer braço e perna à vontade: o quadro seguinte começa do zero.
+
+## Flechas (`sistemas/flechas.gd`, Node3D, em `Jogo.flechas`) e Flecha (`sistemas/flecha.gd`, a que está no ar); `tests/test_flecha.gd` segura
+    func atirar(quem: Jogador, id: StringName, de: Vector3, dir: Vector3, forca: float) -> Flecha   # forca de 0 a 1: manda na velocidade e no dano
+    static func dano(id, forca) -> float; static func velocidade(forca) -> float   # o dano de cada uma é o campo `flecha` em data/itens.json
+    static func mirar(de: Vector3, ate: Vector3, forca: float) -> Vector3   # pra que lado soltar pra passar por `ate`, contando a queda
+    func voando() -> Array[Flecha]; func passo(dt)
+Para na primeira coisa que a `Mira` ou a `Fauna.no_raio` acham. No bicho, passa por `Acoes.acertar(bicho, dano, de, forca, cansado, autor)`, o mesmo caminho do golpe: regra nova de quem apanha (ponto fraco, selo) vale pras duas sozinha.
+A que finca vira um `Drop` com `fincado`: fica no lugar até tirarem o bloco, ou, longe da mão, `Drop.SOLTA_S`. No save é um item no chão. A que pega num bicho vai com ele e cai em `morreu`. No máximo `FINCADAS` na cena, e a mais velha se junta à vizinha; `QUEBRA` diz quantas se perdem, além das que caem na água.
+Flecha nova: a linha em `data/itens.json` com `flecha`, o GLB em pé, de ponta pra cima, com `Flecha.TAMANHO` de comprimento, e o ícone.
 
 ## Modelo de arma e ferramenta (`assets/modelos/<id>.glb`; `tests/test_armas_na_mao.gd` segura)
 Um GLB por item, com o nome do item. Em pé: pé do cabo em y 0, cabo em +Y passando por x 0 e z 0, lâmina ou ponta que bate em +X. Escudo: em pé, frente em +Z, alça na altura de `PoseDeEscudo.PEGA`.

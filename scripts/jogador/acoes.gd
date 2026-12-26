@@ -192,6 +192,12 @@ func cabe(p: Vector3i, bloco: int, autor: Jogador) -> String:
 			return "Tem alguém em cima"
 	return ""
 
+# O golpe e a flecha chegam no bicho por aqui: o número na tela, e a dor.
+static func acertar(bicho: Animal, dano: float, de: Vector3, forca: float, cansado: bool, autor: Jogador) -> void:
+	if autor == Jogo.jogador:
+		Eventos.acertou.emit(bicho, dano, forca, cansado)
+	bicho.apanhar(dano, de, forca)
+
 func _aplicar_pedido(pedido: Dictionary) -> String:
 	var item: StringName = pedido["item"]
 	var autor: Jogador = pedido["quem"]
@@ -203,9 +209,7 @@ func _aplicar_pedido(pedido: Dictionary) -> String:
 			var cansado := autor.estamina < SEM_FOLEGO
 			var forca: float = pedido["forca"]
 			var dano := dano_em_bicho(item) * forca * (0.5 if cansado else 1.0)
-			if autor == Jogo.jogador:
-				Eventos.acertou.emit(alvo["bicho"], dano, forca, cansado)
-			(alvo["bicho"] as Animal).apanhar(dano, autor.golpe.de_onde(), forca)
+			acertar(alvo["bicho"], dano, autor.golpe.de_onde(), forca, cansado, autor)
 			return ""
 		var objeto: ObjetoMundo = alvo["objeto"]
 		if so_luta(item) and objeto.dados().has("vida") and not objeto.dados().has("mole"):

@@ -118,6 +118,19 @@
     "alcance": 3.1,
     "ritmo": 0.7
   },
+  "arco": {
+    "n": "Arco",
+    "tool": "bow",
+    "tier": 1
+  },
+  "flecha": {
+    "n": "Flecha de pedra",
+    "flecha": 5
+  },
+  "flecha_cobre": {
+    "n": "Flecha de cobre",
+    "flecha": 8
+  },
   "enxada": {
     "n": "Enxada",
     "tool": "hoe",
