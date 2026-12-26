@@ -73,32 +73,26 @@ func _refazer() -> void:
 		_visto = marca
 		_aberto = true
 		_recolhe_em = ABERTO_S
-	if o.is_empty():
-		_aberto = true
-		_recolhe_em = 0.0
 	_limpar(false)
-	if o.is_empty():
-		_coluna.add_child(Jornada.texto("Tudo feito por enquanto!", 16, Jornada.VERDE))
-		return
 	if not _aberto:
 		var linha := HBoxContainer.new()
 		linha.add_theme_constant_override("separation", 12)
-		for par: Array in [[o["name"], Jornada.AMARELO], ["%d/%d" % [feitos, o["passos"].size()], Estilo.FRACO]]:
+		for par: Array in [[o["nome"], Jornada.AMARELO], ["%d/%d" % [feitos, o["passos"].size()], Estilo.FRACO]]:
 			var l := Jornada.texto(par[0], 15, par[1])
 			l.autowrap_mode = TextServer.AUTOWRAP_OFF
 			linha.add_child(l)
 		_coluna.add_child(linha)
 		return
-	_coluna.add_child(Jornada.texto(o["name"], 16, Jornada.AMARELO))
+	_coluna.add_child(Jornada.texto(o["nome"], 16, Jornada.AMARELO))
 	for i in o["passos"].size():
 		_coluna.add_child(Jornada.passo(o["passos"][i], Jogo.progressao.passo_feito(o["id"], i)))
 
 func _comemorar(id: String) -> void:
 	_festa = FESTA_S
 	_limpar(true)
-	var o: Dictionary = Dados.objetivos().filter(func(x: Dictionary) -> bool: return x["id"] == id)[0]
+	var o := Caminhos.no(id)
 	_coluna.add_child(Jornada.texto("Objetivo concluído!", 18, Jornada.VERDE))
-	_coluna.add_child(Jornada.texto(o["name"], 15, Color.WHITE))
+	_coluna.add_child(Jornada.texto(o["nome"], 15, Color.WHITE))
 	if is_inside_tree():
 		modulate = Color(2.2, 2.2, 1.6)
 		create_tween().tween_property(self, "modulate", Color.WHITE, 0.6)

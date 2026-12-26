@@ -1,60 +1,153 @@
 extends Node
 class_name Progressao
-# A jornada: anota o que já foi feito e, por aí, quais objetivos acabaram. Feito uma vez, continua feito.
+# A jornada: anota o que já foi feito e, por aí, quais nós da árvore de caminhos acabaram. Feito uma vez, continua feito.
+# Condição: "fabricou:machado1"; "a|b" = tanto faz qual; "matou:goblin*3" = três vezes.
 
-var _feitos: Dictionary = {}  # condição ("fabricou:machado1") -> true
+var _feitos: Dictionary = {}   # condição -> true
+var _conta: Dictionary = {}    # a que pede mais de uma vez, sem o "*3" -> quantas já foram
+var _rodada: Dictionary = {}   # nó que não acaba -> quantas nesta volta
+var _vezes: Dictionary = {}    # e quantas voltas já deu
+var _seguindo := ""            # o nó que a pessoa escolheu; "" = o que o jogo sugere
+var _ramo := Caminhos.TRONCO   # de onde sai a sugestão
+static var _partes: Dictionary = {}  # condição -> as alternativas dela, cada uma [o quê, quantas vezes]
+static var _onde: Dictionary = {}    # o quê -> os nós que pedem
 
 func _enter_tree() -> void:
 	add_to_group("persistente")
 	Eventos.item_fabricado.connect(func(id: StringName) -> void: marcar("fabricou:" + id))
-	Eventos.construido.connect(func(id: StringName, _p: Vector3i) -> void: marcar("construiu:" + id))
+	Eventos.construido.connect(func(id: StringName, _p: Vector3i) -> void:
+		marcar("construiu:" + id)
+		marcar("ergueu"))
 	Eventos.extraiu.connect(func(id: StringName) -> void: marcar("extraiu:" + id))
 	Eventos.plantou.connect(func(_cultura: String) -> void: marcar("plantou"))
 	Eventos.automatizou.connect(marcar)
-	_recontar()
+	Eventos.fez.connect(marcar)
+	if _onde.is_empty():
+		for n: Dictionary in Dados.objetivos_arr:
+			for c: String in n["condicoes"]:
+				for a: Array in _alternativas(c):
+					if not _onde.get_or_add(a[0], []).has(n):
+						_onde[a[0]].append(n)
+	Jogo.concluidos = []
 
-func marcar(condicao: String) -> void:
-	if _feitos.has(condicao):
-		return
+static func _alternativas(condicao: String) -> Array:
+	if not _partes.has(condicao):
+		_partes[condicao] = Array(condicao.split("|")).map(func(c: String) -> Array:
+			return [c.get_slice("*", 0), int(c.get_slice("*", 1)) if c.contains("*") else 1])
+	return _partes[condicao]
+
+func marcar(condicao: String, quantos := 1) -> void:
+	var nova := not _feitos.has(condicao)
 	_feitos[condicao] = true
-	var antes := Jogo.concluidos
-	_recontar()
-	for id: String in Jogo.concluidos:
-		if not antes.has(id):
-			Eventos.objetivo_concluido.emit(id)
+	var mudou := nova
+	var novos := []
+	for n: Dictionary in _onde.get(condicao, []):
+		if Jogo.concluidos.has(n["id"]) or not nova and not _pede_mais(n, condicao):
+			continue
+		if Caminhos.repete(n):
+			if Caminhos.estado(n, Jogo.concluidos) != Caminhos.Estado.ABERTO:
+				continue  # o que não acaba só conta depois de aberto
+			if _deu_a_volta(n, quantos):
+				novos.append(n["id"])
+		mudou = true
+	if mudou:
+		_conta[condicao] = _conta.get(condicao, 0) + quantos
+		novos.append_array(_recontar(_onde.get(condicao, [])))
+		if novos.has(_seguindo):
+			_seguindo = ""  # e a sugestão continua no ramo dele
+		Eventos.jornada_mudou.emit()
+	for id: String in novos:
+		Eventos.objetivo_concluido.emit(id)
+
+func _pede_mais(n: Dictionary, condicao: String) -> bool:
+	return n["condicoes"].any(func(c: String) -> bool: return _alternativas(c).any(func(a: Array) -> bool: return a[0] == condicao and a[1] > 1))
+
+func _deu_a_volta(n: Dictionary, quantos: int) -> bool:
+	var id: String = n["id"]
+	_rodada[id] = _rodada.get(id, 0) + quantos
+	if _rodada[id] < _alternativas(n["condicoes"][0])[0][1]:
+		return false
+	_rodada[id] -= _alternativas(n["condicoes"][0])[0][1]
+	_vezes[id] = vezes(id) + 1
+	return true
 
 func feito(condicao: String) -> bool:
-	return Array(condicao.split("|")).any(func(c: String) -> bool: return _feitos.has(c))
+	return _alternativas(condicao).any(func(a: Array) -> bool:
+		return _feitos.has(a[0]) if a[1] == 1 else _conta.get(a[0], 0) >= a[1])
 
-func passo_feito(obj_id: String, n: int) -> bool:
-	for o: Dictionary in Dados.objetivos():
-		if o["id"] == obj_id:
-			return feito(o["condicoes"][n])
-	return false
-
-# O primeiro por fazer. {} = acabou tudo o que já existe no jogo.
-func atual() -> Dictionary:
-	for o: Dictionary in Dados.objetivos():
-		if not o.get("em_breve", false) and not Jogo.concluidos.has(o["id"]):
-			return o
-	return {}
+# Do passo de um nó: quanto já foi e quanto é, pra "2 de 3".
+func quanto(id: String, n: int) -> Vector2i:
+	var o := Caminhos.no(id)
+	var a: Array = _alternativas(o["condicoes"][n])[0]
+	if passo_feito(id, n) or a[1] == 1:
+		return Vector2i(int(passo_feito(id, n)), 1) if a[1] == 1 else Vector2i(a[1], a[1])
+	return Vector2i(mini(_rodada.get(id, 0) if Caminhos.repete(o) else _conta.get(a[0], 0), a[1]), a[1])
 
 func feitos() -> Array:
 	return _feitos.keys()
 
-func _recontar() -> void:
-	Jogo.concluidos = Dados.objetivos().filter(func(o: Dictionary) -> bool: return o["condicoes"].all(feito)) \
-		.map(func(o: Dictionary) -> String: return o["id"])
+func passo_feito(id: String, n: int) -> bool:
+	var o := Caminhos.no(id)
+	return Jogo.concluidos.has(id) or not o.is_empty() and not Caminhos.repete(o) and feito(o["condicoes"][n])
+
+func vezes(id: String) -> int:
+	return _vezes.get(id, 0)
+
+# O nó de agora: o que a pessoa segue ou, sem escolha, o que o jogo sugere. Sempre tem um.
+func atual() -> Dictionary:
+	var n := Caminhos.no(_seguindo)
+	if not n.is_empty() and Caminhos.estado(n, Jogo.concluidos) == Caminhos.Estado.ABERTO:
+		return n
+	return Caminhos.proximo(_ramo, Jogo.concluidos)
+
+func seguindo() -> String:
+	return _seguindo
+
+# Só dá pra seguir o que já abriu e não acabou.
+func seguir(id: String) -> void:
+	var n := Caminhos.no(id)
+	if n.is_empty() or Caminhos.estado(n, Jogo.concluidos) != Caminhos.Estado.ABERTO:
+		return
+	_seguindo = id
+	_ramo = n["ramo"]
 	Eventos.jornada_mudou.emit()
+
+# Volta pra sugestão do jogo, a partir do tronco.
+func largar() -> void:
+	_seguindo = ""
+	_ramo = Caminhos.TRONCO
+	Eventos.jornada_mudou.emit()
+
+# Devolve os que acabaram agora.
+func _recontar(quais: Array) -> Array:
+	var novos := []
+	for n: Dictionary in quais:
+		if not Caminhos.repete(n) and not Jogo.concluidos.has(n["id"]) and not novos.has(n["id"]) and n["condicoes"].all(feito):
+			novos.append(n["id"])
+	Jogo.concluidos = Jogo.concluidos + novos
+	return novos
 
 func id_save() -> StringName:
 	return &"progressao"
 
 func salvar() -> Dictionary:
-	return {"feitos": _feitos.keys()}
+	return {"feitos": _feitos.keys(), "conta": _conta.duplicate(), "rodada": _rodada.duplicate(), "vezes": _vezes.duplicate(), "concluidos": Jogo.concluidos.duplicate(), "seguindo": _seguindo, "ramo": _ramo}
 
 func carregar(d: Dictionary) -> void:
 	_feitos.clear()
 	for c: String in d.get("feitos", []):
 		_feitos[c] = true
-	_recontar()
+	_conta = _inteiros(d.get("conta", {}))
+	_rodada = _inteiros(d.get("rodada", {}))
+	_vezes = _inteiros(d.get("vezes", {}))
+	_seguindo = d.get("seguindo", "")
+	_ramo = d.get("ramo", Caminhos.TRONCO)
+	Jogo.concluidos = d.get("concluidos", []).filter(func(id: String) -> bool: return not Caminhos.no(id).is_empty())
+	_recontar(Dados.objetivos_arr)
+	Eventos.jornada_mudou.emit()
+
+static func _inteiros(d: Dictionary) -> Dictionary:
+	var r := {}
+	for k: String in d:
+		r[k] = int(d[k])
+	return r

@@ -392,13 +392,23 @@ O corpo de quem desmaiou aparece nos três (minimapa, mapa e facho) por `Caidos.
     static func superada(receita: Dictionary, inv: Inventario) -> bool   # ferramenta que ele já tem, ou melhor do mesmo tipo (mouse conta): sai da lista
 Receita: `{id, saida, qtd, custo:{id:n}, estacao, exige, desc}`. Objetivo não trava receita: ver §Descobertas. As de estação `furn` são da fornalha: aparecem na lista, mas não se fabricam à mão. A fornalha prefere a última do arquivo, e o `carvao`, que é a primeira, fica pro fim; receita nova entra logo depois dele, pra não embaralhar o que está no meio num save.
 
-## Progressao (`sistemas/progressao.gd`)
-    func marcar(condicao: String) -> void         # "fabricou:machado1", "plantou"...
-    func feito(condicao: String) -> bool
-    func passo_feito(obj_id: String, n: int) -> bool
-    func atual() -> Dictionary                    # objetivo em andamento; {} = acabou o que existe
-    func feitos() -> Array                        # todas as condições já cumpridas
-
+## Caminhos (`sistemas/caminhos.gd`) e Progressao (`sistemas/progressao.gd`)
+A árvore de caminhos. Nó novo é uma linha em `data/objetivos.json`: `{id, ramo, onde: [coluna, altura], icone, nome, desc, vale, como, passos, condicoes, pede: [ids], recompensa: {id: n}, repete}`. Os ramos, com nome, cor e ícone, estão em `Caminhos.RAMOS`. `pede` só pode ter nó do tronco ou do mesmo ramo; `repete` = não acaba, conta de novo. Condição: `"fabricou:machado1"`, `"a|b"` = tanto faz qual, `"matou:goblin*3"` = três vezes.
+`Caminhos` é só a conta, a partir dos ids já feitos (`Jogo.concluidos`):
+    static func no(id: String) -> Dictionary
+    static func do_ramo(ramo: String) -> Array
+    static func estado(n: Dictionary, feitos: Array) -> Estado    # FECHADO, ABERTO ou FEITO
+    static func ramo_a_vista(ramo: String, feitos: Array) -> bool
+    static func linhas(n: Dictionary) -> Array                    # de que nós sai linha até ele, no desenho
+    static func depois(id: String) -> Array; static func falta(n: Dictionary, feitos: Array) -> Array
+    static func proximo(ramo: String, feitos: Array) -> Dictionary
+`Progressao`, em `Jogo.progressao`, guarda o que se fez e o que se segue:
+    func marcar(condicao: String, quantos := 1) -> void
+    func feito(condicao: String) -> bool; func feitos() -> Array
+    func passo_feito(id: String, n: int) -> bool; func quanto(id: String, n: int) -> Vector2i   # (já foi, precisa)
+    func atual() -> Dictionary                    # o que ele segue ou, sem escolha, o que o jogo sugere; nunca {}
+    func seguir(id: String) -> void; func largar() -> void; func seguindo() -> String
+    func vezes(id: String) -> int                 # voltas de um nó que não acaba
 Quem faz a coisa acontecer emite `Eventos.fez`: `matou:<espécie>`, `venceu` (bicho que briga), `defendeu`, `aparou`, `dormiu`, `navegou`, `marcou`, `descobriu` (quadras do mapa), `colheu`, `plantou_muda`, `cresceu_muda`, `ergueu` (bloco). `Pegadas` (`sistemas/pegadas.gd`) emite `chegou:<ilha>`, `chegou:baia`, `entrou:caverna` e `vestiu:casaco`. Nunca ao abrir uma partida.
 
 ## Descobertas (`itens/descobertas.gd`, Node)

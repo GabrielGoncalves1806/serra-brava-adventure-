@@ -35,13 +35,13 @@ func atualizar() -> void:
 	for c in _lista.get_children():
 		_lista.remove_child(c)
 		c.queue_free()
-	var era := ""
 	var atual: Dictionary = Jogo.progressao.atual()
-	for o: Dictionary in Dados.objetivos():
-		if o["era"] != era:
-			era = o["era"]
-			_lista.add_child(texto(era, Tamanhos.letra(19), AMARELO))
-		_lista.add_child(_cartao(o, o == atual))
+	for ramo: String in Caminhos.RAMOS:
+		if not Caminhos.ramo_a_vista(ramo, Jogo.concluidos):
+			continue
+		_lista.add_child(texto(Caminhos.RAMOS[ramo]["nome"], Tamanhos.letra(19), Caminhos.RAMOS[ramo]["cor"]))
+		for o: Dictionary in Caminhos.do_ramo(ramo):
+			_lista.add_child(_cartao(o, o == atual))
 
 func _cartao(o: Dictionary, e_atual: bool) -> Control:
 	var concluido := Jogo.concluidos.has(o["id"])
@@ -51,11 +51,11 @@ func _cartao(o: Dictionary, e_atual: bool) -> Control:
 	var coluna := VBoxContainer.new()
 	painel.add_child(coluna)
 	var topo := HBoxContainer.new()
-	var nome := texto(o["name"], Tamanhos.letra(17), VERDE if concluido else Color.WHITE)
+	var nome := texto(o["nome"], Tamanhos.letra(17), VERDE if concluido else Color.WHITE)
 	nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	topo.add_child(nome)
 	var feitos := range(o["passos"].size()).filter(func(i: int) -> bool: return Jogo.progressao.passo_feito(o["id"], i)).size()
-	var conta := texto("Em breve" if o.get("em_breve", false) else "%d de %d" % [feitos, o["passos"].size()], Tamanhos.letra(14), Color(1, 1, 1, 0.6))
+	var conta := texto("%d de %d" % [feitos, o["passos"].size()], Tamanhos.letra(14), Color(1, 1, 1, 0.6))
 	conta.size_flags_horizontal = Control.SIZE_SHRINK_END
 	conta.autowrap_mode = TextServer.AUTOWRAP_OFF
 	topo.add_child(conta)
@@ -64,7 +64,6 @@ func _cartao(o: Dictionary, e_atual: bool) -> Control:
 		coluna.add_child(texto(o["desc"], Tamanhos.letra(14), Color(1, 1, 1, 0.65)))
 		for i in o["passos"].size():
 			coluna.add_child(passo(o["passos"][i], Jogo.progressao.passo_feito(o["id"], i), Tamanhos.letra(15)))
-	painel.modulate.a = 0.45 if o.get("em_breve", false) else 1.0
 	return painel
 
 static func texto(oque: String, tamanho: int, cor: Color) -> Label:
