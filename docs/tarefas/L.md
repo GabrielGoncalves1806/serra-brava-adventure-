@@ -628,7 +628,7 @@ Não fazer: onde ele mora no mapa, golpe a mais, sangue.
 Do dono, em 25/12/2026: "ogros grandes". Decidido na noite: mora na serra da ilha que ele já joga, visível de longe, e derrotado demora dias pra voltar.
 Ler: CONTRATOS §Persistência, §Terreno, §Animal, §Atencao.
 Teste: `tests/test_covil.gd`
-Pode mexer: `scripts/sistemas/covil.gd`, `scripts/sistemas/ogro.gd`, `scripts/sistemas/pose_de_ogro.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/fogo.gd`, `scripts/sistemas/frio.gd`, `scripts/nucleo/Jogo.gd`, `scripts/nucleo/principal.gd`, `scripts/ui/dicas.gd`, `data/receitas.json`
+Pode mexer: `scripts/sistemas/covil.gd`, `scripts/sistemas/ogro.gd`, `scripts/sistemas/pose_de_ogro.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/fogo.gd`, `scripts/sistemas/frio.gd`, `scripts/mundo/objetos.gd`, `scripts/nucleo/Jogo.gd`, `scripts/nucleo/principal.gd`, `scripts/ui/dicas.gd`, `data/receitas.json`
 Fazer:
 - Um lugar só, no alto da serra, o mesmo sempre na mesma ilha. Longe do começo, de boca de caverna, de ruína e do que ele construiu. Guardado contado do centro da ilha.
 - Nunca nasce em cima de coisa construída, nem dentro de árvore, nem à vista. Se ele construir no lugar, o ogro muda de lugar na volta seguinte.

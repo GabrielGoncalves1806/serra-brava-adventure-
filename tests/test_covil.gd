@@ -14,6 +14,7 @@ func _montar(semente: int) -> void:
 	Engine.get_main_loop().root.add_child(p)
 	c = Jogo.covil
 	c.set_physics_process(false)
+	p.objetos.terminar()
 	Jogo.fauna.set_physics_process(false)
 	for a: Animal in Jogo.fauna.bichos.duplicate():
 		Jogo.fauna.sumir(a)
@@ -57,12 +58,14 @@ func test_mora_no_alto_da_serra_longe_de_tudo() -> bool:
 func test_aparece_so_quando_alguem_chega_perto_e_fora_da_vista() -> bool:
 	_montar(12345)
 	_passar(1.0)
+	_longe_dele(92.0)
+	_passar(2.0)
 	var no_comeco := c.ogro == null
-	_longe_dele(80.0)
+	_longe_dele(68.0)
 	_passar(2.0)
 	var apareceu := c.ogro != null and Fauna._distancia(c.ogro.corpo.position, c.lugar) < 3.0 and c.ogro.casa.distance_to(c.lugar) < 3.0
 	var solto := apareceu and not c.ogro.corpo._colide_em(c.ogro.corpo.position + Vector3(0, 0.01, 0))
-	_longe_dele(115.0)
+	_longe_dele(92.0)
 	_passar(2.0)
 	var sumiu := c.ogro == null and Jogo.fauna.bichos.is_empty()
 	Jogo.jogador._pular_pra(c.lugar)  # em cima do lugar: não nasce na cara de ninguém
@@ -85,7 +88,7 @@ func test_derrotado_demora_dias_e_o_save_lembra() -> bool:
 		return false
 	c.ogro.apanhar(9999.0, Vector3.ZERO)
 	var dia: float = Dados.const_("dia_segundos")
-	_longe_dele(80.0)
+	_longe_dele(68.0)
 	Jogo.tempo += dia * (Covil.DIAS - 0.5)
 	_passar(3.0)
 	var ainda_nao := c.ogro == null
