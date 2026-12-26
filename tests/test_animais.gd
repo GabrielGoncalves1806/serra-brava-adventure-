@@ -87,7 +87,7 @@ func test_javali_so_ataca_se_apanhar() -> bool:
 
 func test_dano_e_alcance_por_arma() -> bool:
 	var certo := true
-	for caso: Array in [[&"", 1.0, 2.3], [&"lanca", 4.0, 3.1], [&"machado1", 1.5, 2.3], [&"picareta4", 3.0, 2.3], [&"fruta", 1.0, 2.3]]:
+	for caso: Array in [[&"", 1.0, 2.3], [&"lanca", 5.0, 3.1], [&"machado1", 2.5, 2.3], [&"picareta4", 3.0, 2.3], [&"fruta", 1.0, 2.3]]:
 		if not is_equal_approx(Acoes.dano_em_bicho(caso[0]), caso[1]) or not is_equal_approx(Acoes.alcance_em_bicho(caso[0]), caso[2]):
 			print(caso, " veio ", Acoes.dano_em_bicho(caso[0]), " e ", Acoes.alcance_em_bicho(caso[0]))
 			certo = false
@@ -95,7 +95,7 @@ func test_dano_e_alcance_por_arma() -> bool:
 
 func test_morto_solta_carne_e_sai_da_lista() -> bool:
 	var certo := true
-	for caso: Array in [["coelho", 1, 1], ["cervo", 1, 2], ["javali", 2, 1]]:  # espécie, golpes de lança, carne
+	for caso: Array in [["coelho", 1, 1], ["cervo", 1, 2], ["javali", 4, 1]]:  # espécie, golpes de lança, carne
 		_montar()
 		var a := fauna.criar(caso[0], Vector3(66.5, 34, 64.5))
 		var golpes := 0

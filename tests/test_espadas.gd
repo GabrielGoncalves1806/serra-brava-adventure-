@@ -11,9 +11,9 @@ func _receita(id: StringName) -> Dictionary:
 	return {}
 
 func test_golpes_pra_matar_cada_bicho() -> bool:
-	# coelho, cervo, javali, lobo
-	var tabela := {&"": [2, 3, 7, 8], &"machado1": [2, 2, 5, 6], &"machado4": [1, 1, 3, 3], &"picareta2": [1, 2, 4, 4], &"enxada": [2, 2, 5, 6],
-		&"lanca": [1, 1, 2, 2], &"espada_cobre": [1, 1, 3, 3], &"espada_bronze": [1, 1, 2, 2], &"espada_ferro": [1, 1, 1, 2]}
+	# coelho, cervo, javali, lobo; sem contar o golpe forte da espada (test_dano conta)
+	var tabela := {&"": [2, 3, 17, 15], &"machado1": [1, 2, 7, 6], &"machado4": [1, 1, 5, 5], &"picareta2": [1, 2, 7, 6], &"enxada": [2, 2, 12, 10],
+		&"lanca": [1, 1, 4, 3], &"espada_cobre": [1, 1, 5, 4], &"espada_bronze": [1, 1, 3, 3], &"espada_ferro": [1, 1, 2, 2]}
 	var certo := true
 	for arma: StringName in tabela:
 		var veio := ["coelho", "cervo", "javali", "lobo"].map(func(b: String) -> int:

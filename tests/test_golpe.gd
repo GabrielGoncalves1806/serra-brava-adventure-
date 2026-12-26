@@ -58,7 +58,7 @@ func _parecido(veio: Array, era: Array) -> bool:
 
 func test_o_dano_sai_quando_a_lamina_passa() -> bool:
 	var certo := true
-	for caso: Array in [[&"espada_cobre", 3.0], [&"machado2", 2.0], [&"lanca", 4.0], [&"", 1.0]]:
+	for caso: Array in [[&"espada_cobre", 4.0], [&"machado2", 3.0], [&"lanca", 5.0], [&"", 1.0]]:
 		await _abrir(caso[0])
 		var a := _bicho("lobo", 0, 1.6)
 		Input.action_press("quebrar")
@@ -82,7 +82,7 @@ func test_espada_segue_a_sequencia_e_recomeca() -> bool:
 	_andar(a, 2.0)
 	Input.action_press("quebrar")
 	var depois := _andar(a, 0.4)
-	var certo := _parecido(quanto, [3.0, 3.0, 4.5, 3.0, 3.0]) and depois.size() == 1 and is_equal_approx(depois[0][1], 3.0)
+	var certo := _parecido(quanto, [4.0, 4.0, 6.0, 4.0, 4.0]) and depois.size() == 1 and is_equal_approx(depois[0][1], 4.0)
 	if not certo:
 		print("segurando ", tirou, ", depois de parar ", depois)
 	_fechar()

@@ -762,3 +762,18 @@ Fazer:
 Pronto quando: o teste passa.
 Na mão: no modo touch, segure o escudo e arraste até a beirada.
 Não fazer: mudar os outros botões de lugar.
+
+## L50 O dano, com conta
+Do dono, em 26/12/2026: "rebalanceia o dano das armas e afins". Medido com um boneco que luta: a espada de ferro mata o lobo com os mesmos 2 golpes da de bronze, e o javali com 1; machado e picareta de ferro empatam com a espada de cobre; o bando de goblins cai em 4 s com a de ferro.
+Bater e rolar ele já aprovou: ritmo, alcance, arco, empurrão e aviso ficam. Muda só número de dano e de vida.
+Ler: CONTRATOS §Golpe, §Animal, §Ataque.
+Teste: `tests/test_dano.gd`, `tests/test_espadas.gd`, `tests/test_animais.gd`, `tests/test_golpe.gd`, `tests/test_goblin.gd`
+Pode mexer: `data/itens.json`, `data/constantes.json`, `scripts/sistemas/animal.gd`, `scripts/ui/mochila.gd`
+Fazer:
+- Dano: lança 5; espadas 4, 6 e 9; machados 2,5, 3, 3,25 e 3,5; picaretas 2, 2,5, 2,75 e 3. Mão e enxada ficam. Nada que já se tem bate menos que antes.
+- Vida: lobo 15, goblin 15, javali 17, ogro 580. Coelho e cervo ficam.
+- A chifrada do javali tira 10 (antes 7): avisa mais que o bote do lobo, então dói mais.
+- A mochila diz "Dano em bicho: 4" de arma e ferramenta.
+Pronto quando: os testes passam, e no roteiro de luta cada espada encurta a briga com o lobo, o javali, o bando de goblins e o ogro.
+Na mão: derrube um lobo com cada espada, e depois com o machado.
+Não fazer: arma nova, mudar ritmo, comida, o que cada bicho solta, dano na pedra e na árvore.

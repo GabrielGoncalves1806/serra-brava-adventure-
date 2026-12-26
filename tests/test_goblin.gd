@@ -269,7 +269,7 @@ func test_solta_uma_coisa_so_que_ja_serve_pra_algo() -> bool:
 
 func test_fraco() -> bool:
 	var vida: float = Dados.const_("animais_vida")["goblin"]
-	return vida > 3.0 and vida <= 8.0  # nunca mais que o lobo
+	return vida > 3.0 and vida <= Dados.const_("animais_vida")["lobo"]  # nunca mais que o lobo
 
 # Um andar em cima do outro: ninguém repara em quem está do outro lado da rocha, nem correndo.
 func test_nao_ouve_quem_esta_noutro_andar() -> bool:
