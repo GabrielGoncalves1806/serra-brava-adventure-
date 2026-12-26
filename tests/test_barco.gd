@@ -155,3 +155,34 @@ func test_o_barco_na_mira_ganha_do_que_esta_atras() -> bool:
 	certo.append(j.interacao.alvo() == b)
 	_fechar(p)
 	return _certo(certo)
+
+# De qualquer ponto da costa em que dê pra pôr o barco, dá pra entrar nele.
+func test_sempre_se_alcanca_o_barco_que_se_pos() -> bool:
+	var p := _abrir()
+	var j := p.jogador
+	j.selecionado = 0
+	var certo := []
+	var pos := 0
+	for k in 48:
+		var rumo := Vector2.from_angle(k * TAU / 48.0)
+		var r := 127.0
+		while r > 80.0 and Jogo.mundo.altura(floori(128.5 + rumo.x * r), floori(128.5 + rumo.y * r)) < 33:
+			r -= 0.5
+		var c := Vector2i(floori(128.5 + rumo.x * r), floori(128.5 + rumo.y * r))
+		j.corpo.position = Vector3(c.x + 0.5, Jogo.mundo.altura(c.x, c.y), c.y + 0.5)
+		j.camera_rig._yaw = atan2(-rumo.x, -rumo.y)
+		j.alvo = {}
+		for sobe: float in [-1.2, -0.8, -0.4]:
+			var olho := j.corpo.position + Jogador.OLHOS
+			j.raio = {"origem": olho, "dir": Vector3(rumo.x * cos(sobe), sin(sobe), rumo.y * cos(sobe)), "ate": 9.0}
+			j.inventario.slots[0] = {"id": &"barco", "n": 1}
+			Eventos.inventario_mudou.emit()
+			if j.acoes.colocar({}, j) == "" and not Jogo.barcos.lista.is_empty():
+				pos += 1
+				certo.append(j.interacao.alvo() == Jogo.barcos.lista[0])
+			Jogo.barcos.carregar({})
+	certo.append(pos > 100)
+	if certo.has(false):
+		print("   pôs ", pos, " vezes")
+	_fechar(p)
+	return certo.count(false) == 0

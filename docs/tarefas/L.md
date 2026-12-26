@@ -959,6 +959,7 @@ Achado jogando a viagem à Ilha Partida: com um graveto, um baú ou uma fogueira
 Teste: `tests/test_barco.gd`
 Pode mexer: `scripts/jogador/interacao.gd`, `scripts/sistemas/barcos.gd`
 Fazer:
+- Do alto do barranco sempre se alcança o barco que se acabou de pôr na água.
 - O barco ao alcance que está na mira, na frente do objeto, ganha dele. Sem mirar no barco, o objeto mirado continua ganhando, e sem nada na mira vale o barco mais perto.
 Pronto quando: o teste passa e a viagem às três ilhas não falha.
 Não fazer: mudar o que se pega sem barco por perto.
