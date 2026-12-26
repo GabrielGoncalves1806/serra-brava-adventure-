@@ -2,6 +2,8 @@ extends Node
 # Junta o estado de todo nó do grupo "persistente" num JSON só. Cada partida tem o seu arquivo.
 
 const VERSAO := 2  # 2 = a ilha de 256 m; o save guarda o bloco pela posição no mapa
+const COM_MAR := 3  # a mesma coisa, com algo fora da ilha de casa. O jogo de antes do mapa maior só abre a 2, então ela continua valendo enquanto der
+const ABRE := [VERSAO, COM_MAR]
 const AUTOSAVE_S := 30.0
 
 var antigo := "user://save.json"  # de antes das partidas; vale como mais uma
@@ -43,12 +45,25 @@ func salvar() -> Error:
 	if f == null:
 		Eventos.aviso.emit("Não consegui salvar")
 		return FileAccess.get_open_error()
-	var gravou := f.store_string(JSON.stringify({"versao": VERSAO, "jogo": do_jogo, "nome": nome, "semente": Jogo.semente, "sistemas": sistemas}))
+	var gravou := f.store_string(JSON.stringify({"versao": COM_MAR if _saiu_de_casa(sistemas) else VERSAO, "mapa": Mundo.ATE - Mundo.DE, "jogo": do_jogo, "nome": nome, "semente": Jogo.semente, "sistemas": sistemas}))
 	f.close()
 	if not gravou:
 		Eventos.aviso.emit("Não consegui salvar")
 		return ERR_FILE_CANT_WRITE
 	return DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(caminho))
+
+# Tem bloco, construção, item no chão, planta ou gente fora da ilha de casa?
+static func _saiu_de_casa(sistemas: Dictionary) -> bool:
+	var mundo: Dictionary = sistemas.get("mundo", {})
+	for lista: Array in [mundo.get("diferencas", []), mundo.get("corrente", [])]:
+		for k in range(0, lista.size(), 2):
+			if int(lista[k]) >= Mundo.CASA:
+				return true
+	var onde: Array = [sistemas.get("jogador", {}).get("pos", [Mundo.MEIO, 0, Mundo.MEIO])]  # [x, y, z] de tudo que tem lugar
+	onde.append_array(sistemas.get("construcoes", {}).get("lista", []).map(func(c: Array) -> Array: return c.slice(1, 4)))
+	onde.append_array(sistemas.get("drops", {}).get("itens", []).map(func(i: Array) -> Array: return i.slice(2, 5)))
+	onde.append_array(sistemas.get("pomar", {}).get("lista", []).map(func(pe: Array) -> Array: return [pe[1] + Mundo.MEIO, pe[2], pe[3] + Mundo.MEIO]))
+	return onde.any(func(p: Array) -> bool: return not Mundo.em_casa(floori(p[0]), floori(p[2])))
 
 # 0 = não tem save que dê pra usar.
 func semente_salva() -> int:
@@ -59,7 +74,9 @@ func carregar() -> bool:
 	if d.is_empty() or int(d["semente"]) != Jogo.semente:
 		return false
 	if do_jogo != "" and String(d.get("jogo", "")) != do_jogo:
-		_copiar_como_estava()
+		_copiar_como_estava(".antes")
+		if not d.has("mapa"):  # de quando o mundo era só a ilha: esta cópia nenhuma versão seguinte troca
+			_copiar_como_estava(".mapa_pequeno")
 	for no in get_tree().get_nodes_in_group("persistente"):
 		no.carregar(d["sistemas"].get(String(no.id_save()), {}))
 	return true
@@ -75,7 +92,7 @@ func partidas() -> Array[Dictionary]:
 			arquivos.append(pasta + "/" + f)
 	for a in arquivos:
 		var d := _decifrar(a)
-		var serve := not d.is_empty() and int(d["versao"]) == VERSAO
+		var serve := not d.is_empty() and int(d["versao"]) in ABRE
 		var tempo: float = d["sistemas"].get("jogo", {}).get("tempo", 0.0) if serve else 0.0
 		lista.append({"caminho": a, "nome": _nome_de(d), "dia": int(tempo / Dados.const_("dia_segundos")) + 1,
 			"quando": FileAccess.get_modified_time(a), "serve": serve})
@@ -97,7 +114,7 @@ func comecar(novo_nome: String, semente: int) -> void:
 # Aponta pra partida; quem lê o resto é carregar(), com o mundo montado.
 func abrir(qual: String) -> bool:
 	var d := _decifrar(qual)
-	if d.is_empty() or int(d["versao"]) != VERSAO:
+	if d.is_empty() or not int(d["versao"]) in ABRE:
 		return false
 	caminho = qual
 	nome = _nome_de(d)
@@ -129,7 +146,7 @@ func _ler() -> Dictionary:
 	if d.is_empty():
 		if FileAccess.file_exists(caminho):
 			_guardar_copia("quebrado")
-	elif int(d["versao"]) != VERSAO:
+	elif not int(d["versao"]) in ABRE:
 		_bloqueado = true
 		return {}
 	return d
@@ -139,6 +156,8 @@ func _guardar_copia(fim: String) -> void:
 		ProjectSettings.globalize_path("%s_%s.json" % [caminho.get_basename(), fim]))
 
 # Outra versão do jogo gravou esta partida: guarda como estava. Não termina em .json, então não entra na lista.
-func _copiar_como_estava() -> void:
-	if DirAccess.copy_absolute(ProjectSettings.globalize_path(caminho), ProjectSettings.globalize_path(caminho.get_basename() + ".antes")) != OK:
+func _copiar_como_estava(fim: String) -> void:
+	var pra := ProjectSettings.globalize_path(caminho.get_basename() + fim)
+	# copia ao lado e só depois troca: se o jogo morrer no meio, a cópia que já existia continua inteira
+	if DirAccess.copy_absolute(ProjectSettings.globalize_path(caminho), pra + ".tmp") != OK or DirAccess.rename_absolute(pra + ".tmp", pra) != OK:
 		Eventos.aviso.emit("Não consegui guardar a cópia da partida")
