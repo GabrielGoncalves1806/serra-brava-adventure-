@@ -13,3 +13,15 @@ Fazer:
 - Tudo na malha do pedaço, sem nó por bloco, e só olhando os vizinhos.
 Pronto quando: o teste passa, e nas fotos não tem quina sem pilar nem viga solta.
 Não fazer: telhado, formas, receita, mudar colisão ou save.
+
+## W2 O telhado inclina sozinho
+Ler: CONTRATOS §Blocos, §MalhaChunk, §CorpoVoxel, §Mira, §Vigamento.
+Teste: `tests/test_telhas.gd`
+Pode mexer: `scripts/mundo/telhas.gd`, `scripts/mundo/formas.gd`, `scripts/mundo/vigamento.gd`, `scripts/mundo/malha_chunk.gd`, `scripts/mundo/mundo.gd`, `scripts/mundo/folhas_do_mapa.gd`, `scripts/mundo/lascas.gd`, `scripts/jogador/corpo_voxel.gd`, `scripts/jogador/mira.gd`, `scripts/jogador/contorno.gd`, `scripts/jogador/rachadura.gd`, `scripts/jogador/golpe.gd`, `scripts/jogador/camera_rig.gd`, `scripts/itens/drop.gd`, `scripts/sistemas/construcao.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Bloco que não enche a célula tem número de 64 pra cima. A face do vizinho aparece, e o corpo, a mira, o contorno, o golpe, a câmera e o que cai no chão respeitam as caixas dele, de meio em meio metro.
+- A telha olha as do lado, um degrau acima e um abaixo, e vira água, quina, encontro, cumeeira ou beiral. A parede embaixo sobe até encostar nela, e na empena não corre viga.
+- Nada pra guardar: a forma sai das vizinhas. Telhado, piso e parede erguidos abrigam, como as peças prontas.
+- Tocha e móvel não se apoiam em telha.
+Pronto quando: o teste passa, e nas fotos em L, em T e em cruz não tem buraco nem viga solta.
+Não fazer: receita, meio bloco, escada, janela.
