@@ -172,6 +172,7 @@ func embarcar(em: Barco) -> void:
 	golpe.parar()
 	rolamento.parar()
 	escudo.largar()
+	_golpe = 0.0
 	barco = em
 	barco.piloto = self
 	boneco.barco = em

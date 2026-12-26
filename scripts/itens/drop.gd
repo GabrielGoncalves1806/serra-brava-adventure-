@@ -4,6 +4,7 @@ class_name Drop
 const RAIO_IMA := 1.5
 const VELOCIDADE_IMA := 7.0
 const ESTRAGA := {&"carne": 300.0}  # segundos no chão até sumir; o resto fica pra sempre
+const TONA := Mundo.NIVEL_AGUA + 0.5  # onde não dá pé fica aqui, à mão de quem nada e de quem está no barco
 const TAMANHO := 0.42  # a maior medida do modelo no chão
 
 var id: StringName
@@ -83,5 +84,8 @@ func _cair(dt: float) -> void:
 	var y := position.y - _queda * dt
 	if Jogo.mundo.firme(Vector3i(Vector3(position.x, y, position.z).floor())):
 		y = floorf(y) + 1.0
+		_queda = 0.0
+	if y < TONA and Jogo.mundo.mar_aberto(position):
+		y = minf(maxf(position.y, y) + 2.0 * dt, TONA)
 		_queda = 0.0
 	position.y = y
