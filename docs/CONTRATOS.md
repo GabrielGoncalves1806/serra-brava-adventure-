@@ -232,7 +232,7 @@ Só conta. Uma grade de casas de 14 × 14 blocos; a sala tem 1 casa, a central e
     var portas: Array[Vao]     # {de, ate, meio (em meias casas), lado, liga: ABERTA, CHAVE, MESTRA ou ATALHO}
     func salvar() -> Dictionary; static func ler(d) -> Planta   # inteira: mudar o gerador não muda a dungeon de quem já tem
 **Dungeon nova** = uma entrada em `data/masmorras.json`: `nome`; `chaves` (as pequenas; há um galho a mais que elas); `galho` [de, até] salas; `largo` (casas); `longe` (no mínimo tantas portas da mestra ao centro); `tipos` (peso de cada tipo nas salas do meio); `guarda` (que tipos guardam cada chave); `inimigos` (por galho, os bandos que podem sair); `bau` (o que tem em cada um); `chefe` (a espécie); `altar`. `fora_do_jogo` = só pra teste.
-**Sala nova** = um desenho em `data/salas.json`, 11 × 11 ou 25 × 25, com o meio de cada lado livre: `.` chão, `#` parede até o teto, `o` bloco baixo, `T` tocha (até 2), `C` onde a chave aparece, `B` baú, `A` alavanca, `i` inimigo, `L` altar, `X` chefe.
+**Sala publicada não se edita nem se apaga:** a dungeon salva guarda o nome do desenho. Mudou, nome novo. **Sala nova** = um desenho em `data/salas.json`, 11 × 11 ou 25 × 25, com o meio de cada lado livre: `.` chão, `#` parede até o teto, `o` bloco baixo, `T` tocha (até 2), `C` onde a chave aparece, `B` baú, `A` alavanca, `i` inimigo, `L` altar, `X` chefe.
 
 ## Alvenaria (`mundo/alvenaria.gd`), Lote (`mundo/lote.gd`), Masmorra (`sistemas/masmorra.gd`) e Masmorras (`sistemas/masmorras.gd`, em `Jogo.masmorras`); `tests/test_alvenaria.gd` e `tests/test_lote.gd` seguram
     Alvenaria.new(planta, degraus)    # blocos: célula -> Bloco e pecas: [{o_que (a letra), onde, sala}], contando do canto da casa (0, 0); y 0 = onde se pisa. Só conta
@@ -250,7 +250,7 @@ Só entra em rocha inteira: nunca corta caverna, nem fica a menos de `Lote.FOLGA
     func chaves() -> int; func tem_mestra() -> bool     # as que estão com a pessoa: valem só nesta dungeon e não vão pra mochila
     func aberta(porta) -> bool; func motivo(porta, sala) -> String; func abrir(porta, sala) -> String   # "" = abriu; sala = de que lado se mexe nela
 Sala **feita**: os inimigos caíram, ou todas as alavancas estão ligadas. É aí que a chave dela aparece (pega-se passando). Tipo que está em `SalasVivas.TRANCAM` desce a `grade` em todos os vãos enquanto há gente dentro e bicho vivo; vencida, nunca mais tranca. Quem desmaia lá dentro deixa a sala como estava.
-Os inimigos nascem quando alguém chega na sala do lado, um por `i` do desenho, e somem duas salas depois. `Animal.cerca: AABB` prende qualquer bicho dentro da sala dele, também empurrado; quem tem `cerca` não é da `Fauna`.
+Derrubados de fora, pela porta, valem do mesmo jeito. Os inimigos nascem quando alguém chega na sala do lado, um por `i` do desenho, e somem duas salas depois. `Animal.cerca: AABB` prende qualquer bicho dentro da sala dele, também empurrado; quem tem `cerca` não é da `Fauna`.
 `PortaDeMasmorra`: `fechada()`, `presa` (a grade), `prender(sim) -> bool` (false = tem alguém embaixo). `MovelDeMasmorra.MOVEIS`: alavanca, arca, chave, mestra, braseiro. Nada disso é `Construcao`. O desenho é da `Ferragem` (`mundo/ferragem.gd`). A luz do braseiro só acende na sala em que se está e nas do lado que não estão atrás de porta trancada, sem sombra.
 
 ## Selo (`sistemas/selo.gd`) e PontoFraco (`sistemas/ponto_fraco.gd`, em `Animal.ponto`); `tests/test_selo.gd`, `tests/test_ponto_fraco.gd` e `tests/test_dungeon_no_jogo.gd` seguram

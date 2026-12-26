@@ -8,6 +8,7 @@ const CHAVE_A := 1.25        # m: pega-se passando
 
 class Viva:
 	var bichos: Array[Animal] = []
+	var nasceram := false     # o bando já está aí, ou já caiu
 	var presa := false        # a grade desceu
 	var chave: MovelDeMasmorra
 
@@ -139,10 +140,10 @@ func _cuidar(k: int, dentro: Array, acordada: bool) -> void:
 		_esvaziar(v)
 	elif not acordada:
 		_esvaziar(v)
-	elif v.bichos.is_empty() and not v.presa and Jogo.fauna != null:
+	elif not v.nasceram and Jogo.fauna != null:
 		_povoar(k)
-	elif v.presa and v.bichos.is_empty():
-		_fazer(k, dentro[0] if not dentro.is_empty() else null)
+	elif v.nasceram and v.bichos.is_empty():  # também quando caíram todos de fora, pela porta
+		_fazer(k, dentro[0] if not dentro.is_empty() else _gente()[0])
 	if tranca(k):
 		_prender(k, not dentro.is_empty() and not v.bichos.is_empty())
 	if k == Planta.CHEFE and v.presa:  # trancado com ele, não tem trégua
@@ -180,6 +181,7 @@ func _povoar(k: int) -> void:
 	var vagas := letra("X" if k == Planta.CHEFE else "i", k)
 	var bando := moradores(k)
 	Jogo.fauna._bandos += 1
+	v.nasceram = true
 	for especie: String in bando:
 		for n in bando[especie]:
 			var a := Jogo.fauna.criar(especie, Trilha.meio(vagas[v.bichos.size() % vagas.size()]))
@@ -195,6 +197,7 @@ func _esvaziar(v: Viva) -> void:
 	for a in v.bichos:
 		Jogo.fauna.sumir(a)
 	v.bichos.clear()
+	v.nasceram = false
 
 # O que tem no baú desta sala: {id: n}
 func do_bau(sala: int) -> Dictionary:
@@ -214,6 +217,7 @@ func _fazer(k: int, quem: Pessoa) -> void:
 	if estado.feitas.has(k):
 		return
 	estado.feitas[k] = true
+	salas[k].nasceram = false
 	_prender(k, false)
 	_mostrar_chave(k)
 	if k == Planta.CHEFE:
