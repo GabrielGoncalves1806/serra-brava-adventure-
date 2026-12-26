@@ -24,7 +24,10 @@ static func molde(id: StringName) -> Molde:
 		_duas_toras(m, no_meio)
 	elif bloco in [Formas.VIDRO, Formas.JANELA]:  # na mão ele é azulado: sem parede atrás, só o reflexo não diz que é vidro
 		m.caixa(Vector3(0, 0.5, 0), Vector3(0.9, 0.9, 0.02), Color("#a9d3e6"))
-		m.somar(Vidraca._fazer(bloco + 2 if bloco == Formas.JANELA else bloco, [0, 1], [true, true], true, true, 0.52), no_meio)
+		m.somar(Vidraca._fazer(bloco + 2 if bloco == Formas.JANELA else bloco, [0, 1], [true, true], [true, true], true, true, 0.0), no_meio)
+		for y: float in [0.16, 0.84] if bloco == Formas.JANELA else []:
+			for x: float in [-0.52, 0.52]:  # sem parede pra encostar, a folha se prende no caixilho
+				m.caixa(Vector3(x, y, 0), Vector3(0.12, 0.05, 0.09), Color("#2b2f36"))
 	elif bloco >= Formas.DE and bloco < Formas.CORTE:
 		m.somar(Formas.molde(_sozinho(bloco)), no_meio)
 	else:

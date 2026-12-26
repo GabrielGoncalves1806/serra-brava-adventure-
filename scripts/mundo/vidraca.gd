@@ -63,9 +63,10 @@ static func molde(v: PackedByteArray) -> Molde:
 	var em_cima := not _vidro(Telhas._la(v, Vector3i.UP))
 	var embaixo := not _vidro(Telhas._la(v, Vector3i.DOWN))
 	var toras := lados.any(func(s: int) -> bool: return Telhas._la(v, LADOS[s]) == Mundo.Bloco.TRONCO)  # a tora é redonda: a folha fica mais pra fora
-	return Molde.pronto(["vidro", v[13], lados, acaba, em_cima, embaixo, toras], func() -> Molde: return _fazer(v[13], lados, acaba, em_cima, embaixo, 0.71 if toras else 0.62))
+	var folhas := lados.map(func(s: int) -> bool: return MalhaChunk._tapa(Telhas._la(v, LADOS[s])))  # sem parede do lado não tem onde ela encostar: ia tapar a porta
+	return Molde.pronto(["vidro", v[13], lados, acaba, folhas, em_cima, embaixo, toras], func() -> Molde: return _fazer(v[13], lados, acaba, folhas, em_cima, embaixo, 0.71 if toras else 0.62))
 
-static func _fazer(id: int, lados: Array, acaba: Array, em_cima: bool, embaixo: bool, longe: float) -> Molde:
+static func _fazer(id: int, lados: Array, acaba: Array, folhas: Array, em_cima: bool, embaixo: bool, longe: float) -> Molde:
 	var m := Molde.new()
 	var cor := _cor(CAIXILHO)
 	var meio := Vector3.ONE * 0.5
@@ -85,7 +86,7 @@ static func _fazer(id: int, lados: Array, acaba: Array, em_cima: bool, embaixo: 
 		var fora := Vector3(LADOS[id - Formas.JANELA])
 		for n in 2:
 			var d := Vector3(LADOS[lados[n]])
-			if acaba[n]:  # a folha de madeira, aberta e encostada na parede da rua
+			if folhas[n]:  # a folha de madeira, aberta e encostada na parede da rua
 				var larga := d.abs() * 0.44 + fora.abs() * 0.05
 				var c := meio + d * 0.76 + fora * longe
 				m.caixa(c, Vector3(larga.x, 1.06, larga.z), _cor(FOLHA[0]))
