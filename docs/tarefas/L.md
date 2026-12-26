@@ -972,3 +972,37 @@ Fazer:
 Pronto quando: na sequência de fotos de noite, da praia até o pé da torre, ela nunca apaga.
 Na mão: vá até lá de noite.
 Não fazer: luz que ilumina o chão.
+
+## L65 O que cai no mar fundo boia
+Achado na revisão da noite: quem se afoga longe da praia larga metade das coisas, e elas iam pro fundo, 5 blocos embaixo de quem boia. O jogo dizia "ficou onde você caiu", mas não havia como pegar.
+Ler: CONTRATOS §Barco.
+Teste: `tests/test_cai_no_mar.gd`
+Pode mexer: `scripts/itens/drop.gd`, `scripts/jogador/jogador.gd`
+Fazer:
+- Item solto onde não dá pé fica na tona, e se pega nadando ou do barco. O que já estava no fundo sobe. Na beira da praia, no rio e em terra nada muda.
+- Quem entra no barco no meio de uma batida para de bater: o braço ficava no ar e os bichos continuavam ouvindo.
+Pronto quando: o teste passa.
+Na mão: reme pra longe, largue uma coisa e pegue de volta.
+Não fazer: correnteza no mar, item que estraga na água.
+
+## L66 A fornalha acesa volta a esquentar
+Achado na revisão da noite: ficar perto da fornalha tirava o frio da serra. Quando ela deixou de ser lista de receita (L32), isso se perdeu sem ninguém pedir.
+Teste: `tests/test_forno_esquenta.gd`
+Pode mexer: `scripts/sistemas/frio.gd`
+Fazer:
+- Fornalha trabalhando, a lenha ou elétrica, esquenta quem está a até 4,5 m, como antes. Parada, ela está apagada e não esquenta.
+Pronto quando: o teste passa.
+Não fazer: mudar a conta do calor, casa que protege do frio.
+
+## L67 O alto da tela na luta, e dicas que servem no celular
+Achados na revisão da noite.
+Teste: `tests/test_barra_de_luta.gd`, `tests/test_dica_no_dedo.gd`
+Pode mexer: `scripts/ui/painel_objetivo.gd`, `scripts/ui/barra.gd`, `scripts/ui/dicas.gd`, `data/receitas.json`
+Fazer:
+- No celular, na luta com um grandão, o quadro do objetivo some de verdade. Ele só ficava transparente: tocar ali pra virar a câmera abria ele em vez de virar, e concluir um objetivo no meio da luta trazia ele de volta por cima da barra de vida.
+- A dica da fumaça do ogro só aparece na ilha dele. Na serra da Terra Grande ela mandava procurar uma fumaça que não se vê.
+- O texto da tocha e do fio de cobre não fala em clique: ele também aparece no celular.
+- A dica de rolar fala "você", como o resto do jogo.
+Pronto quando: os testes passam.
+Na mão: lute com o ogro no celular e arraste o dedo no canto de cima, à direita.
+Não fazer: mudar lugar de botão ou de quadro.
