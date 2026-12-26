@@ -192,6 +192,9 @@ func test_quem_fica_em_casa_nao_paga_nada() -> bool:
 	var praia := Vector2(128, 128) + rumo * 112.0
 	p.jogador.corpo.position = Vector3(praia.x, 34, praia.y)
 	Jogo.arquipelago._physics_process(1.0)
+	certo.append(Jogo.arquipelago.prontas.is_empty())  # na praia ainda não: só quem entra no barco
+	p.jogador.embarcar(Jogo.barcos.por(praia + rumo * 8.0, 0.0))
+	Jogo.arquipelago._physics_process(1.0)
 	certo.append(Jogo.arquipelago.prontas.has(info["id"]) and not Salvar._saiu_de_casa({"construcoes": Jogo.construcao.salvar()}))
 	_fechar(p)
 	return _certo(certo)

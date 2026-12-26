@@ -62,7 +62,7 @@ func test_caverna_minerio_e_bau_pelas_mesmas_regras() -> bool:
 	for semente: int in SEMENTES:
 		var ilha := _da(semente)
 		var t := ilha.trecho
-		certo.append(ilha.janelas.size() == 2 and ilha.janelas.all(func(j: Dictionary) -> bool: return (j["cavernas"] as Cavernas).inteira()))
+		certo.append(ilha.janelas.size() == 2 and ilha.cavernas.all(func(c: Cavernas) -> bool: return c.inteira()))
 		# nada boiando nem enterrado: cada coisa em chão firme, com ar no lugar dela
 		var ruins := 0
 		var tipos := {}

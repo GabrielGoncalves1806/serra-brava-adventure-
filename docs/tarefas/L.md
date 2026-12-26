@@ -915,3 +915,18 @@ Fazer:
 Pronto quando: os testes passam em várias sementes, e a memória e o tempo de abrir de quem fica em casa são os mesmos.
 Na mão: vá de barco até lá, atravesse a mata e a serra, entre numa caverna, durma fora e volte.
 Não fazer: ruína grande por dentro, ogro lá, inimigo novo.
+
+## L60 A ilha pronta fica guardada no aparelho
+Achado medindo a L59: levantar a Terra Grande leva 1,2 s no Mac, e num celular fraco pode passar de 10. Indo de barco isso acontece fora da linha principal, com folga. Mas quem tem alguma coisa lá espera por ela toda vez que abre a partida.
+Ler: CONTRATOS §Ilhas, §Persistência.
+Teste: `tests/test_ilha_guardada.gd`, `tests/test_ilhas.gd`, `tests/test_terra_grande.gd`
+Pode mexer: `scripts/mundo/ilha.gd`, `scripts/mundo/arquipelago.gd`, `scripts/mundo/grutas.gd`, `scripts/sistemas/tocas.gd`, `scripts/nucleo/principal.gd`, `scripts/nucleo/Salvar.gd`
+Fazer:
+- A primeira vez que uma ilha é levantada, o resultado vai pra `user://ilhas/`, comprimido. Da segunda em diante ela sai de lá.
+- O arquivo só vale pra mesma versão do jogo, a mesma ilha e a mesma semente. Estragado, cortado no meio ou de outra versão: levanta de novo, sem aviso e sem erro. No projeto, sem carimbo de versão, não guarda nada.
+- Fica só o das últimas ilhas usadas: pasta com mais de 6 arquivos perde os mais velhos.
+- Só levanta ilha quem entrou num barco ou saiu nadando: chegar na praia de casa não gasta os 30 MB dela.
+- Quando a partida tem alguma coisa numa ilha, ela começa a ser levantada junto com a de casa, e não depois.
+Pronto quando: os testes passam, e abrir uma partida com coisa na Terra Grande custa pouco mais que abrir uma sem.
+Na mão: construa algo lá, feche e abra a partida duas vezes.
+Não fazer: guardar a ilha de casa, mudar o formato da partida.
