@@ -21,6 +21,7 @@ const COMIDA := {
 	"fruta": {"fome": 12, "vida": 3},
 	"cogumelo": {"fome": 14, "vida": 2},
 	"remedio": {"fome": 0, "vida": 60},
+	"curativo": {"fome": 0, "vida": 30},
 	"carne": {"fome": 15, "vida": -8},
 }
 

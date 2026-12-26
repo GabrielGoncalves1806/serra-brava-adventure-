@@ -101,6 +101,8 @@ func passo(dt: float) -> Vector3:
 
 func _poeira() -> void:
 	var pe := _dono.corpo.position + Vector3(0, 0.1, 0)
+	if _dono.corpo.mundo.bloco(Vector3i(pe.floor()) + Vector3i.DOWN) == Mundo.Bloco.AR:  # pendurado
+		return
 	Lascas.poeira(_dono.corpo.mundo, _dono.corpo.mundo.bloco(Vector3i(pe.floor()) + Vector3i.DOWN), pe, -rumo)
 
 func _entrar(nova: int) -> void:

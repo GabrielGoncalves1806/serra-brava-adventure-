@@ -78,6 +78,10 @@
     "n": "Remédio",
     "food": 1
   },
+  "curativo": {
+    "n": "Curativo",
+    "food": 1
+  },
   "muda_arvore": {
     "n": "Muda de árvore"
   },
@@ -98,6 +102,9 @@
   },
   "couro_ogro": {
     "n": "Couro de ogro"
+  },
+  "teia": {
+    "n": "Fio de teia"
   },
   "casaco": {
     "n": "Casaco de pele"

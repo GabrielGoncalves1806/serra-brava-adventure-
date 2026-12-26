@@ -48,6 +48,8 @@ const DE_OBJETO := {
 	"aparo": ["#fff6df", "#ffd257", "#ffffff"],
 	"ogro": ["#9d5b43", "#c8926b", "#6a4c34"],
 	"goblin": ["#649a38", "#a8cc62", "#a8483a"],
+	"aranha": ["#7a4b6b", "#f0dcc0", "#f2a65a"],
+	"casulo": ["#f3efe4", "#cfc9bb"],
 }
 const DE_BLOCO := {
 	Mundo.Bloco.GRAMA: ["#6f9e4c", "#7a5232", "#5a3a22"],

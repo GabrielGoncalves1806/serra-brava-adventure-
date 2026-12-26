@@ -33,7 +33,7 @@ func montar(mundo: Mundo) -> void:
 
 func criar(especie: String, onde: Vector3) -> Animal:
 	var tipo: String = Animal.linha(especie).get("de", especie)  # o chefe de dungeon se mexe como o bicho de que ele parte
-	var a: Animal = Lobo.new() if tipo == "lobo" else Ogro.new() if tipo == "ogro" else Goblin.new() if tipo == "goblin" else Animal.new()
+	var a: Animal = Lobo.new() if tipo == "lobo" else Ogro.new() if tipo == "ogro" else Goblin.new() if tipo == "goblin" else Aranha.new() if tipo == "aranha" else Animal.new()
 	a.configurar(especie, onde, self, _mundo)
 	a.morreu.connect(_ao_morrer)
 	bichos.append(a)

@@ -463,6 +463,18 @@
     "desc": "Cura mais da metade da vida. A flor-lanterna só nasce no pântano"
   },
   {
+    "id": "curativo",
+    "saida": "curativo",
+    "qtd": 1,
+    "custo": {
+      "teia": 2,
+      "cipo": 1
+    },
+    "estacao": "",
+    "exige": null,
+    "desc": "Cura um terço da vida, na hora e sem fogueira. A teia é da aranha da mata"
+  },
+  {
     "id": "carvao",
     "saida": "carvao",
     "qtd": 1,

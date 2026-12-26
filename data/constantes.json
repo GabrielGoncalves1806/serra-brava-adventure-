@@ -23,7 +23,8 @@
     "javali": 17,
     "lobo": 15,
     "ogro": 580,
-    "goblin": 15
+    "goblin": 15,
+    "aranha": 15
   },
   "lobo_dano": 9,
   "lobo_intervalo_ataque_s": 1.3,

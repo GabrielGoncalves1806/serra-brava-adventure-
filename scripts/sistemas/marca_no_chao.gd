@@ -29,6 +29,10 @@ func comecar(dono: Animal) -> void:
 		mesh = _forrar(dono.corpo.mundo, dono.corpo.position, raio)
 		dono.corpo.mundo.sombrear(self, dono.corpo.position)
 
+# O círculo anda junto com a mira de quem cai de cima.
+func cair_a(longe: float) -> void:
+	_tinta.set_shader_parameter("longe", longe)
+
 func passar(ataque: Ataque) -> void:
 	var racha := ataque.fase == Ataque.Fase.DESCANSA and ataque.golpe.has("raio")
 	visible = ataque.armado() or racha

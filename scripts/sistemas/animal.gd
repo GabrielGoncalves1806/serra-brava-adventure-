@@ -54,6 +54,12 @@ const ESPECIES := {
 		"golpes": {
 			"faca": {"dano": 6.0, "de": 3.3, "avisa": .6, "bate": .2, "descansa": .5, "folga": 1.3, "alcance": 3.2, "largura": .9, "avanca": 2.3, "jeito": "facada", "som": "atica", "dor": "lamina"},
 			"porrete": {"dano": 9.0, "de": 2.1, "avisa": .85, "bate": .18, "descansa": .85, "folga": 1.5, "alcance": 2.2, "arco": 110.0, "avanca": .7, "jeito": "paulada", "som": "atica", "dor": "golpe_bicho"}}},
+	# a queda é da copa: `longe` muda a cada vez; ver Aranha
+	"aranha": {"arisco": false, "passeio": 1.6, "corrida": 4.4, "carne": 0, "pele": 0, "solta": {"teia": 2}, "caixa": Vector3(.95, .85, 1.0), "corpo": Vector2(.7, .8), "pulo": 0.0,
+		"olho": {"ve": 10.0, "abre": 240.0, "ouve": 5.0, "alto": .6, "tolera": 5.0, "pavio": 1.3, "larga": 13.0, "persegue": 15.0, "cansa": 16.0, "procura": 3.0, "insiste": 3.0, "som": "chia"},
+		"golpes": {
+			"queda": {"dano": 8.0, "de": 0.0, "avisa": 1.3, "trava": .4, "bate": .32, "descansa": 1.1, "folga": .8, "raio": 1.1, "longe": 0.0, "altura": 6.0, "vem": .2, "jeito": "queda", "som": "chia"},
+			"bote": {"dano": 7.0, "de": 2.5, "avisa": .65, "bate": .2, "descansa": .65, "folga": .9, "alcance": 2.6, "largura": .9, "avanca": 1.7, "jeito": "bote", "som": "chia"}}},
 }
 
 var especie: String
@@ -298,12 +304,15 @@ func _investir() -> Vector3:
 	_avanca = ataque.pronto() and (_avanca or _tem_vez())
 	if not _avanca:
 		return _rodear(falta)
-	var golpe: Dictionary = dados()["golpe"]
+	var golpe := _golpe_da_vez()
 	if falta.length() < golpe["de"]:
 		if absf(pessoa.corpo.position.y - corpo.position.y) < Ataque.ALTURA:
 			ataque.comecar(golpe)
 		return Vector3.ZERO
 	return falta.normalized() * dados()["corrida"]
+
+func _golpe_da_vez() -> Dictionary:
+	return dados()["golpe"]
 
 func _atacar(dt: float) -> Vector3:
 	var quer := ataque.passo(dt)
