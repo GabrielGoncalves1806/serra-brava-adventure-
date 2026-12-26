@@ -11,6 +11,7 @@ var j: Jogador
 
 func _abrir(item: StringName, escudo: StringName = &"escudo_madeira", modo := -1) -> void:
 	Toque.usando = modo >= 0
+	Controle.usando = false
 	p = load("res://scenes/principal.tscn").instantiate()
 	Engine.get_main_loop().root.add_child(p)
 	Opcoes.mudar("modo_toque", maxi(0, modo))
