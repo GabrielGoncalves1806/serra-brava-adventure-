@@ -233,8 +233,8 @@ func test_fogo_so_trabalhando_e_sem_sombra() -> bool:
 	_montar()
 	var raiz: Node = Engine.get_main_loop().root
 	raiz.add_child(c)
-	f.set_physics_process(false)
 	raiz.add_child(f)
+	f.set_physics_process(false)  # quem manda no aceso aqui é o teste
 	var certo := true
 	for tipo: StringName in [&"fornalha", &"fornalha_eletrica"]:
 		var forno := _por(tipo, 60 if tipo == &"fornalha" else 66, 60)
@@ -245,9 +245,9 @@ func test_fogo_so_trabalhando_e_sem_sombra() -> bool:
 				await Engine.get_main_loop().process_frame
 			certo = _diz(luz.is_visible_in_tree() == aceso and not luz.shadow_enabled, [tipo, aceso, luz.is_visible_in_tree()]) and certo
 			for p: CPUParticles3D in forno.find_children("*", "CPUParticles3D", true, false):
-				certo = certo and p.emitting == aceso
+				certo = _diz(p.emitting == aceso, [tipo, aceso, "fumaça", p.emitting]) and certo
 			for s: AudioStreamPlayer3D in forno.find_children("*", "AudioStreamPlayer3D", true, false):
-				certo = certo and (s.playing and not s.stream_paused) == aceso
+				certo = _diz((s.playing and not s.stream_paused) == aceso, [tipo, aceso, "som", s.playing, s.stream_paused]) and certo
 	raiz.remove_child(f)
 	raiz.remove_child(c)
 	_limpar()
