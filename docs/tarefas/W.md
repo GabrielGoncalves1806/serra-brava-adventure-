@@ -345,3 +345,14 @@ Fazer:
 - O README abre com a do fim de tarde.
 Pronto quando: o teste passa; nas fotos das quatro páginas, no PC e a 1600 x 720, nada fica tapado nem fora da tela; o menu abre no mesmo tempo de antes e o APK cresce menos de 3 MB.
 Não fazer: animar o logo, trocar o ícone do app, baixar fonte ou imagem, opção pra desligar.
+
+## W30 A abertura é do Valbrava, e os créditos do motor
+O dono: "no mobile tira aquela intro do godot". A licença do Godot não pede a imagem dele na abertura, mas pede o aviso junto do jogo, e não havia nenhum.
+Teste: `tests/test_abertura.gd`
+Pode mexer: `project.godot`, `scripts/ui/capa.gd`, `assets/capa/abertura.png`, `assets/capa/abertura.png.import`, `CREDITOS.md`, `export_presets.cfg`, `README.md`
+Fazer:
+- Enquanto o motor liga: um fundo liso com o logo no meio, no celular e no PC.
+- A primeira cena da capa muda a cada vez que se abre, e nenhuma cor casa com as três: o menu nasce da cor da abertura e clareia em meio segundo. Só ao abrir o jogo, não ao voltar da partida.
+- `CREDITOS.md` com a licença do Godot e a do que vem dentro dele, tirada do próprio motor, também dentro do app.
+Pronto quando: o teste passa, e nas fotos do emulador nada do Godot aparece entre o ícone e o menu.
+Não fazer: segurar a abertura na tela por mais tempo, trocar o ícone do app (o Android 12 em diante mostra ele antes de tudo, e isso não se tira).
