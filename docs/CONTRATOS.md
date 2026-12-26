@@ -409,6 +409,8 @@ A árvore de caminhos. Nó novo é uma linha em `data/objetivos.json`: `{id, ram
     func atual() -> Dictionary                    # o que ele segue ou, sem escolha, o que o jogo sugere; nunca {}
     func seguir(id: String) -> void; func largar() -> void; func seguindo() -> String
     func vezes(id: String) -> int                 # voltas de um nó que não acaba
+Partida de antes da árvore (sem `concluidos` no save): `Passado.lembrar` (`sistemas/passado.gd`) diz o que ela já fez pelo que tem, vestiu, construiu e viu; nada disso comemora nem dá recompensa. Nó novo com condição que a partida já cumpriu também abre feito, em silêncio.
+
 Quem faz a coisa acontecer emite `Eventos.fez`: `matou:<espécie>`, `venceu` (bicho que briga), `defendeu`, `aparou`, `dormiu`, `navegou`, `marcou`, `descobriu` (quadras do mapa), `colheu`, `plantou_muda`, `cresceu_muda`, `ergueu` (bloco). `Pegadas` (`sistemas/pegadas.gd`) emite `chegou:<ilha>`, `chegou:baia`, `entrou:caverna` e `vestiu:casaco`. Nunca ao abrir uma partida.
 
 ## Descobertas (`itens/descobertas.gd`, Node)

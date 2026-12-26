@@ -65,13 +65,13 @@ static func proximo(ramo: String, feitos: Array) -> Dictionary:
 					return n
 	return {}
 
-# Quem chegou até aqui passou pelo que vem antes: a lista, mais tudo o que leva a cada um.
-static func com_os_de_antes(feitos: Array) -> Array:
+# Quem chegou até aqui passou pelo tronco que vem antes. Só pelo tronco: o que é de ramo pode ser mais novo que a partida.
+static func com_o_tronco(feitos: Array) -> Array:
 	var todos := feitos.duplicate()
-	var i := 0
-	while i < todos.size():
-		for id: String in no(todos[i]).get("pede", []):
-			if not todos.has(id):
+	var fila := feitos.duplicate()
+	while not fila.is_empty():
+		for id: String in no(fila.pop_back()).get("pede", []):
+			if no(id)["ramo"] == TRONCO and not todos.has(id):
 				todos.append(id)
-		i += 1
+				fila.append(id)
 	return todos

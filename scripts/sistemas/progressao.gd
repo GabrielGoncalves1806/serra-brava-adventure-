@@ -143,7 +143,16 @@ func carregar(d: Dictionary) -> void:
 	_seguindo = d.get("seguindo", "")
 	_ramo = d.get("ramo", Caminhos.TRONCO)
 	Jogo.concluidos = d.get("concluidos", []).filter(func(id: String) -> bool: return not Caminhos.no(id).is_empty())
+	var antiga := not d.has("concluidos")
+	if antiga:
+		var lembrado := Passado.lembrar(_feitos.keys(), feito)
+		for c: String in lembrado:
+			if lembrado[c] > 0:
+				_feitos[c] = true
+				_conta[c] = lembrado[c]
 	_recontar(Dados.objetivos_arr)
+	if antiga:
+		Jogo.concluidos = Caminhos.com_o_tronco(Jogo.concluidos)
 	Eventos.jornada_mudou.emit()
 
 static func _inteiros(d: Dictionary) -> Dictionary:
