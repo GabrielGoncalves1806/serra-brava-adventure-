@@ -63,6 +63,9 @@ func _confere(onde: String, camada: Node) -> bool:
 		while pai != null:
 			na_lista = na_lista or pai is ScrollContainer
 			pai = pai.get_parent()
+		if r.position.x < Toque.recuo() - 0.5 or r.end.x > tela.end.x - Toque.recuo() + 0.5:  # a folga do corte da câmera
+			print(onde, ": vaza pro lado ", b, r, tela)
+			certo = false
 		if na_lista:
 			continue
 		if not tela.encloses(r):
@@ -76,13 +79,18 @@ func _confere(onde: String, camada: Node) -> bool:
 
 func test_tudo_do_tamanho_do_dedo_e_dentro_da_tela() -> bool:
 	var certo := true
-	for tela: Vector2i in [Vector2i(1600, 720), Vector2i(1280, 720), Vector2i(1280, 960)]:
+	# sem a mesa por perto o aviso do cartão é o mais comprido
+	for caso: Array in [[Vector2i(1600, 720), true], [Vector2i(1280, 720), true], [Vector2i(1280, 720), false], [Vector2i(1280, 960), false]]:
+		var tela: Vector2i = caso[0]
 		await _abrir(tela)
-		_ao_lado(&"mesa_pedreiro")
+		if caso[1]:
+			_ao_lado(&"mesa_pedreiro")
 		var bau := _ao_lado(&"bau", 4)
 		var maquina := _ao_lado(&"fornalha", 6)
 		Jogo.progressao.marcar("pagina:1")
+		Jogo.concluidos = Dados.objetivos().map(func(o: Dictionary) -> String: return o["id"])  # todas as receitas, com os avisos compridos
 		p.mochila.abrir()
+		p.mochila.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return "Todos" in [b.text, b.tooltip_text])[0].pressed.emit()
 		for aba in 4:
 			p.mochila.abas.current_tab = aba
 			await _quadros(4)
