@@ -1685,3 +1685,14 @@ Fazer:
 - Goblin nenhum muda de sala, e partida em que ninguém caiu grava igual à de antes.
 Pronto quando: os testes passam, e minerando com tocha o tempo em paz e o dano por minuto ficam perto do que eram (medido com roteiro, antes e agora).
 Não fazer: quest.
+
+## L125 As quests dos dois, e o malho contra o golem
+Ler: CONTRATOS §Caminhos, §Descobertas.
+Teste: `tests/test_golem.gd`, `tests/test_arrumacao.gd`, `tests/test_arvore_na_tela.gd`, `tests/test_acontecimentos.gd`
+Pode mexer: `scripts/sistemas/golem.gd`, `scripts/sistemas/animal.gd`, `scripts/ui/dicas.gd`, `data/objetivos.json`, `tools/icones_da_arvore.gd`, `assets/icones/ui_morcego.png`, `assets/icones/ui_morcego.png.import`, `assets/icones/ui_golem.png`, `assets/icones/ui_golem.png.import`
+Fazer:
+- Na aba Luta, depois da espada de bronze: "Asas no escuro" (três morcegos), e dela "Pedra que anda" (o golem). O texto diz onde moram, como se escapa e o que rendem.
+- O Malho da mina também quebra pedra: no golem ele vale inteiro, sem faísca. As outras armas continuam só arranhando.
+- As dicas do barco e da cama ficam curtas: no celular entravam por baixo do minimapa.
+Pronto quando: a aba cabe inteira na tela, no PC e no celular, e cada uma fecha com o bicho caído.
+Não fazer: mudar outra quest.

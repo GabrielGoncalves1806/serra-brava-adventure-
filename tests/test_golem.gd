@@ -133,6 +133,14 @@ func test_so_picareta_machuca() -> bool:
 	_limpar()
 	return _certo(certo, tirou)
 
+# O malho é martelo: a arma do Rei da mina serve pra pedra.
+func test_malho_quebra_pedra() -> bool:
+	var g := Golem.new()
+	g.especie = "golem"
+	var certo := [g.sofre(&"malho_da_mina") == 1.0, g.sofre(&"ferrao_de_cristal") < 0.3, g.sofre(&"espada_ferro") < 0.3, g.sofre(&"picareta4") > 1.0]
+	g.free()
+	return _certo(certo)
+
 func test_o_soco_avisa_acerta_e_deixa_ele_aberto() -> bool:
 	var certo := []
 	for k in 6:
