@@ -12,6 +12,8 @@ const ABRE_E_FECHA := ["inventario", "jornada", "mapa"]  # o que também vale de
 
 static var usando := false  # o último toque foi no controle? As dicas mudam de botão por aqui
 
+static var escuta := Callable()  # quem está esperando um botão pra trocar (TelaControles): recebe o código dele, e nada mais acontece
+
 var _qual := 0
 var _parado := 0.0  # segundos sem mexer no controle
 var _apertados: Dictionary = {}  # botão -> evento que ele virou, pra soltar o mesmo
@@ -30,7 +32,10 @@ func _exit_tree() -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventJoypadButton:
 		_acordar(event.device)
-		_botao(event.button_index, event.pressed)
+		if escuta.is_valid() and event.pressed:
+			escuta.call(event.button_index)
+		else:
+			_botao(event.button_index, event.pressed)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventJoypadMotion:
 		if absf(event.axis_value) > ZONA_MORTA:
@@ -128,7 +133,11 @@ func _no_jogo(b: int) -> void:
 # Gatilho com outra função que não bater e colocar é um botão como os outros.
 func _gatilho(event: InputEventJoypadMotion) -> void:
 	var b := 100 + int(event.axis)
-	if not b in [Teclas.LT, Teclas.RT] or Teclas.direto_no_mapa(Teclas.do_botao(b)):
+	if escuta.is_valid() and b in [Teclas.LT, Teclas.RT] and event.axis_value > GATILHO:
+		_afundados[b] = true  # até soltar, já foi ouvido
+		escuta.call(b)
+		return
+	if not b in [Teclas.LT, Teclas.RT] or not _afundados.has(b) and Teclas.direto_no_mapa(Teclas.do_botao(b)):
 		return
 	var fundo := event.axis_value > GATILHO
 	if fundo != _afundados.has(b):

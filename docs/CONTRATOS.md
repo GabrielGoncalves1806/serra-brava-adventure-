@@ -532,5 +532,8 @@ Na visão de cima: analógico dir. move o cursor, direcional ←→ gira (o mapa
     Teclas.voltar_ao_padrao(controle := false)
     Teclas.apertou(no, evento, acao) -> bool        # pra tela que abre e fecha por tecla: num campo de texto, letra é só letra
     Teclas.nome(codigo, controle := false) -> String
+    Teclas.dizer("{rolar} rola. Segure {o defender}") -> String   # como a pessoa está jogando agora: "C rola. Segure o botão direito", "X rola. Segure LT"
 Ninguém compara tecla no código: é sempre a ação. Ação nova: o evento padrão no `project.godot`, a linha em `Teclas.ASSUNTOS` e em `NOMES`, e, se tiver botão próprio no controle, em `ASSUNTOS_DO_CONTROLE` e `NO_CONTROLE`; se divide o botão com outra, em `JUNTO`. Se o padrão dela já estiver em uso na máquina da pessoa, ela ganha uma letra livre sozinha.
+Texto com tecla passa por `dizer` (também `{andar}` e `{barra}`); nome de tecla escrito à mão reprova em `tests/test_dicas_e_teclas.gd`. Dica de comando de luta se marca por jeito de jogar (`Dicas._aqui`): quem aprendeu no dedo vê de novo no teclado.
+Tela: `ui/tela_controles.gd`, dentro da `TelaOpcoes`, só no PC. Esperando um botão do controle, ela põe quem ouve em `Controle.escuta`.
 Fixos: Esc e Start, a roda do mouse, os analógicos e, dentro das telas, A, B e X. `Eventos.teclas_mudaram` avisa quem escreve tecla na tela. Nas opções: `teclas` e `botoes_do_controle`, só com o que saiu do padrão.

@@ -25,11 +25,13 @@ var _rolagem := ScrollContainer.new()  # na tela baixa do celular nem tudo cabe
 var _medir := Button.new()
 var _arrumar: Button  # só no celular
 var _onde_arruma: Label  # fora da partida, no lugar dele
+var controles: TelaControles  # no lugar das opções enquanto está aberta; no celular não tem
+var _coluna := VBoxContainer.new()
 
 func _init() -> void:
 	custom_minimum_size.x = 780 if Toque.usando else 460
 	add_theme_stylebox_override("panel", Estilo.painel())
-	var coluna := VBoxContainer.new()
+	var coluna := _coluna
 	coluna.add_theme_constant_override("separation", 14)
 	add_child(coluna)
 	var titulo := Estilo.titulo("Opções")
@@ -63,6 +65,13 @@ func _init() -> void:
 		_onde_arruma.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_onde_arruma.add_theme_font_size_override("font_size", Tamanhos.letra(15))
 		_onde_arruma.add_theme_color_override("font_color", Estilo.FRACO)
+		_texto("")
+	else:
+		_texto("Controles")
+		var mapear := Button.new()
+		mapear.text = "Ver e trocar"
+		mapear.pressed.connect(_abrir_controles)
+		_grade.add_child(mapear)
 		_texto("")
 	_texto("Qualidade")
 	var qual := Button.new()
@@ -106,7 +115,21 @@ func _fora() -> float:
 		return fora
 	return fora + TITULO_DO_MENU - (0.0 if Toque.usando else BOTAO_DE_MEDIR)
 
+func _abrir_controles() -> void:
+	if controles == null:
+		controles = TelaControles.new()
+		controles.fechou.connect(func() -> void: _coluna.visible = true)
+		add_child(controles)
+	else:
+		controles.mostrar(Controle.usando)
+	_coluna.visible = false
+	controles.visible = true
+
+# Da tela de controles volta pras opções; das opções, pra quem as abriu.
 func fechar() -> void:
+	if controles != null and controles.visible:
+		controles.fechar()
+		return
 	Opcoes.guardar()
 	visible = false
 	fechou.emit()
