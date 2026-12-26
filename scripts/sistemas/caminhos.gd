@@ -8,12 +8,12 @@ enum Estado { FECHADO, ABERTO, FEITO }
 const TRONCO := "tronco"
 # na ordem em que se sugere. guardado = ainda não tem nó, e não aparece
 const RAMOS := {
-	"tronco": {"nome": "Caminho principal", "cor": Color("#ffd166"), "icone": "picareta2"},
+	"tronco": {"nome": "Principal", "cor": Color("#ffd166"), "icone": "picareta2"},
 	"luta": {"nome": "Luta", "cor": Color("#ff6f61"), "icone": "espada_cobre"},
 	"exploracao": {"nome": "Exploração", "cor": Color("#59c3f0"), "icone": "barco"},
 	"casa": {"nome": "Casa", "cor": Color("#f39c4a"), "icone": "parede_porta"},
 	"terra": {"nome": "Terra", "cor": Color("#8ed35f"), "icone": "cenoura"},
-	"automacao": {"nome": "Automação", "cor": Color("#c39bff"), "icone": "engrenagem"},
+	"automacao": {"nome": "Tecnologia", "cor": Color("#c39bff"), "icone": "engrenagem"},
 	"historia": {"nome": "História", "cor": Color("#f2e6c8"), "icone": "tocha", "guardado": true},
 }
 
@@ -40,6 +40,23 @@ static func estado(n: Dictionary, feitos: Array) -> Estado:
 # Quem começa só vê o tronco. O ramo aparece, inteiro, quando abre o primeiro nó dele.
 static func ramo_a_vista(ramo: String, feitos: Array) -> bool:
 	return ramo == TRONCO or do_ramo(ramo).any(func(n: Dictionary) -> bool: return estado(n, feitos) != Estado.FECHADO)
+
+# As abas da Jornada, na ordem: um ramo cada uma.
+static func abas() -> Array:
+	return RAMOS.keys().filter(func(r: String) -> bool: return not RAMOS[r].get("guardado", false))
+
+# O nó do tronco que abre a aba; {} na principal.
+static func abre_com(ramo: String) -> Dictionary:
+	for n: Dictionary in do_ramo(ramo):
+		for id: String in n["pede"]:
+			if ramo != TRONCO and no(id)["ramo"] == TRONCO:
+				return no(id)
+	return {}
+
+# Quantos do ramo já foram, e de quantos. O que não acaba não conta.
+static func quantos(ramo: String, feitos: Array) -> Vector2i:
+	var contam := do_ramo(ramo).filter(func(n: Dictionary) -> bool: return not repete(n))
+	return Vector2i(contam.filter(func(n: Dictionary) -> bool: return feitos.has(n["id"])).size(), contam.size())
 
 # Os que abrem depois deste.
 static func depois(id: String) -> Array:

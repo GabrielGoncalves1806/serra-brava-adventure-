@@ -432,6 +432,10 @@ A árvore de caminhos. Nó novo é uma linha em `data/objetivos.json`: `{id, ram
     static func linhas(n: Dictionary) -> Array                    # de que nós sai linha até ele, no desenho
     static func depois(id: String) -> Array; static func falta(n: Dictionary, feitos: Array) -> Array
     static func proximo(ramo: String, feitos: Array) -> Dictionary
+    static func abas() -> Array                                   # os ramos que são aba da Jornada, na ordem
+    static func abre_com(ramo: String) -> Dictionary              # o nó do tronco que abre a aba
+    static func quantos(ramo: String, feitos: Array) -> Vector2i  # (já foram, de quantos), sem os que não acabam
+`Arrumacao.da_aba(ramo) -> Dictionary` (`sistemas/arrumacao.gd`): id -> Vector2i(coluna, fileira), tirado do `pede` de cada nó. Quest nova se arruma sozinha; até 6 colunas e 3 fileiras cabem na tela sem arrastar. `Arrumacao.linha(de, ate)` é o traço entre dois nós.
 `Progressao`, em `Jogo.progressao`, guarda o que se fez e o que se segue:
     func marcar(condicao: String, quantos := 1) -> void
     func feito(condicao: String) -> bool; func feitos() -> Array
