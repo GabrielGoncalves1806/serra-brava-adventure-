@@ -32,9 +32,9 @@ func test_cores() -> bool:
 
 func test_cada_minerio_tem_sua_cor() -> bool:
 	var cores := {}
-	for id in [Mundo.Bloco.COBRE, Mundo.Bloco.ESTANHO, Mundo.Bloco.FERRO, Mundo.Bloco.PEDRA]:
+	for id in [Mundo.Bloco.COBRE, Mundo.Bloco.ESTANHO, Mundo.Bloco.FERRO, Mundo.Bloco.CARVAO, Mundo.Bloco.PEDRA]:
 		cores[MalhaChunk._cor_bloco(id, Vector3.UP)] = true
-	return cores.size() == 4
+	return cores.size() == 5
 
 func test_sem_numero_magico_de_bloco() -> bool:
 	var fonte: String = (load("res://scripts/mundo/malha_chunk.gd") as GDScript).source_code

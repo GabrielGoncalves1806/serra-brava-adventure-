@@ -175,7 +175,7 @@ func test_minerio_no_alto_sai_como_pedra() -> bool:
 	await _assentar()
 	var pedra := _cor(alto.x, alto.z)
 	var certo := []
-	for id: int in [Mundo.Bloco.COBRE, Mundo.Bloco.ESTANHO, Mundo.Bloco.FERRO]:
+	for id: int in [Mundo.Bloco.COBRE, Mundo.Bloco.ESTANHO, Mundo.Bloco.FERRO, Mundo.Bloco.CARVAO]:
 		Jogo.mundo.definir_bloco(alto, id)
 		await _assentar()
 		certo.append(_cor(alto.x, alto.z).is_equal_approx(pedra))

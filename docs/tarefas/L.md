@@ -532,3 +532,19 @@ Fazer:
 - A que fica a lenha passa a madeira pro Fogo e já anda sozinha.
 Pronto quando: o teste passa, e uma fábrica feita na versão que está no celular dele abre, vira elétrica e continua produzindo, sem perder item.
 Não fazer: mudar o número da versão do save.
+
+## L35 Carvão na caverna
+Do mesmo pedido: "falta um recurso carvão, seja feito atrávez de madeira queimando madeira ou minerado".
+Ler: CONTRATOS §Blocos, §Filoes, §Gerador, §MalhaChunk, §Craft.
+Teste: `tests/test_carvao.gd`, `tests/test_paridade.gd`, `tests/test_blocos_soltos.gd`, `tests/test_veios.gd`, `tests/test_riqueza.gd`, `tests/test_mapa.gd`, `tests/test_c1_malha.gd`
+Pode mexer: `scripts/mundo/mundo.gd`, `scripts/mundo/filoes.gd`, `scripts/mundo/gerador.gd`, `scripts/mundo/malha_chunk.gd`, `scripts/mundo/chao.gdshader`, `scripts/mundo/chao_leve.gdshader`, `scripts/mundo/objeto_mundo.gd`, `scripts/mundo/lascas.gd`, `scripts/sistemas/sons.gd`, `scripts/jogador/acoes.gd`, `data/receitas.json`, `referencia/chao_leve.py`, `assets/chao_leve.png`, `assets/chao_leve.png.import`, `assets/modelos/veio_carvao.glb`, `assets/modelos/veio_carvao.glb.import`, `referencia/modelos/veio_carvao.json`
+Fazer:
+- Bloco `CARVAO`, em filão de 2 a 4 na parede, e `veio_carvao` no chão. Mais no andar de cima, já perto da boca. A picareta primitiva tira. Cada bloco dá 3, cada veio 4.
+- O que já nascia não muda de lugar: o sorteio dele é à parte. Na partida antiga aparece só onde ainda é pedra, e veio não nasce em lugar construído nem cavado.
+- Cacos quadrados e pretos com um fio claro, diferentes da pepita, do cristal e da faixa, nas duas pinturas e à luz da tocha. No mapa sai como pedra.
+- O número do bloco no desenho passa de 16 pra 64 lugares, pra caber o que vem depois.
+- Tocha também se faz com carvão, de qualquer um dos dois: 1 graveto e 1 carvão dão 4.
+- A conta da fábrica grande agora soma o fogo.
+Pronto quando: os testes passam, a partida antiga abre igual menos o carvão, e na foto com tocha dá pra dizer qual é qual sem ler nada.
+Na mão: entre numa caverna só com a picareta primitiva e saia com carvão.
+Não fazer: carvão fora da caverna.

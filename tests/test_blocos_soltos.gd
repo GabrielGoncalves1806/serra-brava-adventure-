@@ -5,7 +5,7 @@ const Q := Vector3i(70, 45, 70)
 
 func test_numeros_de_antes_nao_mudam() -> bool:
 	return [Mundo.Bloco.AR, Mundo.Bloco.GRAMA, Mundo.Bloco.TERRA, Mundo.Bloco.PEDRA, Mundo.Bloco.AGUA, Mundo.Bloco.COBRE, Mundo.Bloco.ESTANHO,
-		Mundo.Bloco.FERRO, Mundo.Bloco.RUINA, Mundo.Bloco.NEVE, Mundo.Bloco.LAMA, Mundo.Bloco.TABUA, Mundo.Bloco.TIJOLO] == range(13) and Mundo.Bloco.size() <= 16
+		Mundo.Bloco.FERRO, Mundo.Bloco.RUINA, Mundo.Bloco.NEVE, Mundo.Bloco.LAMA, Mundo.Bloco.TABUA, Mundo.Bloco.TIJOLO, Mundo.Bloco.CARVAO] == range(14)
 
 func test_coloca_quebra_e_volta() -> bool:
 	var p: Principal = load("res://scenes/principal.tscn").instantiate()

@@ -32,7 +32,7 @@ func test_mais_fundo_mais_rico_e_mais_ferro() -> bool:
 		var total := [0, 0, 0]
 		for o: Dictionary in Gerador.objetos(semente, PackedByteArray()):
 			var nome: String = o["tipo"]
-			if not nome.begins_with("veio_"):
+			if not nome.begins_with("veio_") or nome == "veio_carvao":
 				continue
 			var i: int = o["pos"].x + o["pos"].z * TAM + o["pos"].y * AREA
 			var a: int = c.vazios[i]

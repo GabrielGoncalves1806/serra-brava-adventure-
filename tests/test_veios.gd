@@ -111,7 +111,7 @@ func test_toda_ilha_tem_os_tres_e_sem_exagero() -> bool:
 		var conta := {"cobre": 0, "estanho": 0, "ferro": 0}
 		for v: Dictionary in Gerador.objetos(semente, PackedByteArray()):
 			var nome: String = v["tipo"]
-			if nome.begins_with("veio_"):
+			if nome.begins_with("veio_") and nome != "veio_carvao":
 				conta[nome.get_slice("_", 1)] += 1
 		var soma: int = conta.values().reduce(func(a: int, b: int) -> int: return a + b)
 		if conta.values().min() < 12 or soma < 55 or soma > 110:

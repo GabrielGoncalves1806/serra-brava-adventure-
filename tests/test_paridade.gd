@@ -3,7 +3,7 @@ extends RefCounted
 
 # minério -> picareta mínima (os mesmos números de ObjetoMundo.TIPOS)
 const MINERIOS := {"cobre": "picareta2", "estanho": "picareta2", "ferro": "picareta3"}
-const DE_GRACA := ["graveto", "cipo", "pedra", "madeira", "terra", "fruta", "carne", "semente_cenoura", "semente_batata", "semente_milho", "cogumelo", "flor_brejo", "pele", "cristal"]
+const DE_GRACA := ["carvao_pedra", "graveto", "cipo", "pedra", "madeira", "terra", "fruta", "carne", "semente_cenoura", "semente_batata", "semente_milho", "cogumelo", "flor_brejo", "pele", "cristal"]
 const ESTACAO_DE := {"fire": "fogueira", "furn": "fornalha", "workshop": "oficina", "mason": "mesa_pedreiro"}
 
 func test_picareta_minima_e_a_do_jogo() -> bool:
@@ -69,7 +69,7 @@ func test_do_zero_ao_fim_sem_travar() -> bool:
 
 # O minério não volta: a ilha mais pobre, com o do chão da caverna e o da rocha, tem que dar pra uma fábrica inteira, com folga.
 const UMA_DE_CADA := {"machado3": 1, "picareta3": 1, "machado4": 1, "picareta4": 1, "oficina": 1, "roda_agua": 1, "serraria": 1,
-	"fio_cobre": 6, "poste": 4, "esteira": 10, "bau": 2, "gerador": 1, "bomba": 1, "calha": 8,
+	"fio_cobre": 6, "poste": 4, "esteira": 10, "bau": 2, "gerador": 1, "bomba": 1, "calha": 8, "kit_eletrico": 2,
 	"espada_cobre": 1, "espada_bronze": 1, "espada_ferro": 1}
 const PRA_ARMADURA := {"cobre": 20, "ferro": 40}  # ainda não existe: dez e vinte lingotes, com sobra
 const FABRICA_GRANDE := {"serraria": 1, "esteira": 20, "fio_cobre": 10}
@@ -105,7 +105,7 @@ func test_o_minerio_da_ilha_da_pra_fabrica() -> bool:
 		var tem := {"cobre": 0, "estanho": 0, "ferro": 0}
 		for o: Dictionary in Gerador.objetos(semente, PackedByteArray()):
 			var veio: String = o["tipo"]
-			if veio.begins_with("veio_"):
+			if veio.begins_with("veio_") and veio != "veio_carvao":
 				var solta: Dictionary = ObjetoMundo.TIPOS[veio]["solta"]
 				tem[solta.keys()[0]] += int(solta.values()[0])
 		var blocos := Gerador.gerar(semente)
@@ -116,3 +116,37 @@ func test_o_minerio_da_ilha_da_pra_fabrica() -> bool:
 				print("semente ", semente, ", ", m, ": tem ", tem[m], ", uma de cada gasta ", uma[m], ", a fábrica grande ", cru[m])
 				certo = false
 	return certo
+
+# O fogo da fábrica grande: contando cada coisa que passa pela fornalha, o carvão da caverna mais pobre dá e sobra, e a madeira também.
+func test_o_carvao_da_pra_fundir_tudo() -> bool:
+	var fundidos := {}
+	var sobra := {}
+	for lista: Dictionary in [UMA_DE_CADA, FABRICA_GRANDE, {"lingote_cobre": 10, "lingote_ferro": 20}]:
+		for id: String in lista:
+			_contar_fundidos(id, lista[id], sobra, fundidos)
+	var vezes: int = fundidos.values().reduce(func(a: int, b: int) -> int: return a + b)
+	var por_madeira: float = Maquina.LENHA_S / float(Dados.const_("fundir_segundos")["fornalha"])
+	var gasta := ceili(vezes / (por_madeira * Maquina.queima(&"carvao_pedra")))
+	var madeira := ceili(vezes / por_madeira)
+	var certo := vezes > 80 and madeira < 200  # umas 40 árvores, se for só na lenha
+	for semente: int in [1, 2, 3, 777, 12345, 99147, 99999]:
+		var tem := Gerador.gerar(semente).count(Mundo.Bloco.CARVAO) * int(Acoes.BLOCOS[Mundo.Bloco.CARVAO][2])
+		if tem < gasta * 3:
+			print("semente ", semente, ": tem ", tem, " de carvão, gasta ", gasta)
+			certo = false
+	if not certo:
+		print(fundidos, ": ", vezes, " fundidas, ", gasta, " carvões ou ", madeira, " madeiras")
+	return certo
+
+func _contar_fundidos(id: String, n: int, sobra: Dictionary, fundidos: Dictionary) -> void:
+	for r: Dictionary in Dados.receitas():
+		if r["saida"] == id and r["saida"] != "graveto":
+			var usa := mini(n, sobra.get(id, 0))
+			sobra[id] = sobra.get(id, 0) - usa
+			var vezes := ceili((n - usa) / float(r["qtd"]))
+			sobra[id] += vezes * int(r["qtd"]) - (n - usa)
+			if r["estacao"] == "furn":
+				fundidos[id] = fundidos.get(id, 0) + vezes
+			for k: String in r["custo"]:
+				_contar_fundidos(k, vezes * int(r["custo"][k]), sobra, fundidos)
+			return
