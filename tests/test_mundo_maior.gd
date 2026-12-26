@@ -175,6 +175,40 @@ func test_soltar_e_montar_de_novo_nao_perde_nada() -> bool:
 	_fechar(p)
 	return _certo(certo)
 
+# Acordou do outro lado da ilha: o chão em volta já está lá no primeiro quadro.
+func test_quem_muda_de_lugar_de_repente_nao_cai_no_vazio() -> bool:
+	var p := _abrir()
+	p.set_process(false)
+	p.jogador.set_physics_process(false)
+	p.visao.ver_ate(68.0)
+	_ir(p, 340, 128)
+	var certo := [not p.visao._chao.has(Vector3i(3, 0, 8))]
+	p.jogador.corpo.position = Vector3(56, 40, 136)
+	p.visao._process(0.016)
+	for x in range(2, 5):
+		for z in range(7, 10):
+			certo.append(p.visao._chao.has(Vector3i(x, 0, z)))
+	_fechar(p)
+	return _certo(certo)
+
+# As árvores entram aos poucos, e o mato não aproveita pra nascer embaixo da que falta.
+func test_mato_nao_nasce_embaixo_do_que_ainda_nao_apareceu() -> bool:
+	var m := Mundo.new()
+	m.iniciar(Gerador.gerar(12345), Gerador.rio(12345), Terreno.da(12345).bioma, Terreno.da(12345).topo)
+	Jogo.jogador = null
+	Jogo.pessoas.clear()
+	var o := Objetos.new()
+	o.montar(m, 12345, false)
+	var r := Relva.new()
+	r.montar(m, 12345, false)
+	var longe: Array = o._originais.values().filter(func(x: Dictionary) -> bool: return not o._vivos.has(Mundo.indice(x["pos"])) and m.altura(x["pos"].x, x["pos"].z) == x["pos"].y)
+	var certo := [longe.size() > 1000, longe.all(func(x: Dictionary) -> bool: return m.tem_coisa(x["pos"]) and r._chao(x["pos"].x, x["pos"].z) == -1)]
+	r.free()
+	o.free()
+	certo.append(not m.tem_coisa(longe[0]["pos"]))  # sem os objetos, ninguém guarda o lugar
+	m.free()
+	return _certo(certo)
+
 # O canal que passa por uma árvore longe demais pra estar montada não entra nela.
 func test_agua_nao_passa_por_arvore_que_esta_longe() -> bool:
 	var p := _abrir()

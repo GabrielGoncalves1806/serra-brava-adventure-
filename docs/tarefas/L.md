@@ -851,3 +851,16 @@ Fazer:
 Pronto quando: os testes passam, inclusive com o jogo morrendo no meio de gravar e no meio de copiar.
 Na mão: abra uma partida, salve, feche e abra de novo.
 Não fazer: mudar o formato do que cada sistema grava.
+
+## L56 O mundo montado aos poucos, sem deixar buraco
+Achado com os roteiros e a medida, depois da L54: as árvores agora entram uns poucos objetos por quadro, e o mato nascia embaixo da que ainda não tinha aparecido; quem desmaia longe acorda onde nada está montado; e no PC a ilha inteira levava 3,6 s pra aparecer (antes 1,5 s).
+Teste: `tests/test_mundo_maior.gd`
+Pode mexer: `scripts/mundo/visao_mundo.gd`, `scripts/mundo/objetos.gd`, `scripts/mundo/mundo.gd`, `scripts/mundo/relva.gd`
+Fazer:
+- O mato não nasce onde tem coisa que ainda não foi montada.
+- Quem aparece de repente em outro canto já encontra chão montado em volta no primeiro quadro.
+- Até 4 pedaços calculados ao mesmo tempo, com um teto de tempo por quadro: o PC mostra tudo depressa, e o celular faz um passo por vez.
+- `terminar()` monta tudo e não solta mais nada, nos quatro (chão, objetos, mato, e o que estava no meio da conta).
+Pronto quando: os testes passam, e o pior quadro andando fica igual ao de antes do mundo maior.
+Na mão: desmaie longe de casa e veja a ilha ao acordar.
+Não fazer: mudar até onde se enxerga.
