@@ -190,6 +190,7 @@ O golpe do bicho: avisa, bate, descansa. Dano em gente só sai daqui, nunca dire
     func preso() -> bool                        # a mira travou (`TRAVA`, 0,15 s antes): a área não muda mais
     func interromper() -> void                  # só no aviso; a pancada forte chama, menos em quem é `firme`
     func largar() -> void                       # desiste em qualquer fase, sem ficar de guarda aberta
+    func desequilibrar() -> void; var tonto: float   # apararam: fica `TONTO_S` (1,1 s) a mais de guarda aberta
 Inimigo novo = a linha em `ESPECIES` com `golpe` (os campos estão no topo de `ataque.gd`) e com `olho` (§Atencao), que quando fica bravo chama `_investir()`: chega perto, espera a vez no bando (`_tem_vez`), rodeia (`_rodear`) e começa o golpe.
 O aviso tem no mínimo 0,5 s. A pose é um `_jeito` novo em `pose_de_bicho.gd` (quatro patas), e o "!" (`marca_de_golpe.gd`) vem sozinho.
 
@@ -201,7 +202,7 @@ O grandão da serra: um por ilha. **Todos os números da luta moram na linha `og
     static func tremer(onde: Vector3, forca: float) -> void   # a câmera de quem está a menos de 18 m balança
     Covil: var lugar: Vector3; var ogro: Ogro; var volta_em: float; func em_casa() -> bool; func perto(p, quanto) -> bool; func aquece(p) -> bool
 Campos novos em `ESPECIES`, pra qualquer bicho: `corpo` (Vector2, largura e altura do que bate em parede; sem ele, no máximo 0,8 × 1,8), `pesado` (não é empurrado nem separado dos outros), `solta` ({id: n}, além de carne e pele), `chefe` (o nome na `BarraDeLuta`, que serve pra qualquer um que tenha).
-Campos novos de golpe, em `Ataque`: `raio` e `longe` (círculo que cai na frente), `miolo` (em volta, menos em quem está colado), `trava`, `altura`, `vem`, `dor`. `MarcaNoChao` desenha a área no chão com a mesma conta: mudou a conta em `Ataque.pega`, mude no `marca_no_chao.gdshader`.
+Campos novos de golpe, em `Ataque`: `raio` e `longe` (círculo que cai na frente), `miolo` (em volta, menos em quem está colado), `trava`, `altura`, `vem`, `dor`, `esmaga` (nem escudo segura). `MarcaNoChao` desenha a área no chão com a mesma conta: mudou a conta em `Ataque.pega`, mude no `marca_no_chao.gdshader`.
 Corpo de duas pernas: `Ogro._montar_modelo()` põe as juntas em cadeia (braço, antebraço, porrete) e `PoseDeOgro` diz os ângulos. O GLB tem as peças `corpo`, `cabeca`, `braco_d/e`, `ante_d/e`, `coxa_d/e`, `canela_d/e` e `porrete`; `_d` é a direita dele, -X.
 O `Covil` escolhe o lugar pelo `Terreno`, então a ilha dá sempre o mesmo, a 58 a 96 m do meio, longe de caverna, ruína e obra. Vai no save contado de `Mundo.MEIO`. Derrotado, volta em `Covil.DIAS`. Ele só existe com alguém a menos de 74 m. Lobo não entra a menos de 24 m de lá.
 
@@ -226,6 +227,19 @@ O desvio: um aperto, uns 3 m em `DURA` (0,5 s) pra onde se anda, ou pra trás. C
     func parar() -> void          # abriu menu, desmaiou, caiu na água
 Para na beirada de 3 blocos ou mais e não atravessa bicho. A cambalhota do boneco é `jogador/pose_de_rolar.gd`, em `Boneco.cambalhota`: tem relógio próprio e sempre termina a volta.
 
+## Escudo (`jogador/escudo.gd`, RefCounted), em `Jogador.escudo`
+Mora na segunda mão (`Inventario.SEGUNDA`), no lugar da tocha. Item com `tool` = `shield`, `segura` (0 a 1, quanto do dano fica nele) e `cansa` (fôlego por ponto de dano), em `data/itens.json`.
+    enum Defesa { PASSOU, SEGUROU, APAROU, ABRIU }
+    var erguido: bool             # não bate, não corre, não come, não coloca, e o fôlego não volta
+    var numero: int; var defesa: Defesa   # muda a cada golpe que ele leva, e no que deu
+    func tem() -> bool            # há um escudo no braço
+    func aberta() -> bool         # sem fôlego: a guarda abriu e ainda não sobe
+    func frente() -> Vector3      # a câmera; de cima, o cursor, ou quem está brigando (no dedo)
+    func largar() -> void         # abriu menu, desmaiou
+Quem levanta: a ação `defender` (o botão do celular, com qualquer coisa na mão) ou `colocar`, com arma, ferramenta ou nada na mão. Cobre `ARCO` (140 graus). Levantado há menos de `APARA_S` (0,3 s) num aperto novo, apara.
+O golpe chega por `Pessoa.receber(golpe, de) -> Escudo.Defesa`, nunca por `ferir` direto. Golpe com `esmaga` atravessa e abre a guarda. Aparado, `Ataque.desequilibrar()`: `tonto` segundos a mais de guarda aberta, `Animal.cambalear()` e as estrelinhas (`Tontura`).
+Desenho: `jogador/pose_de_escudo.gd`, em `Boneco.defesa`, vale pras duas câmeras. Escudo novo: as duas linhas em `data/`, o GLB em pé com a frente em +Z, a altura da alça em `PoseDeEscudo.PEGA`, as cores em `Lascas.DE_OBJETO`.
+
 ## Goblin (`sistemas/goblin.gd`, extends Animal), Tocas (`sistemas/tocas.gd`, Node3D, em `Jogo.tocas`) e Trilha (`sistemas/trilha.gd`, tudo estático)
 Bando na caverna: atrevido junto, medroso sozinho. Os números estão na linha `goblin` de `Animal.ESPECIES`; a vida, em `constantes.json`.
     enum Medo { NADA, FOGE, ESCONDE, ESPIA }    # só quando não sobrou ninguém do `bando`; aí ele nunca bate
@@ -243,7 +257,7 @@ As da caverna saem de `Cavernas.salas`: nas rasas, só a `LONGE_DA_BOCA`. Nascem
 Embaixo da terra: `Atencao` não ouve quem está a 4 m ou mais de altura, e bicho abaixo do nível do rio não toma ele por água.
 
 ## Pessoa (`jogador/pessoa.gd`) e Pedidos (`nucleo/pedidos.gd`)
-`Pessoa` é todo boneco de gente: `nome`, `corpo`, `boneco`, `status`, `ocupa(p)`, `ferir(dano)`, `intocavel()` (rolando, `ferir` não tira nada). `barulho()`: de quantos metros um bicho ouve o que ela faz com as mãos. `Jogador extends Pessoa`: câmera, tecla, mira e mochila.
+`Pessoa` é todo boneco de gente: `nome`, `corpo`, `boneco`, `status`, `ocupa(p)`, `ferir(dano)`, `intocavel()` (rolando, `ferir` não tira nada), `receber(golpe, de)` (§Escudo: é por aqui que golpe de bicho chega). `barulho()`: de quantos metros um bicho ouve o que ela faz com as mãos. `Jogador extends Pessoa`: câmera, tecla, mira e mochila.
     static func aplicar(pedido: Dictionary, executar: Callable) -> String   # "" ou o motivo; recusado não executa
 Todo clique que muda o mundo vira `{tipo, quem, item, celula, face, alvo}` e passa por aqui. Sozinho, é atendido na hora. Na fiação, `ate` é a outra ponta; na tela de máquina, `guardar` e `retirar` levam `que` e `n`, e `bau` leva o slot clicado. Na fornalha, `onde` diz o lugar (`Maquina.lugar`), e `melhorar` gasta um kit elétrico na fornalha a lenha.
 
@@ -268,7 +282,7 @@ Save: visto em quadras de 4 m e marcador em metros, os dois contados de `Mundo.M
 ## Inventario (`itens/inventario.gd`, RefCounted)
     const TAMANHO := 24   # 0..5 são a barra rápida
     const PILHA := 99     # ferramenta não empilha
-    const CASACO := 24; const SEGUNDA := 25   # só em `do_jogador()`; não contam como mochila (contar, cabe, remover, adicionar)
+    const CASACO := 24; const SEGUNDA := 25   # tocha, lampião ou escudo; só em `do_jogador()`; não contam como mochila (contar, cabe, remover, adicionar)
     static func do_jogador() -> Inventario    # 26 slots; baú usa `new()`, com 24
     static func limite(i: int, id: StringName) -> int   # quantos deste item cabem no slot `i` vazio; 0 = não é dali
     func no(i: int) -> StringName      # o id do slot, ou &""
@@ -380,8 +394,8 @@ Os três têm: `aceita(id) -> bool`, `inserir(id, n) -> int` (a sobra), `tirar(i
 ## Toque (`ui/toque.gd`)
 `Toque.usando` (estático): no celular, ou no PC com `-- --toque`. `Toque.mira`: o último dedo no mundo, que na visão de cima faz o papel do cursor. `Toque.recuo()`: folga dos lados, por causa do corte da tela.
 `Toque.direto()` (estático): o modo touch está ligado (opção `modo_toque`: 0 = split, 1 = touch). `Toque.apontando` (estático): no modo touch, há um dedo mirando, e aí a mira é `Toque.mira` em qualquer visão; sem dedo, é o centro.
-`centro(nome) -> Vector2` e `lugar(nome) -> Rect2`: onde está um botão: `direcional`, `agir`, `quebrar`, `girar`, `pular`, `rolar`, `usar`, `mochila`, `camera`, `pausa`, `mapa` (o próprio minimapa), `objetivo`, `slot0` a `slot5`. `a_vista(nome) -> bool`. `arrumar(tela: Vector2)` põe todos no lugar.
-Lugar e tamanho de cada um saem de `LugaresToque` (`ui/lugares_toque.gd`, estático): o padrão mais o que a pessoa arrumou no `EditorToque`, guardado na opção `botoes` por modo. Botão novo = uma linha em `LADOS` e outra em `todos()`. `Toque.editando`: o editor está aberto.
+`centro(nome) -> Vector2` e `lugar(nome) -> Rect2`: onde está um botão: `direcional`, `agir`, `quebrar`, `girar`, `pular`, `rolar`, `defender` (só com escudo no braço), `usar`, `mochila`, `camera`, `pausa`, `mapa` (o próprio minimapa), `objetivo`, `slot0` a `slot5`. `a_vista(nome) -> bool`. `arrumar(tela: Vector2)` põe todos no lugar.
+Lugar e tamanho de cada um saem de `LugaresToque` (`ui/lugares_toque.gd`, estático): o padrão mais o que a pessoa arrumou no `EditorToque`, guardado na opção `botoes` por modo. Botão novo = uma linha em `LADOS` e outra em `todos()`; e o que chega depois de a pessoa já ter arrumado os dela (`NOVO`) procura a vaga livre mais perto do padrão. `Toque.editando`: o editor está aberto.
 Como o controle, só traduz dedo pra ação ou tecla que já existe. No jogo o dedo não vira mouse; nos menus vira.
 
 ## Tamanhos (`ui/tamanhos.gd`, tudo estático), Oficina (`ui/oficina.gd`) e BotaoDedo (`ui/botao_dedo.gd`)
@@ -397,8 +411,8 @@ As medidas das telas de mexer com a mão. No PC devolvem o número que recebem; 
 Lista que rola: tudo que está dentro de um `ScrollContainer` e recebe toque (cartão, botão, `PanelContainer`) leva `mouse_filter = MOUSE_FILTER_PASS`, senão o arrasto do dedo morre nele. O dedo só vira rolagem depois de 12 pixels (`gui/common/default_scroll_deadzone`).
 
 ## Teclas (InputMap)
-WASD mover · Espaço pular/nadar · Shift correr · C rolar · clique esq. quebrar/usar item · clique dir. colocar · E interagir · Tab inventário · 1–6 e scroll barra · Shift+scroll zoom (3ª e de cima) · botão do meio girar (de cima) · V câmera · M mapa · J jornada · Q largar item · R gira a construção · F5 salvar · F6 carregar · Esc fechar/pausar
+WASD mover · Espaço pular/nadar · Shift correr · C rolar · clique esq. quebrar/usar item · clique dir. colocar, ou defender com arma, ferramenta ou nada na mão e o escudo no braço · E interagir · Tab inventário · 1–6 e scroll barra · Shift+scroll zoom (3ª e de cima) · botão do meio girar (de cima) · V câmera · M mapa · J jornada · Q largar item · R gira a construção · F5 salvar · F6 carregar · Esc fechar/pausar
 
-Controle: analógico esq. mover (apertar = correr) · analógico dir. olhar (apertar = câmera) · RT quebrar/usar · LT colocar · A interagir, ou pular se não tem com quê · B largar · X rolar, ou girar a construção se há uma na mão · Y mochila · LB/RB barra · direcional ↑↓ zoom, ← mapa · Back jornada · Start pausar.
+Controle: analógico esq. mover (apertar = correr) · analógico dir. olhar (apertar = câmera) · RT quebrar/usar · LT colocar ou defender, como o clique dir. · A interagir, ou pular se não tem com quê · B largar · X rolar, ou girar a construção se há uma na mão · Y mochila · LB/RB barra · direcional ↑↓ zoom, ← mapa · Back jornada · Start pausar.
 Na visão de cima: analógico dir. move o cursor, direcional ←→ gira (o mapa se abre pela mochila). Nos menus: analógico esq. move o cursor, A clica, X clica com o direito, B fecha, analógico dir. rola.
 `nucleo/controle.gd` traduz botão pra tecla que já existe; só o que se lê a cada quadro (mover, RT, LT) está no InputMap. Tem que ser o último nó da cena.
