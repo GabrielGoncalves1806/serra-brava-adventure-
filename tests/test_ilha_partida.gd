@@ -9,7 +9,7 @@ func _certo(lista: Array) -> bool:
 # A ilha que já está no mundo larga o rascunho: o plano da caverna e o terreno dela não ficam presos um no outro.
 func test_ilha_pronta_nao_deixa_sobra_na_memoria() -> bool:
 	var ilha := Ilha.new(Ilhas.lista(777).filter(func(i: Dictionary) -> bool: return i["id"] == "grande")[0], 777).levantar()
-	var solto := weakref(ilha.cavernas[0].terreno)
+	var solto: WeakRef = weakref(ilha.cavernas[0].terreno)
 	var certo := [solto.get_ref() != null]
 	ilha.esquecer()
 	certo.append(solto.get_ref() == null)
