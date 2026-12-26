@@ -25,7 +25,7 @@ Grava em `save.tmp` e renomeia. Versão desconhecida: não sobrescreve.
 Cópias, só no APK (que tem carimbo de versão): `<nome>.antes`, trocada a cada versão nova, e `<nome>.mapa_pequeno`, a partida de antes do mundo maior, que ninguém mais troca.
 
 ## Opcoes (`nucleo/opcoes.gd`, tudo estático)
-    static func pegar(chave: String) -> Variant   # geral, efeitos, musica (0..1), sensibilidade, inverter_y, campo_visao, modo_toque, inclina_camera, botoes, minimapa
+    static func pegar(chave: String) -> Variant   # geral, efeitos, musica (0..1), sensibilidade, inverter_y, campo_visao, modo_toque, inclina_camera, botoes, minimapa, numero_do_golpe
     static func mudar(chave: String, valor: Variant) -> void   # vale na hora
     static func guardar() -> void                 # user://opcoes.cfg, fora do save
 Canais de áudio: `Efeitos` e `Musica`, em `default_bus_layout.tres`.
@@ -301,6 +301,8 @@ Vida da pessoa: 100. Golpes que pegam, com a sequência da espada. Arma ou bicho
 - Chefe (ogro, 580): uns 70 s com bronze, 105 com cobre, 47 com ferro.
 - Pancadas que a pessoa aguenta: comum, 10 ou mais (goblin 6 e 9, lobo 9, javali 10); chefe, 3 ou mais (20 a 34). Quem avisa mais dói mais. Parada, ela cai em uns 25 s com um lobo, 12 com três, 10 com o ogro.
 - Ritmo, alcance, arco e empurrão não são da régua: o dono aprovou a sensação. Acerte dano e vida.
+
+Na tela, quem mostra é `LutaNaTela` (`ui/luta_na_tela.gd`): o número de cada golpe, por `Eventos.acertou(bicho, dano, forca, cansado)`, e a barra de `com_barra(a)`. Arma que não passa por `Acoes.golpear` (flecha) emite `acertou` com o dano que tirou. Chefe não ganha essa barra: usa a `BarraDeLuta`. A opção `numero_do_golpe` desliga o número.
 
 ## Régua da ferramenta (`sistemas/regua.gd`, tudo estático; `tests/test_regua.gd` segura)
 Quantos golpes cada coisa aguenta. O jogo bate por ela, e a ficha do item lê dela: número de golpe não se escreve em outro lugar.

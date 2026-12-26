@@ -46,7 +46,7 @@ func _init() -> void:
 	coluna.add_child(_rolagem)
 	for b: Array in BARRAS:
 		_barra(b)
-	for par: Array in [["Inverter Y", "inverter_y"], ["Câmera inclina ao rolar", "inclina_camera"], ["Minimapa", "minimapa"], ["Quadros por segundo", "mostrar_fps"]]:
+	for par: Array in [["Inverter Y", "inverter_y"], ["Câmera inclina ao rolar", "inclina_camera"], ["Minimapa", "minimapa"], ["Número do golpe", "numero_do_golpe"], ["Quadros por segundo", "mostrar_fps"]]:
 		_chave(par[0], par[1])
 	if Toque.usando:
 		_texto("Toque")

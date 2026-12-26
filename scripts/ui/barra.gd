@@ -28,6 +28,9 @@ var _dor := ColorRect.new()
 
 func montar(dono: Jogador) -> void:
 	jogador = dono
+	var briga := LutaNaTela.new(dono)  # antes de tudo: a barra e os botões ficam por cima dela
+	briga.add_to_group("so_jogando")
+	add_child(briga)
 	_dor.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_dor.color = Color(0.85, 0.05, 0.08, 0.0)
 	_dor.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -147,7 +150,7 @@ func _process(dt: float) -> void:
 	if no != null:
 		acao.text = ("" if Toque.usando else Teclas.dizer(ACAO)) + no.texto_acao()
 	var vida := jogador.acoes.vida_restante(jogador.alvo)
-	_vida.visible = vida < 1.0 and not (jogador.alvo.has("bicho") and jogador.alvo["bicho"].dados().has("chefe"))  # a dele é a de cima
+	_vida.visible = vida < 1.0 and not jogador.alvo.has("bicho")  # a dele fica em cima dele (LutaNaTela), e a do grandão no alto da tela
 	_vida.value = vida
 	if Toque.apontando:  # sem a cruz, a barrinha vai pra cima do dedo
 		_vida.global_position = Toque.mira + Vector2(-_vida.size.x / 2.0, -90)

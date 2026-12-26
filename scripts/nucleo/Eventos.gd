@@ -8,6 +8,7 @@ signal construido(id: StringName, p: Vector3i)
 signal dia_mudou(dia: int)
 signal estacao_aberta(estacao: StringName)
 signal ferido(dano: float)
+signal acertou(bicho: Animal, dano: float, forca: float, cansado: bool)  # o golpe de quem joga nesta máquina
 signal extraiu(id: StringName)
 signal plantou(cultura: String)
 signal objetivo_concluido(id: String)
