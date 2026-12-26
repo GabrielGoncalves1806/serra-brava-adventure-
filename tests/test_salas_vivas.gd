@@ -63,6 +63,7 @@ func test_a_sala_que_tranca() -> bool:
 	certo.append(viva.bichos == os_mesmos and not viva.presa)
 	t.ir(t.dentro(k))
 	certo.append_array([viva.presa, dela.all(func(p: int) -> bool: return d.vivas.portas[p].fechada()), t.salas_de(t.chao()).size() == 1])
+	certo.append(viva.bichos.all(func(a: Animal) -> bool: return not a is Goblin or (a as Goblin).trancado))
 	var porta: PortaDeMasmorra = d.vivas.portas[dela[0]]
 	certo.append_array([t.mundo.barra(porta.celula), t.mundo.firme(porta.celula + Vector3i.UP), porta.texto_acao() == ""])
 	porta.interagir(t.j)
@@ -73,6 +74,7 @@ func test_a_sala_que_tranca() -> bool:
 	certo.append_array([viva.presa, viva.bichos.size() == bando - 1])
 	t.ir(t.dentro(Planta.ENTRADA))  # desmaiou
 	certo.append_array([not viva.presa, not d.estado.feitas.has(k), viva.bichos.size() in [0, bando - 1]])
+	certo.append(viva.bichos.all(func(a: Animal) -> bool: return not a is Goblin or not (a as Goblin).trancado))
 	t.ir(t.dentro(k))
 	certo.append(viva.presa)
 	t.matar(k)

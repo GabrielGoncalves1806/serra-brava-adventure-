@@ -231,6 +231,36 @@ func test_encurralado_se_encolhe_e_nao_bate() -> bool:
 	_limpar()
 	return certo
 
+# Preso na sala com a pessoa (a grade da dungeon desceu), ele corre um pouco e depois se vira: senão a sala não acabava pra quem só anda.
+func test_trancado_com_a_pessoa_foge_um_pouco_e_depois_briga() -> bool:
+	_montar()
+	for y in range(34, 38):  # sem saída: a boca do corredor fechada
+		for z in range(63, 66):
+			Jogo.mundo.definir_bloco(Vector3i(72, y, z), Mundo.Bloco.PEDRA)
+	var bando := _bando(2)
+	for i in 30:
+		_passo()
+	bando[1].apanhar(99.0, MEIO)
+	var g := bando[0]
+	g.trancado = true
+	j.status.vida = 100.0
+	var fugiu := _ate(func() -> bool: return g.medo == Goblin.Medo.FOGE, 2.0)
+	var cedo := false
+	for i in int((Goblin.ACUADO_S - 1.0) / DT):
+		_passo()
+		cedo = cedo or g.ataque.ativo()
+	var veio := _ate(func() -> bool: return g.ataque.ativo(), 10.0)
+	var certo := fugiu and not cedo and veio and not g.apavorado()
+	# a grade subiu: volta a ser o medroso de sempre
+	g.trancado = false
+	g.ataque.largar()
+	var voltou := _ate(func() -> bool: return g.apavorado(), 4.0)
+	certo = certo and voltou
+	if not certo:
+		print("fugiu ", fugiu, ", bateu cedo ", cedo, ", se virou ", veio, ", voltou a ter medo ", voltou, ", medo ", g.medo)
+	_limpar()
+	return certo
+
 func test_sozinho_foge_mesmo_antes_de_brigar_e_o_bando_encara() -> bool:
 	_montar()
 	var um: Goblin = _bando(1, 6.0, false)[0]

@@ -298,3 +298,14 @@ Fazer:
 - A frase que diz pra que lado fica a mina mais curta: no celular, com o quadro de "Feito!" aberto, ela encostava no minimapa. O que ela perde (a lanterna acesa de noite) já está na quest.
 Pronto quando: na foto, com o quadro aberto, sobra espaço dos dois lados.
 Não fazer: mexer nas outras dicas.
+
+## W26 O último goblin de uma sala trancada se vira e briga
+Sozinho ele foge a 5,2 m/s, e quem joga anda a 4,2: numa sala que só abre quando ele cair, virava um pega-pega sem fim. Um robô que só anda ficou 17 minutos nisso.
+Ler: CONTRATOS §Goblin, §SalasVivas.
+Teste: `tests/test_goblin.gd`, `tests/test_salas_vivas.gd`
+Pode mexer: `docs/CONTRATOS.md`, `scripts/sistemas/goblin.gd`, `scripts/sistemas/grades.gd`
+Fazer:
+- Com a grade descida e sem mais ninguém do bando, ele corre uns segundos, apavorado, e aí se vira e briga como em bando: vai, bate e sai de perto.
+- Só com a grade descida. Na caverna, e na dungeon com a sala aberta, o medroso continua o mesmo.
+Pronto quando: os testes passam, e o robô que só anda termina todas as salas de luta em centenas de brigas.
+Não fazer: mudar vida, dano ou velocidade.
