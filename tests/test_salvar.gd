@@ -58,7 +58,7 @@ func test_fecha_abre_e_ta_tudo_la() -> bool:
 	certo = certo and p.jogador.corpo.position.is_equal_approx(pos) and p.jogador.mao() == &"machado1"
 	certo = certo and p.jogador.inventario.contar(&"madeira") == 7 and p.jogador.camera_rig.modo == CameraRig.Modo.TERCEIRA
 	var ids := Jogo.drops.lista().map(func(d: Drop) -> String: return "%s:%d" % [d.id, d.n])
-	certo = certo and ids == ["madeira:5", "cipo:1"]
+	certo = certo and ids.filter(func(id: String) -> bool: return not id.begins_with("muda_")) == ["madeira:5", "cipo:1"]  # a muda cai às vezes
 	p.free()
 	_limpar()
 	return certo
