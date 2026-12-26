@@ -55,6 +55,11 @@ static func _noise(semente: int, x: float, y: float) -> float:
 static func rio(semente: int) -> Dictionary:
 	return Terreno.da(semente).rio
 
+# As outras ilhas do mundo, cada uma num Trecho longe da de casa. Por enquanto em volta é só mar.
+# Uma ilha nova entra aqui, com as árvores e os veios dela em objetos(), nas coordenadas do mundo.
+static func terras(_semente: int) -> Array[Trecho]:
+	return []
+
 # Quem recebe não pode mexer nele: a mesma ilha é entregue de novo pra quem pedir.
 static func gerar(semente: int) -> PackedByteArray:
 	if semente == _semente_pronta:

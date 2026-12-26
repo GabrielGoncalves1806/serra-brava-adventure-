@@ -4,8 +4,7 @@ class_name MalhaAgua
 # A cor do vértice é recado pro shader: rg = pra onde corre, b = quanto a onda mexe nele, a = 1 fonte, 0,5 corrente na altura do rio, 0 mais embaixo.
 
 const CHUNK := Mundo.CHUNK
-const LADO := Mundo.TAM.x
-const AREA := LADO * LADO
+const LADO := CHUNK + 2  # os `tetos` vêm com uma coluna em volta do pedaço, como na MalhaChunk
 const CHEIA := MalhaChunk.ALTURA_AGUA
 const PESO_DA_FONTE := 10.0  # senão a beira do rio afunda onde a vala começa
 const PARADA := Color(0.5, 0.5, 1.0, 1.0)
@@ -20,8 +19,9 @@ static func construir(mundo: Mundo, c: Vector3i, tetos := PackedByteArray(), fun
 	var y := Mundo.NIVEL_AGUA
 	var parada := _tudo_parado(mundo, c)
 	for z in range(c.z * CHUNK, (c.z + 1) * CHUNK):
+		var linha := mundo.linha(c.x * CHUNK, y, z, CHUNK)
 		for x in range(c.x * CHUNK, (c.x + 1) * CHUNK):
-			if mundo.blocos[x + z * LADO + y * AREA] != Mundo.Bloco.AGUA:
+			if linha[x - c.x * CHUNK] != Mundo.Bloco.AGUA:
 				continue
 			if not parada:
 				_celula(malha, mundo, Vector3i(x, y, z))
@@ -29,22 +29,20 @@ static func construir(mundo: Mundo, c: Vector3i, tetos := PackedByteArray(), fun
 				malha.face(Vector3(x, y, z), Vector3(1, CHEIA, 1), MalhaChunk.FACES[0], PARADA)
 	for i: int in mundo.corrente:
 		var p := Mundo.lugar(i)
-		if p.y != y and p.x / CHUNK == c.x and p.z / CHUNK == c.z:
-			var escura := funda != null and tetos[i % AREA] - (p.y + 1) >= Mundo.ESCURO
+		if p.y != y and Mundo.pedaco(p.x, p.z) == Vector2i(c.x, c.z):
+			var escura := funda != null and tetos[p.x - c.x * CHUNK + 1 + (p.z - c.z * CHUNK + 1) * LADO] - (p.y + 1) >= Mundo.ESCURO
 			_celula(funda if escura else malha, mundo, p)
 	return malha.fechar()
 
 # Quase toda a ilha: só fonte cercada de terra ou de mais fonte. Aí é um espelho, sem conta nenhuma.
 static func _tudo_parado(mundo: Mundo, c: Vector3i) -> bool:
-	var x0 := maxi(c.x * CHUNK - 1, 0)
-	var x1 := mini((c.x + 1) * CHUNK + 1, LADO)
-	for z in range(maxi(c.z * CHUNK - 1, 0), mini((c.z + 1) * CHUNK + 1, LADO)):
-		var i := z * LADO + Mundo.NIVEL_AGUA * AREA
-		if mundo.blocos.slice(i + x0, i + x1).count(Mundo.Bloco.AR) > 0:
+	var x0 := c.x * CHUNK - 1
+	for z in range(c.z * CHUNK - 1, (c.z + 1) * CHUNK + 1):
+		if mundo.linha(x0, Mundo.NIVEL_AGUA, z, LADO).count(Mundo.Bloco.AR) > 0:
 			return false
 	for i: int in mundo.corrente:
 		var p := Mundo.lugar(i)
-		if p.y == Mundo.NIVEL_AGUA and p.x >= x0 and p.x < x1 and p.z >= c.z * CHUNK - 1 and p.z <= (c.z + 1) * CHUNK:
+		if p.y == Mundo.NIVEL_AGUA and p.x >= x0 and p.x < x0 + LADO and p.z >= c.z * CHUNK - 1 and p.z <= (c.z + 1) * CHUNK:
 			return false
 	return true
 

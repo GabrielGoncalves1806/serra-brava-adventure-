@@ -4,11 +4,12 @@ render_mode vertex_lighting, specular_disabled, shadows_disabled;
 #include "res://scripts/mundo/luz_leve.gdshaderinc"
 
 uniform sampler2DArray camadas : filter_nearest_mipmap, repeat_enable, hint_default_white;
-uniform sampler2D mapa : filter_nearest, repeat_disable;  // id do bloco no nível da água, 1 pixel por bloco
-uniform sampler2D correnteza : filter_linear, repeat_disable;  // pra onde o rio corre, 1 pixel por bloco
+uniform sampler2D mapa : filter_nearest, repeat_enable;  // id do bloco no nível da água, 1 pixel por bloco
+uniform sampler2D correnteza : filter_linear, repeat_enable;  // pra onde o rio corre, 1 pixel por bloco
 const int AR = 0;
 const int AGUA = 4;
-const float LADO = 256.0;  // Mundo.TAM.x
+const int LISO = 255;  // MapaDaLuz.LISO: mar que é uma placa só
+const float LADO = 512.0;  // MapaDaLuz.LADO: as texturas dão a volta
 const float RASO_ATE = 3.0;
 const float ONDA = 7.0;  // a camada
 const vec3 COR_FUNDO = vec3(0.18, 0.41, 0.68);
@@ -20,22 +21,30 @@ varying float raso;
 varying float claro;
 varying flat float margeia;  // 1 = tem margem pra espuma: em cima, na altura do mapa
 
-bool terra(ivec2 c) {
-	if (c.x < 0 || c.y < 0 || c.x >= int(LADO) || c.y >= int(LADO)) {
-		return false;
-	}
-	int id = int(round(texelFetch(mapa, c, 0).r * 255.0));
-	return id != AR && id != AGUA;
+int bloco(ivec2 c) {
+	return int(round(texelFetch(mapa, c & ivec2(int(LADO) - 1), 0).r * 255.0));
 }
 
-float margem(vec2 p) {
+bool terra(ivec2 c) {
+	int id = bloco(c);
+	return id != AR && id != AGUA && id != LISO;
+}
+
+// Até 3 blocos em volta: x = distância até a terra, y = até o mar liso.
+vec2 margens(vec2 p) {
 	ivec2 c = ivec2(floor(p));
-	float perto = 99.0;
+	vec2 perto = vec2(99.0);
 	for (int x = -3; x <= 3; x++) {
 		for (int z = -3; z <= 3; z++) {
-			if (terra(c + ivec2(x, z))) {
+			int id = bloco(c + ivec2(x, z));
+			if (id != AR && id != AGUA) {
 				vec2 canto = vec2(c + ivec2(x, z));
-				perto = min(perto, length(max(max(canto - p, p - canto - 1.0), 0.0)));
+				float d = length(max(max(canto - p, p - canto - 1.0), 0.0));
+				if (id == LISO) {
+					perto.y = min(perto.y, d);
+				} else {
+					perto.x = min(perto.x, d);
+				}
 			}
 		}
 	}
@@ -45,9 +54,9 @@ float margem(vec2 p) {
 void vertex() {
 	vec3 lugar = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	onde = lugar.xz;
-	vec2 ate_borda = min(lugar.xz, LADO - lugar.xz);
-	float dentro = smoothstep(0.0, 3.0, min(ate_borda.x, ate_borda.y));
-	raso = (1.0 - smoothstep(0.0, RASO_ATE, margem(lugar.xz))) * dentro;
+	vec2 ate = margens(lugar.xz);
+	float dentro = smoothstep(0.0, 3.0, ate.y);
+	raso = (1.0 - smoothstep(0.0, RASO_ATE, ate.x)) * dentro;
 	rumo = textureLod(correnteza, lugar.xz / LADO, 0.0).rg;
 	bool caindo = NORMAL.y < 0.4;  // de lado, o desenho desce
 	if (caindo) {

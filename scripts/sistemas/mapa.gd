@@ -45,8 +45,8 @@ func faltam() -> int:
 	return _fila.size()
 
 func revelar(em: Vector2, raio: float) -> void:
-	var de := quadra(maxf(em.x - raio, 0.0), maxf(em.y - raio, 0.0))
-	var ate := quadra(minf(em.x + raio, Mundo.TAM.x - 1), minf(em.y + raio, Mundo.TAM.z - 1))
+	var de := quadra(maxf(em.x - raio, Mundo.DE), maxf(em.y - raio, Mundo.DE))
+	var ate := quadra(minf(em.x + raio, Mundo.ATE - 1), minf(em.y + raio, Mundo.ATE - 1))
 	for x in range(de.x, ate.x + 1):
 		for z in range(de.y, ate.y + 1):
 			var q := Vector2i(x, z)
@@ -169,7 +169,7 @@ func carregar(d: Dictionary) -> void:
 		if not str(z).is_valid_int() or not pares is Array or not pares.all(func(n: Variant) -> bool: return n is float or n is int):
 			continue
 		for k in range(0, pares.size() - 1, 2):
-			for x in range(int(pares[k]), int(pares[k]) + mini(int(pares[k + 1]), Mundo.TAM.x / QUADRA)):
+			for x in range(int(pares[k]), int(pares[k]) + mini(int(pares[k + 1]), (Mundo.ATE - Mundo.DE) / QUADRA)):
 				if _no_mapa(Vector2(x + 0.5, int(z) + 0.5) * QUADRA + Vector2.ONE * Mundo.MEIO):
 					_vistas[Vector2i(x, int(z))] = true
 	var lista: Variant = d.get("marcadores")
@@ -187,4 +187,4 @@ func carregar(d: Dictionary) -> void:
 	marcou.emit()
 
 static func _no_mapa(p: Vector2) -> bool:
-	return p.x >= 0 and p.y >= 0 and p.x < Mundo.TAM.x and p.y < Mundo.TAM.z
+	return p.x >= Mundo.DE and p.y >= Mundo.DE and p.x < Mundo.ATE and p.y < Mundo.ATE

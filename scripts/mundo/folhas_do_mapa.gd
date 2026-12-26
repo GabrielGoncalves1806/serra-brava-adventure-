@@ -4,7 +4,6 @@ class_name FolhasDoMapa
 
 const LADO := 64          # pixels de cada folha
 const RELEVO := 0.10      # quanto cada degrau clareia ou escurece
-const AREA := Mundo.TAM.x * Mundo.TAM.z
 const NADA := -1
 const TERRA_POSTA := Color("#a8794c")  # bloco que a pessoa colocou: por cima o jogo pinta de grama, e a casa sumiria no mapa
 const PEDRA := Color("#9c9da1")
@@ -23,8 +22,7 @@ var _mundo: Mundo
 var _objetos: Objetos
 var _construcao: Construcao
 var _mudou: Dictionary = {}  # folhas com pixel novo, que a placa de vídeo ainda não viu
-var _nasceu := PackedByteArray()  # Terreno.topo: o y de cada coluna quando a ilha nasceu, 0 = água
-var _mexidas: Dictionary = {}     # colunas em que ele já não vale: ruína e o que a pessoa mudou
+var _mexidas: Dictionary = {}     # Vector2i das colunas em que a altura de quando a ilha nasceu já não vale: ruína e o que a pessoa mudou
 var _topos := PackedInt32Array()  # do quadrado que se está pintando
 var _x0 := 0
 var _z0 := 0
@@ -40,29 +38,31 @@ func limpar() -> void:
 	folhas.clear()
 	numero += 1
 	_mudou.clear()
-	var terreno := Terreno.da(Jogo.semente)
-	_nasceu = terreno.topo
 	_mexidas.clear()
-	for i: int in terreno.ruinas.blocos.keys() + _mundo.diferencas.keys():
-		_mexidas[i % AREA] = true
+	for i: int in Terreno.da(Jogo.semente).ruinas.blocos.keys() + _mundo.diferencas.keys():
+		var p := Mundo.lugar(i)
+		_mexidas[Vector2i(p.x, p.z)] = true
 
 func mexeu(p: Vector3i) -> void:
-	_mexidas[p.x + p.z * Mundo.TAM.x] = true
+	_mexidas[Vector2i(p.x, p.z)] = true
+
+static func _folha(x: int, z: int) -> Vector2i:
+	return Vector2i(floori(x / float(LADO)), floori(z / float(LADO)))
 
 func cor_em(x: int, z: int) -> Color:
-	var f: Dictionary = folhas.get(Vector2i(x / LADO, z / LADO), {})
-	return f["imagem"].get_pixel(x % LADO, z % LADO) if not f.is_empty() else Color(0, 0, 0, 0)
+	var f: Dictionary = folhas.get(_folha(x, z), {})
+	return f["imagem"].get_pixel(posmod(x, LADO), posmod(z, LADO)) if not f.is_empty() else Color(0, 0, 0, 0)
 
 # Pinta o quadrado que começa nesta coluna. Ele cabe sempre numa folha só.
 func pintar(x0: int, z0: int, lado: int) -> void:
-	var qual := Vector2i(x0 / LADO, z0 / LADO)
+	var qual := _folha(x0, z0)
 	if not folhas.has(qual):
 		folhas[qual] = {"imagem": Image.create(LADO, LADO, false, Image.FORMAT_RGBA8), "textura": null}
 	var imagem: Image = folhas[qual]["imagem"]
 	_medir(x0, z0, lado)
 	for z in range(z0, z0 + lado):
 		for x in range(x0, x0 + lado):
-			imagem.set_pixel(x % LADO, z % LADO, _cor(x, z))
+			imagem.set_pixel(posmod(x, LADO), posmod(z, LADO), _cor(x, z))
 	_mudou[qual] = true
 
 # Manda pra placa de vídeo só as folhas que mudaram.
@@ -82,19 +82,15 @@ func _medir(x0: int, z0: int, lado: int) -> void:
 	_z0 = z0 - 1
 	_lado = lado + 2
 	_topos.resize(_lado * _lado)
-	var blocos := _mundo.blocos
 	for dz in _lado:
 		for dx in _lado:
 			var x := _x0 + dx
 			var z := _z0 + dz
 			var y := NADA
-			if x >= 0 and z >= 0 and x < Mundo.TAM.x and z < Mundo.TAM.z:
-				var i := x + z * Mundo.TAM.x
-				y = Mundo.TAM.y - 1 if _mexidas.has(i) else maxi(_nasceu[i], Mundo.NIVEL_AGUA)
-				i += y * AREA
-				while y > 0 and blocos[i] == Mundo.Bloco.AR:
+			if Mundo.dentro(Vector3i(x, 0, z)):
+				y = Mundo.TAM.y - 1 if _mexidas.has(Vector2i(x, z)) else maxi(_mundo.nasceu(x, z), Mundo.NIVEL_AGUA)
+				while y > 0 and _mundo.bloco(Vector3i(x, y, z)) == Mundo.Bloco.AR:
 					y -= 1
-					i -= AREA
 			_topos[dx + dz * _lado] = y
 
 func _topo(x: int, z: int) -> int:
@@ -105,33 +101,32 @@ func _cor(x: int, z: int) -> Color:
 	var feito := _construido(x, y, z)
 	if feito.a > 0.0:
 		return feito
-	var i := x + z * Mundo.TAM.x + y * AREA
-	var id := _mundo.blocos[i]
+	var id := _mundo.bloco(Vector3i(x, y, z))
 	var cor := _da_copa(x, y, z)
 	if cor.a == 0.0:
 		if id == Mundo.Bloco.AGUA:
 			var fundo := 1
-			while fundo < y and _mundo.blocos[i - fundo * AREA] == Mundo.Bloco.AGUA:
+			while fundo < y and _mundo.bloco(Vector3i(x, y - fundo, z)) == Mundo.Bloco.AGUA:
 				fundo += 1
 			for vizinho: int in [_topo(x - 1, z), _topo(x + 1, z), _topo(x, z - 1), _topo(x, z + 1)]:
 				if vizinho > y:
 					return BEIRA
 			return RASO.lerp(FUNDO, clampf((fundo - 1) / FUNDURA, 0.0, 1.0))
-		cor = _do_chao(id, i, x + z * Mundo.TAM.x)
+		cor = _do_chao(id, Vector3i(x, y, z))
 	# a luz vem de cima e da esquerda: quem sobe pra lá fica escuro, quem desce fica claro
 	var degrau := 0.0
 	for vizinho: int in [_topo(x - 1, z), _topo(x, z - 1)]:
 		if vizinho != NADA:
 			degrau += clampf(y - vizinho, -3, 3) * 0.5
-	var claro := 1.0 + degrau * RELEVO + (y - Mundo.NIVEL_AGUA) * 0.006 - ((x * 7 + z * 13) % 5) * 0.012
+	var claro := 1.0 + degrau * RELEVO + (y - Mundo.NIVEL_AGUA) * 0.006 - posmod(x * 7 + z * 13, 5) * 0.012
 	return Color(minf(cor.r * claro, 1.0), minf(cor.g * claro, 1.0), minf(cor.b * claro, 1.0))
 
-func _do_chao(id: int, i: int, coluna: int) -> Color:
+func _do_chao(id: int, p: Vector3i) -> Color:
 	if id > Mundo.Bloco.TERRA:  # minério no alto sai como pedra: o mapa não entrega veio
 		return CHAO.get(id, PEDRA)
-	if _mundo.diferencas.has(i):
+	if _mundo.diferencas.has(Mundo.indice(p)):
 		return TERRA_POSTA
-	return GRAMA * VisaoMundo.TINTAS[_mundo.biomas[coluna]] if not _mundo.biomas.is_empty() else GRAMA
+	return GRAMA * VisaoMundo.TINTAS[_mundo.bioma(Vector3(p))]
 
 # A copa tapa a coluna do tronco e as quatro encostadas.
 func _da_copa(x: int, y: int, z: int) -> Color:

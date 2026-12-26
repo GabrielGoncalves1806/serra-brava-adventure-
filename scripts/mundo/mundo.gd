@@ -5,9 +5,14 @@ signal recarregado
 signal agua_mudou(p: Vector3i)  # entrou, secou ou mudou de força; o chão não muda
 signal desocupou(p: Vector3i)   # o que estava fincado ali saiu
 
-const TAM := Vector3i(256, 64, 256)
+const TAM := Vector3i(256, 64, 256)  # a ilha de casa, que vai de 0 a 255 em x e z. O mundo é maior: de DE até ATE
+const AREA := TAM.x * TAM.z
+const CASA := AREA * TAM.y  # os índices daqui pra cima são de fora da ilha de casa
+const DE := -512            # x e z em que o mundo começa
+const ATE := 768            # e o primeiro em que já acabou
 const MEIO := 128  # x e z do começo
 const CHUNK := 16
+const LONGE := 8192         # o índice de fora conta daqui e não de DE: se o mundo crescer de novo, o save continua valendo
 const NIVEL_AGUA := 32
 const CAINDO := 8  # força da água que vem de cima
 const FONTE := 9   # rio, mar e poço: não acaba
@@ -19,63 +24,145 @@ const SEM_SOL := 4      # camada de desenho do que está lá: o sol não toca ne
 
 enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA, NEVE, LAMA, TABUA, TIJOLO, CARVAO }
 
-# Estado atual, na ordem de indice(). Leitura direta é pra quem percorre muito (malha).
+# A ilha de casa agora, na ordem de indice(). Leitura direta é pra quem percorre muito.
 var blocos := PackedByteArray()
 var diferencas: Dictionary = {}  # índice -> id, só o que não é igual ao gerado
 var corrente: Dictionary = {}    # índice -> força, com DE_BOMBA se for o caso; água que não está aqui é fonte
 var ocupados: Dictionary = {}    # Vector3i -> ObjetoMundo (árvore, cerca, graveto...)
 var biomas := PackedByteArray()  # Terreno.Bioma de cada coluna, x + z * TAM.x
 var rio: Dictionary = {}         # Vector2i(x, z) -> Vector2i da correnteza, como o gerador fez
+var topo := PackedByteArray()    # Terreno.topo da ilha de casa: y do bloco de cima quando ela nasceu; 0 = água
+var longe := Callable()          # (célula) -> bool: tem árvore ou pedra ali, ainda não montada por estar longe? Quem sabe é o Objetos
+var fora := Arredores.new()      # o resto do mundo
+var mexidas: Dictionary = {}     # Vector2i da coluna -> true: nela o topo de quando nasceu já não vale
 var _base := PackedByteArray()
 
 func _init() -> void:
-	_base.resize(TAM.x * TAM.y * TAM.z)
+	_base.resize(CASA)
 	blocos = _base.duplicate()
 
 func _ready() -> void:
 	if is_inside_tree():
 		add_to_group("persistente")
 
-func iniciar(gerado: PackedByteArray, novo_rio := {}, novos_biomas := PackedByteArray()) -> void:
+func iniciar(gerado: PackedByteArray, novo_rio := {}, novos_biomas := PackedByteArray(), novo_topo := PackedByteArray()) -> void:
 	rio = novo_rio
 	biomas = novos_biomas
+	topo = novo_topo
+	fora.limpar()
+	mexidas.clear()
 	_base = gerado
 	blocos = gerado.duplicate()
 	diferencas.clear()
 	corrente.clear()
 
-static func dentro(p: Vector3i) -> bool:
-	return p.x >= 0 and p.x < TAM.x and p.y >= 0 and p.y < TAM.y and p.z >= 0 and p.z < TAM.z
+# Uma ilha nova, longe da de casa.
+func por_terra(t: Trecho) -> void:
+	fora.por(t)
+	if not t.rio.is_empty():
+		rio = rio.merged(t.rio)
 
+static func dentro(p: Vector3i) -> bool:
+	return p.y >= 0 and p.y < TAM.y and p.x >= DE and p.x < ATE and p.z >= DE and p.z < ATE
+
+static func em_casa(x: int, z: int) -> bool:
+	return x >= 0 and x < TAM.x and z >= 0 and z < TAM.z
+
+# O pedaço de 16 x 16 em que a coluna fica.
+static func pedaco(x: int, z: int) -> Vector2i:
+	return Vector2i(floori(x / float(CHUNK)), floori(z / float(CHUNK)))
+
+# Os que têm blocos próprios; o resto é mar.
+func pedacos() -> Array:
+	var lista: Array = fora.pedacos()
+	for x in TAM.x / CHUNK:
+		for z in TAM.z / CHUNK:
+			lista.append(Vector2i(x, z))
+	return lista
+
+func tem_blocos(c: Vector2i) -> bool:
+	return c.x >= 0 and c.x < TAM.x / CHUNK and c.y >= 0 and c.y < TAM.z / CHUNK or fora.tem(c)
+
+# Vai no save. Na ilha de casa é o mesmo de quando o mapa era só ela.
 static func indice(p: Vector3i) -> int:
-	return p.x + p.z * TAM.x + p.y * TAM.x * TAM.z
+	if p.x >= 0 and p.x < TAM.x and p.z >= 0 and p.z < TAM.z:
+		return p.x + p.z * TAM.x + p.y * AREA
+	return CASA + p.x + LONGE + (p.z + LONGE + p.y * 2 * LONGE) * 2 * LONGE
 
 static func lugar(i: int) -> Vector3i:
-	return Vector3i(i % TAM.x, i / (TAM.x * TAM.z), i / TAM.x % TAM.z)
+	if i < CASA:
+		return Vector3i(i % TAM.x, i / AREA, i / TAM.x % TAM.z)
+	i -= CASA
+	var linha_de_fora := i / (2 * LONGE)
+	return Vector3i(i % (2 * LONGE) - LONGE, linha_de_fora / (2 * LONGE), linha_de_fora % (2 * LONGE) - LONGE)
 
 func bloco(p: Vector3i) -> int:
+	if p.x >= 0 and p.x < TAM.x and p.z >= 0 and p.z < TAM.z and p.y >= 0 and p.y < TAM.y:
+		return blocos[p.x + p.z * TAM.x + p.y * AREA]
 	if dentro(p):
-		return blocos[indice(p)]
-	if p.y < 0 and dentro(Vector3i(p.x, 0, p.z)):
-		return Bloco.PEDRA
-	return Bloco.AR
+		return fora.bloco(p)
+	return Bloco.PEDRA if p.y < 0 and dentro(Vector3i(p.x, 0, p.z)) else Bloco.AR
+
+# n blocos seguidos em x.
+func linha(x: int, y: int, z: int, n: int) -> PackedByteArray:
+	if x >= 0 and x + n <= TAM.x and z >= 0 and z < TAM.z:
+		var i := x + z * TAM.x + y * AREA
+		return blocos.slice(i, i + n)
+	var saida := PackedByteArray()
+	while n > 0:
+		var quantos := mini(n, CHUNK - posmod(x, CHUNK))
+		if em_casa(x, z):
+			var i := x + z * TAM.x + y * AREA
+			saida.append_array(blocos.slice(i, i + quantos))
+		else:
+			saida.append_array(fora.linha(x, y, z, quantos))
+		x += quantos
+		n -= quantos
+	return saida
+
+# Quando a ilha nasceu: y do bloco de cima, 0 = água.
+func nasceu(x: int, z: int) -> int:
+	return topo[x + z * TAM.x] if em_casa(x, z) else fora.topo(x, z)
+
+# Até onde a luz do dia desce nesta coluna. Parede de ruína em que ninguém mexeu não conta.
+func topo_da_luz(x: int, z: int) -> int:
+	if mexidas.has(Vector2i(x, z)):
+		return maxi(altura(x, z) - 1, 0)
+	var y := nasceu(x, z)
+	return y if y > 0 else NIVEL_AGUA - 1
 
 func definir_bloco(p: Vector3i, id: int) -> void:
 	if not dentro(p):
 		return
-	var i := indice(p)
-	if blocos[i] == id:
+	if bloco(p) == id:
 		return
+	var i := indice(p)
 	corrente.erase(i)
-	_trocar(i, id)
+	_trocar(i, p, id)
 	Eventos.bloco_mudou.emit(p)
 
-func _trocar(i: int, id: int) -> void:
-	blocos[i] = id
-	if _base[i] == id:
-		diferencas.erase(i)
+func _trocar(i: int, p: Vector3i, id: int) -> void:
+	mexidas[Vector2i(p.x, p.z)] = true
+	_abrir_em_volta(p)
+	var mudou := true
+	if i < CASA:
+		blocos[i] = id
+		mudou = _base[i] != id
 	else:
+		mudou = fora.trocar(i, p, id)
+	if mudou:
 		diferencas[i] = id
+	else:
+		diferencas.erase(i)
+
+# Buraco na beira de um pedaço mostra a parede do vizinho: se ele era só mar, precisa de blocos pra ter parede.
+func _abrir_em_volta(p: Vector3i) -> void:
+	if p.x > 0 and p.x < TAM.x - 1 and p.z > 0 and p.z < TAM.z - 1:
+		return  # no meio da ilha de casa, sempre tem
+	for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		var c := pedaco(p.x + d.x, p.z + d.y)
+		if not tem_blocos(c):
+			fora.abrir(c)
 
 # A força da água ali: 0 = não tem, 1 (rasa) a 7, CAINDO, FONTE ou LAGO.
 func agua(p: Vector3i) -> int:
@@ -112,7 +199,7 @@ func por_agua(p: Vector3i, forca: int, bomba := false) -> void:
 		corrente.erase(i)
 	else:
 		corrente[i] = forca | (DE_BOMBA if bomba else 0)
-	_trocar(i, Bloco.AR if forca == 0 else Bloco.AGUA)
+	_trocar(i, p, Bloco.AR if forca == 0 else Bloco.AGUA)
 	agua_mudou.emit(p)
 
 func solido(p: Vector3i) -> bool:
@@ -124,7 +211,7 @@ func bioma(p: Vector3) -> int:
 	var z := floori(p.z)
 	if biomas.is_empty():
 		return Terreno.Bioma.CAMPO  # mundo montado à mão, sem ilha
-	return biomas[x + z * TAM.x] if x >= 0 and z >= 0 and x < TAM.x and z < TAM.z else Terreno.Bioma.MAR
+	return biomas[x + z * TAM.x] if em_casa(x, z) else fora.bioma(x, z)
 
 # Quantos metros de rocha tem em cima. 0 = vê o céu. A luz entra um pouco pelos lados, como no shader.
 func fundo(p: Vector3) -> float:
@@ -169,9 +256,16 @@ func correnteza(p: Vector3i) -> Vector3i:
 
 # O que o corpo não atravessa: bloco sólido, objeto sólido ou a borda do mapa.
 func barra(p: Vector3i) -> bool:
-	if p.x < 0 or p.x >= TAM.x or p.z < 0 or p.z >= TAM.z:
+	if p.x < DE or p.x >= ATE or p.z < DE or p.z >= ATE:
 		return true
 	return solido(p) or (ocupados.has(p) and ocupados[p].tapa(p))
+
+# O mesmo, contando a árvore e a pedra que estão longe demais pra estar em `ocupados`.
+func barra_mesmo_longe(p: Vector3i) -> bool:
+	return barra(p) or segura_de_longe(p)
+
+func segura_de_longe(p: Vector3i) -> bool:
+	return longe.is_valid() and longe.call(p)
 
 # Segura o que se apoia, tapa a câmera e para o golpe: bloco ou peça da casa.
 func firme(p: Vector3i) -> bool:
@@ -207,12 +301,22 @@ func salvar() -> Dictionary:
 
 func carregar(d: Dictionary) -> void:
 	blocos = _base.duplicate()
+	fora.desfazer()
 	diferencas.clear()
 	corrente.clear()
+	mexidas.clear()
 	var lista: Array = d.get("diferencas", [])
 	for k in range(0, lista.size() - 1, 2):
-		blocos[int(lista[k])] = int(lista[k + 1])
-		diferencas[int(lista[k])] = int(lista[k + 1])
+		var i := int(lista[k])
+		var p := lugar(i)
+		if i >= CASA:
+			if dentro(p):
+				_trocar(i, p, int(lista[k + 1]))
+			continue
+		mexidas[Vector2i(p.x, p.z)] = true
+		_abrir_em_volta(p)
+		blocos[i] = int(lista[k + 1])
+		diferencas[i] = int(lista[k + 1])
 	var forcas: Array = d.get("corrente", [])
 	for k in range(0, forcas.size() - 1, 2):
 		corrente[int(forcas[k])] = int(forcas[k + 1])

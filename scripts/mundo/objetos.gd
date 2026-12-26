@@ -6,7 +6,8 @@ signal mudou(celula: Vector3i)  # sumiu ou voltou a nascer
 
 const DIAS_PRA_RENASCER := 3
 const LONGE_DE_CONSTRUCAO := 12.0
-const POR_QUADRO := 2  # chunks
+const POR_QUADRO := 10  # objetos
+const ALTO := 4  # células do objeto mais alto
 const COPA := AABB(Vector3(-1.2, 0.4, -1.2), Vector3(2.4, 5.4, 2.4))  # o que a árvore tapa, a partir do pé
 
 var _mundo: Mundo
@@ -16,14 +17,23 @@ var _removidos: Dictionary = {}  # índice -> Jogo.tempo da remoção
 var _frutas: Dictionary = {}     # índice -> quando a fruta volta, dos arbustos que ainda não apareceram
 var _por_chunk: Dictionary = {}  # Vector2i -> índices do que nasce nele
 var _arvores: Dictionary = {}    # Vector2i -> árvores de pé
+var _feridos: Dictionary = {}    # índice -> vida que resta, dos que levaram golpe e ficaram longe
+var _prontos: Dictionary = {}    # chunks montados
+var _fazendo: Array = []         # índices que faltam do chunk que está sendo montado; o último é o próximo
+var _qual := PertoPrimeiro.NENHUM  # e que chunk é
+var _ate := INF                  # m; INF = monta tudo e não solta nada
+var _aqui := PertoPrimeiro.NENHUM
+var _de_sobra: Array[Vector2i] = []
 var _fila := PertoPrimeiro.new()
 var _checar_em := 0.0
+var _modelos: Array = []         # nomes que faltam carregar
 var bosque := Bosque.new(_vivos_de)
 var pomar := Pomar.new(self)     # as que alguém plantou
 var _na_frente: Dictionary = {}  # árvores transparentes agora, ou voltando ao normal
 
 func montar(mundo: Mundo, semente: int, tudo := true) -> void:
 	_mundo = mundo
+	mundo.longe = segura_de_longe
 	add_to_group("persistente")
 	add_child(bosque)
 	pomar.montar(mundo)
@@ -34,8 +44,16 @@ func montar(mundo: Mundo, semente: int, tudo := true) -> void:
 			if not _originais.has(Mundo.indice(pos)):  # dois na mesma célula: vale o último
 				_por_chunk.get_or_add(_chunk(pos), []).append(Mundo.indice(pos))
 			_originais[Mundo.indice(pos)] = o
-	_fila.encher()
+		for nome: String in ObjetoMundo.VARIANTES.get(o["tipo"], [o["tipo"]]):
+			if not _modelos.has(nome):
+				_modelos.append(nome)
+	_fila.encher(_por_chunk.keys())
 	_montar_ate(INF if tudo else PertoPrimeiro.PERTO)
+
+# vista = até onde se enxerga, em metros.
+func montar_ate(vista: float) -> void:
+	_ate = minf(vista, VisaoMundo.MAIS_LONGE) + PertoPrimeiro.ALEM
+	_aqui = PertoPrimeiro.NENHUM
 
 func ver_ate(miudo: float, fundo: float) -> void:
 	ObjetoMundo.miudo_ate = miudo
@@ -44,32 +62,78 @@ func ver_ate(miudo: float, fundo: float) -> void:
 		o.ajustar_alcance()
 	bosque.ver_ate(fundo)
 
+# Tudo, e daí em diante nada sai da memória.
 func terminar() -> void:
+	_ate = INF
 	_montar_ate(INF)
 
-# As árvores e pedras da ilha inteira já estão no lugar?
+# O que está em volta de quem joga, já.
+func terminar_perto() -> void:
+	_montar_ate(PertoPrimeiro.PERTO)
+
+# As árvores e pedras em volta de quem joga já estão no lugar?
 func montado() -> bool:
-	return _fila.falta.is_empty()
+	return _qual == PertoPrimeiro.NENHUM and _fila.nada_a_menos_de(_ate)
 
 func _montar_ate(longe: float) -> void:
-	var c := _fila.proximo(longe)
-	while c != PertoPrimeiro.NENHUM:
-		_povoar(c)
-		c = _fila.proximo(longe)
+	while _comecar(longe):
+		_povoar(INF)
 
 static func _chunk(p: Vector3i) -> Vector2i:
-	return Vector2i(p.x / Mundo.CHUNK, p.z / Mundo.CHUNK)
+	return Mundo.pedaco(p.x, p.z)
 
-func _povoar(c: Vector2i) -> void:
-	for i: int in _por_chunk.get(c, []):
+# Tem chunk pra montar? Continua o que ficou pela metade ou pega o mais perto.
+func _comecar(longe: float) -> bool:
+	if _qual == PertoPrimeiro.NENHUM:
+		_qual = _fila.proximo(longe)
+		_fazendo = _por_chunk.get(_qual, []).duplicate()
+	return _qual != PertoPrimeiro.NENHUM
+
+# Até `quantos` objetos do chunk da vez. Devolve quantos fez.
+func _povoar(quantos: float) -> int:
+	var feitos := 0
+	while not _fazendo.is_empty():
+		if feitos >= quantos:
+			return feitos
+		var i: int = _fazendo.pop_back()
 		if _removidos.has(i) or _vivos.has(i):
 			continue
 		var pos: Vector3i = _originais[i]["pos"]
 		if _cabe(pos) and not _mundo.ocupados.get(pos) is Estrutura and pomar.em(pos) == null:
 			_criar(i)
+			feitos += 1
 		else:
 			_removidos[i] = Jogo.tempo  # construíram ou cavaram antes da vez dela
-	bosque.mudou(c)
+	_prontos[_qual] = true
+	bosque.mudou(_qual)
+	_qual = PertoPrimeiro.NENHUM
+	return feitos
+
+# Ficou longe: sai da cena e da conta do mundo. O que se sabe de cada um fica, pra voltar igual.
+func _soltar(c: Vector2i) -> void:
+	if not _prontos.erase(c):
+		return
+	bosque.soltar(c)
+	for i: int in _por_chunk[c]:
+		var o: ObjetoMundo = _vivos.get(i)
+		if o == null:
+			continue
+		if o.fruta_em > Jogo.tempo:
+			_frutas[i] = o.fruta_em
+		if o.vida_restante() < 1.0:
+			_feridos[i] = o.vida
+		_vivos.erase(i)
+		_arvores.get(c, []).erase(o)
+		o.guardar()
+	_fila.pedir(c)
+
+# Nesta célula tem árvore, pedra ou veio que não está montado por estar longe?
+func segura_de_longe(p: Vector3i) -> bool:
+	for y in ALTO:
+		var i := Mundo.indice(p - Vector3i(0, y, 0))
+		if _originais.has(i) and not _vivos.has(i) and not _removidos.has(i):
+			return int(ObjetoMundo.TIPOS[_originais[i]["tipo"]].get("altura", 0)) > y
+	return false
 
 func _vivos_de(c: Vector2i) -> Array:
 	return _por_chunk.get(c, []).map(func(i: int) -> ObjetoMundo: return _vivos.get(i)).filter(func(o: ObjetoMundo) -> bool: return o != null) + pomar.no_chunk(c)
@@ -104,6 +168,9 @@ func _criar(i: int) -> void:
 	if _frutas.has(i):
 		o.fruta_em = _frutas[i]
 		_frutas.erase(i)
+	if _feridos.has(i):
+		o.vida = _feridos[i]
+		_feridos.erase(i)
 	if o.dados().has("copa"):
 		_arvores.get_or_add(_chunk(o.celula), []).append(o)
 	add_child(o)
@@ -135,17 +202,30 @@ func _ao_destruir(o: ObjetoMundo) -> void:
 	_arvores.get(_chunk(o.celula), []).erase(o)
 
 func _process(dt: float) -> void:
-	for k in POR_QUADRO:
-		var c := _fila.proximo()
-		if c == PertoPrimeiro.NENHUM:
-			break
-		_povoar(c)
+	if not _modelos.is_empty():  # logo ao abrir, um por quadro: senão o jogo engasga ao chegar num bioma novo
+		var modelo := Modelos.malha(_modelos.pop_back())
+		if Bosque.ralo:
+			Modelos.rala(modelo)
+	var falta := POR_QUADRO
+	while falta > 0 and _comecar(_ate):
+		falta -= maxi(1, _povoar(falta))
 	if is_instance_valid(Jogo.jogador):
-		bosque.atualizar(_chunk(Vector3i(Jogo.jogador.corpo.position)))
+		bosque.atualizar(_chunk(Vector3i(Jogo.jogador.corpo.position.floor())))
+	_soltar_longe()
 	_abrir_visao(dt)
 	if Jogo.tempo >= _checar_em:
 		_checar_em = Jogo.tempo + 2.0
 		renascer()
+
+func _soltar_longe() -> void:
+	if _ate == INF:
+		return
+	var p := PertoPrimeiro.de_onde()[0]
+	if Mundo.pedaco(floori(p.x), floori(p.y)) != _aqui:
+		_aqui = Mundo.pedaco(floori(p.x), floori(p.y))
+		_de_sobra = PertoPrimeiro.de_sobra(_prontos.keys(), _ate)
+	if not _de_sobra.is_empty():
+		_soltar(_de_sobra.pop_back())
 
 # Árvore entre a câmera e o jogador fica transparente. Na 1ª pessoa não tem o que tapar.
 func _abrir_visao(dt: float) -> void:
@@ -175,7 +255,7 @@ func renascer() -> void:
 		if (info.has("copa") or info.has("renasce")) and Jogo.tempo - _removidos[i] >= espera and _lugar_livre(_originais[i]["pos"]):
 			_removidos.erase(i)
 			mudou.emit(_originais[i]["pos"])
-			if not _fila.falta.has(_chunk(_originais[i]["pos"])):  # senão ela nasce quando chegar a vez do chunk
+			if not _fila.falta.has(_chunk(_originais[i]["pos"])) and _chunk(_originais[i]["pos"]) != _qual:  # senão ela nasce quando chegar a vez do chunk
 				_criar(i)
 				bosque.mudou(_chunk(_originais[i]["pos"]))
 
@@ -223,6 +303,9 @@ func carregar(d: Dictionary) -> void:
 	for par: Array in d.get("frutas", []):
 		if _originais.has(int(par[0])):
 			_frutas[int(par[0])] = float(par[1])
+	_feridos.clear()
+	_prontos.clear()
+	_qual = PertoPrimeiro.NENHUM
 	var ja_tinha_tudo := _fila.falta.is_empty()
 	bosque.limpar()
 	for o: ObjetoMundo in _vivos.values():
@@ -233,6 +316,6 @@ func carregar(d: Dictionary) -> void:
 		# save de quando minério era bloco: já cavaram ali ou tem terra em cima
 		if String(_originais[i]["tipo"]).begins_with("veio_") and not _cabe(_originais[i]["pos"]):
 			_removidos[i] = Jogo.tempo
-	_fila.encher()
+	_fila.encher(_por_chunk.keys())
 	if ja_tinha_tudo and not is_inside_tree():
 		terminar()

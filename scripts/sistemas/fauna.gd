@@ -177,7 +177,7 @@ func lugar(centro: Vector3, de: float, ate: float, longe_do_fogo: float, longe_d
 		var giro := sorte.randf() * TAU
 		var p := centro + Vector3(cos(giro), 0, sin(giro)) * sorte.randf_range(de, ate)
 		var c := Vector3i(floori(p.x), 0, floori(p.z))
-		if c.x < 1 or c.z < 1 or c.x > Mundo.TAM.x - 2 or c.z > Mundo.TAM.z - 2 or _mundo.bloco(Vector3i(c.x, Mundo.NIVEL_AGUA, c.z)) == Mundo.Bloco.AGUA:
+		if not Mundo.dentro(c) or _mundo.bloco(Vector3i(c.x, Mundo.NIVEL_AGUA, c.z)) == Mundo.Bloco.AGUA:
 			continue
 		if serve.is_valid() and not serve.call(p):
 			continue

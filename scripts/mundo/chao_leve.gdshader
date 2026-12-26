@@ -5,8 +5,8 @@ render_mode vertex_lighting, specular_disabled;
 #include "res://scripts/mundo/luz_leve.gdshaderinc"
 
 uniform sampler2DArray camadas : filter_nearest_mipmap, repeat_enable, hint_default_white;
-uniform sampler2D tintas : filter_linear, repeat_disable, hint_default_white;  // cor da grama de cada bioma, pela metade
-const float LADO = 256.0;  // Mundo.TAM.x
+uniform sampler2D tintas : filter_linear, repeat_enable, hint_default_white;  // cor da grama de cada bioma, pela metade
+const float LADO = 512.0;  // MapaDaLuz.LADO
 const int RUINA = 8;
 const int NEVE = 9;
 const int LAMA = 10;

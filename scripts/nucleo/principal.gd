@@ -122,6 +122,8 @@ func _ready() -> void:
 	add_child(Controle.new())  # por último: recebe o botão antes de todo mundo
 	if not Salvar.carregar():
 		_encher_baus()
+	visao.terminar_perto()  # a partida pode ter sido salva longe do começo
+	objetos.terminar_perto()
 	Salvar.automatico = DisplayServer.get_name() != "headless"
 
 # Os baús das ruínas, só quando a ilha é nova: depois disso eles estão no save, como o jogador deixou.
@@ -151,6 +153,8 @@ func desenhar_com(q: Dictionary) -> void:
 	jogador.camera_rig.camera.far = minf(CameraRig.LONGE, _vista + 6.0)
 	Fogo.sombra = q["tocha"]
 	get_tree().call_group("preso", "ajustar_sombra")
+	visao.ver_ate(_vista)
+	objetos.montar_ate(_vista)
 	objetos.ver_ate(q["miudo"], q["fundo"])
 	relva.ver_ate(q["relva"], q["mato"])
 	objetos.bosque.mudar_detalhe(q["pintura_leve"])

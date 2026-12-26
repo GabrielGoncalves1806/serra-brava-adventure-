@@ -3,11 +3,12 @@ shader_type spatial;
 // O recado do MalhaAgua vem na cor: rg = pra onde a corrente vai, b = quanto a onda mexe, a = 1 fonte, 0,5 corrente na altura do rio, 0 mais embaixo.
 #include "res://scripts/mundo/luz_do_ceu.gdshaderinc"
 
-uniform sampler2D mapa : filter_nearest, repeat_disable;  // id do bloco no nível da água, 1 pixel por bloco
-uniform sampler2D correnteza : filter_linear, repeat_disable;  // pra onde o rio corre, 1 pixel por bloco
+uniform sampler2D mapa : filter_nearest, repeat_enable;  // id do bloco no nível da água, 1 pixel por bloco
+uniform sampler2D correnteza : filter_linear, repeat_enable;  // pra onde o rio corre, 1 pixel por bloco
 const int AR = 0;
 const int AGUA = 4;
-const float LADO = 256.0;  // Mundo.TAM.x
+const int LISO = 255;  // MapaDaLuz.LISO: mar que é uma placa só
+const float LADO = 512.0;  // MapaDaLuz.LADO: as texturas dão a volta
 const float RASO_ATE = 3.0;
 const vec3 COR_FUNDO = vec3(0.18, 0.41, 0.68);
 const vec3 COR_RASO = vec3(0.30, 0.70, 0.84);
@@ -19,12 +20,34 @@ varying flat vec3 corrente;  // xy = pra onde, z = 1 se é corrente
 varying flat float no_rio;   // na altura do mapa: tem margem pra espuma
 varying flat vec3 lado;      // a normal do mundo
 
+int bloco(ivec2 c) {
+	return int(round(texelFetch(mapa, c & ivec2(int(LADO) - 1), 0).r * 255.0));
+}
+
 bool terra(ivec2 c) {
-	if (c.x < 0 || c.y < 0 || c.x >= int(LADO) || c.y >= int(LADO)) {
-		return false;
+	int id = bloco(c);
+	return id != AR && id != AGUA && id != LISO;
+}
+
+// Até 3 blocos em volta: x = distância até a terra, y = até o mar liso.
+vec2 margens(vec2 p) {
+	ivec2 c = ivec2(floor(p));
+	vec2 perto = vec2(99.0);
+	for (int x = -3; x <= 3; x++) {
+		for (int z = -3; z <= 3; z++) {
+			int id = bloco(c + ivec2(x, z));
+			if (id != AR && id != AGUA) {
+				vec2 canto = vec2(c + ivec2(x, z));
+				float d = length(max(max(canto - p, p - canto - 1.0), 0.0));
+				if (id == LISO) {
+					perto.y = min(perto.y, d);
+				} else {
+					perto.x = min(perto.x, d);
+				}
+			}
+		}
 	}
-	int id = int(round(texelFetch(mapa, c, 0).r * 255.0));
-	return id != AR && id != AGUA;
+	return perto;
 }
 
 // Distância de um ponto até a terra mais perto, olhando `volta` blocos em redor.
@@ -86,10 +109,10 @@ const float GAMA = 2.2;
 
 void vertex() {
 	lugar = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	// na beirada do mapa tudo assenta, pra emendar com o mar de fora, que é uma placa só
-	vec2 ate_borda = min(lugar.xz, LADO - lugar.xz);
-	float dentro = smoothstep(0.0, 3.0, min(ate_borda.x, ate_borda.y));
-	raso = (1.0 - smoothstep(0.0, RASO_ATE, margem(lugar.xz, 3))) * dentro;
+	// encostado no mar liso tudo assenta, pra emendar com ele, que é uma placa só
+	vec2 ate = margens(lugar.xz);
+	float dentro = smoothstep(0.0, 3.0, ate.y);
+	raso = (1.0 - smoothstep(0.0, RASO_ATE, ate.x)) * dentro;
 	corrente = vec3(COLOR.rg * 2.0 - 1.0, step(COLOR.a, 0.75));
 	no_rio = step(0.25, COLOR.a);
 	lado = NORMAL;

@@ -11,6 +11,7 @@ var _mundo: Mundo
 var _por_chunk: Dictionary = {}  # Vector2i -> [[malha, célula, apoio, Transform3D]]
 var _nos: Dictionary = {}        # Vector2i -> Node3D
 var _fila := PertoPrimeiro.new()
+var _aqui := PertoPrimeiro.NENHUM
 
 # ocupadas = índices em que já tem veio ou cristal
 func montar(mundo: Mundo, semente: int, ocupadas: Dictionary, tudo := true) -> void:
@@ -22,21 +23,28 @@ func montar(mundo: Mundo, semente: int, ocupadas: Dictionary, tudo := true) -> v
 		_no_teto(p, c, semente)
 	for b: Dictionary in c.bocas:
 		_por_arco(b)
-	_fila.encher()
+	_fila.encher(_por_chunk.keys())
 	while tudo and _encher(_fila.proximo()):
 		pass
 	Eventos.bloco_mudou.connect(func(p: Vector3i) -> void:
-		var qual := Vector2i(p.x / Mundo.CHUNK, p.z / Mundo.CHUNK)
-		if _nos.has(qual):
-			_fila.falta[qual] = true)
+		if _nos.has(Mundo.pedaco(p.x, p.z)):
+			_fila.pedir(Mundo.pedaco(p.x, p.z)))
 
 func _process(_dt: float) -> void:
 	_encher(_fila.proximo(VE_ATE + Mundo.CHUNK))
+	var onde := PertoPrimeiro.de_onde()[0]
+	if Mundo.pedaco(floori(onde.x), floori(onde.y)) == _aqui:
+		return
+	_aqui = Mundo.pedaco(floori(onde.x), floori(onde.y))
+	for c in PertoPrimeiro.de_sobra(_nos.keys(), VE_ATE + Mundo.CHUNK):
+		_nos[c].queue_free()
+		_nos.erase(c)
+		_fila.pedir(c)
 
 func _anotar(malha: int, celula: Vector3i, apoio: Vector3i, sorte: RandomNumberGenerator, cresce := Vector2(0.75, 1.3)) -> void:
 	var onde := Vector3(celula) + Vector3(sorte.randf_range(0.3, 0.7), 0.0 if apoio.y < celula.y else 1.0, sorte.randf_range(0.3, 0.7))
 	var base := Basis(Vector3.UP, sorte.randf() * TAU).scaled(Vector3.ONE * sorte.randf_range(cresce.x, cresce.y))
-	_por_chunk.get_or_add(Vector2i(celula.x / Mundo.CHUNK, celula.z / Mundo.CHUNK), []).append([malha, celula, apoio, Transform3D(base, onde)])
+	_por_chunk.get_or_add(Mundo.pedaco(celula.x, celula.z), []).append([malha, celula, apoio, Transform3D(base, onde)])
 
 func _sorte(p: Vector3i, semente: int) -> RandomNumberGenerator:
 	var s := RandomNumberGenerator.new()

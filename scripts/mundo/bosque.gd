@@ -46,6 +46,11 @@ func limpar() -> void:
 		_soltar(c)
 	_falta.clear()
 
+# O chunk saiu da memória.
+func soltar(c: Vector2i) -> void:
+	_soltar(c)
+	_falta.erase(c)
+
 # Troca o detalhe do que já está montado.
 func mudar_detalhe(pouco: bool) -> void:
 	if ralo == pouco:

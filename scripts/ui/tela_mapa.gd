@@ -100,12 +100,12 @@ func _aqui() -> Vector2:
 func aproximar(quanto: float, em := Vector2.INF) -> void:
 	var ponto := em if em != Vector2.INF else desenho.size / 2.0
 	var antes := desenho.no_mundo(ponto)
-	var menor := clampf(minf(desenho.size.x, desenho.size.y) / Mundo.TAM.x * 0.9, ESCALA.x, 2.0)  # a ilha inteira cabe
+	var menor := clampf(minf(desenho.size.x, desenho.size.y) / (Mundo.ATE - Mundo.DE) * 0.9, ESCALA.x, 2.0)  # o mundo quase todo cabe
 	desenho.escala = clampf(desenho.escala * quanto, menor, ESCALA.y)
 	_andar(antes - desenho.no_mundo(ponto))
 
 func _andar(metros: Vector2) -> void:
-	desenho.centro = (desenho.centro + metros).clamp(Vector2.ZERO, Vector2(Mundo.TAM.x, Mundo.TAM.z))
+	desenho.centro = (desenho.centro + metros).clamp(Vector2.ONE * Mundo.DE, Vector2.ONE * Mundo.ATE)
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_M:

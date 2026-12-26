@@ -152,8 +152,9 @@ func _estorvos(c: Vector2i) -> int:
 	for x in range(-LIMPO, LIMPO + 1):
 		for z in range(-LIMPO, LIMPO + 1):
 			if x * x + z * z <= LIMPO * LIMPO:
-				var o: Variant = _mundo.ocupados.get(Vector3i(c.x + x, t.topo[c.x + x + (c.y + z) * Terreno.TAM] + 1, c.y + z))
-				quantos += 1 if o is ObjetoMundo and o.tapa(o.celula) else 0
+				var p := Vector3i(c.x + x, t.topo[c.x + x + (c.y + z) * Terreno.TAM] + 1, c.y + z)
+				var o: Variant = _mundo.ocupados.get(p)
+				quantos += 1 if o is ObjetoMundo and o.tapa(o.celula) or _mundo.segura_de_longe(p) else 0
 	return quantos
 
 # Cabe ele inteiro, em terra, longe do que construíram e de bloco posto à mão?
@@ -164,7 +165,7 @@ func _serve(p: Vector3, folga: float) -> bool:
 	for x in range(-1, 2):
 		for z in range(-1, 2):
 			for y in 3:
-				if _mundo.barra(pe + Vector3i(x, y + (1 if x != 0 or z != 0 else 0), z)):
+				if _mundo.barra_mesmo_longe(pe + Vector3i(x, y + (1 if x != 0 or z != 0 else 0), z)):
 					return false
 	var achados: Array = Terreno.da(Jogo.semente).ruinas.baus.map(func(b: Dictionary) -> Vector3i: return b["pos"])
 	for e: Estrutura in Jogo.construcao.todas() if Jogo.construcao != null else []:

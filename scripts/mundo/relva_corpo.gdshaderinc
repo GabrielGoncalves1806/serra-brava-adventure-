@@ -1,7 +1,7 @@
 // Capim e flor: balançam com o vento, que passa pela ilha em ondas, e somem encolhendo de longe.
 
-uniform sampler2D tintas : filter_linear, repeat_disable, hint_default_white;  // a mesma do chão
-const float LADO = 256.0;  // Mundo.TAM.x
+uniform sampler2D tintas : filter_linear, repeat_enable, hint_default_white;  // a mesma do chão
+const float LADO = 512.0;  // MapaDaLuz.LADO
 const float ALTURA = 0.4;
 const float FORCA = 0.085;
 const vec2 VENTO = vec2(0.86, 0.5);

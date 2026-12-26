@@ -18,6 +18,8 @@ var _tufos: Dictionary = {}  # Vector2i do chunk -> um MultiMeshInstance3D por m
 var _sujos: Dictionary = {}
 var _alagados: Dictionary = {}  # Vector3i com terra embaixo e corrente em cima
 var _fila := PertoPrimeiro.new()
+var _aqui := PertoPrimeiro.NENHUM
+var _de_sobra: Array[Vector2i] = []
 static var _vento: ShaderMaterial
 static var _ate := 80.0   # até onde tem mato
 static var _quanto := 1.0 # 1 = todo o mato
@@ -35,21 +37,23 @@ func montar(mundo: Mundo, semente: int, tudo := true) -> void:
 		_malhas.append(Modelos.tingida("flor", {f[0]: f[1]}))
 	for nome: String in ["junco", "nenufar", "samambaia"]:
 		_malhas.append(Modelos.malha(nome))
-	_fila.encher()
+	_fila.encher(mundo.pedacos())
 	_montar_ate(INF if tudo else PertoPrimeiro.PERTO)
 	Eventos.bloco_mudou.connect(_sujar)
 	mundo.agua_mudou.connect(_ao_molhar)
 	Eventos.construido.connect(func(_id: StringName, p: Vector3i) -> void:
 		_sujar(p)
-		_sujar((p + Vector3i(2, 0, 2)).min(Mundo.TAM - Vector3i.ONE)))  # a maior ocupa 3
+		_sujar(p + Vector3i(2, 0, 2)))  # a maior ocupa 3
+	mundo.fora.brotou.connect(_fila.pedir)
 	mundo.recarregado.connect(func() -> void:
-		_fila.encher()
+		_fila.encher(mundo.pedacos())
 		_alagados.clear()
 		for i: int in mundo.corrente:
 			_ao_molhar(Mundo.lugar(i)))
 
 func _sujar(p: Vector3i) -> void:
-	_sujos[Vector2i(p.x / LADO, p.z / LADO)] = true
+	if _tufos.has(Mundo.pedaco(p.x, p.z)):  # senão nasce certo quando chegar a vez dele
+		_sujos[Mundo.pedaco(p.x, p.z)] = true
 
 # Só quando alaga ou seca de vez: mudar de força não mexe no capim. Vai pela fila, um pedaço por quadro.
 func _ao_molhar(p: Vector3i) -> void:
@@ -60,15 +64,28 @@ func _ao_molhar(p: Vector3i) -> void:
 		_alagados[p] = true
 	else:
 		_alagados.erase(p)
-	_fila.falta[Vector2i(p.x / LADO, p.z / LADO)] = true
+	_fila.pedir(Mundo.pedaco(p.x, p.z))
 
 func _process(_dt: float) -> void:
 	for c: Vector2i in _sujos:
 		_refazer(c)
 	_sujos.clear()
-	var c := _fila.proximo(_ate + SOBRA + LADO)  # mais longe que isto não se vê
+	var longe := _ate + SOBRA + LADO  # mais longe que isto não se vê
+	var c := _fila.proximo(longe)
 	if c != PertoPrimeiro.NENHUM:
 		_refazer(c)
+	var onde := PertoPrimeiro.de_onde()[0]
+	if Mundo.pedaco(floori(onde.x), floori(onde.y)) != _aqui:
+		_aqui = Mundo.pedaco(floori(onde.x), floori(onde.y))
+		_de_sobra = PertoPrimeiro.de_sobra(_tufos.keys(), longe)
+	if not _de_sobra.is_empty():
+		_soltar(_de_sobra.pop_back())
+
+func _soltar(c: Vector2i) -> void:
+	for g: MultiMeshInstance3D in _tufos.get(c, []):
+		g.queue_free()
+	if _tufos.erase(c):
+		_fila.pedir(c)
 
 func ver_ate(metros: float, quanto := 1.0) -> void:
 	_ate = metros
@@ -135,12 +152,17 @@ func _novo_grupo(malha: ArrayMesh) -> MultiMeshInstance3D:
 
 # Altura da grama livre nesta coluna, ou -1.
 func _chao(x: int, z: int) -> int:
-	var i := x + z * Mundo.TAM.x + (Mundo.TAM.y - 1) * CAMADA
-	while i >= 0 and _mundo.blocos[i] == Mundo.Bloco.AR:
-		i -= CAMADA
-	if i < 0 or not _mundo.blocos[i] in COM_MATO:
+	var y := Mundo.TAM.y
+	if Mundo.em_casa(x, z):  # lida direto: são 256 colunas por pedaço
+		var i := x + z * Mundo.TAM.x + (Mundo.TAM.y - 1) * CAMADA
+		while i >= 0 and _mundo.blocos[i] == Mundo.Bloco.AR:
+			i -= CAMADA
+		y = i / CAMADA + 1 if i >= 0 else 0
+	else:
+		while y > 0 and _mundo.bloco(Vector3i(x, y - 1, z)) == Mundo.Bloco.AR:
+			y -= 1
+	if y == 0 or not _mundo.bloco(Vector3i(x, y - 1, z)) in COM_MATO:
 		return -1
-	var y := i / CAMADA + 1
 	return -1 if _mundo.ocupados.has(Vector3i(x, y, z)) else y
 
 # A sorte sai da coluna: mexer num bloco não embaralha o mato do lado.

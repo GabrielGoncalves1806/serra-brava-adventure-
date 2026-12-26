@@ -14,13 +14,13 @@ const FACES := [
 	{"offset": Vector3i(0, 0, -1), "normal": Vector3(0, 0, -1), "verts": [Vector3(1, 1, 0), Vector3(0, 1, 0), Vector3(0, 0, 0), Vector3(1, 0, 0)]},
 ]
 
-# Quanto o índice do bloco anda pra chegar no vizinho de cada face, na ordem de FACES.
-const LADO := Mundo.TAM.x
+# A malha se faz na janela() do pedaço: os 16 x 16 dele e uma coluna de sobra em volta.
+const LADO := CHUNK + 2
 const CAMADA := LADO * LADO
+# Quanto o índice anda pra chegar no vizinho de cada face, na ordem de FACES.
 const VIZINHO := [CAMADA, -CAMADA, 1, -1, LADO, -LADO]
 
 const ABERTO := 64  # somado ao número do bloco sem nada em cima; o shader separa de novo
-const LARGURA := CHUNK + 2
 const TODOS := [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
 const PONTAS := [0, CHUNK - 1]
 enum { VAZIA, MISTA, CHEIA }
@@ -61,23 +61,36 @@ static func _cor_bloco(id: int, normal: Vector3) -> Color:
 			return Color("#1e2028")
 	return Color(0.7, 0.7, 0.3)
 
-# Com `tetos` (o topo mais baixo em volta de cada coluna), as faces em que a luz do dia não chega vão pra `funda`.
+# Com `tetos` (o topo mais baixo em volta de cada coluna da janela), as faces em que a luz do dia não chega vão pra `funda`.
 static func construir(mundo: Mundo, c: Vector3i, tetos := PackedByteArray(), funda: Malha = null) -> ArrayMesh:
-	var blocos := mundo.blocos
+	return faces(janela(mundo, c), c, tetos, funda).fechar(null, material_chao())
+
+# Os blocos do pedaço e uma coluna em volta, na ordem x + z * LADO + y * CAMADA.
+static func janela(mundo: Mundo, c: Vector3i) -> PackedByteArray:
+	var blocos := PackedByteArray()
+	var x0 := c.x * CHUNK - 1
+	var z0 := c.z * CHUNK - 1
+	for y in ALTURA:
+		for z in range(z0, z0 + LADO):
+			blocos.append_array(mundo.linha(x0, y, z, LADO))
+	return blocos
+
+# Só conta, sem tocar no mundo nem na cena: pode rodar fora da linha principal.
+static func faces(blocos: PackedByteArray, c: Vector3i, tetos: PackedByteArray, funda: Malha) -> Malha:
 	var malha := Malha.new()
 	var x0 := c.x * CHUNK
 	var z0 := c.z * CHUNK
-	var faixas := _faixas(blocos, x0, z0)
+	var faixas := _faixas(blocos)
 	for y in ALTURA:
 		for z in range(z0, z0 + CHUNK):
-			var n := (y + 1) * LARGURA + z - z0 + 1
+			var n := (y + 1) * LADO + z - z0 + 1
 			if faixas[n] == VAZIA:
 				continue
-			var i0 := x0 + z * LADO + y * CAMADA
+			var i0 := 1 + (z - z0 + 1) * LADO + y * CAMADA
 			var xs := TODOS
 			# faixa enterrada só pode aparecer pelas pontas
-			if faixas[n] + faixas[n - 1] + faixas[n + 1] + faixas[n - LARGURA] + faixas[n + LARGURA] == 5 * CHEIA:
-				if x0 > 0 and x0 + CHUNK < LADO and _tapa(blocos[i0 - 1]) and _tapa(blocos[i0 + CHUNK]):
+			if faixas[n] + faixas[n - 1] + faixas[n + 1] + faixas[n - LADO] + faixas[n + LADO] == 5 * CHEIA:
+				if _tapa(blocos[i0 - 1]) and _tapa(blocos[i0 + CHUNK]):
 					continue
 				xs = PONTAS
 			for dx: int in xs:
@@ -89,41 +102,39 @@ static func construir(mundo: Mundo, c: Vector3i, tetos := PackedByteArray(), fun
 				var p := Vector3i(x, y, z)
 				# o shader do chão precisa saber qual é o bloco e se tem algo em cima
 				var codigo := id if y < ALTURA - 1 and _tapa(blocos[i + VIZINHO[0]]) else id + ABERTO
-				# face que dá pra fora do mapa não tem vizinho pra ler
-				var fora := [y == ALTURA - 1, y == 0, x == LADO - 1, x == 0, z == LADO - 1, z == 0]
 				for k in 6:
-					if fora[k]:
-						if k == 1:  # embaixo do mapa é rocha
-							continue
-					else:
+					var fora := k == 0 and y == ALTURA - 1  # em cima do mapa não tem vizinho pra ler
+					if k == 1 and y == 0:  # e embaixo é rocha
+						continue
+					if not fora:
 						var v := blocos[i + VIZINHO[k]]
 						if v != Mundo.Bloco.AR and v != Mundo.Bloco.AGUA:
 							continue
 					var f: Dictionary = FACES[k]
 					# um tico de diferença por bloco: mais que isso vira listra, porque o desenho passa de um pro outro. A variação de lugar é do shader
-					var cor := _cor_bloco(id, f["normal"]).darkened(((x * 7 + z * 13 + y * 5) % 5) * 0.005)
+					var cor := _cor_bloco(id, f["normal"]).darkened(posmod(x * 7 + z * 13 + y * 5, 5) * 0.005)
 					cor.a8 = codigo
 					var qual := malha
-					if funda != null and not fora[k] and tetos[(i + VIZINHO[k]) % CAMADA] - (y + 1) >= Mundo.ESCURO:
+					if funda != null and not fora and tetos[(i + VIZINHO[k]) % CAMADA] - (y + 1) >= Mundo.ESCURO:
 						qual = funda
 					qual.face(Vector3(p), Vector3.ONE, f, cor)
-	return malha.fechar(null, material_chao())
+	return malha
 
 static func _tapa(id: int) -> bool:
 	return id != Mundo.Bloco.AR and id != Mundo.Bloco.AGUA
 
 # Resumo de cada linha de 16 blocos do chunk, com uma de sobra em volta (y e z).
-# Fora do mapa é vazio, menos embaixo, que é rocha.
-static func _faixas(blocos: PackedByteArray, x0: int, z0: int) -> PackedByteArray:
+# Em cima do mapa é vazio, e embaixo é rocha.
+static func _faixas(blocos: PackedByteArray) -> PackedByteArray:
 	var faixas := PackedByteArray()
-	faixas.resize(LARGURA * (ALTURA + 2))  # tudo VAZIA
-	for n in LARGURA:
+	faixas.resize(LADO * (ALTURA + 2))  # tudo VAZIA
+	for n in LADO:
 		faixas[n] = CHEIA
 	for y in ALTURA:
-		for z in range(maxi(z0 - 1, 0), mini(z0 + CHUNK + 1, LADO)):
-			var i := x0 + z * LADO + y * CAMADA
+		for z in LADO:
+			var i := 1 + z * LADO + y * CAMADA
 			var linha := blocos.slice(i, i + CHUNK)
 			var furos := linha.count(Mundo.Bloco.AR) + linha.count(Mundo.Bloco.AGUA)
 			if furos < CHUNK:
-				faixas[(y + 1) * LARGURA + z - z0 + 1] = CHEIA if furos == 0 else MISTA
+				faixas[(y + 1) * LADO + z] = CHEIA if furos == 0 else MISTA
 	return faixas

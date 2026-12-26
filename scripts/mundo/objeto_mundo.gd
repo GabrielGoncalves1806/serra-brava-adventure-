@@ -159,6 +159,13 @@ func arrancar() -> void:
 				_mundo.desocupou.emit(c)
 	queue_free()
 
+# Sai da cena sem sair do lugar: quem joga está longe, e nada em volta fica sabendo.
+func guardar() -> void:
+	for c in celulas():
+		if _mundo.ocupados.get(c) == self:
+			_mundo.ocupados.erase(c)
+	queue_free()
+
 func caixa() -> AABB:
 	var t: Vector3 = dados()["caixa"]
 	return AABB(position - Vector3(t.x / 2, 0, t.z / 2), t)
