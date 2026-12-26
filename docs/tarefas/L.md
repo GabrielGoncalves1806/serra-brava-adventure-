@@ -519,3 +519,16 @@ Fazer:
 Pronto quando: o teste passa.
 Na mão: ponha o kit numa fornalha acesa e ligue o fio.
 Não fazer: kit pra outra máquina, tirar o kit de volta.
+
+## L34 A fornalha da partida antiga
+A fornalha que já andava com energia não pode parar quando ele abrir a versão nova. Combinado em 25/12/2026: ela vira elétrica de graça.
+Ler: CONTRATOS §Fabrica, §Energia, §Maquina, §Persistência.
+Teste: `tests/test_fornalha_antiga.gd`
+Pode mexer: `scripts/sistemas/fabrica.gd`, `scripts/sistemas/energia.gd`, `scripts/sistemas/maquina.gd`
+Fazer:
+- Save antigo se conhece pela fornalha gravada sem `combustivel`. Save de agora não muda nada ao abrir.
+- Vira elétrica a que tem fio preso, e a que recebia energia pela esteira encostada: basta haver roda ou gerador na rede, mesmo apagado na hora. A energia continua atravessando ela de uma esteira pra outra.
+- O que estava dentro fica dentro. A madeira que ia junto com o minério vira carvão.
+- A que fica a lenha passa a madeira pro Fogo e já anda sozinha.
+Pronto quando: o teste passa, e uma fábrica feita na versão que está no celular dele abre, vira elétrica e continua produzindo, sem perder item.
+Não fazer: mudar o número da versão do save.
