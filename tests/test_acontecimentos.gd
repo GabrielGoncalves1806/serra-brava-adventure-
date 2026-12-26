@@ -144,6 +144,9 @@ func test_onde_pisou_e_o_que_vestiu() -> bool:
 	j.inventario.slots[Inventario.CASACO] = {"id": &"casaco", "n": 1}
 	olha.olhar()
 	certo.append(veio == {"vestiu:casaco": 1})
+	j.inventario.slots[Inventario.CINTURA] = {"id": &"lampiao", "n": 1}
+	olha.olhar()
+	certo.append(veio.get("vestiu:lampiao", 0) == 1)
 	j._pular_pra(Terreno.da(Jogo.semente).cavernas.salas[0][0]["pos"])
 	olha.olhar()
 	certo.append(veio.has("entrou:caverna"))

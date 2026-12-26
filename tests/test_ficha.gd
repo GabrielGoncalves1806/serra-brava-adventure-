@@ -257,3 +257,24 @@ func test_a_oficina_e_o_bau_no_dedo_mostram_os_numeros() -> bool:
 	certo.append(p.tela_maquina._estado.visible)
 	_fechar()
 	return _certo(certo)
+
+# Até onde vai a luz de cada um, na mão e na cintura (tarefa L102).
+func test_a_luz_vai_ate_onde_a_ficha_diz() -> bool:
+	await _abrir()
+	var certo := []
+	for id: StringName in [&"tocha", &"lampiao"]:
+		_na_mao(id)
+		await _quadros(2)
+		certo.append(j._tocha._luz.omni_range == _valor(id, "Luz na mão"))
+	j.inventario.slots[0] = null
+	j.inventario.slots[Inventario.CINTURA] = {"id": &"lampiao", "n": 1}
+	Eventos.inventario_mudou.emit()
+	await _quadros(2)
+	certo.append(j._tocha._luz.omni_range == _valor(&"lampiao", "Na cintura") and _valor(&"tocha", "Na cintura") == -1.0)
+	certo.append(Ficha.em_uso(&"tocha", j) == &"lampiao" and Ficha.compara(Ficha.numeros(&"tocha")[0], &"lampiao") == -1)
+	p.mochila.abrir()
+	p.mochila.ficha.mostrar(&"lampiao")
+	await _quadros(2)
+	certo.append(_inteira(p.mochila.ficha, "lampião"))
+	_fechar()
+	return _certo(certo)

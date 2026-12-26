@@ -1403,3 +1403,13 @@ Fazer:
 - As tabelas do `Teclas` vão pra um arquivo delas, que ele já passava do tamanho.
 Pronto quando: os testes passam, e nas fotos de cada pose, com e sem casaco e escudo, ele não atravessa nada; na caverna, com escudo no braço, se enxerga, e os quatro minérios se distinguem.
 Não fazer: armadura, tocha na cintura, mudar a luz da tocha, a receita ou o que os goblins acham da luz.
+
+## L102 O lampião na ficha e na jornada
+Ler: CONTRATOS §Ficha, §Caminhos.
+Teste: `tests/test_ficha.gd`, `tests/test_acontecimentos.gd`, `tests/test_arrumacao.gd`, `tests/test_arvore_na_tela.gd`
+Pode mexer: `scripts/itens/ficha.gd`, `scripts/ui/ficha_do_item.gd`, `scripts/sistemas/pegadas.gd`, `data/objetivos.json`, `data/receitas.json`, `tools/icones_da_arvore.gd`, `assets/icones/ui_cintura.png`, `assets/icones/ui_cintura.png.import`, `docs/CONTRATOS.md`
+Fazer:
+- A ficha da tocha e do lampião diz até onde vai a luz, na mão e na cintura, tirado do `Fogo`.
+- Uma quest na aba Exploração, depois da "Luz que vai longe": "Mãos livres", com desenho próprio.
+Pronto quando: os testes passam, e a aba continua cabendo inteira na tela.
+Não fazer: número no cartão da Oficina, que já diz numa frase.
