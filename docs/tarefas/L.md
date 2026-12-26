@@ -623,3 +623,21 @@ Fazer:
 Pronto quando: o teste passa.
 Na mão: lute só com a espada de cobre, e tente vencer sem rolar.
 Não fazer: onde ele mora no mapa, golpe a mais, sangue.
+
+## L41 Onde o ogro mora
+Do dono, em 25/12/2026: "ogros grandes". Decidido na noite: mora na serra da ilha que ele já joga, visível de longe, e derrotado demora dias pra voltar.
+Ler: CONTRATOS §Persistência, §Terreno, §Animal, §Atencao.
+Teste: `tests/test_covil.gd`
+Pode mexer: `scripts/sistemas/covil.gd`, `scripts/sistemas/ogro.gd`, `scripts/sistemas/pose_de_ogro.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/fogo.gd`, `scripts/sistemas/frio.gd`, `scripts/nucleo/Jogo.gd`, `scripts/nucleo/principal.gd`, `scripts/ui/dicas.gd`, `data/receitas.json`
+Fazer:
+- Um lugar só, no alto da serra, o mesmo sempre na mesma ilha. Longe do começo, de boca de caverna, de ruína e do que ele construiu. Guardado contado do centro da ilha.
+- Nunca nasce em cima de coisa construída, nem dentro de árvore, nem à vista. Se ele construir no lugar, o ogro muda de lugar na volta seguinte.
+- Vale na partida antiga: ele aparece sem precisar de ilha nova.
+- Uma fogueira com ossos do lado, e uma coluna de fumaça que se vê de longe. A fogueira dele esquenta quem está com frio.
+- Derrotado, o fogo apaga e ele volta em 5 dias. Isso vai no save. Fechar o jogo no meio da luta não vale: ele volta inteiro.
+- Lobo não chega perto de onde ele mora.
+- Dica, pra quem já tem uma espada e ainda não viu o ogro: tem fumaça na serra, e pra que lado.
+- O couro nunca é inútil: enquanto não houver outro uso, um couro se corta em três peles.
+Pronto quando: o teste passa, e `partida_prova.sh` mostra só o covil de novo.
+Na mão: abra a partida de sempre e siga a fumaça.
+Não fazer: marcador pronto no mapa, mexer no terreno.
