@@ -126,7 +126,7 @@ O que está decidido está na tabela "Decisões do dono". O que vem com "sugest�
 - [x] (L13) Arbusto que se quebra, com qualquer coisa: dá graveto e a fruta que tinha. Colher continua valendo mais. **Falta o teste na mão do dono.**
 - [x] (L14, L15, L16, L17) Minimapa, tela do mapa e marcadores com facho de luz no mundo (pedido dele em 25/12/2026, como no JourneyMap). Revela onde se anda, minério não aparece, e da caverna só mostra a superfície escurecida. **Falta o teste na mão do dono.**
 - [ ] Goblin. Sugestão: em bando nas cavernas, junto com o minério só em caverna.
-- [ ] Minério só em caverna. A conta fecha (medida em 7 ilhas), mas a serra perde o ferro e precisa de outra coisa só dela. **Perguntar ao dono:** o save guarda só o que mudou e a ilha é refeita ao abrir, então o minério de fora some também das ilhas já criadas; vale nelas ou só em ilha nova?
+- [x] (L18, L19, L20) Minério só em caverna, no chão e dentro da rocha, em todas as ilhas: filão de 2 a 5 blocos na parede ou escondido atrás dela, mais fundo mais rico, cada metal com a sua forma. A jornada e uma dica dizem isso. A serra perdeu o ferro: quem dá motivo pra subir lá é o ogro. **Falta o teste na mão do dono.**
 - [ ] Ogro grande com padrão de ataque. Sugestão: na serra; levanta o porrete, dá tempo de sair, erra e abre a guarda; solta algo só dele.
 - [ ] Armadura.
 - [ ] Um monstro por lugar, cada um com um jeito de lutar. Sugestão: aranha que pula da árvore (mata), sapo gigante que puxa com a língua (pântano), morcego que vem na luz da tocha (caverna), golem que finge ser pedra e só sente picareta (fundo da caverna).

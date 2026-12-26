@@ -90,6 +90,11 @@ Enche o buraco fechado na ponta da calha com água. Não salva nada: o lago est�
     static func objetos(semente: int, blocos: PackedByteArray) -> Array[Dictionary]  # {tipo, pos: Vector3i}
     static func rio(semente: int) -> Dictionary               # Vector2i(x, z) -> Vector2i da correnteza (ZERO = nascente)
 Mesma semente = mesmo resultado. Proibido `randi()` global.
+`tipo` é sempre o nome do objeto. Veio só nasce em chão de caverna; o minério de dentro da rocha já vem em `gerar`, como bloco.
+
+## Filoes (`mundo/filoes.gd`)
+    static func achar(t: Terreno) -> Dictionary   # índice -> Bloco (COBRE, ESTANHO ou FERRO)
+Grupos de 2 a 5 blocos na parede da caverna, um terço deles escondido na rocha, em conta fixa por andar. Só troca PEDRA: o que é sólido não muda, e partida antiga abre igual.
 
 ## Terreno (`mundo/terreno.gd`)
     enum Bioma { MAR, CAMPO, MATA, SERRA, PANTANO }
