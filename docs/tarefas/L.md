@@ -1297,3 +1297,16 @@ Fazer:
 - O que não tem degrau (lança, enxada, material) não leva, nem desenho pequeno demais.
 - A ficha escreve "Nível 4", pra plaquinha se explicar.
 Pronto quando: o teste passa, e nas fotos a plaquinha não tapa a ferramenta.
+
+## L92 O número do golpe e a barra de quem briga
+Do dono, em 26/12/2026: "a gente tem que conseguir ver melhor o dano das armas".
+Ler: CONTRATOS §Autoloads, §Régua do dano, §Atencao, §Opcoes.
+Teste: `tests/test_luta_na_tela.gd`
+Pode mexer: `scripts/ui/luta_na_tela.gd`, `scripts/ui/barra.gd`, `scripts/ui/tela_opcoes.gd`, `scripts/nucleo/Eventos.gd`, `scripts/nucleo/opcoes.gd`, `scripts/jogador/acoes.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Cada golpe que pega em bicho solta, por menos de um segundo, quanto tirou: dourado e maior no golpe forte, apagado quando falta fôlego e ele vale metade. É o número que saiu da vida, não outro.
+- Bicho brigando ganha uma barra curta em cima dele; quem só foge, por uns segundos depois de apanhar. O grandão continua com a do alto da tela. Atrás de parede ou longe, nada: a barra não entrega ninguém.
+- A barrinha debaixo da mira fica só pra bloco, árvore e pedra.
+- "Número do golpe" se desliga nas Opções. A barra fica.
+Pronto quando: o teste passa, e as fotos nas três câmeras, no PC e no celular, não tapam o que importa.
+Não fazer: número no dano que a pessoa leva, mudar dano.
