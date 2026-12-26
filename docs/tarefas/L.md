@@ -260,3 +260,19 @@ Fazer:
 Pronto quando: o teste passa e, na foto de 1600 × 720, tudo cabe e dá pra tocar.
 Na mão: crie três marcadores, mude um, esconda outro e apague o terceiro, no teclado, no controle e com `-- --toque`.
 Não fazer: facho no mundo, lista de marcadores, marcador de morte.
+
+## L17 O facho do marcador no mundo
+Depois da L16 o marcador só se vê no mapa. No JourneyMap ele também é um facho de luz no lugar, que se vê de longe.
+Ler: CONTRATOS §Mapa, §Qualidade.
+Teste: `tests/test_fachos.gd`
+Pode mexer: `scripts/sistemas/fachos.gd`, `scripts/sistemas/facho.gdshader`, `scripts/nucleo/principal.gd`
+Fazer:
+- Cada marcador à vista tem um facho da cor dele, com o nome e a distância em metros. Escondido ou apagado, some na hora.
+- De perto some: inteiro a mais de 14 m, nada a menos de 7 m.
+- Longe demais pra câmera do celular desenhar, aparece mais perto, na mesma direção.
+- O morro e a parede da frente tapam o facho; o nome não, e fica mais apagado fora do meio da tela.
+- O nome fica por baixo dos botões da tela, e some com menu aberto.
+- A neblina e a noite não apagam o facho.
+Pronto quando: o teste passa e a foto mostra o facho de dia, de noite, de longe na qualidade Leve e na Alta.
+Na mão: marque a base, ande pra longe, volte seguindo o facho.
+Não fazer: bússola, caminho até o marcador.
