@@ -158,3 +158,16 @@ Fazer:
 - Tudo do chefe em dados, por cima da linha de um bicho que já existe. O ogro da serra não muda.
 Pronto quando: os testes passam, e nas fotos se lê de longe, também em 3ª pessoa, quando o olho abriu.
 Não fazer: altar, chave na tela.
+
+## W14 O altar que chama o chefe de novo
+"deixa um altar simples em cada dungeon que aceite um 'invocador' e tenha um cooldown que aí eu posso voltar na Dungeon pra tentar pegar o drop raro do Boss por exemplo".
+Ler: CONTRATOS §SalasVivas, §Selo e PontoFraco, §Sono.
+Teste: `tests/test_altar.gd`, `tests/dungeon_de_teste.gd`
+Pode mexer: `assets/sons/altar_chama_1.wav`, `assets/sons/altar_chama_1.wav.import`, `referencia/sons/gerar.py`, `scripts/mundo/ferragem.gd`, `scripts/sistemas/altar_do_chefe.gd`, `scripts/sistemas/estado_da_masmorra.gd`, `scripts/sistemas/movel_de_masmorra.gd`, `scripts/sistemas/salas_vivas.gd`, `scripts/sistemas/sons.gd`, `docs/CONTRATOS.md`
+Fazer:
+- O altar acorda quando o chefe cai pela primeira vez. Gasta um invocador e chama ele de novo, com a grade descendo.
+- Três dias de espera, contados da vitória, que dormir adianta. Sem abrir tela: três pedras que acendem, o item que ele pede flutuando em cima, e de perto quanto falta.
+- Desmaiou na revanche: o chefe vai embora e pede outro invocador.
+- O raro: sorteado a cada vitória, sempre o mesmo pra mesma ilha e a mesma vitória, com a chance subindo a cada vez sem ele.
+Pronto quando: o teste passa, com save antes, no meio e depois.
+Não fazer: receita de invocador, tabela de raridade.

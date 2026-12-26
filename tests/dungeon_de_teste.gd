@@ -49,7 +49,9 @@ func montar(semente: int, giro := 0, salvo := {}) -> Masmorra:
 		mundo.carregar(salvo["mundo"])
 		Jogo.masmorras.carregar(salvo["masmorras"])
 		d = Jogo.masmorras.lista[0]
-	ir(dentro(Planta.ENTRADA))
+	j._pular_pra(Trilha.meio(dentro(Planta.ENTRADA)))
+	if salvo.is_empty():  # do save, quem diz onde a pessoa está é o teste, antes de a dungeon olhar
+		olhar()
 	return d
 
 func limpar() -> void:
