@@ -7,12 +7,14 @@ static func aplicar(pedido: Dictionary, executar: Callable) -> String:
 	if not is_instance_valid(quem) or not quem is Jogador or quem.corpo == null:
 		return "Jogador inválido"
 	var tipo: StringName = pedido.get("tipo", &"")
-	if tipo not in [&"quebrar", &"colocar", &"golpear", &"interagir", &"arar", &"semear", &"largar", &"ligar", &"guardar", &"retirar", &"bau"]:
+	if tipo not in [&"quebrar", &"colocar", &"golpear", &"interagir", &"arar", &"semear", &"largar", &"ligar", &"guardar", &"retirar", &"bau", &"marcador"]:
 		return "Pedido inválido"
 	if typeof(pedido.get("item")) != TYPE_STRING_NAME or pedido["item"] != quem.mao():
 		return "Item errado"
 	if tipo == &"largar":
 		return String(executar.call(pedido))
+	if tipo == &"marcador":
+		return _conferir_marcador(pedido, executar)
 	if tipo == &"ligar":
 		return _conferir_fio(pedido, quem, executar)
 	if tipo in [&"guardar", &"retirar", &"bau"]:
@@ -61,6 +63,19 @@ static func aplicar(pedido: Dictionary, executar: Callable) -> String:
 			return "Pedido inválido"
 		if objeto.position.distance_to(quem.corpo.position) >= Interacao.ALCANCE:
 			return "Longe demais"
+	return String(executar.call(pedido))
+
+# O mapa é um papel: marca de qualquer distância, mas só dentro dele.
+static func _conferir_marcador(pedido: Dictionary, executar: Callable) -> String:
+	var dados: Dictionary = pedido["dados"]
+	if pedido["como"] == &"criar":
+		var lugar: Variant = dados.get("lugar")
+		if typeof(lugar) != TYPE_VECTOR3 or not lugar.is_finite() or not Mundo.dentro(Vector3i(floori(lugar.x), 0, floori(lugar.z))):
+			return "Fora do mapa"
+	if (pedido["como"] == &"criar" or dados.has("nome")) and String(dados.get("nome", "")).strip_edges() == "":
+		return "Falta o nome"
+	if dados.has("cor") and (dados["cor"] < 0 or dados["cor"] >= Mapa.CORES.size()):
+		return "Pedido inválido"
 	return String(executar.call(pedido))
 
 # celula e ate são as duas pontas. Só a segunda precisa estar perto: a primeira ficou presa lá atrás.

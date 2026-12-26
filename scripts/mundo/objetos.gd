@@ -2,6 +2,8 @@ extends Node3D
 class_name Objetos
 # Árvores, pedras e coletáveis que nascem com o mapa.
 
+signal mudou(celula: Vector3i)  # sumiu ou voltou a nascer
+
 const DIAS_PRA_RENASCER := 3
 const LONGE_DE_CONSTRUCAO := 12.0
 const POR_QUADRO := 2  # chunks
@@ -71,6 +73,21 @@ func _vivos_de(c: Vector2i) -> Array:
 func em(celula: Vector3i) -> ObjetoMundo:
 	return _vivos.get(Mundo.indice(celula))
 
+# O tipo da árvore de pé nesta célula, ou "". Vale também pra que ainda não apareceu.
+func copa_em(celula: Vector3i) -> String:
+	var i := Mundo.indice(celula)
+	if not _originais.has(i) or _removidos.has(i):
+		return ""
+	var tipo: String = _originais[i]["tipo"]
+	return tipo if ObjetoMundo.TIPOS[tipo].has("copa") else ""
+
+# Tem copa nesta coluna ou encostada nela?
+func copa_perto(x: int, z: int) -> bool:
+	for d: Vector2i in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		if copa_em(Vector3i(x + d.x, _mundo.altura(x + d.x, z + d.y), z + d.y)) != "":
+			return true
+	return false
+
 func _criar(i: int) -> void:
 	var o := ObjetoMundo.new()
 	o.virado = _originais[i].get("giro", INF)
@@ -91,6 +108,7 @@ func _ao_destruir(o: ObjetoMundo) -> void:
 	var i := Mundo.indice(o.celula)
 	_vivos.erase(i)
 	_removidos[i] = Jogo.tempo
+	mudou.emit(o.celula)
 	bosque.mudou(_chunk(o.celula))
 	_arvores.get(_chunk(o.celula), []).erase(o)
 
@@ -134,6 +152,7 @@ func renascer() -> void:
 		var info: Dictionary = ObjetoMundo.TIPOS[_originais[i]["tipo"]]
 		if (info.has("copa") or info.has("renasce")) and Jogo.tempo - _removidos[i] >= espera and _lugar_livre(_originais[i]["pos"]):
 			_removidos.erase(i)
+			mudou.emit(_originais[i]["pos"])
 			if not _fila.falta.has(_chunk(_originais[i]["pos"])):  # senão ela nasce quando chegar a vez do chunk
 				_criar(i)
 				bosque.mudou(_chunk(_originais[i]["pos"]))
