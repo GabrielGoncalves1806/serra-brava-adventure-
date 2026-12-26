@@ -1468,3 +1468,17 @@ Fazer:
 - Três quests na aba Luta: "Pele de lobo" depois da lança, "Vestido de ferro" depois dela e do Ferro, "Na pele do ogro" depois do ogro. Cada uma pede fazer e vestir, e quem já tem uma melhor passa nas de baixo.
 - As que já existem não mudam de lugar na corrente nem de condição.
 Pronto quando: os testes passam, com a aba inteira na tela, sem arrastar, no PC e no celular.
+
+## L108 A flecha voa, finca e volta
+Do dono, em 26/12/2026: "Pode criar arco também". Este pedaço é só a flecha no mundo; puxar o arco é a L109.
+Ler: CONTRATOS §Mira, §Animal, §Régua do dano, §Pessoa.
+Teste: `tests/test_flecha.gd`
+Pode mexer: `scripts/sistemas/flechas.gd`, `scripts/sistemas/flechas.gd.uid`, `scripts/sistemas/flecha.gd`, `scripts/sistemas/flecha.gd.uid`, `tests/test_flecha.gd.uid`, `scripts/itens/drop.gd`, `scripts/itens/drops.gd`, `scripts/jogador/acoes.gd`, `scripts/nucleo/Jogo.gd`, `scripts/nucleo/principal.gd`, `data/itens.json`, `tools/icones.gd`, `docs/CONTRATOS.md`, `assets/modelos/arco.glb`, `assets/modelos/arco.glb.import`, `referencia/modelos/arco.json`, `assets/icones/arco.png`, `assets/icones/arco.png.import`, `assets/modelos/arco_puxado.glb`, `assets/modelos/arco_puxado.glb.import`, `referencia/modelos/arco_puxado.json`, `assets/modelos/flecha.glb`, `assets/modelos/flecha.glb.import`, `referencia/modelos/flecha.json`, `assets/icones/flecha.png`, `assets/icones/flecha.png.import`, `assets/modelos/flecha_cobre.glb`, `assets/modelos/flecha_cobre.glb.import`, `referencia/modelos/flecha_cobre.json`, `assets/icones/flecha_cobre.png`, `assets/icones/flecha_cobre.png.import`
+Fazer:
+- `Flechas` solta a flecha com uma força de 0 a 1: ela manda na velocidade e no dano. A de pedra tira 5 com a força toda, como a lança; a de cobre, 8.
+- Ela faz curva, aponta pra onde vai, e para na primeira coisa: bloco, objeto, peça ou bicho. No bicho, a dor vai pelo mesmo caminho do golpe, com o número na tela.
+- Fincada, fica de pé no lugar e do jeito em que bateu, e se pega chegando perto. Tiraram o bloco, ou passou um tempo no alto, ela cai no chão como qualquer item. No save, é um item no chão.
+- A que pegou num bicho vai com ele, e cai quando ele cai. Uma em dez quebra. No mar e no rio, se perde.
+- No máximo 12 fincadas na cena: a mais velha vai pro montinho da vizinha, sem sumir nenhuma.
+Pronto quando: o teste passa, e nas fotos ela está fincada em madeira, pedra e bicho, sem boiar nem sumir dentro.
+Não fazer: puxar o arco, pose, som novo, receita, ficha, quest, nem mudar o que o bicho faz ao levar uma.
