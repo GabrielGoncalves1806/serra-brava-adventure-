@@ -4,7 +4,7 @@ class_name Ataque
 # golpe, em Animal.ESPECIES: de = a que distância começa; avisa, bate, descansa e folga (até o próximo) em s;
 # jeito = a pose (PoseDeBicho); som = o do aviso; alcance em m; arco em graus (360 = em volta) ou largura em m (em linha); avanca = m que o corpo anda batendo.
 # dos grandes: raio e longe = um círculo de raio m, caindo a longe m na frente, no fim do golpe; miolo = m em volta dele em que não pega;
-# trava = s antes de bater em que a mira para; altura = m de diferença de chão; vem = m do chão de onde o golpe sai; dor = o som de quem leva.
+# esmaga = nem escudo segura; trava = s antes de bater em que a mira para; altura = m de diferença de chão; vem = m do chão de onde o golpe sai; dor = o som de quem leva.
 
 enum Fase { NADA, AVISA, BATE, DESCANSA }
 
@@ -13,6 +13,7 @@ const ALTURA := 1.5       # diferença de chão entre os dois
 const GENTE := 0.3        # meia largura de uma pessoa
 const CAI := 0.7          # em que pedaço do bater o golpe de círculo chega no chão
 const PASSA := 0.2        # e em que o de miolo pega todo mundo em volta
+const TONTO_S := 1.1      # quanto fica, aparado
 const ENCOSTA := 0.4      # m entre o focinho e o meio da pessoa: batendo, não entra em ninguém
 
 var fase := Fase.NADA
@@ -20,6 +21,7 @@ var p := 0.0              # de 0 a 1, dentro da fase
 var rumo := Vector3.ZERO  # pra onde bate, no plano
 var golpe: Dictionary
 var acertos := 0
+var tonto := 0.0          # s a mais de guarda aberta: apararam o golpe
 var _folga := 0.0
 var _de := Vector3.ZERO   # de onde bateu: a área não anda com o bicho
 var _ja: Array[Pessoa] = []  # quem este golpe já pegou, ou errou rolando
@@ -44,6 +46,7 @@ func pronto() -> bool:
 
 func comecar(qual: Dictionary) -> void:
 	golpe = qual
+	tonto = 0.0
 	_ja.clear()
 	_entrar(Fase.AVISA)
 	_mirar()
@@ -53,6 +56,11 @@ func comecar(qual: Dictionary) -> void:
 func interromper() -> void:
 	if fase == Fase.AVISA:
 		_entrar(Fase.DESCANSA)
+
+# Bateu num escudo que subiu na hora: cambaleia de guarda aberta.
+func desequilibrar() -> void:
+	tonto = TONTO_S
+	_entrar(Fase.DESCANSA)
 
 # Desiste de vez, sem ficar de guarda aberta.
 func largar() -> void:
@@ -66,6 +74,8 @@ func descansar(dt: float) -> void:
 # Um passo do golpe; devolve a velocidade do bicho.
 func passo(dt: float) -> Vector3:
 	var dura: float = golpe[["", "avisa", "bate", "descansa"][fase]]
+	if fase == Fase.DESCANSA:
+		dura += tonto
 	p = minf(1.0, p + dt / dura)
 	var anda := Vector3.ZERO
 	match fase:
@@ -106,10 +116,20 @@ func _pegar() -> void:
 		if _ja.has(pessoa) or not pega(pessoa):
 			continue
 		_ja.append(pessoa)
-		if not pessoa.intocavel():
-			Sons.tocar(golpe.get("dor", "mordida"), _dono.corpo.position)
-			pessoa.ferir(golpe["dano"])
-			acertos += 1
+		if pessoa.intocavel():
+			continue
+		match pessoa.receber(golpe, _vindo_de(pessoa)):
+			Escudo.Defesa.PASSOU, Escudo.Defesa.ABRIU:
+				Sons.tocar(golpe.get("dor", "mordida"), _dono.corpo.position)
+				acertos += 1
+			Escudo.Defesa.APAROU:
+				desequilibrar()
+				return
+
+# De onde a pessoa vê o golpe chegar. Com o bicho em cima dela, vale o rumo.
+func _vindo_de(pessoa: Pessoa) -> Vector3:
+	var onde := _dono.corpo.position
+	return onde if _plano(pessoa, onde).length() > 0.6 else pessoa.corpo.position - rumo
 
 # Está na área, que cresce até o alcance enquanto ele bate, e sem parede no meio.
 func pega(pessoa: Pessoa) -> bool:

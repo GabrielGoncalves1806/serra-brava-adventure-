@@ -42,6 +42,7 @@ var _espera_bloco := 0.0
 var _pos_uma := false  # segurar o botão põe uma peça da casa só, ou uma muda
 var golpe := Golpe.new(self)  # o de luta
 var rolamento := Rolamento.new(self)
+var escudo := Escudo.new(self)
 var _golpe := 0.0         # o de quebrar e cortar: 1 no começo, 0 no fim
 var _dir := Vector3.ZERO
 var _correndo := false
@@ -120,6 +121,7 @@ func _physics_process(dt: float) -> void:
 		_dir = Vector3.ZERO
 		golpe.parar()
 		rolamento.parar()
+		escudo.largar()
 		_folego(false, dt)
 		_de = corpo.position
 		corpo.mover(Vector3.ZERO, dt)
@@ -127,10 +129,13 @@ func _physics_process(dt: float) -> void:
 	var entrada := Input.get_vector("mover_esquerda", "mover_direita", "mover_frente", "mover_tras")
 	_dir = camera_rig.direcao(entrada)
 	rolamento.ouvir(_dir, dt)
-	_correndo = _folego(Input.is_action_pressed("correr") and entrada != Vector2.ZERO and not rolamento.ativo(), dt)
+	escudo.ouvir(dt)
+	_correndo = _folego(Input.is_action_pressed("correr") and entrada != Vector2.ZERO and not rolamento.ativo() and not escudo.erguido, dt)
 	var velocidade := velocidade_correr if _correndo else velocidade_andar
 	if status.fome <= 0:
 		velocidade *= 0.7
+	if escudo.erguido:
+		velocidade *= Escudo.LENTO
 	_de = corpo.position
 	if rolamento.ativo():
 		corpo.mover(rolamento.passo(dt), dt)
@@ -223,6 +228,10 @@ func _agir(dt: float) -> void:
 	if rolamento.ativo():
 		return
 	var problema := ""
+	if escudo.erguido:  # defendendo não se bate, não se come e não se coloca
+		if Input.is_action_just_pressed("interagir"):
+			interacao.interagir(self)
+		return
 	# de cima o mouse é livre: clique na barra não é golpe
 	if camera_rig.modo == CameraRig.Modo.CIMA and not Toque.usando and get_viewport().gui_get_hovered_control() != null:
 		return
@@ -278,7 +287,7 @@ func _folego(quer_correr: bool, dt: float) -> bool:
 	if quer_correr and not _cansado:
 		estamina = maxf(0, estamina - dt)
 		return true
-	if not rolamento.ofegante():
+	if not rolamento.ofegante() and not escudo.ofegante():
 		estamina = minf(estamina_max, estamina + estamina_recupera * dt)
 	return false
 
@@ -291,10 +300,12 @@ func _mover_boneco(onde: Vector3, dt: float) -> void:
 		olha = Vector3(alvo["bloco"]) + Vector3.ONE * 0.5 - corpo.position
 	if golpe.ativo():
 		olha = golpe.rumo()
+	if escudo.erguido:
+		olha = escudo.frente()
 	if rolamento.ativo():
 		olha = Vector3.ZERO if rolamento.de_costas else rolamento.dir
 	if olha.x != 0 or olha.z != 0:
-		boneco.rotation.y = lerp_angle(boneco.rotation.y, atan2(olha.x, olha.z), minf(1.0, dt * (24.0 if golpe.ativo() or rolamento.ativo() else 12.0)))
+		boneco.rotation.y = lerp_angle(boneco.rotation.y, atan2(olha.x, olha.z), minf(1.0, dt * (24.0 if golpe.ativo() or rolamento.ativo() or escudo.erguido else 12.0)))
 	boneco.animar(dt, _dir != Vector3.ZERO, _correndo, _golpe, not corpo.no_chao)
 
 func barulho() -> float:
@@ -302,6 +313,15 @@ func barulho() -> float:
 
 func intocavel() -> bool:
 	return rolamento.ileso()
+
+# Com o escudo erguido, o que raspa nele não pisca a tela nem geme: quem fala é o escudo.
+func receber(golpe_dele: Dictionary, de: Vector3) -> Escudo.Defesa:
+	var deu := escudo.receber(golpe_dele, de)
+	if deu == Escudo.Defesa.SEGUROU:
+		status.vida = maxf(0.0, status.vida - escudo.passou)
+	elif escudo.passou > 0:
+		ferir(escudo.passou)
+	return deu
 
 func id_save() -> StringName:
 	return &"jogador"
@@ -342,6 +362,7 @@ func _derrubar_metade() -> bool:
 func renascer() -> void:
 	golpe.parar()
 	rolamento.parar()
+	escudo.largar()
 	var caiu := _derrubar_metade()
 	_pular_pra(corpo.mundo.comeco())
 	status.vida = 100.0

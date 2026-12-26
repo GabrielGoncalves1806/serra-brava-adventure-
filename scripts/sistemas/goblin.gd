@@ -182,7 +182,7 @@ func apanhar(dano: float, de: Vector3, forca := 1.0, rende := true) -> void:
 	if vida > 0:
 		_corre = CORRE_S * 0.7
 		_acertou = false
-		if ataque.fase == Ataque.Fase.DESCANSA:  # levou uma: não fica pra ver
+		if ataque.fase == Ataque.Fase.DESCANSA and ataque.tonto <= 0:  # levou uma: não fica pra ver
 			ataque.largar()
 	else:
 		for g in _companheiros():

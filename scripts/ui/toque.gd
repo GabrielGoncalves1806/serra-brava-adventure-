@@ -158,7 +158,7 @@ func _encostou(i: int, onde: Vector2) -> void:
 			_empurrar(onde)
 		"agir":
 			apertar(i, "colocar" if se_coloca(jogador.mao()) else "quebrar")
-		"quebrar", "pular", "rolar":
+		"quebrar", "pular", "rolar", "defender":
 			apertar(i, nome)
 		"usar":
 			_barra.acao.pressed.emit()
@@ -212,7 +212,7 @@ func _arrastou(i: int, onde: Vector2, quanto: Vector2) -> void:
 		if absf(_pinca) > PINCA:
 			jogador.camera_rig.aproximar(int(signf(_pinca)))
 			_pinca = 0.0
-	elif i in olhos and olhos.size() == 1 or d["acao"] in ["quebrar", "colocar"]:  # quem bate também olha
+	elif i in olhos and olhos.size() == 1 or d["acao"] in ["quebrar", "colocar", "defender"]:  # quem bate ou defende também olha
 		d["girando"] = d["girando"] or onde.distance_to(d["de"]) > FOLGA
 		_direto.arrastou(i, onde, d["girando"])
 		if d["girando"]:
@@ -266,6 +266,8 @@ func _process(dt: float) -> void:
 	_nos["agir"].texto = _verbo(id)
 	_nos["quebrar"].visible = se_coloca(id) and not sem
 	_nos["girar"].visible = Construcao.conhece(id)
+	_nos["defender"].visible = jogador.escudo.tem()
+	_nos["defender"].modulate.a = 0.45 if jogador.escudo.aberta() else 1.0
 	_nos["rolar"].modulate.a = 1.0 if jogador.rolamento.pode() else 0.45
 	_nos["direcional"].folego = jogador.estamina / jogador.estamina_max
 	var acao := _barra.acao

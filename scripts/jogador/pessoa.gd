@@ -44,3 +44,8 @@ func ferir(dano: float) -> void:
 	status.vida = maxf(0.0, status.vida - dano)
 	if self == Jogo.jogador:
 		Eventos.ferido.emit(dano)
+
+# O golpe de um bicho, vindo de `de`. Devolve no que deu: quem tem escudo pode segurar ou aparar.
+func receber(golpe_dele: Dictionary, _de_onde: Vector3) -> Escudo.Defesa:
+	ferir(golpe_dele["dano"])
+	return Escudo.Defesa.PASSOU

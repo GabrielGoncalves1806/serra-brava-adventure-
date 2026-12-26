@@ -215,6 +215,34 @@
     "desc": "A mais longa e a mais forte"
   },
   {
+    "id": "escudo_madeira",
+    "saida": "escudo_madeira",
+    "qtd": 1,
+    "custo": {
+      "madeira": 6,
+      "cipo": 3,
+      "pedra": 2
+    },
+    "estacao": "",
+    "requer_objetivo": "",
+    "exige": null,
+    "desc": "Vai na 2ª mão, no lugar da tocha. Erguido, segura o que vem de frente"
+  },
+  {
+    "id": "escudo_ferro",
+    "saida": "escudo_ferro",
+    "qtd": 1,
+    "custo": {
+      "lingote_ferro": 4,
+      "pele": 2,
+      "madeira": 2
+    },
+    "estacao": "",
+    "requer_objetivo": "obj_04",
+    "exige": null,
+    "desc": "Segura quase tudo e cansa bem menos que o de madeira"
+  },
+  {
     "id": "tocha",
     "saida": "tocha",
     "qtd": 2,

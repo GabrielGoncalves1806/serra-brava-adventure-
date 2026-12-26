@@ -23,9 +23,12 @@ static func do_jogador() -> Inventario:
 static func limite(i: int, id: StringName) -> int:
 	if i == CASACO:
 		return int(id == &"casaco")
-	if i == SEGUNDA and not Dados.item(id).has("light"):  # tocha e lampião
+	if i == SEGUNDA and not Dados.item(id).has("light") and not _escudo(id):  # tocha, lampião ou escudo
 		return 0
 	return pilha(id)
+
+static func _escudo(id: StringName) -> bool:
+	return Dados.item(id).get("tool", "") == "shield"
 
 # O id do que está no slot, ou &"".
 func no(i: int) -> StringName:
@@ -91,12 +94,15 @@ func devolver_preso() -> Dictionary:
 	era["n"] = adicionar(era["id"], era["n"])
 	return era if era["n"] > 0 else {}
 
-# Shift + clique: da barra pra mochila, e da mochila pra barra. O casaco vai pro corpo, e o do corpo volta pra mochila.
+# Shift + clique: da barra pra mochila, e da mochila pra barra. O casaco e o escudo vão pro corpo, e o do corpo volta pra mochila.
 func trocar_de_fileira(i: int) -> void:
 	if slots[i] == null:
 		return
 	if i < TAMANHO and slots.size() > CASACO and slots[CASACO] == null and no(i) == &"casaco":
 		mover(i, CASACO)
+		return
+	if i < TAMANHO and slots.size() > SEGUNDA and slots[SEGUNDA] == null and _escudo(no(i)):
+		mover(i, SEGUNDA)
 		return
 	var s: Dictionary = slots[i]
 	slots[i] = null

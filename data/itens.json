@@ -290,6 +290,20 @@
     "ritmo": 0.45,
     "arco": 120
   },
+  "escudo_madeira": {
+    "n": "Escudo de madeira",
+    "tool": "shield",
+    "tier": 1,
+    "segura": 0.8,
+    "cansa": 0.5
+  },
+  "escudo_ferro": {
+    "n": "Escudo de ferro",
+    "tool": "shield",
+    "tier": 2,
+    "segura": 0.95,
+    "cansa": 0.28
+  },
   "mesa_pedreiro": {
     "n": "Mesa de pedreiro",
     "place": 1
