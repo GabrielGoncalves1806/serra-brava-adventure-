@@ -415,7 +415,7 @@ Um GLB por item, com o nome do item. Em pé: pé do cabo em y 0, cabo em +Y pass
 
 ## Régua do dano (`tests/test_dano.gd` segura; `data/itens.json`, `constantes.json` e `Animal.ESPECIES` guardam)
 Vida da pessoa: 100. Golpes que pegam, com a sequência da espada. Arma ou bicho novo entra por aqui.
-- Arma, por golpe: mão 1; picaretas 2 a 3; machados 2,5 a 3,5; espada de cobre 4; lança 5 (de longe, um por vez); flecha de pedra 5 e de cobre 8, com a força toda, a 0,7 por segundo: de perto perde da lança e de toda espada; bronze 6; ferro 9. Ferramenta sempre perde da espada mais fraca.
+- Arma, por golpe: mão 1; picaretas 2 a 3; machados 2,5 a 3,5; espada de cobre 4; lança 5 (de longe, um por vez); flecha de pedra 5 e de cobre 8, com a força toda, a 0,7 por segundo: de perto, contra lobos, perde da lança e de toda espada; contra o bando de goblins, a de pedra apanha mais que a lança, e a de cobre é mais rápida que a espada de bronze (12 s contra 17), apanhando mais; bronze 6; ferro 9. Ferramenta sempre perde da espada mais fraca.
 - Fraco de bando (goblin, 15 de vida) e lobo (15): 6 com o machado primitivo, 3 com a lança, 4 com cobre, 3 com bronze, 2 com ferro. Javali (17): 7, 4, 5, 3 e 2.
 - Regra pra bicho comum: 3 a 6 golpes da arma da hora, e cada espada nova leva menos que a anterior em todo bicho que já existia. Um sozinho dura 2 a 5 s; um bando de três, 8 a 20 s com a arma da hora.
 - Chefe (ogro, 580): uns 70 s com bronze, 105 com cobre, 47 com ferro.
