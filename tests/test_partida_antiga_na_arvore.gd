@@ -106,12 +106,17 @@ func test_o_que_nao_se_anotava() -> bool:
 # Abrir não dá nada: a mochila sai igual, e o que conta dali em diante conta uma vez.
 func test_nao_chove_recompensa_e_a_arvore_fica_no_save() -> bool:
 	var d := _de_antes()
+	var ditos := []
+	var ouvir := func(texto: String) -> void: ditos.append(texto)
+	Eventos.aviso.connect(ouvir)
 	var p := _abrir(d)
 	await _quadros(90)  # as pegadas olham de segundo em segundo
+	Eventos.aviso.disconnect(ouvir)
 	var antes := _mochila(d)
 	var agora: Array = JSON.parse_string(JSON.stringify(Jogo.inventario.salvar())) as Array
 	var certo := [agora.slice(0, antes.size()) == antes, avisos.is_empty(), Jogo.concluidos.size() >= 4]
 	var feito := Jogo.concluidos.duplicate()
+	certo.append(not ditos.any(func(texto: String) -> bool: return texto.begins_with("Receita")))  # nada ali é novo pra ele
 	certo.append(Salvar.salvar() == OK)
 	p.free()
 	Jogo.semente = 0
