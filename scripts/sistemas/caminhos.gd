@@ -18,6 +18,7 @@ const RAMOS := {
 }
 
 static var _por_id: Dictionary = {}
+static var _por_ramo: Dictionary = {}
 
 static func no(id: String) -> Dictionary:
 	if _por_id.is_empty():
@@ -25,8 +26,11 @@ static func no(id: String) -> Dictionary:
 			_por_id[n["id"]] = n
 	return _por_id.get(id, {})
 
+# Só pra ler: a lista é uma só.
 static func do_ramo(ramo: String) -> Array:
-	return Dados.objetivos_arr.filter(func(n: Dictionary) -> bool: return n["ramo"] == ramo)
+	if not _por_ramo.has(ramo):
+		_por_ramo[ramo] = Dados.objetivos_arr.filter(func(n: Dictionary) -> bool: return n["ramo"] == ramo)
+	return _por_ramo[ramo]
 
 # Este não acaba: cada vez que se cumpre, conta de novo.
 static func repete(n: Dictionary) -> bool:
