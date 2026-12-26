@@ -15,9 +15,11 @@ func alvo(quem: Jogador = null) -> Node:
 	if autor.barco != null:  # longe da terra a tela fica limpa
 		return autor.barco if autor.barco.da_pra_descer else null
 	var no: Node3D = autor.alvo.get("objeto")
-	if no != null and no.is_in_group("interagivel") and no.texto_acao() != "" and no.position.distance_to(autor.corpo.position) < ALCANCE:
-		return no
-	return Jogo.barcos.perto(autor) if Jogo.barcos != null and autor.alvo.get("bicho") == null else null
+	var serve: bool = no != null and no.is_in_group("interagivel") and no.texto_acao() != "" and no.position.distance_to(autor.corpo.position) < ALCANCE
+	var barco: Barco = Jogo.barcos.perto(autor) if Jogo.barcos != null and autor.alvo.get("bicho") == null else null
+	if barco != null and (not serve or Barcos.na_frente(barco, autor.raio, no.position)):
+		return barco
+	return no if serve else null
 
 func interagir(quem: Jogador = null) -> void:
 	var autor := quem if quem != null else jogador
