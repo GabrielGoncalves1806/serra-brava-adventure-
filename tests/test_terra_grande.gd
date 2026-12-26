@@ -40,7 +40,12 @@ func test_e_grande_e_tem_de_tudo() -> bool:
 		certo.append_array([terra > terra_de_casa * 2.8, alto >= 54, alto <= 60])
 		for b: int in [Terreno.Bioma.CAMPO, Terreno.Bioma.MATA, Terreno.Bioma.SERRA, Terreno.Bioma.PANTANO]:
 			certo.append(conta.get(b, 0) > terra * 0.05)
-		certo.append(_da(semente).rio.size() > 400)
+		var no_mar := [0, 0]  # os dois rios chegam na praia, um de cada lado da serra
+		for c: Vector2i in _da(semente).rio:
+			var d := Vector2(c - (_da(semente).info["centro"] as Vector2i)).rotated(-_da(semente).info["giro"])
+			if d.length() > 150.0 and t.topo[t.coluna(c.x, c.y)] == 0:
+				no_mar[0 if d.y > 0 else 1] += 1
+		certo.append(no_mar.min() > 60)
 		if certo.has(false):
 			print("   ", semente, " ", conta, " alto ", alto, " de casa ", terra_de_casa, " rio ", _da(semente).rio.size())
 	return _certo(certo)
