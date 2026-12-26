@@ -9,14 +9,15 @@ const FRUTA_VOLTA_S := 80.0
 const FRUTA_AO_QUEBRAR := 2  # colhendo são 3, e volta
 const TREME_S := 0.3
 const TRANSPARENTE := 0.72
+# muda = o que ela solta pra plantar; escala = tamanho do desenho
 # copa = árvore: tomba, fica transparente na frente do jogador e volta a nascer; renasce = volta também
 # ferramenta = a que rende; exige = sem ela nem arranha; tier = o mínimo dela; pega = item que E recolhe; mole = espada também corta
 const PAGINA := {"nome": "página", "ler": true, "caixa": Vector3(.6, .35, .6)}
 const TIPOS := {
-	"arvore": {"nome": "árvore", "copa": true, "vida": 24, "altura": 4, "ferramenta": "axe", "solta": {"madeira": 5, "cipo": 1}, "caixa": Vector3(1, 3.8, 1)},
-	"arvore_mata": {"nome": "árvore", "copa": true, "vida": 32, "altura": 4, "ferramenta": "axe", "solta": {"madeira": 7, "cipo": 1}, "caixa": Vector3(1, 4.4, 1)},
-	"pinheiro_neve": {"nome": "pinheiro", "copa": true, "vida": 24, "altura": 4, "ferramenta": "axe", "solta": {"madeira": 5}, "caixa": Vector3(1, 3.6, 1)},
-	"arvore_brejo": {"nome": "árvore retorcida", "copa": true, "vida": 18, "altura": 3, "ferramenta": "axe", "solta": {"madeira": 3, "cipo": 2}, "caixa": Vector3(1, 2.9, 1)},
+	"arvore": {"nome": "árvore", "copa": true, "muda": "muda_arvore", "vida": 24, "altura": 4, "ferramenta": "axe", "solta": {"madeira": 5, "cipo": 1}, "caixa": Vector3(1, 3.8, 1)},
+	"arvore_mata": {"nome": "árvore", "copa": true, "muda": "muda_mata", "vida": 32, "altura": 4, "ferramenta": "axe", "solta": {"madeira": 7, "cipo": 1}, "caixa": Vector3(1, 4.4, 1)},
+	"pinheiro_neve": {"nome": "pinheiro", "copa": true, "muda": "muda_pinheiro", "vida": 24, "altura": 4, "ferramenta": "axe", "solta": {"madeira": 5}, "caixa": Vector3(1, 3.6, 1)},
+	"arvore_brejo": {"nome": "árvore retorcida", "copa": true, "muda": "muda_brejo", "vida": 18, "altura": 3, "ferramenta": "axe", "solta": {"madeira": 3, "cipo": 2}, "caixa": Vector3(1, 2.9, 1)},
 	"tronco": {"nome": "tronco caído", "vida": 12, "altura": 1, "ferramenta": "axe", "solta": {"madeira": 3}, "caixa": Vector3(1.2, .6, 1.2)},
 	"pedra_neve": {"nome": "pedra", "vida": 24, "altura": 2, "ferramenta": "pick", "exige": true, "solta": {"pedra": 4}, "caixa": Vector3(1, 1.1, 1)},
 	"pedra": {"nome": "pedra", "vida": 24, "altura": 2, "ferramenta": "pick", "exige": true, "solta": {"pedra": 4}, "caixa": Vector3(1, 1.1, 1)},
@@ -29,7 +30,7 @@ const TIPOS := {
 	"veio_ferro": {"nome": "veio de ferro", "vida": 30, "altura": 2, "ferramenta": "pick", "exige": true, "tier": 3, "solta": {"ferro": 4}, "caixa": Vector3(1, 1.1, 1)},
 	"veio_ferro_pobre": {"nome": "veio pobre de ferro", "vida": 20, "altura": 1, "ferramenta": "pick", "exige": true, "tier": 3, "solta": {"ferro": 2}, "caixa": Vector3(.9, .6, .9)},
 	"veio_ferro_rico": {"nome": "veio rico de ferro", "vida": 50, "altura": 2, "ferramenta": "pick", "exige": true, "tier": 3, "solta": {"ferro": 9}, "caixa": Vector3(1.2, 1.5, 1.2)},
-	"arbusto": {"nome": "arbusto", "vida": 3, "ferramenta": "axe", "mole": true, "solta": {"graveto": 2}, "caixa": Vector3(1, 1, 1)},
+	"arbusto": {"nome": "arbusto", "vida": 3, "ferramenta": "axe", "mole": true, "solta": {"graveto": 2, "muda_arbusto": 1}, "caixa": Vector3(1, 1, 1)},
 	"graveto": {"nome": "graveto", "pega": "graveto", "caixa": Vector3(.8, .35, .8)},
 	"pedrinha": {"nome": "pedra", "pega": "pedra", "caixa": Vector3(.7, .35, .7)},
 	"cipo": {"nome": "cipó", "pega": "cipo", "caixa": Vector3(.8, .6, .8)},
@@ -46,9 +47,22 @@ const TIPOS := {
 	"cristal_luz": {"nome": "cristal", "vida": 20, "altura": 1, "ferramenta": "pick", "exige": true, "tier": 2, "solta": {"cristal": 2}, "caixa": Vector3(.9, .9, .9)},
 	"cogumelo": {"nome": "cogumelo", "pega": "cogumelo", "renasce": true, "caixa": Vector3(.6, .4, .6)},
 	"flor_brejo": {"nome": "flor-lanterna", "pega": "flor_brejo", "renasce": true, "caixa": Vector3(.6, .6, .6)},
+	# plantadas (Pomar): a muda e a de meio tamanho, que ainda não seguram o corpo
+	"muda_arvore": {"nome": "muda de árvore", "pega": "muda_arvore", "caixa": Vector3(.6, .65, .6)},
+	"muda_mata": {"nome": "muda da mata", "pega": "muda_mata", "caixa": Vector3(.6, .65, .6)},
+	"muda_pinheiro": {"nome": "muda de pinheiro", "pega": "muda_pinheiro", "caixa": Vector3(.6, .65, .6)},
+	"muda_brejo": {"nome": "muda do brejo", "pega": "muda_brejo", "caixa": Vector3(.6, .65, .6)},
+	"muda_arbusto": {"nome": "muda de arbusto", "pega": "muda_arbusto", "caixa": Vector3(.6, .4, .6)},
+	"meia_arvore": {"nome": "árvore nova", "escala": 0.5, "vida": 6, "ferramenta": "axe", "solta": {"muda_arvore": 1}, "caixa": Vector3(.8, 1.9, .8)},
+	"meia_mata": {"nome": "árvore nova", "escala": 0.45, "vida": 6, "ferramenta": "axe", "solta": {"muda_mata": 1}, "caixa": Vector3(.8, 2.2, .8)},
+	"meia_pinheiro": {"nome": "pinheiro novo", "escala": 0.5, "vida": 6, "ferramenta": "axe", "solta": {"muda_pinheiro": 1}, "caixa": Vector3(.8, 1.9, .8)},
+	"meia_brejo": {"nome": "árvore nova", "escala": 0.5, "vida": 6, "ferramenta": "axe", "solta": {"muda_brejo": 1}, "caixa": Vector3(.8, 1.8, .8)},
+	"meia_arbusto": {"nome": "arbusto novo", "escala": 0.65, "vida": 2, "ferramenta": "axe", "mole": true, "solta": {"muda_arbusto": 1}, "caixa": Vector3(.7, .6, .7)},
 }
 const VARIANTES := {"arvore": ["arvore", "arvore_2"], "pedra": ["pedra", "pedra_2"], "arvore_mata": ["arvore_mata", "arvore_mata_2"],
 	"pinheiro_neve": ["pinheiro_neve", "pinheiro_neve_2"], "arvore_brejo": ["arvore_brejo", "arvore_brejo_2"], "tronco": ["tronco_caido"],
+	"meia_arvore": ["arvore", "arvore_2"], "meia_mata": ["arvore_mata", "arvore_mata_2"], "meia_pinheiro": ["pinheiro_neve", "pinheiro_neve_2"],
+	"meia_brejo": ["arvore_brejo", "arvore_brejo_2"], "meia_arbusto": ["arbusto"],
 	"pagina_1": ["pagina"], "pagina_2": ["pagina"], "pagina_3": ["pagina"], "pagina_4": ["pagina"], "pagina_5": ["pagina"], "pagina_6": ["pagina"]}
 static var miudo_ate := 85.0  # coisa miúda: a essa distância não se vê mesmo
 static var fundo_ate := 0.0   # a que está dentro da rocha; 0 = sem limite
@@ -89,7 +103,7 @@ func _visual() -> void:
 	if virado != INF:
 		m.rotation.y = virado
 	var folga := 0.14 if dados().has("copa") else 0.07
-	m.scale = Vector3.ONE * sorte.randf_range(1.0 - folga, 1.0 + folga)
+	m.scale = Vector3.ONE * sorte.randf_range(1.0 - folga, 1.0 + folga) * float(dados().get("escala", 1.0))
 	m.scale.y *= sorte.randf_range(1.0 - folga, 1.0 + folga / 2.0)
 	add_child(m)
 	_corpo = m
@@ -225,6 +239,9 @@ func golpear(item: StringName, quem: Jogador = null) -> String:
 		for id: String in dados()["solta"]:
 			Jogo.drops.soltar(StringName(id), dados()["solta"][id], position + Vector3(0, 0.6, 0))
 			Eventos.extraiu.emit(StringName(id))
+		var mudas := Pomar.quantas() if dados().has("muda") else 0
+		if mudas > 0:
+			Jogo.drops.soltar(StringName(dados()["muda"]), mudas, position + Vector3(0, 0.6, 0))
 		if tipo == "arbusto" and Jogo.tempo >= fruta_em:
 			Jogo.drops.soltar(&"fruta", FRUTA_AO_QUEBRAR, position + Vector3(0, 0.6, 0))
 		if dados().has("copa") and is_inside_tree():

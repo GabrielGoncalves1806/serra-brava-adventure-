@@ -39,7 +39,7 @@ var _rastro := Rastro.new()  # o da 3ª pessoa
 var _cansado := false
 var _espera_golpe := 0.0
 var _espera_bloco := 0.0
-var _pos_peca := false  # segurar o botão põe uma peça da casa só
+var _pos_uma := false  # segurar o botão põe uma peça da casa só, ou uma muda
 var golpe := Golpe.new(self)  # o de luta
 var rolamento := Rolamento.new(self)
 var _golpe := 0.0         # o de quebrar e cortar: 1 no começo, 0 no fim
@@ -250,22 +250,25 @@ func _agir(dt: float) -> void:
 		problema = acoes.golpear(alvo, self)
 	elif mao() == Fiacao.FIO and Input.is_action_just_pressed("colocar"):
 		problema = fiacao.clicar()
-	elif _espera_bloco <= 0 and Input.is_action_pressed("colocar") and not (_pos_peca and Peca.e_peca(mao())):
+	elif _espera_bloco <= 0 and Input.is_action_pressed("colocar") and not (_pos_uma and _uma_por_aperto(mao())):
 		_espera_bloco = ENTRE_BLOCOS
 		var id := mao()
 		var tinha := inventario.contar(id)
 		problema = acoes.colocar(alvo, self)
 		if inventario.contar(id) < tinha:
 			de_perto.por()
-			_pos_peca = Peca.e_peca(id)
+			_pos_uma = _uma_por_aperto(id)
 	if not Input.is_action_pressed("colocar"):
-		_pos_peca = false
+		_pos_uma = false
 	if Input.is_action_just_pressed("interagir"):
 		interacao.interagir(self)
 	if Input.is_action_just_pressed("largar"):
 		interacao.largar()
 	if problema != "":
 		Eventos.aviso.emit(problema)
+
+static func _uma_por_aperto(id: StringName) -> bool:
+	return Peca.e_peca(id) or Pomar.MUDAS.has(id)
 
 func _folego(quer_correr: bool, dt: float) -> bool:
 	if estamina <= 0:

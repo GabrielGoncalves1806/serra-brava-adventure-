@@ -19,12 +19,15 @@ var _arvores: Dictionary = {}    # Vector2i -> árvores de pé
 var _fila := PertoPrimeiro.new()
 var _checar_em := 0.0
 var bosque := Bosque.new(_vivos_de)
+var pomar := Pomar.new(self)     # as que alguém plantou
 var _na_frente: Dictionary = {}  # árvores transparentes agora, ou voltando ao normal
 
 func montar(mundo: Mundo, semente: int, tudo := true) -> void:
 	_mundo = mundo
 	add_to_group("persistente")
 	add_child(bosque)
+	pomar.montar(mundo)
+	add_child(pomar)
 	for o: Dictionary in Gerador.objetos(semente, mundo.blocos):
 		var pos: Vector3i = o["pos"]
 		if Vector2(pos.x - Mundo.MEIO, pos.z - Mundo.MEIO).length() > 2.5:
@@ -58,23 +61,23 @@ func _povoar(c: Vector2i) -> void:
 		if _removidos.has(i) or _vivos.has(i):
 			continue
 		var pos: Vector3i = _originais[i]["pos"]
-		if _cabe(pos) and not _mundo.ocupados.get(pos) is Estrutura:
+		if _cabe(pos) and not _mundo.ocupados.get(pos) is Estrutura and pomar.em(pos) == null:
 			_criar(i)
 		else:
 			_removidos[i] = Jogo.tempo  # construíram ou cavaram antes da vez dela
 	bosque.mudou(c)
 
 func _vivos_de(c: Vector2i) -> Array:
-	return _por_chunk.get(c, []).map(func(i: int) -> ObjetoMundo: return _vivos.get(i)).filter(func(o: ObjetoMundo) -> bool: return o != null)
+	return _por_chunk.get(c, []).map(func(i: int) -> ObjetoMundo: return _vivos.get(i)).filter(func(o: ObjetoMundo) -> bool: return o != null) + pomar.no_chunk(c)
 
 func em(celula: Vector3i) -> ObjetoMundo:
-	return _vivos.get(Mundo.indice(celula))
+	return _vivos.get(Mundo.indice(celula), pomar.em(celula))
 
 # O tipo da árvore de pé nesta célula, ou "". Vale também pra que ainda não apareceu.
 func copa_em(celula: Vector3i) -> String:
 	var i := Mundo.indice(celula)
 	if not _originais.has(i) or _removidos.has(i):
-		return ""
+		return pomar.copa_em(celula)
 	var tipo: String = _originais[i]["tipo"]
 	return tipo if ObjetoMundo.TIPOS[tipo].has("copa") else ""
 
@@ -100,6 +103,24 @@ func _criar(i: int) -> void:
 	if o.dados().has("copa"):
 		_arvores.get_or_add(_chunk(o.celula), []).append(o)
 	add_child(o)
+
+# Uma do pomar apareceu ou sumiu: o desenho de longe, a transparência e o mapa são os mesmos das outras.
+func entrou(o: ObjetoMundo) -> void:
+	if o.dados().has("copa"):
+		_arvores.get_or_add(_chunk(o.celula), []).append(o)
+	bosque.mudou(_chunk(o.celula))
+	mudou.emit(o.celula)
+
+func saiu(o: ObjetoMundo) -> void:
+	_arvores.get(_chunk(o.celula), []).erase(o)
+	bosque.mudou(_chunk(o.celula))
+	mudou.emit(o.celula)
+
+# Saiu uma plantada daqui: a da ilha que estava esperando o lugar conta os dias de novo.
+func adiar(celula: Vector3i) -> void:
+	for c in Pomar._em_volta(celula, 1, -1, 1):
+		if _removidos.has(Mundo.indice(c)):
+			_removidos[Mundo.indice(c)] = Jogo.tempo
 
 func _ao_destruir(o: ObjetoMundo) -> void:
 	var i := Mundo.indice(o.celula)
@@ -155,7 +176,7 @@ func renascer() -> void:
 				bosque.mudou(_chunk(_originais[i]["pos"]))
 
 func _lugar_livre(pos: Vector3i) -> bool:
-	if not _mundo.solido(pos + Vector3i.DOWN):
+	if not _mundo.solido(pos + Vector3i.DOWN) or pomar.encostada(pos):
 		return false
 	for y in 4:
 		if _mundo.bloco(pos + Vector3i(0, y, 0)) != Mundo.Bloco.AR or _mundo.ocupados.has(pos + Vector3i(0, y, 0)):

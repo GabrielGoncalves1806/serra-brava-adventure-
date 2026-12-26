@@ -27,6 +27,9 @@ const PASSOS := [
 # igual às de cima, mas só aparece com um bicho vindo pra cima
 const ROLAR := ["rolar", "C rola pro lado em que tu anda. No começo nada te acerta", "X rola pro lado em que tu anda. No começo nada te acerta",
 	"O botão do lado do pular rola pro lado em que tu anda. No começo nada te acerta"]
+# e esta, só com uma muda na mão, até plantar a primeira
+const MUDA := ["muda", "Clique direito na terra planta a muda. Em 3 dias ela cresce", "LT na terra planta a muda. Em 3 dias ela cresce",
+	"Mire na terra e toque em Plantar. Em 3 dias a muda cresce", "Toque na terra pra plantar a muda. Em 3 dias ela cresce"]
 const PERIGO := 9.0
 const NOITE := "Os lobos têm medo de fogo. Fique perto de uma fogueira"
 const CAVERNA := "Minério só tem em caverna. Procure um arco de pedra e leve uma tocha"
@@ -82,7 +85,12 @@ func _qual() -> String:
 		if not _cumpriu(p[0]):
 			return _nas_palavras_de(p)
 		Jogo.progressao.marcar("dica:" + p[0])
-	return ""
+	return _nas_palavras_de(MUDA) if Pomar.MUDAS.has(jogador.mao()) and not _ja_plantou() else ""
+
+func _ja_plantou() -> bool:
+	if not Jogo.progressao.feito("dica:muda") and Jogo.pomar != null and not Jogo.pomar.vazio():
+		Jogo.progressao.marcar("dica:muda")
+	return Jogo.progressao.feito("dica:muda")
 
 func _nas_palavras_de(p: Array) -> String:
 	return p.back() if Toque.direto() else p[3] if Toque.usando else p[2] if Controle.usando else p[1]

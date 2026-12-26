@@ -69,6 +69,21 @@
     "n": "Remédio",
     "food": 1
   },
+  "muda_arvore": {
+    "n": "Muda de árvore"
+  },
+  "muda_mata": {
+    "n": "Muda de árvore da mata"
+  },
+  "muda_pinheiro": {
+    "n": "Muda de pinheiro"
+  },
+  "muda_brejo": {
+    "n": "Muda de árvore do brejo"
+  },
+  "muda_arbusto": {
+    "n": "Muda de arbusto"
+  },
   "pele": {
     "n": "Pele"
   },

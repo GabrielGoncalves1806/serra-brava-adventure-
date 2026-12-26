@@ -48,6 +48,7 @@ func _ready() -> void:
 	objetos = Objetos.new()
 	objetos.montar(visao.mundo, Jogo.semente, false)
 	add_child(objetos)
+	Jogo.pomar = objetos.pomar
 	var grutas := Grutas.new()
 	grutas.montar(visao.mundo, Jogo.semente, objetos._originais, false)
 	add_child(grutas)
@@ -158,6 +159,7 @@ func _exit_tree() -> void:
 	Jogo.fabrica = null
 	Jogo.progressao = null
 	Jogo.mapa = null
+	Jogo.pomar = null
 	Jogo.pausar(false)
 
 func _luz() -> void:

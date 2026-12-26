@@ -153,7 +153,15 @@ func _erguer(item: StringName, p: Vector3i, dir: int, autor: Jogador) -> String:
 		Jogo.construcao.colocar(item, p, dir)
 	return problema
 
+func _plantar(p: Vector3i, item: StringName, autor: Jogador, face: Vector3i) -> String:
+	var problema: String = Jogo.pomar.pode_plantar(item, p) if face == Vector3i.UP else "Só dá pra plantar na terra"
+	if problema == "" and autor.inventario.remover(item, 1):
+		Jogo.pomar.plantar(item, p)
+	return problema
+
 func _colocar(p: Vector3i, item: StringName, autor: Jogador, giro: int, face: Vector3i) -> String:
+	if Pomar.MUDAS.has(item):
+		return _plantar(p, item, autor, face)
 	var construir := Construcao.conhece(item)
 	if not SOLTOS.has(item) and not construir:
 		return ""
