@@ -35,6 +35,8 @@ var luta: Golpe                   # o de luta de quem é dono do boneco; null = 
 var _pose := PoseDeLuta.new(PoseDeLuta.CORPO)
 var rola: Rolamento               # o de quem é dono do boneco; null = não rola
 var cambalhota := PoseDeRolar.new()
+var defende: Escudo               # o de quem é dono do boneco; null = só carrega
+var defesa := PoseDeEscudo.new()
 
 func montar() -> void:
 	corpo = _junta(self, 0, 0)
@@ -137,6 +139,9 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, no_ar := fal
 	_pose.passar(dt, luta)
 	if _pose.peso > 0:
 		_lutar(smoothstep(0.0, 1.0, _pose.peso))
+	defesa.passar(dt, defende)
+	if defesa.peso() > 0:
+		_defender(defesa.peso())
 	if cambalhota.ativa() and is_visible_in_tree():
 		cambalhota.vestir(self)
 
@@ -159,6 +164,26 @@ func _lutar(quanto: float) -> void:
 	var no_pulso := (corpo.transform * tronco.transform * bracos[1].transform * cotovelos[1].transform).basis.orthonormalized().inverse()
 	mao.quaternion = mao.quaternion.slerp(Quaternion(no_pulso * Basis(_pose.lamina) * PEGADA.inverse()), quanto)
 
+# Agachado atrás do escudo, com o ombro dele na frente. Andando, a perna é do passo.
+func _defender(quanto: float) -> void:
+	var giro := defesa.tronco()
+	tronco.rotation = tronco.rotation.lerp(giro, quanto)
+	cabeca.rotation = cabeca.rotation.lerp(Vector3(-giro.x * .6, -giro.y * .9, 0), quanto)
+	corpo.position.y -= PoseDeEscudo.AGACHA * quanto
+	var no_tronco := (corpo.transform * tronco.transform).affine_inverse()
+	var maos := [defesa.mao(), PoseDeEscudo.ARMA]
+	for i in 2:
+		var fora := 1.0 if i == 0 else -1.0
+		PoseDeLuta.alcancar(bracos[i], cotovelos[i], BRACO[0], BRACO[1], no_tronco * (maos[i] as Vector3), no_tronco.basis * Vector3(fora * .7, -.6, -.4), -1.0, quanto)
+		PoseDeLuta.alcancar(pernas[i], joelhos[i], PERNA[0], PERNA[1], PoseDeEscudo.PES[i] - corpo.position, Vector3(fora * .15, 0, 1), 1.0, quanto * (1.0 - _anda) * (1.0 - _voa))
+	var no_pulso := (corpo.transform * tronco.transform * bracos[0].transform * cotovelos[0].transform).basis.orthonormalized().inverse()
+	_maos[0].quaternion = _maos[0].quaternion.slerp(Quaternion(no_pulso * defesa.virado() * NO_BRACO.inverse()), quanto)
+	no_pulso = (corpo.transform * tronco.transform * bracos[1].transform * cotovelos[1].transform).basis.orthonormalized().inverse()
+	mao.quaternion = mao.quaternion.slerp(Quaternion(no_pulso * Basis(PoseDeLuta._giro(PoseDeEscudo.LAMINA)) * PEGADA.inverse()), quanto)
+
+# No braço, a frente dele aponta pra fora.
+const NO_BRACO := Basis(Vector3(0, 0, -1), Vector3(0, 1, 0), Vector3(1, 0, 0))
+
 func equipar(id: StringName, segunda: StringName = &"") -> void:
 	_por_na_mao(ferramenta, id)
 	_por_na_mao(na_esquerda, segunda)
@@ -170,6 +195,8 @@ func _por_na_mao(o: MeshInstance3D, id: StringName) -> void:
 	o.transform = Transform3D(PEGADA, Vector3(0, 0, -0.45 if tipo == "spear" else -0.125))
 	if id == &"lampiao":  # pendurado pela alça
 		o.transform = Transform3D(Basis(), Vector3(0, -0.5, 0.05))
+	elif tipo == "shield" and o == na_esquerda:
+		o.transform = Transform3D(NO_BRACO, Vector3(.09, .04 - PoseDeEscudo.PEGA.get(id, .32), 0))
 	elif tocha:  # em pé, um pouco inclinada pra frente
 		o.transform = Transform3D(Basis(Vector3.RIGHT, 0.5), Vector3(0, -0.2, -0.06))
 

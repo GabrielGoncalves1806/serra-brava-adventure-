@@ -107,6 +107,7 @@ func receber(golpe: Dictionary, de: Vector3) -> Defesa:
 		return Defesa.PASSOU
 	numero += 1
 	defesa = _segurar(golpe, dano)
+	_mostrar(vem.normalized(), golpe.get("esmaga", false))
 	return defesa
 
 func _segurar(golpe: Dictionary, dano: float) -> Defesa:
@@ -129,3 +130,16 @@ func _abrir(dano: float) -> Defesa:
 	_aberta = ABRE_S
 	_abaixar()
 	return Defesa.ABRIU
+
+# O barulho, a lasca e o tranco. pra = de onde veio.
+func _mostrar(pra: Vector3, esmagou: bool) -> void:
+	var onde := _quem.corpo.position + Vector3.UP * 1.1 + pra * 0.6
+	var ferro := _quem.segunda() == &"escudo_ferro"
+	Sons.tocar("segura_ferro" if ferro else "segura_madeira", onde)
+	Lascas.do_objeto(_quem.corpo.mundo, "aparo" if defesa == Defesa.APAROU else String(_quem.segunda()), onde, pra, defesa != Defesa.SEGUROU)
+	_quem.golpe.tranco = {Defesa.SEGUROU: 1.0, Defesa.APAROU: 0.7, Defesa.ABRIU: 2.4}[defesa]
+	if defesa == Defesa.APAROU:
+		Sons.tocar("apara", onde)
+	elif defesa == Defesa.ABRIU:
+		Sons.tocar("abre_guarda", onde)
+		Eventos.aviso.emit("Essa o escudo não segura: role" if esmagou else "Sem fôlego, a guarda abriu")

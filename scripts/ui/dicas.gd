@@ -30,6 +30,13 @@ const ROLAR := ["rolar", "C rola pro lado em que tu anda. No começo nada te ace
 # e esta, só com uma muda na mão, até plantar a primeira
 const MUDA := ["muda", "Clique direito na terra planta a muda. Em 3 dias ela cresce", "LT na terra planta a muda. Em 3 dias ela cresce",
 	"Mire na terra e toque em Plantar. Em 3 dias a muda cresce", "Toque na terra pra plantar a muda. Em 3 dias ela cresce"]
+# as do escudo: a primeira com ele na mochila; as outras com ele no braço e um bicho brigando
+const NO_BRACO := ["", "Ponha o escudo na 2ª mão: Tab abre a mochila, e o lugar fica do lado do boneco", "Ponha o escudo na 2ª mão: Y abre a mochila, e o lugar fica do lado do boneco",
+	"Ponha o escudo na 2ª mão: abra a mochila, e o lugar fica do lado do boneco"]
+const DEFENDER := ["", "Segure o botão direito pra defender. O escudo segura o que vem da frente", "Segure LT pra defender. O escudo segura o que vem da frente",
+	"Segure o botão do escudo pra defender, e arraste pra virar. Ele segura o que vem da frente"]
+const APARAR := ["", "Levante o escudo só na hora em que ele bate: não cansa, e ele fica tonto"]
+const APAROU_BASTA := 25.0  # s que a dica de aparar ainda insiste
 const PERIGO := 9.0
 const ENCARADO := "Ele te viu. Recue andando e ele te deixa em paz. Chegar perto ou correr é briga"
 const REPAROU := 24.0  # m
@@ -45,6 +52,7 @@ var _olhar_em := 0.0
 var _comeco := Vector3.INF
 var lutando := false       # com um grandão: só a dica de rolar
 var _me_encaram := false
+var _aparar_por := APAROU_BASTA
 var _fumaca_por := 25.0  # s que ainda fala da fumaça
 
 func _init(dono: Jogador) -> void:
@@ -82,6 +90,9 @@ func _qual() -> String:
 		_comeco = jogador.corpo.position
 	if _encarado():
 		return ENCARADO
+	var escudo := _do_escudo()
+	if escudo != "":
+		return escudo
 	if _bicho_vindo():
 		return _nas_palavras_de(ROLAR)
 	if lutando:
@@ -122,6 +133,31 @@ func _encarado() -> bool:
 	_me_encaram = agora
 	return agora
 
+# Pôr no braço, segurar uma pancada, aparar uma. Uma de cada vez.
+func _do_escudo() -> String:
+	var pr := Jogo.progressao
+	var e := jogador.escudo
+	if not e.tem():
+		var guardado := [&"escudo_madeira", &"escudo_ferro"].any(func(id: StringName) -> bool: return jogador.inventario.contar(id) > 0)
+		return NO_BRACO[3 if Toque.usando else 2 if Controle.usando else 1] if guardado and not lutando and not pr.feito("dica:no_braco") else ""
+	pr.marcar("dica:no_braco")
+	if e.numero > 0:
+		pr.marcar("dica:defender")
+		if e.defesa == Escudo.Defesa.APAROU:
+			pr.marcar("dica:aparar")
+	if Jogo.fauna == null or pr.feito("dica:aparar") or not _brigando():
+		return ""
+	if not pr.feito("dica:defender"):
+		return DEFENDER[3 if Toque.usando else 2 if Controle.usando else 1]
+	_aparar_por -= OLHA_A_CADA
+	if _aparar_por <= 0:
+		pr.marcar("dica:aparar")
+	return APARAR[1]
+
+func _brigando() -> bool:
+	return Jogo.fauna.bichos.any(func(a: Animal) -> bool:
+		return a.estado == Animal.Estado.ATACA and a.corpo.position.distance_to(jogador.corpo.position) < PERIGO)
+
 # Até rolar uma vez.
 func _bicho_vindo() -> bool:
 	if Jogo.fauna == null or Jogo.progressao.feito("dica:rolar"):
@@ -129,8 +165,7 @@ func _bicho_vindo() -> bool:
 	if jogador.rolamento.numero > 0:
 		Jogo.progressao.marcar("dica:rolar")
 		return false
-	return Jogo.fauna.bichos.any(func(a: Animal) -> bool:
-		return a.estado == Animal.Estado.ATACA and a.corpo.position.distance_to(jogador.corpo.position) < PERIGO)
+	return _brigando()
 
 # Da picareta de pedra até a primeira caverna. Quem já tirou minério sabe onde fica.
 func _falta_achar_caverna() -> bool:

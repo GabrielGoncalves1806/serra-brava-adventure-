@@ -17,9 +17,11 @@ const JEITO := {
 	"hoe": {"segura": 0.24, "giro": Vector3(-18, 142, 10), "tam": 0.74},
 	"spear": {"segura": 0.14, "giro": Vector3(-64, 0, 14), "tam": 0.6},
 	"sword": {"segura": 0.15, "giro": Vector3(-24, 150, 14), "tam": 0.72},
+	"shield": {"segura": 0.32, "giro": Vector3(-8, 205, 0), "tam": 0.78},
 	"tocha": {"segura": 0.24, "giro": Vector3(-14, 20, 8), "tam": 0.62},
 	"lampiao": {"segura": 0.5, "giro": Vector3(0, 25, 0), "tam": 0.54, "sobe": 0.22},
 }
+const ERGUIDO := Vector3(0.36, -0.25, -0.72)  # o escudo
 const NA_PALMA := 0.27  # a maior medida do que não tem cabo
 
 var _raiz := Node3D.new()
@@ -45,6 +47,7 @@ var embaixo := 0.0     # rolando: 1 = a mão some pra baixo
 var luta: Golpe        # o de luta; null na segunda mão
 var _pose := PoseDeLuta.new(PoseDeLuta.PERTO)
 var _rastro := Rastro.new(CAMADA)
+var defesa: PoseDeEscudo  # a do boneco, na mão do escudo
 var _em_pe := Quaternion()  # como o item fica no pulso parado
 
 func _init() -> void:
@@ -115,7 +118,7 @@ func _trocar() -> void:
 		return
 	var giro: Vector3 = jeito["giro"] * PI / 180.0
 	var pose := (Basis(Vector3.BACK, giro.z) * Basis(Vector3.RIGHT, giro.x) * Basis(Vector3.UP, giro.y)).scaled(Vector3.ONE * jeito["tam"])
-	_item.transform = Transform3D(pose, -(pose * Vector3(0, jeito["segura"], 0)))
+	_item.transform = Transform3D(pose, -(pose * Vector3(0, PoseDeEscudo.PEGA.get(_id, jeito["segura"]), 0)))
 	_em_pe = Quaternion(pose.orthonormalized())
 
 # golpe: 1 no começo, 0 quando terminou. olhar: giro e inclinação da câmera.
@@ -150,10 +153,21 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, olhar: Vecto
 		_braco.position = _braco.position.lerp(Vector3(0.06, -0.24 + sin(_comendo * 34.0) * 0.022, -0.5), leva)
 		_pulso.rotation.x += leva * 0.3
 
+	if _tipo == "shield" and defesa != null:
+		_defender()
 	_pose.passar(dt, luta)
 	if _pose.peso > 0:
 		_lutar(smoothstep(0.0, 1.0, _pose.peso))
 	_rastro.passar(dt, _item, luta != null and luta.riscando())
+
+# Sobe pro lado da mira, sem tapar. A pancada traz ele pra perto; aberto, cai pro canto. (Na segunda mão, x é pra esquerda.)
+func _defender() -> void:
+	var quanto := smoothstep(0.0, 1.0, defesa.sobe)
+	_braco.position += Vector3(0.06, -0.14, 0) * (1.0 - quanto)
+	_braco.position = _braco.position.lerp(ERGUIDO, quanto) + Vector3(0, 0.03, -0.16) * defesa.balanco()
+	_pulso.rotation += Vector3(0.1, -0.42, 0.0) * quanto + Vector3(-0.3, 0, 0) * defesa.balanco()
+	_braco.position += Vector3(0.3, -0.12, 0.1) * defesa.abre
+	_pulso.rotation += Vector3(-0.5, 0.6, -0.7) * defesa.abre
 
 # O antebraço sai sempre do mesmo cotovelo, fora da tela; a lâmina vai aonde o golpe manda.
 func _lutar(quanto: float) -> void:

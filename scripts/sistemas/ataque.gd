@@ -60,6 +60,7 @@ func interromper() -> void:
 # Bateu num escudo que subiu na hora: cambaleia de guarda aberta.
 func desequilibrar() -> void:
 	tonto = TONTO_S
+	_dono.cambalear(rumo)
 	_entrar(Fase.DESCANSA)
 
 # Desiste de vez, sem ficar de guarda aberta.

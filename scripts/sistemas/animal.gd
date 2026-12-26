@@ -67,6 +67,7 @@ var _brabo := 0.0
 var ataque := Ataque.new(self)
 var _pose := PoseDeBicho.new()
 var _marca: MarcaDeGolpe
+var _tontura: Tontura
 var _olhos: OlhosNoEscuro
 var atencao: Atencao     # null em quem só foge
 var _avanca := false     # é a vez dele de bater
@@ -112,6 +113,8 @@ func configurar(nova: String, onde: Vector3, da_fauna: Fauna, mundo: Mundo) -> v
 		if caixa_dele.y > 2.0 or dados().has("golpes"):  # nestes é a pose que se lê de longe
 			_marca.maximo = 1.8
 		add_child(_marca)
+		_tontura = Tontura.new(caixa_dele.y)
+		add_child(_tontura)
 	if especie == "lobo":
 		_olhos = OlhosNoEscuro.new()
 		_partes["cabeca"].add_child(_olhos)
@@ -313,6 +316,14 @@ func apanhar(dano: float, de: Vector3, forca := 1.0, rende := true) -> void:
 		atencao.ultimo = de
 		atencao.enfurecer()
 
+# Apararam o golpe dele: é jogado pra trás, sem dano. O grandão só balança.
+func cambalear(vinha: Vector3) -> void:
+	var pesado: bool = dados().get("pesado", false)
+	_empurrao = 0.0 if pesado else EMPURRAO_S * 0.7
+	_empurra_de = corpo.position + vinha
+	_inclina = 1.0
+	_forca = 0.4 if pesado else 1.0
+
 func _cair(pra: Vector3) -> void:
 	BichoCaindo.tombar(self, _modelo, pra)
 
@@ -377,6 +388,7 @@ func _process(dt: float) -> void:
 	_animar(dt)
 	if _marca != null:
 		_marca.passar(ataque)
+		_tontura.passar(ataque, _modelo, dt)
 	if _olhos != null:
 		_olhos.passar(atencao)
 	_piscar(dt)

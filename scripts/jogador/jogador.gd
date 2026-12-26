@@ -56,6 +56,8 @@ func montar(mundo: Mundo) -> void:
 	acoes.mundo = mundo
 	boneco.luta = golpe
 	boneco.rola = rolamento
+	boneco.defende = escudo
+	esquerda.defesa = boneco.defesa
 	de_perto.luta = golpe
 	for no: Node in [camera_rig, contorno, _tocha, fiacao, _rastro]:
 		add_child(no)

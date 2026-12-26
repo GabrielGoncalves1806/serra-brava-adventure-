@@ -142,6 +142,28 @@ def lamina(v):
     return soma(.4, (ruido(.09, 2600, 9500) * cai(.09, .016), 0, .8), (ruido(.12, 300, 1500) * cai(.12, .02), .004, .8),
         (ressoa(.4, [(2650 * k, .07, .4), (4180 * k, .05, .3), (6120 * k, .03, .2)]), 0, .3))
 
+def segura_madeira(v):
+    """Pancada seca numa tábua presa no braço: bem mais grave que cortar árvore."""
+    k = [1, .91][v]
+    return soma(.42, (ressoa(.4, [(96 * k, .07, 1), (214 * k, .05, .8), (467 * k, .026, .45)]), 0, 1), (golpe_madeira(v), 0, .5),
+        (ruido(.1, 250, 2200) * cai(.1, .014), 0, .8), (graos(.3, 7, 900, 3600, .004), .05, .2))
+
+def segura_ferro(v):
+    """Chapa que tine, abafada pelo couro e pelo braço."""
+    k = [1, 1.08][v]
+    return soma(.8, (ressoa(.8, [(523 * k, .13, .8), (1187 * k, .1, .5), (1931 * k, .07, .35), (3120 * k, .04, .2)]), 0, .7),
+        (ressoa(.3, [(104 * k, .06, 1)]), 0, .8), (ruido(.08, 1200, 7000) * cai(.08, .009), 0, .7))
+
+def apara(v):
+    """Tinido claro que sobe: acertou a hora."""
+    return soma(1.0, (ressoa(1.0, [(1568, .2, .6), (2352, .24, .6), (3136, .16, .35), (4704, .09, .2)]), .015, .6),
+        (ruido(.12, 2500, 9500) * cai(.12, .02), 0, .7), (vento(1), .02, .35))
+
+def abre_guarda(v):
+    """O braço vai embora: tombo grave, sopro e o resto do escudo chacoalhando."""
+    return soma(.75, (ressoa(.4, [(68, .1, 1), (131, .07, .6)]), 0, 1.1), (golpe_madeira(2), .01, .6), (vento(2), .06, .5),
+        (golpe_madeira(1), .22, .25), (golpe_madeira(0), .33, .15))
+
 def quebra(golpe, de, ate, tau, farelo):
     x = soma(.85, (golpe(0), 0, 1), (golpe(1), .045, .7), (golpe(0), .11, .5), (graos(.75, farelo, de, ate, tau), .04, .7))
     return x
@@ -443,7 +465,7 @@ def caverna(v):
     return x
 
 
-EFEITOS = {goblin: 2, risada: 2, atica: 2, pavor: 1, ogro: 2, resmunga: 2, ergue: 1, gira: 1, dispara: 1, urro: 1, porretada: 1, passo_ogro: 2, ronco: 1,
+EFEITOS = {segura_madeira: 2, segura_ferro: 2, apara: 1, abre_guarda: 1, goblin: 2, risada: 2, atica: 2, pavor: 1, ogro: 2, resmunga: 2, ergue: 1, gira: 1, dispara: 1, urro: 1, porretada: 1, passo_ogro: 2, ronco: 1,
     passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2, golpe_folha: 2, vento: 3, lamina: 2, rolar: 2,
     quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, quebra_folha: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, rosna: 2, ameaca: 2, ronca: 1, bufa: 2, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
     pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1}
