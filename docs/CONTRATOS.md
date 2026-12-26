@@ -488,6 +488,7 @@ Bando na caverna: atrevido junto, medroso sozinho. Os números estão na linha `
     enum Medo { NADA, FOGE, ESCONDE, ESPIA }    # só quando não sobrou ninguém do `bando`; aí ele nunca bate
     func armar(qual: String) -> void            # `faca` ou `porrete`: cada arma é um golpe em `golpes`
     func apavorado() -> bool
+    var trancado: bool                          # a grade da sala dele desceu (`Grades`): sozinho, corre `ACUADO_S` e aí se vira e briga
 Em bando usa a `Atencao` como todo mundo; bate um por vez, de preferência quem está pelas costas da pessoa, e quem bateu corre. `sorteia`, em `ESPECIES`, pra qualquer bicho: solta uma das coisas da lista, e só.
     Tocas: var lista: Array[Toca]               # Toca: lugar, raio, quantos, vivos, volta_em, bichos, meio()
     Tocas: func morar(lugar: Vector3, raio: float, quantos: int) -> void   # mais uma sala com bando; serve pra ruína: basta ter chão, parede e teto

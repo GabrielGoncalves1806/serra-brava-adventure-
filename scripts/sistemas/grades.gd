@@ -13,6 +13,9 @@ static func prender(vivas: SalasVivas, k: int, sim: bool) -> void:
 				vivas.portas[outra].prender(false)
 			return
 	v.presa = sim
+	for a in v.bichos:
+		if a is Goblin:
+			(a as Goblin).trancado = sim
 	if sim:
 		for a in v.bichos:
 			if a.atencao != null:

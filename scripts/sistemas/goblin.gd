@@ -20,6 +20,7 @@ const PERTO := 6.0          # m: daqui pra dentro, sozinho, sai correndo de novo
 const VIU := 10.0           # m em que para pra espiar
 const CONTRA_ARCO := 3       # quantos avançam juntos em quem está puxando o arco
 const PEDRA_VOA := 24.0     # m/s
+const ACUADO_S := 6.0       # trancado com a pessoa, quanto corre de medo antes de se virar
 const PEGADA := 1.1         # m entre um ponto e outro do rastro que ele deixa pra saber voltar
 
 var arma := "faca"
@@ -35,6 +36,8 @@ var _rastro: Array[Vector3] = []   # por onde saiu de casa
 var _medo_s := 0.0
 var _olha_medo := 0.0
 var _so := false            # não sobrou ninguém do bando
+var trancado := false       # a grade da sala dele desceu: não tem pra onde fugir. Quem diz é a Grades
+var _acuado := 0.0          # há quanto tempo está sozinho e trancado
 var _conta_em := 0.0
 var _fuga_em := 0.0
 var _corpo_do_goblin := PoseDeGoblin.new()
@@ -75,8 +78,14 @@ func _decidir(dt: float) -> Vector3:
 		_conta_em = 0.3
 		_so = _companheiros().is_empty()
 	_anotar_o_caminho()
-	if _so:
+	_acuado = _acuado + dt if _so and trancado else 0.0
+	if _so and _acuado < ACUADO_S:
 		return _sozinho(dt)
+	if _acuado > 0 and atencao.fase != Atencao.Fase.BRAVO:  # trancado com ela, não esquece nem desiste
+		if medo != Medo.NADA:
+			Sons.tocar("atica", corpo.position)
+			_caminho.clear()
+		atencao.enfurecer(false)
 	medo = Medo.NADA
 	if _susto > 0:
 		_encara = _ate(atencao.ultimo).normalized()
