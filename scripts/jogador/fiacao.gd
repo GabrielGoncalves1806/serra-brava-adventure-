@@ -24,7 +24,7 @@ func clicar() -> String:
 	if ate == null:
 		return ""
 	if not ate.dados().has("fio"):
-		return "Aí não tem onde prender o fio"
+		return ate.dados().get("sem_fio", "Aí não tem onde prender o fio")
 	if de == null:
 		de = ate
 		Sons.tocar("fio", ate.ponta())

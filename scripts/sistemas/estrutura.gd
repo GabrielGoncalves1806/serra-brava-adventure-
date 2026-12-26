@@ -2,15 +2,16 @@ extends ObjetoMundo
 class_name Estrutura
 # O que o jogador constrói. Algumas são estação de fabricar.
 # base = células que ocupa; fio = onde o fio prende, a partir da posição; fonte = dá energia; usa = precisa dela;
-# peca = o que guarda dentro, na Fabrica; mastro = o conector só aparece quando tem fio
+# peca = o que guarda dentro, na Fabrica; mastro = o conector só aparece quando tem fio; sem_fio = o que dizer a quem tenta prender um
 
 const ESTRUTURAS := {
 	"cerca": {"nome": "cerca", "vida": 6, "altura": 2, "ferramenta": "axe", "solta": {"cerca": 1}, "caixa": Vector3(.6, 1.1, .6)},
 	"fogueira": {"nome": "fogueira", "vida": 6, "altura": 2, "ferramenta": "axe", "solta": {"fogueira": 1},
 		"caixa": Vector3(.9, .7, .9), "estacao": "fire", "alcance": 4.0},
 	"fornalha": {"nome": "fornalha", "vida": 6, "altura": 2, "ferramenta": "axe", "solta": {"fornalha": 1},
-		"caixa": Vector3(1, 1.4, 1), "estacao": "furn", "alcance": 4.5,
-		"fio": Vector3(-0.42, 2.03, -0.42), "mastro": true, "usa": true, "peca": "maquina"},
+		"caixa": Vector3(1, 1.4, 1), "peca": "maquina", "sem_fio": "Fornalha a lenha não usa fio. Com um kit elétrico ela passa a usar"},
+	"fornalha_eletrica": {"nome": "fornalha elétrica", "vida": 6, "altura": 2, "ferramenta": "axe", "solta": {"fornalha_eletrica": 1},
+		"caixa": Vector3(1, 1.4, 1), "fio": Vector3(-0.42, 2.03, -0.42), "mastro": true, "usa": true, "peca": "maquina"},
 	"oficina": {"nome": "oficina", "vida": 6, "altura": 2, "ferramenta": "axe", "solta": {"oficina": 1},
 		"caixa": Vector3(1, .9, 1), "estacao": "workshop", "alcance": 5.0},
 	"mesa_pedreiro": {"nome": "mesa de pedreiro", "vida": 6, "altura": 1, "ferramenta": "axe", "solta": {"mesa_pedreiro": 1},
@@ -111,8 +112,8 @@ func _visual() -> void:
 		add_child(Fogo.da_fogueira())
 	elif tipo in ["tocha", "lampiao"]:
 		_malha.add_child(Fogo.de_parede(tipo))
-	elif tipo == "fornalha":
-		fogo = Fogo.da_fornalha()
+	elif tipo in Maquina.FORNALHAS:
+		fogo = Fogo.da_fornalha(tipo == "fornalha_eletrica")
 		_malha.add_child(fogo)  # gira junto, com a boca
 
 # Cerca estica a trave pra cada vizinha.
@@ -170,7 +171,7 @@ func interagir(quem: Node = null) -> void:
 		return
 	if quem != null and quem != Jogo.jogador:
 		return
-	if dados().has("peca") and not (dados().has("estacao") and _so_a_mao()):
+	if dados().has("peca"):
 		Eventos.peca_aberta.emit(self)
 	elif dados().has("estacao"):
 		Eventos.estacao_aberta.emit(StringName(dados()["estacao"]))
@@ -193,10 +194,6 @@ func _pegar_de_cima(autor: Jogador) -> void:
 			Sons.tocar("pegar")
 	elif autor == Jogo.jogador:
 		Eventos.aviso.emit("Mochila cheia")
-
-# Fornalha sem fio e vazia é a de sempre: só as receitas.
-func _so_a_mao() -> bool:
-	return Jogo.fabrica == null or not Jogo.fabrica.energia.tem_fio(self) and Jogo.fabrica.peca(self).conteudo().is_empty()
 
 func plantar(nova: String, quando: float) -> void:
 	cultura = nova

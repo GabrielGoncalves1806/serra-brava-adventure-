@@ -277,7 +277,7 @@
     "estacao": "",
     "requer_objetivo": "obj_02",
     "exige": null,
-    "desc": "Funde minério"
+    "desc": "Funde minério, queimando madeira ou carvão"
   },
   {
     "id": "cerca",
@@ -329,43 +329,52 @@
     "desc": "Cura mais da metade da vida. A flor-lanterna só nasce no pântano"
   },
   {
+    "id": "carvao",
+    "saida": "carvao",
+    "qtd": 1,
+    "custo": {
+      "madeira": 2
+    },
+    "estacao": "furn",
+    "requer_objetivo": "obj_02",
+    "exige": null,
+    "desc": "Ponha madeira pra fundir na fornalha. Queima por quatro madeiras"
+  },
+  {
     "id": "lingote_cobre",
     "saida": "lingote_cobre",
     "qtd": 1,
     "custo": {
-      "cobre": 2,
-      "madeira": 1
+      "cobre": 2
     },
     "estacao": "furn",
     "requer_objetivo": "obj_03",
     "exige": null,
-    "desc": "Perto da fornalha"
+    "desc": "Ponha o minério numa fornalha, com madeira ou carvão no fogo"
   },
   {
     "id": "lingote_ferro",
     "saida": "lingote_ferro",
     "qtd": 1,
     "custo": {
-      "ferro": 2,
-      "madeira": 2
+      "ferro": 2
     },
     "estacao": "furn",
     "requer_objetivo": "obj_04",
     "exige": null,
-    "desc": "Perto da fornalha"
+    "desc": "Ponha o minério numa fornalha, com madeira ou carvão no fogo"
   },
   {
     "id": "lingote_estanho",
     "saida": "lingote_estanho",
     "qtd": 1,
     "custo": {
-      "estanho": 2,
-      "madeira": 1
+      "estanho": 2
     },
     "estacao": "furn",
     "requer_objetivo": "obj_04",
     "exige": null,
-    "desc": "Perto da fornalha"
+    "desc": "Ponha o minério numa fornalha, com madeira ou carvão no fogo"
   },
   {
     "id": "bronze",

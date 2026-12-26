@@ -1,6 +1,6 @@
 extends Node3D
 class_name Engenho
-# A parte viva de uma construção: o que gira quando ela trabalha e o isolador onde o fio prende.
+# A parte viva de uma construção: o que gira e o que acende quando ela trabalha, e o isolador onde o fio prende.
 
 const ALTURA_DO_ISOLADOR := 0.28
 # laço, volume (dB), até onde se ouve (m), tom
@@ -18,7 +18,7 @@ var _som: AudioStreamPlayer3D
 var _mastro: MeshInstance3D  # só de quem já existia sem energia
 
 static func precisa(tipo: String) -> bool:
-	return Obras.GIRAM.has(tipo) or Estrutura.ESTRUTURAS[tipo].has("fio")
+	return Obras.GIRAM.has(tipo) or Obras.ACENDEM.has(tipo) or Estrutura.ESTRUTURAS[tipo].has("fio")
 
 func _init(dona: Estrutura) -> void:
 	_dona = dona
@@ -55,29 +55,33 @@ func _init(dona: Estrutura) -> void:
 	elif dona.tipo == "gerador":
 		_fumaca = Fogo.de_motor(Vector3(0.75, 1.3, -0.3))
 		add_child(_fumaca)
+	if Obras.ACENDEM.has(dona.tipo):
 		_lampada = MeshInstance3D.new()
-		_lampada.mesh = Obras.lampada(&"gerador")
+		_lampada.mesh = Obras.lampada(StringName(dona.tipo))
+		_lampada.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_lampada)
+	if dona.tipo == "gerador":
 		var luz := OmniLight3D.new()
 		luz.light_color = Color("#ffd98a")
 		luz.light_energy = 0.8
 		luz.omni_range = 5.0
 		luz.position = Vector3(0.43, 1.75, 0)
 		_lampada.add_child(luz)
-		add_child(_lampada)
 
 func _process(dt: float) -> void:
 	var trabalha := Jogo.fabrica != null and Jogo.fabrica.trabalhando(_dona)
 	if _mastro != null:
 		_mastro.visible = Jogo.fabrica != null and Jogo.fabrica.energia.tem_fio(_dona) or Jogo.jogador != null and Jogo.jogador.mao() == Fiacao.FIO
 	if _dona.fogo != null:
-		_dona.fogo.avivar(trabalha, dt)
+		_dona.fogo.acender(trabalha)
+	if _lampada != null:
+		_lampada.visible = trabalha
 	if _gira == null:
 		return
 	if _po != null:
 		_po.emitting = trabalha
 	if _fumaca != null:
 		_fumaca.soltar_fumaca(trabalha)
-		_lampada.visible = trabalha
 	_embalo = move_toward(_embalo, 1.0 if trabalha else 0.0, dt * 0.8)
 	if _som != null:  # pega embalo e perde junto com o que gira
 		_som.stream_paused = _embalo <= 0

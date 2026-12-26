@@ -37,7 +37,10 @@
     },
     "segundos": 2.5
   },
-  "fornalha_auto_segundos": 4,
+  "fundir_segundos": {
+    "fornalha": 4,
+    "fornalha_eletrica": 2
+  },
   "raio_energia_poc": 8,
   "dia_segundos": 240
 }

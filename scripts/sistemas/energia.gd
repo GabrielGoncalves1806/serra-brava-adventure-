@@ -12,8 +12,9 @@ var _molhadas: Dictionary = {} # célula de calha e canteiro com água
 
 # "" = pode.
 func pode_ligar(a: Estrutura, b: Estrutura) -> String:
-	if not a.dados().has("fio") or not b.dados().has("fio"):
-		return "Aí não tem onde prender o fio"
+	for e: Estrutura in [a, b]:
+		if not e.dados().has("fio"):
+			return e.dados().get("sem_fio", "Aí não tem onde prender o fio")
 	if a == b:
 		return "Prenda a outra ponta em outro lugar"
 	if a.ponta().distance_to(b.ponta()) > ALCANCE:

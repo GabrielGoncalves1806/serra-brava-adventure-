@@ -1,7 +1,7 @@
 extends RefCounted
 class_name Craft
 
-const ESTACOES := {"fire": "uma fogueira", "furn": "uma fornalha", "workshop": "uma oficina", "mason": "uma mesa de pedreiro"}
+const ESTACOES := {"fire": "uma fogueira", "workshop": "uma oficina", "mason": "uma mesa de pedreiro"}
 
 # Receitas liberadas. estacao "" = todas; com estação, só as dela.
 static func visiveis(concluidos: Array, estacao: StringName) -> Array:
@@ -29,6 +29,8 @@ static func motivo(receita: Dictionary, inv: Inventario, estacoes_perto: Array) 
 	if Dados.item(saida).has("tool") and inv.contar(saida) > 0:
 		return "Você já tem"
 	var estacao: String = receita["estacao"]
+	if estacao == "furn":
+		return "Se faz na fornalha"
 	if estacao != "" and not estacoes_perto.has(StringName(estacao)):
 		return "Precisa de %s perto" % ESTACOES[estacao]
 	if receita["exige"] != null and inv.contar(StringName(receita["exige"])) < 1:

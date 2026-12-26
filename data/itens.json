@@ -9,7 +9,16 @@
     "n": "Pedra"
   },
   "madeira": {
-    "n": "Madeira"
+    "n": "Madeira",
+    "queima": 1
+  },
+  "carvao": {
+    "n": "Carvão vegetal",
+    "queima": 4
+  },
+  "carvao_pedra": {
+    "n": "Carvão de pedra",
+    "queima": 6
   },
   "terra": {
     "n": "Terra",
@@ -134,6 +143,10 @@
   },
   "fornalha": {
     "n": "Fornalha",
+    "place": 1
+  },
+  "fornalha_eletrica": {
+    "n": "Fornalha elétrica",
     "place": 1
   },
   "estanho": {

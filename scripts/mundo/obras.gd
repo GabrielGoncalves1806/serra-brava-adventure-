@@ -20,8 +20,8 @@ const GIRAM := {
 	"gerador": [["eixo", "polia"], Vector3(0.02, 0.42, 0), Vector3.RIGHT, 2.0],
 }
 
-# Peças do primeiro GLB que só aparecem com ela trabalhando.
-const ACENDEM := {"gerador": ["lampada"]}
+# Peças do primeiro GLB que só aparecem com ela trabalhando (o começo do nome).
+const ACENDEM := {"gerador": ["lampada"], "fornalha": ["brasas", "lingua"], "fornalha_eletrica": ["resistencia", "lampada"]}
 const TERRA_MOLHADA := {"terra_escura": "#33200f", "terra_solta": "#472c1a", "terra_clara": "#593a24"}
 
 static var _prontas: Dictionary = {}
@@ -40,21 +40,21 @@ static func obra(id: StringName) -> ArrayMesh:
 	return _prontas[chave]
 
 static func _partes_da_obra(id: StringName) -> Array:
-	return OBRAS[String(id)].map(func(p: Array) -> Array:
+	return OBRAS.get(String(id), [[String(id), Vector3.ONE, Vector3.ZERO]]).map(func(p: Array) -> Array:
 		return [p[0], Transform3D(Basis(Vector3.UP, deg_to_rad(p[3] if p.size() > 3 else 0.0)) * Basis.from_scale(p[1]), p[2]), {}])
 
 # A obra sem a peça que gira, e só ela: {malha, pivo, eixo, voltas}.
 static func fixa(id: StringName) -> ArrayMesh:
-	if not GIRAM.has(String(id)):
+	if not GIRAM.has(String(id)) and not ACENDEM.has(String(id)):
 		return obra(id)
 	var chave := "fixa " + id
 	if not _prontas.has(chave):
 		var pecas := _partes_da_obra(id)
-		var solta: Array = GIRAM[String(id)][0] + ACENDEM.get(String(id), [])
-		if solta.is_empty():
+		var solta: Array = GIRAM.get(String(id), [[]])[0]
+		if solta.is_empty() and not ACENDEM.has(String(id)):
 			pecas.remove_at(0)
 		else:
-			pecas[0].append(func(peca: String) -> bool: return not solta.has(peca))
+			pecas[0].append(func(peca: String) -> bool: return not solta.has(peca) and not _acende(id, peca))
 		_prontas[chave] = Modelos._juntar(pecas)
 	return _prontas[chave]
 
@@ -66,11 +66,14 @@ static func mastro(com_escora: bool) -> ArrayMesh:
 		_prontas["mastro liso"] = Modelos._juntar([["mastro", Transform3D(), {}, func(peca: String) -> bool: return peca != "escora"]])
 	return _prontas["mastro liso"]
 
+static func _acende(id: StringName, peca: String) -> bool:
+	return ACENDEM.get(String(id), []).any(func(comeco: String) -> bool: return peca.begins_with(comeco))
+
 static func lampada(id: StringName) -> ArrayMesh:
 	var chave := "lampada " + id
 	if not _prontas.has(chave):
 		var parte: Array = _partes_da_obra(id)[0]
-		_prontas[chave] = Modelos._juntar([[parte[0], parte[1], {}, func(peca: String) -> bool: return ACENDEM[String(id)].has(peca)]])
+		_prontas[chave] = Modelos._juntar([[parte[0], parte[1], {}, func(peca: String) -> bool: return _acende(id, peca)]])
 	return _prontas[chave]
 
 static func girante(id: StringName) -> Dictionary:

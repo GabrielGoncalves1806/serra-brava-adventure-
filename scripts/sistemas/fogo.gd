@@ -7,7 +7,7 @@ static var sombra := true  # tocha e lampião presos fazem sombra? No celular fr
 var _luz := OmniLight3D.new()
 var _forca := 1.0
 var _treme := 1.0  # 0 = luz parada, de cristal
-var _vivo := 1.0  # a fornalha ligada queima mais forte
+var _aceso := true
 
 static func da_fogueira() -> Fogo:
 	var f := Fogo.new()
@@ -25,11 +25,18 @@ static func da_fogueira() -> Fogo:
 	f.add_child(Sons.laco("fogo", 0.0, 18.0))
 	return f
 
-static func da_fornalha() -> Fogo:
+# Nasce apagada. A luz nunca faz sombra: no celular fraco, uma fila delas pesaria demais.
+static func da_fornalha(eletrica: bool) -> Fogo:
 	var f := Fogo.new()
-	f._acender(Vector3(0, 0.45, 0.75), 0.7, 3.0)
-	f._fumaca(Vector3(0, 1.45, -0.06))
-	f.add_child(Sons.laco("fogo", -6.0, 14.0))
+	f._acender(Vector3(0, 0.45, 0.75), 1.5, 4.0)
+	f._sumir_de_longe()
+	if eletrica:
+		f._luz.light_color = Color("#ff8040")
+		f._treme = 0.0
+	else:
+		f._fumaca(Vector3(0, 1.45, -0.06))
+		f.add_child(Sons.laco("fogo", -6.0, 14.0))
+	f.acender(false)
 	return f
 
 # Tocha e lampião colocados. Só os de perto fazem sombra, e os de longe apagam: dá pra encher a caverna deles.
@@ -43,11 +50,14 @@ static func de_parede(tipo: String) -> Fogo:
 		f._acender(Vector3(0, 0.75, 0), 1.7, 9.5)
 	f.add_to_group("preso")
 	f.ajustar_sombra()
-	f._luz.distance_fade_enabled = true
-	f._luz.distance_fade_begin = 30.0
-	f._luz.distance_fade_length = 10.0
+	f._sumir_de_longe()
 	f._luz.distance_fade_shadow = 12.0
 	return f
+
+func _sumir_de_longe() -> void:
+	_luz.distance_fade_enabled = true
+	_luz.distance_fade_begin = 30.0
+	_luz.distance_fade_length = 10.0
 
 func ajustar_sombra() -> void:
 	_luz.shadow_enabled = sombra
@@ -88,11 +98,28 @@ func _acender(onde: Vector3, forca: float, alcance: float) -> void:
 	_luz.omni_range = alcance
 	add_child(_luz)
 
-func avivar(forte: bool, dt: float) -> void:
-	_vivo = move_toward(_vivo, 2.4 if forte else 1.0, dt * 1.5)
+func acender(sim: bool) -> void:
+	if _aceso != sim:
+		_aceso = sim
+		_mostrar()
+
+# O laço de som começa a tocar quando entra na cena, mesmo com ela apagada.
+func _ready() -> void:
+	_mostrar()
+
+func _mostrar() -> void:
+	_luz.visible = _aceso
+	for no in get_children():
+		if no is CPUParticles3D:
+			no.emitting = _aceso
+		elif no is AudioStreamPlayer3D and no.is_inside_tree():
+			if not _aceso:
+				no.stop()
+			elif not no.playing:
+				no.play(randf() * no.stream.get_length())
 
 func _process(_dt: float) -> void:
-	_luz.light_energy = _forca * _vivo * (1.0 + _treme * (0.2 * sin(Jogo.tempo * 11.0) + 0.1 * sin(Jogo.tempo * 23.0)))
+	_luz.light_energy = _forca * (1.0 + _treme * (0.2 * sin(Jogo.tempo * 11.0) + 0.1 * sin(Jogo.tempo * 23.0)))
 
 func _faisca(onde: Vector3) -> void:
 	var p := _particulas(onde, 9, 1.2, BoxMesh.new(), [[0.0, 1.0], [1.0, 0.0]])

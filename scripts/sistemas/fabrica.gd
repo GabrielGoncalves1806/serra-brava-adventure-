@@ -59,9 +59,9 @@ func passo(dt: float) -> void:
 		if e != null and e.cultura != "" and e.crescimento() < 1.0:
 			e.plantado_em -= (IRRIGADA - 1.0) * dt
 
-# Quem dá energia não precisa receber.
+# Quem dá energia não precisa receber, nem a fornalha a lenha.
 func _pode_andar(e: Estrutura) -> bool:
-	return e.dados().has("fonte") or energia.energizado(e)
+	return not e.dados().has("usa") or energia.energizado(e)
 
 # Por que a máquina está parada; "" = trabalhando.
 func motivo(e: Estrutura) -> String:
@@ -73,8 +73,11 @@ func _contar(m: Maquina) -> void:
 		Eventos.automatizou.emit("serrou")
 		if m.pela_esteira:
 			Eventos.automatizou.emit("serrou_sozinha")
-	elif m.tipo == "fornalha":
-		Eventos.automatizou.emit("fundiu_sozinha")
+	elif m.tipo in Maquina.FORNALHAS:
+		for id: String in m.fez:
+			Eventos.automatizou.emit("fabricou:" + id)
+		if m.tipo == "fornalha_eletrica" and not m.fez.has("carvao"):
+			Eventos.automatizou.emit("fundiu_sozinha")
 
 func _levar(c: Vector3i, e: Esteira, dt: float) -> void:
 	e.avancar(dt)
