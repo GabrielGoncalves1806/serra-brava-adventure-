@@ -6,11 +6,13 @@ const DUREZAS := {"pick": {"pedra": &"pedra", "carvao": &"carvao_pedra", "cobre"
 const NOME_DA_DUREZA := {"arvore": "Árvore"}  # as outras se chamam como o que soltam
 const ARMAS := ["sword", "spear"]
 
-# O que se compara com o quê: "arma", "pick", "axe", "shield", "casaco", ou "" pra quem não tem número.
+# O que se compara com o quê: "arma", "pick", "axe", "shield", "casaco", "luz", ou "" pra quem não tem número.
 static func tipo(id: StringName) -> String:
 	var tool: String = Dados.item(id).get("tool", "")
 	if tool in ARMAS:
 		return "arma"
+	if Fogo.ALCANCE.has(id):
+		return "luz"
 	return "casaco" if id == &"casaco" else (tool if tool in ["pick", "axe", "shield"] else "")
 
 # O degrau dela entre as do mesmo tipo; 0 = não tem degrau (lança, enxada, material).
@@ -39,6 +41,10 @@ static func numeros(id: StringName) -> Array[Dictionary]:
 		"casaco":
 			lista.append({"nome": "Frio", "valor": 1.0, "texto": "segura todo", "menor": false})
 			lista.append({"nome": "Golpe", "valor": 0.0, "texto": "não segura", "menor": false})
+		"luz":
+			lista.append(_um("Luz na mão", Fogo.ALCANCE[id], " m"))
+			if Inventario.lugar_de(id) == Inventario.CINTURA:
+				lista.append(_um("Na cintura", Fogo.NA_CINTURA, " m"))
 	return lista
 
 static func _um(nome: String, valor: float, unidade := "") -> Dictionary:
@@ -68,7 +74,7 @@ static func em_uso(id: StringName, quem: Jogador) -> StringName:
 	return usa if usa != id else &""
 
 static func _forca(id: StringName) -> float:
-	return Dados.item(id).get("dano", 0.0) + Dados.item(id).get("segura", 0.0)
+	return Dados.item(id).get("dano", 0.0) + Dados.item(id).get("segura", 0.0) + Fogo.ALCANCE.get(id, 0.0)
 
 # 1 = melhor que o outro, -1 = pior, 0 = igual ou não dá pra comparar.
 static func compara(n: Dictionary, outro: StringName) -> int:

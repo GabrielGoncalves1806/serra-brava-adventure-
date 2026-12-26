@@ -125,7 +125,7 @@ static func numero(n: Dictionary, usa: StringName, letra: int, lado: int, em_col
 
 # Tudo numa linha só, pro cartão da Oficina, a ficha da jornada e o alto do baú no dedo. null = item sem número.
 static func tira(id: StringName, jogador: Jogador, letra := 15) -> Control:
-	if Ficha.tipo(id) in ["", "casaco"]:
+	if Ficha.tipo(id) in ["", "casaco", "luz"]:
 		return null
 	var usa := Ficha.em_uso(id, jogador)
 	var linha := HFlowContainer.new()

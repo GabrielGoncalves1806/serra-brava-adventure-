@@ -22,6 +22,8 @@ func olhar() -> void:
 	var p := j.corpo.position
 	if j.vestido():
 		_fez("vestiu:casaco")
+	if j.lampiao.tem():
+		_fez("vestiu:lampiao")
 	if Jogo.mundo.fundo(p + Vector3.UP) >= DENTRO:
 		_fez("entrou:caverna")
 	var ilha := Ilhas.em(p)

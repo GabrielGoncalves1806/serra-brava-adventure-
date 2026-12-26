@@ -16,6 +16,7 @@ func _ready() -> void:
 	await _gravar("ui_serra", _serra(), DE_LADO)
 	await _gravar("ui_mapa", _mapa(), Vector3(0.0, 0.0, 1.0))
 	await _gravar("ui_aparo", _aparo(), Vector3(0.0, 0.0, 1.0))
+	await _gravar("ui_cintura", _cintura(), Vector3(0.0, 0.1, 1.0))
 	print("Ícones da árvore gravados")
 	get_tree().quit()
 
@@ -93,3 +94,23 @@ func _aparo() -> ArrayMesh:
 			var ponta: Vector2 = Vector2.from_angle(a) * float(par[0]) * (1.0 if k % 2 == 0 else 0.62)
 			_placa(m, [Vector2.ZERO, Vector2.from_angle(a - 0.38) * par[1], ponta, Vector2.from_angle(a + 0.38) * par[1]], 0.1 + (1.3 - par[0]), par[2])
 	return m.fechar()
+
+# O lampião pendurado no cinto.
+func _cintura() -> ArrayMesh:
+	var m := Malha.new()
+	_placa(m, [Vector2(-0.34, 0.44), Vector2(0.34, 0.44), Vector2(0.34, 0.62), Vector2(-0.34, 0.62)], 0.0, Color("#4a3324"))
+	_placa(m, [Vector2(-0.34, 0.585), Vector2(0.34, 0.585), Vector2(0.34, 0.605), Vector2(-0.34, 0.605)], 0.01, Color("#7a5a3c"))
+	_placa(m, [Vector2(-0.27, 0.41), Vector2(-0.08, 0.41), Vector2(-0.08, 0.65), Vector2(-0.27, 0.65)], 0.02, Color("#e0b04c"))
+	_placa(m, [Vector2(-0.225, 0.46), Vector2(-0.125, 0.46), Vector2(-0.125, 0.6), Vector2(-0.225, 0.6)], 0.03, Color("#4a3324"))
+	_placa(m, [Vector2(0.095, 0.4), Vector2(0.165, 0.4), Vector2(0.165, 0.66), Vector2(0.095, 0.66)], 0.03, Color("#8b5f3a"))
+	var pronta := m.fechar()
+	var lampiao := Modelos.item(&"lampiao")
+	for s in lampiao.get_surface_count():
+		var arr := lampiao.surface_get_arrays(s)
+		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		for i in v.size():
+			v[i] += Vector3(0.13, -0.06, 0.18)
+		arr[Mesh.ARRAY_VERTEX] = v
+		pronta.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		pronta.surface_set_material(pronta.get_surface_count() - 1, lampiao.surface_get_material(s))
+	return pronta

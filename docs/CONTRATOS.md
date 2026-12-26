@@ -324,14 +324,14 @@ Nível = `tier` da ferramenta certa (`ferramenta(dureza)`: machado na árvore, p
 Quem mostra a resistência: `Rachadura` (`jogador/rachadura.gd`), no bloco de `Acoes.rachando()`, por `rachado()` (0 a 1); `Sons.golpe(tipo, onde, quebrou, golpes, ja_foi)`, mais grave no que aguenta muito e com um estalo no penúltimo golpe; `Lascas.faisca` e o som `resvala` quando a ferramenta não dá conta.
 ## Ficha (`itens/ficha.gd`, tudo estático) e FichaDoItem (`ui/ficha_do_item.gd`); `tests/test_ficha.gd` segura
 Os números de um item pra quem joga. `Ficha` só lê: `Regua`, `Acoes`, `Golpe.por_segundo` e `data/itens.json`. Número que o jogo não usa não entra.
-    static func tipo(id) -> String                       # "arma", "pick", "axe", "shield", "casaco" ou "": o que se compara com o quê
+    static func tipo(id) -> String                       # "arma", "pick", "axe", "shield", "casaco", "luz" ou "": o que se compara com o quê
     static func numeros(id) -> Array[Dictionary]         # {nome, texto, valor, menor, icone}; menor = quanto menos, melhor; valor INF = não dá
     static func em_uso(id, quem: Jogador) -> StringName  # com o que se compara: o da mão ou do braço; senão, o melhor do tipo que ele carrega
     static func compara(n: Dictionary, outro: StringName) -> int   # 1 melhor, -1 pior, 0 igual
     static func serve(id) -> String
 `FichaDoItem.new(jogador)` numa tela (CanvasLayer) segue o cursor em cima de qualquer `Slot` que pega item; no dedo, cobre `sobre` enquanto há item preso. `FichaDoItem.tira(id, jogador, letra)` é a mesma coisa numa linha, pra pôr em qualquer lugar; null = item sem número.
 `Ficha.nivel(id)` é o degrau (`tier`), 0 pra quem não tem. `MarcaDeNivel.por(desenho, id)` põe a plaquinha no canto de um `TextureRect`; `MarcaDeNivel.tracar(em, onde, n)` é pra quem desenha na mão. Desenho de item em tela nova chama uma das duas.
-Tipo novo (armadura, arco, lanterna na cintura) = um caso em `tipo()` e outro em `numeros()`, e a parte do `test_ficha.gd` que prova o número no jogo. Nome curto: no dedo, a linha inteira tem 240 pontos.
+Tipo novo (armadura, arco) = um caso em `tipo()` e outro em `numeros()`, e a parte do `test_ficha.gd` que prova o número no jogo. Nome curto: no dedo, a linha inteira tem 240 pontos.
 ## Rolamento (`jogador/rolamento.gd`, RefCounted), em `Jogador.rolamento`
 O desvio: um aperto, uns 3 m em `DURA` (0,5 s) pra onde se anda, ou pra trás. Custa `CUSTO` (4,5) de fôlego.
     var p: float                  # 0 a 1; 1 = acabou
@@ -460,7 +460,7 @@ A `Jornada` (`ui/jornada.gd`) tem as `AbasDaJornada` (`ui/abas_da_jornada.gd`, u
 
 Partida de antes da árvore (sem `concluidos` no save): `Passado.lembrar` (`sistemas/passado.gd`) diz o que ela já fez pelo que tem, vestiu, construiu e viu; nada disso comemora nem dá recompensa. Nó novo com condição que a partida já cumpriu também abre feito, em silêncio.
 
-Quem faz a coisa acontecer emite `Eventos.fez`: `matou:<espécie>`, `venceu` (bicho que briga), `defendeu`, `aparou`, `dormiu`, `navegou`, `marcou`, `descobriu` (quadras do mapa), `colheu`, `plantou_muda`, `cresceu_muda`, `ergueu` (bloco). `Pegadas` (`sistemas/pegadas.gd`) emite `chegou:<ilha>`, `chegou:baia`, `entrou:caverna` e `vestiu:casaco`. Nunca ao abrir uma partida.
+Quem faz a coisa acontecer emite `Eventos.fez`: `matou:<espécie>`, `venceu` (bicho que briga), `defendeu`, `aparou`, `dormiu`, `navegou`, `marcou`, `descobriu` (quadras do mapa), `colheu`, `plantou_muda`, `cresceu_muda`, `ergueu` (bloco). `Pegadas` (`sistemas/pegadas.gd`) emite `chegou:<ilha>`, `chegou:baia`, `entrou:caverna` `vestiu:casaco` e `vestiu:lampiao`. Nunca ao abrir uma partida.
 
 ## Descobertas (`itens/descobertas.gd`, Node)
 As receitas que a pessoa conhece, em `Jogo.receitas` (id -> true). Cada uma aparece, com um aviso curto, quando ela já teve na mochila tudo o que está no `custo` e a mesa da `estacao`. O que se aprendeu não se esquece.
