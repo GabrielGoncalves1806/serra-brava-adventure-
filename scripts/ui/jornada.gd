@@ -1,21 +1,41 @@
-extends ScrollContainer
+extends Control
 class_name Jornada
-# Aba da mochila com todos os objetivos, por era. A tecla da jornada abre direto nela.
+# Aba da mochila com a árvore de caminhos. A tecla da jornada abre direto nela.
 
 const AMARELO := Color("#ffd166")
 const VERDE := Color("#7bd88f")
 const ABA := 2
+const TAMANHO := Vector2(1160, 680)  # da mochila, no PC, com esta aba aberta
 
+var arvore := Arvore.new()
+var ficha := FichaDoNo.new()
 var _mochila: Mochila
-var _lista := VBoxContainer.new()
+var _botoes := HBoxContainer.new()
 
 func montar(dona: Mochila) -> void:
 	_mochila = dona
 	name = "Jornada"
-	horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_lista.add_theme_constant_override("separation", 8)
-	add_child(_lista)
+	arvore.set_anchors_preset(Control.PRESET_FULL_RECT)
+	arvore.tocou.connect(_mostrar)
+	add_child(arvore)
+	_botoes.add_theme_constant_override("separation", 8)
+	_botoes.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_botoes.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_botoes.offset_left = 10
+	_botoes.offset_bottom = -10
+	for par: Array in [["O de agora", _ao_de_agora], ["-", func() -> void: arvore.aproximar(1.0 / TelaMapa.PASSO)], ["+", func() -> void: arvore.aproximar(TelaMapa.PASSO)]]:
+		var b := Button.new()
+		b.text = par[0]
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(44, 40)
+		b.pressed.connect(par[1])
+		_botoes.add_child(Tamanhos.botao(b))
+	add_child(_botoes)
+	ficha.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
+	ficha.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	ficha.offset_left = -FichaDoNo.largura()
+	ficha.fechou.connect(_mostrar.bind(""))
+	add_child(ficha)
 
 # Escuta mesmo escondida.
 func _input(event: InputEvent) -> void:
@@ -31,40 +51,24 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 
-func atualizar() -> void:
-	for c in _lista.get_children():
-		_lista.remove_child(c)
-		c.queue_free()
-	var atual: Dictionary = Jogo.progressao.atual()
-	for ramo: String in Caminhos.RAMOS:
-		if not Caminhos.ramo_a_vista(ramo, Jogo.concluidos):
-			continue
-		_lista.add_child(texto(Caminhos.RAMOS[ramo]["nome"], Tamanhos.letra(19), Caminhos.RAMOS[ramo]["cor"]))
-		for o: Dictionary in Caminhos.do_ramo(ramo):
-			_lista.add_child(_cartao(o, o == atual))
+# A mochila abriu: mostra o nó de agora, no meio.
+func abrir() -> void:
+	_ao_de_agora()
 
-func _cartao(o: Dictionary, e_atual: bool) -> Control:
-	var concluido := Jogo.concluidos.has(o["id"])
-	var painel := PanelContainer.new()
-	painel.mouse_filter = Control.MOUSE_FILTER_PASS  # o arrasto do dedo passa pra lista
-	painel.add_theme_stylebox_override("panel", caixa(e_atual))
-	var coluna := VBoxContainer.new()
-	painel.add_child(coluna)
-	var topo := HBoxContainer.new()
-	var nome := texto(o["nome"], Tamanhos.letra(17), VERDE if concluido else Color.WHITE)
-	nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	topo.add_child(nome)
-	var feitos := range(o["passos"].size()).filter(func(i: int) -> bool: return Jogo.progressao.passo_feito(o["id"], i)).size()
-	var conta := texto("%d de %d" % [feitos, o["passos"].size()], Tamanhos.letra(14), Color(1, 1, 1, 0.6))
-	conta.size_flags_horizontal = Control.SIZE_SHRINK_END
-	conta.autowrap_mode = TextServer.AUTOWRAP_OFF
-	topo.add_child(conta)
-	coluna.add_child(topo)
-	if not concluido:
-		coluna.add_child(texto(o["desc"], Tamanhos.letra(14), Color(1, 1, 1, 0.65)))
-		for i in o["passos"].size():
-			coluna.add_child(passo(o["passos"][i], Jogo.progressao.passo_feito(o["id"], i), Tamanhos.letra(15)))
-	return painel
+func atualizar() -> void:
+	ficha.abrir(ficha.id)
+	arvore.queue_redraw()
+
+func _ao_de_agora() -> void:
+	var id: String = Jogo.progressao.atual()["id"]
+	_mostrar(id)
+	arvore.ir_pra(id)
+
+func _mostrar(id: String) -> void:
+	arvore.escolhido = id
+	arvore.tapado = FichaDoNo.largura() if id != "" else 0.0
+	ficha.abrir(id)
+	arvore.queue_redraw()
 
 static func texto(oque: String, tamanho: int, cor: Color) -> Label:
 	var l := Label.new()
@@ -95,23 +99,41 @@ static func passo(oque: String, feito: bool, letra := 15) -> Control:
 	linha.add_child(texto(oque, letra, Color(1, 1, 1, 0.5) if feito else Color.WHITE))
 	return linha
 
-static func icones(receitas: Array, titulo: String, lado := 30) -> Control:
-	var linha := HBoxContainer.new()
+# Os materiais que faltam pro passo de agora, com quanto já se tem: "3/6". null = o passo não se faz com material.
+static func materiais(n: Dictionary, lado: int, letra: int) -> Control:
+	var custo := Jogo.progressao.material_de_agora(n)
+	if custo.is_empty():
+		return null
+	var linha := HFlowContainer.new()
 	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var t := texto(titulo, 13 if lado == 30 else 18, Color(1, 1, 1, 0.6))
-	t.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	t.autowrap_mode = TextServer.AUTOWRAP_OFF
-	linha.add_child(t)
-	for id: String in receitas:
-		var i := TextureRect.new()
-		i.texture = Dados.icone(StringName(id))
-		i.tooltip_text = Dados.nome(StringName(id))
-		i.custom_minimum_size = Vector2(lado, lado)
-		i.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		i.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		i.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		linha.add_child(i)
+	linha.add_theme_constant_override("h_separation", 12)
+	for id: String in custo:
+		var tem := mini(Jogo.inventario.contar(StringName(id)), int(custo[id]))
+		linha.add_child(_item(id, "%d/%d" % [tem, custo[id]], lado, letra, VERDE if tem >= int(custo[id]) else Color.WHITE))
 	return linha
+
+static func premio(recompensa: Dictionary, lado: int, letra: int) -> Control:
+	var linha := HFlowContainer.new()
+	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	linha.add_theme_constant_override("h_separation", 12)
+	for id: String in recompensa:
+		linha.add_child(_item(id, "%d × %s" % [recompensa[id], Dados.nome(StringName(id)).to_lower()], lado, letra, Color.WHITE))
+	return linha
+
+static func _item(id: String, texto_dele: String, lado: int, letra: int, cor: Color) -> Control:
+	var par := HBoxContainer.new()
+	par.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	par.add_child(FichaDoNo._figura(id, lado))
+	var l := texto(texto_dele, letra, cor)
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	l.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	par.add_child(l)
+	return par
+
+# "Derrubar goblins, 2 de 3"
+static func com_conta(n: Dictionary, i: int) -> String:
+	var q := Jogo.progressao.quanto(n["id"], i)
+	return n["passos"][i] + ("" if q.y == 1 else ", %d de %d" % [q.x, q.y])
 
 static func caixa(destaque: bool) -> StyleBoxFlat:
 	return Estilo.placa(destaque)

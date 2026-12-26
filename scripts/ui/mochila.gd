@@ -6,6 +6,7 @@ signal quer_mapa  # o botão, pra quem não tem a tecla nem o minimapa
 
 const AJUDA := "Clique pega e larga · Direito divide · Shift+clique troca de lado · {barra} põe na barra"
 const AJUDA_TOQUE := "Toque pega e larga · Arrastar também vale · Jogar fora larga no chão"
+const TAMANHO := Vector2(800, 600)  # no PC
 const ABAS := [["mochila", "Mochila"], ["oficina", "Oficina"], ["jornada", "Jornada"], ["diario", "Diário"]]  # desenho e nome, na ordem
 
 var jogador: Jogador
@@ -53,7 +54,8 @@ func montar(dono: Jogador) -> void:
 	if Toque.usando:
 		_deitar(painel)
 	else:
-		painel.custom_minimum_size = Vector2(800, 600)
+		painel.custom_minimum_size = TAMANHO
+		abas.tab_changed.connect(func(i: int) -> void: painel.custom_minimum_size = Jornada.TAMANHO if i == Jornada.ABA else TAMANHO)  # a árvore precisa de lugar
 		var coluna := VBoxContainer.new()
 		painel.add_child(coluna)
 		coluna.add_child(_topo())
@@ -237,7 +239,7 @@ func abrir(estacao: StringName = &"") -> void:
 	visible = true
 	get_tree().set_group("so_jogando", "visible", false)
 	Jogo.pausar(true)
-	_jornada.atualizar()
+	_jornada.abrir()
 	_listar_paginas()
 	oficina.abrir(estacao)
 	_atualizar()

@@ -1,0 +1,95 @@
+extends "res://tools/icones.gd"
+# Os desenhos da árvore de caminhos que não são item: bicho, ilha, mapa. Grava assets/icones/ui_<nome>.png.
+# Precisa de janela: godot --path . res://tools/icones_da_arvore.tscn   (depois: godot --headless --path . --import)
+
+const DE_CIMA := Vector3(0.5, 0.85, 1.0)
+const PEDRA := Color("#a3a5ab")
+const PAPEL := Color("#ecd9ac")
+
+func _ready() -> void:
+	_montar()
+	for bicho: String in ["lobo", "goblin", "ogro"]:
+		await _gravar("ui_" + bicho, Modelos.partes(bicho)["cabeca"]["malha"], Vector3(0.55, 0.22, 1.0))
+	await _gravar("ui_ruina", Modelos.malha("coluna_quebrada"), DE_LADO)
+	await _gravar("ui_farol", _farol(), DE_LADO)
+	await _gravar("ui_ilha", _anel(), DE_CIMA)
+	await _gravar("ui_serra", _serra(), DE_LADO)
+	await _gravar("ui_mapa", _mapa(), Vector3(0.0, 0.0, 1.0))
+	await _gravar("ui_aparo", _aparo(), Vector3(0.0, 0.0, 1.0))
+	print("Ícones da árvore gravados")
+	get_tree().quit()
+
+# Um tronco de cone de `lados` faces.
+func _cone(m: Malha, onde: Vector3, baixo: float, cima: float, alto: float, cor: Color, lados := 9, topo := true) -> void:
+	for k in lados:
+		var a := Vector3.RIGHT.rotated(Vector3.UP, TAU * k / lados)
+		var b := Vector3.RIGHT.rotated(Vector3.UP, TAU * (k + 1) / lados)
+		var p: Array[Vector3] = [onde + a * baixo, onde + b * baixo, onde + a * cima + Vector3.UP * alto, onde + b * cima + Vector3.UP * alto]
+		m.triangulo(p[0], p[2], p[1], cor)
+		m.triangulo(p[1], p[2], p[3], cor)
+		if topo and cima > 0.0:
+			m.triangulo(p[2], onde + Vector3.UP * alto, p[3], cor)
+
+func _farol() -> ArrayMesh:
+	var m := Malha.new()
+	_cone(m, Vector3.ZERO, 1.25, 0.95, 0.35, PEDRA.darkened(0.25))
+	for k in 5:
+		var r := 0.62 - k * 0.055
+		_cone(m, Vector3(0, 0.35 + k * 0.48, 0), r, r - 0.055, 0.48, Color("#e2574a") if k % 2 == 0 else Color("#f3ece0"), 10)
+	_cone(m, Vector3(0, 2.75, 0), 0.52, 0.52, 0.1, Color("#5b4632"), 10)
+	_cone(m, Vector3(0, 2.85, 0), 0.3, 0.3, 0.42, Color("#ffe07a"), 8)
+	_cone(m, Vector3(0, 3.27, 0), 0.46, 0.0, 0.42, Color("#c9433a"), 10)
+	return m.fechar()
+
+# A Ilha Partida: um anel de pedra aberto de um lado, com a água dentro.
+func _anel() -> ArrayMesh:
+	var m := Malha.new()
+	_cone(m, Vector3(0, -0.12, 0), 1.55, 1.55, 0.1, Color("#3f93bd"), 20)
+	for k in 13:
+		var a := deg_to_rad(125.0 + k * 24.0)
+		var onde := Vector3(cos(a), 0, sin(a)) * 1.02
+		var alto: float = [0.5, 0.75, 1.05, 0.8, 0.6, 0.7, 0.95, 1.2, 0.9, 0.65, 0.8, 0.6, 0.45][k]
+		_cone(m, onde, 0.36, 0.16, alto, PEDRA if k % 2 == 0 else PEDRA.darkened(0.12), 6)
+		_cone(m, onde, 0.42, 0.34, 0.14, Color("#e3cf94"), 7)
+	for k in 2:
+		_cone(m, Vector3(-0.1, 0.0 + k * 0.26, -0.98 + 0.02 * k) + Vector3(0, 0.95, 0), 0.24 - k * 0.06, 0.0, 0.42, Color("#4f9a4a"), 7)
+	return m.fechar()
+
+func _serra() -> ArrayMesh:
+	var m := Malha.new()
+	_cone(m, Vector3(0, -0.14, 0), 1.9, 1.7, 0.2, Color("#6fae4d"), 14)
+	for d: Array in [[Vector3(-0.1, 0, -0.25), 1.05, 2.0], [Vector3(0.85, 0, 0.1), 0.72, 1.25], [Vector3(-0.95, 0, 0.2), 0.68, 1.1]]:
+		_cone(m, d[0], d[1], d[1] * 0.38, d[2] * 0.62, PEDRA.darkened(0.12), 7, false)
+		_cone(m, d[0] + Vector3.UP * d[2] * 0.62, d[1] * 0.38, 0.0, d[2] * 0.38, Color("#f2f7fb"), 7)
+	for x: Vector3 in [Vector3(0.25, 0.05, 1.15), Vector3(-0.45, 0.05, 1.2), Vector3(1.2, 0.05, 0.85)]:
+		_cone(m, x, 0.24, 0.0, 0.62, Color("#3c8a4b"), 7)
+	return m.fechar()
+
+func _placa(m: Malha, pontos: Array, z: float, cor: Color) -> void:
+	for k in range(1, pontos.size() - 1):
+		m.triangulo(Vector3(pontos[0].x, pontos[0].y, z), Vector3(pontos[k + 1].x, pontos[k + 1].y, z), Vector3(pontos[k].x, pontos[k].y, z), cor)
+
+func _mapa() -> ArrayMesh:
+	var m := Malha.new()
+	for k in 3:  # três dobras
+		var x := -1.5 + k
+		var sobe := 0.18 if k % 2 == 0 else -0.18
+		_placa(m, [Vector2(x, -1.05 - sobe / 2), Vector2(x + 1, -1.05 + sobe / 2), Vector2(x + 1, 1.05 + sobe / 2), Vector2(x, 1.05 - sobe / 2)], 0.0, PAPEL if k % 2 == 0 else PAPEL.darkened(0.16))
+	_placa(m, [Vector2(-1.1, -0.45), Vector2(-0.35, -0.7), Vector2(0.1, -0.3), Vector2(-0.2, 0.25), Vector2(-0.95, 0.2)], 0.02, Color("#7fb556"))
+	_placa(m, [Vector2(0.55, 0.35), Vector2(1.1, 0.2), Vector2(1.15, 0.65), Vector2(0.7, 0.75)], 0.02, Color("#7fb556"))
+	for par: Array in [[0.42, Color("#4a2016")], [0.32, Color("#ff5a4f")]]:
+		var r: float = par[0]
+		_placa(m, [Vector2(0.35, -0.1 - r), Vector2(0.35 + r, -0.1), Vector2(0.35, -0.1 + r), Vector2(0.35 - r, -0.1)], 0.04 + (0.42 - r), par[1])
+	return m.fechar()
+
+# O escudo com o clarão do aparo na frente.
+func _aparo() -> ArrayMesh:
+	var m := Malha.new()
+	_placa(m, [Vector2(-1.0, 0.95), Vector2(-1.0, -0.15), Vector2(-0.6, -0.85), Vector2(0.0, -1.25), Vector2(0.6, -0.85), Vector2(1.0, -0.15), Vector2(1.0, 0.95), Vector2(0.0, 1.2)], 0.0, Color("#6e4a2b"))
+	_placa(m, [Vector2(-0.8, 0.8), Vector2(-0.8, -0.1), Vector2(-0.48, -0.7), Vector2(0.0, -1.0), Vector2(0.48, -0.7), Vector2(0.8, -0.1), Vector2(0.8, 0.8), Vector2(0.0, 1.0)], 0.02, Color("#a87443"))
+	for par: Array in [[1.25, 0.42, Color("#ff9d2e")], [0.95, 0.3, Color("#ffe78a")], [0.42, 0.2, Color("#ffffff")]]:
+		for k in 8:
+			var a := TAU * k / 8.0
+			var ponta: Vector2 = Vector2.from_angle(a) * float(par[0]) * (1.0 if k % 2 == 0 else 0.62)
+			_placa(m, [Vector2.ZERO, Vector2.from_angle(a - 0.38) * par[1], ponta, Vector2.from_angle(a + 0.38) * par[1]], 0.1 + (1.3 - par[0]), par[2])
+	return m.fechar()

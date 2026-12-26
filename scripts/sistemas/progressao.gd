@@ -90,6 +90,21 @@ func passo_feito(id: String, n: int) -> bool:
 	var o := Caminhos.no(id)
 	return Jogo.concluidos.has(id) or not o.is_empty() and not Caminhos.repete(o) and feito(o["condicoes"][n])
 
+# O que a receita do primeiro passo por fazer gasta; {} = ele não se faz com material, ou a coisa já está na mochila.
+func material_de_agora(n: Dictionary) -> Dictionary:
+	for i in n["passos"].size():
+		if passo_feito(n["id"], i):
+			continue
+		var c: String = _alternativas(n["condicoes"][i])[0][0]
+		var id := c.get_slice(":", 1)
+		if not c.get_slice(":", 0) in ["fabricou", "construiu"] or Jogo.inventario.contar(StringName(id)) > 0:
+			return {}
+		for r: Dictionary in Dados.receitas_arr:
+			if r["saida"] == id:
+				return r["custo"]
+		return {}
+	return {}
+
 func vezes(id: String) -> int:
 	return _vezes.get(id, 0)
 
