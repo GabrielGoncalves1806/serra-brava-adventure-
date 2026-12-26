@@ -55,6 +55,15 @@ static func lista(de: String, lado: String) -> Array[StringName]:
 				ids.append(StringName(id))
 	return ids
 
+# Vira a elétrica e devolve o que ia queimar. O que estava fazendo continua: as receitas são as mesmas.
+func virar_eletrica() -> Dictionary:
+	var lenha := combustivel
+	tipo = "fornalha_eletrica"
+	_receitas = receitas(tipo)
+	combustivel = {}
+	resta = 0.0
+	return lenha
+
 func a_lenha() -> bool:
 	return tipo == "fornalha"
 

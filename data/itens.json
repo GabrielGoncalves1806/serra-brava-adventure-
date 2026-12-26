@@ -149,6 +149,9 @@
     "n": "Fornalha elétrica",
     "place": 1
   },
+  "kit_eletrico": {
+    "n": "Kit elétrico"
+  },
   "estanho": {
     "n": "Minério de estanho"
   },

@@ -37,6 +37,25 @@ func guardar(e: Estrutura, que: StringName, n: int, no_mouse := false, onde: Str
 func retirar(e: Estrutura, que: StringName, n: int, no_mouse := false, onde: StringName = &"") -> String:
 	return Pedidos.aplicar({"tipo": &"retirar", "quem": jogador, "item": jogador.mao(), "celula": e.celula, "que": que, "n": n, "no_mouse": no_mouse, "onde": onde}, _passar)
 
+# Gasta um kit elétrico da mochila e deixa a fornalha elétrica pra sempre.
+func melhorar(e: Estrutura) -> String:
+	return Pedidos.aplicar({"tipo": &"melhorar", "quem": jogador, "item": jogador.mao(), "celula": e.celula}, _eletrificar)
+
+func _eletrificar(pedido: Dictionary) -> String:
+	var e := Jogo.construcao.em(pedido["celula"])
+	var mochila: Inventario = pedido["quem"].inventario
+	if e.tipo != "fornalha":
+		return "Só a fornalha a lenha usa o kit"
+	if not mochila.remover(Estrutura.KIT, 1):
+		return "Falta o kit elétrico. Ele se faz na oficina mecânica"
+	var lenha := Jogo.fabrica.eletrificar(e)
+	for id: StringName in lenha:
+		var sobra := mochila.adicionar(id, lenha[id])
+		if sobra > 0:
+			Jogo.drops.soltar(id, sobra, e.position + Vector3.UP)
+	Sons.tocar("fabricar", e.position)
+	return ""
+
 # Clique num slot do baú. como: "clique", "direito", "pra_mochila" ou "pro_bau" (aí o slot é da mochila).
 func mexer_no_bau(e: Estrutura, slot: int, como: StringName) -> String:
 	return Pedidos.aplicar({"tipo": &"bau", "quem": jogador, "item": jogador.mao(), "celula": e.celula, "slot": slot, "como": como}, _passar)

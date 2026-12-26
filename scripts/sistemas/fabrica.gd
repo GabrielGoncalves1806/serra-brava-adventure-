@@ -136,6 +136,12 @@ func soltar(a: Estrutura, b: Estrutura) -> bool:
 func peca(e: Estrutura) -> RefCounted:
 	return _pecas.get(e.celula)
 
+# A fornalha a lenha vira elétrica, no mesmo lugar. Devolve o que estava no fogo dela.
+func eletrificar(e: Estrutura) -> Dictionary:
+	e.trocar_tipo("fornalha_eletrica")
+	_refazer = true
+	return (peca(e) as Maquina).virar_eletrica()
+
 func trabalhando(e: Estrutura) -> bool:
 	var p := peca(e)
 	return p.trabalhando if p is Maquina else energia.energizado(e) and _construcao.molhada(e)

@@ -8,6 +8,7 @@ var jogador: Jogador
 var mochila: Array[Slot] = []
 var dentro: Array[Slot] = []  # primeiro o que entra, depois o que sai
 var painel: PainelFornalha    # só com uma fornalha aberta
+var virar := Button.new()     # o kit elétrico, quando ele já existe pra essa pessoa
 var _estrutura: Estrutura
 var _ids: Array[StringName] = []  # item de cada slot de `dentro`
 var _visto: Array = []            # o que a tela está mostrando, pra só refazer quando muda
@@ -35,6 +36,10 @@ func montar(dono: Jogador) -> void:
 	_titulo.add_theme_color_override("font_color", Estilo.OURO)
 	_titulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	topo.add_child(_titulo)
+	virar.text = "Virar elétrica"
+	virar.focus_mode = Control.FOCUS_NONE
+	virar.pressed.connect(_eletrificar)
+	topo.add_child(Tamanhos.botao(virar, 170.0))
 	var sair := Button.new()
 	sair.text = "Fechar"
 	sair.focus_mode = Control.FOCUS_NONE
@@ -94,10 +99,18 @@ func abrir(e: Estrutura) -> void:
 				seta.add_theme_font_size_override("font_size", 34)
 				_miolo.add_child(seta)
 			_montar_lado("Sai", sai)
+	virar.visible = e.tipo == "fornalha" and (Craft.visiveis(Jogo.concluidos, &"").has("kit_eletrico") or jogador.inventario.contar(Estrutura.KIT) > 0)
 	visible = true
 	get_tree().set_group("so_jogando", "visible", false)
 	Jogo.pausar(true)
 	_atualizar()
+
+func _eletrificar() -> void:
+	var problema := jogador.interacao.melhorar(_estrutura)
+	if problema == "":
+		abrir(_estrutura)
+	else:
+		_avisar(problema)
 
 func _montar_lado(titulo: String, ids: Array[StringName]) -> void:
 	var coluna := VBoxContainer.new()

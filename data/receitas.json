@@ -492,6 +492,20 @@
     "desc": "Segura o fio no alto, pra levar a energia longe"
   },
   {
+    "id": "kit_eletrico",
+    "saida": "kit_eletrico",
+    "qtd": 1,
+    "custo": {
+      "fio_cobre": 3,
+      "lingote_ferro": 2,
+      "bronze": 1
+    },
+    "estacao": "workshop",
+    "requer_objetivo": "obj_07",
+    "exige": null,
+    "desc": "Com ele na mão, use a fornalha: ela vira elétrica pra sempre. Pede fio em vez de lenha e funde duas vezes mais rápido"
+  },
+  {
     "id": "serraria",
     "saida": "serraria",
     "qtd": 1,

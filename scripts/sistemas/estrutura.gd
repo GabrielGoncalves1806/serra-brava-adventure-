@@ -47,6 +47,7 @@ const ESTRUTURAS := {
 var giro := 0  # quartos de volta
 var fogo: Fogo
 var _malha := MeshInstance3D.new()
+const KIT := &"kit_eletrico"
 const PES_POR_FILEIRA := {"cenoura": 3, "batata": 2, "milho": 2}
 const MEIO_CRESCIDA := 0.4
 var cultura := ""  # "" = canteiro vazio
@@ -116,6 +117,18 @@ func _visual() -> void:
 		fogo = Fogo.da_fornalha(tipo == "fornalha_eletrica")
 		_malha.add_child(fogo)  # gira junto, com a boca
 
+# Troca de tipo sem sair do lugar.
+func trocar_tipo(novo: String) -> void:
+	tipo = novo
+	for c in get_children():
+		remove_child(c)
+		c.queue_free()
+	_malha = MeshInstance3D.new()
+	_visual()
+	for nota: String in ["celula", "camada"]:  # o desenho novo ainda não sabe se está em caverna
+		remove_meta(nota)
+	_mundo.sombrear(self, position)
+
 # Cerca estica a trave pra cada vizinha.
 func ligar_cerca(vizinhas: Array) -> void:
 	_malha.rotation.y = 0.0
@@ -154,6 +167,8 @@ func texto_acao() -> String:
 		return "Pegar " + String(dados()["nome"])
 	if dados().has("estacao"):
 		return "Usar " + String(dados()["nome"])
+	if tipo == "fornalha" and Jogo.jogador != null and Jogo.jogador.mao() == KIT:
+		return "Instalar o kit elétrico"
 	return "Abrir " + String(dados()["nome"]) if dados().has("peca") else ""
 
 func interagir(quem: Node = null) -> void:
@@ -168,6 +183,9 @@ func interagir(quem: Node = null) -> void:
 		return
 	if dados().has("parede"):
 		_recolher(quem as Jogador if quem != null else Jogo.jogador)
+		return
+	if tipo == "fornalha" and quem is Jogador and (quem as Jogador).mao() == KIT:
+		(quem as Jogador).interacao.melhorar(self)
 		return
 	if quem != null and quem != Jogo.jogador:
 		return
