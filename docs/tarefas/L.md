@@ -1586,3 +1586,15 @@ Fazer:
 - Solta 2 fios de teia. Duas teias e um cipó dão um curativo, que cura 30 e não precisa de fogo.
 Pronto quando: os testes passam, com quem reage em 0,4 s escapando sempre e quem não reage levando.
 Não fazer: decidir onde ela nasce (L117), quest.
+
+## L117 Onde a aranha mora: sempre nas mesmas árvores da mata
+Ler: CONTRATOS §Ilhas, §Animal, §Aranha.
+Teste: `tests/test_tocaias.gd`
+Pode mexer: `scripts/sistemas/tocaias.gd`, `scripts/sistemas/tocaias.gd.uid`, `tests/test_tocaias.gd.uid`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/aranha.gd`, `scripts/mundo/ilhas.gd`, `scripts/nucleo/principal.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Em toda ilha que tem mata, umas poucas árvores têm aranha, sempre as mesmas naquela ilha, espalhadas: dá pra aprender quais são, e desviar.
+- Ela já está lá quando se chega, fora da vista. Até 2 vivas ao mesmo tempo na ilha de casa e na Terra Grande, 1 nas pequenas.
+- Vencida, a árvore fica vazia por 2 dias. Perto de construção ou de fogo não mora nenhuma, nem em árvore cortada.
+- Não conta no limite dos outros bichos: a caça continua a mesma. E ela não desce em quem já está brigando com lobo ou com outra.
+Pronto quando: os testes passam, e andando na mata as brigas por minuto não passam do que se aguenta (medido com roteiro).
+Não fazer: guardar no save quem caiu, quest.
