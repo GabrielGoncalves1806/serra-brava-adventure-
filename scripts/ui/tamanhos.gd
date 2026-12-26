@@ -14,11 +14,16 @@ static func lado(pc: int) -> int:
 
 # Doze slots deitados têm que caber na largura: mochila e baú, um do lado do outro.
 static func slot(pc: int) -> int:
-	if not Toque.usando:
-		return pc
+	return clampi(floori((_largura() - 130.0) / 12.0), SLOT_MIN, SLOT_MAX) if Toque.usando else pc
+
+# E na mochila, oito: seis dela e dois do corpo, com as abas de um lado e o boneco no meio.
+static func slot_da_mochila(pc: int) -> int:
+	return clampi(floori((_largura() - 490.0) / 8.0), SLOT_MIN, slot(pc)) if Toque.usando else pc
+
+# A da tela, sem a folga dos lados.
+static func _largura() -> float:
 	var tela := Vector2((Engine.get_main_loop() as SceneTree).root.size)
-	var largura := maxf(1280.0, 720.0 * tela.aspect()) / Toque.MENU
-	return clampi(floori((largura - 2.0 * Toque.recuo() - 130.0) / 12.0), SLOT_MIN, SLOT_MAX)
+	return maxf(1280.0, 720.0 * tela.aspect()) / Toque.MENU - 2.0 * Toque.recuo()
 
 static func botao(b: Button, largura := ALVO) -> Button:
 	if Toque.usando:

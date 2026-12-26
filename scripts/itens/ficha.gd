@@ -6,19 +6,19 @@ const DUREZAS := {"pick": {"pedra": &"pedra", "carvao": &"carvao_pedra", "cobre"
 const NOME_DA_DUREZA := {"arvore": "Árvore"}  # as outras se chamam como o que soltam
 const ARMAS := ["sword", "spear"]
 
-# O que se compara com o quê: "arma", "pick", "axe", "shield", "casaco", "luz", ou "" pra quem não tem número.
+# O que se compara com o quê: "arma", "pick", "axe", "shield", "armor", "casaco", "luz", ou "" pra quem não tem número.
 static func tipo(id: StringName) -> String:
 	var tool: String = Dados.item(id).get("tool", "")
 	if tool in ARMAS:
 		return "arma"
 	if Fogo.ALCANCE.has(id):
 		return "luz"
-	return "casaco" if id == &"casaco" else (tool if tool in ["pick", "axe", "shield"] else "")
+	return "casaco" if id == &"casaco" else (tool if tool in ["pick", "axe", "shield", "armor"] else "")
 
 # O degrau dela entre as do mesmo tipo; 0 = não tem degrau (lança, enxada, material).
 static func nivel(id: StringName) -> int:
 	var item := Dados.item(id)
-	return int(item["tier"]) if item.get("tool", "") in ["pick", "axe", "sword", "shield"] else 0
+	return int(item["tier"]) if item.get("tool", "") in ["pick", "axe", "sword", "shield", "armor"] else 0
 
 # [{nome, texto, valor, menor, icone}]: menor = quanto menos, melhor. valor INF = não dá.
 static func numeros(id: StringName) -> Array[Dictionary]:
@@ -38,6 +38,10 @@ static func numeros(id: StringName) -> Array[Dictionary]:
 		"shield":
 			lista.append(_um("Segura", item["segura"] * 100.0, "%"))
 			lista.append(_um("Aguenta", seguidas(id), " mordidas"))
+		"armor":
+			lista.append(_um("Segura", item["defende"] * 100.0, "%"))
+			lista.append(_um("Do lobo", aguenta(id, Animal.ESPECIES["lobo"]["golpe"]), " mordidas"))
+			lista.append(_um("Do ogro", aguenta(id, Animal.ESPECIES["ogro"]["golpes"]["porretada"]), " porretadas"))
 		"casaco":
 			lista.append({"nome": "Frio", "valor": 1.0, "texto": "segura todo", "menor": false})
 			lista.append({"nome": "Golpe", "valor": 0.0, "texto": "não segura", "menor": false})
@@ -58,13 +62,17 @@ static func seguidas(id: StringName) -> int:
 	var folego := Jogo.jogador.estamina_max if Jogo.jogador != null else 14.0
 	return floori(folego / (Animal.ESPECIES["lobo"]["golpe"]["dano"] * Dados.item(id)["cansa"]))
 
-# O que a pessoa usa no lugar deste: o da mão (ou do braço), se for do mesmo tipo; senão, o melhor que ela carrega. &"" = nada, ou é este mesmo.
+# Quantos golpes destes derrubam quem está com a vida cheia e com esta armadura.
+static func aguenta(id: StringName, golpe: Dictionary) -> int:
+	return ceili(snappedf(100.0 / (golpe["dano"] * (1.0 - Dados.item(id).get("defende", 0.0))), 0.001))
+
+# O que a pessoa usa no lugar deste: o da mão (ou do braço, ou do corpo), se for do mesmo tipo; senão, o melhor que ela carrega. &"" = nada, ou é este mesmo.
 static func em_uso(id: StringName, quem: Jogador) -> StringName:
 	var qual := tipo(id)
 	if qual == "" or quem == null:
 		return &""
 	var usa := &""
-	for candidato: StringName in [quem.mao(), quem.segunda()]:
+	for candidato: StringName in [quem.inventario.no(Inventario.ARMADURA), quem.mao(), quem.segunda()]:
 		if usa == &"" and tipo(candidato) == qual:
 			usa = candidato
 	if usa == &"":
@@ -74,7 +82,7 @@ static func em_uso(id: StringName, quem: Jogador) -> StringName:
 	return usa if usa != id else &""
 
 static func _forca(id: StringName) -> float:
-	return Dados.item(id).get("dano", 0.0) + Dados.item(id).get("segura", 0.0) + Fogo.ALCANCE.get(id, 0.0)
+	return Dados.item(id).get("dano", 0.0) + Dados.item(id).get("segura", 0.0) + Dados.item(id).get("defende", 0.0) + Fogo.ALCANCE.get(id, 0.0)
 
 # 1 = melhor que o outro, -1 = pior, 0 = igual ou não dá pra comparar.
 static func compara(n: Dictionary, outro: StringName) -> int:

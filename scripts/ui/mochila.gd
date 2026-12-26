@@ -123,7 +123,7 @@ func _aba_inventario() -> Control:
 	lados.alignment = BoxContainer.ALIGNMENT_CENTER
 	lados.add_theme_constant_override("separation", 24 if Toque.usando else 34)
 	aba.add_child(lados)
-	_grade = GradeItens.new(jogador, Tamanhos.slot(72))
+	_grade = GradeItens.new(jogador, Tamanhos.slot_da_mochila(72))
 	lados.add_child(_coluna_do_corpo())
 	ficha.sobre = _coluna_do_boneco()
 	lados.add_child(ficha.sobre)
@@ -138,24 +138,28 @@ func _aba_inventario() -> Control:
 	aba.add_child(_dica)
 	return aba
 
-# Os lugares do corpo, na ordem do inventário.
+# Os lugares do corpo, criados na ordem do inventário. No PC, um embaixo do outro; no celular, que é baixo, em duas colunas: o que se veste e o que se carrega.
 func _coluna_do_corpo() -> Control:
-	var coluna := VBoxContainer.new()
-	for nome: String in ["Casaco", "2ª mão", "Cintura"]:
+	var lugares := {}
+	for nome: String in ["Casaco", "2ª mão", "Cintura", "Armadura"]:
+		lugares[nome] = _grade.novo_slot(Tamanhos.slot_da_mochila(72))
+	var coluna := GridContainer.new()
+	coluna.columns = 2 if Toque.usando else 1
+	coluna.add_theme_constant_override("h_separation", 8)
+	if Toque.usando:
+		lugares["Jogar fora"] = _chao()
+	for nome: String in ["Armadura", "2ª mão", "Casaco", "Cintura", "Jogar fora"] if Toque.usando else ["Armadura", "Casaco", "2ª mão", "Cintura"]:
+		var casa := VBoxContainer.new()
 		var rotulo := Estilo.rotulo(nome)
 		rotulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		coluna.add_child(rotulo)
-		coluna.add_child(_grade.novo_slot(Tamanhos.slot(72)))
-	if Toque.usando:
-		var rotulo := Estilo.rotulo("Jogar fora")
-		rotulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		coluna.add_child(rotulo)
-		coluna.add_child(_chao())
+		casa.add_child(rotulo)
+		casa.add_child(lugares[nome])
+		coluna.add_child(casa)
 	return coluna
 
 # Com a tela cheia quase não há lugar fora dela: aqui se larga no chão, tocando ou arrastando.
 func _chao() -> Slot:
-	var s := Slot.new(Tamanhos.slot(72), true)
+	var s := Slot.new(Tamanhos.slot_da_mochila(72), true)
 	s.clicado.connect(func(direito: bool, _com_shift: bool) -> void: jogador.interacao.largar_do_mouse(not direito))
 	s.draw.connect(func() -> void: BotaoDedo.tracar(s, "largar", Rect2(s.size * 0.25, s.size * 0.5), Estilo.FRACO))
 	return s
@@ -263,6 +267,7 @@ func _atualizar() -> void:
 	_grade.atualizar()
 	_dica.text = AJUDA_TOQUE if Toque.usando else Teclas.dizer(AJUDA)
 	_retrato.vestir(jogador.mao(), jogador.segunda(), jogador.vestido(), jogador.inventario.veste(), jogador.lampiao.aceso)
+	_retrato.dizer(jogador.inventario.defesa())
 	_medidores[2].max_value = jogador.estamina_max
 	for par: Array in [[0, jogador.status.vida], [1, jogador.status.fome], [2, jogador.estamina]]:
 		_medidores[par[0]].value = par[1]

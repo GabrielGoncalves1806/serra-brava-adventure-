@@ -6,6 +6,7 @@ const TAMANHO := Vector2i(220, 300)
 
 var _boneco := Boneco.new()
 var _tela := SubViewport.new()
+var _defesa := Label.new()  # quanto a armadura segura, embaixo dele
 
 const NO_ALTO := Vector3(0, 90, 0)  # longe do mapa da luz, que apagaria quem está "embaixo da terra"
 
@@ -40,6 +41,18 @@ func _init() -> void:
 	_boneco.montar()
 	_boneco.position = NO_ALTO
 	_tela.add_child(_boneco)
+	_defesa.size_flags_vertical = Control.SIZE_SHRINK_END
+	_defesa.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_defesa.add_theme_font_size_override("font_size", Tamanhos.letra(15))
+	_defesa.add_theme_color_override("font_color", Estilo.OURO)
+	_defesa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_defesa)
+	dizer(0.0)
+
+# De 0 a 1; 0 = sem armadura.
+func dizer(defesa: float) -> void:
+	_defesa.visible = defesa > 0.0
+	_defesa.text = "Defesa " + Ficha.por_extenso(defesa * 100.0) + "%"
 
 func vestir(mao: StringName, segunda: StringName, casaco: bool, veste := {}, aceso := true) -> void:
 	_boneco.equipar(mao, segunda)

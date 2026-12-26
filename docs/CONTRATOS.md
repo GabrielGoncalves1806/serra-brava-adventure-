@@ -362,14 +362,15 @@ Nível = `tier` da ferramenta certa (`ferramenta(dureza)`: machado na árvore, p
 Quem mostra a resistência: `Rachadura` (`jogador/rachadura.gd`), no bloco de `Acoes.rachando()`, por `rachado()` (0 a 1); `Sons.golpe(tipo, onde, quebrou, golpes, ja_foi)`, mais grave no que aguenta muito e com um estalo no penúltimo golpe; `Lascas.faisca` e o som `resvala` quando a ferramenta não dá conta.
 ## Ficha (`itens/ficha.gd`, tudo estático) e FichaDoItem (`ui/ficha_do_item.gd`); `tests/test_ficha.gd` segura
 Os números de um item pra quem joga. `Ficha` só lê: `Regua`, `Acoes`, `Golpe.por_segundo` e `data/itens.json`. Número que o jogo não usa não entra.
-    static func tipo(id) -> String                       # "arma", "pick", "axe", "shield", "casaco", "luz" ou "": o que se compara com o quê
+    static func tipo(id) -> String                       # "arma", "pick", "axe", "shield", "armor", "casaco", "luz" ou "": o que se compara com o quê
     static func numeros(id) -> Array[Dictionary]         # {nome, texto, valor, menor, icone}; menor = quanto menos, melhor; valor INF = não dá
-    static func em_uso(id, quem: Jogador) -> StringName  # com o que se compara: o da mão ou do braço; senão, o melhor do tipo que ele carrega
+    static func em_uso(id, quem: Jogador) -> StringName  # com o que se compara: o da mão, do braço ou do corpo; senão, o melhor do tipo que ele carrega
     static func compara(n: Dictionary, outro: StringName) -> int   # 1 melhor, -1 pior, 0 igual
+    static func aguenta(id, golpe: Dictionary) -> int    # quantos golpes destes derrubam quem veste esta armadura (&"" = nenhuma)
     static func serve(id) -> String
 `FichaDoItem.new(jogador)` numa tela (CanvasLayer) segue o cursor em cima de qualquer `Slot` que pega item; no dedo, cobre `sobre` enquanto há item preso. `FichaDoItem.tira(id, jogador, letra)` é a mesma coisa numa linha, pra pôr em qualquer lugar; null = item sem número.
 `Ficha.nivel(id)` é o degrau (`tier`), 0 pra quem não tem. `MarcaDeNivel.por(desenho, id)` põe a plaquinha no canto de um `TextureRect`; `MarcaDeNivel.tracar(em, onde, n)` é pra quem desenha na mão. Desenho de item em tela nova chama uma das duas.
-Tipo novo (armadura, arco) = um caso em `tipo()` e outro em `numeros()`, e a parte do `test_ficha.gd` que prova o número no jogo. Nome curto: no dedo, a linha inteira tem 240 pontos.
+Tipo novo (arco) = um caso em `tipo()` e outro em `numeros()`, e a parte do `test_ficha.gd` que prova o número no jogo. Nome curto: no dedo, a linha inteira tem 240 pontos.
 ## Rolamento (`jogador/rolamento.gd`, RefCounted), em `Jogador.rolamento`
 O desvio: um aperto, uns 3 m em `DURA` (0,5 s) pra onde se anda, ou pra trás. Custa `CUSTO` (4,5) de fôlego.
     var p: float                  # 0 a 1; 1 = acabou
@@ -473,7 +474,7 @@ O corpo de quem desmaiou aparece nos três (minimapa, mapa e facho) por `Caidos.
     func trocar_de_fileira(i: int) -> void            # barra <-> mochila
     func passar(i: int, pra: Inventario) -> void      # o slot inteiro pra outro inventário
     func devolver_preso() -> Dictionary               # o que não coube, ou {}
-Lugar novo no corpo: a constante no fim, `do_jogador()`, `limite`, `lugar_de` e `VESTE` aqui; o nome em `Mochila._coluna_do_corpo` e o desenho apagado em `GradeItens.VAZIOS`; e o que aparece em `Boneco.vestir`. Save, desmaio, retrato e corpo caído vêm sozinhos: no save velho o lugar abre vazio.
+Lugar novo no corpo: a constante no fim, `do_jogador()`, `limite`, `lugar_de` e `VESTE` aqui; o nome em `Mochila._coluna_do_corpo` (no PC são quatro e está cheia; no celular, em duas colunas, cabe mais um) e o desenho apagado em `GradeItens.VAZIOS`; e o que aparece em `Boneco.vestir`. Save, desmaio, retrato e corpo caído vêm sozinhos: no save velho o lugar abre vazio.
 
 ## Craft (`itens/craft.gd`)
     static func visiveis(conhecidas: Dictionary, estacao: StringName) -> Array   # de Jogo.receitas, as desta estação; "" = todas
@@ -633,6 +634,7 @@ As medidas das telas de mexer com a mão. No PC devolvem o número que recebem; 
     static func letra(pc: int) -> int
     static func lado(pc: int) -> int                      # ícone
     static func slot(pc: int) -> int                      # doze deitados cabem na largura
+    static func slot_da_mochila(pc: int) -> int           # oito deitados, com o boneco no meio e as abas do lado; nunca maior que `slot`
     static func botao(b: Button, largura := ALVO) -> Button
     static func placa(dona: Node, cheio := false) -> PanelContainer   # a placa da tela; `cheio` estica até `Toque.recuo()`
 `PainelFornalha.new(maquina)` (`ui/painel_fornalha.gd`): os lugares da fornalha dentro da `TelaMaquina`; `lugares[onde]` são os slots, um pra cada coisa diferente que houver.
