@@ -7,8 +7,12 @@ const SOME_A := 45.0
 const LOBOS_MAX := 6
 const MEDO_DE_LOBO := 7.5
 const MATILHA := 3              # de dia, no máximo
-const UIVO_ANTES_S := 4.0       # de dia, uivam e só depois chegam
-const ENTRE_MATILHAS := [100.0, 150.0]  # s sem lobo nenhum até a próxima
+const ENTRE_MATILHAS := [100.0, 150.0]  # s sem lobo nenhum, depois que a de antes morreu toda
+const LOBO_NASCE := [26.0, 40.0]  # m de quem está mais perto: longe, e fora da vista
+const LOBO_SOME_A := 58.0
+const RONDA := 30.0             # de noite, o quanto se afastam de onde moram
+const VE_ATE := 60.0            # m: mais longe que isto ninguém repara num bicho
+const VE_DE_CIMA := 26.0        # na visão de cima, a tela mostra mais ou menos isto em volta
 const SORTEIO := {
 	Terreno.Bioma.CAMPO: ["coelho", "coelho", "cervo", "javali"],
 	Terreno.Bioma.MATA: ["cervo", "cervo", "javali"],
@@ -21,8 +25,7 @@ var sorte := RandomNumberGenerator.new()
 var _mundo: Mundo
 var _nasce_em := 0.0
 var _lobo_em := 0.0
-var _matilha_em := 12.0
-var _uivou_de: Variant = null
+var _matilha_em := 2.0
 var _bandos := 0
 
 func montar(mundo: Mundo) -> void:
@@ -31,7 +34,7 @@ func montar(mundo: Mundo) -> void:
 func criar(especie: String, onde: Vector3) -> Animal:
 	var a: Animal = Lobo.new() if especie == "lobo" else Animal.new()
 	a.configurar(especie, onde, self, _mundo)
-	a.morreu.connect(func(quem: Animal) -> void: bichos.erase(quem))
+	a.morreu.connect(_ao_morrer)
 	bichos.append(a)
 	add_child(a)
 	return a
@@ -41,7 +44,7 @@ func _physics_process(dt: float) -> void:
 		return
 	for a: Animal in bichos.duplicate():
 		var perto := Jogo.mais_perto(a.corpo.position)
-		if perto == null or _distancia(a.corpo.position, perto.corpo.position) > SOME_A:
+		if perto == null or _distancia(a.corpo.position, perto.corpo.position) > (LOBO_SOME_A if a is Lobo else SOME_A):
 			sumir(a)
 	_nasce_em -= dt
 	if _nasce_em <= 0:
@@ -54,44 +57,69 @@ func _physics_process(dt: float) -> void:
 	else:
 		_matilha_do_dia(dt)
 
+# Um lobo por vez, até o limite da noite. Três andam juntos; o quarto já é de outro bando.
 func _lobo_da_noite(dt: float) -> void:
-	_uivou_de = null
-	_matilha_em = maxf(_matilha_em, 40.0)
 	_lobo_em -= dt
 	if _lobo_em > 0 or _lobos() >= mini(1 + Relogio.dia(), LOBOS_MAX):
 		return
 	_lobo_em = Dados.const_("lobo_surge_cada_s")
-	var onde: Variant = lugar(_pessoa_para_nascer().corpo.position, 14.0, 18.0, 9.0, 14.0)
-	if onde != null:
-		criar("lobo", onde)
-		Sons.tocar("uivo", onde)
+	var pessoa := _pessoa_para_nascer().corpo.position
+	var onde: Variant = _canto_de_lobo(pessoa)
+	if onde == null:
+		return
+	var l := criar("lobo", onde)
+	var ultimos := bichos.filter(func(a: Animal) -> bool: return a is Lobo and a.bando == _bandos and a != l)
+	if ultimos.is_empty() or ultimos.size() >= MATILHA:
+		_bandos += 1
+		l.lider = true
+	l.bando = _bandos
+	l.casa = (onde as Vector3).lerp(pessoa, 0.5)  # ronda por aqui, sem saber onde a pessoa está
+	l.quintal = RONDA
+	Sons.tocar("uivo", onde)
 
-# Só conta o tempo com gente na terra deles e nenhum lobo por aí.
+# De dia moram na mata e na serra: a matilha já está lá quando alguém chega, longe e fora da vista.
 func _matilha_do_dia(dt: float) -> void:
-	var pessoa := _pessoa_para_nascer()
-	if _lobos() > 0 or not terra_de_lobo(pessoa.corpo.position):
-		_uivou_de = null
-		return
 	_matilha_em -= dt
-	if _matilha_em > UIVO_ANTES_S:
+	if _matilha_em > 0 or _lobos() > 0:
 		return
-	if _uivou_de == null:
-		_matilha_em = UIVO_ANTES_S
-		_uivou_de = lugar(pessoa.corpo.position, 16.0, 20.0, 9.0, 16.0)
-		if _uivou_de == null or not terra_de_lobo(_uivou_de):
-			_uivou_de = null
-			_matilha_em += 1.0
-			return
-		Sons.tocar("uivo", _uivou_de)
-	if _matilha_em > 0:
-		return
-	var longe := _distancia(_uivou_de, pessoa.corpo.position)
-	if longe > 12.0 and longe < 26.0:
-		_nascer_bando("lobo", _uivou_de)
+	_matilha_em = 2.0
+	var onde: Variant = _canto_de_lobo(_pessoa_para_nascer().corpo.position)
+	if onde != null:
+		_nascer_bando("lobo", onde)
+
+# Longe de todo mundo, onde lobo anda e onde ninguém está olhando. Quem está dentro da terra não chama lobo.
+func _canto_de_lobo(centro: Vector3) -> Variant:
+	if _mundo.fundo(centro + Vector3.UP) > 3.0:
+		return null
+	return lugar(centro, LOBO_NASCE[0], LOBO_NASCE[1], 9.0, LOBO_NASCE[0], 12.0, terra_de_lobo)
+
+# Alguém está vendo este lugar agora?
+func a_vista(p: Vector3) -> bool:
+	for pessoa in _gente():
+		var falta := p - pessoa.corpo.position
+		falta.y = 0.0
+		if falta.length() > VE_ATE:
+			continue
+		var olhando := Vector3(sin(pessoa.boneco.rotation.y), 0, cos(pessoa.boneco.rotation.y))
+		if pessoa is Jogador:
+			if pessoa.camera_rig.modo == CameraRig.Modo.CIMA:
+				if falta.length() < VE_DE_CIMA:
+					return true
+				continue
+			olhando = pessoa.camera_rig.direcao(Vector2(0, -1))
+		if olhando.angle_to(falta) < deg_to_rad(65.0) and Atencao.ve_daqui(_mundo, pessoa.corpo.position + Vector3.UP * 1.6, p + Vector3.UP):
+			return true
+	return false
+
+func _ao_morrer(quem: Animal) -> void:
+	bichos.erase(quem)
+	if quem is Lobo and _lobos() == 0:
 		_matilha_em = sorte.randf_range(ENTRE_MATILHAS[0], ENTRE_MATILHAS[1])
-	else:  # a pessoa andou: procura outro canto
-		_matilha_em = UIVO_ANTES_S
-	_uivou_de = null
+	if quem.lider:  # o bando segue outro
+		for outro in bichos:
+			if outro.bando == quem.bando:
+				outro.lider = true
+				break
 
 # Onde lobo anda: em qualquer lugar de noite, e na mata e na serra sempre.
 func terra_de_lobo(p: Vector3) -> bool:
@@ -115,38 +143,48 @@ func _nascer_bando(especie: String, primeiro: Variant = null) -> void:
 		return
 	_bandos += 1
 	for i in 2 if especie == "javali" or especie == "lobo" and Relogio.dia() == 1 else sorte.randi_range(2, 3):
-		var onde: Variant = primeiro if i == 0 else lugar(primeiro, 1.4, 3.6, 5.0, 10.0)
+		var onde: Variant = primeiro if i == 0 else lugar(primeiro, 1.4, 3.6, 5.0, 10.0, 4.0, terra_de_lobo if especie == "lobo" else Callable())
 		if onde != null and bichos.size() - _lobos() < MAXIMO:
 			var a := criar(especie, onde)
 			a.bando = _bandos
 			a.lider = i == 0
+			if a is Lobo:
+				a.casa = primeiro
+				a._cheio = sorte.randf_range(10.0, 60.0)
 
 # Distribui os bandos sem aumentar o limite total de bichos.
 func _pessoa_para_nascer() -> Pessoa:
+	var validas := _gente()
+	return validas[0] if validas.size() == 1 else validas[sorte.randi_range(0, validas.size() - 1)]
+
+func _gente() -> Array[Pessoa]:
 	var validas: Array[Pessoa] = []
 	for pessoa: Pessoa in Jogo.pessoas:
 		if is_instance_valid(pessoa) and not pessoa.is_queued_for_deletion() and pessoa.corpo != null:
 			validas.append(pessoa)
-	if validas.is_empty():
-		return Jogo.mais_perto(Vector3.ZERO)
-	return validas[0] if validas.size() == 1 else validas[sorte.randi_range(0, validas.size() - 1)]
+	if validas.is_empty() and Jogo.mais_perto(Vector3.ZERO) != null:
+		validas.append(Jogo.mais_perto(Vector3.ZERO))
+	return validas
 
-# Um canto livre em volta de `centro`, em terra e longe de fogueira; null se não achou.
-func lugar(centro: Vector3, de: float, ate: float, longe_do_fogo: float, longe_das_pessoas := 0.0) -> Variant:
+# Um canto livre em volta de `centro`, em terra, longe de fogueira e onde ninguém está olhando; null se não achou.
+# morro = quanto o chão pode ser mais alto ou mais baixo; serve = mais uma condição, de Vector3.
+func lugar(centro: Vector3, de: float, ate: float, longe_do_fogo: float, longe_das_pessoas := 0.0, morro := 4.0, serve := Callable()) -> Variant:
 	for tentativa in 24:
 		var giro := sorte.randf() * TAU
 		var p := centro + Vector3(cos(giro), 0, sin(giro)) * sorte.randf_range(de, ate)
 		var c := Vector3i(floori(p.x), 0, floori(p.z))
 		if c.x < 1 or c.z < 1 or c.x > Mundo.TAM.x - 2 or c.z > Mundo.TAM.z - 2 or _mundo.bloco(Vector3i(c.x, Mundo.NIVEL_AGUA, c.z)) == Mundo.Bloco.AGUA:
 			continue
+		if serve.is_valid() and not serve.call(p):
+			continue
 		var chao := _mundo.altura(c.x, c.z)
-		var livre := not _mundo.barra(Vector3i(c.x, chao, c.z)) and _mundo.agua(Vector3i(c.x, chao, c.z)) == 0 and absf(chao - centro.y) <= 4.0
+		var livre := not _mundo.barra(Vector3i(c.x, chao, c.z)) and _mundo.agua(Vector3i(c.x, chao, c.z)) == 0 and absf(chao - centro.y) <= morro
 		var nascimento := Vector3(c.x + 0.5, chao, c.z + 0.5)
 		if longe_das_pessoas > 0 and Jogo.pessoas.size() > 1:
 			var perto := Jogo.mais_perto(nascimento)
 			if perto != null and _distancia(nascimento, perto.corpo.position) < longe_das_pessoas:
 				continue
-		if livre and not _mundo.coberto(nascimento) and fogo_perto(Vector3(p.x, chao, p.z), longe_do_fogo) == null:
+		if livre and not _mundo.coberto(nascimento) and fogo_perto(Vector3(p.x, chao, p.z), longe_do_fogo) == null and not a_vista(nascimento):
 			return nascimento
 	return null
 

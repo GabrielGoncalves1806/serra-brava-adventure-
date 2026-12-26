@@ -297,6 +297,9 @@ func _mover_boneco(onde: Vector3, dt: float) -> void:
 		boneco.rotation.y = lerp_angle(boneco.rotation.y, atan2(olha.x, olha.z), minf(1.0, dt * (24.0 if golpe.ativo() or rolamento.ativo() else 12.0)))
 	boneco.animar(dt, _dir != Vector3.ZERO, _correndo, _golpe, not corpo.no_chao)
 
+func barulho() -> float:
+	return 12.0 if _golpe > 0 or golpe.ativo() else 0.0
+
 func intocavel() -> bool:
 	return rolamento.ileso()
 

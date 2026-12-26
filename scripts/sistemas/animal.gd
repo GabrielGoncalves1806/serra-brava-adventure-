@@ -4,7 +4,7 @@ class_name Animal
 
 signal morreu(animal: Animal)
 
-enum Estado { PASTA, ANDA, FOGE, ATACA }
+enum Estado { PASTA, ANDA, FOGE, ATACA, ATENTO }
 
 const MEDO := 5.8        # a que distância coelho e cervo disparam
 const SOSSEGA := 11.0    # e a que distância param de correr
@@ -19,13 +19,16 @@ const UM_A_CADA := 3     # tantos no bando pra cada um que bate ao mesmo tempo
 const RODA_M := 3.9      # a que distância rodeiam os que esperam
 const RODA := 2.3        # m/s
 const PARTES := ["corpo", "cabeca", "perna_1", "perna_2", "perna_3", "perna_4"]
-# passeio e corrida em m/s; arisco = foge do jogador; carne = quantas solta; golpe: ver Ataque; firme = golpe forte não interrompe o dele
+# passeio e corrida em m/s; arisco = foge do jogador; carne = quantas solta; olho: ver Atencao; golpe: ver Ataque; firme = golpe forte não interrompe o dele
 const ESPECIES := {
 	"coelho": {"arisco": true, "passeio": 1.45, "corrida": 4.2, "carne": 1, "pele": 1, "caixa": Vector3(.45, .6, .65), "pulo": .14},
 	"cervo": {"arisco": true, "passeio": 1.45, "corrida": 5.3, "carne": 2, "pele": 2, "caixa": Vector3(.8, 1.8, 1.4), "pulo": .05},
 	"javali": {"arisco": false, "passeio": 1.15, "corrida": 3.7, "carne": 1, "pele": 1, "caixa": Vector3(.8, 1.05, 1.4), "pulo": .03, "firme": true,
+		"olho": {"ve": 9.0, "abre": 170.0, "ouve": 4.0, "tolera": 4.0, "pavio": 1.5, "larga": 11.0, "persegue": 14.0, "cansa": 12.0, "procura": 2.0, "insiste": 0.0, "som": "bufa"},
 		"golpe": {"dano": 7.0, "de": 2.2, "avisa": .8, "bate": .2, "descansa": 1.0, "folga": .3, "alcance": 2.4, "arco": 110.0, "avanca": .9, "jeito": "chifrada", "som": "bufa"}},
 	"lobo": {"arisco": false, "passeio": 1.6, "corrida": 4.6, "cacando": 5.6, "carne": 1, "pele": 2, "caixa": Vector3(.6, 1.15, 1.5), "pulo": .05,
+		"olho": {"ve": 15.0, "abre": 200.0, "ouve": 6.0, "tolera": 7.0, "pavio": 1.5, "larga": 24.0, "persegue": 45.0, "cansa": 40.0, "procura": 7.0, "insiste": 0.0, "cacador": true, "som": "rosna",
+			"de_noite": {"tolera": 9.5, "pavio": 1.1, "insiste": 5.0}},
 		"golpe": {"dano": 9.0, "de": 2.6, "avisa": .65, "bate": .18, "descansa": .6, "folga": .6, "alcance": 2.7, "largura": 1.0, "avanca": 1.9, "jeito": "bote", "som": "rosna"}},
 }
 
@@ -35,6 +38,8 @@ var estado := Estado.PASTA
 var corpo := CorpoVoxel.new()
 var bando := 0
 var lider := false
+var casa := Vector3.INF     # onde mora: passeia até `quintal` metros dela. INF = anda por aí
+var quintal := 12.0
 var foge_de := Vector3.ZERO
 var fauna: Fauna
 var _destino := Vector3.ZERO
@@ -43,6 +48,7 @@ var _brabo := 0.0
 var ataque := Ataque.new(self)
 var _pose := PoseDeBicho.new()
 var _marca: MarcaDeGolpe
+var atencao: Atencao     # null em quem só foge
 var _avanca := false     # é a vez dele de bater
 var _empurrao := 0.0
 var _empurra_de := Vector3.ZERO
@@ -89,6 +95,9 @@ func configurar(nova: String, onde: Vector3, da_fauna: Fauna, mundo: Mundo) -> v
 	if dados().has("golpe"):
 		_marca = MarcaDeGolpe.new(caixa_dele.y)
 		add_child(_marca)
+	if dados().has("olho"):
+		atencao = Atencao.new(self)
+		atencao._olha_em = fauna.sorte.randf() * Atencao.OLHA_A_CADA  # cada um olha num quadro
 	_de = onde
 	position = onde
 	_modelo.rotation.y = fauna.sorte.randf() * TAU
@@ -130,7 +139,7 @@ func _physics_process(dt: float) -> void:
 	_encara = Vector3.ZERO
 
 # Devolve a velocidade desejada. Lobo tem a dele.
-func _decidir(_dt: float) -> Vector3:
+func _decidir(dt: float) -> Vector3:
 	if dados()["arisco"]:
 		var perigo: Variant = fauna.perigo_perto(self)
 		if perigo != null:
@@ -139,12 +148,26 @@ func _decidir(_dt: float) -> Vector3:
 			if _ate(foge_de).length() < SOSSEGA:
 				return _longe_de(foge_de) * dados()["corrida"]
 			_pastar()
-	elif _brabo > 0 and Jogo.mais_perto(corpo.position) != null and _ate(Jogo.mais_perto(corpo.position).corpo.position).length() < 9.0:
-		estado = Estado.ATACA
-		return _investir()
-	elif estado == Estado.ATACA:
-		_pastar()
-	return _passear()
+		return _passear()
+	var quer: Variant = atencao.passo(dt)
+	return _passear() if quer == null else quer
+
+# Quanto ele enxerga agora, de 0 a 1: de cabeça baixa, comendo, repara menos.
+func repara() -> float:
+	return 0.7 if estado == Estado.PASTA else 1.0
+
+# Aceita brigar com quem está aqui? Lobo de dia não sai da terra dele.
+func briga_em(_p: Vector3) -> bool:
+	return true
+
+# Desistiu da briga: sai de perto de onde a pessoa estava.
+func sossegar(de: Vector3) -> void:
+	_avanca = false
+	_ir_pra(corpo.position + _longe_de(de).rotated(Vector3.UP, fauna.sorte.randf_range(-0.7, 0.7)) * 6.0)
+	_pensa_em = 4.0
+
+func _frente() -> Vector3:
+	return Vector3(sin(_modelo.rotation.y), 0, cos(_modelo.rotation.y))
 
 func _passear() -> Vector3:
 	if _pensa_em <= 0:
@@ -153,11 +176,17 @@ func _passear() -> Vector3:
 			estado = Estado.PASTA
 		else:
 			var giro := fauna.sorte.randf() * TAU
-			_ir_pra(corpo.position + Vector3(cos(giro), 0, sin(giro)) * fauna.sorte.randf_range(2.0, 7.0))
+			var vai := fauna.sorte.randf_range(2.0, 7.0)
+			var pra := corpo.position + Vector3(cos(giro), 0, sin(giro)) * vai
+			if casa != Vector3.INF and Fauna._distancia(pra, casa) > quintal:
+				pra = corpo.position + _ate(casa).normalized() * vai
+			_ir_pra(pra)
 	var chefe := fauna.lider_de(self)
 	if chefe != null and _ate(chefe.corpo.position).length() > 2.8:
 		_ir_pra(chefe.corpo.position + Vector3(fauna.sorte.randf_range(-0.9, 0.9), 0, fauna.sorte.randf_range(-0.9, 0.9)))
 	if estado != Estado.ANDA:
+		if estado == Estado.ATENTO or estado == Estado.ATACA:
+			_pastar()
 		return Vector3.ZERO
 	var falta := _ate(_destino)
 	if falta.length() < 0.45:
@@ -236,6 +265,8 @@ func apanhar(dano: float, de: Vector3, forca := 1.0, rende := true) -> void:
 		assustar(de)
 	else:
 		_brabo = BRABEZA_S
+		atencao.ultimo = de
+		atencao.enfurecer()
 
 func _pastar() -> void:
 	estado = Estado.PASTA
