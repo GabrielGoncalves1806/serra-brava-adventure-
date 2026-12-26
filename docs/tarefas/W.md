@@ -63,3 +63,14 @@ Fazer:
 - Cada item com o seu desenho na mão e o seu ícone.
 Pronto quando: o teste passa, e nas fotos nada flutua, fura nem deixa fresta.
 Não fazer: receita, vidro transparente, luz de janela.
+
+## W6 De cima, a casa de bloco se abre
+A de peças prontas já se abria. A de bloco deixava a câmera presa embaixo do telhado.
+Ler: CONTRATOS §CameraRig, §Mira, §O que se monta em volta de quem joga.
+Teste: `tests/test_casa_de_cima.gd`
+Pode mexer: `scripts/mundo/visao_mundo.gd`, `scripts/jogador/camera_rig.gd`, `scripts/jogador/mira.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Na visão de cima, com o boneco debaixo de telhado ou piso, o que é de obra da cabeça dele pra cima não se desenha, a câmera não esbarra e a mira passa. Saiu, fecha.
+- O mundo não muda: só a malha dos pedaços em volta dele, um por quadro.
+Pronto quando: o teste passa, e na foto se vê o andar em que ele está.
+Não fazer: mexer em caverna; rocha continua empurrando a câmera.
