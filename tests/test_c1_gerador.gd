@@ -1,7 +1,7 @@
 extends RefCounted
 
 const TAM := Mundo.TAM.x
-const MINERIOS := [Mundo.Bloco.COBRE, Mundo.Bloco.ESTANHO, Mundo.Bloco.FERRO]
+const MINERIOS := [Mundo.Bloco.COBRE, Mundo.Bloco.ESTANHO, Mundo.Bloco.FERRO, Mundo.Bloco.CARVAO]
 
 func test_usa_o_enum_do_mundo() -> bool:
 	var constantes := (load("res://scripts/mundo/gerador.gd") as GDScript).get_script_constant_map()
