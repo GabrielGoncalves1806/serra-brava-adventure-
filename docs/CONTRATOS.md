@@ -149,6 +149,18 @@ Colisão AABB contra a grade, eixo por eixo; sobe 1 bloco sozinho; gravidade; se
     Fauna: func criar(especie: String, onde: Vector3) -> Animal   # e a lista `bichos`
 Bicho não fica dentro de bicho (`Animal.ESPACO`). Carne crua no chão some em 5 minutos (`Drop.ESTRAGA`); o resto fica.
 Bicho novo = uma linha em `Animal.ESPECIES` e o GLB com as partes `corpo`, `cabeca` e `perna_1` a `perna_4`.
+De noite nasce lobo em todo lugar; de dia, em matilha, só onde `Fauna.terra_de_lobo(p)` (mata e serra). Vivos ao mesmo tempo: até 10 bichos e 6 lobos (3 de dia).
+
+## Ataque (`sistemas/ataque.gd`, RefCounted), em `Animal.ataque`
+O golpe do bicho: avisa, bate, descansa. Dano em gente só sai daqui, nunca direto por `ferir`.
+    enum Fase { NADA, AVISA, BATE, DESCANSA }
+    var p: float                                # 0 a 1, dentro da fase
+    func comecar(golpe: Dictionary) -> void     # qualquer golpe, não só o da tabela: dá pra ter vários
+    func ativo() -> bool; func armado() -> bool # armado = avisando ou batendo
+    func preso() -> bool                        # a mira travou (`TRAVA`, 0,15 s antes): a área não muda mais
+    func interromper() -> void                  # só no aviso; a pancada forte chama, menos em quem é `firme`
+Inimigo novo = a linha em `ESPECIES` com `golpe` (os campos estão no topo de `ataque.gd`) e o seu `_decidir()`, que chama `_investir()`: chega perto, espera a vez no bando (`_tem_vez`), rodeia (`_rodear`) e começa o golpe.
+O aviso tem no mínimo 0,5 s. A pose é um `_jeito` novo em `pose_de_bicho.gd` (quatro patas), e o "!" (`marca_de_golpe.gd`) vem sozinho.
 
 ## Golpe (`jogador/golpe.gd`, RefCounted), em `Jogador.golpe`
 O golpe de luta: bicho na mira, espada na mão ou lança no vazio. Quebrar e cortar não passam por aqui.
