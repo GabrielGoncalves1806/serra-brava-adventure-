@@ -35,6 +35,7 @@ func montar(mundo: Mundo, objetos: Objetos) -> void:
 	_mundo = mundo
 	_objetos = objetos
 	add_to_group("persistente")
+	add_to_group("passa_junto")
 
 func em_casa() -> bool:
 	return Jogo.tempo >= volta_em
@@ -79,6 +80,10 @@ func _physics_process(dt: float) -> void:
 			_nascer()
 		else:
 			_procurou = false  # cresceu ou construíram alguma coisa aqui: procura outro
+
+func adiantar(dt: float) -> void:
+	if ogro != null and ogro.atencao.fase == Atencao.Fase.CALMO:
+		ogro._sarar(dt)
 
 func _nascer() -> void:
 	ogro = Jogo.fauna.criar("ogro", lugar)

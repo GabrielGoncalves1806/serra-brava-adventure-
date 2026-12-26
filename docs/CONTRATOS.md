@@ -11,7 +11,7 @@ No `project.godot` o caminho leva `*` na frente; sem ele o nome não vira global
 - `Eventos` – só sinais:
   `bloco_mudou(p: Vector3i)`, `inventario_mudou()`, `aviso(texto: String)`, `item_fabricado(id: StringName)`, `construido(id: StringName, p: Vector3i)`, `dia_mudou(dia: int)`, `estacao_aberta(estacao: StringName)`, `ferido(dano: float)`, `extraiu(id: StringName)`, `plantou(cultura: String)`, `objetivo_concluido(id: String)`, `jornada_mudou()`, `peca_aberta(e: Estrutura)`, `automatizou(condicao: String)`, `pagina_lida(n: int)`, `qualidade_mudou()`
 - `Dados` – `item(id: StringName) -> Dictionary`, `receitas() -> Array`, `objetivos() -> Array`, `const_(chave: String) -> Variant`, `nome(id) -> String`, `icone(id) -> Texture2D`
-- `Jogo` – `semente: int`, `mundo: Mundo`, `jogador: Jogador` (o desta máquina), `pessoas: Array[Pessoa]` (todas na ilha), `mais_perto(p: Vector3) -> Pessoa` (no plano, sem altura), `inventario: Inventario`, `drops: Drops`, `construcao: Construcao`, `fauna: Fauna`, `tempo: float` (segundos jogados), `concluidos: Array` (ids de objetivo; quem escreve é a `Progressao`), `progressao: Progressao`, `mapa: Mapa`, `pomar: Pomar`, `pausado: bool` (estou num menu), `em_rede: bool` (menu aberto não para o mundo), `pausar(valor: bool)`
+- `Jogo` – `semente: int`, `mundo: Mundo`, `jogador: Jogador` (o desta máquina), `pessoas: Array[Pessoa]` (todas na ilha), `mais_perto(p: Vector3) -> Pessoa` (no plano, sem altura), `inventario: Inventario`, `drops: Drops`, `construcao: Construcao`, `fauna: Fauna`, `tempo: float` (segundos jogados), `concluidos: Array` (ids de objetivo; quem escreve é a `Progressao`), `progressao: Progressao`, `mapa: Mapa`, `pomar: Pomar`, `sono: Sono`, `pausado: bool` (estou num menu), `em_rede: bool` (menu aberto não para o mundo), `pausar(valor: bool)`
 - `Salvar` – `salvar() -> Error`, `carregar() -> bool`, `partidas() -> Array[Dictionary]`, `comecar(nome: String, semente: int) -> void`, `abrir(qual: String) -> bool`, `apagar(qual: String) -> void`, `do_jogo: String` (versão do jogo, carimbada no APK; partida gravada por outra vira `<nome>.antes` ao carregar)
 
 ## Persistência
@@ -443,6 +443,11 @@ Colocar peça é o pedido `peca`, com a vaga pronta. Segurar o botão põe uma s
 ## Drop (`itens/drop.gd`)
     func configurar(id: StringName, n: int, atraso_coleta: float) -> void
 Ímã só num raio de 1,5 m. Item largado pelo jogador: atraso 2 s. Item em esteira não é puxado. Drops são salvos.
+
+## Sono (`sistemas/sono.gd`, Node), em `Jogo.sono`
+    func adiantar(segundos: float) -> void   # o mundo inteiro anda isto agora, em passos de meia esteira
+Sistema novo que conta tempo: guarde a hora em `Jogo.tempo` e nada mais precisa. Se só dá pra contar por passo, entre no grupo `passa_junto` e tenha `adiantar(dt: float)`, senão ele para enquanto se dorme. Hoje: `Fabrica`, `Lago`, `Agua`, `Drops` e `Covil`.
+`Fauna.amanhecer()`: some o lobo que só veio pela noite. `Status.dormir(segundos)`: a fome cai o mesmo, com um piso, e a vida volta um pouco.
 
 ## Fabrica (`sistemas/fabrica.gd`, Node)
 O único lugar que faz a produção andar: energia, máquina, esteira e irrigação, nesta ordem, a cada passo.

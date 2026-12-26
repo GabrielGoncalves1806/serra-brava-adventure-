@@ -4,6 +4,7 @@ class_name Drops
 
 func _ready() -> void:
 	add_to_group("persistente")
+	add_to_group("passa_junto")
 
 func soltar(id: StringName, n: int, onde: Vector3, atraso := 0.0) -> Drop:
 	var d := Drop.new()
@@ -18,6 +19,13 @@ func lista() -> Array[Drop]:
 		if not d.is_queued_for_deletion():
 			vivos.append(d)
 	return vivos
+
+# Só envelhece: ninguém está lá pra pegar.
+func adiantar(dt: float) -> void:
+	for d in lista():
+		d._idade += dt
+		if d._idade >= Drop.ESTRAGA.get(d.id, INF):
+			d.queue_free()
 
 func id_save() -> StringName:
 	return &"drops"

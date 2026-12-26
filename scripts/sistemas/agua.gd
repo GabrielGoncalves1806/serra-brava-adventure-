@@ -16,6 +16,7 @@ var _espera := 0.0
 func montar(mundo: Mundo) -> void:
 	_mundo = mundo
 	add_to_group("persistente")
+	add_to_group("passa_junto")
 	Eventos.bloco_mudou.connect(_acordar)
 	mundo.desocupou.connect(_acordar)
 
@@ -34,6 +35,13 @@ func _physics_process(dt: float) -> void:
 		_espera = 0.0
 		_comecar_passo()
 	_andar(POR_QUADRO)
+
+# Dormindo ninguém vê engasgo: o passo vai inteiro.
+func adiantar(dt: float) -> void:
+	_espera += dt
+	if _espera >= PASSO_S and not parada():
+		_espera = 0.0
+		passo()
 
 func _comecar_passo() -> void:
 	_agora.append_array(_fila.keys())

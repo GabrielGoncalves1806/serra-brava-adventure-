@@ -10,6 +10,9 @@ var calor := 100.0  # só cai na neve; quem chama sentir() é o Frio
 const ESFRIA_S := 60.0   # sem nada, de cheio a zero
 const DANO_DO_FRIO := 2.0
 
+const SARA_DORMINDO := 0.4  # de vida por segundo
+const FOME_DE_QUEM_ACORDA := 8.0  # dormir não leva ninguém abaixo disto
+
 const COMIDA := {
 	"assada": {"fome": 45, "vida": 20},
 	"milho": {"fome": 30, "vida": 7},
@@ -47,6 +50,13 @@ func passar(dt: float) -> void:
 	elif fome > 50.0:
 		vida += 0.6 * dt
 	vida = clamp(vida, 0.0, 100.0)
+
+# O tempo que passou dormindo, de uma vez. A coberta esquenta, e ninguém passa fome por dormir.
+func dormir(segundos: float) -> void:
+	if fome > 0.0:
+		vida = minf(100.0, vida + SARA_DORMINDO * segundos)
+	fome = maxf(minf(fome, FOME_DE_QUEM_ACORDA), fome - Dados.const_("fome_por_s") * segundos)
+	calor = 100.0
 
 func sentir(dt: float, frio: bool, tocha: bool, fogo: bool, casaco: bool) -> void:
 	if fogo:

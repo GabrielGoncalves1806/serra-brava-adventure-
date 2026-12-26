@@ -95,6 +95,8 @@ func _ready() -> void:
 	add_child(Jogo.arquipelago)
 	Jogo.arquipelago.chegou.connect(grutas.somar)
 	Jogo.arquipelago.chegou.connect(Jogo.tocas.somar)
+	Jogo.sono = Sono.new()
+	add_child(Jogo.sono)
 	ao_longe = Horizonte.new()
 	ao_longe.montar(Jogo.semente)
 	add_child(ao_longe)
@@ -183,6 +185,7 @@ func _exit_tree() -> void:
 	Jogo.tocas = null
 	Jogo.barcos = null
 	Jogo.arquipelago = null
+	Jogo.sono = null
 	Jogo.fabrica = null
 	Jogo.progressao = null
 	Jogo.mapa = null

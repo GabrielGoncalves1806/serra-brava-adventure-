@@ -138,6 +138,12 @@ func terra_de_lobo(p: Vector3) -> bool:
 func sobra(l: Lobo) -> bool:
 	return not Relogio.e_noite() and bichos.filter(func(a: Animal) -> bool: return a is Lobo).find(l) >= maxi(MATILHA, Ilhas.mora("lobo", l.corpo.position))
 
+# Dormiram a noite inteira: o lobo que já teria ido embora, foi.
+func amanhecer() -> void:
+	for a in bichos.duplicate():
+		if a is Lobo and (sobra(a) or not terra_de_lobo(a.corpo.position)):
+			sumir(a)
+
 func _lobos() -> int:
 	return bichos.filter(func(a: Animal) -> bool: return a is Lobo).size()
 

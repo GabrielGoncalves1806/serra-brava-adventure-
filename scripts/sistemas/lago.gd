@@ -21,6 +21,7 @@ func montar(mundo: Mundo, agua: Agua, construcao: Construcao, fabrica: Fabrica) 
 	_agua = agua
 	_construcao = construcao
 	_fabrica = fabrica
+	add_to_group("passa_junto")
 	var mudou := func(_p: Variant = null) -> void: _rever = true
 	fabrica.rede_mudou.connect(mudou)
 	construcao.entrou.connect(mudou)
@@ -38,6 +39,9 @@ func _physics_process(dt: float) -> void:
 	if _espera >= PASSO_S:
 		_espera = 0.0
 		passo()
+
+func adiantar(dt: float) -> void:
+	_physics_process(dt)
 
 func passo() -> void:
 	if _rever:

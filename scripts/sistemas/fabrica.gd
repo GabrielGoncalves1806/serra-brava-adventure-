@@ -15,6 +15,7 @@ var _refazer := true  # alguém entrou, saiu, ligou ou soltou: a energia tem que
 func montar(construcao: Construcao) -> void:
 	_construcao = construcao
 	add_to_group("persistente")
+	add_to_group("passa_junto")
 	construcao.entrou.connect(_ao_entrar)
 	construcao.saiu.connect(_ao_sair)
 	construcao.mundo().agua_mudou.connect(_ao_molhar)
@@ -24,6 +25,9 @@ func _ready() -> void:
 	add_child(Fios.new(self))
 
 func _physics_process(dt: float) -> void:
+	passo(dt)
+
+func adiantar(dt: float) -> void:
 	passo(dt)
 
 # Encheu ou secou do lado de uma roda ou de uma bomba.
