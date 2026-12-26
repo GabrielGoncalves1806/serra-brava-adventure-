@@ -387,7 +387,7 @@ Parado, quem põe a mão e a arma é `jogador/pose_de_descanso.gd`, só na direi
     static func dano(id, forca) -> float; static func velocidade(forca) -> float   # o dano de cada uma é o campo `flecha` em data/itens.json
     static func mirar(de: Vector3, ate: Vector3, forca: float) -> Vector3   # pra que lado soltar pra passar por `ate`, contando a queda
     func voando() -> Array[Flecha]; func passo(dt)
-Para na primeira coisa que a `Mira` ou a `Fauna.no_raio` acham. No bicho, passa por `Acoes.acertar(bicho, dano, de, forca, cansado, autor)`, o mesmo caminho do golpe: regra nova de quem apanha (ponto fraco, selo) vale pras duas sozinha.
+Para na primeira coisa que a `Mira` ou a `Fauna.no_raio` acham. No bicho, passa por `Acoes.acertar(bicho, dano, de, forca, cansado, autor)`, o mesmo caminho do golpe: ele pergunta `Animal.resvala(de)`, e regra nova de quem apanha vale pras duas sozinha. No chefe de olho fechado a flecha cai no chão; nele, `flechado` não muda o jeito. Quem tem `cerca` conta quem está fora dela como fora do alcance.
 A que finca vira um `Drop` com `fincado`: fica no lugar até tirarem o bloco, ou, longe da mão, `Drop.SOLTA_S`. No save é um item no chão. A que pega num bicho vai com ele e cai em `morreu`. No máximo `FINCADAS` na cena, e a mais velha se junta à vizinha; `QUEBRA` diz quantas se perdem, além das que caem na água.
 Flecha nova: a linha em `data/itens.json` com `flecha`, o GLB em pé, de ponta pra cima, com `Flecha.TAMANHO` de comprimento, e o ícone.
 

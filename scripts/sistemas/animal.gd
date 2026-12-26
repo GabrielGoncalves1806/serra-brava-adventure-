@@ -387,7 +387,7 @@ func apanhar(dano: float, de: Vector3, forca := 1.0, rende := true) -> void:
 
 # Uma flecha. Dói como qualquer golpe, mas só ele sabe de onde veio; o bando só vem se ele gritar.
 func flechado(dano: float, de: Vector3, forca: float) -> void:
-	_alvejado = ALVEJADO_S
+	_alvejado = ALVEJADO_S if ponto == null else 0.0  # chefe de dungeon não muda o jeito por causa dela
 	_dispara = DISPARA_S
 	_calado = not dados().get("grita", false)
 	apanhar(dano, de, forca)
@@ -409,7 +409,11 @@ func ouvir_flecha(onde: Vector3, de: Vector3) -> void:
 		atencao.desconfiar(onde)
 
 func _alcanca(pessoa: Pessoa) -> bool:
-	return pessoa != null and absf(pessoa.corpo.position.y - corpo.position.y) < Ataque.ALTURA
+	return pessoa != null and absf(pessoa.corpo.position.y - corpo.position.y) < Ataque.ALTURA and not _fora_da_cerca(pessoa)
+
+# Quem mora numa sala de dungeon não sai dela: do corredor, a pessoa está fora do alcance.
+func _fora_da_cerca(pessoa: Pessoa) -> bool:
+	return cerca.has_volume() and not cerca.grow(1.0).has_point(pessoa.corpo.position)
 
 # Levando flecha de quem está num lugar em que ele não chega, tenta um pouco e vai embora: ninguém fica parado servindo de alvo.
 func _ver_se_chega(preso: bool, dt: float) -> void:

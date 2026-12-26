@@ -72,7 +72,7 @@ func _decidir(dt: float) -> Vector3:
 	return quer
 
 func _alcanca(pessoa: Pessoa) -> bool:
-	return pessoa != null and absf(pessoa.corpo.position.y - corpo.position.y) < SUBIDO
+	return pessoa != null and absf(pessoa.corpo.position.y - corpo.position.y) < SUBIDO and not _fora_da_cerca(pessoa)
 
 func _desistir_da_flecha() -> void:
 	if _nao_chega <= 0:
@@ -123,7 +123,7 @@ func _investir() -> Vector3:
 	if _urro > 0 or not ataque.pronto():
 		return Vector3.ZERO
 	var golpes: Dictionary = dados()["golpes"]
-	var alcanca := _alcanca(pessoa)
+	var alcanca := absf(pessoa.corpo.position.y - corpo.position.y) < SUBIDO
 	var corre: Dictionary = golpes["investida"]
 	if alcanca and _investe_em <= 0 and falta.length() > corre["perto"] and falta.length() < corre["de"] and Golpe.livre(corpo.mundo, corpo.position + Vector3.UP * 1.2, pessoa.corpo.position + Vector3.UP * 1.2):
 		_investe_em = corre["a_cada"]

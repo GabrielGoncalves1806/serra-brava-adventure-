@@ -21,6 +21,7 @@ var _presas: Dictionary = {}  # bicho -> ids das que ele leva
 
 func montar(mundo: Mundo) -> void:
 	_mira.mundo = mundo
+	_mira.inteiro = true
 	sorte.randomize()
 
 static func velocidade(forca: float) -> float:
@@ -122,6 +123,9 @@ func _quebrou(f: Flecha, dir: Vector3) -> bool:
 
 func _no_bicho(f: Flecha, a: Animal, dir: Vector3) -> void:
 	_tirar(f)
+	if a.resvala(f.saiu):  # a casca do chefe: cai no pé dele, inteira
+		Jogo.drops.soltar(f.id, 1, f.position - dir * 0.5)
+		return
 	if not _quebrou(f, dir):
 		_prender(f, a, dir)
 	Acoes.acertar(a, dano(f.id, f.forca) * (0.5 if f.cansado else 1.0), f.saiu, f.forca * LEVE, f.cansado, f.autor, true)
@@ -137,7 +141,7 @@ func _prender(f: Flecha, a: Animal, dir: Vector3) -> void:
 		a.morreu.connect(_devolver)
 		a.tree_exited.connect(func() -> void: _presas.erase(a))
 	_presas[a].append(f.id)
-	if _presas[a].size() <= NO_BICHO:
+	if _presas[a].size() <= NO_BICHO and a.is_inside_tree():
 		var no := Node3D.new()
 		no.add_child(Flecha.desenho(f.id))
 		no.add_to_group("flecha_presa")
