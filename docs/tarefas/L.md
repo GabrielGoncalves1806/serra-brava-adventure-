@@ -340,9 +340,9 @@ Não fazer: receita, mesa, ícone, blocos soltos.
 Depois da L21 a casa existe e ninguém vê. O dono quer que não pareça Minecraft: viga aparente, pilar na quina, telhado inclinado com beiral.
 Ler: CONTRATOS §Construcao, §Qualidade, §CameraRig.
 Teste: `tests/test_casa_na_tela.gd`
-Pode mexer: `scripts/sistemas/casario.gd`, `scripts/sistemas/casario.gd.uid`, `scripts/sistemas/construcao.gd`, `scripts/sistemas/peca.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/encaixe.gd`, `scripts/mundo/carpintaria.gd`, `scripts/mundo/telhado.gd`, `scripts/mundo/molde.gd`, `scripts/jogador/camera_rig.gd`, `scripts/jogador/mira.gd`, `scripts/jogador/jogador.gd`, `scripts/sistemas/clima.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/sons.gd`, `scripts/mundo/lascas.gd`, `scripts/mundo/folhas_do_mapa.gd`
+Pode mexer: `scripts/sistemas/casario.gd`, `scripts/sistemas/casario.gd.uid`, `scripts/sistemas/construcao.gd`, `scripts/sistemas/peca.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/encaixe.gd`, `scripts/mundo/carpintaria.gd`, `scripts/mundo/telhado.gd`, `scripts/mundo/molde.gd`, `scripts/jogador/camera_rig.gd`, `scripts/jogador/mira.gd`, `scripts/jogador/jogador.gd`, `scripts/sistemas/clima.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/sons.gd`, `scripts/mundo/lascas.gd`, `scripts/mundo/folhas_do_mapa.gd`, `scripts/nucleo/pedidos.gd`, `scripts/jogador/acoes.gd`
 Fazer:
-- As peças de um pedaço de 16 m, no mesmo andar, viram uma malha só. A folha da porta é à parte, porque gira.
+- As peças de um pedaço de 32 m, no mesmo andar, viram uma malha só. A folha da porta é à parte, porque gira.
 - Cada peça se desenha pelas vizinhas: pilar uma vez só na quina, borda da fundação e ponta de barrote só pro lado de fora, veneziana só por fora, pedra descendo até o chão no morro.
 - A sombra verde ou vermelha tem a forma final da peça, já emendada.
 - Um aperto, uma peça: segurar o botão não enche a casa.

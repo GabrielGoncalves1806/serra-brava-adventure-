@@ -1,7 +1,7 @@
 extends RefCounted
 # A casa desenhada (L22): poucas malhas, câmera que não atravessa parede, um aperto por peça.
 
-const Q := Vector3i(60, 45, 60)
+const Q := Vector3i(66, 45, 66)
 var p: Principal
 
 func _montar() -> Construcao:
@@ -9,8 +9,8 @@ func _montar() -> Construcao:
 	Engine.get_main_loop().root.add_child(p)
 	await Engine.get_main_loop().process_frame
 	Jogo.fauna.set_physics_process(false)
-	for x in range(50, 78):
-		for z in range(50, 78):
+	for x in range(58, 86):
+		for z in range(58, 86):
 			for y in range(Q.y, 64):
 				Jogo.mundo.blocos[Mundo.indice(Vector3i(x, y, z))] = Mundo.Bloco.AR
 				var o: ObjetoMundo = Jogo.mundo.ocupados.get(Vector3i(x, y, z))
