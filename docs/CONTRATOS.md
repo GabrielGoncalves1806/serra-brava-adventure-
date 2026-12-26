@@ -423,13 +423,12 @@ O corpo de quem desmaiou aparece nos três (minimapa, mapa e facho) por `Caidos.
 Receita: `{id, saida, qtd, custo:{id:n}, estacao, exige, desc}`. Objetivo não trava receita: ver §Descobertas. As de estação `furn` são da fornalha: aparecem na lista, mas não se fabricam à mão. A fornalha prefere a última do arquivo, e o `carvao`, que é a primeira, fica pro fim; receita nova entra logo depois dele, pra não embaralhar o que está no meio num save.
 
 ## Caminhos (`sistemas/caminhos.gd`) e Progressao (`sistemas/progressao.gd`)
-A árvore de caminhos. Nó novo é uma linha em `data/objetivos.json`: `{id, ramo, onde: [coluna, altura], icone, nome, desc, vale, como, passos, condicoes, pede: [ids], recompensa: {id: n}, repete}`. Os ramos, com nome, cor e ícone, estão em `Caminhos.RAMOS`. `pede` só pode ter nó do tronco ou do mesmo ramo; `repete` = não acaba, conta de novo. Condição: `"fabricou:machado1"`, `"a|b"` = tanto faz qual, `"matou:goblin*3"` = três vezes.
+A árvore de caminhos. Nó novo é uma linha em `data/objetivos.json`: `{id, ramo, icone, nome, desc, vale, como, passos, condicoes, pede: [ids], recompensa: {id: n}, repete}`. Os ramos, com nome, cor e ícone, estão em `Caminhos.RAMOS`. `pede` só pode ter nó do tronco ou do mesmo ramo; `repete` = não acaba, conta de novo. Condição: `"fabricou:machado1"`, `"a|b"` = tanto faz qual, `"matou:goblin*3"` = três vezes.
 `Caminhos` é só a conta, a partir dos ids já feitos (`Jogo.concluidos`):
     static func no(id: String) -> Dictionary
     static func do_ramo(ramo: String) -> Array
     static func estado(n: Dictionary, feitos: Array) -> Estado    # FECHADO, ABERTO ou FEITO
     static func ramo_a_vista(ramo: String, feitos: Array) -> bool
-    static func linhas(n: Dictionary) -> Array                    # de que nós sai linha até ele, no desenho
     static func depois(id: String) -> Array; static func falta(n: Dictionary, feitos: Array) -> Array
     static func proximo(ramo: String, feitos: Array) -> Dictionary
     static func abas() -> Array                                   # os ramos que são aba da Jornada, na ordem
@@ -448,7 +447,7 @@ A árvore de caminhos. Nó novo é uma linha em `data/objetivos.json`: `{id, ram
     static func leva(r: Dictionary) -> Dictionary            # o custo mais a ferramenta de antes, que a melhoria gasta
     func ordem_de_agora(n: Dictionary) -> String             # o passo pra ler sozinho: antes de colocar, "Fabricar fornalha"
 A recompensa de um nó entra na mochila quando ele se cumpre, antes de `objetivo_concluido`. Texto que quebra linha no `PainelObjetivo` passa por `_medir()`, senão ele pisca enorme.
-A aba `Jornada` tem a `Arvore` (`ui/arvore.gd`, o desenho) e a `FichaDoNo` (`ui/ficha_do_no.gd`). `icone` de um nó é um item ou um dos `ui_` de `tools/icones_da_arvore.tscn`. `tests/test_caminhos.gd` reprova nó em cima de nó e linha que passa por outro.
+A `Jornada` (`ui/jornada.gd`) tem as `AbasDaJornada` (`ui/abas_da_jornada.gd`, uma por ramo), a `Arvore` (`ui/arvore.gd`, o mapa da aba) e a `FichaDoNo` (`ui/ficha_do_no.gd`), sempre aberta. `ir_pra(id)` leva até um nó, na aba dele; `mudar_aba(ramo)` troca. Aberta, ela cai sempre no nó de agora. `abas.novas` são as que têm quest nova ou prêmio que a pessoa não olhou: só vale enquanto o jogo está aberto, não vai no save. `icone` de um nó é um item ou um dos `ui_` de `tools/icones_da_arvore.tscn`. `tests/test_arvore_na_tela.gd` reprova aba que não cabe na tela e nome que não cabe embaixo do nó.
 
 Partida de antes da árvore (sem `concluidos` no save): `Passado.lembrar` (`sistemas/passado.gd`) diz o que ela já fez pelo que tem, vestiu, construiu e viu; nada disso comemora nem dá recompensa. Nó novo com condição que a partida já cumpriu também abre feito, em silêncio.
 
@@ -585,7 +584,7 @@ O padrão, que a pessoa troca nas opções:
 WASD mover · Espaço pular/nadar · Shift correr · C rolar · clique esq. quebrar/usar item · clique dir. colocar, ou defender com arma, ferramenta ou nada na mão e o escudo no braço · E interagir · Tab inventário · 1–6 e scroll barra · Shift+scroll zoom (3ª e de cima) · botão do meio girar (de cima) · V câmera · M mapa · J jornada · Q largar item · R gira a construção · F5 salvar · F6 carregar · Esc fechar/pausar
 
 Controle: analógico esq. mover (apertar = correr) · analógico dir. olhar (apertar = câmera) · RT quebrar/usar · LT colocar ou defender, como o clique dir. · A interagir, ou pular se não tem com quê · B largar · X rolar, ou girar a construção se há uma na mão · Y mochila · LB/RB barra · direcional ↑↓ zoom, ← mapa · Back jornada · Start pausar.
-Na visão de cima: analógico dir. move o cursor, direcional ←→ gira (o mapa se abre pela mochila). Nos menus: analógico esq. move o cursor, A clica, X clica com o direito, B fecha, analógico dir. rola.
+Na visão de cima: analógico dir. move o cursor, direcional ←→ gira (o mapa se abre pela mochila). Nos menus: analógico esq. move o cursor, A clica, X clica com o direito, B fecha, analógico dir. rola, e na Jornada LB/RB trocam de aba (no teclado, 1–6).
 `nucleo/controle.gd` traduz botão pra ação; só o que se lê a cada quadro (mover, e RT e LT quando são de bater e colocar) está no InputMap. Tem que ser o último nó da cena.
 
     Teclas.da(acao, controle := false) -> int       # o código; NENHUMA só em "defender", que então usa a de colocar

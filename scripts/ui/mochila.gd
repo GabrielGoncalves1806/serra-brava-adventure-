@@ -226,7 +226,6 @@ func abrir(estacao: StringName = &"") -> void:
 	visible = true
 	get_tree().set_group("so_jogando", "visible", false)
 	Jogo.pausar(true)
-	_jornada.abrir()
 	_listar_paginas()
 	oficina.abrir(estacao)
 	_atualizar()

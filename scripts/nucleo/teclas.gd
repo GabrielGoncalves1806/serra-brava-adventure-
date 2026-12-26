@@ -36,7 +36,7 @@ const ASSUNTOS_DO_CONTROLE := [
 ]
 const NOMES_NO_CONTROLE := {
 	"colocar": "Colocar, ou defender", "rolar": "Rolar, ou girar a construção", "interagir": "Pegar e mexer, ou pular",
-	"item_antes": "Item de antes", "item_depois": "Próximo item", "perto": "Aproximar", "longe": "Afastar",
+	"item_antes": "Item de antes, ou aba", "item_depois": "Próximo item, ou aba", "perto": "Aproximar", "longe": "Afastar",
 }
 const JUNTO := {"defender": "colocar", "girar_peca": "rolar", "pular": "interagir"}  # quem divide o botão com quem
 const NO_CONTROLE := {

@@ -62,12 +62,6 @@ static func quantos(ramo: String, feitos: Array) -> Vector2i:
 static func depois(id: String) -> Array:
 	return Dados.objetivos_arr.filter(func(n: Dictionary) -> bool: return n["pede"].has(id))
 
-# De onde sai linha até ele no desenho: os de antes que são do mesmo ramo, ou o nó do tronco em que o ramo nasce. O resto do que ele pede se diz na ficha.
-static func linhas(n: Dictionary) -> Array:
-	var de: Array = n["pede"].map(no)
-	var do_mesmo := de.filter(func(o: Dictionary) -> bool: return o["ramo"] == n["ramo"])
-	return do_mesmo if not do_mesmo.is_empty() else de
-
 # O que falta fazer pra este abrir.
 static func falta(n: Dictionary, feitos: Array) -> Array:
 	return n["pede"].filter(func(id: String) -> bool: return not feitos.has(id)).map(no)

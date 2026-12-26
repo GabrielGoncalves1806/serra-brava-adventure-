@@ -8,7 +8,7 @@ const GIRO := 850.0        # do analógico no máximo, em pixels de mouse por se
 const CURSOR := 950.0
 const ROLA_CADA_S := 0.06
 const GATILHO := 0.5       # quanto afundar pra valer como botão
-const ABRE_E_FECHA := ["inventario", "jornada", "mapa"]  # o que também vale dentro das telas
+const NAS_TELAS := ["inventario", "jornada", "mapa", "item_antes", "item_depois"]  # o que também vale dentro das telas; os dois de item passam as abas da Jornada
 
 static var usando := false  # o último toque foi no controle? As dicas mudam de botão por aqui
 
@@ -99,7 +99,7 @@ func _botao(b: int, apertou: bool) -> void:
 		_por_no_cursor(clique)
 		_apertar(b, clique)
 	elif _no_menu():
-		if Teclas.do_botao(b) in ABRE_E_FECHA:
+		if Teclas.do_botao(b) in NAS_TELAS:
 			_pedir(b, Teclas.do_botao(b))
 	else:
 		_no_jogo(b)

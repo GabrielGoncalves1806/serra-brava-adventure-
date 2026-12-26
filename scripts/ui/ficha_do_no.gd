@@ -1,19 +1,20 @@
 extends PanelContainer
 class_name FichaDoNo
-# O que é o nó tocado: o que fazer, por que vale, como se faz, o que ganha e o que vem depois. E o botão de seguir.
+# O que é a quest escolhida: o que fazer, por que vale, como se faz, o que ganha e o que vem depois. E o botão de seguir.
+# Tocar numa quest de que ela depende, ou que vem depois, leva até lá, mesmo em outra aba.
 
-signal fechou
+signal quer(id: String)
 
 var id := ""
 var seguir := Button.new()
+var voltar := Button.new()  # pra quest de agora, quando a ficha mostra outra
 var _coluna := VBoxContainer.new()
 var _rolagem := ScrollContainer.new()
+var _botoes := HBoxContainer.new()
 var _pe := HBoxContainer.new()  # o que ganha e o que vem depois: sempre à vista
 
 func _init() -> void:
-	visible = false
 	custom_minimum_size.x = largura()
-	add_theme_stylebox_override("panel", Estilo.painel(14))
 	var tudo := VBoxContainer.new()
 	tudo.add_theme_constant_override("separation", 10)
 	add_child(tudo)
@@ -25,53 +26,59 @@ func _init() -> void:
 	_rolagem.add_child(_coluna)
 	_pe.add_theme_constant_override("separation", 18)
 	tudo.add_child(_pe)
-	var pe := HBoxContainer.new()
-	pe.add_theme_constant_override("separation", 8)
+	_botoes.add_theme_constant_override("separation", 8)
 	seguir.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	seguir.focus_mode = Control.FOCUS_NONE
 	seguir.pressed.connect(_ao_seguir)
-	pe.add_child(Tamanhos.botao(seguir))
-	var sair := Button.new()
-	sair.text = "Esconder"
-	sair.focus_mode = Control.FOCUS_NONE
-	sair.pressed.connect(func() -> void: fechou.emit())
-	pe.add_child(Tamanhos.botao(sair))
-	tudo.add_child(pe)
+	_botoes.add_child(Tamanhos.botao(seguir))
+	voltar.text = "Ir pro de agora"
+	voltar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	voltar.focus_mode = Control.FOCUS_NONE
+	voltar.pressed.connect(func() -> void: quer.emit(Jogo.progressao.atual()["id"]))
+	_botoes.add_child(Tamanhos.botao(voltar))
+	tudo.add_child(_botoes)
 
 static func largura() -> float:
-	return 460.0 if Toque.usando else 372.0
+	return 440.0 if Toque.usando else 372.0
 
 func abrir(qual: String) -> void:
 	if qual != id:
 		_rolagem.scroll_vertical = 0
 	id = qual
-	visible = qual != ""
 	for c in _coluna.get_children() + _pe.get_children():
 		c.get_parent().remove_child(c)
 		c.queue_free()
-	if qual == "":
-		return
 	var n := Caminhos.no(qual)
 	var estado := Caminhos.estado(n, Jogo.concluidos)
-	seguir.visible = estado == Caminhos.Estado.ABERTO
 	var segue := Jogo.progressao.seguindo() == qual
-	seguir.disabled = not segue and Jogo.progressao.atual()["id"] == qual  # sem escolha, é o que o jogo já sugere
-	seguir.text = "Deixar de seguir" if segue else "É o de agora" if seguir.disabled else "Seguir este"
+	var agora: bool = Jogo.progressao.atual()["id"] == qual
+	seguir.visible = estado == Caminhos.Estado.ABERTO and (segue or not agora)  # sem escolha, o de agora é o que o jogo já sugere
+	seguir.text = "Deixar de seguir" if segue else "Seguir este"
+	voltar.visible = not agora
+	_botoes.visible = seguir.visible or voltar.visible
+	add_theme_stylebox_override("panel", _lado(n["ramo"]))
+	if agora:
+		_coluna.add_child(Jornada.texto("O de agora", Tamanhos.letra(13), Estilo.OURO))
 	if estado == Caminhos.Estado.FECHADO:
 		_do_fechado(n)
 	else:
 		_do_aberto(n, estado == Caminhos.Estado.FEITO)
 
+# Uma folha encostada na página da aba, só com o risco que separa as duas.
+func _lado(ramo: String) -> StyleBoxFlat:
+	var c := Estilo.caixa(Color(0, 0, 0, 0.22), Color(AbasDaJornada.cor_de(ramo), 0.35), 0, 0)
+	c.border_width_left = 2
+	c.corner_radius_bottom_right = 9
+	c.set_content_margin_all(14)
+	return c
+
 func _do_fechado(n: Dictionary) -> void:
 	_coluna.add_child(Jornada.texto("Ainda não abriu", Tamanhos.letra(20), Estilo.FRACO))
 	_secao("Abre depois de", "")
 	for antes: Dictionary in Caminhos.falta(n, Jogo.concluidos):
-		var sabe := Caminhos.estado(antes, Jogo.concluidos) != Caminhos.Estado.FECHADO
-		_coluna.add_child(_com_icone(antes, antes["nome"] if sabe else "Outro que ainda não abriu"))
+		_coluna.add_child(_ponte(antes, antes["ramo"] != n["ramo"]))
 
 func _do_aberto(n: Dictionary, feito: bool) -> void:
-	var ramo: Dictionary = Caminhos.RAMOS[n["ramo"]]
-	_coluna.add_child(Jornada.texto(ramo["nome"], Tamanhos.letra(13), ramo["cor"]))
 	var topo := HBoxContainer.new()
 	topo.add_theme_constant_override("separation", 10)
 	topo.add_child(_figura(n["icone"], Tamanhos.lado(40)))
@@ -100,7 +107,7 @@ func _do_aberto(n: Dictionary, feito: bool) -> void:
 	if not depois.is_empty():
 		var linha := HBoxContainer.new()
 		for d: Dictionary in depois:
-			linha.add_child(_quadrinho(d, Tamanhos.lado(32 if depois.size() < 4 else 22)))
+			linha.add_child(_quadrinho(d, d["ramo"] != n["ramo"], Tamanhos.lado(32 if depois.size() < 4 else 22)))
 		_no_pe("Depois vem", linha)
 
 func _no_pe(titulo: String, oque: Control) -> void:
@@ -111,10 +118,10 @@ func _no_pe(titulo: String, oque: Control) -> void:
 	_pe.add_child(lado)
 
 # O nó em miniatura, com a cor do ramo; só a sombra, se ainda não abriu.
-func _quadrinho(n: Dictionary, lado: int) -> Control:
+func _quadrinho(n: Dictionary, de_fora: bool, lado: int) -> Control:
 	var fechado := Caminhos.estado(n, Jogo.concluidos) == Caminhos.Estado.FECHADO
 	var caixa := PanelContainer.new()
-	var estilo := Estilo.caixa(Color("#41352a") if fechado else Color("#33241a"), Arvore.SOMBRA if fechado else Caminhos.RAMOS[n["ramo"]]["cor"], 2, 7)
+	var estilo := Estilo.caixa(Color("#41352a") if fechado else Color("#33241a"), Arvore.SOMBRA if fechado and not de_fora else Color(Caminhos.RAMOS[n["ramo"]]["cor"], 0.6 if fechado else 1.0), 2, 7)
 	estilo.set_content_margin_all(4)
 	caixa.add_theme_stylebox_override("panel", estilo)
 	var f := _figura(n["icone"], lado)
@@ -122,6 +129,9 @@ func _quadrinho(n: Dictionary, lado: int) -> Control:
 	if fechado:
 		MarcaDeNivel.por(f, &"")
 	caixa.add_child(f)
+	caixa.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and not e.pressed:
+			quer.emit(n["id"]))
 	return caixa
 
 func _secao(titulo: String, texto: String) -> void:
@@ -129,14 +139,26 @@ func _secao(titulo: String, texto: String) -> void:
 	if texto != "":
 		_coluna.add_child(Jornada.texto(texto, Tamanhos.letra(14), Color(Estilo.CREME, 0.85)))
 
-func _com_icone(n: Dictionary, texto: String) -> Control:
-	var linha := HBoxContainer.new()
-	linha.add_theme_constant_override("separation", 10)
-	linha.add_child(_quadrinho(n, Tamanhos.lado(32)))
-	var nome := Jornada.texto(texto, Tamanhos.letra(16), Color.WHITE)
-	nome.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	linha.add_child(nome)
-	return linha
+# O botão que leva até a quest de que esta depende. A de outra aba diz qual é e onde está; a daqui, só se já abriu.
+func _ponte(n: Dictionary, de_fora: bool) -> Button:
+	var sabe := de_fora or Caminhos.estado(n, Jogo.concluidos) != Caminhos.Estado.FECHADO
+	var b := Button.new()
+	b.text = (n["nome"] if sabe else "Outro que ainda não abriu") + ("\nna aba " + Caminhos.RAMOS[n["ramo"]]["nome"] if de_fora else "")
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.icon = Dados.icone(StringName(n["icone"]))
+	b.add_theme_constant_override("icon_max_width", Tamanhos.lado(32))
+	b.add_theme_constant_override("h_separation", 12)
+	for estado: String in ["font_color", "font_hover_color", "font_pressed_color"]:
+		b.add_theme_color_override(estado, Caminhos.RAMOS[n["ramo"]]["cor"])
+	if not sabe:
+		for estado: String in ["icon_normal_color", "icon_hover_color", "icon_pressed_color"]:
+			b.add_theme_color_override(estado, Color(0.05, 0.03, 0.02, 0.9))
+	b.custom_minimum_size.y = 56
+	b.focus_mode = Control.FOCUS_NONE
+	b.mouse_filter = Control.MOUSE_FILTER_PASS  # a ficha rola com o dedo em cima dele
+	b.pressed.connect(func() -> void: quer.emit(n["id"]))
+	return Tamanhos.botao(b)
 
 static func _figura(nome: String, lado: int) -> TextureRect:
 	var i := TextureRect.new()

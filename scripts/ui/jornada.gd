@@ -1,46 +1,46 @@
-extends Control
+extends VBoxContainer
 class_name Jornada
-# Aba da mochila com a árvore de caminhos. A tecla da jornada abre direto nela.
+# Aba da mochila com as quests: uma aba por caminho em cima, o mapa dela embaixo, e a ficha da quest escolhida do lado, sempre aberta. A tecla da jornada abre direto aqui.
 
 const AMARELO := Color("#ffd166")
 const VERDE := Color("#7bd88f")
 const ABA := 2
 const TAMANHO := Vector2(1160, 680)  # da mochila, no PC, com esta aba aberta
 
+var abas := AbasDaJornada.new()
 var arvore := Arvore.new()
 var ficha := FichaDoNo.new()
 var _mochila: Mochila
-var _botoes := HBoxContainer.new()
+var _pagina := PanelContainer.new()
 
 func montar(dona: Mochila) -> void:
 	_mochila = dona
 	name = "Jornada"
-	arvore.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_theme_constant_override("separation", 0)
+	abas.escolheu.connect(mudar_aba)
+	add_child(abas)
+	_pagina.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	add_child(_pagina)
+	var lados := HBoxContainer.new()
+	lados.add_theme_constant_override("separation", 0)
+	_pagina.add_child(lados)
 	arvore.tocou.connect(_mostrar)
-	add_child(arvore)
-	_botoes.add_theme_constant_override("separation", 8)
-	_botoes.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_botoes.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_botoes.offset_left = 10
-	_botoes.offset_bottom = -10
-	for par: Array in [["O de agora", _ao_de_agora], ["-", func() -> void: arvore.aproximar(1.0 / TelaMapa.PASSO)], ["+", func() -> void: arvore.aproximar(TelaMapa.PASSO)]]:
-		var b := Button.new()
-		b.text = par[0]
-		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(44, 40)
-		b.pressed.connect(par[1])
-		_botoes.add_child(Tamanhos.botao(b))
-	add_child(_botoes)
-	arvore.rodape = 104.0 if Toque.usando else 58.0
-	ficha.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
-	ficha.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	ficha.offset_left = -FichaDoNo.largura()
-	ficha.fechou.connect(_mostrar.bind(""))
-	add_child(ficha)
+	arvore.quer_aba.connect(mudar_aba)
+	lados.add_child(arvore)
+	ficha.quer.connect(ir_pra, CONNECT_DEFERRED)  # ela se refaz inteira: não no meio do clique
+	lados.add_child(ficha)
+	visibility_changed.connect(_ao_aparecer)
 
-# Escuta mesmo escondida.
+# As teclas da barra vão direto numa aba; no controle, os botões de trocar de item passam pra do lado.
 func _input(event: InputEvent) -> void:
-	if not Teclas.apertou(self, event, "jornada"):
+	if is_visible_in_tree():
+		var pra := int(event.is_action_pressed("item_depois")) - int(event.is_action_pressed("item_antes"))
+		var qual := range(Inventario.BARRA).find_custom(func(i: int) -> bool: return event is InputEventKey and Teclas.apertou(self, event, "barra_%d" % (i + 1)))
+		if pra != 0 or qual >= 0 and qual < Caminhos.abas().size():
+			mudar_aba(abas.do_lado(pra) if pra != 0 else Caminhos.abas()[qual])
+			get_viewport().set_input_as_handled()
+			return
+	if not Teclas.apertou(self, event, "jornada"):  # esta se escuta mesmo escondida
 		return
 	if _mochila.visible and _mochila.abas.current_tab == ABA:
 		_mochila.fechar()
@@ -52,24 +52,46 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 
-# A mochila abriu: mostra o nó de agora, no meio.
-func abrir() -> void:
-	_ao_de_agora()
+# Abriu a Jornada, por qualquer caminho: cai na aba da quest de agora, com ela escolhida.
+func _ao_aparecer() -> void:
+	if is_visible_in_tree() and Jogo.progressao != null:
+		ir_pra(Jogo.progressao.atual()["id"])
 
 func atualizar() -> void:
-	ficha.abrir(ficha.id)
-	arvore.queue_redraw()
+	_mostrar(ficha.id)
 
-func _ao_de_agora() -> void:
-	var id: String = Jogo.progressao.atual()["id"]
+# Leva até a quest, na aba que for.
+func ir_pra(id: String) -> void:
 	_mostrar(id)
 	arvore.ir_pra(id)
 
+# Na aba, a de agora; senão a próxima que dá pra fazer; senão a primeira que ainda não abriu; e na que acabou, a última.
+func mudar_aba(ramo: String) -> void:
+	if ramo == abas.atual:
+		return
+	var escolha := Jogo.progressao.atual()
+	var nos := Caminhos.do_ramo(ramo)
+	for quero: Caminhos.Estado in [Caminhos.Estado.ABERTO, Caminhos.Estado.FECHADO]:
+		for n: Dictionary in nos:
+			if escolha["ramo"] != ramo and Caminhos.estado(n, Jogo.concluidos) == quero:
+				escolha = n
+	ir_pra(escolha["id"] if escolha["ramo"] == ramo else nos[-1]["id"])
+
 func _mostrar(id: String) -> void:
+	if Caminhos.no(id).is_empty():
+		return
+	var ramo: String = Caminhos.no(id)["ramo"]
+	if is_visible_in_tree():
+		abas.novas.erase(ramo)  # olhou
+	abas.mostrar(ramo)
+	if ramo != arvore.ramo or ficha.id == "":
+		arvore.abrir(ramo)
+	var borda := Estilo.caixa(AbasDaJornada.pagina(ramo), Color(AbasDaJornada.cor_de(ramo), 0.75), 2, 0)
+	borda.corner_radius_bottom_left = 10
+	borda.corner_radius_bottom_right = 10
+	_pagina.add_theme_stylebox_override("panel", borda)
 	arvore.escolhido = id
-	arvore.tapado = FichaDoNo.largura() if id != "" else 0.0
 	ficha.abrir(id)
-	arvore.queue_redraw()
 
 static func texto(oque: String, tamanho: int, cor: Color) -> Label:
 	var l := Label.new()
