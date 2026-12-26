@@ -394,3 +394,15 @@ Fazer:
 Pronto quando: a simulação `casa` monta um cômodo e uma casa em L com `MODO=2`, sem falha.
 Na mão: V até a visão de cima, e monte uma casa de dois cômodos.
 Não fazer: girar a câmera sozinha, esconder parede.
+
+## L26 Tocha na parede sem sombra na qualidade Leve
+Medido no aparelho do dono em 25/12/2026: a casa de 28 peças não muda nada (38 quadros por segundo com e sem ela), mas três tochas na parede derrubam de 40 pra 17. Sem a sombra delas, 40. Casa pede tocha.
+Ler: CONTRATOS §Qualidade.
+Teste: `tests/test_sombra_da_tocha.gd`
+Pode mexer: `scripts/sistemas/fogo.gd`, `scripts/nucleo/qualidade.gd`, `scripts/nucleo/principal.gd`
+Fazer:
+- Na Leve, tocha e lampião presos não fazem sombra. Na Média e na Alta continua como era.
+- Trocar a qualidade nas opções vale na hora, pras que já estão no mundo e pras novas.
+Pronto quando: o teste passa e a foto da casa de noite, na Leve, continua boa.
+Na mão: pregue três tochas na casa e troque a qualidade.
+Não fazer: limite de tochas, mexer na luz da mão ou na fogueira.
