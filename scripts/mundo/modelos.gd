@@ -6,7 +6,7 @@ class_name Modelos
 const ITENS := {
 	"pedra": ["pedrinha", {}],
 	"cobre": ["minerio", {}],
-	"ferro": ["minerio", {"rocha": "#74727a", "metal": "#e0a386", "metal_claro": "#fbdccb"}],
+	"ferro": ["minerio_ferro", {}],
 	"estanho": ["minerio_cristal", {}],
 	"lingote_cobre": ["lingote", {}],
 	"lingote_ferro": ["lingote", {"metal": "#a3abb2", "metal_claro": "#dfe5e9"}],
