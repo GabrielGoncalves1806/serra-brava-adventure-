@@ -1142,3 +1142,17 @@ Fazer:
 - O save sai igual ao de antes, número por número.
 Pronto quando: o teste passa.
 Não fazer: mudar o formato do save, mexer no desenho do mapa.
+
+## L79 A receita aparece com o material
+Do dono, em 26/12/2026, perguntado se os objetivos ainda travam receitas: "Não travam nada, só guiam". Até aqui 34 das 63 receitas só abriam ao concluir um objetivo: o baú pedia ferro, a espada de cobre pedia ter plantado.
+Ler: CONTRATOS §Craft, §Progressao.
+Teste: `tests/test_receitas_que_aparecem.gd`, `tests/test_craft.gd`, `tests/test_paridade.gd`, `tests/test_progressao.gd`, `tests/test_automacao_na_jornada.gd`, `tests/test_kit_eletrico.gd`, `tests/test_ferramentas.gd`, `tests/test_mochila.gd`, `tests/test_mochila_no_dedo.gd`, `tests/test_rolar_lista.gd`, `tests/test_barco.gd`, `tests/test_escudo.gd`, `tests/test_blocos_soltos.gd`, `tests/test_mesa_de_pedreiro.gd`
+Pode mexer: `scripts/itens/descobertas.gd`, `scripts/itens/descobertas.gd.uid`, `tests/test_receitas_que_aparecem.gd.uid`, `data/jornada_antiga.json`, `data/receitas.json`, `scripts/itens/craft.gd`, `scripts/nucleo/Eventos.gd`, `scripts/nucleo/Jogo.gd`, `scripts/nucleo/principal.gd`, `scripts/sistemas/progressao.gd`, `scripts/ui/dicas.gd`, `scripts/ui/jornada.gd`, `scripts/ui/mochila.gd`, `scripts/ui/oficina.gd`, `scripts/ui/painel_objetivo.gd`, `scripts/ui/tela_maquina.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Nenhuma receita pede objetivo. Cada uma aparece quando a pessoa já teve na mochila tudo de que a coisa é feita, e a mesa em que se faz, com um aviso curto. Contado: com "um material só" a primeira madeira mostrava 42 receitas; assim são 14.
+- Aprendeu, não esquece, nem gastando tudo. Fica no save.
+- Com a lista aberta, a nova entra no fim, e nada troca de lugar embaixo do dedo. No pé da lista, quantas ainda vão aparecer.
+- Partida antiga: tudo o que ela mostrava continua à vista, em qualquer ponto da fila; e conta como visto o que ele tem, guardou no baú, construiu ou já gastou.
+Pronto quando: os testes passam.
+Na mão: comece uma ilha e cate graveto, cipó, pedra e madeira, olhando a Oficina a cada um.
+Não fazer: mexer em custo, estação ou ordem das receitas.

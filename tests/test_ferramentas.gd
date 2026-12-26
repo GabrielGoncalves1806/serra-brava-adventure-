@@ -60,7 +60,7 @@ func _abrir_mochila() -> void:
 	Engine.get_main_loop().root.add_child(p)
 	for i in 3:
 		await Engine.get_main_loop().process_frame
-	Jogo.concluidos = Dados.objetivos().map(func(o: Dictionary) -> String: return o["id"])
+	Jogo.receitas = Descobertas.todas()
 	p.mochila.abrir()
 	p.mochila.abas.current_tab = 1
 

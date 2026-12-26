@@ -17,6 +17,8 @@ func test_do_zero_ao_fim_sem_travar() -> bool:
 	Jogo.concluidos = []
 	var pr := Progressao.new()
 	Engine.get_main_loop().root.add_child(pr)
+	var sabe := Descobertas.new()
+	Engine.get_main_loop().root.add_child(sabe)
 	var tem := {}
 	for id: String in DE_GRACA:
 		tem[id] = true
@@ -33,7 +35,8 @@ func test_do_zero_ao_fim_sem_travar() -> bool:
 			pr.marcar("construiu:canteiro")
 			pr.marcar("plantou")
 			mudou = true
-		var liberadas := Craft.visiveis(Jogo.concluidos, &"")
+		sabe._ver(tem.keys(), false)
+		var liberadas := Craft.visiveis(Jogo.receitas, &"")
 		for r: Dictionary in Dados.receitas():
 			var saida: String = r["saida"]
 			var estacao: String = r["estacao"]
@@ -63,8 +66,10 @@ func test_do_zero_ao_fim_sem_travar() -> bool:
 		if not tem.has(r["saida"]):
 			print("ninguém consegue fazer ", r["id"])
 			certo = false
+	sabe.free()
 	pr.free()
 	Jogo.concluidos = []
+	Jogo.receitas = {}
 	return certo
 
 # O minério não volta: a ilha mais pobre, com o do chão da caverna e o da rocha, tem que dar pra uma fábrica inteira, com folga.

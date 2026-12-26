@@ -1,0 +1,182 @@
+extends RefCounted
+# Objetivo não trava receita: ela aparece quando a pessoa já teve tudo de que a coisa é feita (tarefa L79).
+
+var d: Descobertas
+var pr: Progressao
+var avisos: Array = []
+
+func _novo() -> void:
+	Jogo.concluidos = []
+	Jogo.inventario = Inventario.do_jogador()
+	Jogo.construcao = Construcao.new()
+	Jogo.construcao.montar(Mundo.new())
+	Jogo.fabrica = Fabrica.new()
+	Jogo.fabrica.montar(Jogo.construcao)
+	pr = Progressao.new()
+	Engine.get_main_loop().root.add_child(pr)
+	Jogo.progressao = pr
+	d = Descobertas.new()
+	Engine.get_main_loop().root.add_child(d)
+	avisos = []
+	Eventos.aviso.connect(_ouvir)
+
+func _ouvir(texto: String) -> void:
+	avisos.append(texto)
+
+func _limpar() -> void:
+	Eventos.aviso.disconnect(_ouvir)
+	d.free()
+	pr.free()
+	Jogo.fabrica.free()
+	var m := Jogo.construcao.mundo()
+	Jogo.construcao.free()
+	m.free()
+	Jogo.progressao = null
+	Jogo.construcao = null
+	Jogo.fabrica = null
+	Jogo.concluidos = []
+	Jogo.receitas = {}
+
+func _certo(lista: Array, extra: Variant = "") -> bool:
+	if lista.has(false):
+		print("   ", lista, " ", extra)
+	return not lista.has(false)
+
+func _pega(id: StringName, n := 1) -> void:
+	Jogo.inventario.adicionar(id, n)
+
+func _sabe() -> Array:
+	var ids := Craft.visiveis(Jogo.receitas, &"")
+	ids.sort()
+	return ids
+
+func test_nenhuma_receita_pede_objetivo() -> bool:
+	return Dados.receitas().all(func(r: Dictionary) -> bool: return not r.has("requer_objetivo") and (r["estacao"] == "" or Descobertas.MESAS.has(r["estacao"])))
+
+func test_a_lista_cresce_com_o_que_ele_pega() -> bool:
+	_novo()
+	var certo := [_sabe().is_empty()]
+	_pega(&"graveto")
+	_pega(&"cipo")
+	certo.append(_sabe() == ["tocha"])
+	_pega(&"pedra")
+	certo.append(_sabe() == ["enxada", "fornalha", "lanca", "machado1", "picareta1", "tocha"])
+	_pega(&"madeira")
+	var com_madeira := _sabe()
+	certo.append(com_madeira.has("fogueira") and com_madeira.has("mesa_pedreiro") and com_madeira.has("picareta2") and com_madeira.size() <= 15)
+	certo.append(not com_madeira.has("parede") and not com_madeira.has("machado3") and not com_madeira.has("casaco"))
+	_pega(&"mesa_pedreiro")
+	certo.append(_sabe().has("parede") and _sabe().has("telhado"))
+	Jogo.inventario.remover(&"madeira", 1)  # gastou tudo: o que se aprendeu não se esquece
+	Jogo.inventario.remover(&"pedra", 1)
+	certo.append(_sabe().has("fogueira") and _sabe().has("machado1"))
+	_pega(&"lingote_cobre")
+	certo.append(_sabe().has("machado3") and _sabe().has("oficina") and not _sabe().has("tabua"))
+	Eventos.estacao_aberta.emit(&"workshop")  # a oficina que já estava lá
+	certo.append(_sabe().has("tabua"))
+	_limpar()
+	return _certo(certo, com_madeira)
+
+func test_avisa_curto_uma_vez_e_depois_do_mais_tres() -> bool:
+	_novo()
+	_pega(&"graveto")
+	_pega(&"cipo")
+	_pega(&"pedra")
+	Eventos.aviso.emit("+1 Pedra")
+	await Engine.get_main_loop().process_frame
+	var certo := [avisos.size() == 2 and avisos[0] == "+1 Pedra" and avisos[-1].begins_with("Receitas novas: ") and avisos[-1].ends_with(" e mais 4")]
+	_pega(&"pedra", 5)
+	await Engine.get_main_loop().process_frame
+	certo.append(avisos.size() == 2)
+	certo.append(Descobertas.frase(["fogueira"]) == "Receita nova: Fogueira")
+	certo.append(Descobertas.frase(["fogueira", "barco"]) == "Receitas novas: Fogueira e Barco")
+	certo.append(Descobertas.frase(["tocha_carvao", "tocha_carvao_pedra"]) == "Receita nova: Tocha")  # duas receitas da mesma coisa
+	_limpar()
+	return _certo(certo, avisos)
+
+func test_vai_e_volta_no_save_sem_avisar_de_novo() -> bool:
+	_novo()
+	for id: StringName in [&"graveto", &"cipo", &"pedra", &"madeira", &"cobre"]:
+		_pega(id)
+	await Engine.get_main_loop().process_frame
+	var antes := _sabe()
+	var salvo: Dictionary = JSON.parse_string(JSON.stringify(d.salvar()))
+	Jogo.inventario = Inventario.do_jogador()
+	avisos.clear()
+	d.carregar(salvo)
+	await Engine.get_main_loop().process_frame
+	var certo := [_sabe() == antes, avisos.is_empty(), d.visto(&"cobre")]
+	_pega(&"fornalha")  # o cobre visto antes de salvar conta
+	certo.append(_sabe().has("lingote_cobre"))
+	_limpar()
+	return _certo(certo)
+
+# A partida dele: o que o jogo antigo mostrava, com a conta antiga, continua à vista em qualquer ponto da fila, até com a mochila vazia.
+func test_partida_antiga_nao_perde_receita() -> bool:
+	_novo()
+	var antiga: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/jornada_antiga.json"))
+	var certo := [antiga["sempre"].size() == 29, antiga["objetivos"].size() == 11]
+	var todas := {}
+	for id: String in antiga["sempre"]:
+		todas[id] = true
+	for o: Dictionary in antiga["objetivos"]:
+		for id: String in o["libera"]:
+			todas[id] = true
+	certo.append(todas.size() == 63 and todas.keys().all(func(id: String) -> bool: return Dados.receitas().any(func(r: Dictionary) -> bool: return r["id"] == id)))
+	for ate in 12:
+		var feitos := []
+		var via: Array = antiga["sempre"].duplicate()
+		for o: Dictionary in antiga["objetivos"].slice(0, ate):
+			feitos.append_array(o["condicoes"].map(func(c: String) -> String: return c.get_slice("|", 0)))
+			via.append_array(o["libera"])
+		pr.carregar({"feitos": feitos})
+		d.carregar({})
+		var sabe := _sabe()
+		var sumiu := via.filter(func(id: String) -> bool: return not sabe.has(id))
+		certo.append(sumiu.is_empty())
+		if not sumiu.is_empty():
+			print("   até o objetivo ", ate, " sumiu ", sumiu)
+	# quem jogou fora de ordem: só o segundo da metalurgia
+	pr.carregar({"feitos": ["extraiu:cobre", "fabricou:lingote_cobre", "fabricou:picareta3"]})
+	d.carregar({})
+	certo.append(_sabe().has("oficina") and _sabe().has("lingote_ferro") and not _sabe().has("gerador"))
+	certo.append(avisos.is_empty())
+	_limpar()
+	return _certo(certo)
+
+# O que está no baú, na máquina, no chão da casa ou já foi gasto numa coisa pronta também foi visto.
+func test_partida_antiga_lembra_do_que_ele_ja_teve() -> bool:
+	_novo()
+	var m := Jogo.construcao.mundo()
+	for x: int in [60, 62, 64]:
+		m.definir_bloco(Vector3i(x, 0, 60), Mundo.Bloco.TERRA)
+	Jogo.construcao.carregar({"lista": [["bau", 60, 1, 60, 0], ["oficina", 62, 1, 60, 0]]})
+	Jogo.fabrica.peca(Jogo.construcao.em(Vector3i(60, 1, 60))).inserir(&"cristal", 2)
+	pr.carregar({"feitos": ["fabricou:espada_bronze", "extraiu:ferro"]})
+	Jogo.inventario.adicionar(&"flor_brejo", 1)
+	d.carregar({})
+	var certo := ["cristal", "oficina", "pele", "bronze", "ferro", "flor_brejo"].map(func(id: String) -> bool: return d.visto(StringName(id)))
+	_limpar()
+	return _certo(certo)
+
+# Fabricando com a tela aberta, a receita nova entra no fim: nada troca de lugar embaixo do dedo.
+func test_receita_nova_entra_no_fim_da_lista_aberta() -> bool:
+	var p: Principal = load("res://scenes/principal.tscn").instantiate()
+	Engine.get_main_loop().root.add_child(p)
+	await Engine.get_main_loop().process_frame
+	var inv := p.jogador.inventario
+	for par: Array in [[&"graveto", 9], [&"cipo", 9], [&"pedra", 20], [&"madeira", 20]]:
+		inv.adicionar(par[0], par[1])
+	p.mochila.abrir()
+	p.mochila.abas.current_tab = 1
+	var antes := p.mochila.cartoes.map(func(c: CartaoReceita) -> String: return c.receita["id"])
+	var faltam: String = p.mochila.oficina.faltam.text
+	for c in p.mochila.cartoes:
+		if c.receita["id"] == "mesa_pedreiro":
+			c.botao.pressed.emit()
+	var depois := p.mochila.cartoes.map(func(c: CartaoReceita) -> String: return c.receita["id"])
+	var certo := [antes.size() > 10, depois.slice(0, antes.size()) == antes, depois.has("parede"), not antes.has("parede"),
+		faltam.contains(str(Dados.receitas().size() - Jogo.receitas.size() + 9)), p.mochila.oficina.faltam.text != faltam]
+	p.free()
+	Jogo.pausar(false)
+	return _certo(certo, [antes, depois, faltam])

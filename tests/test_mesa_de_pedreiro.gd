@@ -12,13 +12,13 @@ func _receita(id: String) -> Dictionary:
 
 func test_a_mesa_sai_no_comeco() -> bool:
 	var r := _receita("mesa_pedreiro")
-	return not r.is_empty() and r["estacao"] == "" and r["requer_objetivo"] == "" and r["custo"].keys().all(func(id: String) -> bool: return id in CEDO)
+	return not r.is_empty() and r["estacao"] == "" and r["custo"].keys().all(func(id: String) -> bool: return id in CEDO)
 
 func test_peca_so_na_mesa_e_so_com_madeira_e_pedra() -> bool:
 	var certo := true
 	for id: String in PECAS:
 		var r := _receita(id)
-		if r.is_empty() or r["estacao"] != "mason" or r["requer_objetivo"] != "" or r["desc"] == "" or not r["custo"].keys().all(func(c: String) -> bool: return c in ["madeira", "pedra"]):
+		if r.is_empty() or r["estacao"] != "mason" or r["desc"] == "" or not r["custo"].keys().all(func(c: String) -> bool: return c in ["madeira", "pedra"]):
 			print("receita errada: ", id)
 			certo = false
 			continue
@@ -27,7 +27,7 @@ func test_peca_so_na_mesa_e_so_com_madeira_e_pedra() -> bool:
 			inv.adicionar(StringName(c), int(r["custo"][c]))
 		certo = certo and Craft.motivo(r, inv, []) == "Precisa de uma mesa de pedreiro perto"
 		certo = certo and Craft.fabricar(r, inv, [&"mason"]) and inv.contar(StringName(id)) == 1 and inv.contar(&"madeira") == 0
-	return certo and Craft.visiveis([], &"mason").size() >= PECAS.size()
+	return certo and Craft.visiveis(Descobertas.todas(), &"mason").size() >= PECAS.size()
 
 # Um cômodo: fundação, quatro paredes e telhado, com o que se junta em uns minutos.
 func test_casa_pequena_e_barata() -> bool:

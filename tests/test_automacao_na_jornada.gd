@@ -90,10 +90,3 @@ func test_da_roda_a_fornalha() -> bool:
 	certo = certo and pr.feito("fundiu_sozinha")
 	_limpar()
 	return certo
-
-# O fio e o poste precisam estar liberados quando a roda e a serraria estão.
-func test_fio_e_poste_liberam_com_a_roda() -> bool:
-	var pede := {}
-	for r: Dictionary in Dados.receitas():
-		pede[r["id"]] = r["requer_objetivo"]
-	return pede["fio_cobre"] == pede["roda_agua"] and pede["poste"] == pede["roda_agua"]

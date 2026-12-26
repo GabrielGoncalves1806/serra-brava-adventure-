@@ -42,7 +42,7 @@ func _remar(p: Principal, pra: Vector3, segundos: float) -> void:
 func test_se_faz_cedo_e_custa_menos_que_uma_ponte() -> bool:
 	var r: Dictionary = Dados.receitas().filter(func(x: Dictionary) -> bool: return x["id"] == "barco")[0]
 	var madeira: int = r["custo"]["madeira"]
-	return _certo([r["estacao"] == "", r["requer_objetivo"] == "", r["custo"].keys().all(func(id: String) -> bool: return id in ["madeira", "cipo"]), madeira <= 12, Dados.icone(&"barco") != null])
+	return _certo([r["estacao"] == "", r["custo"].keys().all(func(id: String) -> bool: return id in ["madeira", "cipo"]), madeira <= 12, Dados.icone(&"barco") != null])
 
 func test_vai_na_agua_e_so_nela() -> bool:
 	var p := _abrir()

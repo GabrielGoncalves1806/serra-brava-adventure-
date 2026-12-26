@@ -41,6 +41,6 @@ func test_ferramenta_repetida_e_melhoria() -> bool:
 	certo = certo and Craft.fabricar(_receita("machado2"), inv)
 	return certo and inv.contar(&"machado2") == 1 and inv.contar(&"machado1") == 0
 
-func test_visiveis_por_objetivo_e_estacao() -> bool:
-	return not Craft.visiveis([], &"").has("machado2") and Craft.visiveis(["obj_02"], &"").has("machado2") \
-		and Craft.visiveis([], &"fire") == ["assada", "remedio"]
+func test_visiveis_sao_as_conhecidas_da_estacao() -> bool:
+	return Craft.visiveis({}, &"").is_empty() and Craft.visiveis({"machado2": true, "assada": true}, &"") == ["machado2", "assada"] \
+		and Craft.visiveis(Descobertas.todas(), &"fire") == ["assada", "remedio"]

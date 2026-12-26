@@ -32,7 +32,7 @@ func test_se_fabrica_na_oficina() -> bool:
 	var inv := Inventario.new()
 	for id: String in r["custo"]:
 		inv.adicionar(StringName(id), int(r["custo"][id]))
-	return r["estacao"] == "workshop" and Craft.visiveis(["obj_07"], &"").has("kit_eletrico") and not Craft.visiveis(["obj_06"], &"").has("kit_eletrico") \
+	return r["estacao"] == "workshop" and Craft.visiveis({"kit_eletrico": true}, &"").has("kit_eletrico") \
 		and Craft.fabricar(r, inv, [&"workshop"]) and inv.contar(&"kit_eletrico") == 1 and not r["custo"].has("fornalha")
 
 func test_kit_na_mao_e_e() -> bool:
@@ -72,11 +72,11 @@ func test_kit_na_mao_e_e() -> bool:
 func test_pelo_botao_da_tela() -> bool:
 	var e: Estrutura = await _abrir()
 	var j := p.jogador
-	Jogo.concluidos = []
+	Jogo.receitas = {}
 	e.interagir(j)
 	var certo := not p.tela_maquina.virar.visible  # antes de existir eletricidade, nem fala nisso
 	p.tela_maquina.fechar()
-	Jogo.concluidos = ["obj_07"]
+	Jogo.receitas = {"kit_eletrico": true}
 	e.interagir(j)
 	certo = certo and p.tela_maquina.virar.visible
 	p.tela_maquina.virar.pressed.emit()
@@ -86,7 +86,6 @@ func test_pelo_botao_da_tela() -> bool:
 	certo = _diz(certo and e.tipo == "fornalha_eletrica" and p.tela_maquina.visible and not p.tela_maquina.virar.visible \
 		and p.tela_maquina.painel.lugares[&"fogo"].is_empty() and j.inventario.contar(&"kit_eletrico") == 0, [e.tipo, j.inventario.slots])
 	p.tela_maquina.fechar()
-	Jogo.concluidos = []
 	_fechar()
 	return certo
 

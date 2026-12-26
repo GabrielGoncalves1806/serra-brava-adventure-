@@ -9,7 +9,7 @@ func _abrir_jogo() -> void:
 	await _quadros(3)
 
 func _liberar_tudo() -> void:
-	Jogo.concluidos = Dados.objetivos().map(func(o: Dictionary) -> String: return o["id"])
+	Jogo.receitas = Descobertas.todas()
 
 func _quadros(n: int) -> void:
 	for i in n:
@@ -62,7 +62,8 @@ func test_clicar_pega_e_clicar_larga() -> bool:
 
 func test_digitar_na_busca_nao_dispara_atalho() -> bool:
 	await _abrir_jogo()
-	p.jogador.inventario.adicionar(&"pedra", 5)
+	for id: StringName in [&"pedra", &"graveto", &"cipo"]:
+		p.jogador.inventario.adicionar(id, 5)
 	p.mochila.abrir()
 	p.mochila.abas.current_tab = 1
 	p.mochila.busca.grab_focus()
@@ -74,10 +75,10 @@ func test_digitar_na_busca_nao_dispara_atalho() -> bool:
 	var certo := p.mochila.busca.text == "picaretaqvr1" and p.mochila.visible and p.jogador.camera_rig.modo == modo
 	certo = certo and p.jogador.inventario.contar(&"pedra") == 5 and Jogo.construcao.giro == 0
 	p.mochila.busca.text = "picareta"
-	p.mochila._refazer_lista()
-	certo = certo and p.mochila.cartoes.size() == 1  # só a primitiva, até liberar as outras
+	p.mochila.oficina.refazer()
+	certo = certo and p.mochila.cartoes.size() == 1  # só a primitiva: das outras ele ainda não viu o material
 	_liberar_tudo()
-	p.mochila._refazer_lista()
+	p.mochila.oficina.refazer()
 	certo = certo and p.mochila.cartoes.size() == 4
 	if not certo:
 		print("busca='", p.mochila.busca.text, "' cartoes=", p.mochila.cartoes.size())
@@ -87,6 +88,7 @@ func test_digitar_na_busca_nao_dispara_atalho() -> bool:
 func test_fabricar_mantem_a_rolagem_e_atualiza_contas() -> bool:
 	await _abrir_jogo()
 	p.jogador.inventario.adicionar(&"madeira", 5)
+	_liberar_tudo()
 	p.mochila.abrir()
 	p.mochila.abas.current_tab = 1
 	await _quadros(3)
@@ -110,7 +112,7 @@ func test_estacao_mostra_so_as_receitas_dela() -> bool:
 	Jogo.construcao.colocar(&"fogueira", perto, 0)
 	p.jogador.inventario.adicionar(&"carne", 1)
 	Jogo.construcao.em(perto).interagir(p.jogador)
-	var certo := p.mochila.visible and p.mochila.abas.current_tab == 1 and p.mochila.cartoes.size() == 2
+	var certo := p.mochila.visible and p.mochila.abas.current_tab == 1 and p.mochila.cartoes.size() == 1 and p.mochila.oficina.faltam.visible  # o remédio, que ele ainda não conhece
 	_cartao("assada").botao.pressed.emit()
 	certo = certo and p.jogador.inventario.contar(&"assada") == 1
 	p.mochila.fechar()

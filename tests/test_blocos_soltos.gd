@@ -59,5 +59,5 @@ func test_receitas() -> bool:
 	var certo := 0
 	for r: Dictionary in Dados.receitas():
 		if r["id"] in ["bloco_tabua", "tijolo_pedra"]:
-			certo += 1 if r["estacao"] == "mason" and r["requer_objetivo"] == "" and Mochila._tem_uso(r) and Mochila.categoria(r) == "Construções" else 0
+			certo += 1 if r["estacao"] == "mason" and Mochila._tem_uso(r) and Mochila.categoria(r) == "Construções" else 0
 	return certo == 2

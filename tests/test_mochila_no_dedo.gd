@@ -15,6 +15,7 @@ func _abrir(tela := Vector2i(1600, 720)) -> void:
 	Engine.get_main_loop().root.add_child(p)
 	Jogo.fauna.set_physics_process(false)
 	Input.emulate_touch_from_mouse = true
+	Jogo.receitas = Descobertas.todas()
 	await _quadros(3)
 
 func _fechar() -> void:
@@ -91,7 +92,7 @@ func test_tudo_do_tamanho_do_dedo_e_dentro_da_tela() -> bool:
 			Jogo.fabrica.peca(maquina).inserir(id, 9)
 		var eletrica := _ao_lado(&"fornalha_eletrica", 8)
 		Jogo.progressao.marcar("pagina:1")
-		Jogo.concluidos = Dados.objetivos().map(func(o: Dictionary) -> String: return o["id"])  # todas as receitas, com os avisos compridos
+		Jogo.receitas = Descobertas.todas()  # todas as receitas, com os avisos compridos
 		p.mochila.abrir()
 		p.mochila.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return "Todos" in [b.text, b.tooltip_text])[0].pressed.emit()
 		for aba in 4:

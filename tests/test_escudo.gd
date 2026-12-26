@@ -282,6 +282,6 @@ func test_a_receita_de_madeira_e_do_comeco_e_some_com_o_de_ferro() -> bool:
 	var ferro: Dictionary = receitas["escudo_ferro"]
 	var inv := Inventario.do_jogador()
 	inv.slots[S] = {"id": &"escudo_madeira", "n": 1}
-	var certo := [madeira["requer_objetivo"] == "", madeira["estacao"] == "", not Craft.superada(ferro, inv), Craft.superada(madeira, inv), ferro["custo"].has("pele"), ferro["exige"] == null]
+	var certo := [madeira["estacao"] == "", not Craft.superada(ferro, inv), Craft.superada(madeira, inv), ferro["custo"].has("pele"), ferro["exige"] == null]
 	inv.slots[S] = {"id": &"escudo_ferro", "n": 1}
 	return _certo(certo + [Craft.superada(madeira, inv)])

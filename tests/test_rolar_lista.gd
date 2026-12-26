@@ -10,6 +10,7 @@ func _abrir(aba: int) -> void:
 	Jogo.fauna.set_physics_process(false)
 	Input.emulate_touch_from_mouse = true  # sem isso o Godot acha que o PC não tem tela de toque, e lista nenhuma rola
 	p.jogador.inventario.adicionar(&"madeira", 20)
+	Jogo.receitas = Descobertas.todas()
 	p.mochila.abrir()
 	p.mochila.abas.current_tab = aba
 	await _quadros(4)
