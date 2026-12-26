@@ -47,9 +47,17 @@ func test_ferramenta_nao_empata_com_espada() -> bool:
 		certo = certo and Acoes.dano_em_bicho(StringName("machado%d" % t)) > Acoes.dano_em_bicho(StringName("picareta%d" % t))
 	return certo
 
-# Morcego é fraco e vem em trio: 3, 2 e 1 golpes de espada.
-func test_morcego_tem_regua_propria() -> bool:
-	return ESPADAS.map(func(e: StringName) -> int: return _golpes(e, "morcego")) == [3, 2, 1] and _golpes(&"lanca", "morcego") == 2
+# Morcego é fraco e vem em trio: 3, 2 e 1 golpes de espada. O golem foge da régua: nele quem machuca é a picareta, cada uma mais que a anterior.
+func test_morcego_e_golem_tem_regua_propria() -> bool:
+	var certo := ESPADAS.map(func(e: StringName) -> int: return _golpes(e, "morcego")) == [3, 2, 1] and _golpes(&"lanca", "morcego") == 2
+	var casca: Dictionary = Animal.ESPECIES["golem"]["casca"]
+	var vida: float = Dados.const_("animais_vida")["golem"]
+	var pic := range(1, 5).map(func(t: int) -> int: return ceili(vida / (Acoes.dano_em_bicho(StringName("picareta%d" % t)) * casca["pick"])))
+	var espada: float = vida / (Acoes.dano_em_bicho(&"espada_ferro") * casca["resto"] * 1.17)
+	if pic[0] > 36 or pic[3] < 20 or pic[0] <= pic[1] or pic[1] <= pic[2] or pic[2] <= pic[3] or espada < pic[0] * 4:
+		print("golem cai em ", pic, " de picareta, e em ", espada, " da espada de ferro")
+		certo = false
+	return certo
 
 # Sem espada, a primeira noite não pode ficar mais dura: o machado primitivo derruba um lobo em 6, como sempre.
 func test_primeira_noite_com_o_que_se_tem() -> bool:
@@ -62,7 +70,7 @@ func test_quantas_pancadas_a_pessoa_aguenta() -> bool:
 		var golpes: Array = dele["golpes"].values() if dele.has("golpes") else [dele["golpe"]] if dele.has("golpe") else []
 		for g: Dictionary in golpes:
 			var aguenta := ceili(100.0 / g["dano"])
-			if aguenta < (3 if dele.has("chefe") else 10):
+			if aguenta < (3 if dele.has("chefe") else 5 if especie == "golem" else 10):
 				print(especie, " (", g["jeito"], ") derruba em ", aguenta)
 				certo = false
 	# a chifrada avisa mais que o bote: tem que doer mais

@@ -1659,3 +1659,17 @@ Fazer:
 - Fraco: 3, 2 e 1 golpes de espada. Solta adubo, que espalhado num canteiro plantado tira metade da espera.
 Pronto quando: os testes passam, e em centenas de cavernas de sementes variadas nenhum entra na pedra nem trava.
 Não fazer: decidir onde ele nasce (L124), quest.
+
+## L123 O golem: pedra com minério que se levanta, e a picareta que vira arma
+Ler: CONTRATOS §Animal, §Atencao, §Ataque, §Flechado, §Cristais, §Régua do dano, §Ogro (MarcaNoChao).
+Teste: `tests/test_golem.gd`, `tests/test_dano.gd`
+Pode mexer: `scripts/sistemas/golem.gd`, `scripts/sistemas/golem.gd.uid`, `scripts/sistemas/pose_de_golem.gd`, `scripts/sistemas/pose_de_golem.gd.uid`, `scripts/sistemas/queda_do_golem.gd`, `scripts/sistemas/queda_do_golem.gd.uid`, `tests/test_golem.gd.uid`, `scripts/sistemas/animal.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/tocaias.gd`, `scripts/sistemas/flechas.gd`, `scripts/sistemas/sons.gd`, `scripts/jogador/acoes.gd`, `scripts/ui/toque.gd`, `scripts/mundo/lascas.gd`, `data/constantes.json`, `data/itens.json`, `referencia/sons/gerar.py`, `referencia/modelos/golem.json`, `assets/modelos/golem.glb`, `assets/modelos/golem.glb.import`, `referencia/modelos/coracao_golem.json`, `assets/modelos/coracao_golem.glb`, `assets/modelos/coracao_golem.glb.import`, `assets/icones/coracao_golem.png`, `assets/icones/coracao_golem.png.import`, `assets/sons/golem_1.wav`, `assets/sons/golem_1.wav.import`, `assets/sons/golem_2.wav`, `assets/sons/golem_2.wav.import`, `assets/sons/raspa_1.wav`, `assets/sons/raspa_1.wav.import`, `assets/sons/raspa_2.wav`, `assets/sons/raspa_2.wav.import`, `assets/sons/ressona_1.wav`, `assets/sons/ressona_1.wav.import`, `assets/sons/ressona_2.wav`, `assets/sons/ressona_2.wav.import`, `assets/sons/pedra_acorda_1.wav`, `assets/sons/pedra_acorda_1.wav.import`, `docs/CONTRATOS.md`
+Fazer:
+- Encolhido, parece uma pedra com minério: carvão, cobre, estanho ou ferro, com os mesmos cristais da parede. Quem repara desconfia: o canto é torto, tem musgo, de tempos em tempos ele suspira e solta pó, e de perto abre dois olhos que seguem a pessoa.
+- Só acorda com quem encosta e fica, ou bate. Passar por perto não acorda. Rocha de verdade nunca se mexe.
+- De pé é lento. O soco avisa muito, com a mancha no chão, e deixa as mãos dele presas: é a hora de bater. De longe, ou em quem subiu, joga pedra. Quem reage em 0,4 s escapa dos dois.
+- Picareta machuca, cada uma mais que a anterior. Espada, machado e flecha quase não arranham: faísca, som de resvalar, e um aviso que diz pra ir de picareta.
+- Largou a briga, volta pro lugar e vira pedra de novo. Vencido, se desmonta e solta o minério de que se fingia, pedra e um coração, que queima por 40 madeiras.
+- Mora em qualquer lugar. Na sala de uma dungeon não sai da `cerca`, e se levanta sozinho.
+Pronto quando: os testes passam.
+Não fazer: decidir onde ele nasce (L124), quest.
