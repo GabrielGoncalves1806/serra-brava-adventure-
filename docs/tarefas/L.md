@@ -566,7 +566,7 @@ Não fazer: objetivo novo.
 Do dono, em 25/12/2026: "ainda senti o paia os lobos me caçando ao invés de me ver próximo e ficarem bravos". Hoje a matilha nasce por causa dele e vem de longe atrás dele.
 Ler: CONTRATOS §Animal, §Ataque, §Atencao.
 Teste: `tests/test_atencao.gd`, `tests/test_matilha.gd`, `tests/test_lobos.gd`, `tests/test_caca.gd`, `tests/test_animais.gd`, `tests/test_clima.gd`, `tests/test_duas_pessoas.gd`
-Pode mexer: `scripts/sistemas/atencao.gd`, `scripts/sistemas/atencao.gd.uid`, `scripts/sistemas/animal.gd`, `scripts/sistemas/lobo.gd`, `scripts/sistemas/fauna.gd`, `scripts/jogador/pessoa.gd`, `scripts/jogador/jogador.gd`
+Pode mexer: `scripts/sistemas/atencao.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/lobo.gd`, `scripts/sistemas/fauna.gd`, `scripts/jogador/pessoa.gd`, `scripts/jogador/jogador.gd`
 Fazer:
 - Uma peça só, `Atencao`, que todo inimigo usa com os seus números: calmo, desconfia, encara, bravo, procura, e volta a ficar calmo.
 - Só sabe de gente pelo que viu ou ouviu. Distância, costas, parede, morro, tronco e arbusto decidem se vê. Correr e bater se ouve de mais longe.
@@ -583,7 +583,7 @@ Não fazer: mexer no golpe avisado, bicho novo, andar agachado.
 O dono olha jeito, não número: tem que parecer bicho vivo, não máquina que persegue.
 Ler: CONTRATOS §Atencao, §Animal, §Sons.
 Teste: `tests/test_rotina.gd`
-Pode mexer: `scripts/sistemas/animal.gd`, `scripts/sistemas/lobo.gd`, `scripts/sistemas/atencao.gd`, `scripts/sistemas/pose_de_bicho.gd`, `scripts/sistemas/sons.gd`, `scripts/ui/dicas.gd`, `referencia/sons/gerar.py`, `assets/sons/ameaca_1.wav`, `assets/sons/ameaca_1.wav.import`, `assets/sons/ameaca_2.wav`, `assets/sons/ameaca_2.wav.import`, `assets/sons/ronca_1.wav`, `assets/sons/ronca_1.wav.import`
+Pode mexer: `scripts/sistemas/animal.gd`, `scripts/sistemas/lobo.gd`, `scripts/sistemas/atencao.gd`, `scripts/sistemas/pose_de_bicho.gd`, `scripts/sistemas/olhos_no_escuro.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/sons.gd`, `scripts/ui/dicas.gd`, `referencia/sons/gerar.py`, `assets/sons/ameaca_1.wav`, `assets/sons/ameaca_1.wav.import`, `assets/sons/ameaca_2.wav`, `assets/sons/ameaca_2.wav.import`, `assets/sons/ronca_1.wav`, `assets/sons/ronca_1.wav.import`
 Fazer:
 - Calmo, o lobo anda, fareja o chão, deita e uiva; o bando fica junto. De noite deita menos e anda mais.
 - Pose pra cada momento, que se leia de longe numa tela de celular: cabeça erguida quando desconfia; encarando, baixo na frente, pelo em pé e tremendo mais conforme o pavio acaba; procurando, focinho no chão de um lado pro outro.
