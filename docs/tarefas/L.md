@@ -469,3 +469,21 @@ Fazer:
 Pronto quando: o teste passa e as fotos mostram antes e depois.
 Na mão: no celular, abra o mapa, crie, mude a cor e apague um marcador.
 Não fazer: botão novo, mexer no desenho do mapa.
+
+## L31 Fornalha a lenha, e a elétrica
+Pedido do dono em 25/12/2026: "a fornalha com energia pede madeira kkkkk oq é estranho, falta um recurso carvão [...] fornalha deveria ter os slots ao invés de interface de craft e uma forma de dar upgrade permanente pra fornalha elétrica". Hoje a madeira está dentro da receita do lingote, então quem funde com energia gasta madeira também. Aqui entra a conta; a tela é a L32 e o melhoramento é a L33.
+Ler: CONTRATOS §Maquina, §Fabrica, §Energia, §Craft, §Qualidade.
+Teste: `tests/test_fornalha.gd`, `tests/test_automacao_na_jornada.gd`
+Pode mexer: `scripts/sistemas/maquina.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/energia.gd`, `scripts/sistemas/engenho.gd`, `scripts/sistemas/fogo.gd`, `scripts/sistemas/sons.gd`, `scripts/jogador/fiacao.gd`, `scripts/mundo/obras.gd`, `scripts/mundo/lascas.gd`, `scripts/itens/craft.gd`, `data/itens.json`, `data/receitas.json`, `data/constantes.json`, `assets/modelos/fornalha_eletrica.glb`, `assets/modelos/fornalha_eletrica.glb.import`, `assets/modelos/carvao.glb`, `assets/modelos/carvao.glb.import`, `assets/modelos/carvao_pedra.glb`, `assets/modelos/carvao_pedra.glb.import`, `assets/icones/fornalha_eletrica.png`, `assets/icones/fornalha_eletrica.png.import`, `assets/icones/carvao.png`, `assets/icones/carvao.png.import`, `assets/icones/carvao_pedra.png`, `assets/icones/carvao_pedra.png.import`, `referencia/modelos/fornalha_eletrica.json`, `referencia/modelos/carvao.json`, `referencia/modelos/carvao_pedra.json`
+Fazer:
+- O que queima tem `queima` em `data/itens.json`, contado em madeiras: madeira 1, carvão vegetal (`carvao`) 4, carvão de pedra (`carvao_pedra`) 6. Uma madeira dá 8 s de fogo na fornalha e 20 s no gerador, que passa a aceitar os três.
+- Fornalha comum: três lugares (`entra`, `fogo`, `sai`). Funde sozinha, uma coisa a cada 4 s, sem energia. O fogo só gasta enquanto funde: sem minério, o que sobrou espera.
+- A madeira sai das receitas de lingote. Duas madeiras em `entra` viram um carvão vegetal.
+- `fornalha_eletrica`: construção à parte, com a cara dela. Só pede fio, funde em 2 s, não tem `fogo`. A comum não aceita fio e diz por quê. Quebrada, cai a elétrica inteira, com o que tinha dentro.
+- Esteira: na comum, o que queima vai pro `fogo` e o resto pra `entra`. Na elétrica, madeira entra pra virar carvão, e carvão passa direto pro `sai`, pra uma linha antiga não entupir. Só o que está pronto sai.
+- O que a fornalha termina conta na jornada como fabricado. `fundiu_sozinha` é só da elétrica.
+- Lingote não se fabrica mais à mão: o cartão continua na lista e diz que se faz na fornalha.
+- Fogo, fumaça, luz e som só com ela trabalhando. A luz nunca faz sombra.
+Pronto quando: os testes passam.
+Na mão: ponha cobre e madeira numa fornalha sem fio e espere 4 s.
+Não fazer: tela nova, melhoramento, carvão na caverna, partida antiga.
