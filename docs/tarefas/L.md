@@ -171,12 +171,14 @@ Não fazer: pose, som novo, aviso na tela.
 ## L11 O aviso que se vê e se ouve
 Depois da L9 o bicho para antes de bater, mas parado de pé: não dá pra saber que vem golpe.
 Ler: CONTRATOS §Animal, §Sons.
-Pode mexer: `scripts/sistemas/pose_de_bicho.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/ataque.gd`, `scripts/sistemas/sons.gd`, `referencia/sons/gerar.py`, `assets/sons/rosna_1.wav`, `assets/sons/rosna_1.wav.import`, `assets/sons/rosna_2.wav`, `assets/sons/rosna_2.wav.import`, `assets/sons/bufa_1.wav`, `assets/sons/bufa_1.wav.import`, `assets/sons/bufa_2.wav`, `assets/sons/bufa_2.wav.import`
+Pode mexer: `scripts/sistemas/pose_de_bicho.gd`, `scripts/sistemas/marca_de_golpe.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/ataque.gd`, `scripts/sistemas/sons.gd`, `referencia/sons/gerar.py`, `assets/sons/rosna_1.wav`, `assets/sons/rosna_1.wav.import`, `assets/sons/rosna_2.wav`, `assets/sons/rosna_2.wav.import`, `assets/sons/bufa_1.wav`, `assets/sons/bufa_1.wav.import`, `assets/sons/bufa_2.wav`, `assets/sons/bufa_2.wav.import`
 Fazer:
 - Lobo: agacha com o peito no chão e a traseira pra cima, tremendo; recua um tantinho na hora em que a mira trava; estica no bote, no ar; cai baixo e ofega de cabeça baixa.
 - Javali: abaixa a cabeça e raspa a pata, com poeira; levanta a cabeça na chifrada; descansa balançando a cabeça.
 - As patas ficam plantadas no chão em toda pose, menos no ar.
 - Um rosnado (lobo) e uma bufada (javali) começam junto com o aviso, e o bote corta o ar. O som é `som`, em `golpe`.
+- Uma marca (!) em cima de quem vai bater, que se vê através do boneco: na 3ª pessoa o bicho fica escondido atrás dele. Fica branca na hora em que a mira trava.
+- O bicho para antes de entrar no corpo da pessoa.
 - O jeito da pose é `jeito`, em `golpe`: `bote` ou `chifrada`.
 - Interrompido, morto ou empurrado no meio, nada fica torto.
 Pronto quando: a trava passa e, nos quadros do tamanho de uma tela de celular, dá pra saber que vem golpe nas duas câmeras.
