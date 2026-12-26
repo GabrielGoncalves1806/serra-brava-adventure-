@@ -103,14 +103,16 @@ O `Mundo` mexe nos blocos do `Trecho`: se o gerador guardar a ilha pra depois, e
     static func pra_que_lado(de: Vector3, ate_la: Vector3) -> String
     static func fundura(x: int, z: int) -> int             # blocos de água em volta da ilha de casa
 **Inimigo que mora numa ilha:** uma linha em `Ilhas.MORAM`, e quem faz ele nascer pergunta `Ilhas.mora("nome", onde)`.
-**Ilha nova:** uma linha em `FORMAS` (o `lado` é múltiplo de 16; `tests/test_ilhas.gd` cobra que não encoste em nada), outra em `MORAM`, os passos do ruído em `Ilha.PASSOS` e a forma dela numa função de coluna, em `Ilha._coluna`. O resto (mapa, luz, save, silhueta, barco) já funciona.
-`Ilha.new(info, semente).levantar()` só faz conta e roda fora da linha principal: não pode tocar em `Jogo`, `Mundo` nem em cena. Dá `trecho`, `objetos`, `baus`, `rio`, `janelas` (as cavernas: `{cavernas, de, semente, enfeites}`, com o plano num quadrado de 256 que começa em `de`), `mirante` e
+**Ilha nova:** uma linha em `FORMAS` (o `lado` é múltiplo de 16; `tests/test_arquipelago.gd` cobra que não encoste em nada), outra em `MORAM`, os passos do ruído em `Ilha.PASSOS` e a forma dela numa função de coluna, em `Ilha._coluna`. O resto (mapa, luz, save, silhueta, barco) já funciona.
+`Ilha.new(info, semente).levantar()` só faz conta e roda fora da linha principal: não pode tocar em `Jogo`, `Mundo` nem em cena. Dá `trecho`, `objetos`, `baus`, `rio`, `janelas` (as cavernas: `{salas, bocas, de, semente, enfeites}`, com o plano num quadrado de 256 que começa em `de`), `mirante` e
     terreiros: Array[Dictionary]   # {pos: Vector3i, onde se pisa no meio, raio (chão plano), rocha (raio sem nenhuma caverna embaixo), bioma}: o lugar guardado pra uma ruína grande. São dois na Terra Grande
-`Arquipelago` levanta cada ilha só quando alguém chega perto do mar pro lado dela, ou antes de abrir a partida que tem alguma coisa lá (`preparar`, chamado pelo `Salvar`):
+No APK, `Ilha.trazer(versão)` guarda a ilha pronta em `user://ilhas/` e da segunda vez só lê. O arquivo vale só pra mesma versão do jogo; mudou o que vai nele, suba `Ilha.FORMATO`. Depois de posta no mundo ela larga o rascunho (`esquecer`): `janelas`, `objetos` e `por_chunk` ficam vazios.
+`Arquipelago` levanta cada ilha só pra quem está no barco ou nadando, a menos de `COMECA_A` da praia dela, ou antes de abrir a partida que tem alguma coisa lá (`adiantar` e `preparar`):
     signal chegou(ilha: Ilha)
     var prontas: Dictionary                  # id -> Ilha
     func garantir(id: String) -> void        # agora, na hora (teste e foto)
-Save: ilhas visitadas e as que já ganharam os baús. O baú é posto uma vez só, também em partida antiga.
+    func rascunho(x: int, z: int) -> int     # a coluna de uma ilha que ainda não foi levantada, como em Ilha.ponto; 0 = não é. É o que o mapa mostra de quem só viu de longe
+Save: ilhas visitadas e as que já ganharam os baús. O baú é posto uma vez só, quando alguém pisa lá, também em partida antiga: antes disso não há nada fora de casa, e a partida abre leve.
 `Horizonte`: a silhueta de cada ilha além de onde a neblina fecha, uma malha por ilha, sem sombra. A de casa só aparece pra quem saiu dela.
 
 ## Barco (`sistemas/barco.gd`, Node3D) e Barcos (`sistemas/barcos.gd`, em `Jogo.barcos`)

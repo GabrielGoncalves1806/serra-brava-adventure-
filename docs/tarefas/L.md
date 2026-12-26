@@ -887,7 +887,7 @@ Do dono, em 26/12/2026: "a ideia é deixar exploração tbm". Exploração é ve
 A Ilha do Farol: pequena, com uma torre de pedra antiga no meio e um caminho em caracol até o topo, onde alguém deixou um baú. O cristal lá de cima brilha de noite e se vê da praia de casa. Lá do alto o mapa ganha o mar em volta.
 No celular a neblina fecha a 68 m, então a ilha de longe pede um desenho próprio, barato.
 Ler: CONTRATOS §Trecho, §O que se monta, §Gerador, §Persistência.
-Teste: `tests/test_ilhas.gd`
+Teste: `tests/test_arquipelago.gd`
 Pode mexer: `scripts/mundo/ilhas.gd`, `scripts/mundo/ilha.gd`, `scripts/mundo/ilha.gd.uid`, `scripts/mundo/arquipelago.gd`, `scripts/mundo/arquipelago.gd.uid`, `scripts/mundo/horizonte.gd`, `scripts/mundo/horizonte.gd.uid`, `scripts/mundo/horizonte.gdshader`, `scripts/mundo/horizonte.gdshader.uid`, `scripts/mundo/gerador.gd`, `scripts/mundo/visao_mundo.gd`, `scripts/mundo/objetos.gd`, `scripts/mundo/folhas_do_mapa.gd`, `scripts/sistemas/mapa.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/covil.gd`, `scripts/nucleo/Salvar.gd`, `scripts/nucleo/Jogo.gd`, `scripts/nucleo/principal.gd`, `scripts/ui/dicas.gd`
 Fazer:
 - `Ilhas` diz onde fica cada ilha, por semente, e quem mora nela: inimigo novo é uma linha lá.
@@ -903,7 +903,7 @@ Não fazer: a ilha grande, ruína com inimigo, receita que só se acha lá.
 Do dono, em 25/12/2026: "o mundo tem que ser maior tbm, além das versões de minério no chao"; e das duas ideias, ilhas novas e uma terra bem maior, "Os dois são boas ideias".
 Uma ilha umas 3,5 vezes a de casa, num canto do mundo, com os biomas em tamanho grande: uma serra comprida de dois picos nevados no meio, uma mata inteira de um lado, campo e pântano do outro, dois rios. Quanto mais longe, mais perigoso e mais rico.
 Ler: CONTRATOS §Terreno, §Cavernas, §Ruinas, §Filoes, §Goblin.
-Teste: `tests/test_terra_grande.gd`, `tests/test_ilhas.gd`
+Teste: `tests/test_a_terra_grande.gd`, `tests/test_arquipelago.gd`
 Pode mexer: `scripts/mundo/ilhas.gd`, `scripts/mundo/ilha.gd`, `scripts/mundo/horizonte.gd`, `scripts/mundo/horizonte.gdshader`, `scripts/mundo/arquipelago.gd`, `scripts/mundo/terreno.gd`, `scripts/mundo/rio.gd`, `scripts/mundo/ruinas.gd`, `scripts/mundo/grutas.gd`, `scripts/mundo/objetos.gd`, `scripts/mundo/folhas_do_mapa.gd`, `scripts/sistemas/tocas.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/clima.gd`, `scripts/sistemas/barco.gd`, `scripts/sistemas/barcos.gd`, `scripts/nucleo/Salvar.gd`, `scripts/nucleo/principal.gd`
 Fazer:
 - As cavernas, os filões, os rios, as ruínas pequenas e os goblins saem das mesmas regras da ilha de casa, e a de casa não muda em nenhum bloco.
@@ -919,7 +919,7 @@ Não fazer: ruína grande por dentro, ogro lá, inimigo novo.
 ## L60 A ilha pronta fica guardada no aparelho
 Achado medindo a L59: levantar a Terra Grande leva 1,2 s no Mac, e num celular fraco pode passar de 10. Indo de barco isso acontece fora da linha principal, com folga. Mas quem tem alguma coisa lá espera por ela toda vez que abre a partida.
 Ler: CONTRATOS §Ilhas, §Persistência.
-Teste: `tests/test_ilha_guardada.gd`, `tests/test_ilhas.gd`, `tests/test_terra_grande.gd`
+Teste: `tests/test_ilha_guardada.gd`, `tests/test_arquipelago.gd`, `tests/test_a_terra_grande.gd`
 Pode mexer: `scripts/mundo/ilha.gd`, `scripts/mundo/arquipelago.gd`, `scripts/mundo/grutas.gd`, `scripts/sistemas/tocas.gd`, `scripts/nucleo/principal.gd`, `scripts/nucleo/Salvar.gd`
 Fazer:
 - A primeira vez que uma ilha é levantada, o resultado vai pra `user://ilhas/`, comprimido. Da segunda em diante ela sai de lá.
@@ -935,7 +935,7 @@ Não fazer: guardar a ilha de casa, mudar o formato da partida.
 Sobrou tempo na noite, e com a L58 uma ilha nova é uma forma e um motivo. Do dono, em 26/12/2026: "a ideia é deixar exploração tbm".
 Um anel de pedra partido ao meio, aberto pro lado da ilha de casa: de longe são dois chifres com um vão no meio. Pelo vão se entra de barco numa baía calma, e no fundo dela tem um barco grande quebrado, com o que sobrou do acampamento de quem veio nele. Fica do outro lado do mar, longe do Farol.
 Ler: CONTRATOS §Ilhas.
-Teste: `tests/test_ilhas.gd`, `tests/test_ilha_partida.gd`
+Teste: `tests/test_arquipelago.gd`, `tests/test_naufragio.gd`
 Pode mexer: `scripts/mundo/ilhas.gd`, `scripts/mundo/ilha.gd`, `scripts/mundo/horizonte.gd`
 Fazer:
 - Dá pra entrar de barco na baía e descer na areia do fundo. Lá dentro não tem lobo.
@@ -946,7 +946,7 @@ Não fazer: caverna, página nova no diário, inimigo.
 
 ## L62 A trava com folga de novo
 Com as ilhas, a trava passou de 90 pra 119 s, e cada parte dos testes encostou no limite de 120: qualquer coisa rodando junto dá vermelho falso.
-Teste: `tests/test_ilhas.gd`
+Teste: `tests/test_arquipelago.gd`
 Pode mexer: `scripts/mundo/arquipelago.gd`
 Fazer:
 - Sem janela ninguém enxerga longe: abrir o jogo nos testes não levanta a ilha mais perto.

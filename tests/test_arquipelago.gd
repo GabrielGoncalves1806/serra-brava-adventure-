@@ -31,7 +31,7 @@ func test_cada_ilha_no_seu_canto() -> bool:
 func test_mesma_semente_mesma_ilha() -> bool:
 	var certo := []
 	for info in Ilhas.lista(777).duplicate():
-		if info["id"] == "grande":  # a dela está em test_terra_grande
+		if info["id"] == "grande":  # a dela está em test_a_terra_grande
 			continue
 		var a := Ilha.new(info, 777).levantar()
 		var b := Ilha.new(info, 777).levantar()
