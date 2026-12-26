@@ -943,3 +943,13 @@ Fazer:
 Pronto quando: os testes passam em várias sementes, e na foto da praia de casa ela não se confunde com o Farol.
 Na mão: entre pela passagem de noite.
 Não fazer: caverna, página nova no diário, inimigo.
+
+## L62 A trava com folga de novo
+Com as ilhas, a trava passou de 90 pra 119 s, e cada parte dos testes encostou no limite de 120: qualquer coisa rodando junto dá vermelho falso.
+Teste: `tests/test_ilhas.gd`
+Pode mexer: `scripts/mundo/arquipelago.gd`
+Fazer:
+- Sem janela ninguém enxerga longe: abrir o jogo nos testes não levanta a ilha mais perto.
+- O teste das ilhas levanta a Terra Grande menos vezes, e fora da linha principal.
+Pronto quando: a trava leva perto do que levava antes.
+Não fazer: tirar o que os testes provam, ou mexer no limite da trava.
