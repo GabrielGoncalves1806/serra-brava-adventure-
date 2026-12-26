@@ -4,6 +4,8 @@ class_name Masmorras
 # Sem nenhuma, não entra no save: a partida grava igual a antes de elas existirem.
 
 const OUTRAS_PLANTAS := 6
+const PAREDE := 4           # blocos de parede que se vê, de cima
+const CAMERA_ATE := 7.0     # m acima do corte: mais que isto já pode ter caverna, rio ou chão, e nada deles some
 
 var lista: Array[Masmorra] = []
 var _mundo: Mundo
@@ -83,6 +85,16 @@ func onde_acordar(quem: Pessoa) -> Dictionary:
 		if m.vivas != null and not m.em_volta(quem.corpo.position + Vector3.UP * 0.5).is_empty():
 			return {"onde": Trilha.meio(m.no_mundo(Alvenaria.pe_da_escada(m.planta) + Vector3i(0, 0, -6))), "aviso": "Você desmaiou e acordou na entrada: " + String(m.dados()["nome"])}
 	return {}
+
+# Na visão de cima, dentro de uma sala: y daqui pra cima a pedra some da tela, e a câmera sobe livre até CAMERA_ATE. INF = não corta.
+func teto_de_cima() -> float:
+	var j := Jogo.jogador
+	if j == null or j.camera_rig == null or j.camera_rig.modo != CameraRig.Modo.CIMA:
+		return INF
+	for m in lista:
+		if m.vivas != null and j.corpo.position.y < m.canto.y + PAREDE - 1 and not m.em_volta(j.corpo.position + Vector3.UP * 0.5).is_empty():
+			return m.canto.y + PAREDE
+	return INF
 
 # A ilha dela já foi levantada?
 func _tem_terra(m: Masmorra) -> bool:

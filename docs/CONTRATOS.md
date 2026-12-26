@@ -167,7 +167,7 @@ Cada um tem a sua fila `PertoPrimeiro` (`mundo/perto_primeiro.gd`): monta até o
     montado() -> bool          # já está tudo que dá pra ver daqui?
     terminar()                 # monta tudo e não solta mais nada (teste e foto)
     terminar_perto()           # o que está a menos de `PertoPrimeiro.PERTO`, na hora
-    VisaoMundo.cortar(y)       # visão de cima, dentro de casa: a obra daqui pra cima não se desenha; INF = fecha. Segue `Casario.teto`
+    VisaoMundo.cortar(y, tudo) # visão de cima, dentro de casa: a obra daqui pra cima não se desenha; INF = fecha. Segue `Casario.teto`. Com `tudo`, na dungeon, a rocha também
 A malha do chão é calculada fora da linha principal (`MalhaChunk.faces`, que só faz conta). Bloco mexido refaz na hora, como antes.
 `Objetos` guarda do que saiu da cena a vida e a hora da fruta. Quem precisa saber se tem árvore num lugar longe pergunta `Objetos.copa_em`, `Mundo.tem_coisa` ou `barra_mesmo_longe`, nunca `ocupados`.
 `MapaDaLuz` (`mundo/mapa_da_luz.gd`, em `VisaoMundo.luz`): as texturas por coluna que os shaders leem (altura, água, cor da grama, correnteza), de 512 x 512, que dão a volta. O 512 está também nos shaders do chão, da água, da relva e da luz; tem que passar do dobro do que se monta. `MarLiso` (`mundo/mar_liso.gd`): o mar sem `Trecho`, num desenho só.
@@ -251,7 +251,7 @@ Só entra em rocha inteira: nunca corta caverna, nem fica a menos de `Lote.FOLGA
     func aberta(porta) -> bool; func motivo(porta, sala) -> String; func abrir(porta, sala) -> String   # "" = abriu; sala = de que lado se mexe nela
 Sala **feita**: os inimigos caíram, ou todas as alavancas estão ligadas. É aí que a chave dela aparece (pega-se passando). Tipo que está em `SalasVivas.TRANCAM` desce a `grade` em todos os vãos enquanto há gente dentro e bicho vivo; vencida, nunca mais tranca. Quem desmaia lá dentro deixa a sala como estava.
 Os inimigos nascem quando alguém chega na sala do lado, um por `i` do desenho, e somem duas salas depois. `Animal.cerca: AABB` prende qualquer bicho dentro da sala dele, também empurrado; quem tem `cerca` não é da `Fauna`.
-`PortaDeMasmorra`: `fechada()`, `presa` (a grade), `prender(sim) -> bool` (false = tem alguém embaixo). `MovelDeMasmorra.MOVEIS`: alavanca, arca, chave, mestra, braseiro. Nada disso é `Construcao`. O desenho é da `Ferragem` (`mundo/ferragem.gd`). A luz do braseiro só acende na sala em que se está e nas do lado, sem sombra.
+`PortaDeMasmorra`: `fechada()`, `presa` (a grade), `prender(sim) -> bool` (false = tem alguém embaixo). `MovelDeMasmorra.MOVEIS`: alavanca, arca, chave, mestra, braseiro. Nada disso é `Construcao`. O desenho é da `Ferragem` (`mundo/ferragem.gd`). A luz do braseiro só acende na sala em que se está e nas do lado que não estão atrás de porta trancada, sem sombra.
 
 ## Selo (`sistemas/selo.gd`) e PontoFraco (`sistemas/ponto_fraco.gd`, em `Animal.ponto`); `tests/test_selo.gd`, `tests/test_ponto_fraco.gd` e `tests/test_dungeon_no_jogo.gd` seguram
 `Mundo.selado(p)`: ninguém quebra, põe nem molha ali. Vale pra tudo que é da dungeon (`Masmorra.dela`: salas, escada e casca) até o chefe **dela** cair; depois, só pra sala do chefe, pra sempre. Já perguntam: `Acoes` (golpe, fila e sombra, por `cabe`), `Construcao._celula_livre`, `Encaixe.problema`, `Pomar.pode_plantar`, `Agua.entra`, `Fauna.lugar`. **Jeito novo de mudar o mundo pergunta também.** Quem recusa devolve `Selo.negar(mundo, p, face)`, que acende a runa, toca e diz por quê.
@@ -268,6 +268,7 @@ A sorte do raro sai da ilha e do número da vitória: salvar e abrir não muda. 
 ## PlantaNaTela (`ui/planta_na_tela.gd`) e ChavesNaTela (`ui/chaves_na_tela.gd`); `tests/test_planta_na_tela.gd` segura
     static func PlantaNaTela.de(quem: Jogador) -> Masmorra   # a dungeon em que a pessoa está, contando os vãos e a escada; null = lá fora
 Dentro dela, o `Minimapa` troca a folha pela planta: as salas em `estado.vistas`, com porta, grade, chave à vista, baú por abrir, chefe e altar pronto. As chaves ficam do lado da vida, e somem na rua.
+Na visão de cima, dentro dela, `Masmorras.teto_de_cima()` diz de que altura pra cima a pedra some da tela: a `VisaoMundo` corta tudo (e não só a obra) em volta, `Mundo.corte` deixa a câmera e a mira passarem, e a câmera sobe até `CAMERA_ATE`. O mundo não muda. `tests/test_dungeon_de_cima.gd` segura.
 Quem desmaia dentro de uma dungeon acorda na sala da entrada (`Masmorras.onde_acordar`), e não na cama.
 
 ## MalhaChunk (`mundo/malha_chunk.gd`)

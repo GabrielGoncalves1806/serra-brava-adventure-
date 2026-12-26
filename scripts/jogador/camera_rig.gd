@@ -116,5 +116,7 @@ func _recuo() -> float:
 	return _longe()
 
 func _rocha(onde: Vector3) -> bool:
+	if onde.y >= mundo.corte:
+		return onde.y > mundo.corte + Masmorras.CAMERA_ATE
 	var c := Vector3i(onde.floor())
 	return mundo.solido(c) and not Formas.de_obra(mundo.bloco(c))

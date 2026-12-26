@@ -115,13 +115,15 @@ func _onde() -> Vector2i:
 	return Mundo.pedaco(floori(p.x), floori(p.y))
 
 # Abre a casa em que ele está, ou fecha de volta.
-func cortar(y: float) -> void:
+# tudo = também a rocha, e mais longe: é a dungeon, com o morro inteiro em cima.
+func cortar(y: float, tudo := false) -> void:
 	var onde := _onde()
 	var perto: Array[Vector3i] = []
 	if y != INF:
-		for x in [0, -1, 1]:
-			for z in [0, -1, 1]:
+		for x in [0, -1, 1, -2, 2] if tudo else [0, -1, 1]:
+			for z in [0, -1, 1, -2, 2] if tudo else [0, -1, 1]:
 				perto.append(Vector3i(onde.x + x, 0, onde.y + z))
+	mundo.corte = y if tudo else INF
 	if y == corte and perto == _cortados:
 		return
 	for c: Vector3i in _cortados + perto:
@@ -133,13 +135,21 @@ func cortar(y: float) -> void:
 func _janela(c: Vector3i) -> PackedByteArray:
 	var blocos := MalhaChunk.janela(mundo, c)
 	if corte != INF and _cortados.has(c):
+		if mundo.corte != INF:
+			var de := int(corte) * MalhaChunk.CAMADA
+			blocos.resize(de)
+			blocos.resize(MalhaChunk.CAMADA * Mundo.TAM.y)  # o que cresce vem AR
+			return blocos
 		for i in range(int(corte) * MalhaChunk.CAMADA, blocos.size()):
 			if Formas.de_obra(blocos[i]):
 				blocos[i] = Mundo.Bloco.AR
 	return blocos
 
 func _process(_dt: float) -> void:
-	if Jogo.construcao != null:
+	var na_dungeon := Jogo.masmorras.teto_de_cima() if Jogo.masmorras != null else INF
+	if na_dungeon != INF:
+		cortar(na_dungeon, true)
+	elif Jogo.construcao != null:
 		cortar(Jogo.construcao.casario.teto)
 	if not _por_cortar.is_empty():
 		_sujos[_por_cortar.pop_front()] = true

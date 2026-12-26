@@ -29,7 +29,7 @@ func raio(origem: Vector3, dir: Vector3, alcance: float) -> Dictionary:
 			var ponto: Variant = objeto.caixa().intersects_ray(origem, dir)
 			if ponto != null and origem.distance_to(ponto) <= alcance:
 				return {"bloco": celula, "normal": Vector3i.ZERO, "objeto": objeto}
-		var escondido := celula.y >= teto and Formas.de_obra(mundo.bloco(celula))
+		var escondido := celula.y >= mundo.corte or celula.y >= teto and Formas.de_obra(mundo.bloco(celula))
 		if escondido:
 			pass
 		elif mundo.bloco(celula) >= Formas.DE:

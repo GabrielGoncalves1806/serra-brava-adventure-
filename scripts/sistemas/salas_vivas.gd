@@ -103,6 +103,7 @@ func _gente() -> Array:
 func olhar() -> void:
 	var onde := {}   # sala -> quem está nela
 	var acorda := {} # salas de quem está dentro, e as do lado delas
+	var clareia := {} # as mesmas, sem as que estão atrás de porta fechada: a luz delas não se vê
 	for quem: Pessoa in _gente():
 		var p := quem.corpo.position + Vector3.UP * 0.5
 		var sala := masmorra.sala_em(p)
@@ -112,10 +113,14 @@ func olhar() -> void:
 			_pegar_chave(sala, quem)
 		for k: int in masmorra.em_volta(p):
 			acorda[k] = true
+			clareia[k] = true
 			for porta: int in masmorra.planta.portas_de(k):
-				acorda[masmorra.planta.portas[porta].outra(k)] = true
+				var la := masmorra.planta.portas[porta].outra(k)
+				acorda[la] = true
+				if estado.aberta(porta):
+					clareia[la] = true
 	for k in salas.size():
-		_alumiar(k, acorda.has(k))
+		_alumiar(k, clareia.has(k))
 		_cuidar(k, onde.get(k, []), acorda.has(k))
 
 func _alumiar(sala: int, sim: bool) -> void:

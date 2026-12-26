@@ -36,6 +36,7 @@ var topo := PackedByteArray()    # Terreno.topo da ilha de casa: y do bloco de c
 var ausente := Callable()        # (célula) -> tipo do que nasceu ali e não está montado, por estar longe, ou "". Quem sabe é o Objetos
 var fora := Arredores.new()      # o resto do mundo
 var mexidas: Dictionary = {}     # Vector2i da coluna -> true: nela o topo de quando nasceu já não vale
+var corte := INF                 # visão de cima, dentro de dungeon: daqui pra cima nada se desenha, nem segura a câmera e a mira. Quem põe é a VisaoMundo
 var selo := Callable()           # (célula) -> true onde ninguém quebra, põe nem molha. Quem sabe é o Masmorras
 var _base := PackedByteArray()
 var _abertas: Dictionary = {}    # colunas em que uma dungeon abriu o chão: Vector2i -> true
