@@ -20,6 +20,8 @@ var _vistas: Dictionary = {}    # Vector2i da quadra, contada do centro -> true
 var _na_fila: Dictionary = {}   # quadras por pintar
 var _fila: Array[Vector2i] = [] # as mesmas; sai do fim
 var _estavam: Dictionary = {}   # id da pessoa -> quadra em que ela estava
+var _linhas: Dictionary = {}    # o que já vai pro save: "z" -> pares de onde começa e quantas seguidas
+var _novas: Dictionary = {}     # "z" -> os x vistos que ainda não estão em _linhas
 var _proximo := 1
 
 func montar(mundo: Mundo, objetos: Objetos, construcao: Construcao) -> void:
@@ -52,8 +54,12 @@ func revelar(em: Vector2, raio: float) -> void:
 			var q := Vector2i(x, z)
 			if _vistas.has(q) or (Vector2(q) + Vector2(0.5, 0.5)).distance_to((em - Vector2.ONE * Mundo.MEIO) / QUADRA) > raio / QUADRA:
 				continue
-			_vistas[q] = true
+			_ver(q)
 			_enfileirar(q)
+
+func _ver(q: Vector2i) -> void:
+	_vistas[q] = true
+	_novas.get_or_add(str(q.y), []).append(q.x)
 
 # Chegou uma ilha onde o desenho mostrava mar.
 func somar(ilha: Ilha) -> void:
@@ -146,27 +152,34 @@ func _aplicar_pedido(pedido: Dictionary) -> String:
 func id_save() -> StringName:
 	return &"mapa"
 
-# Cada linha de quadras vira pares: onde começa e quantas seguidas.
-func salvar() -> Dictionary:
-	var linhas := {}
-	for q: Vector2i in _vistas:
-		linhas.get_or_add(q.y, []).append(q.x)
-	var visto_agora := {}
-	for z: int in linhas:
-		linhas[z].sort()
+# Cada linha de quadras vira pares: onde começa e quantas seguidas. Só refaz a linha em que apareceu quadra: com o mapa todo visto, todas de uma vez dão tranco.
+func _juntar() -> void:
+	for z: String in _novas:
+		var trechos: Array[Vector2i] = []
+		trechos.assign(_novas[z].map(func(x: int) -> Vector2i: return Vector2i(x, 1)))
+		var tinha: Array = _linhas.get(z, [])
+		for k in range(0, tinha.size(), 2):
+			trechos.append(Vector2i(tinha[k], tinha[k + 1]))
+		trechos.sort()
 		var pares: Array[int] = []
-		for x: int in linhas[z]:
-			if not pares.is_empty() and pares[-2] + pares[-1] == x:
-				pares[-1] += 1
+		for t in trechos:
+			if not pares.is_empty() and pares[-2] + pares[-1] == t.x:
+				pares[-1] += t.y
 			else:
-				pares.append_array([x, 1])
-		visto_agora[str(z)] = pares
+				pares.append_array([t.x, t.y])
+		_linhas[z] = pares
+	_novas.clear()
+
+func salvar() -> Dictionary:
+	_juntar()
 	var lista := marcadores.map(func(m: Dictionary) -> Array:
 		return [m["id"], m["nome"], m["cor"], m["a_vista"], [m["lugar"].x - Mundo.MEIO, m["lugar"].y, m["lugar"].z - Mundo.MEIO]])
-	return {"visto": visto_agora, "marcadores": lista}
+	return {"visto": _linhas.duplicate(), "marcadores": lista}
 
 func carregar(d: Dictionary) -> void:
 	_vistas.clear()
+	_linhas.clear()
+	_novas.clear()
 	_na_fila.clear()
 	_fila.clear()
 	_estavam.clear()
@@ -180,8 +193,9 @@ func carregar(d: Dictionary) -> void:
 			continue
 		for k in range(0, pares.size() - 1, 2):
 			for x in range(int(pares[k]), int(pares[k]) + mini(int(pares[k + 1]), (Mundo.ATE - Mundo.DE) / QUADRA)):
-				if _no_mapa(Vector2(x + 0.5, int(z) + 0.5) * QUADRA + Vector2.ONE * Mundo.MEIO):
-					_vistas[Vector2i(x, int(z))] = true
+				if not _vistas.has(Vector2i(x, int(z))) and _no_mapa(Vector2(x + 0.5, int(z) + 0.5) * QUADRA + Vector2.ONE * Mundo.MEIO):
+					_ver(Vector2i(x, int(z)))
+	_juntar()  # aqui a tela ainda está carregando
 	var lista: Variant = d.get("marcadores")
 	for m: Variant in lista if lista is Array else []:
 		if m is Array and m.size() == 5 and m[4] is Array and m[4].size() == 3:
