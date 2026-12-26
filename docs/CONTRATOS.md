@@ -217,6 +217,13 @@ O golpe de luta: bicho na mira, espada na mão ou lança no vazio. Quebrar e cor
 Arma nova = uma linha em `data/itens.json`: `tool`, `tier`, `dano`, `alcance`, `ritmo` (s) e `arco` (graus). Sem eles: 1, 2,3 m, 0,42 s e só o mirado.
 As poses moram em `jogador/pose_de_luta.gd`: `CORPO` pra 3ª pessoa e `PERTO` pra 1ª. `Rastro` é a fita da lâmina. A mão da ferramenta é a direita, -X do boneco.
 
+## Modelo de arma e ferramenta (`assets/modelos/<id>.glb`; `tests/test_armas_na_mao.gd` segura)
+Um GLB por item, com o nome do item. Em pé: pé do cabo em y 0, cabo em +Y passando por x 0 e z 0, lâmina ou ponta que bate em +X. Escudo: em pé, frente em +Z, alça na altura de `PoseDeEscudo.PEGA`.
+- A mão fecha a 0,125 m do pé na 3ª pessoa (lança 0,45, tocha 0,2) e na altura `segura` de `MaoDePerto.JEITO` na 1ª. Ali o cabo fica no eixo, com 5 a 8 cm de grossura: galho torto entorta acima disso.
+- Comprimento: ferramenta 0,85 a 0,91, enxada 0,95, lança 1,74, tocha 0,99, espadas 0,84, 0,98 e 1,12. As poses e o rastro contam com ele.
+- Cada degrau se conhece sem a cor. Primitivo (e escudo de madeira): galho torto `#8f6238`, cipó verde `#7f9a4a`, pedra lascada `#8a7f73`. Pedra: cabo reto `#7d4f2e`, pedra polida `#9b9992`, corda em xis `#cdb27a`. Cobre: chapa `#c4642c` que atravessa o cabo. Bronze `#a87428`. Ferro: olho e martelo forjados `#7f8992` e `#5f6973`, couro azul `#3b3f58`.
+- Material `metal` é o corpo, mais escuro; `metal_claro` é o fio. De 180 a 340 triângulos. Ícone: `tools/icones.tscn`.
+
 ## Régua do dano (`tests/test_dano.gd` segura; `data/itens.json`, `constantes.json` e `Animal.ESPECIES` guardam)
 Vida da pessoa: 100. Golpes que pegam, com a sequência da espada. Arma ou bicho novo entra por aqui.
 - Arma, por golpe: mão 1; picaretas 2 a 3; machados 2,5 a 3,5; espada de cobre 4; lança 5 (de longe, um por vez); bronze 6; ferro 9. Ferramenta sempre perde da espada mais fraca.
