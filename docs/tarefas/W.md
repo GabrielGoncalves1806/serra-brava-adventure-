@@ -49,3 +49,17 @@ Fazer:
 - A sombra mostra o bloco no lugar, já com a emenda e a inclinação, verde ou vermelha. Terra e pedra bruta vão sem.
 Pronto quando: o teste passa, e nos quatro jeitos de jogar uma fileira de parede e duas de telha saem com um aperto cada.
 Não fazer: apagar em fila, preencher área.
+
+## W5 Janela, porta, toras, pilar, viga e arco
+Ler: CONTRATOS §Formas, §Vigamento, §Construcao.
+Teste: `tests/test_pecas_de_bloco.gd`
+Pode mexer: `assets/icones/arco_barro.png`, `assets/icones/arco_barro.png.import`, `assets/icones/arco_tijolo.png`, `assets/icones/arco_tijolo.png.import`, `assets/icones/bloco_tabua.png`, `assets/icones/bloco_tronco.png`, `assets/icones/bloco_tronco.png.import`, `assets/icones/escada_barro.png`, `assets/icones/escada_barro.png.import`, `assets/icones/escada_pedra.png`, `assets/icones/escada_pedra.png.import`, `assets/icones/escada_tabua.png`, `assets/icones/escada_tabua.png.import`, `assets/icones/escada_tijolo.png`, `assets/icones/escada_tijolo.png.import`, `assets/icones/janela.png`, `assets/icones/janela.png.import`, `assets/icones/meio_barro.png`, `assets/icones/meio_barro.png.import`, `assets/icones/meio_pedra.png`, `assets/icones/meio_pedra.png.import`, `assets/icones/meio_tabua.png`, `assets/icones/meio_tabua.png.import`, `assets/icones/meio_tijolo.png`, `assets/icones/meio_tijolo.png.import`, `assets/icones/pilar_madeira.png`, `assets/icones/pilar_madeira.png.import`, `assets/icones/pilar_pedra.png`, `assets/icones/pilar_pedra.png.import`, `assets/icones/porta.png`, `assets/icones/porta.png.import`, `assets/icones/tabua_lisa.png`, `assets/icones/tabua_lisa.png.import`, `assets/icones/telha.png`, `assets/icones/telha.png.import`, `assets/icones/tijolo_barro.png`, `assets/icones/tijolo_barro.png.import`, `assets/icones/ui_calor.png`, `assets/icones/ui_folego.png`, `assets/icones/ui_vida.png`, `assets/icones/vidro.png`, `assets/icones/vidro.png.import`, `assets/icones/viga.png`, `assets/icones/viga.png.import`, `data/itens.json`, `scripts/jogador/acoes.gd`, `scripts/mundo/amostra.gd`, `scripts/mundo/arcos.gd`, `scripts/mundo/carpintaria.gd`, `scripts/mundo/cortes.gd`, `scripts/mundo/esteios.gd`, `scripts/mundo/folhas_do_mapa.gd`, `scripts/mundo/formas.gd`, `scripts/mundo/lascas.gd`, `scripts/mundo/malha_chunk.gd`, `scripts/mundo/mundo.gd`, `scripts/mundo/toras.gd`, `scripts/mundo/vidraca.gd`, `scripts/mundo/vigamento.gd`, `scripts/sistemas/construcao.gd`, `scripts/sistemas/emendas.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/porta.gd`, `scripts/sistemas/sons.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Vidro que se junta com o do lado, sem transparência: só o caixilho e o reflexo. A janela tem folha de madeira, que vai sempre pra rua, posta de dentro ou de fora.
+- Porta de 1 × 2 que se põe no vão, com a emenda da parede de moldura. Duas lado a lado abrem juntas, uma pra cada canto. Bicho não abre.
+- Parede de tronco: toras redondas que se cruzam na quina e mostram o corte no vão.
+- Pilar solto de madeira e de pedra, viga que desce até ele e se escora no do lado, e arco que fecha vão de qualquer largura.
+- Tábua lisa, sem viga, pra quem quiser.
+- Cada item com o seu desenho na mão e o seu ícone.
+Pronto quando: o teste passa, e nas fotos nada flutua, fura nem deixa fresta.
+Não fazer: receita, vidro transparente, luz de janela.
