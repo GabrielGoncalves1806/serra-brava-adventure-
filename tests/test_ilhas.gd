@@ -78,10 +78,10 @@ func test_da_pra_chegar_de_barco_e_a_beirada_e_mar_fundo() -> bool:
 	return _certo(certo)
 
 # A pé, de um degrau por vez, da praia até o baú lá em cima.
-func test_da_pra_subir_a_agulha() -> bool:
+func test_da_pra_subir_a_farol() -> bool:
 	var certo := []
 	for semente: int in SEMENTES:
-		var info: Dictionary = Ilhas.lista(semente).filter(func(i: Dictionary) -> bool: return i["id"] == "agulha")[0]
+		var info: Dictionary = Ilhas.lista(semente).filter(func(i: Dictionary) -> bool: return i["id"] == "farol")[0]
 		var ilha := Ilha.new(info, semente).levantar()
 		var t := ilha.trecho
 		var em := func(x: int, y: int, z: int) -> int: return t.blocos[x + z * t.lado.x + y * t.area()]
@@ -108,10 +108,10 @@ func test_da_pra_subir_a_agulha() -> bool:
 
 func test_quem_mora_em_cada_uma() -> bool:
 	Jogo.semente = 777
-	var agulha: Dictionary = Ilhas.lista(777).filter(func(i: Dictionary) -> bool: return i["id"] == "agulha")[0]
-	var la := Vector3(agulha["centro"].x, 40, agulha["centro"].y)
+	var farol: Dictionary = Ilhas.lista(777).filter(func(i: Dictionary) -> bool: return i["id"] == "farol")[0]
+	var la := Vector3(farol["centro"].x, 40, farol["centro"].y)
 	var casa := Vector3(128, 40, 128)
-	var certo := [Ilhas.em(casa)["id"] == "casa", Ilhas.em(la)["id"] == "agulha", Ilhas.em(Vector3(128, 32, -300)).is_empty() or Ilhas.em(Vector3(-300, 32, 128)).is_empty()]
+	var certo := [Ilhas.em(casa)["id"] == "casa", Ilhas.em(la)["id"] == "farol", Ilhas.em(Vector3(128, 32, -300)).is_empty() or Ilhas.em(Vector3(-300, 32, 128)).is_empty()]
 	certo.append_array([Ilhas.mora("lobo", casa) > 0, Ilhas.mora("ogro", casa) == 1, Ilhas.mora("lobo", la) == 0, Ilhas.mora("ogro", la) == 0, Ilhas.mora("dragao", casa) == 0])
 	certo.append(Ilhas.bichos(la, Terreno.Bioma.MATA).size() > 0 and Ilhas.bichos(casa, Terreno.Bioma.MATA).is_empty())
 	Jogo.semente = 0
@@ -161,7 +161,7 @@ func test_o_que_fica_numa_ilha_vai_e_volta() -> bool:
 			p.objetos.em(caiu).golpear(&"machado4", j)
 	var bloco := Vector3i(c.x + 25, Jogo.mundo.altura(c.x + 25, c.y), c.y)
 	Jogo.mundo.definir_bloco(bloco, Mundo.Bloco.TIJOLO)
-	var praia := Vector2(c) + Vector2.RIGHT * (info["raio"] + 8.0)
+	var praia: Vector2 = Vector2(c) + Vector2.RIGHT * (info["raio"] + 8.0)
 	Jogo.barcos.por(praia, 1.0)
 	certo.append_array([p.objetos.em(caiu) == null, Salvar.salvar() == OK])
 	_fechar(p, false)

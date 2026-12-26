@@ -884,7 +884,7 @@ Não fazer: ilha nova, vela, baú no barco, bicho de mar.
 
 ## L58 A primeira ilha do outro lado do mar
 Do dono, em 26/12/2026: "a ideia é deixar exploração tbm". Exploração é ver uma coisa de longe, querer ir, e valer a viagem.
-A Ilha da Agulha: pequena, com um pico fino de pedra no meio e um caminho em caracol até o topo, onde alguém deixou um baú. De lá o mapa ganha o mar em volta.
+A Ilha do Farol: pequena, com uma torre de pedra antiga no meio e um caminho em caracol até o topo, onde alguém deixou um baú. O cristal lá de cima brilha de noite e se vê da praia de casa. Lá do alto o mapa ganha o mar em volta.
 No celular a neblina fecha a 68 m, então a ilha de longe pede um desenho próprio, barato.
 Ler: CONTRATOS §Trecho, §O que se monta, §Gerador, §Persistência.
 Teste: `tests/test_ilhas.gd`
