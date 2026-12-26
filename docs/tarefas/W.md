@@ -98,3 +98,13 @@ Fazer:
 - Bicho não nasce em cima do que é de obra. O telhado de bloco agora aguenta gente, e lobo em cima da casa não dá.
 Pronto quando: o teste passa, e a casa sai igualzinha.
 Não fazer: mudar o desenho de nada.
+
+## W9 As folhas da janela no lugar
+Ler: CONTRATOS §Formas.
+Teste: `tests/test_folhas_da_janela.gd`
+Pode mexer: `scripts/mundo/vidraca.gd`, `scripts/mundo/amostra.gd`, `assets/icones/janela.png`, `docs/CONTRATOS.md`
+Fazer:
+- A folha de madeira só existe onde tem parede pra ela encostar. Do lado de porta, de vão ou no ar, a janela vai sem ela: hoje ela cobre a porta.
+- Na mão, no chão e no ícone, as folhas ficam presas no caixilho por dobradiças, em vez de soltas na frente dele.
+Pronto quando: o teste passa, e nas fotos nada flutua nem tapa a porta.
+Não fazer: mudar a janela no meio da parede.
