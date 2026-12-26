@@ -204,7 +204,7 @@ func abrir(estacao: StringName = &"") -> void:
 	_categoria = "Todos"
 	_filtros[_categoria].button_pressed = true
 	busca.text = ""
-	_titulo.text = "Mochila" if estacao == &"" else Craft.ESTACOES[String(estacao)].trim_prefix("uma ").capitalize()
+	_titulo.text = "Mochila" if estacao == &"" else _de_titulo(Craft.ESTACOES[String(estacao)].trim_prefix("uma "))
 	abas.current_tab = 0 if estacao == &"" else 1
 	visible = true
 	get_tree().set_group("so_jogando", "visible", false)
@@ -213,6 +213,9 @@ func abrir(estacao: StringName = &"") -> void:
 	_listar_paginas()
 	_refazer_lista()
 	_atualizar()
+
+func _de_titulo(texto: String) -> String:
+	return texto.left(1).to_upper() + texto.substr(1)
 
 func fechar() -> void:
 	_guardar_o_preso()

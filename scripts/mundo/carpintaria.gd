@@ -10,6 +10,7 @@ const PEDRA := ["#8f949b", "#7f848c", "#9da2a8", "#878c94", "#747a83"]
 const FOLHA := ["#54785a", "#4a6c50"]
 const FERRO := "#3a3f45"
 const M := 4.0
+const ALTA := 2.9       # até onde vai a tábua da parede, por baixo da viga
 const FORA := 0.46      # a pedra passa da parede
 
 static var _prontos: Dictionary = {}
@@ -42,19 +43,19 @@ static func parede(tipo: String, fora: bool) -> Molde:
 		for k in 8:
 			var x0 := k * 0.5
 			var x1 := x0 + 0.5
-			var medida := Vector3(0.5, 3.0, 0.15 if k % 2 == 0 else 0.19)
+			var medida := Vector3(0.5, ALTA, 0.15 if k % 2 == 0 else 0.19)
 			var cor := _um(TABUA, k + 40)
 			var de := maxf(x0, vao.position.x)  # o pedaço dela que fica no vão
 			var ate := minf(x1, vao.end.x)
 			if ate <= de:
-				m.caixa(Vector3(x0 + 0.25, 1.5, 0), medida, cor)
+				m.caixa(Vector3(x0 + 0.25, ALTA / 2, 0), medida, cor)
 				continue
 			for lado: Vector2 in [Vector2(x0, de), Vector2(ate, x1)]:
 				if lado.y > lado.x:
-					m.caixa(Vector3((lado.x + lado.y) / 2, 1.5, 0), Vector3(lado.y - lado.x, 3.0, medida.z), cor)
+					m.caixa(Vector3((lado.x + lado.y) / 2, ALTA / 2, 0), Vector3(lado.y - lado.x, ALTA, medida.z), cor)
 			if vao.position.y > 0:
 				m.caixa(Vector3((de + ate) / 2, vao.position.y / 2, 0), Vector3(ate - de, vao.position.y, medida.z), cor)
-			m.caixa(Vector3((de + ate) / 2, (vao.end.y + 3.0) / 2, 0), Vector3(ate - de, 3.0 - vao.end.y, medida.z), cor)
+			m.caixa(Vector3((de + ate) / 2, (vao.end.y + ALTA) / 2, 0), Vector3(ate - de, ALTA - vao.end.y, medida.z), cor)
 		m.caixa(Vector3(2, 2.86, 0), Vector3(4, 0.28, 0.34), Color(VIGA[0]))
 		if tipo == "parede_porta":
 			for x: float in [0.72, 3.28]:
@@ -197,10 +198,37 @@ static func piso(abertos: Array, com_parede: Array, escada := -1) -> Molde:
 static func _pro_lado(d: Vector3i) -> Basis:
 	return Basis(Vector3.UP, atan2(d.x, d.z))
 
+# O que se desenha aqui, e não na Bigorna.
+static func desenha(id: StringName) -> bool:
+	return id == &"mesa_pedreiro" or Peca.e_peca(id)
+
+# Tampo de pedra em cima de cavalete, com uma pedra meio talhada, a marreta e a talhadeira.
+static func _mesa() -> Molde:
+	var m := Molde.new()
+	for x: float in [-0.36, 0.36]:
+		for z: float in [-0.26, 0.26]:
+			m.viga(Vector3(x * 1.12, 0, z * 1.15), Vector3(x, 0.62, z), 0.12, 0.12, Color(VIGA[0]))
+		m.caixa(Vector3(x * 1.05, 0.24, 0), Vector3(0.09, 0.1, 0.56), Color(VIGA[2]))
+	m.caixa(Vector3(0, 0.27, 0), Vector3(0.8, 0.05, 0.42), Color(TABUA[1]))
+	m.caixa(Vector3(-0.16, 0.36, 0.02), Vector3(0.34, 0.13, 0.24), Color(PEDRA[4]))
+	m.caixa(Vector3(0.2, 0.33, 0.04), Vector3(0.24, 0.08, 0.26), Color(CHAO[2]))
+	m.caixa(Vector3(0, 0.64, 0), Vector3(0.92, 0.07, 0.72), Color(TABUA[3]))
+	m.caixa(Vector3(0, 0.71, 0), Vector3(0.98, 0.09, 0.78), Color(PEDRA[2]))
+	m.caixa(Vector3(-0.2, 0.84, -0.12), Vector3(0.4, 0.18, 0.3), Color(PEDRA[0]))
+	m.caixa(Vector3(-0.28, 0.97, -0.12), Vector3(0.22, 0.1, 0.28), Color(PEDRA[1]))
+	var deitada := Basis(Vector3.UP, 0.5)
+	m.caixa(Vector3(0.24, 0.785, 0.14), Vector3(0.42, 0.05, 0.05), Color(CHAO[0]), deitada)
+	m.caixa(Vector3(0.24, 0.82, 0.14) + deitada * Vector3(0.18, 0, 0), Vector3(0.13, 0.13, 0.22), Color("#59616a"), deitada)
+	m.caixa(Vector3(-0.1, 0.775, 0.24), Vector3(0.26, 0.04, 0.05), Color(FERRO), Basis(Vector3.UP, -0.3))
+	return m
+
 # A peça sozinha, com a origem no meio do pé: na mão, no chão, no ícone e na sombra verde.
 static func solta(id: StringName) -> ArrayMesh:
 	var chave := "solta " + id
 	if not _prontos.has(chave):
+		if id == &"mesa_pedreiro":
+			_prontos[chave] = _mesa().malha()
+			return _prontos[chave]
 		var m := Molde.new()
 		var meio := Transform3D(Basis(), Vector3(-2, 0, 0 if Peca.forma(id) == "parede" else -2))
 		if id == &"telhado":

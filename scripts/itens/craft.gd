@@ -1,7 +1,7 @@
 extends RefCounted
 class_name Craft
 
-const ESTACOES := {"fire": "uma fogueira", "furn": "uma fornalha", "workshop": "uma oficina"}
+const ESTACOES := {"fire": "uma fogueira", "furn": "uma fornalha", "workshop": "uma oficina", "mason": "uma mesa de pedreiro"}
 
 # Receitas liberadas. estacao "" = todas; com estação, só as dela.
 static func visiveis(concluidos: Array, estacao: StringName) -> Array:

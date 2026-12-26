@@ -19,7 +19,7 @@ const MATERIAL := {
 	"arvore_mata": "madeira", "pinheiro_neve": "madeira", "arvore_brejo": "madeira", "tronco": "madeira", "pedra_neve": "pedra",
 	"arbusto": "folha", "arvore": "madeira", "cerca": "madeira", "oficina": "madeira", "fornalha": "pedra", "fogueira": "pedra", "canteiro": "terra",
 	"roda_agua": "madeira", "poste": "madeira", "serraria": "madeira", "bau": "madeira", "calha": "madeira",
-	"fundacao": "pedra", "piso": "madeira", "piso_escada": "madeira", "parede": "madeira", "parede_porta": "madeira", "parede_janela": "madeira", "telhado": "madeira",
+	"mesa_pedreiro": "madeira", "fundacao": "pedra", "piso": "madeira", "piso_escada": "madeira", "parede": "madeira", "parede_porta": "madeira", "parede_janela": "madeira", "telhado": "madeira",
 	"gerador": "metal", "bomba": "metal", "esteira": "metal",
 	"veio_cobre": "metal", "veio_estanho": "metal", "veio_ferro": "metal",
 	"tocha": "madeira", "lampiao": "metal", "cristal_luz": "metal",

@@ -256,6 +256,10 @@
     "ritmo": 0.45,
     "arco": 120
   },
+  "mesa_pedreiro": {
+    "n": "Mesa de pedreiro",
+    "place": 1
+  },
   "fundacao": {
     "n": "Fundação",
     "place": 1

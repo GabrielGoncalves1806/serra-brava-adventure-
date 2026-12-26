@@ -13,6 +13,8 @@ const ESTRUTURAS := {
 		"fio": Vector3(-0.42, 2.03, -0.42), "mastro": true, "usa": true, "peca": "maquina"},
 	"oficina": {"nome": "oficina", "vida": 6, "altura": 2, "ferramenta": "axe", "solta": {"oficina": 1},
 		"caixa": Vector3(1, .9, 1), "estacao": "workshop", "alcance": 5.0},
+	"mesa_pedreiro": {"nome": "mesa de pedreiro", "vida": 6, "altura": 1, "ferramenta": "axe", "solta": {"mesa_pedreiro": 1},
+		"caixa": Vector3(1, 1.05, .8), "estacao": "mason", "alcance": 6.0},
 	"roda_agua": {"nome": "roda d’água", "vida": 10, "base": Vector3i(3, 3, 1), "ferramenta": "axe", "solta": {"roda_agua": 1},
 		"caixa": Vector3(2.7, 2.7, .9), "na_agua": true, "fio": Vector3(0, 1.92, 0.65), "fonte": true},
 	"gerador": {"nome": "gerador", "vida": 10, "base": Vector3i(2, 2, 2), "ferramenta": "axe", "solta": {"gerador": 1},

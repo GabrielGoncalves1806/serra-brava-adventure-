@@ -576,5 +576,103 @@
     "requer_objetivo": "obj_09",
     "exige": null,
     "desc": "Queima madeira e dá energia em qualquer lugar, longe do rio"
+  },
+  {
+    "id": "mesa_pedreiro",
+    "saida": "mesa_pedreiro",
+    "qtd": 1,
+    "custo": {
+      "madeira": 8,
+      "pedra": 6
+    },
+    "estacao": "",
+    "requer_objetivo": "",
+    "exige": null,
+    "desc": "Faz as peças de montar casa: fundação, parede, porta, janela, piso e telhado"
+  },
+  {
+    "id": "fundacao",
+    "saida": "fundacao",
+    "qtd": 1,
+    "custo": {
+      "madeira": 2,
+      "pedra": 6
+    },
+    "estacao": "mason",
+    "requer_objetivo": "",
+    "exige": null,
+    "desc": "O começo da casa. Vai no chão, até em morro, e gruda na outra"
+  },
+  {
+    "id": "parede",
+    "saida": "parede",
+    "qtd": 1,
+    "custo": {
+      "madeira": 3
+    },
+    "estacao": "mason",
+    "requer_objetivo": "",
+    "exige": null,
+    "desc": "Vai na borda da fundação ou do piso. O pilar da quina nasce sozinho"
+  },
+  {
+    "id": "parede_porta",
+    "saida": "parede_porta",
+    "qtd": 1,
+    "custo": {
+      "madeira": 4
+    },
+    "estacao": "mason",
+    "requer_objetivo": "",
+    "exige": null,
+    "desc": "Parede com porta, que abre e fecha. Bicho não abre"
+  },
+  {
+    "id": "parede_janela",
+    "saida": "parede_janela",
+    "qtd": 1,
+    "custo": {
+      "madeira": 4
+    },
+    "estacao": "mason",
+    "requer_objetivo": "",
+    "exige": null,
+    "desc": "Parede com janela, pra ver o que vem lá fora"
+  },
+  {
+    "id": "telhado",
+    "saida": "telhado",
+    "qtd": 1,
+    "custo": {
+      "madeira": 4
+    },
+    "estacao": "mason",
+    "requer_objetivo": "",
+    "exige": null,
+    "desc": "Vai em cima da parede. Emenda sozinho com o do lado. Girar muda a cumeeira"
+  },
+  {
+    "id": "piso",
+    "saida": "piso",
+    "qtd": 1,
+    "custo": {
+      "madeira": 3
+    },
+    "estacao": "mason",
+    "requer_objetivo": "",
+    "exige": null,
+    "desc": "Teto de um andar e chão do outro. Vai em cima da parede"
+  },
+  {
+    "id": "piso_escada",
+    "saida": "piso_escada",
+    "qtd": 1,
+    "custo": {
+      "madeira": 5
+    },
+    "estacao": "mason",
+    "requer_objetivo": "",
+    "exige": null,
+    "desc": "Piso com o buraco e a escada pra subir. Girar muda o lado dela"
   }
 ]

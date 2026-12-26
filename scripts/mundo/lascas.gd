@@ -23,6 +23,7 @@ const DE_OBJETO := {
 	"gerador": ["#5f8a78", "#e07a34", "#454d54"],
 	"bomba": ["#5f8a78", "#e07a34", "#454d54"],
 	"esteira": ["#66717a", "#2f3438", "#ffcb3d"],
+	"mesa_pedreiro": ["#9da2a8", "#c9a06a", "#5b3c25"],
 	"parede": ["#c9a06a", "#5b3c25", "#d2ab76"],
 	"parede_porta": ["#c9a06a", "#5b3c25", "#a8794a"],
 	"parede_janela": ["#c9a06a", "#5b3c25", "#54785a"],
