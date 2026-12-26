@@ -30,6 +30,9 @@ func encostou(i: int, onde: Vector2, sozinho: bool) -> void:
 		if _toque.jogador.fila.retomar():
 			_batendo = true  # o dedo já tem o que fazer: não quebra nem gira
 			_toque.apertar(i, "colocar")
+		elif _toque.jogador.arco.tem_bicho_na_mira():  # ele corre: o dedo vai atrás, e já puxando
+			_batendo = true
+			_toque.apertar(i, "quebrar")
 
 func arrastou(i: int, onde: Vector2, girando: bool) -> void:
 	if i != _dedo:

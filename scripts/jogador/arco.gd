@@ -137,6 +137,13 @@ func pra_onde(de: Vector3, forca: float) -> Vector3:
 	var torta := reta.angle_to(certa)
 	return certa if cima or torta <= ajuda else reta.slerp(certa, ajuda / torta).normalized()
 
+# Com o arco na mão, onde se aponta agora tem bicho, ou quase? No modo touch, é o que faz o dedo puxar sem esperar.
+func tem_bicho_na_mira() -> bool:
+	if not e_arco(_quem.mao()):
+		return false
+	var agora := _quem.camera_rig.raio_mira()
+	return _perto_da_mira(agora["origem"], agora["dir"], deg_to_rad(AJUDA_DEDO * PROCURA)) != null
+
 static func ajuda_de_agora() -> float:
 	return AJUDA_DEDO if Toque.usando else AJUDA_CONTROLE if Controle.usando else 0.0
 

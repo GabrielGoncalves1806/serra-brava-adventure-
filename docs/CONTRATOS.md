@@ -400,7 +400,7 @@ Segura `quebrar` pra puxar, solta pra atirar. É arma quem tem `tool` = `bow` (`
     func parar() -> void          # larga sem gastar; quem segura o botão tem que soltar pra puxar de novo
     func abalar() -> void         # levou pancada: volta pro zero e segue puxando
 Colocar, defender, rolar, trocar de item, tela aberta e barco largam a puxada. O escudo fica no braço: puxando não protege, e levantar larga.
-A flecha sai reta pro que está na mira. No dedo e no controle ela entorta até `AJUDA_DEDO` ou `AJUDA_CONTROLE` graus, pra pegar o bicho perto da mira ou contar a queda; no mouse, nunca. De cima vai no ponto do cursor. No modo touch, puxando, o dedo leva a mira e a câmera só gira na beirada da tela (`ToqueDireto.leva_a_mira`). `MiraDoArco` (`ui/mira_do_arco.gd`) é o anel que enche.
+A flecha sai reta pro que está na mira. No dedo e no controle ela entorta até `AJUDA_DEDO` ou `AJUDA_CONTROLE` graus, pra pegar o bicho perto da mira ou contar a queda; no mouse, nunca. De cima vai no ponto do cursor. No modo touch, encostar em cima de um bicho puxa na hora (`tem_bicho_na_mira`); puxando, o dedo leva a mira e a câmera só gira na beirada da tela (`ToqueDireto.leva_a_mira`). `MiraDoArco` (`ui/mira_do_arco.gd`) é o anel que enche.
 
 Desenho: `PoseDeArco` (`jogador/pose_de_arco.gd`), em `Boneco.tiro`, vale pras duas câmeras, e `Corda` (`jogador/corda.gd`) é o arco enquanto se puxa: a vara vergada (`arco_puxado.glb`, sem corda), a corda em V e a flecha. A direita segura o arco, a esquerda puxa; o escudo fica no braço dela, e a tocha some da mão, não a luz. Mudou a medida do modelo, mude as constantes da `Corda`. `tests/test_pose_de_arco.gd` segura.
 
