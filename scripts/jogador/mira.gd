@@ -2,6 +2,7 @@ extends RefCounted
 class_name Mira
 
 var mundo: Mundo
+var teto := INF  # peça da casa daqui pra cima não conta: está escondida (ver Casario)
 
 # {} ou {bloco, normal, objeto}. Objeto que não é peça da casa vem com normal ZERO. Anda célula por célula e para na primeira coisa que encontrar.
 func raio(origem: Vector3, dir: Vector3, alcance: float) -> Dictionary:
@@ -22,7 +23,7 @@ func raio(origem: Vector3, dir: Vector3, alcance: float) -> Dictionary:
 	while andou <= alcance:
 		var objeto: ObjetoMundo = mundo.ocupados.get(celula)
 		if objeto is Peca:  # a peça da casa conta por célula, como bloco: tem lado pra encostar coisa
-			if objeto.tapa(celula):
+			if objeto.tapa(celula) and celula.y < teto:
 				return {"bloco": celula, "normal": normal, "objeto": objeto}
 		elif objeto != null:
 			var ponto: Variant = objeto.caixa().intersects_ray(origem, dir)

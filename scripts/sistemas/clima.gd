@@ -79,7 +79,7 @@ func _process(dt: float) -> void:
 		return
 	position = Jogo.jogador.corpo.position
 	var ao_ar_livre := embaixo < 0.3
-	_flocos.emitting = neve > 0.25 and ao_ar_livre
+	_flocos.emitting = neve > 0.25 and ao_ar_livre and not Jogo.mundo.coberto(position + Vector3.UP)
 	_vagalumes.emitting = ao_ar_livre and _bioma == Terreno.Bioma.PANTANO and Relogio.fracao() > 0.56
 	_poeira.emitting = ao_ar_livre and _bioma == Terreno.Bioma.MATA and not Relogio.e_noite()
 

@@ -108,7 +108,7 @@ func colocar(alvo: Dictionary, quem: Jogador = null) -> String:
 		var vaga: Dictionary = Jogo.construcao.vaga(autor)
 		if vaga.is_empty():
 			return Encaixe.ONDE["fundacao" if item == &"fundacao" else Peca.forma(item)]
-		return Pedidos.aplicar({"tipo": &"colocar", "celula": vaga["p"], "face": Vector3i.ZERO, "item": item, "quem": autor, "giro": vaga["dir"]}, _aplicar_pedido)
+		return Pedidos.aplicar({"tipo": &"peca", "celula": vaga["p"], "item": item, "quem": autor, "giro": vaga["dir"]}, _aplicar_pedido)
 	if alvo.is_empty() or alvo.get("objeto") != null and not alvo["objeto"] is Peca or alvo.get("normal") == Vector3i.ZERO:
 		return ""
 	return Pedidos.aplicar({
@@ -133,21 +133,26 @@ func _aplicar_pedido(pedido: Dictionary) -> String:
 			return "Espada não corta nem minera"
 		return objeto.golpear(item, autor)
 	var celula: Vector3i = pedido["celula"]
+	if pedido["tipo"] == &"peca":
+		return _erguer(item, celula, pedido["giro"], autor)
 	var face: Vector3i = pedido["face"]
 	if pedido["tipo"] == &"quebrar":
 		return _golpear_bloco(celula, face, item)
 	return _colocar(celula + face, item, autor, pedido["giro"], face)
+
+func _erguer(item: StringName, p: Vector3i, dir: int, autor: Jogador) -> String:
+	var problema: String = Jogo.construcao.pode_colocar(item, p, dir)
+	if problema == "" and autor.inventario.remover(item, 1):
+		Jogo.construcao.colocar(item, p, dir)
+	return problema
 
 func _colocar(p: Vector3i, item: StringName, autor: Jogador, giro: int, face: Vector3i) -> String:
 	var construir := Construcao.conhece(item)
 	if item != &"terra" and not construir:
 		return ""
 	if construir:
-		var onde: Dictionary = {"p": p, "dir": giro} if Peca.e_peca(item) else Jogo.construcao.encaixe(item, p, giro, autor.corpo.position, face)
-		var problema: String = Jogo.construcao.pode_colocar(item, onde["p"], onde["dir"])
-		if problema == "" and autor.inventario.remover(item, 1):
-			Jogo.construcao.colocar(item, onde["p"], onde["dir"])
-		return problema
+		var onde: Dictionary = Jogo.construcao.encaixe(item, p, giro, autor.corpo.position, face)
+		return _erguer(item, onde["p"], onde["dir"], autor)
 	if not Mundo.dentro(p) or mundo.solido(p) or mundo.ocupados.has(p):
 		return "Não cabe aqui"
 	if autor.ocupa(p):

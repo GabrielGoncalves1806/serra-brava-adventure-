@@ -4,6 +4,7 @@ class_name Peca
 # em volta (o pilar, a borda da fundação) é dividida com a vizinha: fica com quem chegou primeiro e passa pra outra.
 
 const PASSO := 4
+const ABERTA := -1.75  # quanto a folha da porta gira, pra dentro
 const FUNDO := 6  # até quantos blocos a fundação desce pra achar chão
 # Os degraus da escada, a partir da quina e do pé: [x, y, z]. Ela sobe ao longo do z e abre o buraco no piso em cima dela.
 const DEGRAUS: Array[Vector3i] = [Vector3i(1, 0, 1), Vector3i(1, 0, 2), Vector3i(1, 1, 2), Vector3i(1, 0, 3), Vector3i(1, 1, 3), Vector3i(1, 2, 3)]
@@ -111,12 +112,17 @@ func interagir(_quem: Node = null) -> void:
 	set_process(true)
 	Sons.tocar("colocar", position + Vector3.UP)
 
+# Dá pra pregar uma tocha nesta célula? No vão da porta e no da janela, não.
+func prende(c: Vector3i) -> bool:
+	var no_meio := c - _meio_do_vao()
+	return forma(StringName(tipo)) == "parede" and not vao(c) and not (tipo == "parede_janela" and no_meio.x == 0 and no_meio.z == 0 and no_meio.y in [0, 1])
+
 func _meio_do_vao() -> Vector3i:
 	return celula + (Vector3i(0, 0, 1) if giro % 2 == 1 else Vector3i(1, 0, 0))
 
 # Só a porta, enquanto a folha anda.
 func _process(dt: float) -> void:
-	var vai := -1.75 if aberta else 0.0
+	var vai := ABERTA if aberta else 0.0
 	if folha != null:
 		folha.rotation.y = move_toward(folha.rotation.y, vai, dt * 7.0)
 	if folha == null or folha.rotation.y == vai:

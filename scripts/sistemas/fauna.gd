@@ -146,7 +146,7 @@ func lugar(centro: Vector3, de: float, ate: float, longe_do_fogo: float, longe_d
 			var perto := Jogo.mais_perto(nascimento)
 			if perto != null and _distancia(nascimento, perto.corpo.position) < longe_das_pessoas:
 				continue
-		if livre and fogo_perto(Vector3(p.x, chao, p.z), longe_do_fogo) == null:
+		if livre and not _mundo.coberto(nascimento) and fogo_perto(Vector3(p.x, chao, p.z), longe_do_fogo) == null:
 			return nascimento
 	return null
 

@@ -147,6 +147,12 @@ func _da_copa(x: int, y: int, z: int) -> Color:
 func _construido(x: int, y: int, z: int) -> Color:
 	for celula: Vector3i in [Vector3i(x, y + 1, z), Vector3i(x, y, z)]:
 		var e := _construcao.em(celula)
+		if e is Peca:  # de cima se vê a mais alta
+			for cima in range(16, 0, -1):
+				var alta := _construcao.em(celula + Vector3i(0, cima, 0))
+				if alta is Peca:
+					e = alta
+					break
 		if e != null:
 			return Color(Lascas.DE_OBJETO.get(e.tipo, Lascas.MADEIRA)[1]).lightened(0.12)
 	return Color(0, 0, 0, 0)

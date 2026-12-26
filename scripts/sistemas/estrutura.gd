@@ -127,6 +127,17 @@ func ligar_calha(vizinhas: Array, desce: Array) -> void:
 		add_child(_agua)
 	_agua.mesh = Obras.agua_da_calha(vizinhas, desce)
 
+# Presa na parede da casa, que é mais fina que o bloco: chega até a tábua, ou até o pilar.
+static func folga(mundo: Mundo, p: Vector3i, dir: int) -> Vector3:
+	if dir < 4:
+		return Vector3.ZERO
+	var segura: Vector3i = p + Construcao.LADOS[dir - 4]
+	var dela := mundo.ocupados.get(segura) as Peca
+	return Vector3(Construcao.LADOS[dir - 4]) * (0.4 if dela.miolo(segura) else 0.27) if dela != null else Vector3.ZERO
+
+func encostar(mundo: Mundo) -> void:
+	_malha.position += folga(mundo, celula, giro)
+
 func curvar(modelo: StringName) -> void:
 	_malha.mesh = Obras.obra(modelo)
 

@@ -10,10 +10,13 @@ const GIRO_DO_RIO: Array[Vector3i] = [Vector3i.RIGHT, Vector3i.FORWARD, Vector3i
 var giro := 0
 var _mundo: Mundo
 var pecas: Array[Peca] = []  # só as da casa
+var casario := Casario.new(self)
 var _vivas: Dictionary = {}  # Vector3i -> Estrutura
 var _fogueiras: Array[Vector3] = []
 var _fantasma := MeshInstance3D.new()
 var _tinta := StandardMaterial3D.new()
+var _ver: Array = []       # a peça que o fantasma mostra agora
+var _espera_vaga := 0.0
 
 func montar(mundo: Mundo) -> void:
 	_mundo = mundo
@@ -24,6 +27,7 @@ func montar(mundo: Mundo) -> void:
 	_fantasma.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_fantasma.visible = false
 	add_child(_fantasma)
+	add_child(casario)
 	Eventos.bloco_mudou.connect(_ao_mudar_bloco)
 
 static func conhece(id: StringName) -> bool:
@@ -67,6 +71,9 @@ func pode_colocar(id: StringName, p: Vector3i, dir := 0) -> String:
 	if Peca.e_peca(id):
 		return Encaixe.problema(id, p, dir, self)
 	if dir >= 4:  # presa na parede
+		var dela := em(p + LADOS[dir - 4]) as Peca
+		if dela != null and not dela.prende(p + LADOS[dir - 4]):
+			return "Aqui não tem onde prender"
 		return _celula_livre(p, false) if _mundo.firme(p + LADOS[dir - 4]) else "Precisa de uma parede"
 	var t := Estrutura.tamanho(id, dir)
 	var na_agua: bool = Estrutura.ESTRUTURAS[String(id)].has("na_agua")
@@ -121,6 +128,7 @@ func _erguer(id: StringName, p: Vector3i, dir: int) -> void:
 	e.destruido.connect(_ao_destruir)
 	_vivas[p] = e
 	add_child(e)
+	e.encostar(_mundo)
 	if e.tipo == "telhado":
 		_acertar_telhado(e)
 	Emendas.refazer(self, p)
@@ -138,24 +146,29 @@ func _ao_mudar_bloco(p: Vector3i) -> void:
 
 # O telhado é um só: quem entra ou sai muda a forma de todas as peças encostadas.
 func _acertar_telhado(e: Peca) -> void:
-	var juntas := {Vector2i.ZERO: e}
-	var falta: Array[Vector2i] = [Vector2i.ZERO]
-	while not falta.is_empty():
-		var c: Vector2i = falta.pop_back()
-		for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-			var outra := no_canto(e.celula + Vector3i(c.x + d.x, 0, c.y + d.y) * Peca.PASSO)
-			if not juntas.has(c + d) and outra != null and outra.tipo == "telhado":
-				juntas[c + d] = outra
-				falta.append(c + d)
-	var giros := {}
-	for c: Vector2i in juntas:
+	var giros := _telhados(e.celula, e.giro)
+	var juntas := {}
+	for c: Vector2i in giros:
+		juntas[c] = no_canto(e.celula + Vector3i(c.x, 0, c.y) * Peca.PASSO)
 		juntas[c].largar()
-		giros[c] = juntas[c].giro
 	var aguas := Telhado.aguas(giros)
 	for c: Vector2i in juntas:
 		juntas[c].aguas = aguas.map(func(a: Array) -> Array: return [Rect2i(a[0].position - c, a[0].size), a[1]])
 	for c: Vector2i in juntas:
 		juntas[c].segurar()
+
+# As peças de telhado encostadas na que fica em p, contadas a partir dela: Vector2i -> giro.
+func _telhados(p: Vector3i, dir: int) -> Dictionary:
+	var giros := {Vector2i.ZERO: dir}
+	var falta: Array[Vector2i] = [Vector2i.ZERO]
+	while not falta.is_empty():
+		var c: Vector2i = falta.pop_back()
+		for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var outra := no_canto(p + Vector3i(c.x + d.x, 0, c.y + d.y) * Peca.PASSO)
+			if not giros.has(c + d) and outra != null and outra.tipo == "telhado":
+				giros[c + d] = outra.giro
+				falta.append(c + d)
+	return giros
 
 # Graveto e pedrinha que estavam no lugar da peça caem do lado.
 func _limpar_lugar(e: Peca) -> void:
@@ -233,18 +246,44 @@ func vaga(j: Jogador) -> Dictionary:
 	return Encaixe.achar(j.mao(), giro, j.raio, j.corpo.position + Jogador.OLHOS, self)
 
 # Fantasma verde ou vermelho onde a construção vai ficar.
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
 	var j: Jogador = Jogo.jogador
-	_fantasma.visible = false
-	if j == null or not conhece(j.mao()) or Peca.e_peca(j.mao()) or j.alvo.is_empty() or j.alvo["normal"] == Vector3i.ZERO:
+	if j == null or not conhece(j.mao()):
+		_fantasma.visible = false
+	elif Peca.e_peca(j.mao()):
+		_espera_vaga -= dt
+		if _espera_vaga <= 0:  # procurar vaga em casa grande custa: umas dez vezes por segundo basta
+			_espera_vaga = 0.1
+			_mostrar_peca(j.mao(), vaga(j))
+	else:
+		_mostrar(j, j.mao())
+
+func _mostrar(j: Jogador, id: StringName) -> void:
+	_fantasma.visible = not j.alvo.is_empty() and j.alvo["normal"] != Vector3i.ZERO
+	if not _fantasma.visible:
 		return
-	var id := j.mao()
 	var onde := encaixe(id, j.alvo["bloco"] + j.alvo["normal"], giro, j.corpo.position, j.alvo["normal"])
 	var t := Estrutura.tamanho(id, onde["dir"])
-	_fantasma.visible = true
+	_ver = []
 	_fantasma.mesh = Obras.obra(id)
-	_fantasma.transform = Transform3D(Basis(), Vector3(onde["p"]) + Vector3(t.x / 2.0, 0.01, t.z / 2.0)) * Estrutura.pose(id, onde["dir"])
-	_tinta.albedo_color = Color(0.3, 1, 0.4, 0.45) if pode_colocar(id, onde["p"], onde["dir"]) == "" else Color(1, 0.25, 0.2, 0.45)
+	_fantasma.transform = Transform3D(Basis(), Vector3(onde["p"]) + Vector3(t.x / 2.0, 0.01, t.z / 2.0) + Estrutura.folga(_mundo, onde["p"], onde["dir"])) * Estrutura.pose(id, onde["dir"])
+	_pintar_fantasma(pode_colocar(id, onde["p"], onde["dir"]) == "")
+
+# A da casa aparece já emendada nas vizinhas.
+func _mostrar_peca(id: StringName, onde: Dictionary) -> void:
+	_fantasma.visible = not onde.is_empty()
+	if onde.is_empty():
+		return
+	var p: Vector3i = onde["p"]
+	var ver := [id, p, onde["dir"], pecas.size()]
+	if ver != _ver:
+		_ver = ver
+		_fantasma.mesh = casario.molde_de(id, p, onde["dir"], Telhado.aguas(_telhados(p, onde["dir"])) if id == &"telhado" else []).malha()
+		_fantasma.transform = casario.pose_de(id, p, onde["dir"])
+	_pintar_fantasma(pode_colocar(id, p, onde["dir"]) == "")
+
+func _pintar_fantasma(cabe: bool) -> void:
+	_tinta.albedo_color = Color(0.3, 1, 0.4, 0.45) if cabe else Color(1, 0.25, 0.2, 0.45)
 
 func id_save() -> StringName:
 	return &"construcoes"

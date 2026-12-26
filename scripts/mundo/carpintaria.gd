@@ -18,6 +18,12 @@ static var _prontos: Dictionary = {}
 static func _um(cores: Array, n: int) -> Color:
 	return Color(cores[posmod(hash(n), cores.size())])
 
+# Faz uma vez só cada desenho.
+static func guardado(chave: String, fazer: Callable) -> Molde:
+	if not _prontos.has(chave):
+		_prontos[chave] = fazer.call()
+	return _prontos[chave]
+
 static func pilar() -> Molde:
 	if not _prontos.has("pilar"):
 		var m := Molde.new()
@@ -33,17 +39,22 @@ static func parede(tipo: String, fora: bool) -> Molde:
 	if not _prontos.has(chave):
 		var m := Molde.new()
 		var vao := {"parede_porta": Rect2(1.42, 0, 1.16, 2.1), "parede_janela": Rect2(1.3, 1.0, 1.4, 1.15)}.get(tipo, Rect2(0, 0, 0, 0)) as Rect2
-		for k in 7:
-			var x := 0.25 + k * 0.5
-			var grossa := 0.15 if k % 2 == 0 else 0.19
+		for k in 8:
+			var x0 := k * 0.5
+			var x1 := x0 + 0.5
+			var medida := Vector3(0.5, 3.0, 0.15 if k % 2 == 0 else 0.19)
 			var cor := _um(TABUA, k + 40)
-			if vao.size.x > 0 and x + 0.25 > vao.position.x and x - 0.25 < vao.end.x:
-				if vao.position.y > 0:
-					m.caixa(Vector3(x, vao.position.y / 2, 0), Vector3(0.5, vao.position.y, grossa), cor)
-				m.caixa(Vector3(x, (vao.end.y + 3.0) / 2, 0), Vector3(0.5, 3.0 - vao.end.y, grossa), cor)
-			else:
-				m.caixa(Vector3(x, 1.5, 0), Vector3(0.5, 3.0, grossa), cor)
-		m.caixa(Vector3(3.75, 1.5, 0), Vector3(0.5, 3.0, 0.19), _um(TABUA, 47))
+			var de := maxf(x0, vao.position.x)  # o pedaço dela que fica no vão
+			var ate := minf(x1, vao.end.x)
+			if ate <= de:
+				m.caixa(Vector3(x0 + 0.25, 1.5, 0), medida, cor)
+				continue
+			for lado: Vector2 in [Vector2(x0, de), Vector2(ate, x1)]:
+				if lado.y > lado.x:
+					m.caixa(Vector3((lado.x + lado.y) / 2, 1.5, 0), Vector3(lado.y - lado.x, 3.0, medida.z), cor)
+			if vao.position.y > 0:
+				m.caixa(Vector3((de + ate) / 2, vao.position.y / 2, 0), Vector3(ate - de, vao.position.y, medida.z), cor)
+			m.caixa(Vector3((de + ate) / 2, (vao.end.y + 3.0) / 2, 0), Vector3(ate - de, 3.0 - vao.end.y, medida.z), cor)
 		m.caixa(Vector3(2, 2.86, 0), Vector3(4, 0.28, 0.34), Color(VIGA[0]))
 		if tipo == "parede_porta":
 			for x: float in [0.72, 3.28]:
@@ -92,6 +103,11 @@ static func folha() -> Molde:
 			m.caixa(Vector3(0.86, 1.02, z), Vector3(0.08, 0.18, 0.08), Color(FERRO))
 		_prontos["folha"] = m
 	return _prontos["folha"]
+
+static func malha_da_folha() -> ArrayMesh:
+	if not _prontos.has("malha da folha"):
+		_prontos["malha da folha"] = folha().malha()
+	return _prontos["malha da folha"]
 
 # abertos: os lados sem vizinha, em LADOS. fundos: quantos blocos descer em cada uma das 5 células de cada lado aberto.
 static func fundacao(abertos: Array, fundos: Dictionary) -> Molde:

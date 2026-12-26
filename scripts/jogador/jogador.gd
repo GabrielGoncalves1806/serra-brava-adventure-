@@ -38,6 +38,7 @@ var _rastro := Rastro.new()  # o da 3ª pessoa
 var _cansado := false
 var _espera_golpe := 0.0
 var _espera_bloco := 0.0
+var _pos_peca := false  # segurar o botão põe uma peça da casa só
 var golpe := Golpe.new(self)  # o de luta
 var rolamento := Rolamento.new(self)
 var _golpe := 0.0         # o de quebrar e cortar: 1 no começo, 0 no fim
@@ -174,9 +175,12 @@ func _process(dt: float) -> void:
 # O alcance conta a partir do jogador, não da câmera.
 func _mirar() -> void:
 	raio = camera_rig.raio_mira()
+	raio["ate"] = Encaixe.ALCANCE
+	_mira.teto = Jogo.construcao.casario.teto if Jogo.construcao != null else INF
 	var recuo: float = camera_rig.camera.position.z
 	alvo = _mira.raio(raio["origem"], raio["dir"], ALCANCE + recuo * 1.5)
-	raio["ate"] = _ate(raio, alvo)
+	if Peca.e_peca(mao()):  # a peça é grande: alcança mais longe que o braço
+		raio["ate"] = _ate(raio, _mira.raio(raio["origem"], raio["dir"], Encaixe.ALCANCE))
 	if not alvo.is_empty():
 		var centro := Vector3(alvo["bloco"]) + Vector3.ONE * 0.5
 		if centro.distance_to(corpo.position + Vector3.UP) > ALCANCE:
@@ -243,13 +247,16 @@ func _agir(dt: float) -> void:
 		problema = acoes.golpear(alvo, self)
 	elif mao() == Fiacao.FIO and Input.is_action_just_pressed("colocar"):
 		problema = fiacao.clicar()
-	elif _espera_bloco <= 0 and Input.is_action_pressed("colocar"):
+	elif _espera_bloco <= 0 and Input.is_action_pressed("colocar") and not (_pos_peca and Peca.e_peca(mao())):
 		_espera_bloco = ENTRE_BLOCOS
 		var id := mao()
 		var tinha := inventario.contar(id)
 		problema = acoes.colocar(alvo, self)
 		if inventario.contar(id) < tinha:
 			de_perto.por()
+			_pos_peca = Peca.e_peca(id)
+	if not Input.is_action_pressed("colocar"):
+		_pos_peca = false
 	if Input.is_action_just_pressed("interagir"):
 		interacao.interagir(self)
 	if Input.is_action_just_pressed("largar"):
