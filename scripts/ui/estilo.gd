@@ -133,7 +133,7 @@ static func titulo(texto: String, tamanho := 24) -> Label:
 static func rotulo(texto: String) -> Label:
 	var l := Label.new()
 	l.text = texto
-	l.add_theme_font_size_override("font_size", 14)
+	l.add_theme_font_size_override("font_size", Tamanhos.letra(14))
 	l.add_theme_color_override("font_color", FRACO)
 	return l
 

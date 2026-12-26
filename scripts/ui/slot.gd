@@ -14,6 +14,7 @@ func _init(lado := 60, pega := false) -> void:
 	if pega:
 		add_to_group("slot")
 		gui_input.connect(_ao_mexer)
+		_conta.add_theme_font_size_override("font_size", Tamanhos.letra(16))
 	focus_mode = Control.FOCUS_NONE
 	_icone.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
 	_icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

@@ -195,11 +195,13 @@ func em(p: Vector3i) -> Estrutura:
 func no_canto(p: Vector3i) -> Estrutura:
 	return _vivas.get(p)
 
+# A mais perto primeiro.
 func estacoes_perto(pos: Vector3) -> Array[StringName]:
+	var quais := _vivas.values().filter(func(e: Estrutura) -> bool: return e.dados().has("estacao") and e.position.distance_to(pos) <= e.dados()["alcance"])
+	quais.sort_custom(func(a: Estrutura, b: Estrutura) -> bool: return a.position.distance_squared_to(pos) < b.position.distance_squared_to(pos))
 	var perto: Array[StringName] = []
-	for e: Estrutura in _vivas.values():
-		if e.dados().has("estacao") and e.position.distance_to(pos) <= e.dados()["alcance"]:
-			perto.append(StringName(e.dados()["estacao"]))
+	for e: Estrutura in quais:
+		perto.append(StringName(e.dados()["estacao"]))
 	return perto
 
 func fogueiras() -> Array[Vector3]:

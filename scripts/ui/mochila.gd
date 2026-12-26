@@ -5,14 +5,15 @@ class_name Mochila
 signal quer_mapa  # o botão, pra quem não tem a tecla nem o minimapa
 
 const AJUDA := "Clique pega e larga · Direito divide · Shift+clique troca de lado · 1 a 6 põe na barra"
-const AJUDA_TOQUE := "Toque pega e larga · Arrastar também vale · Toque fora joga no chão"
-const CATEGORIAS := ["Todos", "Ferramentas", "Agricultura", "Construções", "Comida", "Materiais"]
+const AJUDA_TOQUE := "Toque pega e larga · Arrastar também vale · Jogar fora larga no chão"
+const ABAS := [["mochila", "Mochila"], ["oficina", "Oficina"], ["jornada", "Jornada"], ["diario", "Diário"]]  # desenho e nome, na ordem
 
 var jogador: Jogador
 var slots: Array[Slot] = []
-var cartoes: Array[CartaoReceita] = []
-var busca := LineEdit.new()
-var rolagem := ScrollContainer.new()
+var oficina := Oficina.new()
+var cartoes := oficina.cartoes
+var busca := oficina.busca
+var rolagem := oficina.rolagem
 var abas := TabContainer.new()
 var paginas := VBoxContainer.new()  # a aba do diário
 var _jornada := Jornada.new()
@@ -24,11 +25,9 @@ var _medidores: Array[Medidor] = [
 	Medidor.new(Dados.icone(&"assada"), Color("#f5a03a"), Vector2(184, 16)),
 	Medidor.new(Dados.icone(&"ui_folego"), Color("#5fcf74"), Vector2(184, 16)),
 ]
-var _lista := VBoxContainer.new()
-var _vazio: Label
-var _estacao: StringName = &""
-var _categoria := "Todos"
-var _filtros: Dictionary = {}  # categoria -> Button
+var _trilho: Array[BotaoDedo] = []  # as abas do celular
+var _ultima := 0  # a aba em que ele fechou, sem contar a que a mesa abriu
+var _da_mesa := false
 var _grade: GradeItens
 
 func montar(dono: Jogador) -> void:
@@ -41,38 +40,72 @@ func montar(dono: Jogador) -> void:
 	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	fundo.gui_input.connect(_fora_do_painel)
 	add_child(fundo)
-	var centro := CenterContainer.new()
-	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
-	centro.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(centro)
-	var painel := PanelContainer.new()
-	painel.custom_minimum_size = Vector2(800, 600)
-	centro.add_child(painel)
-	var coluna := VBoxContainer.new()
-	painel.add_child(coluna)
-	var topo := HBoxContainer.new()
-	_titulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_titulo.add_theme_font_size_override("font_size", 26)
-	_titulo.add_theme_color_override("font_color", Estilo.OURO)
-	topo.add_child(_titulo)
-	topo.add_child(_botao("Mapa", func() -> void:
-		fechar()
-		quer_mapa.emit()))
-	topo.add_child(_botao("Fechar", fechar))
-	coluna.add_child(topo)
+	var painel := Tamanhos.placa(self, true)
 	abas.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	abas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	abas.add_child(_aba_inventario())
-	abas.add_child(_aba_oficina())
+	oficina.montar(dono)
+	abas.add_child(oficina)
 	_jornada.montar(self)
 	abas.add_child(_jornada)
 	abas.add_child(_aba_diario())
 	abas.get_tab_bar().focus_mode = Control.FOCUS_NONE
-	coluna.add_child(abas)
+	if Toque.usando:
+		_deitar(painel)
+	else:
+		painel.custom_minimum_size = Vector2(800, 600)
+		var coluna := VBoxContainer.new()
+		painel.add_child(coluna)
+		coluna.add_child(_topo())
+		coluna.add_child(abas)
 	abas.tab_changed.connect(func(_i: int) -> void: _guardar_o_preso())
 	add_child(ItemNoMouse.new(dono))
 	Eventos.estacao_aberta.connect(abrir)
 	Eventos.inventario_mudou.connect(_atualizar)
 	Eventos.objetivo_concluido.connect(func(_id: String) -> void: _ao_liberar.call_deferred())
+
+func _topo() -> Control:
+	var topo := HBoxContainer.new()
+	_titulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_titulo.add_theme_font_size_override("font_size", 26)
+	_titulo.add_theme_color_override("font_color", Estilo.OURO)
+	topo.add_child(_titulo)
+	topo.add_child(_botao("Mapa", _ver_mapa))
+	topo.add_child(_botao("Fechar", fechar))
+	return topo
+
+# No celular a altura é pouca e a largura sobra: as abas vão pro lado, perto do dedão.
+func _deitar(painel: Control) -> void:
+	abas.tabs_visible = false
+	abas.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	var trilho := VBoxContainer.new()
+	trilho.add_theme_constant_override("separation", 6)
+	var grupo := ButtonGroup.new()
+	for i in ABAS.size():
+		var b := BotaoDedo.new(ABAS[i][0], ABAS[i][1])
+		b.toggle_mode = true
+		b.button_group = grupo
+		b.button_pressed = i == 0
+		b.pressed.connect(func() -> void: abas.current_tab = i)
+		_trilho.append(b)
+		trilho.add_child(b)
+	abas.tab_changed.connect(func(i: int) -> void: _trilho[i].button_pressed = true)
+	var vao := Control.new()
+	vao.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	trilho.add_child(vao)
+	for par: Array in [["mapa", "Mapa", _ver_mapa], ["fechar", "Fechar", fechar]]:
+		var b := BotaoDedo.new(par[0], par[1])
+		b.pressed.connect(par[2])
+		trilho.add_child(b)
+	var lados := HBoxContainer.new()
+	lados.add_theme_constant_override("separation", 14)
+	lados.add_child(trilho)
+	lados.add_child(abas)
+	painel.add_child(lados)
+
+func _ver_mapa() -> void:
+	fechar()
+	quer_mapa.emit()
 
 func _aba_inventario() -> Control:
 	var aba := VBoxContainer.new()
@@ -80,9 +113,9 @@ func _aba_inventario() -> Control:
 	aba.add_theme_constant_override("separation", 12)
 	var lados := HBoxContainer.new()
 	lados.alignment = BoxContainer.ALIGNMENT_CENTER
-	lados.add_theme_constant_override("separation", 34)
+	lados.add_theme_constant_override("separation", 24 if Toque.usando else 34)
 	aba.add_child(lados)
-	_grade = GradeItens.new(jogador, 72)
+	_grade = GradeItens.new(jogador, Tamanhos.slot(72))
 	lados.add_child(_coluna_do_corpo())
 	lados.add_child(_coluna_do_boneco())
 	_grade.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -93,6 +126,7 @@ func _aba_inventario() -> Control:
 	_dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_dica.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_dica.custom_minimum_size.y = 46
+	_dica.add_theme_font_size_override("font_size", Tamanhos.letra(16))
 	aba.add_child(_dica)
 	return aba
 
@@ -103,8 +137,20 @@ func _coluna_do_corpo() -> Control:
 		var rotulo := Estilo.rotulo(nome)
 		rotulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		coluna.add_child(rotulo)
-		coluna.add_child(_grade.novo_slot(72))
+		coluna.add_child(_grade.novo_slot(Tamanhos.slot(72)))
+	if Toque.usando:
+		var rotulo := Estilo.rotulo("Jogar fora")
+		rotulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		coluna.add_child(rotulo)
+		coluna.add_child(_chao())
 	return coluna
+
+# Com a tela cheia quase não há lugar fora dela: aqui se larga no chão, tocando ou arrastando.
+func _chao() -> Slot:
+	var s := Slot.new(Tamanhos.slot(72), true)
+	s.clicado.connect(func(direito: bool, _com_shift: bool) -> void: jogador.interacao.largar_do_mouse(not direito))
+	s.draw.connect(func() -> void: BotaoDedo.tracar(s, "largar", Rect2(s.size * 0.25, s.size * 0.5), Estilo.FRACO))
+	return s
 
 func _coluna_do_boneco() -> Control:
 	var coluna := VBoxContainer.new()
@@ -152,34 +198,11 @@ func _listar_paginas() -> void:
 		var b := _botao("%s\nAchada %s" % [todas[i]["titulo"], todas[i]["onde"]], func() -> void: Eventos.pagina_lida.emit(i + 1))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.custom_minimum_size.y = 64
+		Tamanhos.botao(b)
 		b.mouse_filter = Control.MOUSE_FILTER_PASS
 		paginas.add_child(b)
 	var resto := "Você achou todas as páginas." if faltam == 0 else ("Falta uma página." if faltam == 1 else "Faltam %d páginas. Procure nas ruínas da ilha." % faltam)
 	paginas.add_child(Estilo.rotulo(resto))
-
-func _aba_oficina() -> Control:
-	var aba := VBoxContainer.new()
-	aba.name = "Oficina"
-	busca.placeholder_text = "Buscar item ou material..."
-	busca.text_changed.connect(func(_t: String) -> void: _refazer_lista())
-	aba.add_child(busca)
-	var filtros := HFlowContainer.new()
-	var grupo := ButtonGroup.new()
-	for c: String in CATEGORIAS:
-		var b := _botao(c, func() -> void:
-			_categoria = c
-			_refazer_lista())
-		b.toggle_mode = true
-		b.button_group = grupo
-		_filtros[c] = b
-		filtros.add_child(b)
-	aba.add_child(filtros)
-	rolagem.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rolagem.add_child(_lista)
-	aba.add_child(rolagem)
-	return aba
 
 func _botao(texto: String, acao: Callable) -> Button:
 	var b := Button.new()
@@ -201,18 +224,15 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func abrir(estacao: StringName = &"") -> void:
-	_estacao = estacao
-	_categoria = "Todos"
-	_filtros[_categoria].button_pressed = true
-	busca.text = ""
 	_titulo.text = "Mochila" if estacao == &"" else _de_titulo(Craft.ESTACOES[String(estacao)].trim_prefix("uma "))
-	abas.current_tab = 0 if estacao == &"" else 1
+	_da_mesa = estacao != &""
+	abas.current_tab = 1 if _da_mesa else (_ultima if Toque.usando else 0)
 	visible = true
 	get_tree().set_group("so_jogando", "visible", false)
 	Jogo.pausar(true)
 	_jornada.atualizar()
 	_listar_paginas()
-	_refazer_lista()
+	oficina.abrir(estacao)
 	_atualizar()
 
 func _de_titulo(texto: String) -> String:
@@ -220,6 +240,8 @@ func _de_titulo(texto: String) -> String:
 
 func fechar() -> void:
 	_guardar_o_preso()
+	if visible and not _da_mesa:
+		_ultima = abas.current_tab
 	visible = false
 	busca.release_focus()
 	get_tree().set_group("so_jogando", "visible", true)
@@ -242,7 +264,6 @@ func _ao_liberar() -> void:
 		_jornada.atualizar()
 		_refazer_lista()
 
-# Só mexe nos textos, sem recriar nada: a rolagem fica onde estava depois de fabricar.
 func _atualizar() -> void:
 	if not visible:
 		return
@@ -252,47 +273,15 @@ func _atualizar() -> void:
 	_medidores[2].max_value = jogador.estamina_max
 	for par: Array in [[0, jogador.status.vida], [1, jogador.status.fome], [2, jogador.estamina]]:
 		_medidores[par[0]].value = par[1]
-	var estacoes: Array = Jogo.construcao.estacoes_perto(jogador.corpo.position)
-	_vazio.visible = true
-	for c in cartoes:  # esconde em vez de recriar: a ferramenta que ele já tem sai, e a rolagem não pula
-		c.visible = not Craft.superada(c.receita, jogador.inventario)
-		_vazio.visible = _vazio.visible and not c.visible
-		c.atualizar(jogador.inventario, estacoes)
+	oficina.atualizar()
 
 func _refazer_lista() -> void:
-	for c in _lista.get_children():
-		_lista.remove_child(c)
-		c.queue_free()
-	cartoes.clear()
-	var liberadas := Craft.visiveis(Jogo.concluidos, _estacao)
-	for r: Dictionary in Dados.receitas():
-		if liberadas.has(r["id"]) and _tem_uso(r) and _bate_com_filtro(r):
-			var c := CartaoReceita.new(r)
-			c.pedido.connect(_fabricar)
-			cartoes.append(c)
-			_lista.add_child(c)
-	_vazio = Label.new()
-	_vazio.text = "Nenhuma receita aqui."
-	_lista.add_child(_vazio)
-	_atualizar()
-
-func _fabricar(receita: Dictionary) -> void:
-	var estacoes: Array = Jogo.construcao.estacoes_perto(jogador.corpo.position)
-	if not Craft.fabricar(receita, jogador.inventario, estacoes):
-		Eventos.aviso.emit("Não coube na mochila")
+	oficina.refazer()
 
 # O que ainda não dá pra construir não gasta material.
 static func _tem_uso(r: Dictionary) -> bool:
 	var saida := StringName(r["saida"])
 	return not Dados.item(saida).has("place") or Acoes.SOLTOS.has(saida) or Construcao.conhece(saida)
-
-func _bate_com_filtro(r: Dictionary) -> bool:
-	if _categoria != "Todos" and categoria(r) != _categoria:
-		return false
-	var texto := Dados.nome(StringName(r["saida"])) + " " + String(r["desc"])
-	for id: String in r["custo"]:
-		texto += " " + Dados.nome(StringName(id))
-	return busca.text == "" or texto.to_lower().contains(busca.text.to_lower())
 
 static func categoria(r: Dictionary) -> String:
 	var saida: String = r["saida"]

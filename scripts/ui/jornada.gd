@@ -40,7 +40,7 @@ func atualizar() -> void:
 	for o: Dictionary in Dados.objetivos():
 		if o["era"] != era:
 			era = o["era"]
-			_lista.add_child(texto(era, 19, AMARELO))
+			_lista.add_child(texto(era, Tamanhos.letra(19), AMARELO))
 		_lista.add_child(_cartao(o, o == atual))
 
 func _cartao(o: Dictionary, e_atual: bool) -> Control:
@@ -51,22 +51,22 @@ func _cartao(o: Dictionary, e_atual: bool) -> Control:
 	var coluna := VBoxContainer.new()
 	painel.add_child(coluna)
 	var topo := HBoxContainer.new()
-	var nome := texto(o["name"], 17, VERDE if concluido else Color.WHITE)
+	var nome := texto(o["name"], Tamanhos.letra(17), VERDE if concluido else Color.WHITE)
 	nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	topo.add_child(nome)
 	var feitos := range(o["passos"].size()).filter(func(i: int) -> bool: return Jogo.progressao.passo_feito(o["id"], i)).size()
-	var conta := texto("Em breve" if o.get("em_breve", false) else "%d de %d" % [feitos, o["passos"].size()], 14, Color(1, 1, 1, 0.6))
+	var conta := texto("Em breve" if o.get("em_breve", false) else "%d de %d" % [feitos, o["passos"].size()], Tamanhos.letra(14), Color(1, 1, 1, 0.6))
 	conta.size_flags_horizontal = Control.SIZE_SHRINK_END
 	conta.autowrap_mode = TextServer.AUTOWRAP_OFF
 	topo.add_child(conta)
 	coluna.add_child(topo)
 	if not concluido:
-		coluna.add_child(texto(o["desc"], 14, Color(1, 1, 1, 0.65)))
+		coluna.add_child(texto(o["desc"], Tamanhos.letra(14), Color(1, 1, 1, 0.65)))
 		for i in o["passos"].size():
-			coluna.add_child(passo(o["passos"][i], Jogo.progressao.passo_feito(o["id"], i)))
+			coluna.add_child(passo(o["passos"][i], Jogo.progressao.passo_feito(o["id"], i), Tamanhos.letra(15)))
 	var libera := Progressao.libera(o["id"])
 	if not libera.is_empty():
-		coluna.add_child(icones(libera, "Liberou" if concluido else "Libera"))
+		coluna.add_child(icones(libera, "Liberou" if concluido else "Libera", Tamanhos.lado(30)))
 	painel.modulate.a = 0.45 if o.get("em_breve", false) else 1.0
 	return painel
 
@@ -81,7 +81,7 @@ static func texto(oque: String, tamanho: int, cor: Color) -> Label:
 	return l
 
 # Quadradinho e texto; cheio e apagado quando já foi feito.
-static func passo(oque: String, feito: bool) -> Control:
+static func passo(oque: String, feito: bool, letra := 15) -> Control:
 	var linha := HBoxContainer.new()
 	linha.add_theme_constant_override("separation", 8)
 	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -96,13 +96,13 @@ static func passo(oque: String, feito: bool) -> Control:
 	estilo.set_corner_radius_all(3)
 	marca.add_theme_stylebox_override("panel", estilo)
 	linha.add_child(marca)
-	linha.add_child(texto(oque, 15, Color(1, 1, 1, 0.5) if feito else Color.WHITE))
+	linha.add_child(texto(oque, letra, Color(1, 1, 1, 0.5) if feito else Color.WHITE))
 	return linha
 
-static func icones(receitas: Array, titulo: String) -> Control:
+static func icones(receitas: Array, titulo: String, lado := 30) -> Control:
 	var linha := HBoxContainer.new()
 	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var t := texto(titulo, 13, Color(1, 1, 1, 0.6))
+	var t := texto(titulo, 13 if lado == 30 else 18, Color(1, 1, 1, 0.6))
 	t.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	t.autowrap_mode = TextServer.AUTOWRAP_OFF
 	linha.add_child(t)
@@ -110,7 +110,7 @@ static func icones(receitas: Array, titulo: String) -> Control:
 		var i := TextureRect.new()
 		i.texture = Dados.icone(StringName(id))
 		i.tooltip_text = Dados.nome(StringName(id))
-		i.custom_minimum_size = Vector2(30, 30)
+		i.custom_minimum_size = Vector2(lado, lado)
 		i.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		i.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		i.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS

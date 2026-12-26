@@ -30,7 +30,7 @@ func _ready() -> void:
 	folha.add_theme_stylebox_override("panel", papel)
 	centro.add_child(folha)
 	var coluna := VBoxContainer.new()
-	coluna.custom_minimum_size.x = 760 if Toque.usando else 540  # deitada e baixa, a tela do celular pede folha larga
+	coluna.custom_minimum_size.x = 1000 if Toque.usando else 540  # deitada e baixa, a tela do celular pede folha larga
 	coluna.add_theme_constant_override("separation", 18)
 	folha.add_child(coluna)
 	for par: Array in [[_titulo, 30], [texto, 20], [_numero, 15]]:
@@ -46,7 +46,14 @@ func _ready() -> void:
 	guardar.size_flags_horizontal = Control.SIZE_SHRINK_END
 	guardar.custom_minimum_size = Vector2(140, 48)
 	guardar.pressed.connect(fechar)
-	coluna.add_child(guardar)
+	if Toque.usando:  # do lado do número da página, pra caber na altura
+		var pe := HBoxContainer.new()
+		coluna.add_child(pe)
+		_numero.reparent(pe)
+		_numero.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pe.add_child(Tamanhos.botao(guardar, 180.0))
+	else:
+		coluna.add_child(guardar)
 	Eventos.pagina_lida.connect(ler)
 
 # n de 1 a 6

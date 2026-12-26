@@ -12,7 +12,7 @@ var _estrutura: Estrutura
 var _ids: Array[StringName] = []  # item de cada slot de `dentro`
 var _titulo := Label.new()
 var _estado := Label.new()
-var _miolo := HBoxContainer.new()
+var _miolo := BoxContainer.new()
 var _grade: GradeItens
 
 func montar(dono: Jogador) -> void:
@@ -25,12 +25,7 @@ func montar(dono: Jogador) -> void:
 	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	fundo.gui_input.connect(_fora_do_painel)
 	add_child(fundo)
-	var centro := CenterContainer.new()
-	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
-	centro.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(centro)
-	var painel := PanelContainer.new()
-	centro.add_child(painel)
+	var painel := Tamanhos.placa(self)
 	var coluna := VBoxContainer.new()
 	coluna.add_theme_constant_override("separation", 12)
 	painel.add_child(coluna)
@@ -44,23 +39,38 @@ func montar(dono: Jogador) -> void:
 	a_mao.pressed.connect(func() -> void:
 		fechar()
 		Eventos.estacao_aberta.emit(StringName(_estrutura.dados()["estacao"])))
-	topo.add_child(a_mao)
+	topo.add_child(Tamanhos.botao(a_mao, 170.0))
 	var sair := Button.new()
 	sair.text = "Fechar"
 	sair.focus_mode = Control.FOCUS_NONE
 	sair.pressed.connect(fechar)
-	topo.add_child(sair)
+	topo.add_child(Tamanhos.botao(sair, 124.0))
 	coluna.add_child(topo)
 	_miolo.alignment = BoxContainer.ALIGNMENT_CENTER
 	_miolo.add_theme_constant_override("separation", 14)
-	coluna.add_child(_miolo)
+	var corpo: BoxContainer = coluna
+	if Toque.usando:  # a altura é pouca: a mochila vai do lado, e o recado sobe
+		corpo = BoxContainer.new()
+		corpo.add_theme_constant_override("separation", 24)
+		corpo.alignment = BoxContainer.ALIGNMENT_CENTER
+		coluna.add_child(corpo)
+		_miolo.vertical = true
+		_titulo.size_flags_horizontal = Control.SIZE_FILL
+		_estado.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_estado.add_theme_font_size_override("font_size", Tamanhos.letra(15))
+		topo.add_theme_constant_override("separation", 14)
+		topo.add_child(_estado)
+		topo.move_child(_estado, 1)
+	else:
+		coluna.add_child(_estado)
+	corpo.add_child(_miolo)
+	corpo.move_child(_miolo, mini(1, corpo.get_child_count() - 1))
 	_estado.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	coluna.add_child(_estado)
-	_grade = GradeItens.new(dono, 56)
+	_grade = GradeItens.new(dono, Tamanhos.slot(56))
 	_grade.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_grade.rapido.connect(_mandar)
 	mochila = _grade.slots
-	coluna.add_child(_grade)
+	corpo.add_child(_grade)
 	add_child(ItemNoMouse.new(dono))
 	Eventos.peca_aberta.connect(abrir)
 	Eventos.inventario_mudou.connect(_atualizar)
@@ -79,9 +89,10 @@ func abrir(e: Estrutura) -> void:
 		_montar_lado("Entra", Maquina.lista(e.tipo, "entra"))
 		var sai := Maquina.lista(e.tipo, "sai")
 		if not sai.is_empty():
-			var seta := Estilo.rotulo("→")
-			seta.add_theme_font_size_override("font_size", 34)
-			_miolo.add_child(seta)
+			if not Toque.usando:
+				var seta := Estilo.rotulo("→")
+				seta.add_theme_font_size_override("font_size", 34)
+				_miolo.add_child(seta)
 			_montar_lado("Sai", sai)
 	a_mao.visible = e.dados().has("estacao")
 	visible = true
@@ -92,9 +103,10 @@ func abrir(e: Estrutura) -> void:
 func _montar_lado(titulo: String, ids: Array[StringName]) -> void:
 	var coluna := VBoxContainer.new()
 	coluna.add_child(Estilo.rotulo(titulo))
-	var linha := HBoxContainer.new()
+	var linha: Container = GridContainer.new() if Toque.usando else HBoxContainer.new()
+	linha.set("columns", 3)
 	for id in ids:
-		var s := Slot.new(72, true)
+		var s := Slot.new(Tamanhos.slot(72), true)
 		s.clicado.connect(_na_maquina.bind(id, titulo == "Entra"))
 		dentro.append(s)
 		_ids.append(id)
@@ -104,9 +116,9 @@ func _montar_lado(titulo: String, ids: Array[StringName]) -> void:
 
 func _montar_bau() -> void:
 	var grade := GridContainer.new()
-	grade.columns = Inventario.BARRA * 2
+	grade.columns = Inventario.BARRA * (1 if Toque.usando else 2)
 	for i in Inventario.TAMANHO:
-		var s := Slot.new(56, true)
+		var s := Slot.new(Tamanhos.slot(56), true)
 		s.clicado.connect(_no_bau.bind(i))
 		dentro.append(s)
 		grade.add_child(s)

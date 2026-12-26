@@ -15,7 +15,9 @@ const BARRAS := [
 ]
 
 const FORA_DA_ROLAGEM := 235.0  # título, botões de baixo e folga
-const TITULO_DO_MENU := 50.0      # o nome do jogo em cima, menos o botão de medir, que lá não tem
+const FORA_NO_CELULAR := 220.0  # lá os dois botões ficam lado a lado
+const TITULO_DO_MENU := 109.0   # o nome do jogo em cima
+const BOTAO_DE_MEDIR := 59.0    # no menu não tem
 const TOQUES := ["Botões e cruz (split)", "Direto na tela (touch)"]
 
 var _grade := GridContainer.new()
@@ -25,7 +27,7 @@ var _arrumar: Button  # só no celular
 var _onde_arruma: Label  # fora da partida, no lugar dele
 
 func _init() -> void:
-	custom_minimum_size.x = 460
+	custom_minimum_size.x = 780 if Toque.usando else 460
 	add_theme_stylebox_override("panel", Estilo.painel())
 	var coluna := VBoxContainer.new()
 	coluna.add_theme_constant_override("separation", 14)
@@ -59,7 +61,7 @@ func _init() -> void:
 		_texto("")
 		_onde_arruma = _texto("Os botões se arrumam dentro da partida, na Pausa.")
 		_onde_arruma.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_onde_arruma.add_theme_font_size_override("font_size", 15)
+		_onde_arruma.add_theme_font_size_override("font_size", Tamanhos.letra(15))
 		_onde_arruma.add_theme_color_override("font_color", Estilo.FRACO)
 		_texto("")
 	_texto("Qualidade")
@@ -74,13 +76,19 @@ func _init() -> void:
 	for no in _grade.get_children():
 		if no is BaseButton:
 			no.mouse_filter = Control.MOUSE_FILTER_PASS  # o arrasto do dedo passa pra lista
-	_medir.text = "Medir desempenho (uns 35 s)"
-	_medir.pressed.connect(func() -> void: get_tree().call_group("desempenho", "medir"))
-	coluna.add_child(_medir)
+			Tamanhos.botao(no, 120.0)
 	var voltar := Button.new()
 	voltar.text = "Voltar"
 	voltar.pressed.connect(fechar)
-	coluna.add_child(voltar)
+	_medir.text = "Medir desempenho (uns 35 s)"
+	_medir.pressed.connect(func() -> void: get_tree().call_group("desempenho", "medir"))
+	var pe: BoxContainer = coluna
+	if Toque.usando:
+		pe = HBoxContainer.new()
+		coluna.add_child(pe)
+	for b: Button in [_medir, voltar]:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pe.add_child(Tamanhos.botao(b))
 
 func _process(_dt: float) -> void:
 	_medir.visible = Jogo.jogador != null  # no menu não tem ilha pra medir
@@ -90,7 +98,13 @@ func _process(_dt: float) -> void:
 		for i in range(_onde_arruma.get_index() - 1, _onde_arruma.get_index() + 2):
 			_grade.get_child(i).visible = not _medir.visible
 
-	_rolagem.custom_minimum_size.y = minf(_grade.get_combined_minimum_size().y, get_viewport_rect().size.y - FORA_DA_ROLAGEM - (0.0 if _medir.visible else TITULO_DO_MENU))
+	_rolagem.custom_minimum_size.y = minf(_grade.get_combined_minimum_size().y, get_viewport_rect().size.y - _fora())
+
+func _fora() -> float:
+	var fora := FORA_NO_CELULAR if Toque.usando else FORA_DA_ROLAGEM
+	if _medir.visible:
+		return fora
+	return fora + TITULO_DO_MENU - (0.0 if Toque.usando else BOTAO_DE_MEDIR)
 
 func fechar() -> void:
 	Opcoes.guardar()
@@ -113,7 +127,7 @@ func _barra(b: Array) -> void:
 	barra.max_value = b[3]
 	barra.step = b[4]
 	barra.value = Opcoes.pegar(b[0])
-	barra.custom_minimum_size.x = 220
+	barra.custom_minimum_size = Vector2(220, 64 if Toque.usando else 0)
 	barra.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	barra.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_grade.add_child(barra)
@@ -131,6 +145,7 @@ func _barra(b: Array) -> void:
 func _texto(oque: String) -> Label:
 	var l := Label.new()
 	l.text = oque
+	l.add_theme_font_size_override("font_size", Tamanhos.letra(16))
 	_grade.add_child(l)
 	return l
 

@@ -1,12 +1,17 @@
 extends PanelContainer
 class_name CartaoReceita
 
+const SEGURA_S := 0.45
+const REPETE_S := 0.15
+
 signal pedido(receita: Dictionary)
 
 var receita: Dictionary
 var botao := Button.new()
 var motivo := Label.new()
 var _materiais: Dictionary = {}  # id -> Label
+var _segurou := 0.0
+var _varios := false  # já fez segurando: soltar não faz mais um
 
 func _init(r: Dictionary) -> void:
 	receita = r
@@ -15,37 +20,66 @@ func _init(r: Dictionary) -> void:
 	add_theme_stylebox_override("panel", Estilo.placa())
 	var linha := HBoxContainer.new()
 	linha.add_theme_constant_override("separation", 12)
-	linha.add_child(_icone(StringName(r["saida"]), 44))
+	linha.add_child(_icone(StringName(r["saida"]), Tamanhos.lado(44)))
 	var meio := VBoxContainer.new()
 	meio.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var nome := Label.new()
 	nome.text = Dados.nome(StringName(r["saida"])) + (" × %d" % r["qtd"] if int(r["qtd"]) > 1 else "")
-	nome.add_theme_font_size_override("font_size", 18)
+	nome.add_theme_font_size_override("font_size", Tamanhos.letra(18))
 	meio.add_child(nome)
+	if Toque.usando:  # letra grande em tela estreita: quebra a linha em vez de empurrar os filtros pra fora
+		for l: Label in [nome, motivo]:
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if r["desc"] != "":
 		var desc := Label.new()
 		desc.text = r["desc"]
 		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		desc.modulate.a = 0.65
+		desc.add_theme_font_size_override("font_size", 18 if Toque.usando else 16)
 		meio.add_child(desc)
 	var custo := HFlowContainer.new()
 	custo.add_theme_constant_override("h_separation", 14)
 	for id: String in r["custo"]:
 		var par := HBoxContainer.new()
-		par.add_child(_icone(StringName(id), 20))
+		par.add_child(_icone(StringName(id), Tamanhos.lado(20)))
 		_materiais[id] = Label.new()
+		_materiais[id].add_theme_font_size_override("font_size", 20 if Toque.usando else 16)
 		par.add_child(_materiais[id])
 		custo.add_child(par)
 	meio.add_child(custo)
 	motivo.modulate = Color("#ffb4a2")
+	motivo.add_theme_font_size_override("font_size", 20 if Toque.usando else 16)
 	meio.add_child(motivo)
 	linha.add_child(meio)
 	botao.text = "Fabricar"
 	botao.focus_mode = Control.FOCUS_NONE
 	botao.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	botao.pressed.connect(func() -> void: pedido.emit(receita))
+	Tamanhos.botao(botao, 150.0)
+	botao.button_down.connect(func() -> void:
+		_segurou = 0.0
+		_varios = false
+		set_process(true))
+	botao.pressed.connect(func() -> void:
+		if not _varios:
+			pedido.emit(receita))
+	set_process(false)
 	linha.add_child(botao)
 	add_child(linha)
+
+# Segurar faz um atrás do outro, até soltar, rolar ou faltar material.
+func _process(dt: float) -> void:
+	if not botao.is_pressed():
+		set_process(false)
+		return
+	_segurou += dt
+	if _segurou >= SEGURA_S:
+		_segurou -= REPETE_S
+		_varios = true
+		pedido.emit(receita)
+
+func parar() -> void:
+	_varios = true
+	set_process(false)
 
 func atualizar(inv: Inventario, estacoes: Array) -> void:
 	for id: String in _materiais:

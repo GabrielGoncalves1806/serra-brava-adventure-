@@ -174,7 +174,7 @@ static func botao(texto: String, acao: Callable) -> Button:
 	b.text = texto
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	b.custom_minimum_size.y = 48
+	b.custom_minimum_size.y = 72 if Toque.usando else 48
 	b.mouse_filter = Control.MOUSE_FILTER_PASS  # nas partidas, o arrasto do dedo rola a lista
 	b.add_theme_font_size_override("font_size", 18)
 	for estado: String in ["normal", "hover", "pressed", "disabled", "focus"]:
