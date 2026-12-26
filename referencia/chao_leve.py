@@ -1,4 +1,4 @@
-# Gera assets/chao_leve.png: as texturas do chão já prontas, com as mesmas contas do chao.gdshader. Uso: python3 referencia/chao_leve.py
+# Gera assets/chao_leve.png: as texturas do chão já prontas, com as mesmas contas do chao.gdshader (e o minério, que só existe aqui). Uso: python3 referencia/chao_leve.py
 # Uma camada embaixo da outra, 8 × 8 blocos de 16 pixels cada. RGB = por quanto multiplicar a cor do bloco (128 = 1). A = quanto é grama.
 import numpy as np
 from PIL import Image
@@ -36,4 +36,37 @@ g,t=base(81); w=liso(.35,.75,mancha(3,9)); l=(1+g*.18+t*.20)[...,None]*(1-w[...,
 m=liso(.52,.80,mancha(2,40))*(.6+.4*(t>=0))*.75; cor=np.array([0x5d,0x51,0x33])/255
 saida.append(camada(l*(1-m[...,None])+(np.array([.36,.42,.19])/cor)*(1+g*.2)[...,None]*m[...,None]))       # 6 lama
 o=.55*mancha(9,5)+.45*mancha(18,6); saida.append(camada(o))                                                # 7 onda da água
+# 8 a 10: minério na rocha, na ordem do Mundo.Bloco (cobre, estanho, ferro). A = quanto é metal. O chao.gdshader usa estas também.
+def minerio(p,fazer):
+    g,t=base(p); f=1+g*.11+t*.16-np.where(sorte(X//5+Y//3,Y//2,p+4)>.90,.20,0); a=np.zeros((N,N)); r=np.random.default_rng(p)
+    for y in range(0,N,16):
+        for x in range(0,N,16): fazer(f[y:y+16,x:x+16],a[y:y+16,x:x+16],r)
+    return camada(f,a)
+def por(f,a,x,y,v):
+    if 0<=x<16 and 0<=y<16: f[y,x]=v; a[y,x]=1
+def funda(f,a,x,y):     # a pedra em volta escurece: o metal parece encaixado nela
+    if 0<=x<16 and 0<=y<16 and a[y,x]==0: f[y,x]=.62
+def pepitas(f,a,r):     # bolotas redondas
+    for cx,cy in [(4,4),(11,5),(5,11),(12,12)]:
+        cx+=r.integers(-1,2); cy+=r.integers(-1,2); g=r.integers(2,4)
+        for y in range(-g-1,g+2):
+            for x in range(-g-1,g+2):
+                d=np.hypot(x,y)
+                if d<g-.3: por(f,a,cx+x,cy+y,1.25 if x+y<-1 else (.98 if x+y<2 else .72))
+                elif d<=g+.9: funda(f,a,cx+x,cy+y)
+def cristais(f,a,r):    # pontas em pé, claras de um lado
+    for cx,alto,pe in [(3,8,14),(7,12,15),(11,9,14),(13,5,8),(2,4,5)]:
+        cx+=r.integers(-1,1); alto+=r.integers(-1,2)
+        for k in range(alto):
+            w=0 if k>alto-2 else 1
+            for x in range(-w,w+1): por(f,a,cx+x,pe-k,1.22 if x<0 else (1.05 if x==0 else .74))
+            funda(f,a,cx+w+1,pe-k); funda(f,a,cx-w-1,pe-k)
+def faixas(f,a,r):      # camadas deitadas, que ondulam
+    for y0 in (2,7,12):
+        y0+=r.integers(-1,2); fase=r.uniform(0,6); de=r.integers(0,3); ate=16-r.integers(0,3)
+        for x in range(de,ate):
+            y=y0+int(round(np.sin(x/2.6+fase)*1.1))
+            for k,v in enumerate((1.45,1.0,.62)): por(f,a,x,y+k,v)
+            funda(f,a,x,y-1); funda(f,a,x,y+3)
+saida+=[minerio(89,pepitas),minerio(97,cristais),minerio(105,faixas)]
 Image.fromarray(np.vstack(saida),'RGBA').save('assets/chao_leve.png',optimize=True); print(len(saida),'camadas')

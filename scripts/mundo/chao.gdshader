@@ -4,6 +4,7 @@ shader_type spatial;
 
 #include "res://scripts/mundo/luz_do_ceu.gdshaderinc"
 
+uniform sampler2DArray camadas : filter_nearest_mipmap, repeat_enable, hint_default_white;  // o de assets/chao_leve.png; aqui só o minério
 uniform sampler2D tintas : filter_linear, repeat_disable, hint_default_white;  // cor da grama de cada bioma, pela metade
 const float LADO = 256.0;  // Mundo.TAM.x
 const int RUINA = 8;
@@ -12,6 +13,7 @@ const int LAMA = 10;
 const int TERRA_ATE = 2;  // AR, GRAMA e TERRA vêm antes de PEDRA no enum Bloco
 const int MINERIO_DE = 5;
 const int MINERIO_ATE = 7;
+const int MINERIO_CAMADA = 8;  // cobre; estanho e ferro vêm depois
 const vec3 COR_GRAMA = vec3(0.435, 0.620, 0.298);
 const vec3 COR_PEDRA = vec3(0.56, 0.57, 0.585);
 
@@ -72,6 +74,10 @@ void fragment() {
 				cor = mix(cor, grama * 0.96, clamp((ate - desce) / borda + 0.5, 0.0, 1.0));
 			}
 		}
+	} else if (id >= MINERIO_DE && id <= MINERIO_ATE) {  // o desenho vem pronto: alfa = metal
+		vec4 desenho = textureGrad(camadas, vec3(uv / 8.0, float(MINERIO_CAMADA + id - MINERIO_DE)), dFdx(uv) / 8.0, dFdy(uv) / 8.0);
+		cor = mix(COR_PEDRA, cor, desenho.a) * desenho.rgb * 1.992;
+		aspero = mix(1.0, 0.45, desenho.a);
 	} else if (id == RUINA) {  // tijolo de pedra, fiada sim, fiada não, com musgo
 		ivec2 q = px + ivec2((px.y >> 3) % 2 == 0 ? 0 : 5, 0);
 		bool junta = (px.y & 7) == 0 || q.x % 11 == 0;
@@ -95,25 +101,8 @@ void fragment() {
 			aspero = mix(1.0, 0.45, molhado * (1.0 - musgo));
 		}
 	} else {
-		bool minerio = id >= MINERIO_DE && id <= MINERIO_ATE;
-		vec3 pedra = minerio ? COR_PEDRA : cor;
 		float veio = sorte(ivec3(px.x / 5 + px.y / 3, px.y / 2, plano + 4));
-		pedra *= 1.0 + grao * 0.11 + tufo * 0.16 - (veio > 0.90 ? 0.20 : 0.0) * perto;
-		cor = pedra;
-		if (minerio) {
-			// estanho e ferro são quase cinza: puxa a cor deles pra não confundir um com o outro
-			float cinza = dot(COLOR.rgb, vec3(0.333));
-			float viva = max(COLOR.r, max(COLOR.g, COLOR.b)) - min(COLOR.r, min(COLOR.g, COLOR.b));
-			vec3 metal = clamp(vec3(cinza) + (COLOR.rgb - cinza) * mix(2.3, 1.0, smoothstep(0.1, 0.6, viva)), 0.0, 1.0);
-			ivec2 casa = px >> ivec2(2);
-			ivec2 dentro = (px & ivec2(3)) - ivec2(int(sorte(ivec3(casa, plano + 5)) * 2.0), int(sorte(ivec3(casa, plano + 6)) * 2.0));
-			bool tem = sorte(ivec3(casa, plano + 7)) < 0.62;
-			bool pepita = tem && dentro.x >= 0 && dentro.y >= 0 && dentro.x < 3 && dentro.y < 3 && dentro.x + dentro.y != 4;
-			float brilho = dentro.x + dentro.y < 2 ? 1.0 : (dentro.x + dentro.y == 2 ? 0.86 : 0.70);
-			vec3 ponto = pepita ? metal * brilho * 1.06 : pedra * (tem ? 0.86 : 1.0);
-			cor = mix(mix(pedra, metal, 0.45), ponto, perto);
-			aspero = pepita ? mix(1.0, 0.45, perto) : 1.0;
-		}
+		cor *= 1.0 + grao * 0.11 + tufo * 0.16 - (veio > 0.90 ? 0.20 : 0.0) * perto;
 	}
 	ALBEDO = pra_linear(clamp(cor, 0.0, 1.0));
 	ROUGHNESS = aspero;
