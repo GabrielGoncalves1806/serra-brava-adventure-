@@ -30,12 +30,12 @@ func semear() -> String:
 	return _pedir(&"semear", jogador)
 
 # Da mochila pra dentro da máquina, e de volta. "" ou o motivo.
-# no_mouse = sai da pilha presa no mouse, ou vai pra ela.
-func guardar(e: Estrutura, que: StringName, n: int, no_mouse := false) -> String:
-	return Pedidos.aplicar({"tipo": &"guardar", "quem": jogador, "item": jogador.mao(), "celula": e.celula, "que": que, "n": n, "no_mouse": no_mouse}, _passar)
+# no_mouse = sai da pilha presa no mouse, ou vai pra ela. onde = o lugar da fornalha (Maquina.lugar); &"" = ela escolhe.
+func guardar(e: Estrutura, que: StringName, n: int, no_mouse := false, onde: StringName = &"") -> String:
+	return Pedidos.aplicar({"tipo": &"guardar", "quem": jogador, "item": jogador.mao(), "celula": e.celula, "que": que, "n": n, "no_mouse": no_mouse, "onde": onde}, _passar)
 
-func retirar(e: Estrutura, que: StringName, n: int, no_mouse := false) -> String:
-	return Pedidos.aplicar({"tipo": &"retirar", "quem": jogador, "item": jogador.mao(), "celula": e.celula, "que": que, "n": n, "no_mouse": no_mouse}, _passar)
+func retirar(e: Estrutura, que: StringName, n: int, no_mouse := false, onde: StringName = &"") -> String:
+	return Pedidos.aplicar({"tipo": &"retirar", "quem": jogador, "item": jogador.mao(), "celula": e.celula, "que": que, "n": n, "no_mouse": no_mouse, "onde": onde}, _passar)
 
 # Clique num slot do baú. como: "clique", "direito", "pra_mochila" ou "pro_bau" (aí o slot é da mochila).
 func mexer_no_bau(e: Estrutura, slot: int, como: StringName) -> String:
@@ -61,26 +61,28 @@ func _passar(pedido: Dictionary) -> String:
 	var que: StringName = pedido["que"]
 	var preso: Variant = mochila.preso
 	var no_mouse: bool = pedido["no_mouse"]
+	var onde: StringName = pedido["onde"]
 	if pedido["tipo"] == &"guardar":
 		var tem: int = mochila.contar(que) if not no_mouse else (preso["n"] if preso != null and preso["id"] == que else 0)
 		var n := mini(pedido["n"], tem)
-		var foi: int = n - dentro.inserir(que, n)
+		var foi: int = n - (dentro.inserir(que, n, onde) if dentro is Maquina else dentro.inserir(que, n))
 		if foi > 0 and no_mouse:
 			mochila.gastar_preso(foi)
 			Eventos.inventario_mudou.emit()
 		else:
 			mochila.remover(que, foi)
 		return "" if foi > 0 else "Isso não vai aí, ou já está cheio"
-	var n := mini(pedido["n"], dentro.conteudo().get(que, 0))
+	var n := mini(pedido["n"], (dentro.lugar(onde) if dentro is Maquina else dentro.conteudo()).get(que, 0))
+	var tirar := func(quantos: int) -> int: return dentro.tirar(que, quantos, onde) if dentro is Maquina else dentro.tirar(que, quantos)
 	if no_mouse:
 		if preso != null:
 			return "Largue o que está no mouse primeiro"
-		mochila.preso = {"id": que, "n": dentro.tirar(que, mini(n, Inventario.pilha(que)))} if n > 0 else null
+		mochila.preso = {"id": que, "n": tirar.call(mini(n, Inventario.pilha(que)))} if n > 0 else null
 		Eventos.inventario_mudou.emit()
 		return ""
 	while n > 0 and not mochila.cabe(que, n):
 		n -= 1
-	mochila.adicionar(que, dentro.tirar(que, n))
+	mochila.adicionar(que, tirar.call(n))
 	return "" if n > 0 else "Mochila cheia"
 
 func _pedir(tipo: StringName, autor: Jogador) -> String:

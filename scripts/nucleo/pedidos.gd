@@ -30,7 +30,7 @@ static func aplicar(pedido: Dictionary, executar: Callable) -> String:
 		if tipo == &"bau":
 			if not Jogo.fabrica.peca(e) is Bau or int(pedido.get("slot", -1)) < 0 or int(pedido["slot"]) >= Inventario.TAMANHO:
 				return "Pedido inválido"
-		elif typeof(pedido.get("que")) != TYPE_STRING_NAME or int(pedido.get("n", 0)) < 1:
+		elif typeof(pedido.get("que")) != TYPE_STRING_NAME or int(pedido.get("n", 0)) < 1 or pedido.get("onde") not in [&"", &"entra", &"fogo", &"sai"]:
 			return "Pedido inválido"
 		if e.position.distance_to(quem.corpo.position) > Interacao.ALCANCE + 1.0:
 			return "Longe demais"

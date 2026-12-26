@@ -155,6 +155,11 @@ func _aceso() -> bool:
 func feito() -> float:
 	return clampf(_andou / float(_receitas[_fazendo]["s"]), 0.0, 1.0) if _da(_fazendo) else 0.0
 
+# O que sai da receita de agora, ou da próxima.
+func fazendo() -> StringName:
+	var qual := _fazendo if _da(_fazendo) else _pronta_pra_fazer()
+	return &"" if qual < 0 or _receitas[qual]["sai"].is_empty() else StringName(_receitas[qual]["sai"].keys()[0])
+
 # "" = trabalhando.
 func motivo(ligada: bool) -> String:
 	if not ligada:

@@ -7,9 +7,10 @@ const VERDE := Color("#8fd694")
 var jogador: Jogador
 var mochila: Array[Slot] = []
 var dentro: Array[Slot] = []  # primeiro o que entra, depois o que sai
-var a_mao := Button.new()     # fornalha: as receitas de sempre
+var painel: PainelFornalha    # só com uma fornalha aberta
 var _estrutura: Estrutura
 var _ids: Array[StringName] = []  # item de cada slot de `dentro`
+var _visto: Array = []            # o que a tela está mostrando, pra só refazer quando muda
 var _titulo := Label.new()
 var _estado := Label.new()
 var _miolo := BoxContainer.new()
@@ -25,21 +26,15 @@ func montar(dono: Jogador) -> void:
 	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	fundo.gui_input.connect(_fora_do_painel)
 	add_child(fundo)
-	var painel := Tamanhos.placa(self)
+	var placa := Tamanhos.placa(self)
 	var coluna := VBoxContainer.new()
 	coluna.add_theme_constant_override("separation", 12)
-	painel.add_child(coluna)
+	placa.add_child(coluna)
 	var topo := HBoxContainer.new()
 	_titulo.add_theme_font_size_override("font_size", 26)
 	_titulo.add_theme_color_override("font_color", Estilo.OURO)
 	_titulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	topo.add_child(_titulo)
-	a_mao.text = "Fundir à mão"
-	a_mao.focus_mode = Control.FOCUS_NONE
-	a_mao.pressed.connect(func() -> void:
-		fechar()
-		Eventos.estacao_aberta.emit(StringName(_estrutura.dados()["estacao"])))
-	topo.add_child(Tamanhos.botao(a_mao, 170.0))
 	var sair := Button.new()
 	sair.text = "Fechar"
 	sair.focus_mode = Control.FOCUS_NONE
@@ -83,8 +78,13 @@ func abrir(e: Estrutura) -> void:
 		c.queue_free()
 	dentro.clear()
 	_ids.clear()
+	painel = null
 	if Jogo.fabrica.peca(e) is Bau:
 		_montar_bau()
+	elif e.tipo in Maquina.FORNALHAS:
+		painel = PainelFornalha.new(Jogo.fabrica.peca(e))
+		painel.mexeu.connect(_na_fornalha)
+		_miolo.add_child(painel)
 	else:
 		_montar_lado("Entra", Maquina.lista(e.tipo, "entra"))
 		var sai := Maquina.lista(e.tipo, "sai")
@@ -94,7 +94,6 @@ func abrir(e: Estrutura) -> void:
 				seta.add_theme_font_size_override("font_size", 34)
 				_miolo.add_child(seta)
 			_montar_lado("Sai", sai)
-	a_mao.visible = e.dados().has("estacao")
 	visible = true
 	get_tree().set_group("so_jogando", "visible", false)
 	Jogo.pausar(true)
@@ -123,6 +122,21 @@ func _montar_bau() -> void:
 		dentro.append(s)
 		grade.add_child(s)
 	_miolo.add_child(grade)
+
+# O mundo fica parado, mas a fábrica anda: dá pra esperar o lingote olhando.
+func _process(dt: float) -> void:
+	if not visible or not Jogo.fabrica.peca(_estrutura) is Maquina:
+		return
+	if get_tree().paused:
+		Jogo.fabrica.passo(minf(dt, 0.1))
+	if painel != null:
+		painel.andar(Jogo.fabrica.energia.energizado(_estrutura))
+	if _visto != _o_que_ha():
+		_atualizar()
+
+func _o_que_ha() -> Array:
+	var m: Maquina = Jogo.fabrica.peca(_estrutura)
+	return [m.entrada.duplicate(), m.combustivel.duplicate(), m.saida.duplicate(), _recado()]
 
 func fechar() -> void:
 	var sobra := jogador.inventario.devolver_preso()
@@ -159,10 +173,20 @@ func _mandar(i: int) -> void:
 	if Jogo.fabrica.peca(_estrutura) is Bau:
 		_avisar(jogador.interacao.mexer_no_bau(_estrutura, i, &"pro_bau"))
 	else:
-		_avisar(jogador.interacao.guardar(_estrutura, s["id"], s["n"]))
+		_avisar(jogador.interacao.guardar(_estrutura, s["id"], s["n"], false, &"entra" if _estrutura.tipo == "fornalha_eletrica" else &""))
 
 func _no_bau(direito: bool, com_shift: bool, i: int) -> void:
 	_avisar(jogador.interacao.mexer_no_bau(_estrutura, i, &"pra_mochila" if com_shift else (&"direito" if direito else &"clique")))
+
+func _na_fornalha(onde: StringName, id: StringName, direito: bool, com_shift: bool) -> void:
+	var preso: Variant = jogador.inventario.preso
+	var tem: int = (Jogo.fabrica.peca(_estrutura) as Maquina).lugar(onde).get(id, 0)
+	if preso != null:
+		_avisar("Aqui sai o que ficou pronto" if onde == &"sai" else jogador.interacao.guardar(_estrutura, preso["id"], 1 if direito else preso["n"], true, onde))
+	elif tem > 0 and com_shift:
+		_avisar(jogador.interacao.retirar(_estrutura, id, Inventario.PILHA, false, onde))
+	elif tem > 0:
+		_avisar(jogador.interacao.retirar(_estrutura, id, ceili(tem / 2.0) if direito else tem, true, onde))
 
 # Com item no mouse, põe (direito, um só). De mão vazia, pega (direito, metade).
 func _na_maquina(direito: bool, com_shift: bool, id: StringName, entra: bool) -> void:
@@ -196,10 +220,19 @@ func _atualizar() -> void:
 		_dizer("Toque pega e larga" if Toque.usando else "Shift+clique manda direto pro outro lado", Color(1, 1, 1, 0.65))
 		return
 	var m: Maquina = Jogo.fabrica.peca(_estrutura)
+	_visto = _o_que_ha()
+	if painel != null:
+		painel.atualizar()
 	var entram := Maquina.lista(m.tipo, "entra").size()
 	for i in dentro.size():
 		var n: int = (m.entrada if i < entram else m.saida).get(_ids[i], 0)
 		dentro[i].mostrar({"id": _ids[i], "n": n} if n > 0 else null, i >= entram and n > 0, _ids[i])
+	_dizer(_recado(), Estilo.OURO if Jogo.fabrica.motivo(_estrutura) != "" else VERDE)
+
+func _recado() -> String:
 	var parada := Jogo.fabrica.motivo(_estrutura)
-	var andando := "Dando energia" if _estrutura.dados().has("fonte") else "Trabalhando"
-	_dizer(parada if parada != "" else andando, Estilo.OURO if parada != "" else VERDE)
+	if parada != "":
+		return parada
+	if painel != null:
+		return "Fazendo " + Dados.nome((Jogo.fabrica.peca(_estrutura) as Maquina).fazendo()).to_lower()
+	return "Dando energia" if _estrutura.dados().has("fonte") else "Trabalhando"
