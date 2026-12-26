@@ -898,3 +898,18 @@ Fazer:
 Pronto quando: os testes passam em várias sementes, e nas fotos se conhece a ilha da praia de casa.
 Na mão: olhe o mar da praia, vá até lá, suba e volte.
 Não fazer: a ilha grande, ruína com inimigo, receita que só se acha lá.
+
+## L59 A Terra Grande
+Do dono, em 25/12/2026: "o mundo tem que ser maior tbm, além das versões de minério no chao"; e das duas ideias, ilhas novas e uma terra bem maior, "Os dois são boas ideias".
+Uma ilha umas 3,5 vezes a de casa, num canto do mundo, com os biomas em tamanho grande: uma serra comprida de dois picos nevados no meio, uma mata inteira de um lado, campo e pântano do outro, dois rios. Quanto mais longe, mais perigoso e mais rico.
+Ler: CONTRATOS §Terreno, §Cavernas, §Ruinas, §Filoes, §Goblin.
+Teste: `tests/test_terra_grande.gd`, `tests/test_ilhas.gd`
+Pode mexer: `scripts/mundo/ilhas.gd`, `scripts/mundo/ilha.gd`, `scripts/mundo/horizonte.gd`, `scripts/mundo/arquipelago.gd`, `scripts/mundo/terreno.gd`, `scripts/mundo/rio.gd`, `scripts/mundo/ruinas.gd`, `scripts/mundo/grutas.gd`, `scripts/mundo/objetos.gd`, `scripts/sistemas/tocas.gd`, `scripts/sistemas/fauna.gd`, `scripts/nucleo/Salvar.gd`, `scripts/nucleo/principal.gd`
+Fazer:
+- As cavernas, os filões, os rios, as ruínas pequenas e os goblins saem das mesmas regras da ilha de casa, e a de casa não muda em nenhum bloco.
+- O que só tem lá: duas cavernas inteiras com minério rico (nenhum veio pobre), matilha de até quatro lobos, e cinco ruínas com baú, sem página do diário.
+- Dois terreiros planos com pedras em pé, com rocha inteira embaixo: o lugar guardado pras ruínas grandes do M28 (`Ilha.terreiros`).
+- Levantar a ilha não pode engasgar o jogo de quem está no barco.
+Pronto quando: os testes passam em várias sementes, e a memória e o tempo de abrir de quem fica em casa são os mesmos.
+Na mão: vá de barco até lá, atravesse a mata e a serra, entre numa caverna, durma fora e volte.
+Não fazer: ruína grande por dentro, ogro lá, inimigo novo.
