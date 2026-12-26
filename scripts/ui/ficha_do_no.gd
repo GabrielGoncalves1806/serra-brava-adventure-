@@ -84,11 +84,18 @@ func _do_aberto(n: Dictionary, feito: bool) -> void:
 		var falta := Jornada.materiais(n, Tamanhos.lado(24), Tamanhos.letra(15))
 		if falta != null:
 			_coluna.add_child(falta)
+			var faz := FichaDoItem.tira(StringName(Jogo.progressao.receita_de_agora(n)["saida"]), Jogo.jogador, 14)
+			if faz != null:
+				_coluna.add_child(faz)
 		_secao("Como se faz", n["como"])
 	_secao("Por que vale a pena", n["vale"])
 	if Caminhos.repete(n):
 		_secao("Este não acaba", "Cada vez que você cumpre, ganha de novo." + ("" if Jogo.progressao.vezes(n["id"]) == 0 else " Já foram %d." % Jogo.progressao.vezes(n["id"])))
 	_no_pe("Recompensa" if feito else "Você ganha", Jornada.premio(n["recompensa"], Tamanhos.lado(26), Tamanhos.letra(14)))
+	for id: String in n["recompensa"]:
+		var numeros := FichaDoItem.tira(StringName(id), Jogo.jogador, 14)
+		if numeros != null:
+			_coluna.add_child(numeros)
 	var depois := Caminhos.depois(n["id"])
 	if not depois.is_empty():
 		var linha := HBoxContainer.new()

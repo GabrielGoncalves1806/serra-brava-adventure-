@@ -1,0 +1,87 @@
+extends RefCounted
+class_name Ficha
+# Os números de um item, tirados de onde o jogo tira: golpes da Regua, dano e escudo de data/itens.json, ritmo do Golpe.
+
+const DUREZAS := {"pick": {"pedra": &"pedra", "carvao": &"carvao_pedra", "cobre": &"cobre", "estanho": &"estanho", "ferro": &"ferro", "cristal": &"cristal"}, "axe": {"arvore": &"madeira"}}  # dureza -> desenho
+const NOME_DA_DUREZA := {"arvore": "Árvore"}  # as outras se chamam como o que soltam
+const ARMAS := ["sword", "spear"]
+
+# O que se compara com o quê: "arma", "pick", "axe", "shield", "casaco", ou "" pra quem não tem número.
+static func tipo(id: StringName) -> String:
+	var tool: String = Dados.item(id).get("tool", "")
+	if tool in ARMAS:
+		return "arma"
+	return "casaco" if id == &"casaco" else (tool if tool in ["pick", "axe", "shield"] else "")
+
+# [{nome, texto, valor, menor, icone}]: menor = quanto menos, melhor. valor INF = não dá.
+static func numeros(id: StringName) -> Array[Dictionary]:
+	var lista: Array[Dictionary] = []
+	var item := Dados.item(id)
+	match tipo(id):
+		"arma":
+			lista.append(_um("Dano", Acoes.dano_em_bicho(id)))
+			lista.append(_um("Ritmo", snappedf(Golpe.por_segundo(id), 0.1), " golpes/s"))
+			lista.append(_um("Alcance", Acoes.alcance_em_bicho(id), " m"))
+		"pick", "axe":
+			for dureza: String in DUREZAS[item["tool"]]:
+				var n := Regua.golpes(dureza, id)
+				var desenho: StringName = DUREZAS[item["tool"]][dureza]
+				lista.append({"nome": NOME_DA_DUREZA.get(dureza, Dados.nome(desenho)), "valor": float(n) if n > 0 else INF, "texto": str(n) if n > 0 else "não", "menor": true, "icone": desenho})
+			lista.append(_um("Dano em bicho", Acoes.dano_em_bicho(id)))
+		"shield":
+			lista.append(_um("Segura", item["segura"] * 100.0, "%"))
+			lista.append(_um("Aguenta", seguidas(id), " mordidas"))
+		"casaco":
+			lista.append({"nome": "Frio", "valor": 1.0, "texto": "segura todo", "menor": false})
+			lista.append({"nome": "Golpe", "valor": 0.0, "texto": "não segura", "menor": false})
+	return lista
+
+static func _um(nome: String, valor: float, unidade := "") -> Dictionary:
+	return {"nome": nome, "valor": valor, "texto": por_extenso(valor) + unidade, "menor": false}
+
+static func por_extenso(v: float) -> String:
+	return ("%.2f" % v).rstrip("0").trim_suffix(".").replace(".", ",")
+
+# Quantas mordidas de lobo este escudo segura, uma atrás da outra, com o fôlego cheio.
+static func seguidas(id: StringName) -> int:
+	var folego := Jogo.jogador.estamina_max if Jogo.jogador != null else 14.0
+	return floori(folego / (Animal.ESPECIES["lobo"]["golpe"]["dano"] * Dados.item(id)["cansa"]))
+
+# O que a pessoa usa no lugar deste: o da mão (ou do braço), se for do mesmo tipo; senão, o melhor que ela carrega. &"" = nada, ou é este mesmo.
+static func em_uso(id: StringName, quem: Jogador) -> StringName:
+	var qual := tipo(id)
+	if qual == "" or quem == null:
+		return &""
+	var usa := &""
+	for candidato: StringName in [quem.mao(), quem.segunda()]:
+		if usa == &"" and tipo(candidato) == qual:
+			usa = candidato
+	if usa == &"":
+		for s: Variant in quem.inventario.slots:
+			if s != null and tipo(s["id"]) == qual and (usa == &"" or _forca(s["id"]) > _forca(usa)):
+				usa = s["id"]
+	return usa if usa != id else &""
+
+static func _forca(id: StringName) -> float:
+	return Dados.item(id).get("dano", 0.0) + Dados.item(id).get("segura", 0.0)
+
+# 1 = melhor que o outro, -1 = pior, 0 = igual ou não dá pra comparar.
+static func compara(n: Dictionary, outro: StringName) -> int:
+	for o: Dictionary in numeros(outro) if outro != &"" else []:
+		if o["nome"] == n["nome"] and not is_equal_approx(o["valor"], n["valor"]) and o["valor"] != n["valor"]:
+			return 1 if (n["valor"] < o["valor"]) == n["menor"] else -1
+	return 0
+
+# Pra que serve, numa frase: a da receita, ou a do que ele é.
+static func serve(id: StringName) -> String:
+	var item := Dados.item(id)
+	if Maquina.queima(id) > 0:
+		return "Queima na fornalha e no gerador" + ("" if id == &"madeira" else ", por %d madeiras" % int(Maquina.queima(id)))
+	if item.has("food"):
+		return "Comida: ponha na mão pra comer" if Toque.usando else Teclas.dizer("Comida: {quebrar} com ela na mão")
+	if item.has("seed"):
+		return "Plante num canteiro"
+	for r: Dictionary in Dados.receitas():
+		if r["saida"] == String(id) and r["desc"] != "":
+			return r["desc"]
+	return ""

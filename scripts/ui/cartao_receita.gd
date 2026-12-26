@@ -10,6 +10,8 @@ var receita: Dictionary
 var botao := Button.new()
 var motivo := Label.new()
 var _materiais: Dictionary = {}  # id -> Label
+var _numeros := MarginContainer.new()  # os do que ela faz, com seta pro que ele usa hoje
+var _perto_de := &"?"
 var _segurou := 0.0
 var _varios := false  # já fez segurando: soltar não faz mais um
 
@@ -37,6 +39,8 @@ func _init(r: Dictionary) -> void:
 		desc.modulate.a = 0.65
 		desc.add_theme_font_size_override("font_size", 18 if Toque.usando else 16)
 		meio.add_child(desc)
+	_numeros.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	meio.add_child(_numeros)
 	var custo := HFlowContainer.new()
 	custo.add_theme_constant_override("h_separation", 14)
 	for id: String in r["custo"]:
@@ -81,7 +85,22 @@ func parar() -> void:
 	_varios = true
 	set_process(false)
 
+func _por_numeros() -> void:
+	var saida := StringName(receita["saida"])
+	var usa := Ficha.em_uso(saida, Jogo.jogador)
+	if usa == _perto_de:
+		return
+	_perto_de = usa
+	for c in _numeros.get_children():
+		_numeros.remove_child(c)
+		c.queue_free()
+	var tira := FichaDoItem.tira(saida, Jogo.jogador)
+	_numeros.visible = tira != null
+	if tira != null:
+		_numeros.add_child(tira)
+
 func atualizar(inv: Inventario, estacoes: Array) -> void:
+	_por_numeros()
 	for id: String in _materiais:
 		var tem := inv.contar(StringName(id))
 		var precisa := int(receita["custo"][id])

@@ -5,7 +5,7 @@ class_name Mochila
 signal quer_mapa  # o botão, pra quem não tem a tecla nem o minimapa
 
 const AJUDA := "Clique pega e larga · Direito divide · Shift+clique troca de lado · {barra} põe na barra"
-const AJUDA_TOQUE := "Toque pega e larga · Arrastar também vale · Jogar fora larga no chão"
+const AJUDA_TOQUE := "Toque pega, mostra a ficha e larga · Arrastar também vale · Jogar fora larga no chão"
 const TAMANHO := Vector2(800, 600)  # no PC
 const ABAS := [["mochila", "Mochila"], ["oficina", "Oficina"], ["jornada", "Jornada"], ["diario", "Diário"]]  # desenho e nome, na ordem
 
@@ -30,6 +30,7 @@ var _trilho: Array[BotaoDedo] = []  # as abas do celular
 var _ultima := 0  # a aba em que ele fechou, sem contar a que a mesa abriu
 var _da_mesa := false
 var _grade: GradeItens
+var ficha: FichaDoItem
 
 func montar(dono: Jogador) -> void:
 	jogador = dono
@@ -44,6 +45,7 @@ func montar(dono: Jogador) -> void:
 	var painel := Tamanhos.placa(self, true)
 	abas.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	abas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ficha = FichaDoItem.new(dono)
 	abas.add_child(_aba_inventario())
 	oficina.montar(dono)
 	abas.add_child(oficina)
@@ -61,6 +63,7 @@ func montar(dono: Jogador) -> void:
 		coluna.add_child(_topo())
 		coluna.add_child(abas)
 	abas.tab_changed.connect(func(_i: int) -> void: _guardar_o_preso())
+	add_child(ficha)
 	add_child(ItemNoMouse.new(dono))
 	Eventos.estacao_aberta.connect(abrir)
 	Eventos.inventario_mudou.connect(_atualizar)
@@ -122,10 +125,10 @@ func _aba_inventario() -> Control:
 	aba.add_child(lados)
 	_grade = GradeItens.new(jogador, Tamanhos.slot(72))
 	lados.add_child(_coluna_do_corpo())
-	lados.add_child(_coluna_do_boneco())
+	ficha.sobre = _coluna_do_boneco()
+	lados.add_child(ficha.sobre)
 	_grade.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_grade.rapido.connect(func(i: int) -> void: jogador.inventario.trocar_de_fileira(i))
-	_grade.apontou.connect(_descrever)
 	slots = _grade.slots
 	lados.add_child(_grade)
 	_dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -167,22 +170,6 @@ func _coluna_do_boneco() -> Control:
 		folga.add_child(m)
 		coluna.add_child(folga)
 	return coluna
-
-# O que é o item: a descrição da receita dele, ou pra que serve.
-func _descrever(id: StringName) -> void:
-	if id == &"":
-		_dica.text = AJUDA_TOQUE if Toque.usando else Teclas.dizer(AJUDA)
-		return
-	var item := Dados.item(id)
-	var serve := ("Comida: ponha na mão pra comer" if Toque.usando else Teclas.dizer("Comida: {quebrar} com ela na mão")) if item.has("food") else ("Plante num canteiro" if item.has("seed") else "")
-	for r: Dictionary in Dados.receitas():
-		if r["saida"] == String(id) and r["desc"] != "" and serve == "":
-			serve = r["desc"]
-	if Maquina.queima(id) > 0:
-		serve = "Queima na fornalha e no gerador" + ("" if id == &"madeira" else ", por %d madeiras" % int(Maquina.queima(id)))
-	if item.has("dano"):
-		serve = "Dano em bicho: " + str(item["dano"]).trim_suffix(".0").replace(".", ",") + ("" if serve == "" else ". " + serve)
-	_dica.text = Dados.nome(id) + ("" if serve == "" else ". " + serve)
 
 func _aba_diario() -> Control:
 	var aba := ScrollContainer.new()
@@ -275,7 +262,7 @@ func _atualizar() -> void:
 	if not visible:
 		return
 	_grade.atualizar()
-	_descrever(_grade.sobre)
+	_dica.text = AJUDA_TOQUE if Toque.usando else Teclas.dizer(AJUDA)
 	_retrato.vestir(jogador.mao(), jogador.segunda(), jogador.vestido())
 	_medidores[2].max_value = jogador.estamina_max
 	for par: Array in [[0, jogador.status.vida], [1, jogador.status.fome], [2, jogador.estamina]]:

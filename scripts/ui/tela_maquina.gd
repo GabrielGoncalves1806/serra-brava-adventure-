@@ -16,6 +16,7 @@ var _titulo := Label.new()
 var _estado := Label.new()
 var _miolo := BoxContainer.new()
 var _grade: GradeItens
+var _tira := HBoxContainer.new()  # no dedo: os números do que ele pegou, no lugar do recado
 
 func montar(dono: Jogador) -> void:
 	jogador = dono
@@ -61,6 +62,10 @@ func montar(dono: Jogador) -> void:
 		topo.add_theme_constant_override("separation", 14)
 		topo.add_child(_estado)
 		topo.move_child(_estado, 1)
+		_tira.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_tira.add_theme_constant_override("separation", 14)
+		topo.add_child(_tira)
+		topo.move_child(_tira, 2)
 	else:
 		coluna.add_child(_estado)
 	corpo.add_child(_miolo)
@@ -71,6 +76,8 @@ func montar(dono: Jogador) -> void:
 	_grade.rapido.connect(_mandar)
 	mochila = _grade.slots
 	corpo.add_child(_grade)
+	if not Toque.usando:
+		add_child(FichaDoItem.new(dono))
 	add_child(ItemNoMouse.new(dono))
 	Eventos.peca_aberta.connect(abrir)
 	Eventos.inventario_mudou.connect(_atualizar)
@@ -226,6 +233,7 @@ func _atualizar() -> void:
 	if not visible:
 		return
 	_grade.atualizar()
+	_mostrar_tira()
 	if Jogo.fabrica.peca(_estrutura) is Bau:
 		var bau: Bau = Jogo.fabrica.peca(_estrutura)
 		for i in dentro.size():
@@ -241,6 +249,28 @@ func _atualizar() -> void:
 		var n: int = (m.entrada if i < entram else m.saida).get(_ids[i], 0)
 		dentro[i].mostrar({"id": _ids[i], "n": n} if n > 0 else null, i >= entram and n > 0, _ids[i])
 	_dizer(_recado(), Estilo.OURO if Jogo.fabrica.motivo(_estrutura) != "" else VERDE)
+
+# No dedo não há onde abrir a ficha sem tapar os slots: ela vira uma linha no alto.
+func _mostrar_tira() -> void:
+	if not Toque.usando:
+		return
+	for c in _tira.get_children():
+		_tira.remove_child(c)
+		c.queue_free()
+	var preso: Variant = jogador.inventario.preso
+	var numeros := FichaDoItem.tira(preso["id"], jogador) if preso != null else null
+	_tira.visible = numeros != null
+	_estado.visible = numeros == null
+	if numeros == null:
+		return
+	var nome := Jornada.texto(Dados.nome(preso["id"]), Tamanhos.letra(16), Estilo.OURO)
+	nome.autowrap_mode = TextServer.AUTOWRAP_OFF
+	nome.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	nome.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_tira.add_child(nome)
+	numeros.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	numeros.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_tira.add_child(numeros)
 
 func _recado() -> String:
 	var parada := Jogo.fabrica.motivo(_estrutura)

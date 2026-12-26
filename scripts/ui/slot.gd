@@ -4,6 +4,8 @@ class_name Slot
 
 signal clicado(direito: bool, com_shift: bool)  # só os que pegam item
 
+var item: StringName = &""  # o que está nele agora
+var _pega := false
 var _icone := TextureRect.new()
 var _conta := Label.new()
 
@@ -11,6 +13,7 @@ var _numero: Label
 
 func _init(lado := 60, pega := false) -> void:
 	custom_minimum_size = Vector2(lado, lado)
+	_pega = pega
 	if pega:
 		add_to_group("slot")
 		gui_input.connect(_ao_mexer)
@@ -58,11 +61,12 @@ func numerar(n: int) -> void:
 	add_child(_numero)
 
 # vazio = o item que mora ali quando tem, pra aparecer apagado
-func mostrar(item: Variant, destacado: bool, vazio: StringName = &"") -> void:
-	_icone.texture = Dados.icone(vazio) if item == null and vazio != &"" else (null if item == null else Dados.icone(item["id"]))
-	_icone.modulate.a = 0.22 if item == null else 1.0
-	_conta.text = "" if item == null or item["n"] == 1 else str(item["n"])
-	tooltip_text = Dados.nome(vazio) if item == null and vazio != &"" else ("" if item == null else Dados.nome(item["id"]))
+func mostrar(novo: Variant, destacado: bool, vazio: StringName = &"") -> void:
+	item = &"" if novo == null else novo["id"]
+	_icone.texture = Dados.icone(vazio) if novo == null and vazio != &"" else (null if novo == null else Dados.icone(item))
+	_icone.modulate.a = 0.22 if novo == null else 1.0
+	_conta.text = "" if novo == null or novo["n"] == 1 else str(novo["n"])
+	tooltip_text = Dados.nome(vazio) if novo == null and vazio != &"" else ("" if _pega or novo == null else Dados.nome(item))  # nos que pegam, quem fala é a FichaDoItem
 	add_theme_stylebox_override("normal", Estilo.slot("escolhido" if destacado else "normal"))
 	for estado: String in ["hover", "pressed"]:
 		add_theme_stylebox_override(estado, Estilo.slot("escolhido" if destacado else "mouse"))

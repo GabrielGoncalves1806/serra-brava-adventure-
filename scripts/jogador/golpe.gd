@@ -32,6 +32,13 @@ var _quem: Jogador
 func _init(quem: Jogador) -> void:
 	_quem = quem
 
+# Na média da sequência: o de cima demora mais.
+static func por_segundo(arma: StringName) -> float:
+	var dados := Dados.item(arma)
+	var lista: Array = SEQUENCIA.get(dados.get("tool", ""), [Jeito.PANCADA])
+	var fortes := lista.count(Jeito.CIMA)
+	return lista.size() / (float(dados.get("ritmo", RITMO)) * (lista.size() - fortes + fortes * LENTO))
+
 func ativo() -> bool:
 	return p < 1.0
 
