@@ -8,5 +8,5 @@ static func usar(leve: bool, agua: ShaderMaterial) -> void:
 	for par: Array in [[MalhaChunk.material_chao(), "chao"], [Malha.material(), "modelo"], [Malha.material_polido(), "modelo"], [Relva.material(), "relva"], [agua, "agua"]]:
 		var m: ShaderMaterial = par[0]
 		m.shader = load("res://scripts/mundo/%s%s.gdshader" % [par[1], "_leve" if leve else ""])
-		if par[1] in ["chao", "agua"]:  # na do PC só o minério usa
+		if par[1] in ["chao", "agua"]:  # o desenho é o mesmo nas duas pinturas
 			m.set_shader_parameter("camadas", load(DESENHO))

@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode vertex_lighting, specular_disabled;
 // O chao.gdshader pro celular: o desenho de 16 pixels por bloco vem pronto em assets/chao_leve.png, e o resto da conta é por vértice.
-// Mudou o desenho lá, mude em referencia/chao_leve.py.
+// O desenho sai de referencia/chao_leve.py e é o mesmo do chao.gdshader.
 #include "res://scripts/mundo/luz_leve.gdshaderinc"
 
 uniform sampler2DArray camadas : filter_nearest_mipmap, repeat_enable, hint_default_white;
@@ -46,11 +46,12 @@ void vertex() {
 	bool em_cima = NORMAL.y > 0.5;
 	folha = (eixo.y > 0.5 ? lugar.xz : (eixo.x > 0.5 ? lugar.zy : lugar.xy)) / 8.0;
 	claro = ceu_leve(lugar);
-	tinta = COLOR.rgb;
+	float tom = 0.93 + 0.14 * mancha((lugar.xz + lugar.y * 0.7) / 7.0);  // de lugar pra lugar, pra um morro não parecer papel de parede
+	tinta = COLOR.rgb * tom;
 	verde = tinta;
 	camada = 3.0;
 	if (id <= TERRA_ATE) {
-		verde = COR_GRAMA * textureLod(tintas, lugar.xz / LADO, 0.0).rgb * 2.0 * (0.93 + 0.14 * mancha(lugar.xz / 7.0));
+		verde = COR_GRAMA * textureLod(tintas, lugar.xz / LADO, 0.0).rgb * 2.0 * tom;
 		if (em_cima) {
 			verde *= COLOR.g / COR_GRAMA.g;
 			camada = 0.0;
@@ -60,13 +61,14 @@ void vertex() {
 	} else if (id == RUINA) {
 		camada = 4.0;
 	} else if (id == NEVE) {
-		tinta = em_cima ? tinta * 0.975 : mix(tinta, vec3(0.70, 0.80, 0.92), 0.28);
+		tinta = mix(COLOR.rgb, tinta, 0.3);  // neve suja parece pedra
+		tinta = em_cima ? tinta * 0.985 : mix(tinta, vec3(0.70, 0.80, 0.92), 0.28);
 		camada = 5.0;
 	} else if (id == LAMA) {
 		camada = 6.0;
 	} else if ((id >= MINERIO_DE && id <= MINERIO_ATE) || id == CARVAO) {
 		verde = tinta;  // no minério, o alfa do desenho é o metal
-		tinta = COR_PEDRA;
+		tinta = COR_PEDRA * tom;
 		camada = float(id == CARVAO ? id : MINERIO_CAMADA + id - MINERIO_DE);
 	} else if (id >= TABUA) {
 		camada = float(id);

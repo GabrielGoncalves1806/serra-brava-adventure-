@@ -100,8 +100,8 @@ static func construir(mundo: Mundo, c: Vector3i, tetos := PackedByteArray(), fun
 						if v != Mundo.Bloco.AR and v != Mundo.Bloco.AGUA:
 							continue
 					var f: Dictionary = FACES[k]
-					# tom levemente diferente por bloco, senão o chão vira uma mancha só
-					var cor := _cor_bloco(id, f["normal"]).darkened(((x * 7 + z * 13 + y * 5) % 5) * 0.02)
+					# um tico de diferença por bloco: mais que isso vira listra, porque o desenho passa de um pro outro. A variação de lugar é do shader
+					var cor := _cor_bloco(id, f["normal"]).darkened(((x * 7 + z * 13 + y * 5) % 5) * 0.005)
 					cor.a8 = codigo
 					var qual := malha
 					if funda != null and not fora[k] and tetos[(i + VIZINHO[k]) % CAMADA] - (y + 1) >= Mundo.ESCURO:
