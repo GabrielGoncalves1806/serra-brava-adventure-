@@ -14,6 +14,7 @@ const MORDE_PRESA := 1.25
 const MORDE_A_CADA := 1.3
 const BOTE_NA_PRESA := 1.25
 const CHEIO_S := 120.0     # depois de comer, sem caçar
+const BRIGANDO := 10.0     # com gente daqui pra dentro, não começa a caçar
 const PERTO_DEMAIS := 8.0  # e nesse tempo só ataca gente daqui pra dentro
 
 var _presa: Animal
@@ -26,6 +27,8 @@ var _acertos := 0
 func _decidir(dt: float) -> Vector3:
 	_cheio = maxf(0.0, _cheio - dt)
 	_morde_em -= dt
+	var minha_vez := _avanca
+	_avanca = false  # só quem vai pra cima de gente guarda a vez
 	var pessoa := Jogo.mais_perto(corpo.position)
 	if pessoa == null:
 		return Vector3.ZERO
@@ -39,7 +42,7 @@ func _decidir(dt: float) -> Vector3:
 		if _ate(jogador).length() > SOME_DE_DIA:
 			fauna.sumir(self)
 		return _longe_de(jogador) * FOGE_DO_DIA
-	_farejar()
+	_farejar(_ate(jogador).length() < BRIGANDO)
 	var fogo: Variant = fauna.fogo_perto(corpo.position, BEIRA_DA_LUZ)
 	if fogo != null and _ate(fogo).length() < Dados.const_("fogueira_afasta_lobo_m"):
 		estado = Estado.FOGE
@@ -51,6 +54,7 @@ func _decidir(dt: float) -> Vector3:
 			_pastar()
 		return _passear()
 	estado = Estado.ATACA
+	_avanca = minha_vez and _presa == null
 	var quer := _cacar() if _presa != null else _investir()
 	if fogo != null and quer.normalized().dot(_longe_de(fogo)) < 0.3:
 		quer = _longe_de(fogo).rotated(Vector3.UP, PI / 2.0 * _lado) * VOLTA
@@ -72,10 +76,10 @@ func _matilha() -> Array[Lobo]:
 			lista.append(a)
 	return lista
 
-func _farejar() -> void:
+func _farejar(brigando: bool) -> void:
 	if _presa != null and (not is_instance_valid(_presa) or _presa.vida <= 0 or _ate(_presa.corpo.position).length() > DESISTE):
 		_presa = null
-	if _presa == null and _cheio <= 0:
+	if _presa == null and _cheio <= 0 and not brigando:
 		var perto := FARO
 		for a: Animal in fauna.bichos:
 			if a.dados()["arisco"] and _ate(a.corpo.position).length() < perto:
