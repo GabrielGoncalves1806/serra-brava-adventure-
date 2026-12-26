@@ -171,3 +171,15 @@ Fazer:
 - O raro: sorteado a cada vitória, sempre o mesmo pra mesma ilha e a mesma vitória, com a chance subindo a cada vez sem ele.
 Pronto quando: o teste passa, com save antes, no meio e depois.
 Não fazer: receita de invocador, tabela de raridade.
+
+## W15 Desmaiar, salvar em qualquer ponto, e o que se vê na tela lá dentro
+Ler: CONTRATOS §SalasVivas, §Caido, §Sono, §Persistência, §Mapa, §Toque.
+Teste: `tests/test_desmaio_na_dungeon.gd`, `tests/test_planta_na_tela.gd`
+Pode mexer: `scripts/jogador/jogador.gd`, `scripts/sistemas/masmorras.gd`, `scripts/nucleo/principal.gd`, `scripts/ui/chaves_na_tela.gd`, `scripts/ui/minimapa.gd`, `scripts/ui/planta_na_tela.gd`, `data/masmorras.json`, `docs/CONTRATOS.md`
+Fazer:
+- Quem desmaia lá dentro acorda na sala da entrada. Porta aberta continua aberta, chave achada continua achada, e o corpo se alcança a pé.
+- Salvar e abrir depois de qualquer coisa que se faz não dá nem tira chave, porta ou sala.
+- Junto da vida, enquanto se está lá dentro: quantas chaves, e a mestra quando já se tem.
+- No minimapa, as salas em que já se pisou, com as portas trancadas, a grade, a chave à vista, o baú por abrir e onde é o chefe.
+Pronto quando: os testes passam, com o robô salvando a cada passo, e nas fotos se lê nos quatro jeitos de jogar, também a 1600 x 720.
+Não fazer: mudar o desmaio lá fora, planta na tela do mapa grande.
