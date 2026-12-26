@@ -12,6 +12,7 @@ const OLHA_A_CADA := 0.25   # s: ver custa caro, então não é todo quadro
 const ALTO := 0.9           # m do chão até o olho dele
 const CORRE := 5.5          # m/s: daqui pra cima a pessoa está correndo
 const PASSO := 0.8          # m/s: daqui pra cima ela está vindo ou indo
+const CHEGOU := 0.7         # m andados na direção dele: menos que isto, foi ele que veio
 const ESPALHA_M := 14.0     # o bando perto dele vê junto
 const ENCARA_S := 1.0        # nunca ataca sem encarar pelo menos isto, a não ser que apanhe
 const SUMIU_S := 2.0        # sem ver, ainda sabe pra onde foi
@@ -32,6 +33,7 @@ var _na_fase := 0.0
 var _sem_ver := 0.0
 var _sossego := 0.0
 var _farto := 0.0
+var _veio := 0.0            # m que a pessoa andou na direção dele desde que ele notou
 var _ameaca_em := 0.0
 var _sem_acertar := 0.0
 var _acertos := 0
@@ -106,6 +108,7 @@ func _olhar(passou: float) -> void:
 		_sem_ver = 0.0
 	else:
 		_sem_ver += passou
+	_veio = 0.0 if fase == Fase.CALMO else _veio + maxf(0.0, -anda.dot(falta.normalized())) * passou
 	match fase:
 		Fase.CALMO, Fase.DESCONFIA:
 			_notar(passou, longe, ouviu, como)
@@ -150,7 +153,7 @@ func _encarar(passou: float, longe: float, anda: Vector3, como: Dictionary) -> v
 		raiva += passou / (pavio * 0.6)
 	elif vem < -PASSO:
 		raiva -= passou * 0.7
-	elif longe < como["tolera"]:
+	elif longe < como["tolera"] and (_veio > CHEGOU or como["insiste"] > 0):
 		raiva += passou / (pavio * lerpf(0.6, 1.0, longe / como["tolera"]))
 	elif como["insiste"] > 0 and vem > -PASSO:
 		raiva += passou / como["insiste"]
