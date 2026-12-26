@@ -2,7 +2,7 @@ extends RefCounted
 class_name Mira
 
 var mundo: Mundo
-var teto := INF  # peça da casa daqui pra cima não conta: está escondida (ver Casario)
+var teto := INF  # peça da casa e bloco de obra daqui pra cima não contam: estão escondidos (ver Casario e VisaoMundo.cortar)
 
 # {} ou {bloco, normal, objeto}. Objeto que não é peça da casa vem com normal ZERO. Bloco que não enche a célula traz também a `caixa` dele. Anda célula por célula e para na primeira coisa que encontrar.
 func raio(origem: Vector3, dir: Vector3, alcance: float) -> Dictionary:
@@ -29,7 +29,10 @@ func raio(origem: Vector3, dir: Vector3, alcance: float) -> Dictionary:
 			var ponto: Variant = objeto.caixa().intersects_ray(origem, dir)
 			if ponto != null and origem.distance_to(ponto) <= alcance:
 				return {"bloco": celula, "normal": Vector3i.ZERO, "objeto": objeto}
-		if mundo.bloco(celula) >= Formas.DE:
+		var escondido := celula.y >= teto and Formas.de_obra(mundo.bloco(celula))
+		if escondido:
+			pass
+		elif mundo.bloco(celula) >= Formas.DE:
 			var forma := _na_forma(celula, origem, dir, alcance)
 			if not forma.is_empty():
 				return forma

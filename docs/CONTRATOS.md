@@ -165,6 +165,7 @@ Cada um tem a sua fila `PertoPrimeiro` (`mundo/perto_primeiro.gd`): monta até o
     montado() -> bool          # já está tudo que dá pra ver daqui?
     terminar()                 # monta tudo e não solta mais nada (teste e foto)
     terminar_perto()           # o que está a menos de `PertoPrimeiro.PERTO`, na hora
+    VisaoMundo.cortar(y)       # visão de cima, dentro de casa: a obra daqui pra cima não se desenha; INF = fecha. Segue `Casario.teto`
 A malha do chão é calculada fora da linha principal (`MalhaChunk.faces`, que só faz conta). Bloco mexido refaz na hora, como antes.
 `Objetos` guarda do que saiu da cena a vida e a hora da fruta. Quem precisa saber se tem árvore num lugar longe pergunta `Objetos.copa_em`, `Mundo.tem_coisa` ou `barra_mesmo_longe`, nunca `ocupados`.
 `MapaDaLuz` (`mundo/mapa_da_luz.gd`, em `VisaoMundo.luz`): as texturas por coluna que os shaders leem (altura, água, cor da grama, correnteza), de 512 x 512, que dão a volta. O 512 está também nos shaders do chão, da água, da relva e da luz; tem que passar do dobro do que se monta. `MarLiso` (`mundo/mar_liso.gd`): o mar sem `Trecho`, num desenho só.

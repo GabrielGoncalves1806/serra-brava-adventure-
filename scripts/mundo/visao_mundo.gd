@@ -32,6 +32,9 @@ var _ate := INF                  # m; INF = monta tudo e não solta nada
 var _paralelo := DisplayServer.get_name() != "headless"
 var _de_sobra: Array[Vector2i] = []
 var _aqui := PertoPrimeiro.NENHUM
+var corte := INF                 # visão de cima, com o boneco dentro de casa: daqui pra cima a obra não se desenha
+var _cortados: Array[Vector3i] = []  # os pedaços em volta dele que estão assim
+var _por_cortar: Array[Vector3i] = []  # e os que faltam mudar: um por quadro
 
 func montar(semente: int = 12345, tudo := true) -> void:
 	mundo = Mundo.new()
@@ -111,7 +114,35 @@ func _onde() -> Vector2i:
 	var p := PertoPrimeiro.de_onde()[0]
 	return Mundo.pedaco(floori(p.x), floori(p.y))
 
+# Abre a casa em que ele está, ou fecha de volta.
+func cortar(y: float) -> void:
+	var onde := _onde()
+	var perto: Array[Vector3i] = []
+	if y != INF:
+		for x in [0, -1, 1]:
+			for z in [0, -1, 1]:
+				perto.append(Vector3i(onde.x + x, 0, onde.y + z))
+	if y == corte and perto == _cortados:
+		return
+	for c: Vector3i in _cortados + perto:
+		if _chao.has(c) and not _por_cortar.has(c) and (y != corte or not _cortados.has(c) or not perto.has(c)):
+			_por_cortar.append(c)
+	corte = y
+	_cortados = perto
+
+func _janela(c: Vector3i) -> PackedByteArray:
+	var blocos := MalhaChunk.janela(mundo, c)
+	if corte != INF and _cortados.has(c):
+		for i in range(int(corte) * MalhaChunk.CAMADA, blocos.size()):
+			if Formas.de_obra(blocos[i]):
+				blocos[i] = Mundo.Bloco.AR
+	return blocos
+
 func _process(_dt: float) -> void:
+	if Jogo.construcao != null:
+		cortar(Jogo.construcao.casario.teto)
+	if not _por_cortar.is_empty():
+		_sujos[_por_cortar.pop_front()] = true
 	for c: Vector3i in _sujos:
 		_refazer(c)
 		_molhados.erase(c)
@@ -141,7 +172,7 @@ func _semear() -> bool:
 	if c == PertoPrimeiro.NENHUM:
 		return false
 	var onde := Vector3i(c.x, 0, c.y)
-	var blocos := MalhaChunk.janela(mundo, onde)
+	var blocos := _janela(onde)
 	var tetos := luz.por(c)
 	var conta := {"tetos": tetos, "funda": Malha.new(), "velha": false}
 	conta["tarefa"] = WorkerThreadPool.add_task(func() -> void: conta["malha"] = MalhaChunk.faces(blocos, onde, tetos, conta["funda"]))
@@ -198,7 +229,7 @@ func _ao_molhar(p: Vector3i) -> void:
 func _refazer(c: Vector3i) -> void:
 	var tetos := luz.tetos_de(Vector2i(c.x, c.z)) if _chao.has(c) else luz.por(Vector2i(c.x, c.z))  # depois de montado, luz.mexeu() já cuida
 	var funda := Malha.new()
-	_mostrar(c, MalhaChunk.faces(MalhaChunk.janela(mundo, c), c, tetos, funda), funda, tetos)
+	_mostrar(c, MalhaChunk.faces(_janela(c), c, tetos, funda), funda, tetos)
 
 func _mostrar(c: Vector3i, malha: Malha, funda: Malha, tetos: PackedByteArray) -> void:
 	_fila.falta.erase(Vector2i(c.x, c.z))

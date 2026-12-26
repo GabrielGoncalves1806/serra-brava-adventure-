@@ -110,7 +110,11 @@ func _recuo() -> float:
 	var d := 0.5
 	while mundo != null and d < _longe():
 		var onde := position + tras * (d + 0.4)
-		if mundo.solido(Vector3i(onde.floor())) if modo == Modo.CIMA else mundo.cheio(onde):  # de cima a casa se abre, em vez de empurrar a câmera
+		if _rocha(onde) if modo == Modo.CIMA else mundo.cheio(onde):  # de cima a casa se abre, em vez de empurrar a câmera
 			return d
 		d += 0.25
 	return _longe()
+
+func _rocha(onde: Vector3) -> bool:
+	var c := Vector3i(onde.floor())
+	return mundo.solido(c) and not Formas.de_obra(mundo.bloco(c))
