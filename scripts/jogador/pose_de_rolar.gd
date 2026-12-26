@@ -81,7 +81,7 @@ func _mais_baixo(b: Boneco) -> float:
 			pai = pai.get_parent()
 		for elo in cadeia:
 			onde *= elo.transform
-		var caixa := (no.get_child(0) as MeshInstance3D).get_aabb()
+		var caixa: AABB = b.caixas[no]
 		for k in 8:
 			y = minf(y, (onde * caixa.get_endpoint(k)).y)
 	return y

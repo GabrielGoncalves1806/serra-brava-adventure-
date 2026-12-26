@@ -43,7 +43,9 @@ var barco: Barco                  # o em que está sentado, ou null
 var deitado := false              # na cama, com as pernas embaixo da coberta
 var _com_casaco := false
 var _levanta := false             # estava deitado até o último quadro
-var _caras: Array = []            # a cabeça de olho aberto e a de olho fechado, que só vira malha quando precisa
+var vestes: Vestuario             # a armadura, e as malhas do corpo com ela e sem ela
+var caixas := {}                  # junta -> o tamanho do corpo ali, sem o que ele veste
+var _partes := {}                 # junta -> as caixas dela
 
 func montar() -> void:
 	corpo = _junta(self, 0, 0)
@@ -60,7 +62,7 @@ func montar() -> void:
 		aberto.append_array([[.075, .048, .012, k * .08, .19, .162, "#f2ece2"], [.036, .048, .012, k * .072, .19, .169, "#2a1c14"]])
 		fechado.append_array([[.08, .05, .012, k * .08, .192, .162, SOMBRA], [.08, .014, .012, k * .08, .172, .166, "#3a2418"]])
 	cabeca = _junta(tronco, 0, .64, rosto + aberto)
-	_caras = [(cabeca.get_child(0) as MeshInstance3D).mesh, rosto + fechado]
+	_partes[cabeca] = rosto
 	for k: int in [1, -1]:  # a frente é +Z, então a esquerda dele é +X
 		bracos.append(_junta(tronco, k * .285, .52, [[.14, .31, .16, 0, -.13, 0, CAMISA], [.155, .055, .175, 0, -.275, 0, CAMISA2]]))
 		cotovelos.append(_junta(bracos[-1], 0, -.3, [[.11, .27, .125, 0, -.13, 0, PELE], [.12, .11, .135, 0, -.32, .005, SOMBRA]]))
@@ -74,6 +76,7 @@ func montar() -> void:
 	mao = _maos[1]
 	na_esquerda = _maos[0].get_child(0)
 	ferramenta = mao.get_child(0)
+	vestes = Vestuario.new(self, _partes, [aberto, fechado])
 	_costurar()
 
 const PELO := "#8a5a38"
@@ -99,7 +102,7 @@ func _peca(partes: Array) -> MeshInstance3D:
 
 func agasalhar(sim: bool) -> void:
 	_com_casaco = sim
-	cinto.pendurar(sim)
+	cinto.pendurar(sim, vestes.id)
 	agasalho.visible = sim
 	for m in _mangas:
 		m.visible = sim
@@ -107,11 +110,11 @@ func agasalhar(sim: bool) -> void:
 # O que aparece no corpo além do casaco (Inventario.veste): {lugar: id}.
 func vestir(veste: Dictionary) -> void:
 	cinto.por(veste.get("cintura", &""))
+	vestes.por(veste.get("armadura", &""))
+	cinto.pendurar(_com_casaco, vestes.id)
 
 func fechar_olhos(sim: bool) -> void:
-	if sim and _caras[1] is Array:
-		_caras[1] = Malha.voxels(_caras[1])
-	(cabeca.get_child(0) as MeshInstance3D).mesh = _caras[int(sim)]
+	vestes.fechar_olhos(sim)
 
 # golpe: 1 no começo, 0 quando terminou.
 func animar(dt: float, andando: bool, correndo: bool, golpe: float, no_ar := false) -> void:
@@ -178,6 +181,7 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, no_ar := fal
 		PoseDeDormir.vestir(self)
 	if barco != null:
 		PoseDeRemar.vestir(self, barco)
+	vestes.seguir()
 	if not deitado:
 		cinto.balancar(dt, _passo, _anda, (corpo.basis * tronco.basis).inverse() * Vector3.DOWN, cambalhota.encolhe if cambalhota.ativa() else 0.0, tronco.transform.affine_inverse() * pernas[0].transform)
 
@@ -248,5 +252,7 @@ func _junta(pai: Node3D, x: float, y: float, partes := []) -> Node3D:
 		var m := MeshInstance3D.new()
 		m.mesh = Malha.voxels(partes)
 		no.add_child(m)
+		_partes[no] = partes
+		caixas[no] = m.mesh.get_aabb()
 	pai.add_child(no)
 	return no

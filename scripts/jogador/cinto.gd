@@ -4,6 +4,7 @@ class_name Cinto
 
 const LUGAR := Vector3(.232, .07, .15)   # no tronco: o passador, na frente da perna e por dentro da mão
 const COM_CASACO := Vector3(.232, .05, .205)
+const COM_ARMADURA := Vector3(.25, .05, .25)
 const TAMANHO := .46
 const ALCA := .485            # altura da alça no modelo
 const TIRA := .035            # m de couro entre o passador e a alça
@@ -45,8 +46,8 @@ func acender(sim: bool) -> void:
 	if _coisa.mesh != null:
 		_coisa.set_surface_override_material(_coisa.mesh.get_surface_count() - 1, null if sim else Malha.material_polido())
 
-func pendurar(por_cima_do_casaco: bool) -> void:
-	transform = Transform3D(Basis(), COM_CASACO if por_cima_do_casaco else LUGAR)
+func pendurar(casaco: bool, armadura: StringName = &"") -> void:
+	transform = Transform3D(Basis(), COM_ARMADURA if armadura != &"" else COM_CASACO if casaco else LUGAR)
 	_coisa.position.y = -TIRA - ALCA * TAMANHO
 	_couro.visible = true
 

@@ -14,6 +14,7 @@ static func vestir(b: Boneco) -> void:
 	b.tronco.rotation = Vector3.ZERO
 	b.cabeca.rotation = Vector3(0.22, 0, 0)
 	b.cabeca.position.z = TRAVESSEIRO
+	b.vestes.tirar(true)
 	b.fechar_olhos(true)
 	for i in 2:
 		b.bracos[i].rotation = Vector3(0, 0, 0.03 if i == 0 else -0.03)
@@ -27,6 +28,7 @@ static func vestir(b: Boneco) -> void:
 static func tirar(b: Boneco, agasalhado: bool) -> void:
 	b.corpo.transform = Transform3D.IDENTITY
 	b.cabeca.position.z = 0.0
+	b.vestes.tirar(false)
 	b.fechar_olhos(false)
 	for perna in b.pernas:
 		perna.visible = true

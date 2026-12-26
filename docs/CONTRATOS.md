@@ -415,6 +415,18 @@ Embaixo da terra: `Atencao` não ouve quem está a 4 m ou mais de altura, e bich
 A luz que se carrega é uma só (`Jogador._tocha`), sem sombra: lampião na mão, senão tocha na mão, senão o da cintura, se estiver aceso. Alcance: `Fogo.ALCANCE` na mão, `Fogo.NA_CINTURA` na cintura; a cor é `Fogo.FRIA`. Luz carregada não impede goblin de nascer: só a que se deixa na sala.
 `Cinto` pendura o desenho no quadril esquerdo: balança a prumo, a coxa empurra ele pra fora, e rolando ele se encolhe junto dela. `pousar(onde)` põe em pé fora do corpo (na cama).
 
+## Vestuario (`jogador/vestuario.gd`, RefCounted), em `Boneco.vestes`: a armadura no corpo; `tests/test_vestuario.gd` segura
+    var id: StringName                       # a que ele veste; &"" = nenhuma. Quem troca é `Boneco.vestir`
+    static func pecas(item: StringName) -> Dictionary   # {junta: {malha, pivo}} do que ela põe, sem o corpo
+    func tirar(sim: bool) -> void            # na cama ela sai do corpo, e volta
+    func seguir() -> void                    # depois da pose pronta: a ombreira vai atrás do braço
+O item `armadura_x` se veste com `assets/modelos/veste_x.glb`: um grupo por junta (`tronco`, `cabeca`, `ombreira_e/d`, `ante_e/d`, `coxa_e/d`, `canela_e/d`), na medida do `Boneco`. Cada um vira uma malha só com o pedaço do corpo que cobre; só as ombreiras são desenho a mais. `armadura_x.glb` é o item: elmo e peito num manequim.
+Armadura nova: a linha em `data/itens.json` (`armor`, `tier`, `defende`), a receita, os dois GLB e o ícone; a ficha, o slot e o save vêm sozinhos.
+- Elmo fechado atrás e dos lados: o cabelo some com ela, e o teste olha dali. O que se reconhece de longe mora na cabeça e nos ombros, que a mochila tapa as costas; ela recua `RECUO`.
+- O que cobre a perna vai em `coxa`, nunca no `tronco`: saia presa no tronco a coxa fura. Espinho vai em `ombreira`, que segue só `SEGUE` do braço, ou nas costas do antebraço: do lado de fora ele fura o escudo.
+- O tronco passa por cima do casaco (0,25 de meia largura, 0,17 de meia grossura), e o lampião pendura em `Cinto.COM_ARMADURA`.
+- Metal que brilha (rugosidade abaixo de 0,6) é um desenho a mais na junta: só na cabeça, no tronco e na ombreira.
+
 ## Pessoa (`jogador/pessoa.gd`) e Pedidos (`nucleo/pedidos.gd`)
 `Pessoa` é todo boneco de gente: `nome`, `corpo`, `boneco`, `status`, `ocupa(p)`, `ferir(dano)`, `intocavel()` (rolando, `ferir` não tira nada), `receber(golpe, de)` (§Escudo: é por aqui que golpe de bicho chega). `barulho()`: de quantos metros um bicho ouve o que ela faz com as mãos. `Jogador extends Pessoa`: câmera, tecla, mira e mochila.
     static func aplicar(pedido: Dictionary, executar: Callable) -> String   # "" ou o motivo; recusado não executa

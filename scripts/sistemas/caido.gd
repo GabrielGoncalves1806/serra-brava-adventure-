@@ -52,6 +52,7 @@ func _deitar() -> void:
 	b.joelhos[0].rotation = Vector3(0.45, 0, 0)
 	b.pernas[1].rotation = Vector3(-0.8, 0, 0.3)
 	b.joelhos[1].rotation = Vector3(1.25, 0, 0)
+	b.vestes.seguir()
 
 func _process(dt: float) -> void:
 	var longe := Fauna._distancia(position, Jogo.jogador.corpo.position) if is_instance_valid(Jogo.jogador) else 0.0
