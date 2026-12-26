@@ -21,7 +21,7 @@ Um arquivo por partida em `user://partidas/`: `{"versao":2,"mapa":1280,"nome":s,
 `partidas()`: `{caminho, nome, dia, quando, serve}`, da última jogada pra mais velha; `serve = false` = quebrada ou de outra versão. Listar nunca mexe em arquivo.
 Quem monta a partida é `nucleo/principal.gd`. Teste usa arquivo próprio, nunca o save de verdade.
 Grava em `save.tmp` e renomeia. Versão desconhecida: não sobrescreve.
-`versao` é 2 enquanto tudo está na ilha de casa, e aí o jogo de antes do mundo maior ainda abre; vira 3 quando algo sai dela (bloco, construção, item, muda, gente). Os dois abrem igual aqui. Sistema novo que guarda lugar no mundo entra em `Salvar._saiu_de_casa`.
+`versao` é 2 enquanto tudo está na ilha de casa, e aí o jogo de antes do mundo maior ainda abre; vira 3 quando algo sai dela (bloco, construção, item, muda, gente). Os dois abrem igual aqui. Sistema novo que guarda lugar no mundo entra em `Salvar.fora_de_casa`: é dali que sai a versão e que ilhas levantar antes de abrir.
 Cópias, só no APK (que tem carimbo de versão): `<nome>.antes`, trocada a cada versão nova, e `<nome>.mapa_pequeno`, a partida de antes do mundo maior, que ninguém mais troca.
 
 ## Opcoes (`nucleo/opcoes.gd`, tudo estático)
@@ -86,15 +86,41 @@ O mundo tem 1280 x 1280, com a ilha de casa no meio. **Ela vai de 0 a 255 em x e
 Save: só os blocos diferentes do gerado, e a `corrente`. Pôr bloco com `definir_bloco` apaga a força; `AGUA` posta assim é fonte.
 
 ## Trecho (`mundo/trecho.gd`) e Arredores (`mundo/arredores.gd`, em `Mundo.fora`): o mundo fora da ilha de casa
-Onde não tem `Trecho` é mar igual, calculado na hora: não ocupa memória. Quem cava ou constrói no mar cria sozinho um de 16 x 16.
+Onde não tem `Trecho` é mar igual, calculado na hora (`Arredores.do_mar`, com o fundo de `Ilhas.fundura`): não ocupa memória. Quem cava ou constrói no mar cria sozinho um de 16 x 16.
     Trecho.new(origem: Vector2i, lado: Vector2i)   # o canto e o tamanho, em blocos, múltiplos de 16
     blocos (x + z * lado.x + y * lado.x * lado.y), topo e bioma (x + z * lado.x), contados da origem; rio, em coordenada do mundo
-**Pra acrescentar uma ilha:**
-1. `Gerador.terras(semente)` devolve um `Trecho` por ilha, dentro de `DE` e `ATE`, sem encostar em outro. O de casa não entra. Deixe uns 4 blocos de mar em toda a beirada: é nela que a água do trecho emenda com a placa do mar.
-2. `Gerador.objetos(semente, ...)` junta na mesma lista as árvores, pedras e veios dela, com `pos` no mundo. Cada célula, um só.
-3. O resto (chão, água, mato, mapa, luz, save, montar e soltar) já funciona: `tests/test_mundo_maior.gd` põe uma ilha de mentira em coordenada negativa.
-O que só olha a ilha de casa, por ler `Terreno.da(semente)`: `Cavernas`, `Grutas`, `Filoes`, `Ruinas`, baús (`Principal`), `Covil` e `Tocas`. Quem quiser isso noutra ilha tem que somar a origem.
+**Pra acrescentar uma ilha**, ver §Ilhas. Deixe mar fundo em toda a beirada do quadrado dela: é ali que a água do trecho emenda com a placa do mar.
+O que só olha a ilha de casa, por ler `Terreno.da(semente)`: baús das ruínas de lá (`Principal`), `Covil`. `Grutas` e `Tocas` somam as das outras ilhas quando elas chegam.
 O `Mundo` mexe nos blocos do `Trecho`: se o gerador guardar a ilha pra depois, entregue uma cópia.
+
+## Ilhas (`mundo/ilhas.gd`), Ilha (`mundo/ilha.gd`), Arquipelago (`mundo/arquipelago.gd`, em `Jogo.arquipelago`) e Horizonte (`mundo/horizonte.gd`)
+`Ilhas` (tudo estático) é o mapa do mundo:
+    static func lista(semente: int) -> Array[Dictionary]   # as outras, sem a de casa: {id, nome, centro, raio, origem, lado, giro}
+    static func em(p: Vector3) -> Dictionary               # a ilha em que p está, contando o mar em volta dela; {} = mar aberto
+    static func mora(quem: String, p: Vector3) -> int      # quantos deste inimigo cabem aqui; 0 = não mora
+    static func bichos(p: Vector3, bioma: int) -> Array    # os mansos daqui; [] = os de sempre do bioma
+    static func ate(ilha: Dictionary, p: Vector3) -> float # m de p até a praia dela
+    static func pra_que_lado(de: Vector3, ate_la: Vector3) -> String
+    static func fundura(x: int, z: int) -> int             # blocos de água em volta da ilha de casa
+**Inimigo que mora numa ilha:** uma linha em `Ilhas.MORAM`, e quem faz ele nascer pergunta `Ilhas.mora("nome", onde)`.
+**Ilha nova:** uma linha em `FORMAS` (o `lado` é múltiplo de 16; `tests/test_ilhas.gd` cobra que não encoste em nada), outra em `MORAM`, os passos do ruído em `Ilha.PASSOS` e a forma dela numa função de coluna, em `Ilha._coluna`. O resto (mapa, luz, save, silhueta, barco) já funciona.
+`Ilha.new(info, semente).levantar()` só faz conta e roda fora da linha principal: não pode tocar em `Jogo`, `Mundo` nem em cena. Dá `trecho`, `objetos`, `baus`, `rio`, `janelas` (as cavernas: `{cavernas, de, semente, enfeites}`, com o plano num quadrado de 256 que começa em `de`), `mirante` e
+    terreiros: Array[Dictionary]   # {pos: Vector3i, onde se pisa no meio, raio (chão plano), rocha (raio sem nenhuma caverna embaixo), bioma}: o lugar guardado pra uma ruína grande. São dois na Terra Grande
+`Arquipelago` levanta cada ilha só quando alguém chega perto do mar pro lado dela, ou antes de abrir a partida que tem alguma coisa lá (`preparar`, chamado pelo `Salvar`):
+    signal chegou(ilha: Ilha)
+    var prontas: Dictionary                  # id -> Ilha
+    func garantir(id: String) -> void        # agora, na hora (teste e foto)
+Save: ilhas visitadas e as que já ganharam os baús. O baú é posto uma vez só, também em partida antiga.
+`Horizonte`: a silhueta de cada ilha além de onde a neblina fecha, uma malha por ilha, sem sombra. A de casa só aparece pra quem saiu dela.
+
+## Barco (`sistemas/barco.gd`, Node3D) e Barcos (`sistemas/barcos.gd`, em `Jogo.barcos`)
+    Barcos: lista: Array[Barco]; por(onde: Vector2, giro: float) -> Barco; perto(quem: Pessoa) -> Barco; lancar(quem: Jogador) -> String   # "" ou o motivo
+    static func Barco.cabe(mundo: Mundo, p: Vector2) -> bool   # água na altura do mar, sem encostar em nada
+    Barco: piloto: Jogador; giro; anda (m/s); remar(pra: Vector3, dt); onde_descer() -> Variant   # Vector3, ou null: só tem água funda em volta
+    Jogador: barco: Barco; embarcar(em: Barco); desembarcar(onde: Vector3)
+Remar é o mesmo comando de andar. A bordo não se bate, não se coloca nem se rola. O desenho é do `Estaleiro` (`mundo/estaleiro.gd`), a pose do boneco é `PoseDeRemar`.
+Save: `{lista: [[x, z, giro]], a_bordo}`.
+`Nado` (`jogador/nado.gd`, estático): em `Mundo.mar_aberto(p)` (fora das ilhas, água de 3 blocos ou mais) se boia, nadar é lento e gasta fôlego, e sem fôlego se afoga.
 
 ## O que se monta em volta de quem joga (`VisaoMundo`, `Objetos`, `Relva`, `Grutas`)
 Cada um tem a sua fila `PertoPrimeiro` (`mundo/perto_primeiro.gd`): monta até onde a qualidade deixa ver mais `ALEM`, do mais perto pro mais longe, e solta o que passou de mais `SOBRA`. O bloco, a construção, a muda, a fábrica e o bicho não dependem disso.
@@ -127,7 +153,7 @@ Enche o buraco fechado na ponta da calha com água. Não salva nada: o lago est�
 
 ## Gerador (`mundo/gerador.gd`)
     static func gerar(semente: int) -> PackedByteArray        # a ilha de casa; índice = Mundo.indice(p)
-    static func terras(semente: int) -> Array[Trecho]         # as outras; hoje nenhuma
+    static func terras(semente: int) -> Array[Trecho]         # as outras, todas de uma vez (teste); jogando, é o Arquipelago
     static func objetos(semente: int, blocos: PackedByteArray) -> Array[Dictionary]  # {tipo, pos: Vector3i}
     static func rio(semente: int) -> Dictionary               # Vector2i(x, z) -> Vector2i da correnteza (ZERO = nascente)
 Mesma semente = mesmo resultado. Proibido `randi()` global.
