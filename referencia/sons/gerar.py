@@ -232,6 +232,63 @@ def coelho(v):
 def cervo(v):
     return rouco(.5, [330, 410, 350, 290], [(620, 150, 1), (1250, 250, .6), (2400, 500, .2)], .12) * (1 + .35 * np.sin(2 * np.pi * 21 * tempo(.5)))
 
+# ---------- o ogro ----------
+def gutural(s, tom, faixas, sopro, aperta=2.0):
+    """O dobro do tamanho de um lobo: garganta grossa com o peito vibrando uma oitava abaixo."""
+    x = rouco(s, tom, faixas, sopro) + .55 * rouco(s, [f / 2 for f in tom], [(95, 45, 1), (210, 80, .5)], .1)
+    return np.tanh(aperta * x / np.abs(x).max())
+
+def ogro(v):
+    """Levou uma: um 'hunf' curto."""
+    k = [1, .88][v]
+    return borda(gutural(.42, [92 * k, 118 * k, 70 * k], [(330, 110, 1), (720, 200, .55), (1600, 400, .15)], .2) * cai(.42, .16), .008, .1)
+
+def resmunga(v):
+    """Encarando: resmungo comprido, com as sílabas de quem fala sozinho."""
+    s = [1.5, 1.35][v]
+    fala = .55 + .45 * np.sin(2 * np.pi * [3.1, 3.6][v] * tempo(s)) ** 2
+    x = gutural(s, [[58, 72, 60, 80, 56], [64, 58, 76, 62, 50]][v], [(260, 90, 1), (560, 160, .6), (1100, 300, .2)], .18, 1.6)
+    return borda(x * fala * np.interp(tempo(s), [0, .1, s - .3, s], [0, 1, .8, 0]), .03, .2)
+
+def ergue(v):
+    """O aviso da porretada: puxa o ar e o rugido sobe com o porrete."""
+    s = 1.05
+    cresce = np.interp(tempo(s), [0, .15, .8, .95, s], [0, .4, 1, .9, 0])
+    return borda(gutural(s, [52, 60, 78, 104, 126], [(300, 110, 1), (680, 200, .7), (1500, 400, .25)], .22) * cresce + .12 * ruido(s, 500, 2600) * cresce, .02, .08)
+
+def gira(v):
+    """O aviso da varrida: 'hrrm' grave que desce, e o porrete arrastando na terra."""
+    s = .9
+    voz = gutural(s, [112, 90, 70, 58], [(240, 90, 1), (520, 160, .5)], .18) * np.interp(tempo(s), [0, .06, .6, s], [0, 1, .7, 0])
+    return soma(s, (voz, 0, .8), (graos(.7, 50, 350, 2600, .008), .1, .7), (ruido(.7, 200, 1200) * np.hanning(int(.7 * TAXA)), .1, .25))
+
+def dispara(v):
+    """O aviso da investida: duas bufadas e o pé raspando."""
+    sopro = lambda s: ruido(s, 160, 1900) * np.interp(tempo(s), [0, .04, s], [0, 1, 0]) ** 1.4
+    ronco = gutural(.32, [60, 78, 58], [(230, 90, 1), (540, 170, .5)], .3)
+    return soma(.95, (sopro(.3), 0, .9), (ronco, .02, .6), (sopro(.36), .42, 1), (ronco, .45, .8), (graos(.3, 26, 300, 2200, .009), .16, .5), (graos(.3, 26, 300, 2200, .009), .6, .5))
+
+def urro(v):
+    s = 1.35
+    forma = np.interp(tempo(s), [0, .12, .35, .95, s], [0, .6, 1, .8, 0])
+    voz = gutural(s, [88, 132, 150, 128, 84], [(420, 140, 1), (880, 240, .8), (1900, 500, .35)], .3, 2.6)
+    return borda(sala(voz * forma * (1 + .25 * np.sin(2 * np.pi * 23 * tempo(s))), .28, .35), .01, .4)
+
+def porretada(v):
+    """O chão leva: soco grave que balança, terra e pedra voando."""
+    grave = desliza(.9, [(0, 92), (.12, 48), (.9, 34)], (1, .3)) * cai(.9, .2)
+    return soma(1.2, (grave, 0, 1.2), (ruido(.4, 120, 1500) * cai(.4, .05), 0, 1), (golpe_madeira(2), 0, .5), (quebra_terra(0), .01, .6), (graos(1.0, 60, 500, 4200, .008), .05, .5))
+
+def passo_ogro(v):
+    k = [1, .9][v]
+    return soma(.45, (desliza(.35, [(0, 84 * k), (.1, 46 * k), (.35, 40 * k)]) * cai(.35, .07), 0, 1), (ruido(.2, 140, 1100) * cai(.2, .035), 0, .55), (graos(.35, 14, 600, 3200, .006), .03, .3))
+
+def ronco(v):
+    """Dormindo: puxa serrando, solta soprando."""
+    puxa = gutural(1.1, [44, 52, 60, 54], [(280, 90, 1), (760, 200, .45)], .35, 1.5) * np.interp(tempo(1.1), [0, .4, .95, 1.1], [0, .7, 1, 0])
+    solta = ruido(1.0, 200, 1300) * np.interp(tempo(1.0), [0, .2, 1.0], [0, .3, 0])
+    return borda(soma(2.5, (puxa, 0, .8), (solta, 1.35, .7)), .02, .2)
+
 # ---------- o que o jogador faz ----------
 def pegar(v):
     gota = lambda a, b: borda(desliza(.07, [(0, a), (.07, b)], (1, .2)) * cai(.07, .028))
@@ -353,7 +410,8 @@ def caverna(v):
     return x
 
 
-EFEITOS = {passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2, golpe_folha: 2, vento: 3, lamina: 2, rolar: 2,
+EFEITOS = {ogro: 2, resmunga: 2, ergue: 1, gira: 1, dispara: 1, urro: 1, porretada: 1, passo_ogro: 2, ronco: 1,
+    passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2, golpe_folha: 2, vento: 3, lamina: 2, rolar: 2,
     quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, quebra_folha: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, rosna: 2, ameaca: 2, ronca: 1, bufa: 2, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
     pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1}
 LACOS = [fogo, agua, noite, roda, serra, motor, caverna]

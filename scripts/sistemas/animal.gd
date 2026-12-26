@@ -31,6 +31,16 @@ const ESPECIES := {
 		"olho": {"ve": 12.0, "abre": 200.0, "ouve": 5.0, "tolera": 5.5, "pavio": 1.5, "larga": 22.0, "persegue": 45.0, "cansa": 40.0, "procura": 7.0, "insiste": 0.0, "cacador": true, "som": "ameaca",
 			"de_noite": {"ve": 14.0, "tolera": 8.0, "pavio": 1.1, "insiste": 5.0}},
 		"golpe": {"dano": 9.0, "de": 2.6, "avisa": .65, "bate": .18, "descansa": .6, "folga": .6, "alcance": 2.7, "largura": 1.0, "avanca": 1.9, "jeito": "bote", "som": "rosna"}},
+	# corpo = largura e altura do que bate em parede; pesado = não é empurrado; golpes, sequencia, furia e coleira: ver Ogro
+	"ogro": {"arisco": false, "passeio": 1.3, "corrida": 3.3, "carne": 4, "pele": 3, "solta": {"couro_ogro": 4, "muda_pinheiro": 1}, "caixa": Vector3(1.9, 3.0, 1.6), "corpo": Vector2(1.3, 2.9), "pulo": 0.0, "firme": true, "pesado": true,
+		"olho": {"ve": 15.0, "abre": 200.0, "ouve": 6.0, "alto": 2.3, "tolera": 9.0, "pavio": 2.0, "larga": 24.0, "persegue": 30.0, "cansa": 30.0, "procura": 5.0, "insiste": 0.0, "som": "resmunga"},
+		"golpes": {
+			"porretada": {"dano": 38.0, "de": 3.1, "avisa": 1.15, "trava": .32, "bate": .2, "descansa": 1.9, "folga": .3, "raio": 1.5, "longe": 2.5, "altura": 3.5, "vem": 2.4, "jeito": "porretada", "som": "ergue", "dor": "golpe_bicho"},
+			"varrida": {"dano": 26.0, "de": 3.3, "avisa": 1.0, "trava": .25, "bate": .3, "descansa": 1.1, "folga": .4, "alcance": 4.1, "miolo": 1.55, "arco": 230.0, "altura": 2.2, "vem": 1.2, "jeito": "varrida", "som": "gira", "dor": "golpe_bicho"},
+			"investida": {"dano": 22.0, "de": 11.0, "perto": 5.5, "a_cada": 8.0, "avisa": .95, "trava": .25, "bate": .6, "descansa": 1.3, "folga": .3, "alcance": 7.4, "largura": 2.0, "altura": 2.6, "vem": 1.2, "avanca": 6.4, "jeito": "investida", "som": "dispara", "dor": "golpe_bicho"}},
+		"sequencia": ["porretada", "porretada", "varrida"],
+		"furia": {"abaixo": .5, "avisa": .75, "descansa": .8, "corrida": 4.0},
+		"coleira": 22.0, "cura_s": 25.0},  # m de casa em que larga a briga; s pra sarar inteiro
 }
 
 var especie: String
@@ -82,21 +92,18 @@ func configurar(nova: String, onde: Vector3, da_fauna: Fauna, mundo: Mundo) -> v
 	vida = vida_cheia()
 	var caixa_dele: Vector3 = dados()["caixa"]
 	corpo.mundo = mundo
-	corpo.largura = minf(caixa_dele.x, 0.8)
-	corpo.altura = minf(caixa_dele.y, 1.8)
+	var inteiro: Vector2 = dados().get("corpo", Vector2(minf(caixa_dele.x, 0.8), minf(caixa_dele.y, 1.8)))
+	corpo.largura = inteiro.x
+	corpo.altura = inteiro.y
 	corpo.position = onde
 	corpo.top_level = true
 	add_child(corpo)
 	add_child(_modelo)
-	for nome: String in PARTES:
-		var peca: Dictionary = Modelos.partes(especie)[nome]
-		var m := MeshInstance3D.new()
-		m.mesh = peca["malha"]
-		m.position = peca["pivo"]
-		_modelo.add_child(m)
-		_partes[nome] = m
-	if dados().has("golpe"):
+	_montar_modelo()
+	if dados().has("golpe") or dados().has("golpes"):
 		_marca = MarcaDeGolpe.new(caixa_dele.y)
+		if caixa_dele.y > 2.0:  # nele é a pose que se lê de longe
+			_marca.maximo = 1.8
 		add_child(_marca)
 	if especie == "lobo":
 		_olhos = OlhosNoEscuro.new()
@@ -108,6 +115,19 @@ func configurar(nova: String, onde: Vector3, da_fauna: Fauna, mundo: Mundo) -> v
 	position = onde
 	_modelo.rotation.y = fauna.sorte.randf() * TAU
 	_pensa_em = fauna.sorte.randf() * 2.0
+
+func _montar_modelo() -> void:
+	for nome: String in PARTES:
+		_por_parte(nome, _modelo)
+
+func _por_parte(nome: String, pai: Node3D, pivo_do_pai := Vector3.ZERO) -> MeshInstance3D:
+	var peca: Dictionary = Modelos.partes(especie)[nome]
+	var m := MeshInstance3D.new()
+	m.mesh = peca["malha"]
+	m.position = peca["pivo"] - pivo_do_pai
+	pai.add_child(m)
+	_partes[nome] = m
+	return m
 
 func caixa() -> AABB:
 	var t: Vector3 = dados()["caixa"]
@@ -254,13 +274,14 @@ func assustar(de: Vector3, espalhar := true) -> void:
 # forca: 1, ou mais no golpe forte, que empurra mais longe. rende = false: quem matou comeu, não sobra nada.
 func apanhar(dano: float, de: Vector3, forca := 1.0, rende := true) -> void:
 	vida -= dano
-	_empurrao = EMPURRAO_S * forca
+	var pesado: bool = dados().get("pesado", false)
+	_empurrao = 0.0 if pesado else EMPURRAO_S * forca
 	_empurra_de = de
 	_treme = 0.25
-	_trava = 0.06 * forca
+	_trava = 0.0 if pesado else 0.06 * forca
 	_pisca = PISCA_S
 	_inclina = 1.0
-	_forca = forca
+	_forca = forca * (0.25 if pesado else 1.0)
 	if forca > 1.0 and not dados().get("firme", false):
 		ataque.interromper()
 	Lascas.do_objeto(get_parent(), especie, corpo.position + Vector3(0, dados()["caixa"].y * 0.6, 0), _longe_de(de), vida <= 0)
@@ -269,8 +290,10 @@ func apanhar(dano: float, de: Vector3, forca := 1.0, rende := true) -> void:
 		if rende:
 			Jogo.drops.soltar(&"carne", dados()["carne"], corpo.position + Vector3(0, 0.4, 0))
 			Jogo.drops.soltar(&"pele", dados()["pele"], corpo.position + Vector3(0.3, 0.4, 0.2))
+			for id: String in dados().get("solta", {}):
+				Jogo.drops.soltar(StringName(id), dados()["solta"][id], corpo.position + Vector3(fauna.sorte.randf_range(-0.8, 0.8), 0.5, fauna.sorte.randf_range(-0.8, 0.8)))
 		morreu.emit(self)
-		BichoCaindo.tombar(self, _modelo, _longe_de(de))
+		_cair(_longe_de(de))
 		queue_free()
 	elif dados()["arisco"]:
 		assustar(de)
@@ -278,6 +301,9 @@ func apanhar(dano: float, de: Vector3, forca := 1.0, rende := true) -> void:
 		_brabo = BRABEZA_S
 		atencao.ultimo = de
 		atencao.enfurecer()
+
+func _cair(pra: Vector3) -> void:
+	BichoCaindo.tombar(self, _modelo, pra)
 
 func _pastar() -> void:
 	estado = Estado.PASTA
@@ -292,6 +318,8 @@ func _ate(p: Vector3) -> Vector3:
 # Ninguém fica dentro de ninguém: quanto mais perto do outro, mais força pra sair.
 func _abrir_espaco() -> Vector3:
 	var sai := Vector3.ZERO
+	if dados().get("pesado", false):
+		return sai
 	for outro in fauna.bichos:
 		if outro == self or absf(outro.corpo.position.y - corpo.position.y) > corpo.altura:
 			continue
@@ -299,7 +327,7 @@ func _abrir_espaco() -> Vector3:
 		if d.length() < 0.01:  # nasceram no mesmo ponto: cada um pra um lado
 			var giro := float(fauna.bichos.find(self)) * 2.4
 			d = Vector3(cos(giro), 0, sin(giro)) * 0.01
-		sai += d.normalized() * maxf(0.0, 1.0 - d.length() / ESPACO)
+		sai += d.normalized() * maxf(0.0, 1.0 - d.length() / maxf(ESPACO, (corpo.largura + outro.corpo.largura) / 2.0 + 0.3))
 	return sai.limit_length() * ABRE
 
 func _longe_de(p: Vector3) -> Vector3:
@@ -333,6 +361,16 @@ func _process(dt: float) -> void:
 	var onde := _de.lerp(corpo.position, Engine.get_physics_interpolation_fraction())
 	position = Vector3(onde.x, lerpf(position.y, onde.y, 1.0 - exp(-14.0 * dt)), onde.z)
 	corpo.mundo.sombrear(_modelo, corpo.position)
+	_treme = maxf(0.0, _treme - dt)
+	_inclina = maxf(0.0, _inclina - dt / INCLINA_S)
+	_animar(dt)
+	if _marca != null:
+		_marca.passar(ataque)
+	if _olhos != null:
+		_olhos.passar(atencao)
+	_piscar(dt)
+
+func _animar(dt: float) -> void:
 	_passo += dt * lerpf(5.0, 17.0, _ritmo)
 	var abre := sin(_passo) * 0.75 * minf(1.0, _ritmo * 2.2)
 	for i in 4:
@@ -340,19 +378,12 @@ func _process(dt: float) -> void:
 	_modelo.position.y = absf(sin(_passo)) * dados()["pulo"] * _ritmo * 2.0
 	var baixa := 0.75 + 0.1 * sin(_passo * 0.8) if estado == Estado.PASTA else -0.08
 	_partes["cabeca"].rotation.x = lerpf(_partes["cabeca"].rotation.x, baixa, minf(1.0, dt * 4.0))
-	_treme = maxf(0.0, _treme - dt)
-	_inclina = maxf(0.0, _inclina - dt / INCLINA_S)
 	var tomba := _longe_de(_empurra_de).rotated(Vector3.UP, -_modelo.rotation.y) * sin(_inclina * PI) * 0.38 * _forca if _inclina > 0 else Vector3.ZERO
 	_modelo.rotation.x = tomba.z
 	_modelo.rotation.z = -tomba.x + sin(_treme * 60.0) * _treme * 0.4
 	_modelo.position.y += sin(_inclina * PI) * 0.12 * _forca
 	_pose.passar(ataque, _jeito_de_agora(), atencao.raiva if atencao != null else 0.0, _ritmo, dt)
 	_pose.vestir(_modelo, _partes)
-	if _marca != null:
-		_marca.passar(ataque)
-	if _olhos != null:
-		_olhos.passar(atencao)
-	_piscar(dt)
 
 func _piscar(dt: float) -> void:
 	if _pisca <= 0:

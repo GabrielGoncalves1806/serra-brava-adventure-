@@ -3,12 +3,16 @@ class_name Ataque
 # O golpe de um bicho: avisa, bate onde mirou e descansa de guarda aberta. É só daqui que sai dano em gente.
 # golpe, em Animal.ESPECIES: de = a que distância começa; avisa, bate, descansa e folga (até o próximo) em s;
 # jeito = a pose (PoseDeBicho); som = o do aviso; alcance em m; arco em graus (360 = em volta) ou largura em m (em linha); avanca = m que o corpo anda batendo.
+# dos grandes: raio e longe = um círculo de raio m, caindo a longe m na frente, no fim do golpe; miolo = m em volta dele em que não pega;
+# trava = s antes de bater em que a mira para; altura = m de diferença de chão; vem = m do chão de onde o golpe sai; dor = o som de quem leva.
 
 enum Fase { NADA, AVISA, BATE, DESCANSA }
 
 const TRAVA := 0.15       # s antes de bater em que a mira para de seguir
 const ALTURA := 1.5       # diferença de chão entre os dois
 const GENTE := 0.3        # meia largura de uma pessoa
+const CAI := 0.7          # em que pedaço do bater o golpe de círculo chega no chão
+const PASSA := 0.2        # e em que o de miolo pega todo mundo em volta
 const ENCOSTA := 0.4      # m entre o focinho e o meio da pessoa: batendo, não entra em ninguém
 
 var fase := Fase.NADA
@@ -33,7 +37,7 @@ func armado() -> bool:
 
 # Vai bater, e a mira não segue mais ninguém.
 func preso() -> bool:
-	return fase == Fase.AVISA and (1.0 - p) * golpe["avisa"] <= TRAVA
+	return fase == Fase.AVISA and (1.0 - p) * golpe["avisa"] <= golpe.get("trava", TRAVA)
 
 func pronto() -> bool:
 	return not ativo() and _folga <= 0
@@ -98,7 +102,7 @@ func _pegar() -> void:
 			continue
 		_ja.append(pessoa)
 		if not pessoa.intocavel():
-			Sons.tocar("mordida", _dono.corpo.position)
+			Sons.tocar(golpe.get("dor", "mordida"), _dono.corpo.position)
 			pessoa.ferir(golpe["dano"])
 			acertos += 1
 
@@ -106,14 +110,22 @@ func _pegar() -> void:
 func pega(pessoa: Pessoa) -> bool:
 	var falta := _plano(pessoa, _de)
 	var frente := falta.dot(rumo)
-	if absf(pessoa.corpo.position.y - _dono.corpo.position.y) > ALTURA or falta.length() > golpe["alcance"] * p + GENTE:
+	if absf(pessoa.corpo.position.y - _dono.corpo.position.y) > golpe.get("altura", ALTURA):
 		return false
-	if golpe.has("arco"):
+	if golpe.has("raio"):
+		if p < CAI or (falta - rumo * golpe["longe"]).length() > golpe["raio"] + GENTE:
+			return false
+	elif golpe.has("miolo"):
+		if p < PASSA or falta.length() > golpe["alcance"] + GENTE or falta.length() < golpe["miolo"] or rumo.angle_to(falta) > deg_to_rad(golpe["arco"]) / 2.0:
+			return false
+	elif falta.length() > golpe["alcance"] * p + GENTE:
+		return false
+	elif golpe.has("arco"):
 		if rumo.angle_to(falta) > deg_to_rad(golpe["arco"]) / 2.0:
 			return false
 	elif frente < 0 or (falta - rumo * frente).length() > golpe["largura"] / 2.0 + GENTE:
 		return false
-	return Golpe.livre(_dono.corpo.mundo, _de + Vector3.UP * 0.6, pessoa.corpo.position + Vector3.UP * 0.9)
+	return Golpe.livre(_dono.corpo.mundo, _de + Vector3.UP * golpe.get("vem", 0.6), pessoa.corpo.position + Vector3.UP * 0.9)
 
 # quem: Pessoa ou Animal
 func _na_frente(quem: Node3D, perto: float) -> bool:

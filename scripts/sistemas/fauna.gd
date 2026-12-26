@@ -32,7 +32,7 @@ func montar(mundo: Mundo) -> void:
 	_mundo = mundo
 
 func criar(especie: String, onde: Vector3) -> Animal:
-	var a: Animal = Lobo.new() if especie == "lobo" else Animal.new()
+	var a: Animal = Lobo.new() if especie == "lobo" else Ogro.new() if especie == "ogro" else Animal.new()
 	a.configurar(especie, onde, self, _mundo)
 	a.morreu.connect(_ao_morrer)
 	bichos.append(a)
@@ -43,6 +43,8 @@ func _physics_process(dt: float) -> void:
 	if Jogo.mais_perto(Vector3.ZERO) == null:
 		return
 	for a: Animal in bichos.duplicate():
+		if a is Ogro:  # quem cuida dele é o Covil
+			continue
 		var perto := Jogo.mais_perto(a.corpo.position)
 		if perto == null or _distancia(a.corpo.position, perto.corpo.position) > (LOBO_SOME_A if a is Lobo else SOME_A):
 			sumir(a)

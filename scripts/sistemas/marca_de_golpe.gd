@@ -7,6 +7,7 @@ const DE_PERTO := 3.2    # m da câmera em que tem o tamanho certo; mais longe, 
 const PRESA := Color("#fff6df")  # a mira travou: é agora
 
 static var _tintas: Array[StandardMaterial3D] = []
+var maximo := INF        # até quantas vezes cresce de longe
 var _pecas: Array[MeshInstance3D] = []
 
 func _init(altura: float) -> void:
@@ -42,5 +43,5 @@ func passar(ataque: Ataque) -> void:
 	for m in _pecas:
 		m.material_override = _tintas[1 if presa else 0]
 	var camera := get_viewport().get_camera_3d()
-	var longe := maxf(1.0, camera.global_position.distance_to(global_position) / DE_PERTO) if camera != null else 1.0
+	var longe := clampf(camera.global_position.distance_to(global_position) / DE_PERTO, 1.0, maximo) if camera != null else 1.0
 	scale = Vector3.ONE * longe * (1.45 if presa else smoothstep(0.0, 0.12, ataque.p) * (1.0 + 0.3 * sin(minf(1.0, ataque.p / 0.25) * PI)))

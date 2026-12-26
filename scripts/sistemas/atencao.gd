@@ -4,7 +4,7 @@ class_name Atencao
 # olho, em Animal.ESPECIES: ve = m à frente; abre = graus do que enxerga; ouve = m em volta, pra quem anda (correndo e batendo, mais);
 # tolera = m: encarando, quem passa daqui acaba o pavio; pavio = s até partir pra cima; larga = m em que desiste de quem fugiu;
 # persegue = m de onde a briga começou; cansa = s sem acertar ninguém; procura = s atrás de quem sumiu; insiste = s até ir em quem só ficou parado
-# (0 = nunca); cacador = quem corre dali vira presa; som = o da ameaça. de_noite = o que muda no escuro.
+# (0 = nunca); cacador = quem corre dali vira presa; alto = m do chão até o olho; som = o da ameaça. de_noite = o que muda no escuro.
 
 enum Fase { CALMO, DESCONFIA, ENCARA, BRAVO, PROCURA }
 
@@ -253,7 +253,7 @@ func _enxerga(pessoa: Pessoa, longe: float, como: Dictionary) -> bool:
 		return false
 	if fase < Fase.ENCARA and longe > 1.0 and _dono._frente().angle_to(_dono._ate(pessoa.corpo.position)) > deg_to_rad(como["abre"]) / 2.0:
 		return false
-	return ve_daqui(_dono.corpo.mundo, _dono.corpo.position + Vector3.UP * ALTO, pessoa.corpo.position + Vector3.UP * 1.4)
+	return ve_daqui(_dono.corpo.mundo, _dono.corpo.position + Vector3.UP * como.get("alto", ALTO), pessoa.corpo.position + Vector3.UP * 1.4)
 
 # Nada no meio: morro, parede, tronco, pedra e arbusto tapam.
 static func ve_daqui(mundo: Mundo, de: Vector3, ate: Vector3) -> bool:

@@ -41,6 +41,7 @@ const DE_OBJETO := {
 	"cervo": ["#a5764a", "#ecdcc0"],
 	"javali": ["#5d483c", "#352822"],
 	"lobo": ["#5b6270", "#a4abb6"],
+	"ogro": ["#9d5b43", "#c8926b", "#6a4c34"],
 }
 const DE_BLOCO := {
 	Mundo.Bloco.GRAMA: ["#6f9e4c", "#7a5232", "#5a3a22"],

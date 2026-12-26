@@ -21,7 +21,8 @@
     "coelho": 2,
     "cervo": 3,
     "javali": 7,
-    "lobo": 8
+    "lobo": 8,
+    "ogro": 200
   },
   "lobo_dano": 9,
   "lobo_intervalo_ataque_s": 1.3,

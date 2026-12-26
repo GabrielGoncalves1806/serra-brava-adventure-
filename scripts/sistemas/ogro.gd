@@ -1,0 +1,210 @@
+extends Animal
+class_name Ogro
+# O grandão da serra. Mora num lugar só, bate sempre na mesma ordem e avisa tudo no chão.
+# Na linha dele em ESPECIES: golpes = os três, com os campos de Ataque; sequencia = a ordem dos de perto; investida: perto = m em que ainda não
+# vem, a_cada = s; furia = abaixo de que parte da vida, e por quanto os tempos se multiplicam; coleira e cura_s.
+
+const URRO_S := 1.25
+const FURIA_S := 1.6
+const PERTO_DE_CASA := 5.0
+const TREME_ATE := 18.0    # m em que a câmera sente o peso dele
+const BRACOS := ["cabeca", "braco_d", "braco_e"]
+
+var golpe_atual := ""
+var furia := false
+var fogo := Vector3.INF    # pra onde se vira quando senta
+var voltando := false      # largou a briga: só para em casa
+var _vez := 0
+var _urro := 0.0
+var _investe_em := 0.0
+var _era := Atencao.Fase.CALMO
+var _passada := 0
+var _corpo_do_ogro := PoseDeOgro.new()
+var _chao: MarcaNoChao
+
+func _montar_modelo() -> void:
+	var pivo := func(nome: String) -> Vector3: return Modelos.partes(especie)[nome]["pivo"]
+	var tronco := _por_parte("corpo", _modelo)
+	for nome: String in BRACOS:
+		_por_parte(nome, tronco, pivo.call("corpo"))
+	for lado: String in ["_d", "_e"]:
+		_por_parte("ante" + lado, _partes["braco" + lado], pivo.call("braco" + lado))
+		_por_parte("canela" + lado, _por_parte("coxa" + lado, _modelo), pivo.call("coxa" + lado))
+	_por_parte("porrete", _partes["ante_d"], pivo.call("ante_d"))
+	_corpo_do_ogro.montar(_partes)
+	_chao = MarcaNoChao.new()
+	add_child(_chao)
+
+func urrando() -> bool:
+	return _urro > 0
+
+func dormindo() -> bool:
+	return jeito == "dorme"
+
+func repara() -> float:
+	return 0.3 if dormindo() else 0.7 if jeito != "" else 1.0
+
+func _decidir(dt: float) -> Vector3:
+	_urro -= dt
+	_investe_em -= dt
+	var longe := _ate(casa).length() if casa != Vector3.INF else 0.0
+	if voltando and longe < PERTO_DE_CASA:
+		voltando = false
+	if longe > dados()["coleira"] and atencao.fase >= Atencao.Fase.ENCARA:
+		_brabo = 0.0
+		atencao.desistir()
+	var quer: Variant = null if voltando else atencao.passo(dt)
+	_era = atencao.fase
+	if quer == null:
+		_sarar(dt)
+		return _passear()
+	jeito = ""
+	return quer
+
+func _urrar(quanto: float) -> void:
+	_urro = quanto
+	Sons.tocar("urro", corpo.position)
+	_tremer(1.6)
+
+func _sarar(dt: float) -> void:
+	vida = minf(vida_cheia(), vida + vida_cheia() * dt / dados()["cura_s"])
+	furia = furia and vida < vida_cheia() * dados()["furia"]["abaixo"]
+
+func sossegar(_de_quem: Vector3) -> void:
+	_avanca = false
+	jeito = ""
+	voltando = true
+	_pensa_em = 0.0
+
+func apanhar(dano: float, de: Vector3, forca := 1.0, rende := true) -> void:
+	super(dano, de, forca, rende)
+	if vida > 0 and not furia and vida < vida_cheia() * dados()["furia"]["abaixo"]:
+		furia = true
+		_urro = 0.0
+		if not ataque.ativo():
+			_urrar(FURIA_S)
+		else:
+			_urro = -1000.0  # termina o golpe, e urra depois
+
+# Bravo: urra, chega perto e bate na ordem de sempre. Quem se afasta leva a investida.
+func _investir() -> Vector3:
+	var pessoa := Jogo.mais_perto(corpo.position)
+	if pessoa == null:
+		return Vector3.ZERO
+	var falta := _ate(pessoa.corpo.position)
+	_encara = falta.normalized()
+	if _era != Atencao.Fase.BRAVO:  # começou agora
+		_era = Atencao.Fase.BRAVO
+		_vez = 0
+		_investe_em = 0.0
+		_urrar(URRO_S)
+	if _urro < -900.0:
+		_urrar(FURIA_S)
+	if _urro > 0 or not ataque.pronto():
+		return Vector3.ZERO
+	var golpes: Dictionary = dados()["golpes"]
+	var alcanca := absf(pessoa.corpo.position.y - corpo.position.y) < 3.0
+	var corre: Dictionary = golpes["investida"]
+	if alcanca and _investe_em <= 0 and falta.length() > corre["perto"] and falta.length() < corre["de"] and Golpe.livre(corpo.mundo, corpo.position + Vector3.UP * 1.2, pessoa.corpo.position + Vector3.UP * 1.2):
+		_investe_em = corre["a_cada"]
+		_bater("investida")
+		return Vector3.ZERO
+	var sequencia: Array = dados()["sequencia"]
+	var qual: String = sequencia[_vez % sequencia.size()]
+	if falta.length() < golpes[qual]["de"]:
+		if alcanca:
+			_vez += 1
+			_bater(qual)
+		return Vector3.ZERO
+	return falta.normalized() * (dados()["furia"]["corrida"] if furia else dados()["corrida"])
+
+func _bater(qual: String) -> void:
+	golpe_atual = qual
+	var golpe: Dictionary = dados()["golpes"][qual]
+	if furia:
+		golpe = golpe.duplicate()
+		for tempo: String in ["avisa", "descansa"]:
+			golpe[tempo] *= dados()["furia"][tempo]
+	ataque.comecar(golpe)
+	_chao.comecar(self)
+
+func _atacar(dt: float) -> Vector3:
+	var antes := ataque.fase
+	var quer := super(dt)
+	if antes == Ataque.Fase.BATE and ataque.fase == Ataque.Fase.DESCANSA:
+		_acertou_o_chao()
+	return quer
+
+# O fim do golpe: o porrete afunda, o corpo freia.
+func _acertou_o_chao() -> void:
+	if golpe_atual == "varrida":
+		return
+	var onde: Vector3 = corpo.position + ataque.rumo * (ataque.golpe["longe"] if golpe_atual == "porretada" else 1.0)
+	Sons.tocar("porretada" if golpe_atual == "porretada" else "passo_ogro", onde)
+	_tremer(4.5 if golpe_atual == "porretada" else 1.6)
+	var c := Vector3i(onde.floor())
+	var chao := corpo.mundo.bloco(c + Vector3i.DOWN)
+	for i in 3 if golpe_atual == "porretada" else 1:
+		var pra := ataque.rumo.rotated(Vector3.UP, (i - 1) * 2.1)
+		if chao != Mundo.Bloco.AR and chao != Mundo.Bloco.AGUA:
+			Lascas.do_bloco(corpo.mundo, chao, onde + pra * 0.4 + Vector3.UP * 0.2, pra + Vector3.UP * 0.6, true)
+		Lascas.poeira(corpo.mundo, chao, onde + pra * 0.6 + Vector3.UP * 0.1, pra)
+
+func _tremer(forca: float) -> void:
+	var quem := Jogo.jogador
+	if quem == null or quem.corpo == null or not is_inside_tree():
+		return
+	var longe := quem.corpo.position.distance_to(corpo.position)
+	if longe < TREME_ATE:
+		quem.golpe.tranco = maxf(quem.golpe.tranco, forca * (1.0 - longe / TREME_ATE))
+
+# Calmo: senta do lado do fogo, coça a barriga, dá umas voltas. De noite dorme.
+func _passear() -> Vector3:
+	if casa != Vector3.INF and _ate(casa).length() > quintal:
+		jeito = ""
+		return _ate(casa).normalized() * dados()["passeio"] * (2.0 if voltando else 1.0)
+	if voltando:
+		return _ate(casa).normalized() * dados()["passeio"] * 2.0
+	if _pensa_em <= 0:
+		var sorte := fauna.sorte
+		var dado := sorte.randf()
+		jeito = ""
+		if Relogio.e_noite() or dado < 0.45:
+			if casa != Vector3.INF and _ate(casa).length() > 0.7:
+				_ir_pra(casa)
+				_pensa_em = 8.0
+			else:
+				estado = Estado.ATENTO
+				jeito = "dorme" if Relogio.e_noite() else "senta"
+				_pensa_em = sorte.randf_range(14.0, 30.0)
+		elif dado < 0.65:
+			estado = Estado.ATENTO
+			jeito = "coca"
+			_pensa_em = sorte.randf_range(3.5, 6.0)
+		else:
+			var giro := sorte.randf() * TAU
+			_ir_pra((casa if casa != Vector3.INF else corpo.position) + Vector3(cos(giro), 0, sin(giro)) * sorte.randf_range(2.5, 6.0))
+			_pensa_em = 7.0
+	if estado != Estado.ANDA:
+		if fogo != Vector3.INF and (jeito == "senta" or jeito == "dorme"):
+			_encara = _ate(fogo).normalized()
+		return Vector3.ZERO
+	var falta := _ate(_destino)
+	if falta.length() < 0.6:
+		estado = Estado.ATENTO
+		_pensa_em = minf(_pensa_em, 0.6)
+		return Vector3.ZERO
+	return falta.normalized() * dados()["passeio"]
+
+func _jeito_de_agora() -> String:
+	return "urro" if urrando() and vida > 0 else super()
+
+func _animar(dt: float) -> void:
+	_passo += dt * lerpf(2.6, 8.5, _ritmo)
+	if _ritmo > 0.12 and floori(_passo / PI) != _passada and is_inside_tree():
+		Sons.tocar("passo_ogro", corpo.position)
+		_tremer(0.5)
+	_passada = floori(_passo / PI)
+	_corpo_do_ogro.passar(ataque, _jeito_de_agora(), atencao.raiva, _ritmo, _passo, dt)
+	_corpo_do_ogro.vestir(_modelo, _inclina * _forca, _treme)
+	_chao.passar(ataque)
