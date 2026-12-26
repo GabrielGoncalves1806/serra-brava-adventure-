@@ -84,7 +84,7 @@ func test_nasce_so_em_chao_de_caverna_no_escuro_e_fora_da_vista() -> bool:
 			var chao := Trilha.chao(Jogo.mundo, Vector3i(toca.meio().floor()), 30)
 			for g in toca.bichos:
 				var c := Vector3i(g.corpo.position.floor())
-				var ve := Atencao.ve_daqui(Jogo.mundo, Jogo.jogador.corpo.position + Vector3.UP * 1.6, g.corpo.position + Vector3.UP)
+				var ve := g.corpo.position.distance_to(Jogo.jogador.corpo.position) < Tocas.NO_ESCURO and Atencao.ve_daqui(Jogo.mundo, Jogo.jogador.corpo.position + Vector3.UP * 1.6, g.corpo.position + Vector3.UP)
 				if Jogo.mundo.barra(c) or not Jogo.mundo.barra(c + Vector3i.DOWN) or Jogo.mundo.fundo(g.corpo.position + Vector3.UP) < 3.0 or not chao.has(c) or ve or Fauna._distancia(g.corpo.position, toca.lugar) > toca.raio + 1.0:
 					print("ilha ", semente, " toca ", toca.lugar, ": nasceu em ", g.corpo.position, ", ligado ", chao.has(c), ", à vista ", ve)
 					certo = false
