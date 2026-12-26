@@ -1226,9 +1226,10 @@ Não fazer: moeda, ponto, nível.
 Achado relendo a L84, antes de fechar o marco.
 Ler: CONTRATOS §Caminhos e Progressao, §Descobertas.
 Teste: `tests/test_quadro_e_recompensa.gd`
-Pode mexer: `scripts/sistemas/progressao.gd`, `scripts/itens/descobertas.gd`, `scripts/ui/painel_objetivo.gd`, `scripts/ui/jornada.gd`, `docs/CONTRATOS.md`
+Pode mexer: `scripts/sistemas/progressao.gd`, `scripts/itens/descobertas.gd`, `scripts/ui/painel_objetivo.gd`, `scripts/ui/jornada.gd`, `scripts/ui/oficina.gd`, `docs/CONTRATOS.md`
 Fazer:
 - A ferramenta de antes, que a melhoria gasta, conta como material: sem ela o quadro mostra 0/1 em vez de dizer que já dá.
 - Ferramenta, arma ou escudo achado pronto vale como fabricado: a Oficina esconde a que a pessoa já tem, e o quadro ficaria pedindo pra sempre. Material achado não vale. Abrir uma partida não conta nada como achado.
+- O texto de quantas receitas faltam não sobra na memória de quem nunca abre a mochila.
 - O quadro troca a tecla pelo botão quando a pessoa pega o controle.
 Pronto quando: o teste passa.
