@@ -793,3 +793,14 @@ Fazer:
 Pronto quando: o teste passa, e cada uma foi olhada na mão nas duas câmeras, no golpe, no chão e no ícone.
 Na mão: passe de uma pra outra na barra, na 1ª e na 3ª pessoa, e bata.
 Não fazer: mudar pose, alcance, dano ou receita.
+
+## L52 Os escudos na família das armas
+Com as armas novas (L51), o de ferro destoa: a borda é bem mais clara que o corpo do metal delas. E o de madeira se faz com cipó, mas a amarração é de corda.
+Pode mexer: `assets/modelos/escudo_madeira.glb`, `assets/modelos/escudo_ferro.glb`, `referencia/modelos/escudo_madeira.json`, `referencia/modelos/escudo_ferro.json`, `assets/icones/escudo_madeira.png`, `assets/icones/escudo_ferro.png`
+Fazer:
+- O de ferro: metal do mesmo tom da espada e do machado de ferro, borda chanfrada e rebites claros. O azul, a bossa e a pedra vermelha ficam.
+- O de madeira: amarrado com cipó verde, e a pedra do meio no tom da pedra das primitivas.
+- Tamanho, forma e lugar da alça ficam: a pose da L48 conta com eles.
+Pronto quando: a foto com a espada de ferro na outra mão parece um conjunto só, na 1ª e na 3ª pessoa, solto e erguido.
+Na mão: ponha o escudo de ferro e a espada de ferro, e defenda.
+Não fazer: mudar número, pose ou forma.
