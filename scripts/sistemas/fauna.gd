@@ -144,6 +144,18 @@ func amanhecer() -> void:
 		if a is Lobo and (sobra(a) or not terra_de_lobo(a.corpo.position)):
 			sumir(a)
 
+# Algum bicho encarando, brigando ou procurando gente por aqui?
+func tem_atras(p: Vector3, metros: float) -> bool:
+	return bichos.any(func(a: Animal) -> bool:
+		return a.atencao != null and a.atencao.fase >= Atencao.Fase.ENCARA and _distancia(a.corpo.position, p) < metros)
+
+# Larga a briga quem está por aqui: a pessoa acabou de acordar.
+func sossegar(p: Vector3, metros: float) -> void:
+	for a in bichos:
+		if a.atencao != null and a.atencao.fase != Atencao.Fase.CALMO and _distancia(a.corpo.position, p) < metros:
+			a._brabo = 0.0
+			a.atencao.desistir()
+
 func _lobos() -> int:
 	return bichos.filter(func(a: Animal) -> bool: return a is Lobo).size()
 

@@ -64,6 +64,9 @@ static func fora_de_casa(sistemas: Dictionary) -> Array:
 	onde.append_array(sistemas.get("pomar", {}).get("lista", []).map(func(pe: Array) -> Array: return [pe[1] + Mundo.MEIO, pe[2], pe[3] + Mundo.MEIO]))
 	onde.append_array(sistemas.get("barcos", {}).get("lista", []).map(func(b: Array) -> Array: return [b[0], 0, b[1]]))
 	onde.append_array(sistemas.get("tocas", {}).get("faltando", []).map(func(t: Array) -> Array: return [t[0] + Mundo.MEIO, t[1], t[2] + Mundo.MEIO]))
+	var cama: Array = sistemas.get("sono", {}).get("cama", [])
+	if cama.size() == 3:
+		onde.append([cama[0] + Mundo.MEIO, cama[1], cama[2] + Mundo.MEIO])
 	var mundo: Dictionary = sistemas.get("mundo", {})
 	var objetos: Dictionary = sistemas.get("objetos", {})
 	var fora: Array[int] = []  # índice de bloco ou de árvore: quase todos são de casa, e isto roda a cada vez que se salva

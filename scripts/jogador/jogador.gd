@@ -120,7 +120,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(dt: float) -> void:
 	if dt <= 0:
 		return
-	if Jogo.pausado:
+	if dormindo and not Jogo.pausado and Input.is_action_just_pressed("interagir"):
+		Jogo.sono.levantar(self)
+	if Jogo.pausado or dormindo:
 		_correndo = false
 		_dir = Vector3.ZERO
 		golpe.parar()
@@ -356,7 +358,7 @@ func barulho() -> float:
 	return 12.0 if _golpe > 0 or golpe.ativo() else 0.0
 
 func intocavel() -> bool:
-	return rolamento.ileso()
+	return rolamento.ileso() or dormindo and Jogo.sono.apagou()
 
 # Com o escudo erguido, o que raspa nele não pisca a tela nem geme: quem fala é o escudo.
 func receber(golpe_dele: Dictionary, de: Vector3) -> Escudo.Defesa:
@@ -407,11 +409,16 @@ func renascer() -> void:
 	golpe.parar()
 	rolamento.parar()
 	escudo.largar()
+	dormindo = false
 	var caiu := _derrubar_metade()
 	if barco != null:
 		desembarcar(corpo.position)
-	_pular_pra(corpo.mundo.comeco())
+	var acorda: Dictionary = Jogo.sono.onde_acordar() if Jogo.sono != null else {}
+	_pular_pra(acorda.get("onde", corpo.mundo.comeco()))
 	status.vida = 100.0
 	status.fome = 50.0
 	status.calor = 100.0
-	Eventos.aviso.emit("Você desmaiou. Metade das coisas ficou onde você caiu" if caiu else "Você desmaiou e acordou no centro da ilha")
+	var aviso: String = acorda.get("aviso", "Você desmaiou e acordou no centro da ilha")
+	if caiu:
+		aviso = aviso + ". Metade das coisas ficou onde você caiu" if acorda.has("aviso") else "Você desmaiou. Metade das coisas ficou onde você caiu"
+	Eventos.aviso.emit(aviso)

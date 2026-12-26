@@ -447,6 +447,13 @@ Colocar peça é o pedido `peca`, com a vaga pronta. Segurar o botão põe uma s
 ## Sono (`sistemas/sono.gd`, Node), em `Jogo.sono`
     func adiantar(segundos: float) -> void   # o mundo inteiro anda isto agora, em passos de meia esteira
 Sistema novo que conta tempo: guarde a hora em `Jogo.tempo` e nada mais precisa. Se só dá pra contar por passo, entre no grupo `passa_junto` e tenha `adiantar(dt: float)`, senão ele para enquanto se dorme. Hoje: `Fabrica`, `Lago`, `Agua`, `Drops` e `Covil`.
+    func usar(quem: Jogador, e: Estrutura) -> void   # o que a cama faz: marca que é nela que se acorda e, se der, deita
+    func motivo(quem: Pessoa) -> String      # por que não dá pra dormir agora; "" = dá
+    func levantar(quem: Pessoa) -> void      # só enquanto espera os outros deitarem
+    func apagou() -> bool; func escuro() -> float; func passou() -> float   # a noite está passando; 0 a 1 da tela escura; 0 a 1 da noite
+    func onde_acordar() -> Dictionary        # {onde, aviso} de quem desmaiou; sem `onde`, no centro da ilha; {} = nunca usou cama
+    func ao_lado(e: Estrutura) -> Vector3    # onde ficar em pé encostado nela; INF = tapada
+A noite só passa com todas as `Jogo.pessoas` com `dormindo`; passa em pedaços, com a tela escura, e salva no fim. `Pessoa.leito` é onde ela está deitada; o corpo continua em pé do lado. No save, a cama vai contada de `Mundo.MEIO`.
 `Fauna.amanhecer()`: some o lobo que só veio pela noite. `Status.dormir(segundos)`: a fome cai o mesmo, com um piso, e a vida volta um pouco.
 
 ## Fabrica (`sistemas/fabrica.gd`, Node)

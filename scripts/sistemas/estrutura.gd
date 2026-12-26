@@ -26,6 +26,7 @@ const ESTRUTURAS := {
 		"caixa": Vector3(1.9, 1.5, 1.7), "fio": Vector3(-0.78, 2.03, -0.88), "usa": true, "peca": "maquina"},
 	"bau": {"nome": "baú", "vida": 6, "altura": 1, "ferramenta": "axe", "solta": {"bau": 1},
 		"caixa": Vector3(.9, .75, .7), "peca": "bau"},
+	"cama": {"nome": "cama", "vida": 6, "base": Vector3i(1, 1, 2), "ferramenta": "axe", "solta": {"cama": 1}, "caixa": Vector3(.96, .7, 1.92)},
 	"esteira": {"nome": "esteira", "vida": 4, "ferramenta": "axe", "solta": {"esteira": 1},
 		"caixa": Vector3(.9, .4, 1), "fio": Vector3(-0.46, 2.03, -0.46), "mastro": true, "usa": true, "peca": "esteira"},
 	"bomba": {"nome": "bomba", "vida": 6, "altura": 1, "ferramenta": "axe", "solta": {"bomba": 1},
@@ -163,6 +164,8 @@ func texto_acao() -> String:
 		return "Pegar " + Dados.nome(em_cima).to_lower() if em_cima != &"" else ""
 	if tipo == "canteiro":
 		return "Colher " + cultura if crescimento() >= 1.0 else ""
+	if tipo == "cama":
+		return "Dormir"
 	if dados().has("parede"):
 		return "Pegar " + String(dados()["nome"])
 	if dados().has("estacao"):
@@ -180,6 +183,10 @@ func interagir(quem: Node = null) -> void:
 		return
 	if tipo == "esteira":
 		_pegar_de_cima(quem as Jogador if quem != null else Jogo.jogador)
+		return
+	if tipo == "cama":
+		if Jogo.sono != null:
+			Jogo.sono.usar(quem as Jogador if quem != null else Jogo.jogador, self)
 		return
 	if dados().has("parede"):
 		_recolher(quem as Jogador if quem != null else Jogo.jogador)

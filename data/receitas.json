@@ -359,6 +359,20 @@
     "desc": "Leva pro outro lado do mar. Com ele na mão, ponha na água. Ele fica onde você parar"
   },
   {
+    "id": "cama",
+    "saida": "cama",
+    "qtd": 1,
+    "custo": {
+      "madeira": 8,
+      "pele": 3,
+      "cipo": 2
+    },
+    "estacao": "",
+    "requer_objetivo": "",
+    "exige": null,
+    "desc": "Dormir nela pula a noite. Se você desmaiar, é nela que acorda"
+  },
+  {
     "id": "cerca",
     "saida": "cerca",
     "qtd": 2,

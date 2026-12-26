@@ -5,6 +5,8 @@ var nome := ""
 var corpo: CorpoVoxel
 var boneco: Boneco
 var status := Status.new()
+var dormindo := false            # deitada: quem cuida é o Sono
+var leito := Transform3D.IDENTITY  # a cama em que deitou
 var _de := Vector3.ZERO  # onde o corpo estava antes do último passo da física
 
 func montar(mundo: Mundo) -> void:

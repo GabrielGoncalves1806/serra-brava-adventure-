@@ -80,6 +80,10 @@ func garantir(id: String) -> void:
 	if _fazendo.has(id):
 		_colher(id)
 
+# A ilha em que p está, se não é a de casa.
+func garantir_em(p: Vector3) -> void:
+	garantir(Ilhas.em(p).get("id", ""))
+
 func _exit_tree() -> void:
 	for id: String in _fazendo:
 		WorkerThreadPool.wait_for_task_completion(_fazendo[id]["tarefa"])
