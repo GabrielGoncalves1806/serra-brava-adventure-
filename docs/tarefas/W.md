@@ -320,3 +320,14 @@ Fazer:
 - Vencido o rei a parede se quebra: aí basta estar perto, também por cima.
 Pronto quando: o teste passa, e do começo da ilha a conta de desenhos volta a ser quase a de antes da mina.
 Não fazer: mexer na luz.
+
+## W28 O jogo passa a se chamar Valbrava
+O nome da pasta onde ficam as partidas sai do nome do jogo: trocar um sem prender a outra abria o jogo vazio.
+Teste: `tests/test_nome_do_jogo.gd`
+Pode mexer: `project.godot`, `export_presets.cfg`, `scripts/ui/menu.gd`, `README.md`, `LICENSE`, `CLAUDE.md`, `docs/JOGO.md`
+Fazer:
+- Valbrava na janela, no menu, no nome do app no celular e nos textos. O lugar da história também muda; "a serra", o lugar com neve, continua "a serra".
+- No PC a pasta das partidas fica presa na de sempre, a "Serra Brava": partida, opções e cópias continuam onde estão, e a versão de antes ainda abre tudo.
+- O `com.serrabrava.jogo` não muda: é ele que guarda a partida no celular.
+Pronto quando: o teste passa, e por cima da versão de antes, no Mac e no Android, a mesma partida abre inteira.
+Não fazer: logo desenhado, mudar pasta de lugar, trocar o nome do arquivo do APK.
