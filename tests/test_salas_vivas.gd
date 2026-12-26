@@ -173,3 +173,22 @@ func test_vai_e_volta_no_save() -> bool:
 	certo.append(Vivo.new(t).jogar(2) == "")
 	t.limpar()
 	return _deu(certo)
+
+# Derrubou todo mundo sem entrar, pela porta: a sala está vencida, a chave aparece, e ninguém nasce de novo pra render coisa pra sempre.
+func test_vencer_de_fora_vale() -> bool:
+	var d := t.montar(3)
+	var k: int = range(d.planta.salas.size()).filter(func(s: int) -> bool: return d.planta.salas[s].tipo == "luta" and d.planta.salas[s].guarda != "")[0]
+	for p in d.vivas.portas.values():
+		d.estado.abertas[p.numero] = true
+	var viva: SalasVivas.Viva = d.vivas.salas[k]
+	t.ir(d.vivas.portas[d.planta.portas_de(k)[0]].celula)
+	var certo := [viva.bichos.size() >= 2, not viva.presa]
+	t.matar(k)
+	certo.append_array([d.estado.feitas.has(k), viva.bichos.is_empty(), viva.chave != null])
+	for vez in 5:
+		t.olhar()
+	certo.append(viva.bichos.is_empty())
+	t.ir(t.dentro(k))
+	certo.append(not viva.presa)
+	t.limpar()
+	return _deu(certo)

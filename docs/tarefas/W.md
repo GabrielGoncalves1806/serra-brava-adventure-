@@ -203,3 +203,14 @@ Fazer:
 - Prova de que ela cabe em volta do terreiro da Terra Grande, vai no save, e na partida aberta espera a ilha chegar, sem levantar a ilha à toa. O código da W11 já dá conta.
 Pronto quando: o teste passa.
 Não fazer: pôr dungeon no jogo.
+
+## W18 Vencer a sala de fora, pela porta, também vale
+Derrubar o bando inteiro sem entrar fazia nascer outro, sem fim, e a chave nunca aparecia.
+Ler: CONTRATOS §SalasVivas.
+Teste: `tests/test_salas_vivas.gd`
+Pode mexer: `scripts/sistemas/salas_vivas.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Bando que nasceu e caiu inteiro vence a sala, esteja a pessoa onde estiver.
+- O contrato diz que sala publicada não se edita: a dungeon salva guarda o nome do desenho.
+Pronto quando: o teste passa.
+Não fazer: inimigo que volta depois de uns dias.
