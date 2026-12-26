@@ -197,7 +197,8 @@ Bloco de minério é desenhado como `PEDRA`, e o número dele só aparece nos cr
 
 ## Cristais (`mundo/cristais.gd`)
     static func tem(id: int) -> bool   # este bloco solta cristal da face?
-    static func por(malha: Malha, blocos: PackedByteArray, i: int, p: Vector3i, k: int, id: int) -> void   # os da face k do bloco p, índice i da janela; roda em outra linha
+    static func por(malha: Malha, blocos: PackedByteArray, i: int, p: Vector3i, k: int, id: int, qual := "") -> void   # os da face k do bloco p, índice i da janela; roda em outra linha
+    static func rachadura(mundo: Mundo, p: Vector3i) -> Malha   # o risco que dá a volta em cada cristal deste bloco; a `Rachadura` mostra aos poucos
 Metal novo = uma linha em `JEITOS` (cores, forma e tamanho das peças). Os arranjos se fazem uma vez, ao carregar; o pedaço só copia. A raiz fica dentro da pedra, e a ponta a até `ALTO` da face, menos quem encosta em bloco do lado.
 
 ## MalhaAgua (`mundo/malha_agua.gd`)

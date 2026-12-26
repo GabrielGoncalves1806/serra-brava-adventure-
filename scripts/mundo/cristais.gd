@@ -22,14 +22,16 @@ const JEITOS := {
 		"pecas": [[0.24, 12, 45], [0.19, 15, 50], [0.14, 15, 45]]},
 }
 
-static var _arranjos := _fazer()  # bloco -> [{dentro: Molde, quina: Molde}]
+const RISCO := 0.024  # m, a largura da rachadura neles
+
+static var _arranjos := _fazer()  # bloco -> [{dentro, quina: Molde; e a rachadura de cada um, em racha_dentro e racha_quina}]
 static var _giros := _girar()     # face * 4 + giro -> [Basis, quanto o índice da janela anda pro lado da quina]
 
 static func tem(id: int) -> bool:
 	return JEITOS.has(id)
 
 # Os da face k do bloco p, que está no índice i da janela.
-static func por(malha: Malha, blocos: PackedByteArray, i: int, p: Vector3i, k: int, id: int) -> void:
+static func por(malha: Malha, blocos: PackedByteArray, i: int, p: Vector3i, k: int, id: int, qual := "") -> void:
 	var sorte := hash(Vector4i(p.x, p.y, p.z, k))
 	var a: Dictionary = _arranjos[id][posmod(p.x + p.y * 3 + p.z * 5 + k, ARRANJOS)]  # dois vizinhos nunca iguais
 	var giro: Basis = _giros[k * 4 + sorte % 4][0]
@@ -42,9 +44,24 @@ static func por(malha: Malha, blocos: PackedByteArray, i: int, p: Vector3i, k: i
 			passa = true
 			break
 	var onde := Transform3D(giro, Vector3(p) + Vector3.ONE * 0.5 + giro.z * 0.5)
-	malha.somar(a["dentro"], onde)
+	malha.somar(a[qual + "dentro"], onde)
 	if passa:
-		malha.somar(a["quina"], onde)
+		malha.somar(a[qual + "quina"], onde)
+
+# A rachadura de todos os que se veem num bloco, em coordenada do mundo: 12 pontos por lado de cada peça, dando a volta nela.
+static func rachadura(mundo: Mundo, p: Vector3i) -> Malha:
+	var volta := PackedByteArray()  # ele e os 26 em volta, na ordem da janela
+	volta.resize(MalhaChunk.CAMADA * 3)
+	for x in 3:
+		for y in 3:
+			for z in 3:
+				volta[x + z * MalhaChunk.LADO + y * MalhaChunk.CAMADA] = mundo.bloco(p + Vector3i(x - 1, y - 1, z - 1))
+	var meio := 1 + MalhaChunk.LADO + MalhaChunk.CAMADA
+	var malha := Malha.new()
+	for k in 6:
+		if not MalhaChunk._tapa(volta[meio + MalhaChunk.VIZINHO[k]]):
+			por(malha, volta, meio, p, k, volta[meio], "racha_")
+	return malha
 
 static func _girar() -> Array:
 	var giros := []
@@ -64,19 +81,19 @@ static func _fazer() -> Dictionary:
 		sorte.seed = 40 + id
 		feitos[id] = []
 		for v in ARRANJOS:
-			var a := {"dentro": Molde.new(), "quina": Molde.new()}
+			var a := {"dentro": Molde.new(), "quina": Molde.new(), "racha_dentro": Molde.new(), "racha_quina": Molde.new()}
 			var j: Dictionary = JEITOS[id]
 			var postos: Array[Vector2] = []
 			var pecas: Array = j["pecas"]
 			for n in pecas.size():
-				_cravar(a["dentro"], j, pecas[n], postos, sorte, id, false)
+				_cravar([a["dentro"], a["racha_dentro"]], j, pecas[n], postos, sorte, id, false)
 			if v % 4 != 3:
-				_cravar(a["quina"], j, pecas[v % 2], postos, sorte, id, true)
+				_cravar([a["quina"], a["racha_quina"]], j, pecas[v % 2], postos, sorte, id, true)
 			feitos[id].append(a)
 	return feitos
 
 # Procura um jeito que caiba: raiz na pedra, ponta a até ALTO, sem passar da beirada, ou passando só de um lado.
-static func _cravar(molde: Molde, j: Dictionary, peca: Array, postos: Array[Vector2], sorte: RandomNumberGenerator, id: int, passa: bool) -> void:
+static func _cravar(moldes: Array, j: Dictionary, peca: Array, postos: Array[Vector2], sorte: RandomNumberGenerator, id: int, passa: bool) -> void:
 	var feixe: float = 0.0 if passa or postos.is_empty() else j.get("feixe", 0.0)  # saem todos do canto do primeiro, abrindo
 	var meio := 0.36 if not j.has("feixe") else 0.22
 	for vez in 400:
@@ -94,7 +111,8 @@ static func _cravar(molde: Molde, j: Dictionary, peca: Array, postos: Array[Vect
 		var aneis := _aneis(j, onde, eixo, peca[0] * sorte.randf_range(0.88, 1.12), sorte)
 		if _cabe(aneis, passa):
 			postos.append(onde)
-			_vestir(molde, j, aneis, id)
+			_vestir(moldes[0], j, aneis, id)
+			_rachar(moldes[1], aneis, sorte)
 			return
 
 # Voltas de pontos da raiz até a ponta.
@@ -156,6 +174,22 @@ static func _vestir(molde: Molde, j: Dictionary, aneis: Array, id: int) -> void:
 		var tom := _tom((t[1] - t[0]).cross(t[2] - t[0]).normalized().dot(luz))
 		for n in range(1, lados - 1):
 			molde.triangulo(t[0], t[n + 1], t[n], cores[maxi(tom, 1)])
+
+# Um risco torto que dá a volta no corpo da peça, na parte que está fora da pedra.
+static func _rachar(molde: Molde, aneis: Array, sorte: RandomNumberGenerator) -> void:
+	var volta := []
+	for n in aneis[0].size():
+		var pe: Vector3 = aneis[0][n]
+		var alto: Vector3 = aneis[1][n]
+		volta.append(pe.lerp(alto, lerpf(clampf(-pe.z / (alto.z - pe.z), 0.0, 1.0), 1.0, sorte.randf_range(0.3, 0.75))))
+	for a in volta.size():
+		var b := (a + 1) % volta.size()
+		var sobe: Vector3 = (aneis[1][a] - aneis[0][a]).normalized()
+		var fora: Vector3 = (volta[b] - volta[a]).cross(sobe).normalized() * 0.004
+		var meio: Vector3 = volta[a].lerp(volta[b], sorte.randf_range(0.35, 0.65)) + sobe * sorte.randf_range(-0.05, 0.05)
+		for t: Array in [[volta[a], meio], [meio, volta[b]]]:
+			var l := sobe * RISCO / 2.0
+			molde.quadro(t[0] - l + fora, t[0] + l + fora, t[1] + l + fora, t[1] - l + fora, Color.BLACK)
 
 static func _tom(claro: float) -> int:
 	return 0 if claro < -0.1 else (1 if claro < 0.5 else 2)

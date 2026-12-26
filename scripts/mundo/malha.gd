@@ -69,6 +69,9 @@ func somar(molde: Molde, onde: Transform3D) -> void:
 	_cores.append_array(molde.cores)
 	_indices.append_array(PackedInt32Array(range(base, _vertices.size())))
 
+func pontos() -> PackedVector3Array:
+	return _vertices
+
 # Com `junto`, entra como mais uma superfície da malha que já existe.
 func fechar(junto: ArrayMesh = null, mat: Material = material()) -> ArrayMesh:
 	if _vertices.is_empty():
