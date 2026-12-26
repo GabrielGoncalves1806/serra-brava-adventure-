@@ -1053,3 +1053,20 @@ Fazer:
 Pronto quando: nas fotos ele deita dentro da cama nas quatro direções, no PC e no celular.
 Na mão: durma nas três visões.
 Não fazer: sonho, som novo.
+
+## L72 O corpo de quem desmaiou
+Do dono, em 26/12/2026: "Que tal um corpo meu onde eu desmaiar que fica meus itens". Até aqui metade de cada pilha se espalhava no chão, onde a correnteza levava, a carne estragava e os itens rolavam barranco abaixo.
+Ler: CONTRATOS §Barco, §Interagivel, §Persistência, §Sono.
+Teste: `tests/test_caido.gd`, `tests/test_desmaio.gd`, `tests/test_cai_no_mar.gd`, `tests/test_slots_do_corpo.gd`
+Pode mexer: `scripts/sistemas/caido.gd`, `scripts/sistemas/caido.gd.uid`, `scripts/sistemas/caidos.gd`, `scripts/sistemas/caidos.gd.uid`, `tests/test_caido.gd.uid`, `scripts/jogador/jogador.gd`, `scripts/jogador/interacao.gd`, `scripts/jogador/boneco.gd`, `scripts/jogador/pose_de_dormir.gd`, `scripts/nucleo/pedidos.gd`, `scripts/nucleo/Jogo.gd`, `scripts/nucleo/Salvar.gd`, `scripts/nucleo/principal.gd`, `scripts/ui/toque_direto.gd`, `scripts/ui/barra.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Quem desmaia deixa o corpo no lugar: o boneco dele, com o casaco se estava vestido, recostado na mochila, de olho fechado, respirando. Dentro, metade de cada pilha. Arma, ferramenta, escudo e casaco continuam com ele. Sem nada pra deixar, não fica corpo.
+- Chegou perto, um toque pega tudo; o que não couber continua nele. Vazio, some numa poeirinha. Cada desmaio deixa o seu.
+- Nunca some com o tempo, e se alcança sempre: no ar desce até o chão, na beirada chega pra dentro, na água boia, e quem caiu do barco fica do lado dele e se pega de dentro dele. Bloco posto em cima empurra ele pro lado.
+- Não ocupa lugar: não barra ninguém nem construção, e o que está na mira ganha dele.
+- Vai no save. Em outra ilha, ela é levantada antes de abrir. Partida antiga abre igual.
+- O aviso ao acordar diz a que distância e pra que lado ficou, e fica na tela o tempo de ler.
+- O boneco fecha o olho pra dormir.
+Pronto quando: os testes passam, e a soma de tudo é a mesma antes e depois.
+Na mão: desmaie na serra, no mar e no barco, e vá buscar.
+Não fazer: sangue, a marca no mapa (L73).

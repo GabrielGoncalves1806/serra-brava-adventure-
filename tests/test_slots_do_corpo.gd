@@ -138,8 +138,8 @@ func test_desmaiar_larga_metade_da_tocha_e_nunca_o_casaco() -> bool:
 	var j := p.jogador
 	j.inventario.slots[C] = {"id": &"casaco", "n": 1}
 	j.inventario.slots[S] = {"id": &"tocha", "n": 5}
-	j._derrubar_metade()
-	var certo := _ve(j.inventario, C, &"casaco", 1) and _ve(j.inventario, S, &"tocha", 3) and Jogo.drops.lista().any(func(d: Drop) -> bool: return d.id == &"tocha" and d.n == 2)
+	j.renascer()
+	var certo := _ve(j.inventario, C, &"casaco", 1) and _ve(j.inventario, S, &"tocha", 3) and Jogo.caidos.lista[0].tem == [{"id": &"tocha", "n": 2}]
 	p.free()
 	return certo
 

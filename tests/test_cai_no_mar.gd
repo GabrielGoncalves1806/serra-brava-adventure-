@@ -1,5 +1,5 @@
 extends RefCounted
-# O que cai onde não dá pé boia (tarefa L65): dá pra buscar o que se largou desmaiando no mar.
+# O que cai onde não dá pé boia (tarefa L65): dá pra buscar o que se largou no mar. Quem desmaia deixa o corpo: test_caido.gd.
 
 func _abrir() -> Principal:
 	Jogo.semente = 777
@@ -21,15 +21,15 @@ func _passar(segundos: float) -> void:
 		for d in Jogo.drops.lista():
 			d._physics_process(1.0 / 60.0)
 
-func test_quem_desmaia_no_mar_fundo_busca_as_coisas() -> bool:
+func test_o_que_se_larga_no_mar_fundo_se_busca() -> bool:
 	var p := _abrir()
 	var j := p.jogador
 	var onde := Vector3(330.5, Nado.BOIA, 128.5)
-	j.inventario.slots[0] = {"id": &"lingote_ferro", "n": 20}
-	j.corpo.position = onde
-	j.renascer()
+	j.inventario.slots[0] = {"id": &"lingote_ferro", "n": 10}
+	j.corpo.position = Jogo.mundo.comeco()
+	Jogo.drops.soltar(&"lingote_ferro", 10, onde)
 	_passar(5.0)
-	var certo := [Jogo.mundo.mar_aberto(onde), j.inventario.contar(&"lingote_ferro") == 10, Jogo.drops.lista().size() == 1]
+	var certo := [Jogo.mundo.mar_aberto(onde), Jogo.drops.lista().size() == 1]
 	var d := Jogo.drops.lista()[0]
 	certo.append(absf(d.position.y - Mundo.NIVEL_AGUA) < 1.0)
 	# do barco também se alcança
