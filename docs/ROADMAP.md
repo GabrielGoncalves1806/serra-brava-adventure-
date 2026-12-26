@@ -137,7 +137,7 @@ O que está decidido está na tabela "Decisões do dono". O que vem com "sugest�
 - [x] (L31, L32, L33, L34, L36) Fornalha com lugares (pedido dele em 25/12/2026): Fundir, Fogo e Pronto, funde sozinha com madeira ou carvão, e um kit elétrico faz dela elétrica pra sempre. A que já estava ligada na partida dele abre elétrica. **Falta o teste na mão do dono.**
 - [x] (L31, L35) Carvão: vegetal, de duas madeiras na fornalha, e de pedra, na caverna, perto da boca e com qualquer picareta. Serve pra fornalha, gerador e tocha. **Falta o teste na mão do dono.**
 - [ ] As mesmas peças em pedra e tijolo de barro, telha e vidro, e o que ele pedir depois de testar.
-- [ ] Ogro grande com padrão de ataque. Sugestão: na serra; levanta o porrete, dá tempo de sair, erra e abre a guarda; solta algo só dele.
+- [x] (L40, L41, L42) Ogro grande com padrão de ataque: três blocos de altura, mora num lugar só no alto da serra, do lado de uma fogueira com fumaça que se vê de longe. Duas porretadas, uma varrida, e investida em quem se afasta; a área de cada golpe aparece no chão, e o porrete preso é a hora de bater. Na metade da vida urra e fica mais rápido. Solta couro de ogro, volta em 5 dias, e já aparece na partida antiga. **Falta o teste na mão do dono e a medida no celular.**
 - [ ] Armadura.
 - [ ] Um monstro por lugar, cada um com um jeito de lutar. Sugestão: aranha que pula da árvore (mata), sapo gigante que puxa com a língua (pântano), morcego que vem na luz da tocha (caverna), golem que finge ser pedra e só sente picareta (fundo da caverna).
 - [ ] Medir no aparelho do dono com muitos inimigos juntos, a cada monstro novo.

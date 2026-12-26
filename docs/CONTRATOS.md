@@ -192,6 +192,18 @@ O golpe do bicho: avisa, bate, descansa. Dano em gente só sai daqui, nunca dire
 Inimigo novo = a linha em `ESPECIES` com `golpe` (os campos estão no topo de `ataque.gd`) e com `olho` (§Atencao), que quando fica bravo chama `_investir()`: chega perto, espera a vez no bando (`_tem_vez`), rodeia (`_rodear`) e começa o golpe.
 O aviso tem no mínimo 0,5 s. A pose é um `_jeito` novo em `pose_de_bicho.gd` (quatro patas), e o "!" (`marca_de_golpe.gd`) vem sozinho.
 
+## Ogro (`sistemas/ogro.gd`, extends Animal), Covil (`sistemas/covil.gd`, Node3D, em `Jogo.covil`) e BarraDeLuta (`ui/barra_de_luta.gd`)
+O grandão da serra: um por ilha. **Todos os números da luta moram na linha `ogro` de `Animal.ESPECIES`** (golpes, ordem, fúria, coleira, o que solta); a vida, em `constantes.json` (`animais_vida`); quando volta e onde mora, nas constantes do `Covil`.
+    var golpe_atual: String                     # `porretada`, `varrida` ou `investida`: o de agora, ou o último
+    var furia: bool                             # abaixo da metade da vida: os mesmos golpes, mais depressa
+    func urrando() -> bool; func dormindo() -> bool
+    static func tremer(onde: Vector3, forca: float) -> void   # a câmera de quem está a menos de 18 m balança
+    Covil: var lugar: Vector3; var ogro: Ogro; var volta_em: float; func em_casa() -> bool; func perto(p, quanto) -> bool; func aquece(p) -> bool
+Campos novos em `ESPECIES`, pra qualquer bicho: `corpo` (Vector2, largura e altura do que bate em parede; sem ele, no máximo 0,8 × 1,8), `pesado` (não é empurrado nem separado dos outros), `solta` ({id: n}, além de carne e pele), `chefe` (o nome na `BarraDeLuta`, que serve pra qualquer um que tenha).
+Campos novos de golpe, em `Ataque`: `raio` e `longe` (círculo que cai na frente), `miolo` (em volta, menos em quem está colado), `trava`, `altura`, `vem`, `dor`. `MarcaNoChao` desenha a área no chão com a mesma conta: mudou a conta em `Ataque.pega`, mude no `marca_no_chao.gdshader`.
+Corpo de duas pernas: `Ogro._montar_modelo()` põe as juntas em cadeia (braço, antebraço, porrete) e `PoseDeOgro` diz os ângulos. O GLB tem as peças `corpo`, `cabeca`, `braco_d/e`, `ante_d/e`, `coxa_d/e`, `canela_d/e` e `porrete`; `_d` é a direita dele, -X.
+O `Covil` escolhe o lugar pelo `Terreno`, então a ilha dá sempre o mesmo, a 58 a 96 m do meio, longe de caverna, ruína e obra. Vai no save contado de `Mundo.MEIO`. Derrotado, volta em `Covil.DIAS`. Ele só existe com alguém a menos de 74 m. Lobo não entra a menos de 24 m de lá.
+
 ## Golpe (`jogador/golpe.gd`, RefCounted), em `Jogador.golpe`
 O golpe de luta: bicho na mira, espada na mão ou lança no vazio. Quebrar e cortar não passam por aqui.
     enum Jeito { DIREITA, ESQUERDA, CIMA, ESTOCADA, PANCADA, SOCO }
