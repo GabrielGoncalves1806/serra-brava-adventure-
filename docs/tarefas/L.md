@@ -234,7 +234,7 @@ Não fazer: tela, minimapa, facho, planta da caverna.
 Depois da L14 o mapa existe e ninguém vê.
 Ler: CONTRATOS §Mapa, §Toque, §Opcoes.
 Teste: `tests/test_minimapa.gd`
-Pode mexer: `scripts/ui/desenho_mapa.gd`, `scripts/ui/minimapa.gd`, `scripts/ui/redondo.gdshader`, `scripts/ui/barra.gd`, `scripts/ui/toque.gd`, `scripts/ui/lugares_toque.gd`, `scripts/ui/desenho_toque.gd`, `scripts/ui/editor_toque.gd`, `scripts/ui/desempenho.gd`, `scripts/ui/tela_opcoes.gd`, `scripts/nucleo/opcoes.gd`
+Pode mexer: `scripts/mundo/folhas_do_mapa.gd`, `scripts/ui/desenho_mapa.gd`, `scripts/ui/minimapa.gd`, `scripts/ui/redondo.gdshader`, `scripts/ui/barra.gd`, `scripts/ui/toque.gd`, `scripts/ui/lugares_toque.gd`, `scripts/ui/desenho_toque.gd`, `scripts/ui/editor_toque.gd`, `scripts/ui/desempenho.gd`, `scripts/ui/tela_opcoes.gd`, `scripts/nucleo/opcoes.gd`
 Fazer:
 - Redondo, norte sempre pra cima, com o boneco no centro e uma seta pra onde ele olha. Mostra uns 42 m pra cada lado; o que não se viu fica escuro.
 - Marcador à vista aparece com a cor dele. Longe demais, fica na borda, do lado certo. Escondido não aparece.
