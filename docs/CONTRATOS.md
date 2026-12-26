@@ -17,10 +17,12 @@ No `project.godot` o caminho leva `*` na frente; sem ele o nome não vira global
 ## Persistência
 Todo sistema com estado entra no grupo `persistente` e tem:
 `id_save() -> StringName`, `salvar() -> Dictionary`, `carregar(d: Dictionary) -> void`.
-Um arquivo por partida em `user://partidas/`: `{"versao":2,"nome":s,"semente":n,"sistemas":{id_save: dados}}`. O `user://save.json` de antes das partidas vale como mais uma.
+Um arquivo por partida em `user://partidas/`: `{"versao":2,"mapa":1280,"nome":s,"semente":n,"sistemas":{id_save: dados}}`. O `user://save.json` de antes das partidas vale como mais uma.
 `partidas()`: `{caminho, nome, dia, quando, serve}`, da última jogada pra mais velha; `serve = false` = quebrada ou de outra versão. Listar nunca mexe em arquivo.
 Quem monta a partida é `nucleo/principal.gd`. Teste usa arquivo próprio, nunca o save de verdade.
 Grava em `save.tmp` e renomeia. Versão desconhecida: não sobrescreve.
+`versao` é 2 enquanto tudo está na ilha de casa, e aí o jogo de antes do mundo maior ainda abre; vira 3 quando algo sai dela (bloco, construção, item, muda, gente). Os dois abrem igual aqui. Sistema novo que guarda lugar no mundo entra em `Salvar._saiu_de_casa`.
+Cópias, só no APK (que tem carimbo de versão): `<nome>.antes`, trocada a cada versão nova, e `<nome>.mapa_pequeno`, a partida de antes do mundo maior, que ninguém mais troca.
 
 ## Opcoes (`nucleo/opcoes.gd`, tudo estático)
     static func pegar(chave: String) -> Variant   # geral, efeitos, musica (0..1), sensibilidade, inverter_y, campo_visao, modo_toque, inclina_camera, botoes, minimapa
@@ -39,17 +41,30 @@ Som novo = uma linha em `LISTA` e `assets/sons/<nome>_1.wav` (até `_n`, sortead
 O número vai no save e no desenho: bloco novo entra no fim, e cabem até 63. De `TABUA` em diante o número é também o da camada em `assets/chao_leve.png` (`referencia/chao_leve.py`). Esse desenho serve às duas pinturas: 14 camadas de 128 × 128, 16 pixels por bloco, que se repetem a cada 8 blocos sem emenda. O alfa diz onde é grama, metal, poça ou floco que brilha. A média de cada camada é a cor que se vê de longe e combina com `FolhasDoMapa.CHAO`: não mude uma sem a outra. `./tools/chao.sh lascas|placas|suave|antigo` troca o desenho do jogo. O que a pessoa coloca solto está em `Acoes.SOLTOS` (item -> bloco).
 
 ## Mundo (`mundo/mundo.gd`, class_name Mundo)
-    const TAM := Vector3i(256, 64, 256)
+O mundo tem 1280 x 1280, com a ilha de casa no meio. **Ela vai de 0 a 255 em x e z, como sempre foi, e o resto em volta tem coordenada negativa também**: nada do que já existe mudou de lugar. Divisão e resto de coordenada pedem cuidado: use `pedaco()`, `floori` e `posmod`, nunca `/` e `%` direto.
+    const TAM := Vector3i(256, 64, 256)    # a ilha de casa, e a altura de tudo
+    const DE := -512; const ATE := 768     # x e z em que o mundo começa, e o primeiro em que já acabou
     const MEIO := 128                      # x e z do começo
     const CHUNK := 16
     const NIVEL_AGUA := 32
-    func bloco(p: Vector3i) -> int          # fora do mapa = AR; y < 0 = PEDRA
+    static func dentro(p: Vector3i) -> bool # do mundo todo
+    static func em_casa(x: int, z: int) -> bool
+    static func pedaco(x: int, z: int) -> Vector2i   # o pedaço de 16 x 16 em que a coluna fica
+    static func indice(p: Vector3i) -> int  # vai no save; na ilha de casa é x + z * 256 + y * 65536, e fora dela é maior que CASA. Não depende do tamanho do mundo
+    static func lugar(i: int) -> Vector3i   # a volta
+    func linha(x: int, y: int, z: int, n: int) -> PackedByteArray   # n blocos seguidos em x, atravessando ilha e mar: pra quem percorre muito
+    func nasceu(x: int, z: int) -> int      # y do bloco de cima quando a ilha nasceu; 0 = água
+    func topo_da_luz(x: int, z: int) -> int # até onde a luz do dia desce agora
+    func por_terra(t: Trecho) -> void       # uma ilha nova
+    func tem_coisa(p: Vector3i) -> bool     # algo fincado ali, mesmo que esteja longe e fora de `ocupados`
+    func barra_mesmo_longe(p: Vector3i) -> bool   # o `barra` pra quem pergunta de longe (covil, água)
+    func bloco(p: Vector3i) -> int          # fora do mundo = AR; y < 0 = PEDRA
     func definir_bloco(p: Vector3i, id: int) -> void   # emite bloco_mudou
     func solido(p: Vector3i) -> bool        # AR e AGUA não são sólidos
     func barra(p: Vector3i) -> bool         # o corpo não passa: sólido, objeto sólido ou borda do mapa
     func firme(p: Vector3i) -> bool         # sólido ou peça da casa: segura o que se apoia, para o golpe, a câmera e o item que cai
     func coberto(p: Vector3) -> bool        # tem peça da casa em cima
-    var ocupados: Dictionary                # Vector3i -> ObjetoMundo fincado ali
+    var ocupados: Dictionary                # Vector3i -> ObjetoMundo fincado ali, só do que está montado em volta de quem joga; construção e muda estão sempre
     func bioma(p: Vector3) -> int           # Terreno.Bioma
     func fundo(p: Vector3) -> float         # metros de rocha acima; 0 = vê o céu
     const ESCURO := 6.5                     # com tanta rocha em cima, a luz do dia não chega
@@ -67,7 +82,29 @@ O número vai no save e no desenho: bloco novo entra no fim, e cabem até 63. De
     func rumo(p: Vector3i) -> Vector2       # pra onde a corrente vai ali (x, z); ZERO = parada, rio ou sem água
     func altura_da_agua(p: Vector3i) -> float   # 0 a 1, dentro da célula
     func altura(x: int, z: int) -> int      # y do primeiro ar acima do sólido mais alto
+`blocos`, `biomas` e `topo` são só da ilha de casa, na ordem de `indice()`.
 Save: só os blocos diferentes do gerado, e a `corrente`. Pôr bloco com `definir_bloco` apaga a força; `AGUA` posta assim é fonte.
+
+## Trecho (`mundo/trecho.gd`) e Arredores (`mundo/arredores.gd`, em `Mundo.fora`): o mundo fora da ilha de casa
+Onde não tem `Trecho` é mar igual, calculado na hora: não ocupa memória. Quem cava ou constrói no mar cria sozinho um de 16 x 16.
+    Trecho.new(origem: Vector2i, lado: Vector2i)   # o canto e o tamanho, em blocos, múltiplos de 16
+    blocos (x + z * lado.x + y * lado.x * lado.y), topo e bioma (x + z * lado.x), contados da origem; rio, em coordenada do mundo
+**Pra acrescentar uma ilha:**
+1. `Gerador.terras(semente)` devolve um `Trecho` por ilha, dentro de `DE` e `ATE`, sem encostar em outro. O de casa não entra. Deixe uns 4 blocos de mar em toda a beirada: é nela que a água do trecho emenda com a placa do mar.
+2. `Gerador.objetos(semente, ...)` junta na mesma lista as árvores, pedras e veios dela, com `pos` no mundo. Cada célula, um só.
+3. O resto (chão, água, mato, mapa, luz, save, montar e soltar) já funciona: `tests/test_mundo_maior.gd` põe uma ilha de mentira em coordenada negativa.
+O que só olha a ilha de casa, por ler `Terreno.da(semente)`: `Cavernas`, `Grutas`, `Filoes`, `Ruinas`, baús (`Principal`), `Covil` e `Tocas`. Quem quiser isso noutra ilha tem que somar a origem.
+O `Mundo` mexe nos blocos do `Trecho`: se o gerador guardar a ilha pra depois, entregue uma cópia.
+
+## O que se monta em volta de quem joga (`VisaoMundo`, `Objetos`, `Relva`, `Grutas`)
+Cada um tem a sua fila `PertoPrimeiro` (`mundo/perto_primeiro.gd`): monta até onde a qualidade deixa ver mais `ALEM`, do mais perto pro mais longe, e solta o que passou de mais `SOBRA`. O bloco, a construção, a muda, a fábrica e o bicho não dependem disso.
+    VisaoMundo.ver_ate(vista); Objetos.montar_ate(vista)   # quem chama é a Principal, pela qualidade; sem isso, monta tudo
+    montado() -> bool          # já está tudo que dá pra ver daqui?
+    terminar()                 # monta tudo e não solta mais nada (teste e foto)
+    terminar_perto()           # o que está a menos de `PertoPrimeiro.PERTO`, na hora
+A malha do chão é calculada fora da linha principal (`MalhaChunk.faces`, que só faz conta). Bloco mexido refaz na hora, como antes.
+`Objetos` guarda do que saiu da cena a vida e a hora da fruta. Quem precisa saber se tem árvore num lugar longe pergunta `Objetos.copa_em`, `Mundo.tem_coisa` ou `barra_mesmo_longe`, nunca `ocupados`.
+`MapaDaLuz` (`mundo/mapa_da_luz.gd`, em `VisaoMundo.luz`): as texturas por coluna que os shaders leem (altura, água, cor da grama, correnteza), de 512 x 512, que dão a volta. O 512 está também nos shaders do chão, da água, da relva e da luz; tem que passar do dobro do que se monta. `MarLiso` (`mundo/mar_liso.gd`): o mar sem `Trecho`, num desenho só.
 
 ## Agua (`sistemas/agua.gd`, Node)
 A regra da água, como a do Minecraft. Acorda com `bloco_mudou` e anda sozinha até assentar.
@@ -89,7 +126,8 @@ Enche o buraco fechado na ponta da calha com água. Não salva nada: o lago est�
 `Jorro` (`sistemas/jorro.gd`) é só o desenho do filete na ponta da calha. `Estrutura.bicas`: os lados em que a calha está despejando.
 
 ## Gerador (`mundo/gerador.gd`)
-    static func gerar(semente: int) -> PackedByteArray        # índice = Mundo.indice(p)
+    static func gerar(semente: int) -> PackedByteArray        # a ilha de casa; índice = Mundo.indice(p)
+    static func terras(semente: int) -> Array[Trecho]         # as outras; hoje nenhuma
     static func objetos(semente: int, blocos: PackedByteArray) -> Array[Dictionary]  # {tipo, pos: Vector3i}
     static func rio(semente: int) -> Dictionary               # Vector2i(x, z) -> Vector2i da correnteza (ZERO = nascente)
 Mesma semente = mesmo resultado. Proibido `randi()` global.
@@ -123,7 +161,9 @@ Planejadas pelo `Terreno`, depois das cavernas; o `Gerador` põe os blocos e os 
 
 ## MalhaChunk (`mundo/malha_chunk.gd`)
     static func construir(mundo: Mundo, c: Vector3i, tetos := PackedByteArray(), funda: Malha = null) -> ArrayMesh   # só faces expostas; null se vazio
-Com `tetos` (o topo mais baixo em volta de cada coluna), as faces sem luz do dia vão pra `funda`, e não pra malha devolvida.
+    static func janela(mundo: Mundo, c: Vector3i) -> PackedByteArray   # os blocos do pedaço e uma coluna em volta: 18 x 18 x 64
+    static func faces(blocos: PackedByteArray, c: Vector3i, tetos: PackedByteArray, funda: Malha) -> Malha   # só conta: roda em outra linha
+Com `tetos` (o topo mais baixo em volta de cada coluna da janela, 18 x 18, `MapaDaLuz.tetos_de`), as faces sem luz do dia vão pra `funda`, e não pra malha devolvida.
     const ABERTO := 64   # a transparência da cor leva o número do bloco, mais isto se não há bloco em cima; o mesmo número está nos dois shaders do chão
 
 ## MalhaAgua (`mundo/malha_agua.gd`)
