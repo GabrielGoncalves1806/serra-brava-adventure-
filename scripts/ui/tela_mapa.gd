@@ -13,6 +13,7 @@ var desenho := DesenhoMapa.new()
 var ficha := FichaMarcador.new()
 var _por_cima := Control.new()
 var _margem := MarginContainer.new()
+var _topo := HBoxContainer.new()  # no celular some com a ficha aberta: as duas não cabem na altura
 var _marcado := -1             # id do marcador da ficha; -1 = nenhum
 var _lugar := Vector3.INF      # onde o marcador novo vai ficar; INF = nenhum
 var _de := Vector2.ZERO
@@ -38,20 +39,19 @@ func montar(dono: Jogador) -> void:
 	var coluna := VBoxContainer.new()
 	coluna.add_theme_constant_override("separation", 10)
 	painel.add_child(coluna)
-	var topo := HBoxContainer.new()
-	topo.add_theme_constant_override("separation", 10)
-	topo.add_child(Estilo.titulo("Mapa", 26))
+	_topo.add_theme_constant_override("separation", 10)
+	_topo.add_child(Estilo.titulo("Mapa", 26))
 	var ajuda := Estilo.rotulo("Toque num lugar pra marcar" if Toque.usando else "Clique num lugar pra marcar · Arrastar anda · Roda aproxima")
 	ajuda.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	topo.add_child(ajuda)
+	_topo.add_child(ajuda)
 	for par: Array in [["Marcar aqui", func() -> void: _propor(jogador.corpo.position)], ["Onde estou", ir_pra_mim], ["-", func() -> void: aproximar(1.0 / PASSO)], ["+", func() -> void: aproximar(PASSO)], ["Fechar", fechar]]:
 		var b := Button.new()
 		b.text = par[0]
 		b.focus_mode = Control.FOCUS_NONE
 		b.custom_minimum_size = Vector2(48, 44)
 		b.pressed.connect(par[1])
-		topo.add_child(b)
-	coluna.add_child(topo)
+		_topo.add_child(Tamanhos.botao(b))
+	coluna.add_child(_topo)
 	desenho.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	desenho.mouse_filter = Control.MOUSE_FILTER_STOP
 	desenho.gui_input.connect(_mexer)
@@ -74,7 +74,7 @@ func montar(dono: Jogador) -> void:
 	desenho.escala = 4.0
 
 func abrir() -> void:
-	var lado := int(Toque.recuo() / 1.6) if Toque.usando else 24  # o corte da câmera do aparelho
+	var lado := int(Toque.recuo()) if Toque.usando else 24  # o corte da câmera do aparelho
 	for par: Array in [["margin_left", lado], ["margin_right", lado], ["margin_top", 12], ["margin_bottom", 12]]:
 		_margem.add_theme_constant_override(par[0], par[1])
 	visible = true
@@ -199,8 +199,14 @@ func _propor(lugar: Vector3) -> void:
 func _mostrar_ficha(m: Dictionary, novo: bool, lugar: Vector3) -> void:
 	var onde := Vector2(lugar.x, lugar.z)
 	ficha.abrir(m, novo, onde.distance_to(_aqui()))
-	# o lugar não fica escondido atrás da ficha nem fora da tela
-	var livre := Rect2(Vector2.ZERO, desenho.size - Vector2(FichaMarcador.LARGURA + 20.0, 0)).grow(-40.0)
+	if Toque.usando and _topo.visible:
+		_topo.visible = false
+		await get_tree().process_frame  # o mapa cresce pro lugar dos botões
+	_descobrir(onde)
+
+# O lugar não fica escondido atrás da ficha nem fora da tela.
+func _descobrir(onde: Vector2) -> void:
+	var livre := Rect2(Vector2.ZERO, desenho.size - Vector2(ficha.size.x + 20.0, 0)).grow(-40.0)
 	var ponto := desenho.na_tela(onde)
 	desenho.centro += (ponto - ponto.clamp(livre.position, livre.end)) / desenho.escala
 
@@ -213,6 +219,7 @@ func _guardar(nome: String, cor: int) -> void:
 
 func _largar() -> void:
 	ficha.fechar()
+	_topo.visible = true
 	_marcado = -1
 	_lugar = Vector3.INF
 
