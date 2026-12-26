@@ -19,7 +19,9 @@ static func base(id: int) -> int:
 	return id - Cortes.jeito(id) + (0 if Cortes.jeito(id) < Cortes.ESCADA else Cortes.ESCADA)
 
 # Em que jeito o bloco `de` entra no mundo, pela face mirada e por onde o raio bate nela.
-static func escolher(de: int, mundo: Mundo, alvo: Dictionary, raio: Dictionary) -> int:
+static func escolher(de: int, alvo: Dictionary, raio: Dictionary) -> int:
+	if de == TELHA:
+		return Cortes.lado(raio["dir"])
 	if de < CORTE:
 		return de
 	var caixa: AABB = alvo.get("caixa", AABB(Vector3(alvo["bloco"]), Vector3.ONE))

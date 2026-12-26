@@ -352,6 +352,10 @@
     "n": "Barco",
     "place": 1
   },
+  "telha": {
+    "n": "Telha",
+    "place": 1
+  },
   "tijolo_barro": {
     "n": "Tijolo de barro",
     "place": 1

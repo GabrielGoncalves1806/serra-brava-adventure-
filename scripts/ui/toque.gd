@@ -215,7 +215,7 @@ func _arrastou(i: int, onde: Vector2, quanto: Vector2) -> void:
 	elif i in olhos and olhos.size() == 1 or d["acao"] in ["quebrar", "colocar", "defender"]:  # quem bate ou defende também olha
 		d["girando"] = d["girando"] or onde.distance_to(d["de"]) > FOLGA
 		_direto.arrastou(i, onde, d["girando"])
-		if d["girando"]:
+		if d["girando"] and not (direto() and _direto.em_fila(i)):
 			jogador.camera_rig.girar(quanto * GIRO)
 
 func _empurrar(onde: Vector2) -> void:

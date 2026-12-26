@@ -23,7 +23,7 @@ const BLOCOS := {
 }
 
 # O que se coloca solto, e o bloco que vira.
-const SOLTOS := {&"terra": Mundo.Bloco.TERRA, &"bloco_tabua": Mundo.Bloco.TABUA, &"pedra": Mundo.Bloco.PEDRA, &"tijolo_pedra": Mundo.Bloco.TIJOLO, &"tijolo_barro": Mundo.Bloco.BARRO,
+const SOLTOS := {&"terra": Mundo.Bloco.TERRA, &"bloco_tabua": Mundo.Bloco.TABUA, &"pedra": Mundo.Bloco.PEDRA, &"tijolo_pedra": Mundo.Bloco.TIJOLO, &"tijolo_barro": Mundo.Bloco.BARRO, &"telha": Formas.TELHA,
 	# os cortes, na ordem de Cortes.DE_QUE; o número final sai de como se coloca
 	&"meio_tabua": Formas.CORTE, &"escada_tabua": Formas.CORTE + 2, &"meio_pedra": Formas.CORTE + 16, &"escada_pedra": Formas.CORTE + 18,
 	&"meio_tijolo": Formas.CORTE + 32, &"escada_tijolo": Formas.CORTE + 34, &"meio_barro": Formas.CORTE + 48, &"escada_barro": Formas.CORTE + 50}
@@ -40,6 +40,9 @@ static func _do_que_se_assenta(material: int) -> String:
 
 var mundo: Mundo
 var mao: StringName = &""  # id do item na mão
+var posto := Vector3i.MIN  # onde foi o último bloco, e em que jeito
+var jeito_posto := 0
+var mirado_posto := Vector3i.ZERO  # de onde a fila segue: ver Fila
 var _bloco := Vector3i(-1, -1, -1)
 var _dano := 0.0  # do bloco: 1 = quebrou
 var _ultimo := 0.0
@@ -145,8 +148,38 @@ func colocar(alvo: Dictionary, quem: Jogador = null) -> String:
 		return ""
 	return Pedidos.aplicar({
 		"tipo": &"colocar", "celula": alvo["bloco"], "face": alvo["normal"],
-		"item": item, "quem": autor, "giro": Formas.escolher(SOLTOS[item], mundo, alvo, autor.raio) if SOLTOS.has(item) else (Jogo.construcao.giro if Jogo.construcao != null else 0)
+		"item": item, "quem": autor, "giro": Formas.escolher(SOLTOS[item], alvo, autor.raio) if SOLTOS.has(item) else (Jogo.construcao.giro if Jogo.construcao != null else 0)
 	}, _aplicar_pedido)
+
+# Mais um na fila, encostado no último e do mesmo jeito.
+func por_na_fila(ultimo: Vector3i, rumo: Vector3i, item: StringName, jeito: int, autor: Jogador) -> String:
+	return Pedidos.aplicar({"tipo": &"colocar", "celula": ultimo, "face": rumo, "item": item, "quem": autor, "giro": jeito, "na_fila": true}, _aplicar_pedido)
+
+# Onde o bloco cai e com que número, mirando em `mirado` pela face: {p, bloco}. A sombra e quem coloca perguntam aqui.
+func destino(mirado: Vector3i, face: Vector3i, item: StringName, jeito: int, na_fila := false) -> Dictionary:
+	var p := mirado + face
+	var bloco: int = SOLTOS[item]
+	if bloco == Formas.TELHA:
+		return {"p": p if na_fila else Telhas.proxima(mundo, mirado, face, jeito), "bloco": bloco}
+	if Formas.base(jeito) == bloco:
+		bloco = jeito
+	var ja := mundo.bloco(mirado)
+	if not na_fila and Cortes.juntar(ja, bloco) != Mundo.Bloco.AR and Cortes.completa(ja, face):  # o meio bloco completa o que está na mira
+		p = mirado
+	var inteiro := Cortes.juntar(mundo.bloco(p), bloco)
+	return {"p": p, "bloco": inteiro if inteiro != Mundo.Bloco.AR else bloco}
+
+# "" = cabe.
+func cabe(p: Vector3i, bloco: int, autor: Jogador) -> String:
+	var completa := mundo.solido(p) and mundo.bloco(p) >= Formas.CORTE and Cortes.material(mundo.bloco(p)) == bloco
+	if not Mundo.dentro(p) or mundo.solido(p) and not completa or mundo.ocupados.has(p):
+		return "Não cabe aqui"
+	if autor.ocupa(p):
+		return "Você está em cima"
+	for pessoa: Pessoa in Jogo.pessoas:
+		if is_instance_valid(pessoa) and pessoa.ocupa(p):
+			return "Tem alguém em cima"
+	return ""
 
 func _aplicar_pedido(pedido: Dictionary) -> String:
 	var item: StringName = pedido["item"]
@@ -173,7 +206,7 @@ func _aplicar_pedido(pedido: Dictionary) -> String:
 	var face: Vector3i = pedido["face"]
 	if pedido["tipo"] == &"quebrar":
 		return _golpear_bloco(celula, face, item)
-	return _colocar(celula + face, item, autor, pedido["giro"], face)
+	return _colocar(celula, item, autor, pedido["giro"], face, pedido.get("na_fila", false))
 
 func _erguer(item: StringName, p: Vector3i, dir: int, autor: Jogador) -> String:
 	var problema: String = Jogo.construcao.pode_colocar(item, p, dir)
@@ -187,7 +220,8 @@ func _plantar(p: Vector3i, item: StringName, autor: Jogador, face: Vector3i) -> 
 		Jogo.pomar.plantar(item, p)
 	return problema
 
-func _colocar(p: Vector3i, item: StringName, autor: Jogador, giro: int, face: Vector3i) -> String:
+func _colocar(mirado: Vector3i, item: StringName, autor: Jogador, giro: int, face: Vector3i, na_fila: bool) -> String:
+	var p := mirado + face
 	if Pomar.MUDAS.has(item):
 		return _plantar(p, item, autor, face)
 	var construir := Construcao.conhece(item)
@@ -196,23 +230,16 @@ func _colocar(p: Vector3i, item: StringName, autor: Jogador, giro: int, face: Ve
 	if construir:
 		var onde: Dictionary = Jogo.construcao.encaixe(item, p, giro, autor.corpo.position, face)
 		return _erguer(item, onde["p"], onde["dir"], autor)
-	var bloco := giro if Formas.base(giro) == SOLTOS[item] else int(SOLTOS[item])
-	var mirado := mundo.bloco(p - face)
-	if Cortes.juntar(mirado, bloco) != Mundo.Bloco.AR and Cortes.completa(mirado, face):  # o meio bloco completa o que está na mira
-		p -= face
-	var inteiro := Cortes.juntar(mundo.bloco(p), bloco)
-	if inteiro != Mundo.Bloco.AR:
-		bloco = inteiro
-	elif not Mundo.dentro(p) or mundo.solido(p) or mundo.ocupados.has(p):
-		return "Não cabe aqui"
-	if autor.ocupa(p):
-		return "Você está em cima"
-	for pessoa: Pessoa in Jogo.pessoas:
-		if is_instance_valid(pessoa) and pessoa.ocupa(p):
-			return "Tem alguém em cima"
+	var onde := destino(mirado, face, item, giro, na_fila)
+	var problema := cabe(onde["p"], onde["bloco"], autor)
+	if problema != "":
+		return problema
 	if autor.inventario.remover(item, 1):
-		mundo.definir_bloco(p, bloco)
-		Sons.tocar("colocar", Vector3(p) + Vector3.ONE * 0.5)
+		posto = onde["p"]
+		jeito_posto = giro
+		mirado_posto = mirado if onde["bloco"] == Formas.TELHA and posto != p else posto
+		mundo.definir_bloco(posto, onde["bloco"])
+		Sons.tocar("colocar", Vector3(posto) + Vector3.ONE * 0.5)
 		if item != &"terra":
 			Eventos.fez.emit("ergueu", 1)
 	return ""

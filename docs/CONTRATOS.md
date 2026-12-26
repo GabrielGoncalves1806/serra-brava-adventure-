@@ -38,7 +38,7 @@ Som novo = uma linha em `LISTA` e `assets/sons/<nome>_1.wav` (até `_n`, sortead
 
 ## Blocos
 `enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA, NEVE, LAMA, TABUA, TIJOLO, CARVAO, TRONCO, BARRO, LISA }`
-O número vai no save e no desenho: bloco novo entra no fim, e cabem até 63. Os que não enchem a célula vão de 64 em diante: ver §Formas. De `TABUA` em diante o número é também o da camada em `assets/chao_leve.png` (`referencia/chao_leve.py`). Esse desenho serve às duas pinturas: 18 camadas de 128 × 128, 16 pixels por bloco, que se repetem a cada 8 blocos sem emenda. O alfa diz onde é grama, poça ou floco que brilha. As camadas de minério são a pele dos cristais: quase lisas, com a cor vindo do vértice. A média de cada camada é a cor que se vê de longe e combina com `FolhasDoMapa.CHAO`: não mude uma sem a outra. `./tools/chao.sh lascas|placas|suave|antigo` troca o desenho do jogo. O que a pessoa coloca solto está em `Acoes.SOLTOS` (item -> bloco).
+O número vai no save e no desenho: bloco novo entra no fim, e cabem até 63. Os que não enchem a célula vão de 64 em diante: ver §Formas. De `TABUA` em diante o número é também o da camada em `assets/chao_leve.png` (`referencia/chao_leve.py`). Esse desenho serve às duas pinturas: 18 camadas de 128 × 128, 16 pixels por bloco, que se repetem a cada 8 blocos sem emenda. O alfa diz onde é grama, poça ou floco que brilha. As camadas de minério são a pele dos cristais: quase lisas, com a cor vindo do vértice. A média de cada camada é a cor que se vê de longe e combina com `FolhasDoMapa.CHAO`: não mude uma sem a outra. `./tools/chao.sh lascas|placas|suave|antigo` troca o desenho do jogo. O que a pessoa coloca solto está em `Acoes.SOLTOS` (item -> bloco): item novo ali já ganha fila, sombra e botão no celular.
 
 De 14 em diante as camadas são: 14 lisa (viga e cantaria), 15 tijolo de barro, 16 telha, 17 tábua em pé, que é o lado do bloco de tábua. `Formas.pele(id, de_lado)` diz a camada de cada bloco que a pessoa põe; `Formas.de_obra(id)`, se ele só existe porque alguém pôs. `LISA` é a tábua sem viga: a do naufrágio.
 
@@ -48,7 +48,7 @@ De 14 em diante as camadas são: 14 lisa (viga e cantaria), 15 tijolo de barro, 
     static func volta(blocos, i) -> PackedByteArray; static func volta_no_mundo(mundo, p)   # os 27 em volta: x + z * 3 + y * 9, com ela no 13
     static func material(id: int) -> int                         # o bloco de que ela é feita: dureza, lasca, som, mapa
     static func base(id: int) -> int                             # sem o jeito em que foi posto: o que está em `Acoes.SOLTOS`
-    static func escolher(de: int, mundo, alvo, raio) -> int      # em que jeito o bloco `de` entra, pela face e pela altura da mira
+    static func escolher(de: int, alvo, raio) -> int             # em que jeito o bloco `de` entra, pela face e pela altura da mira
 `Cortes` (`mundo/cortes.gd`; `tests/test_cortes.gd` segura): meio bloco e escada, 16 números por material a partir de `CORTE`; material novo = uma linha em `DE_QUE`, o item em `Acoes.SOLTOS` e a cor em `Amostra` (`mundo/amostra.gd`, o desenho na mão e no ícone). `Acoes.quebra(id)` diz a dureza e o que qualquer bloco solta.
 A forma da telha nunca vai pro save: sai da vizinhança. `Mundo.solido` e `Mundo.barra` respondem pela célula toda; pra saber num ponto, `Mundo.cheio(p: Vector3)`; pra apoiar móvel ou pregar tocha, `Mundo.apoia(c)`.
 `MalhaChunk._tapa(id)`: enche a célula e esconde a face do vizinho?
@@ -58,6 +58,11 @@ A forma da telha nunca vai pro save: sai da vizinhança. `Mundo.solido` e `Mundo
     static func jeito(v, l) -> Dictionary                        # {altos, baixos, cantos}: pra onde sobe e pra onde desce
     static func alto(j, u: float, w: float) -> float             # quanto o telhado subiu nesse ponto da célula
 Telha um degrau acima ou abaixo manda; sem nenhuma, a beira de telhas na mesma altura desce e o miolo fica. A parede de baixo é desenhada até o forro, no material dela.
+
+    static func proxima(mundo, mirada, face, olha: int) -> Vector3i   # onde vai a telha posta mirando em outra: um degrau acima, pra dentro
+
+## Fila (`jogador/fila.gd`, em `Jogador.fila`) e Sombra (`jogador/sombra.gd`, em `Jogador.sombra`)
+Segurar o botão de colocar: o primeiro bloco vai onde se mira, e a `Fila` segue dele em linha reta. `Acoes.destino(mirado, face, item, jeito, na_fila)` diz onde e com que número qualquer bloco cai, e `Acoes.cabe(p, bloco, quem)` se dá: quem coloca e a sombra perguntam às duas. O pedido `colocar` ganha `na_fila`. `MalhaChunk.um(mundo, p, id)` desenha um bloco só, já emendado.
 
 ## Vigamento (`mundo/vigamento.gd`, tudo estático; `tests/test_vigamento.gd` segura)
 A madeira e a pedra que nascem sozinhas na parede de bloco. A regra é uma: onde a parede acaba, encosta em outra coisa ou muda de material, corre uma peça na beirada da face. Dali saem o pilar da quina e do encontro, a viga do alto e do pé, a moldura do vão e as duas vigas do andar.

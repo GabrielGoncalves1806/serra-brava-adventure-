@@ -23,6 +23,8 @@ var interacao := Interacao.new(self)
 var contorno := Contorno.new()
 var rachadura := Rachadura.new()  # no bloco que ele está quebrando
 var fiacao := Fiacao.new(self)
+var sombra := Sombra.new()
+var fila := Fila.new(self)        # segurar põe um bloco atrás do outro
 var de_perto := MaoDePerto.new()
 var esquerda := MaoDePerto.new()  # a segunda mão, com tocha ou lampião
 var alvo: Dictionary = {}:  # o que está na mira, no formato de Mira.raio
@@ -63,7 +65,7 @@ func montar(mundo: Mundo) -> void:
 	boneco.defende = escudo
 	esquerda.defesa = boneco.defesa
 	de_perto.luta = golpe
-	for no: Node in [camera_rig, contorno, rachadura, _tocha, fiacao, _rastro]:
+	for no: Node in [camera_rig, contorno, rachadura, sombra, _tocha, fiacao, _rastro]:
 		add_child(no)
 	esquerda.scale.x = -1.0
 	for no: Node in [de_perto, esquerda]:
@@ -166,6 +168,7 @@ func _physics_process(dt: float) -> void:
 	if boneco != null:
 		_mirar()
 		_agir(dt)
+		sombra.mostrar(self)
 		rachadura.mostrar(corpo.mundo, acoes.rachando(), acoes.rachado())
 
 # No barco: andar é remar, e a mão só serve pra descer.
@@ -177,6 +180,7 @@ func _navegar(dt: float) -> void:
 	corpo.velocidade_y = 0.0
 	alvo = {}
 	contorno.mostrar(alvo)
+	sombra.visible = false
 	if Input.is_action_just_pressed("interagir"):
 		interacao.interagir(self)
 
@@ -309,6 +313,13 @@ func _agir(dt: float) -> void:
 		problema = acoes.golpear(alvo, self)
 	elif mao() == Fiacao.FIO and Input.is_action_just_pressed("colocar"):
 		problema = fiacao.clicar()
+	elif fila.ativa and Input.is_action_pressed("colocar"):
+		if _espera_bloco <= 0:
+			var tinha := inventario.contar(mao())
+			problema = fila.passo()
+			if inventario.contar(mao()) < tinha:
+				_espera_bloco = Fila.ENTRE
+				de_perto.por()
 	elif _espera_bloco <= 0 and Input.is_action_pressed("colocar") and not (_pos_uma and _uma_por_aperto(mao())):
 		_espera_bloco = ENTRE_BLOCOS
 		var id := mao()
@@ -317,8 +328,11 @@ func _agir(dt: float) -> void:
 		if inventario.contar(id) < tinha:
 			de_perto.por()
 			_pos_uma = _uma_por_aperto(id)
+			if Acoes.SOLTOS.has(id):
+				fila.comecar(id, acoes.posto, acoes.jeito_posto, acoes.mirado_posto)
 	if not Input.is_action_pressed("colocar"):
 		_pos_uma = false
+		fila.parar()
 	if Input.is_action_just_pressed("interagir"):
 		interacao.interagir(self)
 	if Input.is_action_just_pressed("largar"):

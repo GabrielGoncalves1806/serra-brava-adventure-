@@ -115,6 +115,26 @@ static func caixas(v: PackedByteArray) -> Array[AABB]:
 				lista.append(AABB(Vector3(x, 0.5, z), Vector3.ONE * 0.5))
 	return lista
 
+# Clicou numa telha com outra na mão: a próxima vai um degrau acima, pra dentro do telhado, que é como a fileira de cima se apoia.
+# Do lado da fileira, continua ela. `olha` = pra que lado a pessoa está virada, pra quando ainda não dá pra saber qual é o de dentro.
+static func proxima(mundo: Mundo, mirada: Vector3i, face: Vector3i, olha: int) -> Vector3i:
+	if mundo.bloco(mirada) != Formas.TELHA:
+		return mirada + face
+	var v := Formas.volta_no_mundo(mundo, mirada)
+	var l := lados(v)
+	var j := jeito(v, l)
+	var sobe: Array = j["altos"].duplicate()
+	for s: int in j["baixos"]:
+		if not j["baixos"].has(s ^ 1):
+			sobe.append(s ^ 1)
+	if sobe.is_empty():  # cumeeira, telha sozinha ou uma fileira só: pra onde se olha, se não for ao longo dela
+		sobe = [olha] if l[olha] != IGUAL and l[olha ^ 1] != IGUAL else []
+	var pra: int = olha if sobe.has(olha) else (sobe[0] if not sobe.is_empty() else -1)
+	if pra < 0 or face != Vector3i.UP and face != -(LADOS[pra] as Vector3i):
+		return mirada + face
+	var cima: Vector3i = mirada + LADOS[pra] + Vector3i.UP
+	return cima if mundo.bloco(cima) == Mundo.Bloco.AR else mirada + face
+
 static func molde(v: PackedByteArray) -> Molde:
 	var l := lados(v)
 	var j := jeito(v, l)

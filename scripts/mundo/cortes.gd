@@ -94,13 +94,16 @@ static func _frisos(m: Molde, id: int, de: int) -> void:
 		var pe := Vector3(0.5, alto, 0.5) - d * (0.5 if (n == 0) == (j < VIRADA) else 0.0)
 		m.caixa(pe - d * 0.005, Vector3(largo.x if d.x == 0 else 0.05, 0.08, largo.z if d.z == 0 else 0.05), cor)
 
+# Pra que lado se olha, com o número de LADOS.
+static func lado(olha: Vector3) -> int:
+	return (0 if olha.x > 0 else 1) if absf(olha.x) > absf(olha.z) else (2 if olha.z > 0 else 3)
+
 # Como o corte entra na célula: pela face em que se clica, pela altura da mira nela e pra onde se olha.
 static func escolher(base: int, face: Vector3i, alto: float, olha: Vector3) -> int:
 	var em_cima := face == Vector3i.DOWN or face.y == 0 and alto >= 0.5
 	if jeito(base) < ESCADA:
 		return base + (1 if em_cima else 0)
-	var lado := (0 if olha.x > 0 else 1) if absf(olha.x) > absf(olha.z) else (2 if olha.z > 0 else 3)
-	return base + lado + (VIRADA - ESCADA if em_cima else 0)
+	return base + lado(olha) + (VIRADA - ESCADA if em_cima else 0)
 
 # Dois meios do mesmo material viram o bloco inteiro. AR = não viram.
 static func juntar(ja: int, novo: int) -> int:

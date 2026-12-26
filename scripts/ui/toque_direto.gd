@@ -1,6 +1,7 @@
 extends Node
 class_name ToqueDireto
 # O modo touch: a mira é o dedo no mundo. Toque rápido usa, coloca ou ataca, uma vez; segurar parado quebra ou come.
+# Pôs um bloco e encostou de novo na hora, arrastando: põe em fila até onde o dedo for.
 # Fica depois do jogador na cena: quando chega a vez daqui, ele já mirou onde o dedo está.
 
 const SEGURA_S := 0.3
@@ -24,6 +25,9 @@ func encostou(i: int, onde: Vector2, sozinho: bool) -> void:
 		_dedo = i
 		Toque.mira = onde
 		Toque.apontando = true
+		if _toque.jogador.fila.retomar():
+			_batendo = true  # o dedo já tem o que fazer: não quebra nem gira
+			_toque.apertar(i, "colocar")
 
 func arrastou(i: int, onde: Vector2, girando: bool) -> void:
 	if i != _dedo:
@@ -31,6 +35,10 @@ func arrastou(i: int, onde: Vector2, girando: bool) -> void:
 	Toque.mira = onde
 	if girando and not _batendo:
 		parar()
+
+# Este dedo está pondo em fila? Então ele não gira a câmera.
+func em_fila(i: int) -> bool:
+	return i == _dedo and _toque.jogador.fila.ativa
 
 func soltou(i: int) -> void:
 	if i != _dedo:

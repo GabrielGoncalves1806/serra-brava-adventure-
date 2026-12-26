@@ -138,6 +138,29 @@ static func faces(blocos: PackedByteArray, c: Vector3i, tetos: PackedByteArray, 
 						Vigamento.por(qual, blocos, i, p, k, id)
 	return malha
 
+# Um bloco só, como ele ficaria em p: é o da sombra de quem vai colocar.
+static func um(mundo: Mundo, p: Vector3i, id: int) -> Malha:
+	var blocos := PackedByteArray()
+	blocos.resize(CAMADA * 5)  # ele e dois pra cada lado, na ordem da janela
+	for y in 5:
+		for z in 5:
+			var n := 0
+			for b: int in mundo.linha(p.x - 2, p.y + y - 2, p.z + z - 2, 5) if p.y + y >= 2 and p.y + y - 2 < ALTURA else []:
+				blocos[n + z * LADO + y * CAMADA] = b
+				n += 1
+	var i := 2 + 2 * LADO + 2 * CAMADA
+	blocos[i] = id
+	var malha := Malha.new()
+	if id >= Formas.DE:
+		malha.somar(Formas.molde(Formas.volta(blocos, i)), Transform3D(Basis(), Vector3(p)))
+		return malha
+	for k in 6:
+		if not _tapa(blocos[i + VIZINHO[k]]):
+			malha.face(Vector3(p), Vector3.ONE, FACES[k], _cor_bloco(id, FACES[k]["normal"]))
+			if k > 1 and Vigamento.tem(id):
+				Vigamento.por(malha, blocos, i, p, k, id)
+	return malha
+
 # Enche a célula, e esconde a face do vizinho?
 static func _tapa(id: int) -> bool:
 	return id != Mundo.Bloco.AR and id != Mundo.Bloco.AGUA and id < Formas.DE
