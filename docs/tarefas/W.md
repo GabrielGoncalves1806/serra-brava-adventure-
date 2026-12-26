@@ -279,3 +279,15 @@ Fazer:
 - A prova de quem trapaceia: picareta em tudo, bloco em todo canto, e o save aberto de novo pra trocar o baú.
 Pronto quando: os testes passam, cabe em dezenas de ilhas, numa partida cheia nada do que é de alguém muda, e na foto a aba Exploração continua cabendo inteira.
 Não fazer: texto de história.
+
+## W24 A Lanterna do rei mostra todo minério, e a boca da mina respeita quem constrói
+Ler: CONTRATOS §Lampiao, §Alvenaria, Lote e Masmorras.
+Teste: `tests/test_depois_do_rei.gd`, `tests/test_berco.gd`, `tests/rodar_testes.gd`
+Pode mexer: `docs/CONTRATOS.md`, `scripts/jogador/faro.gd`, `scripts/jogador/faro.gdshader`, `scripts/sistemas/entrada_da_mina.gd`, `scripts/sistemas/moradores.gd`
+Fazer:
+- O veio que nasce no chão da caverna também brilha, uma vez cada um: pra quem joga ele é minério igual ao da parede, e metade das salas só tem dele por perto. E o brilho maior e mais forte, que se lê a 9 m e na tela do celular.
+- Quem faz piso ou telhado na boca da mina acha tudo como deixou ao abrir a partida: a torre e a tralha em volta contam o chão da ilha, não a obra.
+- Saber se alguém construiu numa sala custa pouco também em partida com milhares de blocos cavados.
+- Os testes repartidos de novo pelo peso: com o arco e a mina, uma parte passava do tempo da trava.
+Pronto quando: os testes passam, e na foto de uma caverna de verdade se vê o minério atrás da pedra.
+Não fazer: aumentar o alcance da lanterna.

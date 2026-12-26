@@ -1,10 +1,12 @@
 extends Node
 
 const MEDE_TEMPO := "test_visao_mundo.gd"  # precisa da máquina livre: fica fora das partes
-# Os mais demorados, do maior pro menor (medidos em 26/12/2026). Vão primeiro na divisão, senão caem vários na mesma parte e ela passa do tempo da trava.
-const PESADOS := ["cavernas", "rio", "terreno", "filoes", "escudo_no_jogo", "ruinas", "c1_gerador", "toque_modos", "lote", "arquipelago", "a_terra_grande", "partida", "tocas",
-	"paridade", "carvao", "mapa", "flechado", "rolar", "golpe", "menu_aberto", "arco", "riqueza", "mundo_maior", "duas_pessoas", "veios", "mudas", "alvenaria", "salas_vivas", "arbusto", "covil", "quadro_e_recompensa",
-	"slots_do_corpo", "arvore_na_tela", "naufragio", "tela_mapa", "mochila_no_dedo", "toque", "dungeon_noutra_ilha", "mina", "berco", "depois_do_rei", "rei_da_mina", "saque"]
+# Os mais demorados, em grupos de 8 do maior pro menor, na ordem que deixa as partes iguais (medidos em 26/12/2026, com o arco e a mina). Vão primeiro na divisão, senão caem vários na mesma parte e ela passa do tempo da trava.
+const PESADOS := ["rio", "terreno", "cavernas", "flechado", "toque_modos", "filoes", "ruinas", "escudo_no_jogo", "arquipelago", "c1_gerador", "lote", "arco", "salas_vivas",
+	"tocas", "mapa", "paridade", "rolar", "duas_pessoas", "desmaio_na_dungeon", "golpe", "a_terra_grande", "carvao", "partida", "mina", "mudas", "menu_aberto",
+	"mundo_maior", "riqueza", "alvenaria", "planta", "arvore_na_tela", "veios", "tela_mapa", "dungeon_noutra_ilha", "slots_do_corpo", "flecha", "naufragio", "covil", "quadro_e_recompensa",
+	"ficha", "partida_antiga_na_arvore", "arbusto", "toque", "lampiao", "mochila_no_dedo", "barco", "armadura", "berco", "cristais", "ferramentas", "qualidade", "dungeon_no_jogo",
+	"acontecimentos", "dungeon_de_cima", "salvar", "caido", "casa_na_tela", "cama", "ilha_grande", "partida_do_mapa_pequeno", "goblin"]
 
 var falhas := 0
 var testes_rodados := 0

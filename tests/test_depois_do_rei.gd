@@ -102,10 +102,42 @@ func test_a_lanterna_do_rei() -> bool:
 	t.mundo.definir_bloco(ferro, Mundo.Bloco.FERRO)
 	passar.call()
 	var viu := faro.brilham.duplicate()
-	certo.append_array([viu.has(ferro), viu.size() <= Faro.QUANTOS, viu.all(func(c: Vector3i) -> bool: return Faro.COR.has(t.mundo.bloco(c)))])
+	certo.append_array([viu.has(ferro), viu.size() <= Faro.QUANTOS, viu.all(func(c: Vector3i) -> bool: return Faro.COR.has(t.mundo.bloco(c)) or _veio(c))])
 	t.j.lampiao.aceso = false
 	passar.call()
 	certo.append(faro.brilham.is_empty())
+	faro.free()
+	t.limpar()
+	return _deu(certo)
+
+func _veio(c: Vector3i) -> bool:
+	return t.mundo.ocupados.has(c) and String(t.mundo.ocupados[c].tipo).begins_with("veio_")
+
+# O veio do chão também é minério: brilha uma vez só, mesmo tendo duas células de altura. Graveto não, e o que está longe também não.
+func test_o_veio_do_chao_brilha() -> bool:
+	t.montar(5, 0, {}, "mina")
+	var faro := Faro.new(t.j)
+	t.j.inventario.slots[Inventario.CINTURA] = {"id": &"lanterna_do_rei", "n": 1}
+	var aqui := Vector3i(t.j.corpo.position.floor()) + Vector3i(0, 3, 0)
+	var postos: Array[ObjetoMundo] = []
+	for q: Array in [["veio_ferro", Vector3i(5, 0, 0)], ["graveto", Vector3i(0, 0, 5)], ["veio_carvao", Vector3i(-Faro.ATE - 2, 0, 0)]]:
+		for y in 2:
+			t.mundo.definir_bloco(aqui + q[1] + Vector3i(0, y, 0), Mundo.Bloco.AR)
+		var o := ObjetoMundo.new()
+		o.configurar(q[0], aqui + q[1])
+		o.fincar(t.mundo)
+		postos.append(o)
+	var olhar := func() -> Array:
+		for k in 40:
+			faro.passar()
+		return postos.map(func(o: ObjetoMundo) -> int: return faro.brilham.count(o.celula) + faro.brilham.count(o.celula + Vector3i.UP))
+	var certo := [olhar.call() == [1, 0, 0]]
+	postos[0]._mundo.ocupados.erase(postos[0].celula)
+	certo.append(olhar.call()[0] == 0)
+	for o in postos:
+		for c in o.celulas():
+			t.mundo.ocupados.erase(c)
+		o.free()
 	faro.free()
 	t.limpar()
 	return _deu(certo)

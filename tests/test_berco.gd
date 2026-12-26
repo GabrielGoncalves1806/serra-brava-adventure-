@@ -71,3 +71,21 @@ func test_a_nota_do_lugar() -> bool:
 	certo.append(Jogo.masmorras.lista.is_empty())  # já tentou o bastante: não procura a cada vez que se abre
 	_fechar(p)
 	return _deu(certo)
+
+# Quem faz piso e telhado na boca da mina acha tudo como deixou: a torre e a tralha continuam no chão delas, e não sobem na obra.
+func test_a_obra_na_boca_fica_como_estava() -> bool:
+	var p := _abrir(12345)
+	var d: Masmorra = Jogo.masmorras.lista[0]
+	var la := func() -> Array:
+		return d.vivas.moveis.filter(func(m: MovelDeMasmorra) -> bool: return m is EntradaDaMina or m.celula.y >= d.porta_de_fora().y - 2).map(func(m: MovelDeMasmorra) -> Array: return [m.tipo, m.celulas()])
+	var antes: Array = la.call()
+	var certo := [antes.size() >= 2]
+	for coisa: Array in antes:
+		for c: Vector3i in coisa[1]:
+			for y in [2, 3]:
+				if not Jogo.mundo.ocupados.has(c + Vector3i(0, y, 0)):
+					Jogo.mundo.definir_bloco(c + Vector3i(0, y, 0), Mundo.Bloco.TABUA)
+	d.vivas.refazer()
+	certo.append(la.call() == antes)
+	_fechar(p)
+	return _deu(certo, "%s" % [antes])
