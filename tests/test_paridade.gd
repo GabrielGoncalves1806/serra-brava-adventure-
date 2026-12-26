@@ -4,7 +4,7 @@ extends RefCounted
 # minério -> picareta mínima (os mesmos números de ObjetoMundo.TIPOS)
 const MINERIOS := {"cobre": "picareta2", "estanho": "picareta2", "ferro": "picareta3"}
 const DE_GRACA := ["graveto", "cipo", "pedra", "madeira", "terra", "fruta", "carne", "semente_cenoura", "semente_batata", "semente_milho", "cogumelo", "flor_brejo", "pele", "cristal"]
-const ESTACAO_DE := {"fire": "fogueira", "furn": "fornalha", "workshop": "oficina"}
+const ESTACAO_DE := {"fire": "fogueira", "furn": "fornalha", "workshop": "oficina", "mason": "mesa_pedreiro"}
 
 func test_picareta_minima_e_a_do_jogo() -> bool:
 	var certo := true

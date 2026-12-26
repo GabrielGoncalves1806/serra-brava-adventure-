@@ -352,3 +352,18 @@ Fazer:
 Pronto quando: o teste passa e as fotos mostram a casa por fora, por dentro e cada emenda de perto, na Leve e na Alta.
 Na mão: monte uma casa em L de dois andares, entre, suba, feche a porta, troque de visão.
 Não fazer: mesa, receita, ícone.
+
+## L23 Mesa de pedreiro e as receitas das peças
+Pedido do dono em 25/12/2026: "Põe na lista tbm mais blocos pra construir, uma mesa nova tipo masonary".
+Ler: CONTRATOS §Craft, §ObjetoMundo.
+Teste: `tests/test_mesa_de_pedreiro.gd`, `tests/test_paridade.gd`
+Pode mexer: `data/itens.json`, `data/receitas.json`, `scripts/itens/craft.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/sons.gd`, `scripts/mundo/carpintaria.gd`, `scripts/mundo/modelos.gd`, `scripts/mundo/obras.gd`, `scripts/ui/mochila.gd`, `scripts/mundo/lascas.gd`, `assets/icones/mesa_pedreiro.png`, `assets/icones/mesa_pedreiro.png.import`, `assets/icones/fundacao.png`, `assets/icones/fundacao.png.import`, `assets/icones/piso.png`, `assets/icones/piso.png.import`, `assets/icones/piso_escada.png`, `assets/icones/piso_escada.png.import`, `assets/icones/parede.png`, `assets/icones/parede.png.import`, `assets/icones/parede_porta.png`, `assets/icones/parede_porta.png.import`, `assets/icones/parede_janela.png`, `assets/icones/parede_janela.png.import`, `assets/icones/telhado.png`, `assets/icones/telhado.png.import`
+Fazer:
+- `mesa_pedreiro`, estação `mason`: 8 madeiras e 6 pedras, desde o começo do jogo. Uma célula, com tampo de pedra, marreta e talhadeira.
+- Perto dela: fundação (2 madeiras e 6 pedras), piso (3 madeiras), piso com escada (5), parede (3), parede com porta (4), parede com janela (4), telhado (4). Só madeira e a pedra da base.
+- A descrição de cada uma diz onde ela vai.
+- Com a mesa aberta, a oficina da mochila mostra só as receitas dela.
+- Ícone das oito, feito por `tools/icones.tscn`.
+Pronto quando: o teste passa e uma casa de um cômodo sai com umas 5 árvores.
+Na mão: faça a mesa, abra, fabrique uma casa e monte.
+Não fazer: blocos soltos, pedra e tijolo como material de peça.
