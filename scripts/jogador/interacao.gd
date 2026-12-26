@@ -12,19 +12,28 @@ func _init(dono: Jogador) -> void:
 # O interagível sob a mira e perto, ou null.
 func alvo(quem: Jogador = null) -> Node:
 	var autor := quem if quem != null else jogador
+	var caido: Caido = Jogo.caidos.perto(autor) if Jogo.caidos != null else null
 	if autor.barco != null:  # longe da terra a tela fica limpa
+		if caido != null and caido.serve_a(autor):
+			return caido
 		return autor.barco if autor.barco.da_pra_descer else null
 	var no: Node3D = autor.alvo.get("objeto")
 	var serve: bool = no != null and no.is_in_group("interagivel") and no.texto_acao() != "" and no.position.distance_to(autor.corpo.position) < ALCANCE
 	var barco: Barco = Jogo.barcos.perto(autor) if Jogo.barcos != null and autor.alvo.get("bicho") == null else null
 	if barco != null and (not serve or Barcos.na_frente(barco, autor.raio, no.position)):
-		return barco
+		if caido == null or Barcos.na_frente(barco, autor.raio, caido.position) or not caido.serve_a(autor):
+			return barco
+		return caido
+	if caido != null and (not serve or caido.na_frente(autor.raio, no.position)):
+		return caido
 	return no if serve else null
 
 func interagir(quem: Jogador = null) -> void:
 	var autor := quem if quem != null else jogador
-	var no: Node = autor.barco if autor.barco != null else alvo(autor)
-	if no is Barco:  # ele não está preso numa célula: a mira não acha
+	var no := alvo(autor)
+	if no == null and autor.barco != null:  # ele diz por que não dá pra descer
+		no = autor.barco
+	if no is Barco or no is Caido:  # não estão presos numa célula: a mira não acha
 		Pedidos.aplicar({"tipo": &"interagir", "alvo": {"objeto": no}, "item": autor.mao(), "quem": autor}, _aplicar_pedido)
 	else:
 		_pedir(&"interagir", autor)

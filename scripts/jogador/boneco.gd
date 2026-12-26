@@ -41,6 +41,7 @@ var barco: Barco                  # o em que está sentado, ou null
 var deitado := false              # na cama, com as pernas embaixo da coberta
 var _com_casaco := false
 var _levanta := false             # estava deitado até o último quadro
+var _caras: Array = []            # a cabeça de olho aberto e a de olho fechado, que só vira malha quando precisa
 
 func montar() -> void:
 	corpo = _junta(self, 0, 0)
@@ -50,10 +51,14 @@ func montar() -> void:
 		[.34, .38, .15, 0, .33, -.195, "#7a5a34"], [.36, .11, .17, 0, .49, -.2, "#8e6b40"], [.44, .11, .13, 0, .61, -.19, "#5d7a45"]])
 	var rosto := [[.34, .34, .32, 0, .17, 0, PELE], [.37, .1, .35, 0, .36, -.005, CABELO], [.37, .26, .07, 0, .2, -.15, CABELO],
 		[.045, .065, .035, 0, .135, .175, SOMBRA], [.11, .022, .012, 0, .065, .163, "#8a5446"]]
+	var aberto := []
+	var fechado := []
 	for k: int in [-1, 1]:
-		rosto.append_array([[.03, .17, .2, k * .178, .25, -.05, CABELO], [.075, .048, .012, k * .08, .19, .162, "#f2ece2"],
-			[.036, .048, .012, k * .072, .19, .169, "#2a1c14"], [.095, .022, .012, k * .08, .248, .166, "#3a2418"]])
-	cabeca = _junta(tronco, 0, .64, rosto)
+		rosto.append_array([[.03, .17, .2, k * .178, .25, -.05, CABELO], [.095, .022, .012, k * .08, .248, .166, "#3a2418"]])
+		aberto.append_array([[.075, .048, .012, k * .08, .19, .162, "#f2ece2"], [.036, .048, .012, k * .072, .19, .169, "#2a1c14"]])
+		fechado.append_array([[.08, .05, .012, k * .08, .192, .162, SOMBRA], [.08, .014, .012, k * .08, .172, .166, "#3a2418"]])
+	cabeca = _junta(tronco, 0, .64, rosto + aberto)
+	_caras = [(cabeca.get_child(0) as MeshInstance3D).mesh, rosto + fechado]
 	for k: int in [1, -1]:  # a frente é +Z, então a esquerda dele é +X
 		bracos.append(_junta(tronco, k * .285, .52, [[.14, .31, .16, 0, -.13, 0, CAMISA], [.155, .055, .175, 0, -.275, 0, CAMISA2]]))
 		cotovelos.append(_junta(bracos[-1], 0, -.3, [[.11, .27, .125, 0, -.13, 0, PELE], [.12, .11, .135, 0, -.32, .005, SOMBRA]]))
@@ -94,6 +99,11 @@ func agasalhar(sim: bool) -> void:
 	agasalho.visible = sim
 	for m in _mangas:
 		m.visible = sim
+
+func fechar_olhos(sim: bool) -> void:
+	if sim and _caras[1] is Array:
+		_caras[1] = Malha.voxels(_caras[1])
+	(cabeca.get_child(0) as MeshInstance3D).mesh = _caras[int(sim)]
 
 # golpe: 1 no começo, 0 quando terminou.
 func animar(dt: float, andando: bool, correndo: bool, golpe: float, no_ar := false) -> void:

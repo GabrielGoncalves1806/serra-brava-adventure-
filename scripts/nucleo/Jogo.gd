@@ -16,6 +16,7 @@ var pomar: Pomar
 var covil: Covil
 var tocas: Tocas
 var barcos: Barcos
+var caidos: Caidos
 var arquipelago: Arquipelago
 var sono: Sono
 var concluidos: Array = []  # ids de objetivos; quem escreve é a Progressao

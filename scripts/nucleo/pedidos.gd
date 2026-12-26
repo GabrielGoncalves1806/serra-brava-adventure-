@@ -67,7 +67,9 @@ static func aplicar(pedido: Dictionary, executar: Callable) -> String:
 		var objeto: Node3D = alvo.get("objeto")
 		if not is_instance_valid(objeto) or objeto.is_queued_for_deletion():
 			return "Pedido inválido"
-		if not Barcos.alcanca(quem, objeto) if objeto is Barco else objeto.position.distance_to(quem.corpo.position) >= Interacao.ALCANCE:
+		var alcanca: bool = Barcos.alcanca(quem, objeto) if objeto is Barco else Caidos.alcanca(quem, objeto) if objeto is Caido \
+			else objeto.position.distance_to(quem.corpo.position) < Interacao.ALCANCE
+		if not alcanca:
 			return "Longe demais"
 	return String(executar.call(pedido))
 

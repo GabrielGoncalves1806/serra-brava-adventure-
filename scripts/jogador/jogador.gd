@@ -395,28 +395,24 @@ func carregar(d: Dictionary) -> void:
 	inventario.carregar(d["inventario"])
 	inventario.carregar_corpo(d.get("corpo"))
 
-# Metade de cada pilha fica onde ele caiu; ferramenta nunca. Devolve se caiu alguma coisa.
-func _derrubar_metade() -> bool:
-	var caiu := false
+# Metade de cada pilha sai da mochila e fica no corpo; ferramenta nunca. [{id, n}]
+func _separar_metade() -> Array:
+	var fica := {}
 	for s: Variant in inventario.slots:
 		if s == null or Dados.item(s["id"]).has("tool") or s["n"] < 2:
 			continue
 		var n := int(s["n"]) / 2
 		s["n"] -= n
-		var onde := corpo.position + Vector3(randf_range(-1, 1), 0.5, randf_range(-1, 1))
-		if corpo.mundo.firme(Vector3i(onde.floor())):
-			onde = corpo.position + Vector3(0, 0.5, 0)
-		Jogo.drops.soltar(s["id"], n, onde, Interacao.ATRASO_LARGADO)
-		caiu = true
+		fica[s["id"]] = fica.get(s["id"], 0) + n
 	Eventos.inventario_mudou.emit()
-	return caiu
+	return fica.keys().map(func(id: StringName) -> Dictionary: return {"id": id, "n": fica[id]})
 
 func renascer() -> void:
 	golpe.parar()
 	rolamento.parar()
 	escudo.largar()
 	dormindo = false
-	var caiu := _derrubar_metade()
+	var caido: Caido = Jogo.caidos.deixar(self, _separar_metade(), vestido()) if Jogo.caidos != null else null
 	if barco != null:
 		desembarcar(corpo.position)
 	var acorda: Dictionary = Jogo.sono.onde_acordar() if Jogo.sono != null else {}
@@ -425,6 +421,6 @@ func renascer() -> void:
 	status.fome = 50.0
 	status.calor = 100.0
 	var aviso: String = acorda.get("aviso", "Você desmaiou e acordou no centro da ilha")
-	if caiu:
-		aviso = aviso + ". Metade das coisas ficou onde você caiu" if acorda.has("aviso") else "Você desmaiou. Metade das coisas ficou onde você caiu"
+	if caido != null:
+		aviso += ". " + Jogo.caidos.onde_ficou(caido, corpo.position)
 	Eventos.aviso.emit(aviso)

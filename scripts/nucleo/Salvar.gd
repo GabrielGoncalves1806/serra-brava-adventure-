@@ -52,7 +52,7 @@ func salvar() -> Error:
 		return ERR_FILE_CANT_WRITE
 	return DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(caminho))
 
-# Tem bloco, construção, item no chão, planta, barco ou gente fora da ilha de casa?
+# Tem bloco, construção, item no chão, planta, barco, corpo ou gente fora da ilha de casa?
 static func _saiu_de_casa(sistemas: Dictionary) -> bool:
 	return not fora_de_casa(sistemas).is_empty()
 
@@ -64,6 +64,7 @@ static func fora_de_casa(sistemas: Dictionary) -> Array:
 	onde.append_array(sistemas.get("pomar", {}).get("lista", []).map(func(pe: Array) -> Array: return [pe[1] + Mundo.MEIO, pe[2], pe[3] + Mundo.MEIO]))
 	onde.append_array(sistemas.get("barcos", {}).get("lista", []).map(func(b: Array) -> Array: return [b[0], 0, b[1]]))
 	onde.append_array(sistemas.get("tocas", {}).get("faltando", []).map(func(t: Array) -> Array: return [t[0] + Mundo.MEIO, t[1], t[2] + Mundo.MEIO]))
+	onde.append_array(sistemas.get("caidos", {}).get("lista", []).map(func(c: Array) -> Array: return [c[0] + Mundo.MEIO, c[1], c[2] + Mundo.MEIO]))
 	var cama: Array = sistemas.get("sono", {}).get("cama", [])
 	if cama.size() == 3:
 		onde.append([cama[0] + Mundo.MEIO, cama[1], cama[2] + Mundo.MEIO])

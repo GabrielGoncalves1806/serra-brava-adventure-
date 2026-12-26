@@ -87,6 +87,11 @@ func _qual(j: Jogador) -> String:
 			return "interagir"
 		if j.barco != null:
 			return ""
+	elif no is Caido:
+		if j.barco == null and j.alvo.get("bicho") == null and (no as Caido).caixa().intersects_ray(j.raio["origem"], j.raio["dir"]) != null:
+			return "interagir"
+		if j.barco != null:  # de dentro dele, só pelo botão
+			return ""
 	elif no != null:
 		return "interagir"
 	if j.alvo.get("bicho") != null:

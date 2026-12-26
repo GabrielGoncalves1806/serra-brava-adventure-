@@ -130,7 +130,7 @@ func atualizar() -> void:
 
 func avisar(texto: String) -> void:
 	mensagem.text = texto
-	_some_em = 2.5
+	_some_em = maxf(2.5, texto.length() * 0.055)  # frase comprida fica o tempo de ler
 
 func _process(dt: float) -> void:
 	_some_em -= dt

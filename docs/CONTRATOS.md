@@ -444,6 +444,16 @@ Colocar peça é o pedido `peca`, com a vaga pronta. Segurar o botão põe uma s
     func configurar(id: StringName, n: int, atraso_coleta: float) -> void
 Ímã só num raio de 1,5 m. Item largado pelo jogador: atraso 2 s. Item em esteira não é puxado. Drops são salvos.
 
+## Caido (`sistemas/caido.gd`, Node3D) e Caidos (`sistemas/caidos.gd`, em `Jogo.caidos`)
+O corpo de quem desmaiou, com metade de cada pilha dentro. Um por desmaio, sem prazo pra sumir.
+    Caidos: lista: Array[Caido]; deixar(quem: Pessoa, tem: Array, casaco: bool) -> Caido   # tem = [{id, n}]; vazio não deixa corpo (null)
+    func perto(quem: Jogador) -> Caido; static func alcanca(quem: Jogador, c: Caido) -> bool   # 3 m, ou 4,5 m de dentro do barco
+    func marcas() -> Array[Dictionary]       # {id, nome, lugar} pro mapa e pro facho; o id é negativo
+    signal mudou                             # chegou um, ou um se esvaziou
+    Caido: tem; casaco; serve_a(quem) -> bool (cabe algo na mochila dele?); acomodar() (acha onde deitar); conferir() (mexeram em volta?)
+Ele não está em `Mundo.ocupados`: não barra ninguém nem construção. Quem escolhe entre ele, o barco e o que está na mira é `Interacao.alvo`. O que ele veste vem do boneco: armadura nova entra em `Caidos.deixar`, como o casaco.
+Save: `{lista: [[x, y, z, giro, casaco, [[id, n]]]]}`, com x e z contados de `Mundo.MEIO`.
+
 ## Sono (`sistemas/sono.gd`, Node), em `Jogo.sono`
     func adiantar(segundos: float) -> void   # o mundo inteiro anda isto agora, em passos de meia esteira
 Sistema novo que conta tempo: guarde a hora em `Jogo.tempo` e nada mais precisa. Se só dá pra contar por passo, entre no grupo `passa_junto` e tenha `adiantar(dt: float)`, senão ele para enquanto se dorme. Hoje: `Fabrica`, `Lago`, `Agua`, `Drops` e `Covil`.
