@@ -1181,3 +1181,14 @@ Fazer:
 - Condição que pede mais de uma vez conta quantas já foram. O que se fechou continua fechado no save, mesmo se o nó mudar de conteúdo.
 Pronto quando: os testes passam.
 Não fazer: a tela nova (L83), a recompensa (L84). A aba continua em lista até lá.
+
+## L82 A partida antiga na árvore
+Ler: CONTRATOS §Caminhos e Progressao.
+Teste: `tests/test_partida_antiga_na_arvore.gd`
+Pode mexer: `scripts/sistemas/passado.gd`, `scripts/sistemas/passado.gd.uid`, `tests/test_partida_antiga_na_arvore.gd.uid`, `scripts/sistemas/progressao.gd`, `scripts/sistemas/caminhos.gd`, `docs/CONTRATOS.md`
+Fazer:
+- O que a pessoa já fez aparece feito, pelo que o save anotou e pelo que ela tem, vestiu, construiu, plantou e já viu no mapa. Quem fez uma coisa passou por tudo de que ela é feita. Na dúvida conta como feito: pior é pedir de novo.
+- Abrir não comemora nem dá nada. A sugestão é sempre um nó que ela ainda não fez.
+- Só vale pra partida de antes da árvore: numa de agora, lingote achado em baú não vira "fundiu".
+Pronto quando: o teste passa, e uma cópia da partida de verdade do dono abre com a árvore certa.
+Não fazer: tela.
