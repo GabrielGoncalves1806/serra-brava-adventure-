@@ -5,6 +5,7 @@ class_name Descobertas
 const MESAS := {"fire": "fogueira", "furn": "fornalha", "workshop": "oficina", "mason": "mesa_pedreiro"}
 const ANTIGA := "res://data/jornada_antiga.json"  # o que cada objetivo da fila de antes liberava
 
+static var _de_antes: Array = []
 var _vistos: Dictionary = {}  # todo item que já passou pela mochila -> true
 var _novas: Array = []        # receitas e ferramentas deste quadro, por anunciar no fim dele: abrir uma partida no meio esquece as duas
 var _achadas: Array = []
@@ -22,6 +23,15 @@ static func todas() -> Dictionary:
 	for r: Dictionary in Dados.receitas_arr:
 		ids[r["id"]] = true
 	return ids
+
+# As receitas do tempo em que objetivo as travava. A que nasceu depois não diz o que ele teve na mão: ninguém fez tocha de gosma antes de existir sapo.
+static func de_antes() -> Array:
+	if _de_antes.is_empty():
+		var antiga: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ANTIGA))
+		_de_antes = antiga["sempre"].duplicate()
+		for o: Dictionary in antiga["objetivos"]:
+			_de_antes.append_array(o["libera"])
+	return Dados.receitas_arr.filter(func(r: Dictionary) -> bool: return r["id"] in _de_antes)
 
 func visto(id: StringName) -> bool:
 	return _vistos.has(String(id))
@@ -114,7 +124,7 @@ func _lembrar() -> void:
 	for c: String in Jogo.progressao.feitos():
 		if c.get_slice(":", 0) in ["fabricou", "extraiu", "construiu"]:
 			teve[c.get_slice(":", 1)] = true
-	for r: Dictionary in Dados.receitas_arr:
+	for r: Dictionary in de_antes():
 		if teve.has(r["saida"]) and Jogo.progressao.feito("fabricou:" + r["saida"]):
 			teve.merge(r["custo"])
 	for e: Estrutura in Jogo.construcao.todas():

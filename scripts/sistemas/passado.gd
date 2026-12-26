@@ -46,7 +46,7 @@ static func _do_que_ela_e_feita(verbo: String, id: String, d: Dictionary) -> voi
 		_passou_por("fabricou", id, d)
 	if verbo != "fabricou":
 		return
-	for r: Dictionary in Dados.receitas_arr:
+	for r: Dictionary in Descobertas.de_antes():
 		if r["saida"] != id or id in ["graveto", "tocha", "pele"]:  # destes há outro jeito de ter
 			continue
 		for material: String in r["custo"]:

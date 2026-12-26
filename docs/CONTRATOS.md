@@ -615,7 +615,7 @@ Quem faz a coisa acontecer emite `Eventos.fez`: `matou:<espécie>`, `venceu` (bi
 As receitas que a pessoa conhece, em `Jogo.receitas` (id -> true). Cada uma aparece, com um aviso curto, quando ela já teve na mochila tudo o que está no `custo` e a mesa da `estacao`. O que se aprendeu não se esquece.
     func visto(id: StringName) -> bool            # já passou pela mochila
     static func todas() -> Dictionary             # pra teste e foto
-Ferramenta, arma ou escudo achado pronto vale como fabricado pra jornada (`fabricou:<id>`); material achado, não. Na lista aberta, receita nova entra no fim. Partida de quando objetivo travava receita: `data/jornada_antiga.json` guarda o que cada um liberava, e nada do que ela já via some; esse arquivo não muda mais.
+Ferramenta, arma ou escudo achado pronto vale como fabricado pra jornada (`fabricou:<id>`); material achado, não. Na lista aberta, receita nova entra no fim. Partida de quando objetivo travava receita: `data/jornada_antiga.json` guarda o que cada um liberava, e nada do que ela já via some; esse arquivo não muda mais. Só as receitas que estão nele dizem o que a pessoa já teve na mão: a que nasceu depois, não.
 
 ## ObjetoMundo (`mundo/objeto_mundo.gd`) e Estrutura (`sistemas/estrutura.gd`)
 Tudo que fica fincado numa célula. Tipo novo = uma linha em `TIPOS` (natureza) ou `ESTRUTURAS` (construção) e o modelo em `mundo/modelos.gd`.
