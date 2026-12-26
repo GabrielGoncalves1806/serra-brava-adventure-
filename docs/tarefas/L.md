@@ -930,3 +930,16 @@ Fazer:
 Pronto quando: os testes passam, e abrir uma partida com coisa na Terra Grande custa pouco mais que abrir uma sem.
 Na mão: construa algo lá, feche e abra a partida duas vezes.
 Não fazer: guardar a ilha de casa, mudar o formato da partida.
+
+## L61 A Ilha Partida
+Sobrou tempo na noite, e com a L58 uma ilha nova é uma forma e um motivo. Do dono, em 26/12/2026: "a ideia é deixar exploração tbm".
+Um anel de pedra partido ao meio, aberto pro lado da ilha de casa: de longe são dois chifres com um vão no meio. Pelo vão se entra de barco numa baía calma, e no fundo dela tem um barco grande quebrado, com o que sobrou do acampamento de quem veio nele. Fica do outro lado do mar, longe do Farol.
+Ler: CONTRATOS §Ilhas.
+Teste: `tests/test_ilhas.gd`, `tests/test_ilha_partida.gd`
+Pode mexer: `scripts/mundo/ilhas.gd`, `scripts/mundo/ilha.gd`, `scripts/mundo/horizonte.gd`
+Fazer:
+- Dá pra entrar de barco na baía e descer na areia do fundo. Lá dentro não tem lobo.
+- O baú do naufrágio tem remédio, cobre e peças; em volta da baía crescem cristal e flor-lanterna.
+Pronto quando: os testes passam em várias sementes, e na foto da praia de casa ela não se confunde com o Farol.
+Na mão: entre pela passagem de noite.
+Não fazer: caverna, página nova no diário, inimigo.
