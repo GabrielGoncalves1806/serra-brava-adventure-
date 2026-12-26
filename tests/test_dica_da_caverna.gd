@@ -50,3 +50,17 @@ func test_quem_ja_tirou_minerio_nao_ve() -> bool:
 	var certo := d._qual() == ""
 	_fechar()
 	return certo
+
+func test_a_fumaca_da_serra_nao_aparece_embaixo_da_terra() -> bool:
+	await _abrir()
+	Jogo.covil.set_physics_process(false)
+	Jogo.covil.lugar = Vector3(60.5, 50, 60.5)
+	p.jogador.inventario.slots[0] = {"id": &"espada_cobre", "n": 1}
+	p.jogador.selecionar(0)
+	var certo := [d._qual().contains("fumaça")]
+	p.jogador._pular_pra(Terreno.da(Jogo.semente).cavernas.salas[0][0]["pos"])
+	certo.append(d._qual() == "")
+	_fechar()
+	if certo.has(false):
+		print(certo)
+	return not certo.has(false)

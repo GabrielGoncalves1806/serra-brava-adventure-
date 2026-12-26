@@ -269,7 +269,7 @@ func test_solta_uma_coisa_so_que_ja_serve_pra_algo() -> bool:
 
 func test_fraco() -> bool:
 	var vida: float = Dados.const_("animais_vida")["goblin"]
-	return vida > 3.0 and vida <= 6.0
+	return vida > 3.0 and vida <= 8.0  # nunca mais que o lobo
 
 # Um andar em cima do outro: ninguém repara em quem está do outro lado da rocha, nem correndo.
 func test_nao_ouve_quem_esta_noutro_andar() -> bool:
@@ -318,4 +318,43 @@ func test_a_trilha_acha_o_caminho() -> bool:
 		Jogo.mundo.definir_bloco(Vector3i(80, 35, z), Mundo.Bloco.PEDRA)
 	certo = certo and not Trilha.chao(Jogo.mundo, Vector3i(71, 34, 64), 50).has(fundo)
 	_limpar()
+	return certo
+
+# Com a parede nas costas ele corre de lado, em vez de ficar ali apanhando.
+func test_recua_escorregando_pela_parede() -> bool:
+	_montar()
+	var bando := _bando(3)
+	for i in 5:
+		_passo()
+	for g in bando:
+		g.ataque.largar()
+		g._corre = 0.0
+	bando[0]._avanca = true
+	var g := bando[2]
+	g.corpo.position = Vector3(71.5, 34, 64.5 + 3.0)
+	j.corpo.position = Vector3(68.7, 34, 64.5 + 3.0)
+	bando[1].corpo.position = MEIO + Vector3(-6, 0, 0)
+	bando[0].corpo.position = MEIO + Vector3(-6, 0, 3)
+	var antes := g.corpo.position
+	for i in int(0.7 / DT):
+		_passo()
+	var certo := g.corpo.position.distance_to(antes) > 1.6
+	if not certo:
+		print("de ", antes, " foi pra ", g.corpo.position)
+	_limpar()
+	return certo
+
+func test_quem_vai_e_quem_esta_pelas_costas() -> bool:
+	var certo := true
+	for costas in 2:
+		_montar()
+		var bando := _bando(2)
+		bando[0].corpo.position = MEIO + Vector3(5, 0, 0)
+		bando[1].corpo.position = MEIO + Vector3(-5, 0, 0)
+		j.boneco.rotation.y = -PI / 2.0 if costas == 0 else PI / 2.0  # olha pro outro
+		_ate(func() -> bool: return bando.any(func(g: Goblin) -> bool: return g.ataque.ativo()))
+		if not bando[costas].ataque.ativo():
+			print("de costas pro ", costas, ", foi o outro")
+			certo = false
+		_limpar()
 	return certo
