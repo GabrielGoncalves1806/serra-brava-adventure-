@@ -1340,3 +1340,13 @@ Fazer:
 - A lasca que voa tem as cores do cristal daquele metal.
 Pronto quando: o teste passa, e nas fotos o risco acompanha o cristal, sem boiar.
 Não fazer: mexer em quantos golpes cada um aguenta, nem no som.
+
+## L96 Veio do chão, cristal que brilha e item com a mesma cara
+Dois desenhos pro mesmo metal confundem.
+Teste: `tests/test_riqueza.gd`
+Pode mexer: `scripts/mundo/modelos.gd`, `assets/modelos/carvao_pedra.glb`, `referencia/modelos/carvao_pedra.json`, `assets/modelos/cristal.glb`, `referencia/modelos/cristal.json`, `assets/modelos/cristal_luz.glb`, `referencia/modelos/cristal_luz.json`, `assets/modelos/minerio.glb`, `referencia/modelos/minerio.json`, `assets/modelos/minerio_cristal.glb`, `referencia/modelos/minerio_cristal.json`, `assets/modelos/minerio_ferro.glb`, `assets/modelos/minerio_ferro.glb.import`, `referencia/modelos/minerio_ferro.json`, `assets/modelos/veio_carvao.glb`, `referencia/modelos/veio_carvao.json`, `assets/modelos/veio_cobre.glb`, `referencia/modelos/veio_cobre.json`, `assets/modelos/veio_cobre_pobre.glb`, `referencia/modelos/veio_cobre_pobre.json`, `assets/modelos/veio_cobre_rico.glb`, `referencia/modelos/veio_cobre_rico.json`, `assets/modelos/veio_estanho.glb`, `referencia/modelos/veio_estanho.json`, `assets/modelos/veio_estanho_pobre.glb`, `referencia/modelos/veio_estanho_pobre.json`, `assets/modelos/veio_estanho_rico.glb`, `referencia/modelos/veio_estanho_rico.json`, `assets/modelos/veio_ferro.glb`, `referencia/modelos/veio_ferro.json`, `assets/modelos/veio_ferro_pobre.glb`, `referencia/modelos/veio_ferro_pobre.json`, `assets/modelos/veio_ferro_rico.glb`, `referencia/modelos/veio_ferro_rico.json`, `assets/icones/cobre.png`, `assets/icones/estanho.png`, `assets/icones/ferro.png`, `assets/icones/carvao_pedra.png`, `assets/icones/cristal.png`
+Fazer:
+- Os dez veios do chão viram uma pedra baixa com os mesmos cristais da parede. Pobre, normal e rico se leem pelo tamanho e pela quantidade.
+- O cristal que brilha e o item de cada minério (na mochila, no chão e o ícone) entram na mesma família. O de ferro deixa de ser o de cobre pintado.
+Pronto quando: as fotos com tocha, de perto e de longe, e os ícones lado a lado com os de antes.
+Não fazer: mudar a caixa de colisão, o que cada um solta, nem onde nasce.
