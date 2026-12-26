@@ -291,7 +291,9 @@ func id_save() -> StringName:
 func salvar() -> Dictionary:
 	var lista: Array = []
 	for e: Estrutura in _vivas.values():
-		lista.append([e.tipo, e.celula.x, e.celula.y, e.celula.z, e.giro, e.cultura, e.plantado_em, e is Peca and e.aberta])
+		lista.append([e.tipo, e.celula.x, e.celula.y, e.celula.z, e.giro, e.cultura, e.plantado_em])
+		if e is Peca and e.aberta:
+			lista[-1].append(true)
 	return {"lista": lista}
 
 func carregar(d: Dictionary) -> void:
