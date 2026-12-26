@@ -284,6 +284,7 @@ O golpe de luta: bicho na mira, espada na mão ou lança no vazio. Quebrar e cor
     func pegos() -> Array[Animal] # o mirado e, com `arco`, quem estiver dentro dele sem parede no meio
 Arma nova = uma linha em `data/itens.json`: `tool`, `tier`, `dano`, `alcance`, `ritmo` (s) e `arco` (graus). Sem eles: 1, 2,3 m, 0,42 s e só o mirado.
 As poses moram em `jogador/pose_de_luta.gd`: `CORPO` pra 3ª pessoa e `PERTO` pra 1ª. `Rastro` é a fita da lâmina. A mão da ferramenta é a direita, -X do boneco.
+Parado, quem põe a mão e a arma é `jogador/pose_de_descanso.gd`, só na direita. Pose nova por cima de `Boneco.animar` pode torcer braço e perna à vontade: o quadro seguinte começa do zero.
 
 ## Modelo de arma e ferramenta (`assets/modelos/<id>.glb`; `tests/test_armas_na_mao.gd` segura)
 Um GLB por item, com o nome do item. Em pé: pé do cabo em y 0, cabo em +Y passando por x 0 e z 0, lâmina ou ponta que bate em +X. Escudo: em pé, frente em +Z, alça na altura de `PoseDeEscudo.PEGA`.

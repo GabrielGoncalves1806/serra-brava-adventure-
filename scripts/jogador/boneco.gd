@@ -23,6 +23,7 @@ var joelhos: Array[Node3D] = []
 var mao: Node3D
 var ferramenta: MeshInstance3D
 var na_esquerda: MeshInstance3D    # a segunda mão
+var _tipo := ""                    # o `tool` do que está na direita
 var _maos: Array[Node3D] = []      # esquerda, direita
 var agasalho := Node3D.new()       # o casaco: caixas por cima do tronco; as mangas vão nos braços
 var _mangas: Array[Node3D] = []
@@ -127,10 +128,10 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, no_ar := fal
 	var cotovelo := lerpf(-.14, lerpf(-.38, -1.45, _corre), _anda)
 	for i in 2:
 		var lado := 1.0 if i == 0 else -1.0
-		pernas[i].rotation.x = lado * s * _anda * lerpf(.55, .95, _corre)
+		# o y também: golpe e escudo torcem o membro em volta dele mesmo
+		pernas[i].rotation = Vector3(lado * s * _anda * lerpf(.55, .95, _corre), 0, 0)
 		joelhos[i].rotation.x = _anda * (.05 + maxf(0, -lado * c) * lerpf(.95, 1.7, _corre))
-		bracos[i].rotation.x = lado * (-s * braco + q * sin(_relogio * 1.3) * .045)
-		bracos[i].rotation.z = lado * (.07 + q * ar * .018)
+		bracos[i].rotation = Vector3(lado * (-s * braco + q * sin(_relogio * 1.3) * .045), 0, lado * (.07 + q * ar * .018))
 		cotovelos[i].rotation.x = cotovelo - _anda * maxf(0, lado * s) * .35
 	tronco.position.y = .88 + q * ar * .009
 	tronco.rotation = Vector3(_anda * lerpf(.05, .27, _corre), _anda * s * lerpf(.08, .15, _corre), 0)
@@ -154,6 +155,8 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, no_ar := fal
 		tronco.rotation.y += (golpe - .5) * .35
 	for i in 2:
 		_maos[i].rotation = Vector3(-cotovelos[i].rotation.x * .7, 0, 0)
+	if golpe <= 0:
+		PoseDeDescanso.vestir(self, _tipo, q * (1.0 - _voa))
 	_pose.passar(dt, luta)
 	if _pose.peso > 0:
 		_lutar(smoothstep(0.0, 1.0, _pose.peso))
@@ -209,6 +212,7 @@ func _defender(quanto: float) -> void:
 const NO_BRACO := Basis(Vector3(0, 0, -1), Vector3(0, 1, 0), Vector3(1, 0, 0))
 
 func equipar(id: StringName, segunda: StringName = &"") -> void:
+	_tipo = Dados.item(id).get("tool", "")
 	_por_na_mao(ferramenta, id)
 	_por_na_mao(na_esquerda, segunda)
 
