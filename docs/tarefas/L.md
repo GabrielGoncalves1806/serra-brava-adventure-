@@ -881,3 +881,20 @@ Fazer:
 Pronto quando: os testes passam, e dá pra sair da praia, remar, descer numa ilha e voltar.
 Na mão: faça o barco, ponha no mar, reme até perder a praia de vista e volte.
 Não fazer: ilha nova, vela, baú no barco, bicho de mar.
+
+## L58 A primeira ilha do outro lado do mar
+Do dono, em 26/12/2026: "a ideia é deixar exploração tbm". Exploração é ver uma coisa de longe, querer ir, e valer a viagem.
+A Ilha da Agulha: pequena, com um pico fino de pedra no meio e um caminho em caracol até o topo, onde alguém deixou um baú. De lá o mapa ganha o mar em volta.
+No celular a neblina fecha a 68 m, então a ilha de longe pede um desenho próprio, barato.
+Ler: CONTRATOS §Trecho, §O que se monta, §Gerador, §Persistência.
+Teste: `tests/test_ilhas.gd`
+Pode mexer: `scripts/mundo/ilhas.gd`, `scripts/mundo/ilha.gd`, `scripts/mundo/ilha.gd.uid`, `scripts/mundo/arquipelago.gd`, `scripts/mundo/arquipelago.gd.uid`, `scripts/mundo/horizonte.gd`, `scripts/mundo/horizonte.gd.uid`, `scripts/mundo/horizonte.gdshader`, `scripts/mundo/horizonte.gdshader.uid`, `scripts/mundo/gerador.gd`, `scripts/mundo/visao_mundo.gd`, `scripts/mundo/objetos.gd`, `scripts/mundo/folhas_do_mapa.gd`, `scripts/sistemas/mapa.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/covil.gd`, `scripts/nucleo/Salvar.gd`, `scripts/nucleo/Jogo.gd`, `scripts/nucleo/principal.gd`, `scripts/ui/dicas.gd`
+Fazer:
+- `Ilhas` diz onde fica cada ilha, por semente, e quem mora nela: inimigo novo é uma linha lá.
+- A ilha só é levantada quando alguém chega perto do mar pro lado dela, fora da linha principal. Quem fica em casa não paga nada. Partida com alguma coisa numa ilha levanta ela antes de abrir.
+- De longe se vê a silhueta de cada ilha acima da neblina, também no celular; de fora, a de casa também, pra achar o caminho de volta.
+- O baú de ilha nova aparece também na partida antiga, uma vez só.
+- Quem pisa numa ilha pela primeira vez lê o nome dela. Uma dica na praia conta que tem terra do outro lado e do que o barco é feito.
+Pronto quando: os testes passam em várias sementes, e nas fotos se conhece a ilha da praia de casa.
+Na mão: olhe o mar da praia, vá até lá, suba e volte.
+Não fazer: a ilha grande, ruína com inimigo, receita que só se acha lá.
