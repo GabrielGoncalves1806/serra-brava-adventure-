@@ -2,6 +2,8 @@ extends CanvasLayer
 class_name Mochila
 # Tab: inventário e todas as receitas. E numa estação: só as receitas dela.
 
+signal quer_mapa  # o botão, pra quem não tem a tecla nem o minimapa
+
 const AJUDA := "Clique pega e larga · Direito divide · Shift+clique troca de lado · 1 a 6 põe na barra"
 const AJUDA_TOQUE := "Toque pega e larga · Arrastar também vale · Toque fora joga no chão"
 const CATEGORIAS := ["Todos", "Ferramentas", "Agricultura", "Construções", "Comida", "Materiais"]
@@ -53,6 +55,9 @@ func montar(dono: Jogador) -> void:
 	_titulo.add_theme_font_size_override("font_size", 26)
 	_titulo.add_theme_color_override("font_color", Estilo.OURO)
 	topo.add_child(_titulo)
+	topo.add_child(_botao("Mapa", func() -> void:
+		fechar()
+		quer_mapa.emit()))
 	topo.add_child(_botao("Fechar", fechar))
 	coluna.add_child(topo)
 	abas.size_flags_vertical = Control.SIZE_EXPAND_FILL

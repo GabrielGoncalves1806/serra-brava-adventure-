@@ -10,8 +10,9 @@ const ROLA_CADA_S := 0.06
 const NO_JOGO := {
 	JOY_BUTTON_A: KEY_E, JOY_BUTTON_B: KEY_Q, JOY_BUTTON_X: KEY_R, JOY_BUTTON_Y: KEY_TAB,
 	JOY_BUTTON_BACK: KEY_J, JOY_BUTTON_START: KEY_ESCAPE, JOY_BUTTON_RIGHT_STICK: KEY_V,
+	JOY_BUTTON_DPAD_LEFT: KEY_M,  # na visão de cima, gira a câmera
 }
-const NO_MENU := {JOY_BUTTON_B: KEY_ESCAPE, JOY_BUTTON_START: KEY_ESCAPE, JOY_BUTTON_Y: KEY_TAB, JOY_BUTTON_BACK: KEY_J}
+const NO_MENU := {JOY_BUTTON_B: KEY_ESCAPE, JOY_BUTTON_START: KEY_ESCAPE, JOY_BUTTON_Y: KEY_TAB, JOY_BUTTON_BACK: KEY_J, JOY_BUTTON_DPAD_LEFT: KEY_M}
 
 static var usando := false  # o último toque foi no controle? As dicas mudam de botão por aqui
 
@@ -93,7 +94,7 @@ func _botao(b: int, apertou: bool) -> void:
 		clique.button_index = MOUSE_BUTTON_LEFT if b == JOY_BUTTON_A else MOUSE_BUTTON_RIGHT
 		_por_no_cursor(clique)
 		_apertar(b, clique)
-	elif teclas.has(b):
+	elif teclas.has(b) and not (b == JOY_BUTTON_DPAD_LEFT and not _no_menu() and Jogo.jogador.camera_rig.modo == CameraRig.Modo.CIMA):
 		var qual: Key = teclas[b]
 		if b == JOY_BUTTON_A and Jogo.jogador.interacao.alvo() == null:
 			qual = KEY_SPACE  # nada pra usar na frente: pula

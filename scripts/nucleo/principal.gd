@@ -20,6 +20,7 @@ var desempenho: Desempenho
 var mochila: Mochila
 var tela_maquina: TelaMaquina
 var tela_diario: TelaDiario
+var tela_mapa: TelaMapa
 var pausa: Pausa
 var _sol: DirectionalLight3D
 var _ambiente: Environment
@@ -95,6 +96,10 @@ func _ready() -> void:
 	add_child(tela_maquina)
 	tela_diario = TelaDiario.new()  # depois da mochila: aberta por cima dela, recebe o Esc primeiro
 	add_child(tela_diario)
+	tela_mapa = TelaMapa.new()
+	tela_mapa.montar(jogador)
+	add_child(tela_mapa)
+	mochila.quer_mapa.connect(tela_mapa.abrir)
 	add_child(Relogio.new())
 	add_child(_clima)
 	add_child(Sons.new())

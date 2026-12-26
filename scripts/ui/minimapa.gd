@@ -36,10 +36,8 @@ func na_tela(lugar: Vector2) -> Vector2:
 func _aqui() -> Vector2:
 	return Vector2(jogador.corpo.position.x, jogador.corpo.position.z)
 
-# Pra onde ele olha, com o norte em cima. Na visão de cima a câmera não diz: vale o boneco.
 func olhar() -> Vector2:
-	var frente := jogador.boneco.basis.z if jogador.camera_rig.modo == CameraRig.Modo.CIMA else Basis(Vector3.UP, jogador.camera_rig._yaw) * Vector3.FORWARD
-	return Vector2(frente.x, frente.z).normalized()
+	return DesenhoMapa.frente(jogador)
 
 # Onde desenhar cada marcador à vista: id -> {onde, longe, cor}.
 func pontos() -> Dictionary:
@@ -68,14 +66,18 @@ func _process(dt: float) -> void:
 		_folha.material.set_shader_parameter("raio", size.x / 2.0 - ARO / 2.0)
 		_por_cima.queue_redraw()
 
+func _letra(qual: String, onde: Vector2, cor: Color) -> void:
+	_por_cima.draw_circle(onde, 10.0, Color("#2a1c12"), true, -1.0, true)
+	_por_cima.draw_string(ThemeDB.fallback_font, onde + Vector2(-10, 5), qual, HORIZONTAL_ALIGNMENT_CENTER, 20, 14, cor)
+
 func _enfeitar() -> void:
 	var meio := size / 2.0
 	var raio := size.x / 2.0 - ARO / 2.0
 	_por_cima.draw_arc(meio, raio, 0, TAU, 64, Color("#2a1c12"), ARO, true)
 	_por_cima.draw_arc(meio, raio, 0, TAU, 64, Estilo.OURO if apertado else Estilo.BORDA, 3.0, true)
-	var norte := Vector2(meio.x, ARO + 7.0)
-	_por_cima.draw_circle(norte, 10.0, Color("#2a1c12"), true, -1.0, true)
-	_por_cima.draw_string(ThemeDB.fallback_font, norte + Vector2(-10, 5), "N", HORIZONTAL_ALIGNMENT_CENTER, 20, 14, Estilo.OURO)
+	_letra("N", Vector2(meio.x, ARO + 7.0), Estilo.OURO)
+	if not Toque.usando:  # a tecla que abre o mapa
+		_letra("M", Vector2(meio.x, size.y - ARO - 7.0), Estilo.CREME)
 	var lista := pontos()
 	for id: int in lista:
 		DesenhoMapa.losango(_por_cima, lista[id]["onde"], 5.0 if lista[id]["longe"] else 7.0, lista[id]["cor"])
