@@ -78,6 +78,8 @@ func test_seguir_largar_e_o_proximo_do_mesmo_ramo() -> bool:
 	_fazer("lobo")
 	_fazer("escudo")
 	_fazer("aparar")
+	certo.append(pr.atual()["id"] == "armadura_couro")
+	_fazer("armadura_couro")
 	certo.append(pr.atual()["id"] == "pedra")  # na luta, o que vem pede cobre: o tronco leva até lá
 	_fazer("pedra")
 	_fazer("cobre")

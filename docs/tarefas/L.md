@@ -1462,7 +1462,7 @@ Pronto quando: o teste passa, e nas fotos, parado, batendo e com escudo, com e s
 
 ## L107 As três armaduras na jornada
 Ler: CONTRATOS §Caminhos.
-Teste: `tests/test_acontecimentos.gd`, `tests/test_arrumacao.gd`, `tests/test_caminhos.gd`, `tests/test_arvore_na_tela.gd`
+Teste: `tests/test_acontecimentos.gd`, `tests/test_arrumacao.gd`, `tests/test_caminhos.gd`, `tests/test_arvore_na_tela.gd`, `tests/test_progressao.gd`
 Pode mexer: `data/objetivos.json`, `scripts/sistemas/pegadas.gd`, `docs/CONTRATOS.md`
 Fazer:
 - Três quests na aba Luta: "Pele de lobo" depois da lança, "Vestido de ferro" depois dela e do Ferro, "Na pele do ogro" depois do ogro. Cada uma pede fazer e vestir, e quem já tem uma melhor passa nas de baixo.
