@@ -200,7 +200,7 @@ static func _pro_lado(d: Vector3i) -> Basis:
 
 # O que se desenha aqui, e não na Bigorna.
 static func desenha(id: StringName) -> bool:
-	return id in [&"mesa_pedreiro", &"bloco_tabua", &"tijolo_pedra"] or Peca.e_peca(id)
+	return id in [&"mesa_pedreiro", &"bloco_tabua", &"tijolo_pedra"] or Peca.e_peca(id) or Amostra.tem(id)
 
 # Tampo de pedra em cima de cavalete, com uma pedra meio talhada, a marreta e a talhadeira.
 static func _mesa() -> Molde:
@@ -242,7 +242,7 @@ static func solta(id: StringName) -> ArrayMesh:
 	var chave := "solta " + id
 	if not _prontos.has(chave):
 		if not Peca.e_peca(id):
-			_prontos[chave] = (_mesa() if id == &"mesa_pedreiro" else _bloco(id)).malha()
+			_prontos[chave] = (_mesa() if id == &"mesa_pedreiro" else (Amostra.molde(id) if Amostra.tem(id) else _bloco(id))).malha()
 			return _prontos[chave]
 		var m := Molde.new()
 		var meio := Transform3D(Basis(), Vector3(-2, 0, 0 if Peca.forma(id) == "parede" else -2))

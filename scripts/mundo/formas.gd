@@ -4,12 +4,27 @@ class_name Formas
 
 const DE := 64
 const TELHA := 64
+const CORTE := 80  # daqui pra cima, meio bloco e escada: ver Cortes
 
 # De que ele é feito: quem diz a dureza, a lasca, o som e a cor no mapa.
 static func material(id: int) -> int:
 	if id < DE:
 		return id
-	return Mundo.Bloco.TABUA
+	return Mundo.Bloco.TABUA if id < CORTE else Cortes.material(id)
+
+# O número sem o jeito em que foi posto: é o que está em Acoes.SOLTOS.
+static func base(id: int) -> int:
+	if id < CORTE:
+		return id
+	return id - Cortes.jeito(id) + (0 if Cortes.jeito(id) < Cortes.ESCADA else Cortes.ESCADA)
+
+# Em que jeito o bloco `de` entra no mundo, pela face mirada e por onde o raio bate nela.
+static func escolher(de: int, mundo: Mundo, alvo: Dictionary, raio: Dictionary) -> int:
+	if de < CORTE:
+		return de
+	var caixa: AABB = alvo.get("caixa", AABB(Vector3(alvo["bloco"]), Vector3.ONE))
+	var ponto: Variant = caixa.intersects_ray(raio["origem"], raio["dir"])
+	return Cortes.escolher(de, alvo["normal"], (ponto as Vector3).y - alvo["bloco"].y if ponto != null else 0.0, raio["dir"])
 
 # Só existe porque alguém pôs?
 static func de_obra(id: int) -> bool:
@@ -44,8 +59,10 @@ static func volta_no_mundo(mundo: Mundo, p: Vector3i) -> PackedByteArray:
 	return v
 
 static func molde(v: PackedByteArray) -> Molde:
-	return Telhas.molde(v)
+	return Cortes.molde(v) if v[13] >= CORTE else Telhas.molde(v)
 
 # A partir do canto da célula.
 static func caixas(mundo: Mundo, p: Vector3i) -> Array[AABB]:
+	if mundo.bloco(p) >= CORTE:
+		return Cortes.caixas(mundo.bloco(p))
 	return Telhas.caixas(volta_no_mundo(mundo, p))

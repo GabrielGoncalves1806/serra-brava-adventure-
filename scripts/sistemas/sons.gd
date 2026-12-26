@@ -197,7 +197,7 @@ func _pisar(j: Jogador) -> void:
 
 func _som_do_pe(j: Jogador) -> void:
 	var pe := Vector3i((j.corpo.position + Vector3(0, 0.1, 0)).floor())
-	var chao := "pedra" if Jogo.mundo.bloco(pe + Vector3i.DOWN) in [Mundo.Bloco.PEDRA, Mundo.Bloco.TABUA, Mundo.Bloco.LISA, Mundo.Bloco.TIJOLO] or Jogo.mundo.ocupados.get(pe + Vector3i.DOWN) is Peca else "grama"
+	var chao := "pedra" if Formas.de_obra(Jogo.mundo.bloco(pe)) or Jogo.mundo.bloco(pe + Vector3i.DOWN) in [Mundo.Bloco.PEDRA, Mundo.Bloco.TABUA, Mundo.Bloco.LISA, Mundo.Bloco.TIJOLO, Mundo.Bloco.BARRO] or Jogo.mundo.ocupados.get(pe + Vector3i.DOWN) is Peca else "grama"
 	tocar("passo_" + ("agua" if Jogo.mundo.bloco(pe) == Mundo.Bloco.AGUA else chao), j.corpo.position)
 
 # O barulho da água vem do pedaço de rio, mar ou corrente mais perto. O rio não se ouve de dentro da terra; a corrente, sim.

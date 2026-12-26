@@ -10,6 +10,7 @@ const PELE := 14  # a camada lisa do desenho do chão
 # larga = m na face; fora = m pra frente dela; pe e alto = a de baixo e a de cima; cunhal = pedra comprida e curta, uma em cada fiada
 const JEITOS := {
 	Mundo.Bloco.TABUA: {"cores": VIGA, "larga": 0.26, "fora": 0.07, "pe": 0.2, "alto": 0.24},
+	Mundo.Bloco.BARRO: {"cores": DE_CAL, "larga": 0.24, "fora": 0.05, "pe": 0.24, "alto": 0.18, "cunhal": 0.42},
 	Mundo.Bloco.TIJOLO: {"cores": DE_PEDRA, "larga": 0.3, "fora": 0.05, "pe": 0.26, "alto": 0.18, "cunhal": 0.46},
 }
 const PASSA := 0.06  # quanto a verga e o peitoril passam da moldura
@@ -42,7 +43,8 @@ static func _segue(blocos: PackedByteArray, i: int, pra: int, frente: int, id: i
 # As peças da face k (de lado) do bloco p, que está no índice i da janela.
 static func por(malha: Malha, blocos: PackedByteArray, i: int, p: Vector3i, k: int, id: int) -> void:
 	var frente: int = MalhaChunk.VIZINHO[k]
-	if _em(blocos, i + frente) == Formas.TELHA:  # encoberta pelo telhado
+	var na_frente := _em(blocos, i + frente)
+	if na_frente == Formas.TELHA or na_frente >= Formas.CORTE:  # encoberta pelo telhado, ou pela escada encostada
 		return
 	var dir: int = _lados[k][1]
 	var cima := MalhaChunk.CAMADA

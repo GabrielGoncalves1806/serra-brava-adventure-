@@ -15,6 +15,7 @@ const BLOCOS := {
 	Mundo.Bloco.TABUA: ["tabua", &"bloco_tabua", 1],
 	Mundo.Bloco.LISA: ["tabua", &"bloco_tabua", 1],
 	Mundo.Bloco.TIJOLO: ["tijolo", &"tijolo_pedra", 1],
+	Mundo.Bloco.BARRO: ["tijolo", &"tijolo_barro", 1],
 	Mundo.Bloco.COBRE: ["cobre", &"cobre", 3],
 	Mundo.Bloco.ESTANHO: ["estanho", &"estanho", 3],
 	Mundo.Bloco.FERRO: ["ferro", &"ferro", 3],
@@ -22,7 +23,20 @@ const BLOCOS := {
 }
 
 # O que se coloca solto, e o bloco que vira.
-const SOLTOS := {&"terra": Mundo.Bloco.TERRA, &"bloco_tabua": Mundo.Bloco.TABUA, &"pedra": Mundo.Bloco.PEDRA, &"tijolo_pedra": Mundo.Bloco.TIJOLO}
+const SOLTOS := {&"terra": Mundo.Bloco.TERRA, &"bloco_tabua": Mundo.Bloco.TABUA, &"pedra": Mundo.Bloco.PEDRA, &"tijolo_pedra": Mundo.Bloco.TIJOLO, &"tijolo_barro": Mundo.Bloco.BARRO,
+	# os cortes, na ordem de Cortes.DE_QUE; o número final sai de como se coloca
+	&"meio_tabua": Formas.CORTE, &"escada_tabua": Formas.CORTE + 2, &"meio_pedra": Formas.CORTE + 16, &"escada_pedra": Formas.CORTE + 18,
+	&"meio_tijolo": Formas.CORTE + 32, &"escada_tijolo": Formas.CORTE + 34, &"meio_barro": Formas.CORTE + 48, &"escada_barro": Formas.CORTE + 50}
+
+# O mesmo pra qualquer bloco: o que não enche a célula tem a dureza do material e devolve a si mesmo. [] = não se quebra.
+static func quebra(id: int) -> Array:
+	if id < Formas.DE:
+		return BLOCOS.get(id, [])
+	return [_do_que_se_assenta(Formas.material(id)), SOLTOS.find_key(Formas.base(id)), 1]
+
+# Pedra bruta cortada já não é rocha do morro: sai depressa como o resto da obra.
+static func _do_que_se_assenta(material: int) -> String:
+	return "tijolo" if material == Mundo.Bloco.PEDRA else BLOCOS[material][0]
 
 var mundo: Mundo
 var mao: StringName = &""  # id do item na mão
@@ -59,7 +73,8 @@ static func so_luta(id: StringName) -> bool:
 
 func _golpear_bloco(p: Vector3i, face: Vector3i, item: StringName) -> String:
 	var id := mundo.bloco(p)
-	if not Mundo.dentro(p) or not BLOCOS.has(id):
+	var dele := quebra(id)
+	if not Mundo.dentro(p) or dele.is_empty():
 		return ""
 	var meio := Vector3(p) + Vector3.ONE * 0.5
 	if so_luta(item):
@@ -69,11 +84,11 @@ func _golpear_bloco(p: Vector3i, face: Vector3i, item: StringName) -> String:
 	var em_cima: Variant = mundo.ocupados.get(p + Vector3i.UP)
 	if em_cima != null and not (em_cima is Estrutura and em_cima.giro >= 4):  # tocha de parede não atrapalha
 		return "Tem coisa em cima"
-	var golpes := Regua.golpes(BLOCOS[id][0], item)
+	var golpes := Regua.golpes(dele[0], item)
 	if golpes == 0:
 		Lascas.faisca(mundo, meio + Vector3(face) * 0.52, Vector3(face))
 		Sons.tocar("resvala", meio)
-		return Regua.precisa(BLOCOS[id][0])
+		return Regua.precisa(dele[0])
 	if p != _bloco or Jogo.tempo - _ultimo >= RECUPERA_S:
 		_dano = 0.0
 	_bloco = p
@@ -85,16 +100,17 @@ func _golpear_bloco(p: Vector3i, face: Vector3i, item: StringName) -> String:
 	if quebrou:
 		_dano = 0.0
 		mundo.definir_bloco(p, Mundo.Bloco.AR)
-		if BLOCOS[id][2] > 0:
-			Jogo.drops.soltar(BLOCOS[id][1], BLOCOS[id][2], Vector3(p) + Vector3(0.5, 0.3, 0.5))
-			Eventos.extraiu.emit(BLOCOS[id][1])
+		if dele[2] > 0:
+			Jogo.drops.soltar(dele[1], dele[2], Vector3(p) + Vector3(0.5, 0.3, 0.5))
+			Eventos.extraiu.emit(dele[1])
 	return ""
 
 static func _som(id: int) -> String:
+	id = Formas.material(id)
 	if id in [Mundo.Bloco.TABUA, Mundo.Bloco.LISA]:
 		return "madeira"
 	var macio := id <= Mundo.Bloco.TERRA or id in [Mundo.Bloco.NEVE, Mundo.Bloco.LAMA]
-	return "pedra" if id in [Mundo.Bloco.PEDRA, Mundo.Bloco.RUINA, Mundo.Bloco.TIJOLO, Mundo.Bloco.CARVAO] else ("terra" if macio else "metal")
+	return "pedra" if id in [Mundo.Bloco.PEDRA, Mundo.Bloco.RUINA, Mundo.Bloco.TIJOLO, Mundo.Bloco.BARRO, Mundo.Bloco.CARVAO] else ("terra" if macio else "metal")
 
 # 1 = inteiro, 0 = quebrou. Pra barrinha na tela.
 func vida_restante(alvo: Dictionary) -> float:
@@ -129,7 +145,7 @@ func colocar(alvo: Dictionary, quem: Jogador = null) -> String:
 		return ""
 	return Pedidos.aplicar({
 		"tipo": &"colocar", "celula": alvo["bloco"], "face": alvo["normal"],
-		"item": item, "quem": autor, "giro": Jogo.construcao.giro if Jogo.construcao != null else 0
+		"item": item, "quem": autor, "giro": Formas.escolher(SOLTOS[item], mundo, alvo, autor.raio) if SOLTOS.has(item) else (Jogo.construcao.giro if Jogo.construcao != null else 0)
 	}, _aplicar_pedido)
 
 func _aplicar_pedido(pedido: Dictionary) -> String:
@@ -180,7 +196,14 @@ func _colocar(p: Vector3i, item: StringName, autor: Jogador, giro: int, face: Ve
 	if construir:
 		var onde: Dictionary = Jogo.construcao.encaixe(item, p, giro, autor.corpo.position, face)
 		return _erguer(item, onde["p"], onde["dir"], autor)
-	if not Mundo.dentro(p) or mundo.solido(p) or mundo.ocupados.has(p):
+	var bloco := giro if Formas.base(giro) == SOLTOS[item] else int(SOLTOS[item])
+	var mirado := mundo.bloco(p - face)
+	if Cortes.juntar(mirado, bloco) != Mundo.Bloco.AR and Cortes.completa(mirado, face):  # o meio bloco completa o que está na mira
+		p -= face
+	var inteiro := Cortes.juntar(mundo.bloco(p), bloco)
+	if inteiro != Mundo.Bloco.AR:
+		bloco = inteiro
+	elif not Mundo.dentro(p) or mundo.solido(p) or mundo.ocupados.has(p):
 		return "Não cabe aqui"
 	if autor.ocupa(p):
 		return "Você está em cima"
@@ -188,7 +211,7 @@ func _colocar(p: Vector3i, item: StringName, autor: Jogador, giro: int, face: Ve
 		if is_instance_valid(pessoa) and pessoa.ocupa(p):
 			return "Tem alguém em cima"
 	if autor.inventario.remover(item, 1):
-		mundo.definir_bloco(p, SOLTOS[item])
+		mundo.definir_bloco(p, bloco)
 		Sons.tocar("colocar", Vector3(p) + Vector3.ONE * 0.5)
 		if item != &"terra":
 			Eventos.fez.emit("ergueu", 1)

@@ -47,7 +47,10 @@ De 14 em diante as camadas são: 14 lisa (viga e cantaria), 15 tijolo de barro, 
     static func caixas(mundo: Mundo, p: Vector3i) -> Array[AABB]  # onde ela é cheia, a partir do canto, de meio em meio metro
     static func volta(blocos, i) -> PackedByteArray; static func volta_no_mundo(mundo, p)   # os 27 em volta: x + z * 3 + y * 9, com ela no 13
     static func material(id: int) -> int                         # o bloco de que ela é feita: dureza, lasca, som, mapa
-A forma nunca vai pro save: sai da vizinhança. `Mundo.solido` e `Mundo.barra` respondem pela célula toda; pra saber num ponto, `Mundo.cheio(p: Vector3)`; pra apoiar móvel ou pregar tocha, `Mundo.apoia(c)`.
+    static func base(id: int) -> int                             # sem o jeito em que foi posto: o que está em `Acoes.SOLTOS`
+    static func escolher(de: int, mundo, alvo, raio) -> int      # em que jeito o bloco `de` entra, pela face e pela altura da mira
+`Cortes` (`mundo/cortes.gd`; `tests/test_cortes.gd` segura): meio bloco e escada, 16 números por material a partir de `CORTE`; material novo = uma linha em `DE_QUE`, o item em `Acoes.SOLTOS` e a cor em `Amostra` (`mundo/amostra.gd`, o desenho na mão e no ícone). `Acoes.quebra(id)` diz a dureza e o que qualquer bloco solta.
+A forma da telha nunca vai pro save: sai da vizinhança. `Mundo.solido` e `Mundo.barra` respondem pela célula toda; pra saber num ponto, `Mundo.cheio(p: Vector3)`; pra apoiar móvel ou pregar tocha, `Mundo.apoia(c)`.
 `MalhaChunk._tapa(id)`: enche a célula e esconde a face do vizinho?
 
 ## Telhas (`mundo/telhas.gd`, tudo estático; `tests/test_telhas.gd` segura)

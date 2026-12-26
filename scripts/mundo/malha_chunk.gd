@@ -60,6 +60,8 @@ static func _cor_bloco(id: int, normal: Vector3) -> Color:
 			return Color("#b98a55")
 		Mundo.Bloco.TIJOLO:
 			return Color("#969ba2")
+		Mundo.Bloco.BARRO:
+			return Color("#a85c44")
 		Mundo.Bloco.CARVAO:
 			return Color("#1e2028")
 	return Color(0.7, 0.7, 0.3)

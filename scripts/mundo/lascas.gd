@@ -58,6 +58,7 @@ const DE_BLOCO := {
 	Mundo.Bloco.TABUA: ["#b98a55", "#8a6238", "#d2ab76"],
 	Mundo.Bloco.LISA: ["#b98a55", "#8a6238", "#d2ab76"],
 	Mundo.Bloco.TIJOLO: PEDRA,
+	Mundo.Bloco.BARRO: ["#a5573f", "#96492f", "#cfc4ae"],
 	Mundo.Bloco.COBRE: DE_OBJETO["veio_cobre"],
 	Mundo.Bloco.ESTANHO: DE_OBJETO["veio_estanho"],
 	Mundo.Bloco.FERRO: DE_OBJETO["veio_ferro"],

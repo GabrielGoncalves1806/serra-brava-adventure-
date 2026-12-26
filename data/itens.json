@@ -351,5 +351,41 @@
   "barco": {
     "n": "Barco",
     "place": 1
+  },
+  "tijolo_barro": {
+    "n": "Tijolo de barro",
+    "place": 1
+  },
+  "meio_tabua": {
+    "n": "Meio bloco de tábua",
+    "place": 1
+  },
+  "escada_tabua": {
+    "n": "Escada de tábua",
+    "place": 1
+  },
+  "meio_pedra": {
+    "n": "Meio bloco de pedra",
+    "place": 1
+  },
+  "escada_pedra": {
+    "n": "Escada de pedra",
+    "place": 1
+  },
+  "meio_tijolo": {
+    "n": "Meio bloco de tijolo",
+    "place": 1
+  },
+  "escada_tijolo": {
+    "n": "Escada de tijolo",
+    "place": 1
+  },
+  "meio_barro": {
+    "n": "Meio bloco de barro",
+    "place": 1
+  },
+  "escada_barro": {
+    "n": "Escada de barro",
+    "place": 1
   }
 }
