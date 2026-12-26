@@ -165,26 +165,3 @@ func _cumprir(pr: Progressao, n: Dictionary) -> void:
 	for c: String in n["condicoes"]:
 		var a := c.get_slice("|", 0)
 		pr.marcar(a.get_slice("*", 0), int(a.get_slice("*", 1)) if a.contains("*") else 1)
-
-# No desenho: um nó por lugar, e nenhuma linha passa por cima de outro nó.
-func test_as_linhas_nao_passam_por_cima_de_ninguem() -> bool:
-	var ruins := []
-	var onde := {}
-	for n: Dictionary in _nos():
-		var p := Vector2(n["onde"][0], n["onde"][1])
-		for id: String in onde:
-			if onde[id].distance_to(p) < 0.95:
-				ruins.append("%s em cima de %s" % [n["id"], id])
-		onde[n["id"]] = p
-	for n: Dictionary in _nos():
-		for de: Dictionary in Caminhos.linhas(n):
-			var a: Vector2 = onde[de["id"]]
-			var b: Vector2 = onde[n["id"]]
-			for id: String in onde:
-				if id != n["id"] and id != de["id"] and Geometry2D.get_closest_point_to_segment(onde[id], a, b).distance_to(onde[id]) < 0.45:
-					ruins.append("a linha de %s até %s passa em %s" % [de["id"], n["id"], id])
-			if a.distance_to(b) > 2.2:
-				ruins.append("%s longe de %s" % [n["id"], de["id"]])
-		if not n["pede"].is_empty() and Caminhos.linhas(n).is_empty():
-			ruins.append(n["id"] + " solto")
-	return _certo([ruins.is_empty()], ruins)

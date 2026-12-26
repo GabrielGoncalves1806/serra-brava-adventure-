@@ -1,8 +1,9 @@
 extends RefCounted
-# A tela da árvore de caminhos (tarefa L83), com mouse, controle e dedo de mentira.
+# A Jornada em abas (tarefas L83 e L98), com mouse, tecla, controle e dedo de mentira.
 
 var p: Principal
 var a: Arvore
+var j: Jornada
 var _tela: Vector2i
 
 func _abrir(dedo := false, tela := Vector2i(1600, 720)) -> void:
@@ -16,7 +17,8 @@ func _abrir(dedo := false, tela := Vector2i(1600, 720)) -> void:
 	if dedo:
 		Input.emulate_touch_from_mouse = true
 	await _quadros(3)
-	a = p.mochila._jornada.arvore
+	j = p.mochila._jornada
+	a = j.arvore
 	_fazer(["ferramentas", "fogo", "pedra", "lanca"])
 
 func _fechar() -> void:
@@ -43,7 +45,7 @@ func _certo(lista: Array, extra: Variant = "") -> bool:
 	return not lista.has(false)
 
 func _onde(id: String) -> Vector2:
-	return a.get_global_transform_with_canvas() * a.na_tela(Arvore.lugar(Caminhos.no(id)))
+	return a.get_global_transform_with_canvas() * a.na_tela(a.lugar(id))
 
 func _mouse(onde: Vector2, botao := MOUSE_BUTTON_LEFT) -> void:
 	for apertado: bool in [true, false]:
@@ -73,71 +75,181 @@ func _arrasta(de: Vector2, quanto: Vector2, qual := 0) -> void:
 		Input.parse_input_event(e)
 		await _quadros(1)
 
-func test_abre_no_de_agora_e_se_escolhe_com_o_mouse() -> bool:
-	await _abrir()
+func _jornada() -> void:
 	p.mochila.abrir()
 	p.mochila.abas.current_tab = Jornada.ABA
 	await _quadros(3)
-	var ficha := p.mochila._jornada.ficha
-	var certo := [a.is_visible_in_tree(), ficha.visible and ficha.id == "cobre", ficha.seguir.disabled]
-	var meio := a.get_global_rect()
-	certo.append(meio.has_point(_onde("cobre")) and _onde("cobre").x < ficha.get_global_rect().position.x)  # e não atrás da ficha
-	a.ir_pra("lobo")
-	await _mouse(_onde("lobo"))
-	certo.append(ficha.id == "lobo" and not ficha.seguir.disabled and ficha.seguir.visible)
-	ficha.seguir.pressed.emit()
-	certo.append(Jogo.progressao.seguindo() == "lobo" and Jogo.progressao.atual()["id"] == "lobo" and ficha.seguir.text == "Deixar de seguir")
-	ficha.seguir.pressed.emit()
-	certo.append(Jogo.progressao.seguindo() == "" and Jogo.progressao.atual()["id"] == "cobre")
-	a.ir_pra("espada_cobre")
-	await _mouse(_onde("espada_cobre"))  # fechado: diz o que falta, e não se segue
-	certo.append(ficha.id == "espada_cobre" and not ficha.seguir.visible)
-	certo.append(ficha.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == "Cobre") and not ficha.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text.contains("Espada")))
-	a.ir_pra("fogo")
-	await _mouse(_onde("fogo") + Vector2(-60, 60))
-	certo.append(not ficha.visible)
+
+func _meio(c: Control) -> Vector2:
+	return c.get_global_rect().get_center()
+
+func _escrito() -> String:
+	return "\n".join(j.ficha.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text) + j.ficha.find_children("*", "Button", true, false).map(func(b: Button) -> String: return b.text))
+
+func test_abre_na_aba_da_quest_de_agora() -> bool:
+	await _abrir()
+	await _jornada()
+	var certo := [a.is_visible_in_tree(), j.abas.atual == "tronco" and a.ramo == "tronco" and j.ficha.id == "cobre", not j.ficha.seguir.visible and not j.ficha.voltar.visible, _escrito().contains("O de agora")]
+	await _mouse(_meio(j.abas.botao("luta")))  # clicou na aba: só as quests dela, na próxima que dá pra fazer
+	certo.append(j.abas.atual == "luta" and a.ramo == "luta" and j.ficha.id == "lobo" and a._onde.keys().all(func(id: String) -> bool: return Caminhos.no(id)["ramo"] == "luta"))
+	certo.append(j.ficha.seguir.visible and j.ficha.voltar.visible)
+	j.ficha.seguir.pressed.emit()
+	certo.append(Jogo.progressao.seguindo() == "lobo" and j.ficha.seguir.text == "Deixar de seguir" and not j.ficha.voltar.visible)
+	p.mochila.fechar()
+	j.mudar_aba("terra")
+	await _jornada()  # e abre de novo direto nela
+	certo.append(j.abas.atual == "luta" and j.ficha.id == "lobo")
+	_fazer(["lobo"])  # acabou enquanto a mochila estava na Oficina: a próxima da mesma aba
+	p.mochila.abas.current_tab = 1
+	p.mochila.abas.current_tab = Jornada.ABA
+	await _quadros(2)
+	certo.append(j.ficha.id == Jogo.progressao.atual()["id"] and j.abas.atual == Jogo.progressao.atual()["ramo"])
+	Jogo.progressao.seguir("horta")
+	j.mudar_aba("casa")
+	j.ficha.voltar.pressed.emit()  # perdido? volta pra de agora
+	await _quadros(2)
+	certo.append(j.abas.atual == "terra" and j.ficha.id == "horta")
 	_fechar()
 	return _certo(certo)
 
-func test_roda_aproxima_e_o_centro_nao_foge() -> bool:
+func test_quest_de_outra_aba_diz_qual_e_e_leva_ate_la() -> bool:
 	await _abrir()
-	p.mochila.abrir()
-	p.mochila.abas.current_tab = Jornada.ABA
+	await _jornada()
+	j.mudar_aba("luta")
 	await _quadros(2)
-	var antes := a.zoom
-	await _mouse(_onde("pedra"), MOUSE_BUTTON_WHEEL_UP)
-	var certo := [a.zoom > antes]
+	await _mouse(_onde("espada_bronze"))
+	var certo := [j.ficha.id == "espada_bronze" and not j.ficha.seguir.visible]
+	certo.append(_escrito().contains("Bronze\nna aba Principal") and _escrito().contains("Outro que ainda não abriu") and not _escrito().contains("Espada"))
+	for b: Button in j.ficha.find_children("*", "Button", true, false):
+		if b.text.begins_with("Bronze"):
+			await _mouse(_meio(b))
+			break
+	await _quadros(2)
+	certo.append(j.abas.atual == "tronco" and j.ficha.id == "bronze" and a.escolhido == "bronze")
+	var porta: Rect2 = a.portas("fogo")["luta"]  # embaixo do nó do tronco, a aba que ele abre
+	await _mouse(a.get_global_transform_with_canvas() * porta.get_center())
+	certo.append(j.abas.atual == "luta" and a.portas("lanca").is_empty())
+	# a aba fechada também se olha: diz com que abre, e leva até lá
+	j.mudar_aba("automacao")
+	await _quadros(2)
+	certo.append(not Caminhos.ramo_a_vista("automacao", Jogo.concluidos) and _escrito().contains("Cobre\nna aba Principal") and a._fechada())
+	_fechar()
+	return _certo(certo)
+
+func test_tecla_e_controle_trocam_de_aba() -> bool:
+	await _abrir()
+	await _jornada()
+	var certo := []
+	for i in 6:
+		var e := InputEventKey.new()
+		e.physical_keycode = Teclas.da("barra_%d" % (i + 1)) as Key
+		e.pressed = true
+		Input.parse_input_event(e)
+		await _quadros(2)
+		certo.append(j.abas.atual == Caminhos.abas()[i])
+	for par: Array in [["item_depois", "tronco"], ["item_antes", "automacao"], ["item_antes", "terra"]]:  # da última volta pra primeira
+		var e := InputEventJoypadButton.new()
+		for apertado: bool in [true, false]:
+			e = e.duplicate()
+			e.button_index = Teclas.da(par[0], true)
+			e.pressed = apertado
+			Input.parse_input_event(e)
+			await _quadros(2)
+		certo.append(j.abas.atual == par[1])
+	var na_mao := p.jogador.selecionado
+	certo.append(na_mao == 0)  # e nada disso trocou o item da mão
+	_fechar()
+	return _certo(certo, na_mao)
+
+func test_a_marca_de_novidade_some_quando_se_olha() -> bool:
+	await _abrir()  # já fez ferramentas, fogo, pedra e lança
+	var certo := [["tronco", "luta", "exploracao", "casa", "terra"].all(func(r: String) -> bool: return j.abas.novas.has(r)) and not j.abas.novas.has("automacao")]
+	p.mochila.abrir()  # na mochila, sem olhar a Jornada, nada some
+	await _quadros(2)
+	certo.append(j.abas.novas.size() == 5)
+	await _jornada()
+	certo.append(not j.abas.novas.has("tronco") and j.abas.novas.size() == 4)
+	j.mudar_aba("casa")
+	certo.append(not j.abas.novas.has("casa"))
+	_fazer(["cobre"])  # abre a Tecnologia, e dá prêmio na Principal
+	certo.append(j.abas.novas.has("automacao") and j.abas.novas.has("tronco"))
+	Jogo.progressao.carregar(Jogo.progressao.salvar())
+	j.abas.novas.clear()
+	Jogo.progressao.carregar(Jogo.progressao.salvar())  # abrir uma partida não marca nada
+	certo.append(j.abas.novas.is_empty())
+	_fechar()
+	return _certo(certo)
+
+# Toda aba se lê sem arrastar nem aproximar, no PC e no celular: nós inteiros, nome em duas linhas de letra que se lê, sem palavra partida.
+func test_cada_aba_cabe_inteira() -> bool:
+	var ruins := []
+	for dedo: bool in [false, true]:
+		await _abrir(dedo)
+		await _jornada()
+		for ramo: String in Caminhos.abas():
+			j.mudar_aba(ramo)
+			await _quadros(1)
+			for n: Dictionary in Caminhos.do_ramo(ramo):
+				var no := Rect2(a.na_tela(a.lugar(n["id"])) - Vector2.ONE * Arvore.LADO / 2.0, Vector2(Arvore.LADO, Arvore.LADO + 8.0 + Tamanhos.letra(13) * 2.7))
+				if not Rect2(Vector2.ZERO, a.size).encloses(no):
+					ruins.append([dedo, n["id"], no, a.size])
+				if not Arvore.cabe(n["nome"], Tamanhos.letra(13) - 2, a.passo().x - 6.0):
+					ruins.append([dedo, n["nome"], "não cabe embaixo do nó"])
+			if j.abas.botao(ramo).size.y < (Tamanhos.ALVO if dedo else 40.0) or j.abas.botao(ramo).size.x < Tamanhos.ALVO:
+				ruins.append([dedo, ramo, j.abas.botao(ramo).size])
+		if a.zoom != 1.0:
+			ruins.append("zoom")
+		_fechar()
+		await _quadros(1)
+	return _certo([ruins.is_empty()], ruins)
+
+# Uma aba que cresça além da tela se arrasta e se afasta, sem deixar a tela vazia.
+func test_aba_que_nao_cabe_se_arrasta() -> bool:
+	await _abrir()
+	await _jornada()
+	a._onde = {}
+	for i in 10:
+		a._onde["ferramentas" if i == 0 else "x%d" % i] = Vector2i(i, i % 5)
+	a._tamanho = Vector2(10, 5)
+	a._segurar()
+	var tela := Rect2(Vector2.ZERO, a.size)
+	var a_vista := func() -> int: return a._onde.keys().filter(func(id: String) -> bool: return tela.has_point(a.na_tela(a.lugar(id)))).size()
+	var certo := [a_vista.call() < 10]
+	a._andar(Vector2(99999, 99999))
+	certo.append(tela.has_point(a.na_tela(a.lugar("x9"))))
+	a._andar(Vector2(-99999, -99999))
+	certo.append(tela.has_point(a.na_tela(a.lugar("ferramentas"))))
 	for k in 20:
-		a.aproximar(0.7)
-	certo.append(a.zoom <= Arvore.LONGE and a.zoom > 0.3)
-	p.mochila._jornada._mostrar("")
-	a.aproximar(1.0)
-	var tudo := Arvore.a_vista().all(func(n: Dictionary) -> bool: return Rect2(Vector2.ZERO, a.size).has_point(a.na_tela(Arvore.lugar(n))))
-	certo.append(tudo)  # de longe, cabe inteira
-	a.zoom = 1.0
-	a._andar(Vector2(99999, -99999))
-	var ainda := Arvore.a_vista().any(func(n: Dictionary) -> bool: return Rect2(Vector2.ZERO, a.size).has_point(a.na_tela(Arvore.lugar(n))))
-	certo.append(ainda)  # arrastar até o fim não deixa a tela vazia
+		a.aproximar(0.8)
+	certo.append(a_vista.call() == 10 and a.zoom < 1.0)
+	j.mudar_aba("luta")
+	certo.append(a.zoom == 1.0)
+	await _mouse(_onde("lobo"), MOUSE_BUTTON_WHEEL_UP)
+	certo.append(a.zoom > 1.0)
 	_fechar()
 	return _certo(certo)
 
 func test_no_dedo_toca_arrasta_e_pinca() -> bool:
 	await _abrir(true)
-	p.mochila.abrir()
-	p.mochila.abas.current_tab = Jornada.ABA
-	await _quadros(4)
-	var ficha := p.mochila._jornada.ficha
-	a.ir_pra("lobo")
+	await _jornada()
+	var ficha := j.ficha
+	var aba := _meio(j.abas.botao("luta"))
+	await _dedo(aba, true)
+	await _dedo(aba, false)
+	var trocou := j.abas.atual == "luta"
+	a.aproximar(1.25)
+	a.ir_pra("espada_cobre")
+	await _mouse(_onde("espada_cobre"))
 	await _quadros(1)
 	var onde := _onde("lobo")
 	await _dedo(onde, true)
 	await _dedo(onde, false)
-	var certo := [ficha.id == "lobo"]
+	var certo := [trocou, ficha.id == "lobo"]
 	var antes := a.centro
 	await _dedo(onde, true)
-	await _arrasta(onde, Vector2(120, 0))
-	await _dedo(onde + Vector2(120, 0), false)
-	certo.append(a.centro.x < antes.x - 0.4 and ficha.id == "lobo")  # arrastou, não tocou
+	await _arrasta(onde, Vector2(-120, 0))
+	await _dedo(onde + Vector2(-120, 0), false)
+	certo.append(a.centro.x > antes.x + 40.0 and ficha.id == "lobo")  # arrastou, não tocou
 	var zoom := a.zoom
 	await _dedo(onde + Vector2(-60, 0), true, 0)
 	await _dedo(onde + Vector2(60, 0), true, 1)
@@ -158,7 +270,7 @@ func test_no_controle() -> bool:
 	Input.parse_input_event(e)
 	await _quadros(3)
 	var certo := [p.mochila.visible and p.mochila.abas.current_tab == Jornada.ABA]
-	a.ir_pra("lanca")
+	j.mudar_aba("luta")
 	await _quadros(1)
 	Engine.get_main_loop().root.warp_mouse(_onde("lanca"))
 	await _mouse(_onde("lanca"))
@@ -181,7 +293,7 @@ func test_nenhum_texto_estoura_a_ficha() -> bool:
 				Jogo.concluidos = tudo if feito else n["pede"].duplicate()
 				p.mochila._jornada._mostrar(n["id"])
 				await _quadros(1)
-				if ficha.get_combined_minimum_size().x > FichaDoNo.largura() + 1.0 or ficha.get_global_rect().end.y > a.get_global_rect().end.y + 1.0:
+				if ficha.get_combined_minimum_size().x > FichaDoNo.largura() + 1.0 or ficha.get_global_rect().end.y > j.get_global_rect().end.y + 1.0:
 					ruins.append([n["id"], feito, dedo, ficha.get_combined_minimum_size()])
 		_fechar()
 		await _quadros(1)

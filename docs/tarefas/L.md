@@ -1362,3 +1362,16 @@ Fazer:
 - `Arrumacao` dá a coluna e a fileira de cada nó a partir do que ele pede: a corrente mais comprida vai reta, e os desvios nas fileiras do lado, sem linha em cima de nó nem encostada em outra.
 Pronto quando: os testes passam, com as abas de hoje em até 6 colunas e 3 fileiras.
 Não fazer: a tela (L98), quest nova, regra, recompensa ou save.
+
+## L98 A Jornada em abas
+Ler: CONTRATOS §Caminhos, §Tamanhos, §Teclas.
+Teste: `tests/test_arvore_na_tela.gd`, `tests/test_caminhos.gd`
+Pode mexer: `scripts/ui/abas_da_jornada.gd`, `scripts/ui/abas_da_jornada.gd.uid`, `scripts/ui/jornada.gd`, `scripts/ui/arvore.gd`, `scripts/ui/ficha_do_no.gd`, `scripts/ui/mochila.gd`, `scripts/sistemas/caminhos.gd`, `scripts/nucleo/controle.gd`, `scripts/nucleo/teclas.gd`, `project.godot`, `data/objetivos.json`, `docs/CONTRATOS.md`
+Fazer:
+- Uma aba por caminho em cima do mapa, com cor, desenho e "4 de 9"; a que não abriu fica apagada e diz com que abre. A bandeira diz de qual é a quest de agora. A marca de novidade, ou de prêmio, some quando se olha.
+- Dentro da aba só as quests dela, inteiras na tela sem aproximar, no PC e a 1600 x 720. Aba que crescer demais se arrasta. O lugar dos nós sai da `Arrumacao`, e o `onde` some dos dados.
+- A Jornada abre sempre na quest de agora. A quest que depende de outra aba diz qual é, no mapa e na ficha, e tocar leva até lá. Na Principal, embaixo de cada nó, as abas que ele abre.
+- A ficha fica sempre aberta do lado, com "Ir pro de agora" quando mostra outra.
+- Troca-se de aba com o clique, o dedo, 1 a 6 no teclado, e LB e RB no controle.
+Pronto quando: os testes passam, e as fotos de cada aba nos quatro jeitos de jogar não têm texto cortado nem linha que pareça ligar o nó errado.
+Não fazer: mudar regra, recompensa, receita ou save. O quadro da tela do jogo é a L99.
