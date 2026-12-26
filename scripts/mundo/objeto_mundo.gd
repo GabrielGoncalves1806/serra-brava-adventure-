@@ -170,9 +170,18 @@ func caixa() -> AABB:
 	var t: Vector3 = dados()["caixa"]
 	return AABB(position - Vector3(t.x / 2, 0, t.z / 2), t)
 
+# São milhares: só roda quem tem o que fazer. Construção cuida da sua vida.
+func _ready() -> void:
+	set_process(_treme > 0 or _tem_vida())
+
+func _tem_vida() -> bool:
+	return _frutas != null or self is Estrutura
+
 func _process(_dt: float) -> void:
 	if _frutas != null:
 		_frutas.visible = Jogo.tempo >= fruta_em
+	if _treme <= 0 and not _tem_vida():
+		set_process(false)
 	if _treme > 0:
 		_treme = maxf(0.0, _treme - _dt)
 		var passou := 1.0 - _treme / TREME_S
@@ -260,6 +269,7 @@ func golpear(item: StringName, quem: Jogador = null) -> String:
 
 func _apanhar(forca: float, quem: Jogador = null) -> void:
 	_treme = TREME_S
+	set_process(true)
 	_pancada = Vector3.FORWARD * forca
 	var autor := quem if quem != null else Jogo.jogador
 	if autor != null:
