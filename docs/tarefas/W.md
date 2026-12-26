@@ -25,3 +25,15 @@ Fazer:
 - Tocha e móvel não se apoiam em telha.
 Pronto quando: o teste passa, e nas fotos em L, em T e em cruz não tem buraco nem viga solta.
 Não fazer: receita, meio bloco, escada, janela.
+
+## W3 Meio bloco e escada
+Ler: CONTRATOS §Formas, §CorpoVoxel, §Blocos.
+Teste: `tests/test_cortes.gd`
+Pode mexer: `scripts/mundo/cortes.gd`, `scripts/mundo/amostra.gd`, `scripts/mundo/formas.gd`, `scripts/mundo/vigamento.gd`, `scripts/mundo/malha_chunk.gd`, `scripts/mundo/carpintaria.gd`, `scripts/mundo/folhas_do_mapa.gd`, `scripts/mundo/lascas.gd`, `scripts/jogador/acoes.gd`, `scripts/sistemas/sons.gd`, `data/itens.json`, `docs/CONTRATOS.md`
+Fazer:
+- De tábua, pedra, tijolo de pedra e tijolo de barro, que entra agora como bloco inteiro também, com cantaria clara.
+- Meio bloco: na metade de cima da face, ou no teto, fica em cima; dois do mesmo material viram o bloco inteiro. Escada: sobe pra onde se olha, e no teto fica de cabeça pra baixo.
+- Quebrou, volta o item, depressa. Quem anda sobe de meio em meio metro.
+- Os itens já existem, com o desenho na mão; a receita vem depois.
+Pronto quando: o teste passa, e nas fotos os cortes encostam na parede sem viga espetada.
+Não fazer: quina de escada, receita, ícone.
