@@ -1,5 +1,5 @@
 extends RefCounted
-# Os objetivos 8 a 10 contam o que as máquinas fazem de verdade (tarefa A10).
+# O ramo da automação conta o que as máquinas fazem de verdade (tarefa A10).
 
 const Y := Mundo.NIVEL_AGUA + 1
 
@@ -49,9 +49,6 @@ func _andar(segundos: float) -> void:
 	for i in int(segundos * 20):
 		f.passo(0.05)
 
-func test_nada_mais_e_em_breve() -> bool:
-	return Dados.objetivos().all(func(o: Dictionary) -> bool: return not o.get("em_breve", false))
-
 func test_da_roda_a_fornalha() -> bool:
 	_montar()
 	c.colocar(&"roda_agua", Vector3i(60, Y - 1, 75), 0)
@@ -59,10 +56,10 @@ func test_da_roda_a_fornalha() -> bool:
 	var serra := _por(&"serraria", 60, 66)
 	f.peca(serra).inserir(&"madeira", 3)
 	_andar(5.0)
-	var certo := pr.passo_feito("obj_08", 0) and pr.passo_feito("obj_08", 1) and not pr.passo_feito("obj_08", 2)  # sem fio não serra
+	var certo := pr.passo_feito("roda", 0) and pr.passo_feito("roda", 1) and not pr.passo_feito("roda", 2)  # sem fio não serra
 	f.ligar(roda, serra)
 	_andar(5.0)
-	certo = certo and Jogo.concluidos.has("obj_08") and not pr.feito("serrou_sozinha") and not pr.feito("transportou")
+	certo = certo and Jogo.concluidos.has("roda") and not pr.feito("serrou_sozinha") and not pr.feito("transportou")
 	# madeira que chega pela esteira
 	var bau := _por(&"bau", 57, 66)
 	_por(&"esteira", 58, 66, 1)
@@ -71,9 +68,9 @@ func test_da_roda_a_fornalha() -> bool:
 	_andar(2.5)
 	certo = certo and pr.feito("transportou") and not pr.feito("serrou_sozinha")
 	_andar(6.0)
-	certo = certo and pr.feito("serrou_sozinha") and not Jogo.concluidos.has("obj_09")
+	certo = certo and pr.feito("serrou_sozinha") and not Jogo.concluidos.has("esteira")
 	pr.marcar("fabricou:correia")
-	certo = certo and Jogo.concluidos.has("obj_09")
+	certo = certo and Jogo.concluidos.has("esteira")
 	# a de lenha conta o lingote, mas não a fornalha elétrica
 	var forno := _por(&"fornalha", 64, 70)
 	f.peca(forno).inserir(&"cobre", 2)

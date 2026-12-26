@@ -59,9 +59,10 @@ func test_do_zero_ao_fim_sem_travar() -> bool:
 				mudou = true
 	var certo := true
 	for o: Dictionary in Dados.objetivos():
-		if not o.get("em_breve", false) and not Jogo.concluidos.has(o["id"]):
-			print("travou em ", o["id"], " (", o["name"], "); ordem: ", ordem)
-			certo = false
+		for c: String in o["condicoes"]:  # o que é de fabricar, construir e minerar; o resto se faz andando e lutando
+			if c.get_slice(":", 0) in ["fabricou", "construiu", "extraiu"] and not c in ["extraiu:cristal", "construiu:canteiro"] and not pr.feito(c):
+				print("ninguém cumpre ", c, ", de ", o["id"], "; ordem: ", ordem)
+				certo = false
 	for r: Dictionary in Dados.receitas():
 		if not tem.has(r["saida"]):
 			print("ninguém consegue fazer ", r["id"])

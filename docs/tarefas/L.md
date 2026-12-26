@@ -1168,3 +1168,16 @@ Fazer:
 - Abrir uma partida não conta nada de novo. Presa que o lobo comeu não é de quem joga.
 Pronto quando: o teste passa.
 Não fazer: tela, nó novo.
+
+## L81 A árvore de caminhos: os nós e a regra
+Do dono, em 26/12/2026: "o jogo vai ser um rpgzao que vc pode mexer com automacao, exploracao, sem necessariamente precisar seguir a lore, mas se quiser seguir pode seguir", e "eu sou uma pessoa que se nao tiver os objetivos e quest se perde kkkkkk, entao acho legal ter essa arvore pra guiar na progressao". A referência dele são as quests dos modpacks do Minecraft; nada se copia.
+Ler: CONTRATOS §Progressao, §Descobertas.
+Teste: `tests/test_caminhos.gd`, `tests/test_progressao.gd`, `tests/test_automacao_na_jornada.gd`, `tests/test_paridade.gd`, `tests/test_dica_da_caverna.gd`, `tests/test_dica_da_fornalha.gd`, `tests/test_barra_de_luta.gd`, `tests/test_partida_do_mapa_pequeno.gd`
+Pode mexer: `data/objetivos.json`, `scripts/sistemas/caminhos.gd`, `scripts/sistemas/caminhos.gd.uid`, `tests/test_caminhos.gd.uid`, `scripts/sistemas/progressao.gd`, `scripts/ui/jornada.gd`, `scripts/ui/painel_objetivo.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Um tronco curto (primeiras ferramentas, fogo, pedra, cobre, bronze, ferro) e cinco ramos: luta, exploração, casa, terra e automação. História fica reservada, sem aparecer. Quem começa só vê o tronco; cada passo dele abre um ramo, ou dois.
+- Nenhum ramo é preciso pra andar no tronco nem em outro ramo. Nó é uma linha em `data/objetivos.json`, com lugar no desenho, o que fazer, por que vale, como se faz e a recompensa.
+- A pessoa segue o nó que quiser, e larga. Terminou, o jogo sugere o próximo do mesmo ramo; se ele estiver esperando o tronco, o do tronco. O último de cada ramo não acaba: conta de novo. Sempre tem um próximo.
+- Condição que pede mais de uma vez conta quantas já foram. O que se fechou continua fechado no save, mesmo se o nó mudar de conteúdo.
+Pronto quando: os testes passam.
+Não fazer: a tela nova (L83), a recompensa (L84). A aba continua em lista até lá.

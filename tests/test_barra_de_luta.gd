@@ -57,7 +57,7 @@ func test_no_dedo_o_objetivo_some_na_luta() -> bool:
 	p.barra.luta.passar(0.1)
 	p.barra.painel._process(0.1)
 	certo.append(not p.toque.a_vista("objetivo"))
-	Eventos.objetivo_concluido.emit("obj_00")
+	Eventos.objetivo_concluido.emit("ferramentas")
 	p.barra.painel._process(0.1)
 	certo.append(not p.toque.a_vista("objetivo"))
 	Jogo.fauna.sumir(o)

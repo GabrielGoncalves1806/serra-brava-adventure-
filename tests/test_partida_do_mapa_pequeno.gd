@@ -4,7 +4,7 @@ extends RefCounted
 # mapa e marcador, bloco e baú na beira, nos cantos e no fundo do mapa, e caverna cavada. Quem joga está em cima da linha onde o mapa acabava.
 
 const DE_VERDADE := "res://tests/dados/partida_efb95d3.json"
-const IGUAIS := ["mundo", "jogador", "drops", "mapa", "objetos", "status", "jogo", "progressao"]
+const IGUAIS := ["mundo", "jogador", "drops", "mapa", "objetos", "status", "jogo"]
 var ARQUIVO := "user://mapa_pequeno_%d.json" % OS.get_process_id()
 
 func _certo(lista: Array) -> bool:
@@ -61,6 +61,7 @@ func test_abre_com_tudo_no_lugar_e_grava_igual() -> bool:
 		certo.append(agora["sistemas"][k] == era[k])
 		if not certo[-1]:
 			print("   mudou: ", k)
+	certo.append(era["progressao"]["feitos"].all(func(c: String) -> bool: return agora["sistemas"]["progressao"]["feitos"].has(c)))
 	certo.append(era["agua"]["fila"].all(func(i: float) -> bool: return agora["sistemas"]["agua"]["fila"].has(i)))  # ao abrir, a corrente toda acorda junto
 	certo.append(agora["versao"] == 2.0)  # dá pra voltar pra versão de antes
 	p.free()

@@ -20,11 +20,11 @@ func _fechar() -> void:
 	Jogo.concluidos = []
 	Jogo.tempo = 0.0
 
-func test_objetivos_de_minerio_falam_da_caverna() -> bool:
+func test_os_nos_de_minerio_falam_da_caverna() -> bool:
 	var certo := true
 	for o: Dictionary in Dados.objetivos():
 		var tira: bool = o["condicoes"].any(func(c: String) -> bool: return c in ["extraiu:cobre", "extraiu:estanho", "extraiu:ferro"])
-		if tira and not String(o["desc"]).contains("caverna"):
+		if tira and not (o["desc"] + o["como"]).contains("caverna"):
 			print(o["id"], ": ", o["desc"])
 			certo = false
 	return certo

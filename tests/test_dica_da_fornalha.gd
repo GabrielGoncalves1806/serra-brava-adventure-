@@ -20,14 +20,10 @@ func _fechar() -> void:
 	Jogo.concluidos = []
 	Jogo.tempo = 0.0
 
-func _objetivo(id: String) -> Dictionary:
-	return Dados.objetivos().filter(func(o: Dictionary) -> bool: return o["id"] == id)[0]
-
 func test_a_jornada_fala_do_fogo_e_do_kit() -> bool:
-	var cobre: String = _objetivo("obj_04")["desc"]
-	var eletrica: Dictionary = _objetivo("obj_10")
-	return cobre.contains("madeira") and cobre.contains("carvão") and (eletrica["desc"] + eletrica["passos"][2]).contains("kit elétrico") \
-		and eletrica["condicoes"] == ["fabricou:motor", "construiu:gerador", "fundiu_sozinha"]  # quem já fez não volta atrás
+	var cobre: String = Caminhos.no("cobre")["como"]
+	var eletrica := Caminhos.no("eletrica")
+	return cobre.contains("madeira") and cobre.contains("carvão") and eletrica["como"].contains("kit elétrico") and eletrica["condicoes"].has("fundiu_sozinha")
 
 func test_dica_com_minerio_e_fornalha_ate_o_primeiro_lingote() -> bool:
 	await _abrir()
