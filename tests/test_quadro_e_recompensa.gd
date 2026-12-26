@@ -86,6 +86,46 @@ func test_comemora_e_diz_o_que_vem_agora() -> bool:
 	_fechar()
 	return _certo(certo)
 
+# Beco sem saída não pode ter: a ferramenta de antes que a receita pede conta como material, e a que ele achou pronta vale como feita (L85).
+func test_ferramenta_que_falta_e_ferramenta_achada() -> bool:
+	await _abrir()
+	var inv := p.jogador.inventario
+	for id: String in ["ferramentas", "fogo"]:
+		_fazer(id)
+	Jogo.progressao.marcar("fabricou:picareta2")
+	for id: StringName in [&"madeira", &"pedra", &"cipo"]:
+		inv.adicionar(id, 30)
+	q._process(PainelObjetivo.FESTA_S + 0.1)
+	q._process(PainelObjetivo.ABERTO_S)
+	q._process(0.1)
+	var certo := [_texto() == "Fabricar um machado de pedra\n0/1"]  # falta o primitivo
+	inv.adicionar(&"machado1", 1)
+	q._process(0.1)
+	certo.append(_texto() == "Fabricar um machado de pedra\njá dá pra fazer")
+	for id: String in ["pedra", "cobre", "lanca", "lobo"]:
+		_fazer(id)
+	Jogo.progressao.seguir("espada_cobre")
+	inv.adicionar(&"espada_cobre", 1)  # de um baú
+	await Engine.get_main_loop().process_frame
+	certo.append(Jogo.concluidos.has("espada_cobre"))
+	inv.adicionar(&"lingote_ferro", 1)  # material achado não vale: este ele ainda pode fundir
+	certo.append(not Jogo.progressao.feito("fabricou:lingote_ferro"))
+	_fechar()
+	return _certo(certo)
+
+func test_a_tecla_do_quadro_acompanha_o_controle() -> bool:
+	await _abrir()
+	q._process(0.1)
+	var no_teclado := _texto()
+	Controle.usando = true
+	q._process(0.1)
+	var certo := [no_teclado.contains(Teclas.dizer(PainelObjetivo.COMO)) == false and no_teclado.contains("J mostra"), _texto().contains(Teclas.dizer(PainelObjetivo.COMO)) and not _texto().contains("J mostra")]
+	Controle.usando = false
+	q._process(0.1)
+	certo.append(_texto() == no_teclado)
+	_fechar()
+	return _certo(certo)
+
 func test_nunca_fica_vazio() -> bool:
 	await _abrir()
 	for n: Dictionary in Dados.objetivos():
