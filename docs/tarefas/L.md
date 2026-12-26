@@ -1560,3 +1560,15 @@ Fazer:
 - Com o arco na mão, encostar em cima de um bicho, ou bem perto, puxa na hora, e arrastar leva a mira. Longe de bicho continua como era: parado, puxa; arrastando, olha.
 Pronto quando: o teste passa, e `$S/roda_arco.sh touch` caça o cervo que foge.
 Não fazer: mudar o toque com qualquer outra coisa na mão.
+
+## L115 A flecha dentro da dungeon
+Ler: CONTRATOS §Flechado, §Flechas, e o ponto fraco do chefe.
+Teste: `tests/test_flecha_na_dungeon.gd`, `tests/test_ponto_fraco.gd`, `tests/test_flechado.gd`
+Pode mexer: `scripts/jogador/acoes.gd`, `scripts/jogador/mira.gd`, `scripts/sistemas/flechas.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/ogro.gd`, `tests/test_flecha_na_dungeon.gd.uid`, `docs/CONTRATOS.md`
+Fazer:
+- Chefe de olho fechado: a flecha resvala, sem número e sem tirar vida, e cai no chão, inteira. De olho aberto, machuca como qualquer golpe.
+- A flecha não muda o jeito do chefe: ele não corre mais por causa dela, não larga a briga e não sara.
+- Quem não sai da sala dele conta quem está fora dela como fora do alcance: o goblin joga pedra, os outros saem da frente.
+- De cima, com o teto da sala escondido, a flecha bate nele do mesmo jeito.
+Pronto quando: os testes passam.
+Não fazer: mudar o chefe, as salas ou o golpe de quem está de espada.
