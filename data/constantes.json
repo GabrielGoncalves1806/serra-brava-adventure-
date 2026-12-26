@@ -20,10 +20,10 @@
   "animais_vida": {
     "coelho": 2,
     "cervo": 3,
-    "javali": 7,
-    "lobo": 8,
-    "ogro": 480,
-    "goblin": 7
+    "javali": 17,
+    "lobo": 15,
+    "ogro": 580,
+    "goblin": 15
   },
   "lobo_dano": 9,
   "lobo_intervalo_ataque_s": 1.3,

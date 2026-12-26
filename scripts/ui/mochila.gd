@@ -175,6 +175,8 @@ func _descrever(id: StringName) -> void:
 			serve = r["desc"]
 	if Maquina.queima(id) > 0:
 		serve = "Queima na fornalha e no gerador" + ("" if id == &"madeira" else ", por %d madeiras" % int(Maquina.queima(id)))
+	if item.has("dano"):
+		serve = "Dano em bicho: " + str(item["dano"]).trim_suffix(".0").replace(".", ",") + ("" if serve == "" else ". " + serve)
 	_dica.text = Dados.nome(id) + ("" if serve == "" else ". " + serve)
 
 func _aba_diario() -> Control:

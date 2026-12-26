@@ -114,7 +114,7 @@
     "n": "Lança",
     "tool": "spear",
     "tier": 1,
-    "dano": 4,
+    "dano": 5,
     "alcance": 3.1,
     "ritmo": 0.7
   },
@@ -219,43 +219,43 @@
     "n": "Machado primitivo",
     "tool": "axe",
     "tier": 1,
-    "dano": 1.5
+    "dano": 2.5
   },
   "picareta1": {
     "n": "Picareta primitiva",
     "tool": "pick",
     "tier": 1,
-    "dano": 1.5
+    "dano": 2.0
   },
   "machado2": {
     "n": "Machado de pedra",
     "tool": "axe",
     "tier": 2,
-    "dano": 2.0
+    "dano": 3.0
   },
   "picareta2": {
     "n": "Picareta de pedra",
     "tool": "pick",
     "tier": 2,
-    "dano": 2.0
+    "dano": 2.5
   },
   "machado3": {
     "n": "Machado de cobre",
     "tool": "axe",
     "tier": 3,
-    "dano": 2.5
+    "dano": 3.25
   },
   "picareta3": {
     "n": "Picareta de cobre",
     "tool": "pick",
     "tier": 3,
-    "dano": 2.5
+    "dano": 2.75
   },
   "machado4": {
     "n": "Machado de ferro",
     "tool": "axe",
     "tier": 4,
-    "dano": 3.0
+    "dano": 3.5
   },
   "picareta4": {
     "n": "Picareta de ferro",
@@ -267,7 +267,7 @@
     "n": "Espada de cobre",
     "tool": "sword",
     "tier": 1,
-    "dano": 3,
+    "dano": 4,
     "alcance": 2.6,
     "ritmo": 0.45,
     "arco": 120
@@ -276,7 +276,7 @@
     "n": "Espada de bronze",
     "tool": "sword",
     "tier": 2,
-    "dano": 5,
+    "dano": 6,
     "alcance": 2.6,
     "ritmo": 0.45,
     "arco": 120
@@ -285,7 +285,7 @@
     "n": "Espada de ferro",
     "tool": "sword",
     "tier": 3,
-    "dano": 7,
+    "dano": 9,
     "alcance": 2.6,
     "ritmo": 0.45,
     "arco": 120
