@@ -593,3 +593,15 @@ Fazer:
 Pronto quando: o teste passa e o vídeo mostra o lobo quieto, notando, encarando, a pessoa recuando e escapando, e depois insistindo e apanhando.
 Na mão: fique de longe olhando uma matilha por um minuto.
 Não fazer: marca nova em cima do bicho.
+
+## L39 Quem está parado não provoca
+Se é o bicho que passeia até perto de quem corta uma árvore, ele não pode atacar: a pessoa não fez nada.
+Ler: CONTRATOS §Atencao.
+Teste: `tests/test_atencao.gd`
+Pode mexer: `scripts/sistemas/atencao.gd`
+Fazer:
+- O pavio só queima pra quem andou na direção dele. Quem ficou parado é encarado, e ele sai de perto.
+- De noite o lobo continua sem paciência com quem fica parado.
+Pronto quando: o teste passa.
+Na mão: corte árvore com um javali por perto.
+Não fazer: mudar as distâncias.

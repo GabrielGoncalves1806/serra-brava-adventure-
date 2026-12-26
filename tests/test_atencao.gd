@@ -254,3 +254,19 @@ func test_lobo_de_dia_para_na_beira_da_mata() -> bool:
 		print("passos fora da mata: ", fora[0], ", fase ", a.atencao.fase)
 	_limpar()
 	return certo
+
+# Foi ele que veio passear perto de quem está parado: encara e sai, sem briga. De noite o lobo não perdoa.
+func test_quem_esta_parado_nao_provoca() -> bool:
+	var certo := true
+	for caso: Array in _casos():
+		_montar(caso[1])
+		var a := _bicho(caso[0], MEIO + Vector3(3, 0, 0))
+		var brigou := [false]
+		_passar(12.0, Callable(), func() -> bool:
+			brigou[0] = brigou[0] or a.atencao.fase == Atencao.Fase.BRAVO
+			return false)
+		if brigou[0] != (caso[1] == NOITE) or not brigou[0] and _longe(a) < 4.0:
+			print(caso, ": brigou com quem estava parado: ", brigou[0], ", e ficou a ", _longe(a), " m")
+			certo = false
+		_limpar()
+	return certo
