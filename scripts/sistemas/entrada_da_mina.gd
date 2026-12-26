@@ -12,18 +12,23 @@ static func fincar_em(vivas: SalasVivas) -> void:
 	var e := EntradaDaMina.new()
 	e.masmorra = d
 	for p in PES:
-		var c := d.porta_de_fora() + Lote.girar(p, d.giro)
-		c.y = vivas._mundo.altura(c.x, c.z)
+		var c := _no_chao(vivas._mundo, d.porta_de_fora() + Lote.girar(p, d.giro))
 		e._pes.append_array([c, c + Vector3i.UP])
 	e.virado = -d.giro * PI / 2.0
 	e.configurar("torre", d.porta_de_fora())
 	Recheio.fincar(vivas, e)
 	vivas.moveis.append(e)
 	for coisa: Array in [["vagonete", Vector3i(4, 0, 2)], ["tralha", Vector3i(-4, 0, 2)], ["cristais", Vector3i(-5, 0, -1)]]:
-		var c := d.porta_de_fora() + Lote.girar(coisa[1], d.giro)
-		c.y = vivas._mundo.altura(c.x, c.z)
+		var c := _no_chao(vivas._mundo, d.porta_de_fora() + Lote.girar(coisa[1], d.giro))
 		if absi(c.y - d.porta_de_fora().y) <= 2 and not vivas._mundo.barra_mesmo_longe(c):
 			Recheio.por(vivas, coisa[0], c, Planta.ENTRADA)
+
+# Em cima da terra desta coluna. O que alguém ergueu por cima não conta: senão, ao abrir a partida, a tralha subia no telhado dele. Buraco embaixo, ela desce.
+static func _no_chao(mundo: Mundo, c: Vector3i) -> Vector3i:
+	c.y = mundo.nasceu(c.x, c.z) + 1
+	while c.y > 1 and not mundo.solido(c + Vector3i.DOWN):
+		c.y -= 1
+	return c
 
 func _visual() -> void:
 	_corpo = MeshInstance3D.new()

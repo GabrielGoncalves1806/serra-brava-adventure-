@@ -6,6 +6,7 @@ const ATE := 9            # m
 const ALTO := 6           # m pra cima e pra baixo
 const QUANTOS := 16       # os mais perto
 const COR := {Mundo.Bloco.COBRE: Color("#ffa238"), Mundo.Bloco.ESTANHO: Color("#8fe0fa"), Mundo.Bloco.FERRO: Color("#ff9d8a"), Mundo.Bloco.CARVAO: Color("#8fa0ff")}
+const DO_VEIO := {"cobre": Mundo.Bloco.COBRE, "estanho": Mundo.Bloco.ESTANHO, "ferro": Mundo.Bloco.FERRO, "carvao": Mundo.Bloco.CARVAO}   # a dureza do veio do chão
 const LANTERNA := &"lanterna_do_rei"
 
 var _quem: Jogador
@@ -20,7 +21,7 @@ func _init(quem: Jogador) -> void:
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.use_colors = true
 	var q := QuadMesh.new()
-	q.size = Vector2.ONE * 0.62
+	q.size = Vector2.ONE * 1.15
 	multimesh.mesh = q
 	multimesh.instance_count = QUANTOS
 	multimesh.visible_instance_count = 0
@@ -50,15 +51,21 @@ func passar() -> void:
 		for z in range(-ATE, ATE + 1):
 			var linha := _quem.corpo.mundo.linha(_meio.x - ATE, y, _meio.z + z, ATE * 2 + 1)
 			for x in linha.size():
-				if COR.has(int(linha[x])):
-					var c := Vector3i(_meio.x - ATE + x, y, _meio.z + z)
+				var c := Vector3i(_meio.x - ATE + x, y, _meio.z + z)
+				var qual := int(linha[x]) if linha[x] != Mundo.Bloco.AR else _veio(c)
+				if COR.has(qual):
 					var longe := (c - _meio).length()
 					if longe <= ATE:
-						_achou.append({"onde": c, "cor": COR[int(linha[x])], "longe": longe})
+						_achou.append({"onde": c, "cor": COR[qual], "longe": longe})
 	_camada += 1
 	if _camada > ALTO * 2:
 		_camada = 0
 		_mostrar()
+
+# O veio que nasce no chão é objeto, não bloco. Conta na célula de baixo, uma vez só.
+func _veio(c: Vector3i) -> int:
+	var o: ObjetoMundo = _quem.corpo.mundo.ocupados.get(c)
+	return DO_VEIO[o.dados()["dureza"]] if o != null and o.celula == c and o.tipo.begins_with("veio_") else Mundo.Bloco.AR
 
 func _mostrar() -> void:
 	_achou.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["longe"] < b["longe"])
@@ -68,4 +75,4 @@ func _mostrar() -> void:
 	for i in n:
 		brilham.append(_achou[i]["onde"])
 		multimesh.set_instance_transform(i, Transform3D(Basis(), Vector3(_achou[i]["onde"]) + Vector3.ONE * 0.5))
-		multimesh.set_instance_color(i, Color(_achou[i]["cor"], 1.0 - 0.6 * _achou[i]["longe"] / ATE))
+		multimesh.set_instance_color(i, Color(_achou[i]["cor"], 1.0 - 0.45 * _achou[i]["longe"] / ATE))

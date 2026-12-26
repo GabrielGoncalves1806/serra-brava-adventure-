@@ -15,6 +15,7 @@ void fragment() {
 	float pulsa = 0.65 + 0.35 * sin(TIME * 3.0 + vez);
 	float miolo = 1.0 - smoothstep(0.1, 0.42, d);
 	float aro = smoothstep(0.62, 0.7, d) * (1.0 - smoothstep(0.78, 0.9, d));
-	ALBEDO = COLOR.rgb;
-	ALPHA = (miolo + aro * 0.7) * pulsa * COLOR.a * 0.9;
+	float halo = pow(max(0.0, 1.0 - d), 2.0) * 0.45;
+	ALBEDO = COLOR.rgb * 1.4;
+	ALPHA = min(1.0, miolo + aro * 0.9 + halo) * pulsa * COLOR.a;
 }

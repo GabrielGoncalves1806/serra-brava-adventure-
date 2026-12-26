@@ -20,7 +20,7 @@ static func _tem_dono(vivas: SalasVivas, k: int) -> bool:
 		return false
 	var m := vivas.masmorra.miolo(k)
 	for i: int in vivas._mundo.diferencas:
-		if m.has_point(Vector3(Mundo.lugar(i)) + Vector3.ONE * 0.5) and Formas.de_obra(vivas._mundo.diferencas[i]):
+		if Formas.de_obra(vivas._mundo.diferencas[i]) and m.has_point(Vector3(Mundo.lugar(i)) + Vector3.ONE * 0.5):
 			return true
 	return Jogo.construcao != null and Jogo.construcao.todas().any(func(e: Estrutura) -> bool: return m.has_point(e.position + Vector3.UP * 0.1))
 

@@ -524,7 +524,7 @@ Golpe que faz mais do que doer: `Animal.acertou(pessoa, deu)` é chamado a cada 
 A luz que se carrega é uma só (`Jogador._tocha`), sem sombra: lampião na mão, senão tocha na mão, senão o da cintura, se estiver aceso. Alcance: `Fogo.ALCANCE` na mão, `Fogo.NA_CINTURA` na cintura; a cor é `Fogo.FRIA`. Luz carregada não impede goblin de nascer: só a que se deixa na sala.
 `Cinto` pendura o desenho no quadril esquerdo: balança a prumo, a coxa empurra ele pra fora, e rolando ele se encolhe junto dela. `pousar(onde)` põe em pé fora do corpo (na cama).
 
-O que vai na cintura está em `Lampiao.DA_CINTURA`. Com a Lanterna do rei acesa, o `Faro` (`jogador/faro.gd`) mostra o minério em volta através da pedra, uma camada de blocos por passo.
+O que vai na cintura está em `Lampiao.DA_CINTURA`. Com a Lanterna do rei acesa, o `Faro` (`jogador/faro.gd`) mostra o minério em volta através da pedra, o da parede e o veio do chão, uma camada de blocos por passo.
 
 ## Vestuario (`jogador/vestuario.gd`, RefCounted), em `Boneco.vestes`: a armadura no corpo; `tests/test_vestuario.gd` segura
     var id: StringName                       # a que ele veste; &"" = nenhuma. Quem troca é `Boneco.vestir`
