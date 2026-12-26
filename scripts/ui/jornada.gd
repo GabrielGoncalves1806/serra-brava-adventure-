@@ -110,8 +110,9 @@ static func materiais(n: Dictionary, lado: int, letra: int) -> Control:
 	var linha := HFlowContainer.new()
 	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	linha.add_theme_constant_override("h_separation", 12)
-	for id: String in r["custo"]:
-		var precisa := int(r["custo"][id])
+	var leva := Progressao.leva(r)
+	for id: String in leva:
+		var precisa := int(leva[id])
 		var tem := mini(Jogo.inventario.contar(StringName(id)), precisa)
 		linha.add_child(_item(id, "%d/%d" % [tem, precisa], lado, letra, VERDE if tem >= precisa else Color.WHITE))
 	var coluna := VBoxContainer.new()

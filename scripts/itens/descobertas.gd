@@ -6,7 +6,9 @@ const MESAS := {"fire": "fogueira", "furn": "fornalha", "workshop": "oficina", "
 const ANTIGA := "res://data/jornada_antiga.json"  # o que cada objetivo da fila de antes liberava
 
 var _vistos: Dictionary = {}  # todo item que já passou pela mochila -> true
-var _pra_avisar: Array = []
+var _novas: Array = []        # receitas e ferramentas deste quadro, por anunciar no fim dele: abrir uma partida no meio esquece as duas
+var _achadas: Array = []
+var _marcado := false
 
 func _enter_tree() -> void:
 	add_to_group("persistente")
@@ -43,19 +45,29 @@ func _ver(ids: Array, avisa := true) -> void:
 		if not Jogo.receitas.has(r["id"]) and _da_pra_saber(r):
 			Jogo.receitas[r["id"]] = true
 			novas.append(r["id"])
-	if avisa and not novas.is_empty():
-		if _pra_avisar.is_empty():
-			_avisar.call_deferred()  # depois do "+3 Madeira", que senão apagava este
-		_pra_avisar.append_array(novas)
+	if not avisa:
+		return
+	_novas.append_array(novas)
+	_achadas.append_array(novos.filter(func(id: String) -> bool: return Dados.item(StringName(id)).has("tool")))
+	if not _marcado:
+		_marcado = true
+		_anunciar.call_deferred()  # depois do "+3 Madeira", que senão apagava o aviso
+	if not novas.is_empty():
 		Eventos.receitas_novas.emit(novas)
 
 func _da_pra_saber(r: Dictionary) -> bool:
 	return r["custo"].keys().all(func(id: String) -> bool: return _vistos.has(id)) and (r["estacao"] == "" or _vistos.has(MESAS[r["estacao"]]))
 
-func _avisar() -> void:
-	if not _pra_avisar.is_empty():  # abriu uma partida no meio: nada daquilo é novo
-		Eventos.aviso.emit(frase(_pra_avisar))
-	_pra_avisar = []
+func _anunciar() -> void:
+	_marcado = false
+	var receitas := _novas
+	var ferramentas := _achadas
+	_novas = []
+	_achadas = []
+	for id: String in ferramentas:  # achou pronta: a Oficina não deixa fazer outra, então vale como feita
+		Eventos.fez.emit("fabricou:" + id, 1)
+	if not receitas.is_empty():
+		Eventos.aviso.emit(frase(receitas))
 
 # "Receita nova: Fogueira" ou "Receitas novas: Fogueira, Barco e mais 6".
 static func frase(ids: Array) -> String:
@@ -77,7 +89,8 @@ func salvar() -> Dictionary:
 	return {"vistos": _vistos.keys(), "receitas": Jogo.receitas.keys()}
 
 func carregar(d: Dictionary) -> void:
-	_pra_avisar = []
+	_novas = []
+	_achadas = []
 	_vistos.clear()
 	Jogo.receitas = {}
 	for id: String in d.get("receitas", []):

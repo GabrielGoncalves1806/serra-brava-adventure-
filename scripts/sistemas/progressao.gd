@@ -109,6 +109,13 @@ func receita_de_agora(n: Dictionary) -> Dictionary:
 			return r
 	return {}
 
+# Tudo o que esta receita leva: o material e, na melhoria, a ferramenta de antes.
+static func leva(r: Dictionary) -> Dictionary:
+	var tudo: Dictionary = r.get("custo", {}).duplicate()
+	if r.get("exige") != null:
+		tudo[r["exige"]] = 1
+	return tudo
+
 # O passo de agora, pra ler sozinho: antes de colocar, tem que fabricar.
 func ordem_de_agora(n: Dictionary) -> String:
 	var r := receita_de_agora(n)

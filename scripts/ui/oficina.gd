@@ -30,6 +30,7 @@ func montar(dono: Jogador) -> void:
 	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rolagem.add_child(_lista)
+	_lista.add_child(faltam)  # já entra aqui: solto, ele sobrava na memória de quem nunca abre a mochila
 	var filtros: Container = GridContainer.new() if Toque.usando else HFlowContainer.new()
 	for c: String in CATEGORIAS:
 		_filtros[c] = _filtro(c, CATEGORIAS[c], func() -> void:

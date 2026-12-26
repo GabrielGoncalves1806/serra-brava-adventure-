@@ -18,6 +18,7 @@ var _recolhe_em := 0.0  # 0 = fica como está
 var _visto := ""        # nó e passos feitos que já foram mostrados
 var _mostra := ""       # o que está escrito agora: só se refaz quando muda
 var _mudou := true
+var _no_controle := false
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -30,7 +31,7 @@ func _init() -> void:
 	add_child(_coluna)
 	Eventos.jornada_mudou.connect(func() -> void: _mudou = true)
 	Eventos.inventario_mudou.connect(func() -> void: _mudou = true)
-	Eventos.teclas_mudaram.connect(func() -> void: _mostra = "")
+	Eventos.teclas_mudaram.connect(_reescrever)
 	Eventos.objetivo_concluido.connect(_comemorar)
 	_refazer()
 
@@ -42,13 +43,15 @@ func _process(dt: float) -> void:
 		_festa -= dt
 		if _festa <= 0:
 			_festejados.clear()
-			_mostra = ""
-			_mudou = true
+			_reescrever()
 	elif _recolhe_em > 0:
 		_recolhe_em -= dt
 		if _recolhe_em <= 0:
 			_aberto = false
 			_mudou = true
+	if _no_controle != Controle.usando:  # o quadro diz a tecla, ou o botão
+		_no_controle = Controle.usando
+		_reescrever()
 	if _mudou:
 		_refazer()
 	var cabe := get_combined_minimum_size()
@@ -56,6 +59,10 @@ func _process(dt: float) -> void:
 		offset_left = offset_right - cabe.x
 		offset_bottom = offset_top + cabe.y
 	pivot_offset.x = cabe.x
+
+func _reescrever() -> void:
+	_mostra = ""
+	_mudou = true
 
 # No dedo: abre e fica aberto até tocar de novo.
 func alternar() -> void:
@@ -85,7 +92,7 @@ func _refazer() -> void:
 		_aberto = true
 		_recolhe_em = ABERTO_S
 	var receita := Jogo.progressao.receita_de_agora(n)
-	var custo: Dictionary = receita.get("custo", {})
+	var custo := Progressao.leva(receita)
 	var tem := custo.keys().map(func(id: String) -> int: return mini(Jogo.inventario.contar(StringName(id)), int(custo[id])))
 	var agora := "%s %s %s %s" % [marca, _aberto, tem, Jogo.progressao.quanto(n["id"], passo)]
 	if agora == _mostra:
@@ -120,7 +127,7 @@ func _inteiro(n: Dictionary) -> void:
 
 # O passo de agora e o primeiro material que falta, com quanto já tem.
 func _numa_linha(n: Dictionary, passo: int, receita: Dictionary) -> void:
-	var custo: Dictionary = receita.get("custo", {})
+	var custo := Progressao.leva(receita)
 	var linha := HBoxContainer.new()
 	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	linha.add_theme_constant_override("separation", 10)

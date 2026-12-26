@@ -411,6 +411,7 @@ A árvore de caminhos. Nó novo é uma linha em `data/objetivos.json`: `{id, ram
     func vezes(id: String) -> int                 # voltas de um nó que não acaba
     func passo_de_agora(n: Dictionary) -> int                # o primeiro por fazer
     func receita_de_agora(n: Dictionary) -> Dictionary       # a que ele pede; {} = não se faz com material, ou já está na mochila
+    static func leva(r: Dictionary) -> Dictionary            # o custo mais a ferramenta de antes, que a melhoria gasta
     func ordem_de_agora(n: Dictionary) -> String             # o passo pra ler sozinho: antes de colocar, "Fabricar fornalha"
 A recompensa de um nó entra na mochila quando ele se cumpre, antes de `objetivo_concluido`. Texto que quebra linha no `PainelObjetivo` passa por `_medir()`, senão ele pisca enorme.
 A aba `Jornada` tem a `Arvore` (`ui/arvore.gd`, o desenho) e a `FichaDoNo` (`ui/ficha_do_no.gd`). `icone` de um nó é um item ou um dos `ui_` de `tools/icones_da_arvore.tscn`. `tests/test_caminhos.gd` reprova nó em cima de nó e linha que passa por outro.
@@ -423,7 +424,7 @@ Quem faz a coisa acontecer emite `Eventos.fez`: `matou:<espécie>`, `venceu` (bi
 As receitas que a pessoa conhece, em `Jogo.receitas` (id -> true). Cada uma aparece, com um aviso curto, quando ela já teve na mochila tudo o que está no `custo` e a mesa da `estacao`. O que se aprendeu não se esquece.
     func visto(id: StringName) -> bool            # já passou pela mochila
     static func todas() -> Dictionary             # pra teste e foto
-Na lista aberta, receita nova entra no fim. Partida de quando objetivo travava receita: `data/jornada_antiga.json` guarda o que cada um liberava, e nada do que ela já via some; esse arquivo não muda mais.
+Ferramenta, arma ou escudo achado pronto vale como fabricado pra jornada (`fabricou:<id>`); material achado, não. Na lista aberta, receita nova entra no fim. Partida de quando objetivo travava receita: `data/jornada_antiga.json` guarda o que cada um liberava, e nada do que ela já via some; esse arquivo não muda mais.
 
 ## ObjetoMundo (`mundo/objeto_mundo.gd`) e Estrutura (`sistemas/estrutura.gd`)
 Tudo que fica fincado numa célula. Tipo novo = uma linha em `TIPOS` (natureza) ou `ESTRUTURAS` (construção) e o modelo em `mundo/modelos.gd`.
