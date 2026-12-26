@@ -149,7 +149,7 @@ Colisão AABB contra a grade, eixo por eixo; sobe 1 bloco sozinho; gravidade; se
     Fauna: func criar(especie: String, onde: Vector3) -> Animal   # e a lista `bichos`
 Bicho não fica dentro de bicho (`Animal.ESPACO`). Carne crua no chão some em 5 minutos (`Drop.ESTRAGA`); o resto fica.
 Bicho novo = uma linha em `Animal.ESPECIES` e o GLB com as partes `corpo`, `cabeca` e `perna_1` a `perna_4`.
-De noite nasce lobo em todo lugar; de dia, em matilha, só onde `Fauna.terra_de_lobo(p)` (mata e serra). Vivos ao mesmo tempo: até 10 bichos e 6 lobos (3 de dia).
+De noite nasce lobo em todo lugar; de dia, em matilha, só onde `Fauna.terra_de_lobo(p)` (mata e serra). Com gente a menos de 10 m, lobo não começa a caçar. Vivos ao mesmo tempo: até 10 bichos e 6 lobos (3 de dia).
 
 ## Ataque (`sistemas/ataque.gd`, RefCounted), em `Animal.ataque`
 O golpe do bicho: avisa, bate, descansa. Dano em gente só sai daqui, nunca direto por `ferir`.
