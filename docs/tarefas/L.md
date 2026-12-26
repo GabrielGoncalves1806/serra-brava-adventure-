@@ -1095,3 +1095,39 @@ Fazer:
 Pronto quando: o teste passa com todas as armas e ferramentas.
 Na mão: bata com cada arma, pare, e olhe de frente; abra a mochila.
 Não fazer: mexer nos golpes ou na 1ª pessoa.
+
+## L75 Todas as teclas num lugar só
+Do dono, em 26/12/2026: "onde ta o esquiva do mac? tem que ter uma tela de mapear os controles". Hoje parte das teclas está no InputMap, parte é tecla fixa no código, e o controle finge apertar a tecla.
+Ler: CONTRATOS §Teclas.
+Teste: `tests/test_teclas.gd`
+Pode mexer: `scripts/nucleo/teclas.gd`, `scripts/nucleo/teclas.gd.uid`, `project.godot`, `scripts/nucleo/opcoes.gd`, `scripts/nucleo/controle.gd`, `scripts/nucleo/Eventos.gd`, `scripts/ui/toque.gd`, `scripts/ui/jornada.gd`, `scripts/ui/tela_mapa.gd`, `scripts/ui/mochila.gd`, `scripts/ui/grade_itens.gd`, `scripts/jogador/jogador.gd`, `scripts/sistemas/construcao.gd`, `docs/CONTRATOS.md`
+Fazer:
+- `Teclas` diz qual tecla, botão do mouse e botão do controle faz cada coisa, troca, e guarda nas opções só o que saiu do padrão. O padrão continua no `project.godot`.
+- Trocar por uma já usada troca as duas e diz isso. Nada fica sem função. Esc e a roda do mouse não se trocam; clique esquerdo e direito não servem pro que também se usa dentro das telas.
+- Mapa, jornada, girar a construção e os seis lugares da barra viram ação. Controle e botões do celular pedem a ação, e não a tecla.
+- Escrevendo num campo de texto, letra é só letra.
+- Opção antiga ou estragada abre no padrão, e o que era das opções continua.
+Pronto quando: o teste passa.
+Não fazer: tela (L77), texto das dicas (L76).
+
+## L76 O jogo fala a tecla escolhida
+Ler: CONTRATOS §Teclas.
+Teste: `tests/test_dicas_e_teclas.gd`, `tests/test_escudo_no_jogo.gd`
+Pode mexer: `scripts/ui/dicas.gd`, `scripts/ui/barra.gd`, `scripts/ui/mochila.gd`, `scripts/ui/slot.gd`, `scripts/jogador/fiacao.gd`, `scripts/nucleo/teclas.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Dica, balão de ação, número da barra e ajuda da mochila mostram a tecla ou o botão que está valendo. Nenhum nome de tecla escrito à mão no código.
+- A primeira briga no teclado ou no controle mostra como rolar e, com escudo no braço, como defender, as duas de uma vez. Quem aprendeu no celular vê de novo no PC: lá o comando é outro.
+Pronto quando: os testes passam.
+Na mão: troque a tecla de rolar e provoque um javali.
+
+## L77 A tela de controles
+Ler: CONTRATOS §Teclas.
+Teste: `tests/test_tela_controles.gd`
+Pode mexer: `scripts/ui/tela_controles.gd`, `scripts/ui/tela_controles.gd.uid`, `scripts/ui/tela_opcoes.gd`, `scripts/nucleo/controle.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Em Opções, na pausa e no menu, no PC: botão Controles. Lista por assunto, com teclado e mouse de um lado e controle do outro.
+- Clica na linha, aperta a nova, pronto. Esc cancela. Trocou com outra: diz qual ficou com o quê. Recusou: diz por quê. "Voltar ao padrão" volta o lado que está aberto.
+- Fecha com Esc de volta pras opções, e das opções pra pausa.
+- No celular não aparece: lá é o editor de botões.
+Pronto quando: o teste passa.
+Na mão: troque rolar pra um botão do mouse, feche, role, feche o jogo e abra de novo.
