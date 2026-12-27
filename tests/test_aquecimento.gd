@@ -2,7 +2,7 @@ extends RefCounted
 # Os efeitos de luta se preparam antes da luta (tarefa J20).
 
 # Shader próprio que não precisa estar na lista: já aparece quando a partida abre, ou é de coisa parada que se vê de longe, e não de golpe.
-const DE_FORA := ["facho.gdshader", "fio.gdshader", "fogo.gdshader", "selo.gdshader"]
+const DE_FORA := ["facho.gdshader", "fio.gdshader"]
 
 func _deu(certo: Array, o_que := "") -> bool:
 	if certo.has(false):
@@ -28,7 +28,12 @@ func test_todo_efeito_de_luta_esta_na_lista() -> bool:
 	escama.free()
 	for tinta: Material in [MarcaDeGolpe.tintas()[0], MarcaDeGolpe.tintas()[1], Sapo.tinta_da_lingua(), Rastro.tinta(), Animal.branco(), PontoFraco.tinta_do_clarao(), Lascas.fofo(), ParedeQueSopra.tinta_do_po(), Malha.material(), Malha.material_vivo()]:
 		certo.append(tem.has(_jeito(tinta)))
-	for shader: String in ["marca_no_chao.gdshader", "sopro_de_fogo.gdshader", "bolota.gdshader"]:
+	certo.append(tem.has(_jeito(LagoDaRavina.pele())))
+	var fogueira := Fogo.da_fogueira()
+	for no in fogueira.get_children().filter(func(n: Node) -> bool: return n is GeometryInstance3D):
+		certo.append(tem.has(_jeito(no.material_override if no.material_override != null else no.mesh.surface_get_material(0))))
+	fogueira.free()
+	for shader: String in ["marca_no_chao.gdshader", "sopro_de_fogo.gdshader", "bolota.gdshader", "selo.gdshader", "fogo.gdshader"]:
 		certo.append(tem.has(shader))
 	return _deu(certo, str(tem))
 
@@ -59,3 +64,19 @@ func test_aparece_e_some() -> bool:
 	certo.append(a.is_queued_for_deletion())
 	certo.append(not Aquecimento.precisa())  # sem janela, a partida nem chama
 	return _deu(certo, "aparece e some")
+
+# Atrás da tela de carregar: uma tinta por vez, com os quatro casos dela, e no fim passou por todas.
+func test_uma_tinta_por_vez() -> bool:
+	var a := Aquecimento.new()
+	a.aos_poucos = true
+	(Engine.get_main_loop() as SceneTree).root.add_child(a)
+	var vistas := func() -> int: return a.get_children().filter(func(n: Node) -> bool: return n is GeometryInstance3D and n.visible).size()
+	var certo := [vistas.call() == 0, a.quantas() == Aquecimento._tintas.size() + Aquecimento._em_monte.size() + 1]
+	for k in Aquecimento.FICA + 5:
+		a._process(0.016)
+	certo.append(not a.is_queued_for_deletion())  # quem diz quando acabou é quem está mostrando
+	for k in a.quantas():
+		a.mostrar(k)
+		certo.append(vistas.call() == (k + 1) * 4)
+	a.free()
+	return _deu(certo, "uma por vez")
