@@ -233,15 +233,15 @@ func test_na_primeira_pessoa_aparece_a_bracadeira() -> bool:
 	for casaco: bool in [false, true]:
 		var m := MaoDePerto.new()
 		m.agasalhar(casaco)
-		certo.append(m._chapa.mesh == null and m._punho.visible == casaco)
+		certo.append(m._chapa.mesh == null and m._mao.a_vista("gola") == casaco)
 		for id in TODAS:
 			m.vestir(id)
-			certo.append_array([m._chapa.mesh == Vestuario.pecas(id)["ante_d"]["malha"], not m._punho.visible, m._pele.visible == casaco, m._manga.visible != casaco])
+			certo.append_array([m._chapa.mesh == Vestuario.pecas(id)["ante_d"]["malha"], not m._mao.a_vista("gola"), m._mao.a_vista("casaco") == casaco, m._mao.a_vista("manga") != casaco, m._chapa.get_parent() == m._mao.ante])
 			# nem passa da mão, nem deixa buraco até a manga
-			var onde := m._chapa.transform * m._chapa.mesh.get_aabb()
-			certo.append(onde.position.z > .05 and onde.end.z > .26 and onde.end.z < .45)
+			var onde := Transform3D(Basis.IDENTITY, MaoDePerto.ONDE_O_PULSO) * m._chapa.transform * m._chapa.mesh.get_aabb()
+			certo.append(onde.position.z > .05 and onde.end.z > .26 and onde.end.z < .5)
 		certo.append(m._chapa.layers == MaoDePerto.CAMADA and m._chapa.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 		m.vestir(&"")
-		certo.append(m._chapa.mesh == null and m._punho.visible == casaco)
+		certo.append(m._chapa.mesh == null and m._mao.a_vista("gola") == casaco)
 		m.free()
 	return _certo(certo)

@@ -56,3 +56,17 @@ Fazer:
 - Duas quests na Exploração: vestir um acessório, e encher os três lugares. Com um na mochila e nenhum no corpo, uma dica diz onde se põe.
 Pronto quando: os testes passam, a aba cabe na tela, e o robô com mola, garra e capa não pula porta, grade, teia nem o lago nas três dungeons.
 Não fazer: juntar dois acessórios num só.
+
+## O5 A mão da 1ª pessoa com dedos
+Pedido do dono em 27/12/2026 (D135): "da uma olhada com carinho pro jogo, deixa mais bonito em termos de modelagem algumas coisas". A mão de hoje, a coisa mais feia da votação, é um tijolo sem dedos, com uma fresta preta no polegar.
+Ler: CONTRATOS §Esqueleto, §Enfeites, §PoseDeLuta.
+Teste: `tests/test_mao_viva.gd`, `tests/test_vestuario.gd`, `tests/test_lutar_com_acessorio.gd`
+Pode mexer: `scripts/jogador/mao_viva.gd`, `scripts/jogador/mao_viva.gd.uid`, `scripts/jogador/mao_de_perto.gd`, `referencia/modelos/mao.py`, `assets/modelos/mao.glb`, `assets/modelos/mao.glb.import`, `assets/modelos/mao_luva.glb`, `assets/modelos/mao_luva.glb.import`, `assets/modelos/mao_garra.glb`, `assets/modelos/mao_garra.glb.import`, `tests/test_mao_viva.gd.uid`, `docs/CONTRATOS.md`
+Fazer:
+- Mão de pele inteira, com quatro dedos e polegar que dobram, pulso mais fino que a palma, e o punho da camisa aparecendo. Uma cor de pele só, em toda luz.
+- Ela se fecha no cabo de tudo que tem cabo; apoia na palma aberta o que não tem (comida, bloco, barco); vazia, fica solta; dá soco de punho fechado; puxa a corda do arco com os dedos; e na parede a palma vai na pedra, com as unhas da garra à vista.
+- Trocando de item, os dedos abrem e fecham. O pulso acompanha o cabo no golpe, e o cotovelo nunca entra na tela.
+- Casaco, as quatro armaduras, a garra e a luva de arqueiro nas duas mãos. O item continua onde estava.
+- Um desenho por mão, no lugar de dois ou três. Parada, não custa conta nenhuma.
+Pronto quando: os testes passam, e nas fotos do PC e do celular nada fura e nada fica solto da mão.
+Não fazer: o boneco da 3ª pessoa (D24), as poses dos golpes.

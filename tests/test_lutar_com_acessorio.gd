@@ -108,6 +108,6 @@ func test_os_quatro_aparecem_com_ficha_e_icone() -> bool:
 		certo.append(j.boneco.enfeites.a_vista() == [id])
 		certo.append(ResourceLoader.exists("res://assets/icones/%s.png" % id) and Ficha.numeros(id).size() > 0 and Ficha.serve(id) != "")
 	_veste(&"luva_de_arqueiro")
-	certo.append(j.de_perto._luva.mesh != null and j.inventario.na_mao() == &"luva_de_arqueiro")
+	certo.append(j.de_perto._mao.calca == &"luva_de_arqueiro" and j.esquerda._mao.calca == &"luva_de_arqueiro" and j.inventario.na_mao() == &"luva_de_arqueiro")
 	_fechar()
 	return _certo(certo)
