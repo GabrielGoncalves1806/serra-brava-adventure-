@@ -146,3 +146,11 @@ Teste: `tests/test_capim_nas_ilhas.gd`
 Pode mexer: `scripts/mundo/relva.gd`, `docs/CONTRATOS.md`
 Fazer: com o mato ralo da Leve, pedaço de mata fora de casa não mostra a relva; nas outras qualidades, mostra. Em casa nada muda.
 Pronto quando: os testes passam, e a mata da Terra Grande na Leve conta o mesmo de antes do capim.
+
+## J17 O pilar da quina é inteiro, também do lado da janela e da porta
+Visto na casa de dois andares do README: o pilar grosso sumia no bloco da altura da janela, e voltava em cima e embaixo.
+Ler: CONTRATOS §Vigamento.
+Teste: `tests/test_vigamento.gd`
+Pode mexer: `scripts/mundo/vigamento.gd`, `docs/CONTRATOS.md`
+Fazer: a quina olha a coluna, e não só os vizinhos daquela altura. Mureta, ponta de muro solto e batente de vão seguem com a borda fina.
+Pronto quando: os testes passam, a casa não pesa mais do que o teto do teste, e a foto da quina mostra o pilar inteiro.

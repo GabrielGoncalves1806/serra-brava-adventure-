@@ -127,6 +127,30 @@ func test_so_a_quina_de_parede_alta_ganha_pilar() -> bool:
 		certo = _confere("ponta do muro %d" % id, _pecas(_muro(4, 10, id)), [Vector3(11, Y + 1.5, 8.03)], [Vector3(11, Y + 1.5, 8.17), Vector3(11, Y + 1.5, 8.83)], Vector3.RIGHT) and certo
 	return certo
 
+# J17: a janela ou a porta do lado da quina não come um pedaço do pilar: ele é o mesmo de cima a baixo, nas duas faces.
+func test_o_pilar_segue_inteiro_ao_lado_da_janela_e_da_porta() -> bool:
+	var certo := true
+	var pilar_da_frente := [Vector3(10.83, Y + 0.5, 9), Vector3(10.83, Y + 1.5, 9), Vector3(10.83, Y + 2.5, 9)]
+	var pilar_do_lado := [Vector3(11, Y + 0.5, 8.83), Vector3(11, Y + 1.5, 8.83), Vector3(11, Y + 2.5, 8.83)]
+	for id: int in [Mundo.Bloco.TABUA, Mundo.Bloco.TIJOLO, Mundo.Bloco.BARRO]:
+		for caso: Array in [["janela na frente", [Vector3i(9, Y + 1, 8)], Formas.JANELA + 2], ["janela do lado", [Vector3i(10, Y + 1, 7)], Formas.JANELA], ["vão dos dois lados", [Vector3i(9, Y + 1, 8), Vector3i(10, Y + 1, 7)], Mundo.Bloco.AR],
+				["porta na frente", [Vector3i(9, Y, 8), Vector3i(9, Y + 1, 8)], Mundo.Bloco.AR], ["porta do lado", [Vector3i(10, Y, 7), Vector3i(10, Y + 1, 7)], Mundo.Bloco.AR]]:
+			var casa := _muro(4, 10, id)
+			for z in range(4, 8):
+				for y in 3:
+					casa[Vector3i(10, Y + y, z)] = id
+			for p: Vector3i in caso[1]:
+				casa[p] = caso[2]
+			var pecas := _pecas(casa)
+			certo = _confere("%s, a frente, %d" % [caso[0], id], pecas, pilar_da_frente, []) and certo
+			certo = _confere("%s, o lado, %d" % [caso[0], id], pecas, pilar_do_lado, [], Vector3.RIGHT) and certo
+	# e o batente de um vão no meio da parede reta segue fino, com ou sem coisa atrás dela
+	var reta := _muro(4, 10)
+	reta[Vector3i(7, Y + 1, 8)] = Mundo.Bloco.AR
+	for y in 3:
+		reta[Vector3i(6, Y + y, 7)] = Mundo.Bloco.TABUA
+	return _confere("batente", _pecas(reta), [Vector3(6.97, Y + 1.5, 9)], [Vector3(6.83, Y + 0.5, 9), Vector3(6.83, Y + 1.5, 9), Vector3(6.83, Y + 2.5, 9), Vector3(8.17, Y + 1.5, 9)]) and certo
+
 func test_moldura_do_vao() -> bool:
 	var muro := _muro(3, 12, Mundo.Bloco.TABUA, 4)
 	for x: int in [6, 7]:  # janela de dois de largo
