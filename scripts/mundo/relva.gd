@@ -52,6 +52,14 @@ func montar(mundo: Mundo, semente: int, tudo := true) -> void:
 		for i: int in mundo.corrente:
 			_ao_molhar(Mundo.lugar(i)))
 
+# O mato de uma ilha que chegou. Por enquanto só a do cânion pede: as outras nascem sem.
+func somar(t: Trecho) -> void:
+	var novos := []
+	for x in t.lado.x / LADO:
+		for z in t.lado.y / LADO:
+			novos.append(t.origem / LADO + Vector2i(x, z))
+	_fila.encher(novos)
+
 func _sujar(p: Vector3i) -> void:
 	if _tufos.has(Mundo.pedaco(p.x, p.z)):  # senão nasce certo quando chegar a vez dele
 		_sujos[Mundo.pedaco(p.x, p.z)] = true
@@ -166,7 +174,9 @@ func _chao(x: int, z: int) -> int:
 	else:
 		while y > 0 and _mundo.bloco(Vector3i(x, y - 1, z)) == Mundo.Bloco.AR:
 			y -= 1
-	if y == 0 or not _mundo.bloco(Vector3i(x, y - 1, z)) in COM_MATO:
+	var chao := _mundo.bloco(Vector3i(x, y - 1, z)) if y > 0 else Mundo.Bloco.AR
+	var no_canion := chao == Mundo.Bloco.TERRA_VERMELHA and _mundo.bioma(Vector3(x, 0, z)) == Terreno.Bioma.CANION  # em casa, a parede de terra vermelha não cria mato em cima
+	if not no_canion and not chao in COM_MATO:
 		return -1
 	return -1 if _mundo.tem_coisa(Vector3i(x, y, z)) else y
 
@@ -176,7 +186,7 @@ func _plantar(x: int, y: int, z: int, lugares: Array[Array]) -> void:
 	sorte.seed = hash(Vector3i(x, _semente, z))
 	var mato := smoothstep(0.35, 0.75, Gerador._noise(_semente + 7, x / 9.0, z / 9.0))
 	var bioma := _mundo.bioma(Vector3(x, 0, z))
-	var ralo: float = {Terreno.Bioma.MATA: 0.45, Terreno.Bioma.SERRA: 0.5, Terreno.Bioma.PANTANO: 0.6}.get(bioma, 1.0)
+	var ralo: float = {Terreno.Bioma.MATA: 0.45, Terreno.Bioma.SERRA: 0.5, Terreno.Bioma.PANTANO: 0.6, Terreno.Bioma.CANION: 0.22}.get(bioma, 1.0)
 	for k in POR_BLOCO:
 		if sorte.randf() < lerpf(0.06, 0.62, mato) * ralo:
 			lugares[CAPIM].append(_lugar(x, y, z, sorte))

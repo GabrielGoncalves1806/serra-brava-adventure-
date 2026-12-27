@@ -48,6 +48,13 @@ const TIPOS := {
 	"cristal_luz": {"nome": "cristal", "dureza": "cristal", "vida": 24, "altura": 1, "ferramenta": "pick", "solta": {"cristal": 2}, "caixa": Vector3(.9, .9, .9)},
 	"cogumelo": {"nome": "cogumelo", "pega": "cogumelo", "renasce": true, "caixa": Vector3(.6, .4, .6)},
 	"flor_brejo": {"nome": "flor-lanterna", "pega": "flor_brejo", "renasce": true, "caixa": Vector3(.6, .6, .6)},
+	# a ilha do cânion
+	"palmeira": {"nome": "palmeira", "copa": true, "dureza": "arvore", "vida": 24, "altura": 3, "ferramenta": "axe", "solta": {"madeira": 4, "cipo": 2}, "caixa": Vector3(.8, 3.6, .8)},
+	"cacto": {"nome": "cacto", "renasce": true, "dureza": "arvore", "vida": 12, "altura": 2, "ferramenta": "axe", "solta": {"figo_cacto": 3}, "caixa": Vector3(.9, 2.6, .9)},
+	"cacto_bola": {"nome": "figo do cacto", "pega": "figo_cacto", "renasce": true, "caixa": Vector3(.9, .75, .9)},
+	"agave": {"nome": "fibra de agave", "pega": "cipo", "renasce": true, "caixa": Vector3(1, .7, 1)},
+	"arbusto_seco": {"nome": "arbusto seco", "vida": 2, "ferramenta": "axe", "mole": true, "solta": {"graveto": 2}, "caixa": Vector3(.9, .8, .9)},
+	"pedra_vermelha": {"nome": "pedra vermelha", "dureza": "rocha", "vida": 20, "altura": 1, "ferramenta": "pick", "solta": {"pedra": 3, "terra_vermelha": 1}, "caixa": Vector3(1.1, .9, 1.1)},
 	# plantadas (Pomar): a muda e a de meio tamanho, que ainda não seguram o corpo
 	"muda_arvore": {"nome": "muda de árvore", "pega": "muda_arvore", "caixa": Vector3(.6, .65, .6)},
 	"muda_mata": {"nome": "muda da mata", "pega": "muda_mata", "caixa": Vector3(.6, .65, .6)},
@@ -60,7 +67,7 @@ const TIPOS := {
 	"meia_brejo": {"nome": "árvore nova", "escala": 0.5, "dureza": "arvore", "vida": 6, "ferramenta": "axe", "solta": {"muda_brejo": 1}, "caixa": Vector3(.8, 1.8, .8)},
 	"meia_arbusto": {"nome": "arbusto novo", "escala": 0.65, "vida": 2, "ferramenta": "axe", "mole": true, "solta": {"muda_arbusto": 1}, "caixa": Vector3(.7, .6, .7)},
 }
-const VARIANTES := {"arvore": ["arvore", "arvore_2"], "pedra": ["pedra", "pedra_2"], "arvore_mata": ["arvore_mata", "arvore_mata_2"],
+const VARIANTES := {"cacto": ["cacto", "cacto_2"], "pedra_vermelha": ["pedra_vermelha", "pedra_vermelha_2"], "arvore": ["arvore", "arvore_2"], "pedra": ["pedra", "pedra_2"], "arvore_mata": ["arvore_mata", "arvore_mata_2"],
 	"pinheiro_neve": ["pinheiro_neve", "pinheiro_neve_2"], "arvore_brejo": ["arvore_brejo", "arvore_brejo_2"], "tronco": ["tronco_caido"],
 	"meia_arvore": ["arvore", "arvore_2"], "meia_mata": ["arvore_mata", "arvore_mata_2"], "meia_pinheiro": ["pinheiro_neve", "pinheiro_neve_2"],
 	"meia_brejo": ["arvore_brejo", "arvore_brejo_2"], "meia_arbusto": ["arbusto"],

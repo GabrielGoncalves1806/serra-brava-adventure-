@@ -11,6 +11,7 @@ const COLUNA := 71  # de pedra
 const VIGA := 72    # ao longo do x; 73, do z
 const ARCO := 74    # de tijolo de pedra; 75, de barro
 const PARAPEITO := 76  # de gelo; dois, um em cima do outro
+const CORDA := 77      # o piso da ponte de corda, na metade de baixo da célula; 78, na de cima. Quem desenha é a PonteDeCorda, e ninguém quebra
 const CORTE := 80  # daqui pra cima, meio bloco e escada: ver Cortes
 
 static var _vistos: Dictionary = {}  # a volta, em texto -> Molde
@@ -103,6 +104,8 @@ static func _quem(id: int) -> GDScript:
 		return Vidraca
 	if id == PARAPEITO:
 		return Parapeito
+	if id == CORDA or id == CORDA + 1:
+		return PonteDeCorda
 	return Esteios if id < ARCO else Arcos
 
 # A partir do canto da célula.

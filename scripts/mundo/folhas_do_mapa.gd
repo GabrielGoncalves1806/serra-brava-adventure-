@@ -16,7 +16,7 @@ const BEIRA := Color("#7cc6dc")  # água encostada em terra
 const RASO := Color("#4a9cc2")
 const FUNDO := Color("#2c6796")
 const FUNDURA := 6.0      # blocos de água até a cor mais escura
-const COPAS := {"arvore": Color("#3f8f50"), "arvore_mata": Color("#22603a"), "pinheiro_neve": Color("#a9c4cf"), "arvore_brejo": Color("#6f7a38")}
+const COPAS := {"arvore": Color("#3f8f50"), "arvore_mata": Color("#22603a"), "pinheiro_neve": Color("#a9c4cf"), "arvore_brejo": Color("#6f7a38"), "palmeira": Color("#6fa04a")}
 
 var folhas: Dictionary = {}  # Vector2i -> {imagem: Image, textura: ImageTexture}
 var numero := 0              # muda quando uma folha aparece ou some

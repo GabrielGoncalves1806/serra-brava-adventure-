@@ -18,6 +18,7 @@ const EMBAIXO := {"de": 3.0, "ate": 42.0, "tom": Color("#040509")}
 const AVISOS := {
 	Terreno.Bioma.MATA: ["mata", "Mata fechada. Aqui tem lobo até de dia"],
 	Terreno.Bioma.SERRA: ["serra", "Serra. Lá em cima faz frio"],
+	Terreno.Bioma.CANION: ["canion", "Cânion. Tem uma ponte de corda lá em cima"],
 	Terreno.Bioma.PANTANO: ["pantano", "Pântano. Procure a flor que brilha"],
 }
 
@@ -35,6 +36,8 @@ var _ha := 0.0             # segundos neste bioma
 var _flocos: CPUParticles3D
 var _vagalumes: CPUParticles3D
 var _poeira: CPUParticles3D
+var _areia: CPUParticles3D
+var _moitas := Moitas.new()
 
 func _ready() -> void:
 	_flocos = _solto(700, 7.0, 0.085, Color(0.93, 0.96, 1.0), Vector3(14, 3, 14), Vector3(0, 8, 0))
@@ -44,7 +47,10 @@ func _ready() -> void:
 	_flocos.initial_velocity_max = 1.5
 	_vagalumes = _solto(80, 5.0, 0.06, Color(2.6, 3.0, 0.8), Vector3(11, 1.3, 11), Vector3(0, 1.5, 0))
 	_poeira = _solto(90, 8.0, 0.045, Color(0.95, 1.05, 0.7), Vector3(9, 2.2, 9), Vector3(0, 2.2, 0))
-	for p: CPUParticles3D in [_vagalumes, _poeira]:  # nascem e somem encolhendo, vagando à toa
+	_areia = _solto(110, 5.0, 0.05, Color(1.0, 0.80, 0.56), Vector3(13, 3.5, 13), Vector3(0, 2.6, 0))
+	_moitas.top_level = true
+	add_child(_moitas)
+	for p: CPUParticles3D in [_vagalumes, _poeira, _areia]:  # nascem e somem encolhendo, vagando à toa
 		p.gravity = Vector3.ZERO
 		p.spread = 180.0
 		p.initial_velocity_min = 0.1
@@ -52,6 +58,10 @@ func _ready() -> void:
 		p.scale_amount_curve = Curve.new()
 		for ponto: Vector2 in [Vector2(0, 0), Vector2(0.25, 1), Vector2(0.5, 0.35), Vector2(0.75, 1), Vector2(1, 0)]:
 			p.scale_amount_curve.add_point(ponto)
+	_areia.direction = Moitas.VENTO  # esta o vento leva
+	_areia.spread = 14.0
+	_areia.initial_velocity_min = 1.2
+	_areia.initial_velocity_max = 3.4
 
 func _solto(quantos: int, vida: float, tamanho: float, cor: Color, area: Vector3, onde: Vector3) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
@@ -83,6 +93,8 @@ func _process(dt: float) -> void:
 	_flocos.emitting = neve > 0.25 and ao_ar_livre and not Jogo.mundo.coberto(position + Vector3.UP)
 	_vagalumes.emitting = ao_ar_livre and _bioma == Terreno.Bioma.PANTANO and Relogio.fracao() > 0.56
 	_poeira.emitting = ao_ar_livre and _bioma == Terreno.Bioma.MATA and not Relogio.e_noite()
+	_areia.emitting = ao_ar_livre and _bioma == Terreno.Bioma.CANION
+	_moitas.passar(dt, _areia.emitting)
 
 func passar(dt: float) -> void:
 	var j := Jogo.jogador

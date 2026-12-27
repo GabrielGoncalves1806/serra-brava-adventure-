@@ -15,6 +15,8 @@ const ALTA_H := 25.0
 const VARANDA := Vector2(34, 29) # o degrau dela em cima do cânion: é dali que sai a ponte
 const VARANDA_R := 15.0
 const PONTE_H := 19.0        # a varanda e a mesa do outro lado têm a mesma altura
+const PONTE_U := 31.0        # por onde ela passa
+const PONTE_CAI := 1.5       # m de barriga no meio
 const OUTRA := Vector2(28, -14)
 const OUTRA_R := 20.0
 const TRILHA := [1.92, -1.0]    # rad em volta da mesa alta: onde a subida começa, na campina, e onde chega na varanda
@@ -139,3 +141,54 @@ static func por_colunas(semente: int) -> Array[Vector3]:
 			continue
 		lista.append(Vector3(onde.x, onde.y, 6.0 + 6.0 * Gerador._hash(semente, k, 3)))
 	return lista
+
+# O que nasce nela. Pouca coisa e bem espalhada: é seco. Nada em cima das trilhas, embaixo do arco e na cabeça da ponte.
+static func plantar(ilha: Ilha) -> void:
+	var s := ilha.semente
+	for z in ilha.lado:
+		for x in ilha.lado:
+			var i := x + z * ilha.lado
+			var y := ilha._topo[i]
+			if y == 0 or ilha._limpas.has(i) or ilha._blocos_a_mais.has(Vector3i(x, y + 1, z)):
+				continue
+			var uv := ilha.de_frente(Vector2i(x, z))
+			var sorte := Gerador._hash(s, x + 500, z + 500)
+			var qual := Gerador._hash(s, x + 2000, z + 2000)
+			var tipo := ""
+			if ilha._capa[i] == Mundo.Bloco.AREIA:
+				tipo = _na_areia(uv, y - Ilha.NIVEL, sorte, qual, Gerador._noise(s + 71, x / 11.0, z / 11.0))
+			elif not na_trilha(uv) and sorte < 0.034:
+				tipo = "cacto" if qual < 0.30 else "arbusto_seco" if qual < 0.56 else "agave" if qual < 0.70 else "cacto_bola" if qual < 0.82 else "pedra_vermelha" if qual < 0.994 else "ossada"
+			if tipo != "" and (tipo not in ["cacto", "palmeira"] or _folgado(ilha, x, z)):
+				ilha._por_objeto(tipo, Vector3i(x, y + 1, z))
+
+# Palmeira na praia de dentro e em grupos na de fora; no leito seco, o que a enxurrada trouxe.
+static func _na_areia(uv: Vector2, degrau: int, sorte: float, qual: float, grupo: float) -> String:
+	var no_fundo := absf(uv.y - eixo(uv.x)) < MEIA + 4.0
+	if no_fundo and uv.x < AGUA_ATE + 3.0 and uv.x > -4.0:
+		return "palmeira" if sorte < 0.05 and absf(uv.y - eixo(uv.x)) > 2.5 else ""
+	if no_fundo and uv.x < 0.0:
+		return ("arbusto_seco" if qual < 0.4 else "pedra_vermelha" if qual < 0.8 else "agave") if sorte < 0.012 else ""
+	if degrau >= 1 and degrau <= 2 and grupo > 0.72 and sorte < 0.07 and absf(uv.y - ARCO.y) > 13.0:  # na frente do arco não: é por ele que se vê o céu
+		return "palmeira"
+	return ("pedra_vermelha" if qual < 0.4 else "arbusto_seco" if qual < 0.8 else "graveto") if degrau >= 1 and sorte < 0.006 else ""
+
+# Por aqui se sobe: a trilha em volta da mesa alta, a escada dela, a do paredão e as duas cabeças da ponte.
+static func na_trilha(uv: Vector2) -> bool:
+	var d := uv - ALTA
+	var volta := d.angle()
+	if absf(d.length() - ALTA_R) < 6.5 and volta < TRILHA[0] + 0.15 and volta > ESCADA[1] - 0.15:
+		return true
+	if uv.distance_to(VARANDA) < 9.0 or uv.distance_to(Vector2(PONTE_U, 0)) < 7.0:
+		return true
+	return uv.x < 16.0 and uv.x > -46.0 and uv.y - eixo(uv.x) > 0.0 and uv.y - eixo(uv.x) < MEIA + 8.0
+
+# Nada fincado encostado, pra copa e braço não se cruzarem.
+static func _folgado(ilha: Ilha, x: int, z: int) -> bool:
+	for dx in range(-2, 3):
+		for dz in range(-2, 3):
+			var i := clampi(x + dx, 0, ilha.lado - 1) + clampi(z + dz, 0, ilha.lado - 1) * ilha.lado
+			for y in range(1, 3):
+				if ilha.objetos.has(Mundo.indice(Vector3i(ilha.origem.x + x + dx, ilha._topo[i] + y, ilha.origem.y + z + dz))):
+					return false
+	return true

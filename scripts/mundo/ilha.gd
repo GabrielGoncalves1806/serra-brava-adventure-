@@ -54,6 +54,7 @@ var cavernas: Array[Cavernas] = []       # os planos inteiros, só em quem acabo
 var terreiros: Array[Dictionary] = []    # lugar guardado pra uma ruína grande: {pos: Vector3i, onde se pisa no meio, raio (chão plano), rocha (raio sem caverna embaixo), bioma}
 var dungeons: Array[Dictionary] = []     # as que já vieram de pé, ver Berco.construir: {planta, lugar, pecas, abertas}. São da partida: não vão pro arquivo da ilha
 var sem_lugar: Array[String] = []        # as que não couberam nela
+var pontes: Array[Dictionary] = []       # de corda: {de, ate: Vector3 do mundo, onde se pisa em cada ponta, cai: m de barriga}
 var mirante := Vector3.INF               # quem chega aqui vê o mundo em volta
 var _topo := PackedByteArray()
 var _bioma := PackedByteArray()
@@ -211,13 +212,13 @@ func ler(carimbo: String) -> bool:
 	rio = d["rio"]
 	for parte: String in ["objetos", "por_chunk", "mirante"]:
 		set(parte, d[parte])
-	for parte: String in ["baus", "ruinas", "terreiros", "janelas"]:
+	for parte: String in ["baus", "ruinas", "terreiros", "janelas", "pontes"]:
 		get(parte).assign(d[parte])
 	return true
 
 func _guardar(carimbo: String) -> void:
 	var d := {"blocos": trecho.blocos, "topo": trecho.topo, "bioma": trecho.bioma, "rio": rio}
-	for parte: String in ["objetos", "por_chunk", "mirante", "baus", "ruinas", "terreiros", "janelas"]:
+	for parte: String in ["objetos", "por_chunk", "mirante", "baus", "ruinas", "terreiros", "janelas", "pontes"]:
 		d[parte] = get(parte)
 	var aberto := var_to_bytes(d)
 	var fechado := aberto.compress(FileAccess.COMPRESSION_ZSTD)
@@ -404,6 +405,7 @@ func _enfeitar() -> void:
 		_no_fundo_da_baia()
 	elif info["id"] == "canion":
 		_lapidar()
+		_estender_ponte()
 
 # O que uma coluna de terra não faz sozinha: o furo do arco, com o céu do outro lado, e o chapéu das pedras finas.
 func _lapidar() -> void:
@@ -411,9 +413,14 @@ func _lapidar() -> void:
 		for x in lado:
 			var uv := de_frente(Vector2i(x, z))
 			var i := x + z * lado
-			for k in range(3, int(Canion.furo(uv.x, uv.y)) + 1):
-				if NIVEL + k <= _topo[i]:
-					_blocos_a_mais[Vector3i(x, NIVEL + k, z)] = Mundo.Bloco.AR
+			var furo := int(Canion.furo(uv.x, uv.y))
+			if furo > 0 and _topo[i] > NIVEL + furo:  # o chão passa a ser o de baixo: a luz desce até ele, e o arco é obra em cima
+				for y in range(NIVEL + furo + 1, _topo[i] + 1):
+					_blocos_a_mais[Vector3i(x, y, z)] = Mundo.Bloco.TERRA_VERMELHA
+				_topo[i] = NIVEL + 2
+				_capa[i] = Mundo.Bloco.AREIA
+				_limpas[i] = true
+				ruinas.append(origem + Vector2i(x, z))
 			for dente in _dentes:
 				var r := uv.distance_to(Vector2(dente.x, dente.y))
 				if r >= Canion.PESCOCO and r < Canion.CHAPEU and _topo[i] > 0:
@@ -424,6 +431,42 @@ func _lapidar() -> void:
 							_blocos_a_mais[Vector3i(x, alto - k, z)] = Mundo.Bloco.TERRA_VERMELHA
 							_limpas[i] = true
 					ruinas.append(origem + Vector2i(x, z))
+
+# A ponte de corda, da varanda da mesa alta até a outra mesa, por cima do cânion.
+func _estender_ponte() -> void:
+	var pontas := vao_da_ponte()
+	var de := pra_local(Canion.PONTE_U, pontas.x)
+	var ate := pra_local(Canion.PONTE_U, pontas.y)
+	var y := NIVEL + int(Canion.PONTE_H) + 1
+	var ponte := {"de": Vector3(de.x + origem.x + 0.5, y, de.y + origem.y + 0.5), "ate": Vector3(ate.x + origem.x + 0.5, y, ate.y + origem.y + 0.5), "cai": Canion.PONTE_CAI}
+	pontes.append(ponte)
+	var piso := PonteDeCorda.piso(ponte["de"], ponte["ate"], ponte["cai"])
+	for c: Vector3i in piso:
+		var p := c - Vector3i(origem.x, 0, origem.y)
+		if _topo[p.x + p.z * lado] < c.y:
+			_blocos_a_mais[p] = piso[c]
+		_limpas[p.x + p.z * lado] = true
+		ruinas.append(Vector2i(c.x, c.z))
+	for ponta: Vector3 in [ponte["de"], ponte["ate"]]:  # os quatro mourões
+		for m in PonteDeCorda.mouroes(ponte["de"], ponte["ate"], ponta):
+			var c := Vector3i(m.floor()) - Vector3i(origem.x, 0, origem.y)
+			var chao: int = _topo[c.x + c.z * lado]
+			for k in range(chao + 1, y + 2):
+				_blocos_a_mais[Vector3i(c.x, k, c.z)] = Formas.PILAR
+			_limpas[c.x + c.z * lado] = true
+			ruinas.append(origem + Vector2i(c.x, c.z))
+
+# Em que v a ponte começa e acaba: do meio do cânion pra cada lado, até a mesa.
+func vao_da_ponte() -> Vector2:
+	var alto := NIVEL + int(Canion.PONTE_H)
+	var v := Vector2.ONE * Canion.eixo(Canion.PONTE_U)
+	for lado_dela in 2:
+		for passo in 60:
+			var c := pra_local(Canion.PONTE_U, v[lado_dela])
+			if maxi(ponto(c.x, c.y), 0) & 255 >= alto:
+				break
+			v[lado_dela] += -0.5 if lado_dela == 0 else 0.5
+	return v
 
 # E a volta: que (u, v) tem a coluna local.
 func de_frente(c: Vector2i) -> Vector2:
@@ -566,6 +609,9 @@ func _por_blocos() -> void:
 	trecho.rio = rio
 
 func _plantar() -> void:
+	if info["id"] == "canion":
+		Canion.plantar(self)
+		return
 	for z in lado:
 		for x in lado:
 			var i := x + z * lado

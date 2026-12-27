@@ -546,6 +546,10 @@
     "n": "Barro",
     "place": 1
   },
+  "figo_cacto": {
+    "n": "Figo-da-índia",
+    "food": 2
+  },
   "areia": {
     "n": "Areia",
     "place": 1

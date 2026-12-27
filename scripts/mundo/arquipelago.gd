@@ -162,6 +162,8 @@ func _por(ilha: Ilha) -> void:
 	_objetos.somar(ilha.objetos, ilha.por_chunk)
 	if Jogo.mapa != null:
 		Jogo.mapa.somar(ilha)
+	for ponte in ilha.pontes:
+		add_child(PonteDeCorda.new(ponte["de"], ponte["ate"], ponte["cai"]))
 	chegou.emit(ilha)
 	ilha.esquecer()
 

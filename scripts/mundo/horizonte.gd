@@ -134,6 +134,14 @@ static func _em_mesas(lado: int, passo: int, ilha: Ilha) -> Malha:
 					var c: Color = FolhasDoMapa.CHAO[Mundo.Bloco.AREIA] if areia[i] == 1 else Canion.faixa(y)
 					_chapa(malha, [meio - lateral + Vector3.UP * y, meio + lateral + Vector3.UP * y, meio + lateral + Vector3.UP * ate, meio - lateral + Vector3.UP * ate], Color(c.r * luz, c.g * luz, c.b * luz))
 					y = ate
+	var vao := ilha.vao_da_ponte()  # o fio da ponte de corda, entre as duas mesas
+	var a := ilha.pra_local(Canion.PONTE_U, vao.x)
+	var b := ilha.pra_local(Canion.PONTE_U, vao.y)
+	var antes := Vector3.INF
+	for ponto in Torno.barriga(Vector3(a.x, mar + Canion.PONTE_H, a.y), Vector3(b.x, mar + Canion.PONTE_H, b.y), Canion.PONTE_CAI, 6):
+		if antes != Vector3.INF:
+			_chapa(malha, [antes, ponto, ponto + Vector3.UP * 0.8, antes + Vector3.UP * 0.8], Color("#7a5a3c"))
+		antes = ponto
 	return malha
 
 static func _chapa(malha: Malha, p: Array, cor: Color) -> void:
