@@ -856,6 +856,14 @@ func _chao_em(x: float, z: float, y: float) -> float:
 			return c.y + topo
 	return y
 
+static func branco() -> StandardMaterial3D:
+	if _branco == null:
+		_branco = StandardMaterial3D.new()
+		_branco.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_branco.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_branco.albedo_color = Color(1, 0.92, 0.75, 0.05)
+	return _branco
+
 func _piscar(dt: float) -> void:
 	if _pisca <= 0:
 		return
@@ -863,10 +871,5 @@ func _piscar(dt: float) -> void:
 	if _vivo != null:
 		_vivo.corpo.pintar(&"pisca", CLARAO if _pisca > 0 else 0.0)
 		return
-	if _branco == null:
-		_branco = StandardMaterial3D.new()
-		_branco.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		_branco.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_branco.albedo_color = Color(1, 0.92, 0.75, 0.05)
 	for m: MeshInstance3D in _partes.values():
-		m.material_overlay = _branco if _pisca > 0 else null
+		m.material_overlay = branco() if _pisca > 0 else null

@@ -66,8 +66,7 @@ func montar(pai: Node3D, pivo: Vector3) -> void:
 	if _anel == null:
 		_anel = QuadMesh.new()
 		_anel.size = Vector2.ONE * 2.0
-	_clarao = _peca(_anel, ShaderMaterial.new())
-	_clarao.material_override.shader = load("res://scripts/sistemas/ponto_fraco.gdshader")
+	_clarao = _peca(_anel, tinta_do_clarao())
 	_clarao.material_override.set_shader_parameter("cor", cor)
 	_clarao.position.z = r * 0.6
 	_clarao.custom_aabb = AABB(-Vector3.ONE * 3.0, Vector3.ONE * 6.0)
@@ -77,6 +76,11 @@ func montar(pai: Node3D, pivo: Vector3) -> void:
 	add_child(_luz)
 	pai.add_child(self)
 	_vestir()
+
+static func tinta_do_clarao() -> ShaderMaterial:
+	var tinta := ShaderMaterial.new()
+	tinta.shader = load("res://scripts/sistemas/ponto_fraco.gdshader")
+	return tinta
 
 func _peca(malha: Mesh, tinta: Material) -> MeshInstance3D:
 	var m := MeshInstance3D.new()

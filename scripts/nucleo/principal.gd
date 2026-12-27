@@ -173,6 +173,8 @@ func _ready() -> void:
 	Jogo.arquipelago.aberta = true
 	visao.terminar_perto()  # a partida pode ter sido salva longe do começo
 	objetos.terminar_perto()
+	if Aquecimento.precisa():
+		jogador.camera_rig.camera.add_child(Aquecimento.new())
 	Salvar.automatico = DisplayServer.get_name() != "headless"
 
 # Os baús das ruínas, só quando a ilha é nova: depois disso eles estão no save, como o jogador deixou.

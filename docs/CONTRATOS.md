@@ -1041,6 +1041,10 @@ Os três têm: `aceita(id) -> bool`, `inserir(id, n) -> int` (a sobra), `tirar(i
              O fogo só gasta enquanto funde. Na elétrica, madeira que chega vira carvão, e carvão que chega pela esteira passa direto pro `sai`.
     Esteira: var item: StringName, var andou: float (0..1), var dir: Vector3i. Um item por segmento.
 
+## Aquecimento (`nucleo/aquecimento.gd`); `tests/test_aquecimento.gd` segura
+No OpenGL, o motor só prepara o desenho de um material na primeira vez que ele aparece, e o quadro espera: no celular eram de meio a um segundo e meio no meio da luta. A `Principal` põe um `Aquecimento` na câmera ao abrir: cada tinta da lista aparece uma vez, miúda demais pra se ver, com e sem luz do lado, no sol e no escuro (`Mundo.SEM_SOL`), que são quatro preparos. O motor guarda o preparo no aparelho, então o preço é da primeira abertura depois de instalar.
+**Efeito de luta com material novo** entra lá: uma linha em `_efeitos`, ou a tinta numa função estática (`Sapo.tinta_da_lingua()`). Material padrão com o mesmo jeito (sombra, transparência, cor de vértice, profundidade) divide o preparo: cor e aspereza não contam.
+
 ## Qualidade (`nucleo/qualidade.gd`, tudo estático)
 `Qualidade.LEVE`, `MEDIA`, `ALTA` e `NIVEIS[n]`: `{escala, vista, miudo, relva, sombra, tocha, divisoes, brilho, canto}` (`tocha` = a presa na parede faz sombra). `nivel() -> int` e `agora() -> Dictionary` leem a opção `"qualidade"` (-1 = pelo aparelho). Quem muda a opção emite `Eventos.qualidade_mudou`. Quem aplica é a `Principal`: `desenhar_com(q: Dictionary)`.
 

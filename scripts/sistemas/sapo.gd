@@ -232,11 +232,15 @@ func _ate_a_parede(quer: float) -> float:
 
 # ---------- desenho ----------
 
+static func tinta_da_lingua() -> StandardMaterial3D:
+	var tinta := StandardMaterial3D.new()
+	tinta.albedo_color = Color("#e8607a")
+	tinta.roughness = 0.45
+	return tinta
+
 func _montar_lingua() -> void:
 	if _malhas.is_empty():
-		var tinta := StandardMaterial3D.new()
-		tinta.albedo_color = Color("#e8607a")
-		tinta.roughness = 0.45
+		var tinta := tinta_da_lingua()
 		var tubo := CylinderMesh.new()
 		tubo.top_radius = 0.075
 		tubo.bottom_radius = 0.1

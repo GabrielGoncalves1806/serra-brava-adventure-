@@ -13,14 +13,6 @@ var _pecas: Array[MeshInstance3D] = []
 func _init(altura: float) -> void:
 	position.y = altura + 0.5
 	visible = false
-	if _tintas.is_empty():
-		for cor: Color in [COR, PRESA]:
-			var t := StandardMaterial3D.new()
-			t.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			t.no_depth_test = true
-			t.render_priority = 10
-			t.albedo_color = cor
-			_tintas.append(t)
 	for medida: Array in [[0.095, 0.05, 0.3, 0.2], [0.062, 0.062, 0.1, -0.06]]:  # raio de cima, de baixo, altura, onde
 		var forma := CylinderMesh.new()
 		forma.top_radius = medida[0]
@@ -35,13 +27,25 @@ func _init(altura: float) -> void:
 		_pecas.append(m)
 		add_child(m)
 
+# [enquanto mira, com a mira travada]
+static func tintas() -> Array[StandardMaterial3D]:
+	if _tintas.is_empty():
+		for cor: Color in [COR, PRESA]:
+			var t := StandardMaterial3D.new()
+			t.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			t.no_depth_test = true
+			t.render_priority = 10
+			t.albedo_color = cor
+			_tintas.append(t)
+	return _tintas
+
 func passar(ataque: Ataque) -> void:
 	visible = ataque.fase == Ataque.Fase.AVISA
 	if not visible:
 		return
 	var presa := ataque.preso()
 	for m in _pecas:
-		m.material_override = _tintas[1 if presa else 0]
+		m.material_override = tintas()[1 if presa else 0]
 	var camera := get_viewport().get_camera_3d()
 	var longe := clampf(camera.global_position.distance_to(global_position) / DE_PERTO, 1.0, maximo) if camera != null else 1.0
 	scale = Vector3.ONE * longe * (1.45 if presa else smoothstep(0.0, 0.12, ataque.p) * (1.0 + 0.3 * sin(minf(1.0, ataque.p / 0.25) * PI)))

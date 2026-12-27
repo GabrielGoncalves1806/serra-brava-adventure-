@@ -14,12 +14,15 @@ func _init(camada := 1) -> void:
 	layers = camada
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	extra_cull_margin = 8.0
+	material_override = tinta()
+
+static func tinta() -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.vertex_color_use_as_albedo = true
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	material_override = m
+	return m
 
 func passar(dt: float, arma: MeshInstance3D, riscando: bool) -> void:
 	for q: Array in _pontos:

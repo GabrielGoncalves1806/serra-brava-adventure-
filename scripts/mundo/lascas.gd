@@ -153,16 +153,19 @@ static func _soltar(pai: Node, cores: Array, onde: Vector3, pra_onde: Vector3, q
 
 static var _fofo: StandardMaterial3D
 
-# Fofos que se abrem rente ao chão quando alguém rola: a cor do bloco, bem clareada, sumindo.
-static func poeira(pai: Node, id: int, onde: Vector3, pra_onde: Vector3) -> void:
-	if pai == null or not pai.is_inside_tree():
-		return
+static func fofo() -> StandardMaterial3D:
 	if _fofo == null:
 		_fofo = StandardMaterial3D.new()
 		_fofo.vertex_color_use_as_albedo = true
 		_fofo.vertex_color_is_srgb = true
 		_fofo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		_fofo.roughness = 1.0
+	return _fofo
+
+# Fofos que se abrem rente ao chão quando alguém rola: a cor do bloco, bem clareada, sumindo.
+static func poeira(pai: Node, id: int, onde: Vector3, pra_onde: Vector3) -> void:
+	if pai == null or not pai.is_inside_tree():
+		return
 	var p := CPUParticles3D.new()
 	p.position = onde
 	p.one_shot = true
@@ -193,7 +196,7 @@ static func poeira(pai: Node, id: int, onde: Vector3, pra_onde: Vector3) -> void
 	forma.height = 0.2
 	forma.radial_segments = 8
 	forma.rings = 3
-	forma.material = _fofo
+	forma.material = fofo()
 	p.mesh = forma
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	p.finished.connect(p.queue_free)
