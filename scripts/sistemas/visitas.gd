@@ -50,6 +50,8 @@ func _chamar(especie: String) -> float:
 	if p == null:
 		return TENTA
 	var a := _fauna.criar(especie, p)
+	if sorte.randi() % Dourado.UM_EM == 0:
+		a.dourar()
 	a.casa = p
 	a.quintal = 12.0
 	a.morreu.connect(func(_quem: Animal) -> void: _em[especie] = _descansa(como))
