@@ -54,6 +54,9 @@ func test_colhe_as_do_mundo() -> bool:
 	certo.append(grupos.size() == 2 and grupos.all(func(g: Array) -> bool: return g.size() == 1 and g[0].visible))
 	certo.append(_tem().has("horizonte.gdshader"))
 	certo.append(_tem().has(_jeito(Malha.material_furado())) and _tem().has(_jeito(VerdeDaRavina.material_do_musgo())) and _tem().has(_jeito(Malha.material_aceso())))
+	a.aos_poucos = true
+	(Engine.get_main_loop() as SceneTree).root.add_child(a)
+	certo.append(a._grupos[0][0].material_override != agua and a._grupos.any(func(g: Array) -> bool: return g[0].material_override == agua))  # vai, mas não na frente
 	a.free()
 	mundo.free()
 	return _deu(certo, "do mundo")
