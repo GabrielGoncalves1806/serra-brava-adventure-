@@ -4,8 +4,6 @@ class_name Modelos
 
 # Item sem GLB próprio usa o de outro, com outras cores: {material do GLB: cor}.
 const ITENS := {
-	"pedra": ["pedrinha", {}],
-	"barro": ["terra", {"terra": "#94664b", "grama": "#a87456", "terra_escura": "#6a4836"}],
 	"cobre": ["minerio", {}],
 	"ferro": ["minerio_ferro", {}],
 	"estanho": ["minerio_cristal", {}],
@@ -36,6 +34,8 @@ static func tingida(nome: String, cores: Dictionary) -> ArrayMesh:
 	return _prontos[chave]
 
 static func item(id: StringName) -> ArrayMesh:
+	if Bloquinho.tem(id):
+		return Bloquinho.malha(id)
 	if Carpintaria.desenha(id):
 		return Carpintaria.solta(id)
 	if id == &"barco":

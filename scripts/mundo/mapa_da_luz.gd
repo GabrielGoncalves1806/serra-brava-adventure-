@@ -33,7 +33,7 @@ func montar(mundo: Mundo, agua: ShaderMaterial) -> void:
 	for m: ShaderMaterial in [MalhaChunk.material_chao(), Malha.material(), Malha.material_polido(), Malha.material_que_some(), Malha.material_vivo(), agua]:
 		m.set_shader_parameter("alturas", _texturas[alturas])
 		m.set_shader_parameter("alturas_perto", _texturas[_perto])
-	for m: ShaderMaterial in [MalhaChunk.material_chao(), Relva.material()]:
+	for m: ShaderMaterial in [MalhaChunk.material_chao(), Bloquinho.material(), Relva.material()]:
 		m.set_shader_parameter("tintas", _texturas[_tintas])
 	agua.set_shader_parameter("mapa", _texturas[_agua])
 	agua.set_shader_parameter("correnteza", _texturas[_corre])

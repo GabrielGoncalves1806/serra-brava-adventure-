@@ -1,8 +1,7 @@
 extends MeshInstance3D
 class_name Sombra
-# O bloco que está na mão, já emendado, no lugar em que vai ficar: verde se cabe, vermelho se não. Só do que é de obra: terra e pedra bruta vão sem.
+# O bloco que está na mão, já emendado, no lugar em que vai ficar: verde se cabe, vermelho se não.
 
-const SEM := [&"terra", &"barro", &"pedra"]
 const CABE := Color(0.55, 1.25, 0.6, 0.55)
 const NAO_CABE := Color(1.3, 0.4, 0.35, 0.5)
 
@@ -33,7 +32,7 @@ func mostrar(j: Jogador) -> void:
 
 func _onde(j: Jogador) -> Dictionary:
 	var id := j.mao()
-	if not Acoes.SOLTOS.has(id) or SEM.has(id) or Toque.direto() and not Toque.apontando:
+	if not Acoes.SOLTOS.has(id) or Toque.direto() and not Toque.apontando:
 		return {}
 	if j.fila.ativa:
 		return j.fila.proximo()

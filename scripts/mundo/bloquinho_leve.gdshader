@@ -1,0 +1,22 @@
+shader_type spatial;
+render_mode vertex_lighting, specular_disabled;
+// O bloquinho.gdshader pro celular: a luz é por vértice.
+#include "res://scripts/mundo/luz_leve.gdshaderinc"
+
+uniform sampler2DArray camadas : filter_nearest_mipmap, repeat_enable, hint_default_white;
+const vec3 COR_GRAMA = vec3(0.435, 0.620, 0.298);
+varying float claro;
+varying flat float camada;
+
+void vertex() {
+	claro = ceu_leve((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz);
+	camada = round(COLOR.a * 255.0);
+}
+
+void fragment() {
+	vec4 desenho = texture(camadas, vec3(UV, camada));
+	vec3 cor = camada == 2.0 ? mix(COLOR.rgb, COR_GRAMA, desenho.a) : COLOR.rgb;
+	ALBEDO = pra_linear(min(cor * desenho.rgb * 1.992, 1.0));
+	AO = claro;
+	AO_LIGHT_AFFECT = 0.0;
+}
