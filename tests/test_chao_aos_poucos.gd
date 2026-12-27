@@ -78,8 +78,9 @@ func test_o_chao_aos_poucos_e_o_mesmo() -> bool:
 		print(certo, " diferentes: ", erros)
 	return not certo.has(false)
 
+# Quantos de cada foram pra cena. A posição não se lê daqui: sem janela, o MultiMesh devolve tudo zerado.
 func _tufos(r: Relva, c: Vector2i) -> Array:
-	return r._tufos.get(c, []).map(func(g: MultiMeshInstance3D) -> Array: return range(g.multimesh.instance_count).map(func(k: int) -> Transform3D: return g.multimesh.get_instance_transform(k)))
+	return r._tufos.get(c, []).map(func(g: MultiMeshInstance3D) -> int: return g.multimesh.instance_count)
 
 func test_o_capim_em_fileiras_e_o_mesmo() -> bool:
 	var m := _mundo()
@@ -105,18 +106,30 @@ func test_o_capim_em_fileiras_e_o_mesmo() -> bool:
 	while r._plantando == c and passos < 100:
 		r._plantar_mais()
 		passos += 1
-	var aos_poucos := _tufos(r, c)
-	r._refazer(c)
-	certo.append(aos_poucos == _tufos(r, c) and aos_poucos.size() == r._malhas.size() and aos_poucos[Relva.CAPIM].size() > 20)
+	var de_uma_vez := r._vazias()
+	for x in range(c.x * 16, (c.x + 1) * 16):
+		r._fileira(x, c, de_uma_vez)
+	for lista: Array in de_uma_vez:
+		r._embaralhar(lista, c)
+	certo.append(r._mudas == de_uma_vez and de_uma_vez[Relva.CAPIM].size() > 20 and de_uma_vez[Relva.CAPIM][0].origin != Vector3.ZERO)
+	certo.append(_tufos(r, c) == de_uma_vez.map(func(l: Array) -> int: return l.size()))
 	r.free()
 	m.free()
 	if certo.has(false):
 		print(certo, " passos: ", passos)
 	return not certo.has(false)
 
-func _enfeites(g: Grutas, c: Vector2i) -> Array:
-	return [] if not g._nos.has(c) else g._nos[c].get_children().map(func(n: Node3D) -> Array:
-		return [n.layers, n.multimesh.mesh, range(n.multimesh.instance_count).map(func(k: int) -> Transform3D: return n.multimesh.get_instance_transform(k))] if n is MultiMeshInstance3D else [n.position])
+# O que cabe neste pedaço, olhado de uma vez: [malha, camada] -> onde.
+func _cabem(m: Mundo, g: Grutas, c: Vector2i) -> Dictionary:
+	var lugares := {}
+	for e: Array in g._por_chunk[c]:
+		if m.solido(e[2]) and not m.solido(e[1]) and not m.ocupados.has(e[1]):
+			lugares.get_or_add([e[0], m.camada(e[1])], []).append(e[3])
+	return lugares
+
+# Na cena: quantos em cada monte, e onde ficou cada luz.
+func _montes(g: Grutas, c: Vector2i) -> Array:
+	return g._nos[c].get_children().map(func(n: Node3D) -> Array: return [n.layers, n.multimesh.mesh, n.multimesh.instance_count] if n is MultiMeshInstance3D else [n.position])
 
 func test_a_caverna_aos_poucos_e_a_mesma() -> bool:
 	var m := _mundo()
@@ -131,12 +144,18 @@ func test_a_caverna_aos_poucos_e_a_mesma() -> bool:
 	m.definir_bloco(tapado, Mundo.Bloco.TIJOLO)  # taparam o lugar de um que já tinha sido olhado
 	certo.append(g._olhados == 0)
 	var passos := 0
+	while g._olhados < g._por_chunk[c].size() and passos < 1000:
+		g._passo()
+		passos += 1
+	var cabem := _cabem(m, g, c)
+	certo.append_array([g._lugares == cabem, cabem.size() > 1, passos > 2])
 	while g._enchendo == c and passos < 1000:
 		g._passo()
 		passos += 1
-	var aos_poucos := _enfeites(g, c)
+	var aos_poucos := _montes(g, c)
+	certo.append(aos_poucos.filter(func(n: Array) -> bool: return n.size() == 3).map(func(n: Array) -> int: return n[2]) == cabem.values().map(func(l: Array) -> int: return l.size()))
 	g._encher(c)
-	certo.append(aos_poucos == _enfeites(g, c) and aos_poucos.size() > 1 and passos > 5)
+	certo.append(aos_poucos == _montes(g, c))
 	g._comecar(c)
 	g._passo()
 	g.free()  # sair com um pela metade não deixa nada pra trás
