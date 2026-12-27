@@ -356,3 +356,18 @@ Fazer:
 - `CREDITOS.md` com a licença do Godot e a do que vem dentro dele, tirada do próprio motor, também dentro do app.
 Pronto quando: o teste passa, e nas fotos do emulador nada do Godot aparece entre o ícone e o menu.
 Não fazer: segurar a abertura na tela por mais tempo, trocar o ícone do app (o Android 12 em diante mostra ele antes de tudo, e isso não se tira).
+
+## W31 A planta desenhada: sala de qualquer forma, porta em qualquer lugar, uma por cima da outra
+A mina, vista de cima, são só salas quadradas numa grade. As duas dungeons novas têm forma própria: a da mata é uma raiz, a da serra gelada é um bicho enrolado.
+Ler: CONTRATOS §Planta, §Alvenaria, Lote e Masmorras, §SalasVivas.
+Teste: `tests/test_planta_desenhada.gd`, `tests/confere_planta.gd`, `tests/resolvedor.gd`, `tests/test_planta.gd`
+Pode mexer: `data/plantas.json`, `data/masmorras.json`, `data/salas.json`, `docs/CONTRATOS.md`, `scripts/nucleo/Dados.gd`, `scripts/mundo/chao_da_sala.gd`, `scripts/mundo/chao_da_sala.gd.uid`, `scripts/mundo/planta_desenhada.gd`, `scripts/mundo/planta_desenhada.gd.uid`, `scripts/mundo/planta.gd`, `scripts/mundo/alvenaria.gd`, `scripts/mundo/lote.gd`, `scripts/sistemas/masmorra.gd`, `scripts/sistemas/masmorras.gd`, `scripts/sistemas/moradores.gd`, `scripts/sistemas/estado_da_masmorra.gd`, `scripts/sistemas/salas_vivas.gd`, `tests/test_planta_desenhada.gd.uid`, `tests/confere_planta.gd.uid`
+Fazer:
+- Uma planta escrita à mão em `data/plantas.json`: cada sala diz em que bloco fica (x, altura, z), e o desenho dela tem o tamanho e a forma que quiser. Espaço em branco é a pedra do morro. O chão pode ter degrau e rampa.
+- Porta em qualquer bloco da parede, virada pra um dos quatro lados, na altura que for.
+- Uma sala passa por cima da outra, com pedra no meio ou à vista, como ponte e poço. Quem está em cima está na de cima.
+- Porta que pede mais de uma chave: conta quantas faltam.
+- A planta pode sair espelhada, pra caber em mais lugares, e cada sala pode ter mais de um desenho, sorteado.
+- A mina e a ruína de prova saem iguais ao que eram, bloco por bloco, e o save delas também.
+Pronto quando: os testes passam, com a toca de prova inteira alcançável a pé nos quatro lados e espelhada, sem buraco na casca.
+Não fazer: minimapa, visão de cima e bicho preso no contorno (é a W32); pôr dungeon na Terra Grande (é a W33).

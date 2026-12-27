@@ -15,7 +15,9 @@ static func jogar(p: Planta) -> Dictionary:
 		vistos[nome] = true
 		var pisa := onde_pisa(p, abertas)
 		chega = maxi(chega, pisa.size())
-		var na_mao := -abertas.size()
+		var na_mao := 0
+		for k: int in abertas:
+			na_mao -= p.portas[k].custa
 		var mestra := false
 		for s: int in pisa:
 			na_mao += 1 if p.salas[s].guarda == "chave" else 0
@@ -24,7 +26,7 @@ static func jogar(p: Planta) -> Dictionary:
 			presa = true  # abriu porta sem ter chave: a conta deste teste está errada
 		var pode := false
 		for k in p.portas.size():
-			if na_mao > 0 and p.portas[k].liga == Planta.Liga.CHAVE and not abertas.has(k) and (pisa.has(p.portas[k].de) or pisa.has(p.portas[k].ate)):
+			if na_mao >= p.portas[k].custa and p.portas[k].liga == Planta.Liga.CHAVE and not abertas.has(k) and (pisa.has(p.portas[k].de) or pisa.has(p.portas[k].ate)):
 				pode = true
 				var mais := abertas.duplicate()
 				mais[k] = true

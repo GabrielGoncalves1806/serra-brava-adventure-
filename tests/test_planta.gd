@@ -1,5 +1,5 @@
 extends RefCounted
-# Toda dungeon se termina (tarefa W10): em centenas de sementes, com as chaves gastas em qualquer ordem.
+# Toda dungeon sorteada na grade se termina (tarefa W10): em centenas de sementes, com as chaves gastas em qualquer ordem. As desenhadas à mão estão em test_planta_desenhada.
 
 const Resolvedor := preload("res://tests/resolvedor.gd")
 const SEMENTES := 700
@@ -7,6 +7,8 @@ const SEMENTES := 700
 func _todas(quantas := SEMENTES) -> Array:
 	var lista := []
 	for id: String in Dados.masmorras():
+		if Dados.masmorra(id).has("planta"):
+			continue
 		for s in quantas:
 			lista.append([id, s * 37 + 1, Planta.gerar(id, s * 37 + 1)])
 	return lista
@@ -96,9 +98,11 @@ func test_cada_sala_tem_o_seu_recheio() -> bool:
 				return false
 	return tipos.keys().size() == 7
 
-# As letras: todo desenho é quadrado, deixa livre o meio de cada lado, onde pode ter porta, e tem o que o tipo dele pede.
+# As letras da grade: todo desenho é quadrado, deixa livre o meio de cada lado, onde pode ter porta, e tem o que o tipo dele pede.
 func test_o_desenho_das_salas() -> bool:
 	for d: Dictionary in Dados.salas():
+		if d.get("solta", false):  # de forma livre: quem confere é confere_planta.gd
+			continue
 		var linhas: Array = d["desenho"]
 		var n := linhas.size()
 		if not n in [11, 25] or linhas.any(func(l: String) -> bool: return l.length() != n):
