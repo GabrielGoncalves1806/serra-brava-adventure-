@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cco7hdltd831e"
-valid=false
+uid="uid://wfw4p7d3ocu7"
+path="res://.godot/imported/fogo_de_dragao.png-1275700967f39dc9710d7d33cb1470bf.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/icones/fogo_de_dragao.png"
+dest_files=["res://.godot/imported/fogo_de_dragao.png-1275700967f39dc9710d7d33cb1470bf.ctex"]
 
 [params]
 
