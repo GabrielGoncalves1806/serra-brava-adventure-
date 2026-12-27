@@ -135,7 +135,7 @@ func _encostadas(e: Estrutura, em: Dictionary) -> Array:
 	for c in e.celulas():
 		for d in LADOS:
 			var outra: Estrutura = em.get(c + d)
-			if outra != null and outra != e and (e.tipo == "esteira" and _eletrica(outra) or outra.tipo == "esteira" and _eletrica(e)):
+			if outra != null and outra != e and (e.dados().has("corre") and _eletrica(outra) or outra.dados().has("corre") and _eletrica(e)):
 				lista.append(outra)
 	return lista
 

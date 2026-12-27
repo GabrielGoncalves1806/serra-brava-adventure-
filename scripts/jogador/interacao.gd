@@ -60,6 +60,12 @@ func guardar(e: Estrutura, que: StringName, n: int, no_mouse := false, onde: Str
 func retirar(e: Estrutura, que: StringName, n: int, no_mouse := false, onde: StringName = &"") -> String:
 	return Pedidos.aplicar({"tipo": &"retirar", "quem": jogador, "item": jogador.mao(), "celula": e.celula, "que": que, "n": n, "no_mouse": no_mouse, "onde": onde}, _passar)
 
+# O item que segue em frente no filtro; &"" = todos. Não gasta nada.
+func escolher(e: Estrutura, que: StringName) -> String:
+	return Pedidos.aplicar({"tipo": &"escolher", "quem": jogador, "item": jogador.mao(), "celula": e.celula, "que": que}, func(p: Dictionary) -> String:
+		(Jogo.fabrica.peca(Jogo.construcao.em(p["celula"])) as Filtro).escolhido = p["que"]
+		return "")
+
 # Gasta um kit elétrico da mochila e deixa a fornalha elétrica pra sempre.
 func melhorar(e: Estrutura) -> String:
 	return Pedidos.aplicar({"tipo": &"melhorar", "quem": jogador, "item": jogador.mao(), "celula": e.celula}, _eletrificar)

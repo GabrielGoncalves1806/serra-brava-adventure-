@@ -811,6 +811,33 @@
     "desc": "Com energia e uma ferramenta dentro, derruba árvore, minera ou colhe o que está na frente dele"
   },
   {
+    "id": "funil",
+    "saida": "funil",
+    "qtd": 1,
+    "custo": {
+      "tabua": 4,
+      "lingote_cobre": 2,
+      "engrenagem": 1,
+      "pele": 1
+    },
+    "estacao": "workshop",
+    "exige": null,
+    "desc": "Puxa o que está solto no chão em volta e entrega ao que estiver atrás dele: esteira, baú ou máquina"
+  },
+  {
+    "id": "filtro",
+    "saida": "filtro",
+    "qtd": 1,
+    "custo": {
+      "tabua": 2,
+      "engrenagem": 1,
+      "bronze": 1
+    },
+    "estacao": "workshop",
+    "exige": null,
+    "desc": "Esteira que separa: o item que você escolher segue em frente, e o resto sai pro lado"
+  },
+  {
     "id": "bomba",
     "saida": "bomba",
     "qtd": 1,

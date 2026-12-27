@@ -7,7 +7,7 @@ static func aplicar(pedido: Dictionary, executar: Callable) -> String:
 	if not is_instance_valid(quem) or not quem is Jogador or quem.corpo == null:
 		return "Jogador inválido"
 	var tipo: StringName = pedido.get("tipo", &"")
-	if tipo not in [&"quebrar", &"colocar", &"golpear", &"interagir", &"arar", &"semear", &"largar", &"ligar", &"guardar", &"retirar", &"bau", &"marcador", &"peca", &"melhorar", &"barco", &"atirar", &"pescar"]:
+	if tipo not in [&"quebrar", &"colocar", &"golpear", &"interagir", &"arar", &"semear", &"largar", &"ligar", &"guardar", &"retirar", &"bau", &"marcador", &"peca", &"melhorar", &"escolher", &"barco", &"atirar", &"pescar"]:
 		return "Pedido inválido"
 	if typeof(pedido.get("item")) != TYPE_STRING_NAME or pedido["item"] != quem.mao():
 		return "Item errado"
@@ -36,12 +36,15 @@ static func aplicar(pedido: Dictionary, executar: Callable) -> String:
 		if (Vector3(pedido["celula"]) + Vector3.ONE * 1.5).distance_to(quem.corpo.position) > Encaixe.ALCANCE + 3.0:
 			return "Longe demais"
 		return String(executar.call(pedido))
-	if tipo in [&"guardar", &"retirar", &"bau", &"melhorar"]:
+	if tipo in [&"guardar", &"retirar", &"bau", &"melhorar", &"escolher"]:
 		var e: Estrutura = Jogo.construcao.em(pedido["celula"]) if typeof(pedido.get("celula")) == TYPE_VECTOR3I else null
 		if e == null or Jogo.fabrica.peca(e) == null:
 			return "Pedido inválido"
 		if tipo == &"bau":
 			if not Jogo.fabrica.peca(e) is Bau or int(pedido.get("slot", -1)) < 0 or int(pedido["slot"]) >= Inventario.TAMANHO:
+				return "Pedido inválido"
+		elif tipo == &"escolher":
+			if not Jogo.fabrica.peca(e) is Filtro or typeof(pedido.get("que")) != TYPE_STRING_NAME:
 				return "Pedido inválido"
 		elif tipo != &"melhorar" and (typeof(pedido.get("que")) != TYPE_STRING_NAME or int(pedido.get("n", 0)) < 1 or pedido.get("onde") not in [&"", &"entra", &"fogo", &"sai"]):
 			return "Pedido inválido"

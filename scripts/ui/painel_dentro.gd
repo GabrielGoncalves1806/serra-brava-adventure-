@@ -4,9 +4,9 @@ class_name PainelDentro
 
 signal mexeu(id: StringName, direito: bool, com_shift: bool)  # id = o que está no lugar, ou &""
 
-const TITULO := {"quebrador": "Ferramenta"}
-const APAGADO := {"quebrador": &"machado3"}  # o desenho do lugar vazio
-const QUANTOS := {"quebrador": 1}
+const TITULO := {"quebrador": "Ferramenta", "funil": "Juntou", "filtro": "Segue em frente"}
+const APAGADO := {"quebrador": &"machado3", "funil": &"", "filtro": &"muda_arvore"}  # o desenho do lugar vazio
+const QUANTOS := {"quebrador": 1, "funil": 4, "filtro": 1}
 
 var slots: Array[Slot] = []
 var _peca: RefCounted
@@ -26,12 +26,18 @@ func _init(tipo: String, peca: RefCounted) -> void:
 		slots.append(s)
 		linha.add_child(s)
 
+# id -> n. No filtro, o que se escolheu, e não o que está passando.
+func tem() -> Dictionary:
+	if _peca is Filtro:
+		return {} if _peca.escolhido == &"" else {_peca.escolhido: 1}
+	return _peca.conteudo()
+
 func _clicou(direito: bool, com_shift: bool, i: int) -> void:
-	var ids: Array = _peca.conteudo().keys()
+	var ids: Array = tem().keys()
 	mexeu.emit(ids[i] if i < ids.size() else &"", direito, com_shift)
 
 func atualizar() -> void:
-	var dentro: Dictionary = _peca.conteudo()
+	var dentro := tem()
 	var ids := dentro.keys()
 	for i in slots.size():
 		slots[i].mostrar({"id": ids[i], "n": dentro[ids[i]]} if i < ids.size() else null, false, APAGADO[_tipo] if i == 0 else &"")

@@ -29,12 +29,16 @@ func ordenar() -> Array[Vector3i]:
 
 func levar(c: Vector3i, e: Esteira, dt: float) -> void:
 	e.avancar(dt)
+	if e is Filtro and e.item != &"":
+		_virar(c, e)
 	if e.proximo() != &"":
 		for lado in e.saidas():
 			var destino := _na_ponta(c, lado)
 			if destino == null or destino is Esteira and destino.dir == -lado or destino.inserir(e.item, 1) > 0:
 				continue
 			e.tirar(e.item, 1)
+			if e is Filtro and lado != e.dir:
+				Eventos.automatizou.emit("separou")
 			if destino is Esteira:
 				destino.veio = -lado
 			else:
@@ -48,6 +52,14 @@ func levar(c: Vector3i, e: Esteira, dt: float) -> void:
 		if origem != null and not origem is Esteira and origem.proximo() != &"":
 			var id: StringName = origem.proximo()
 			e.inserir(id, origem.tirar(id, 1))
+
+# O lado do filtro em que tem quem receba, pro desenho sair por ele desde o começo.
+func _virar(c: Vector3i, f: Filtro) -> void:
+	for lado in f.saidas():
+		var la := _na_ponta(c, lado)
+		if la != null and not (la is Esteira and la.dir == -lado):
+			f.lado = lado
+			return
 
 # Quem recebe daquele lado da esteira; no fim dela, também o que está um degrau abaixo.
 func _na_ponta(c: Vector3i, lado: Vector3i) -> RefCounted:
@@ -65,6 +77,7 @@ func entregar(c: Vector3i, funil: Funil) -> void:
 	for id: StringName in funil.conteudo():
 		if destino.inserir(id, 1) == 0:
 			funil.tirar(id, 1)
+			Eventos.automatizou.emit("juntou_sozinho")
 			if destino is Esteira:
 				destino.veio = funil.dir
 			return

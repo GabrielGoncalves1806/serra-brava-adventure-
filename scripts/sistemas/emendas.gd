@@ -31,9 +31,10 @@ static func _curva(obras: Construcao, e: Estrutura) -> StringName:
 	var frente: Vector3i = Esteira.DIRECOES[e.giro]
 	var esquerda := Vector3i(-frente.z, 0, frente.x)
 	var chega := func(de: Vector3i) -> bool:
-		return _tipo(obras, e.celula + de) == "esteira" and Esteira.DIRECOES[obras.em(e.celula + de).giro] == -de
+		var la := obras.em(e.celula + de)
+		return la != null and la.dados().has("corre") and Esteira.DIRECOES[obras.em(e.celula + de).giro] == -de
 	var atras := obras.em(e.celula - frente)
-	if chega.call(-frente) or atras != null and atras.dados().get("peca", "") in ["maquina", "bau"]:
+	if chega.call(-frente) or atras != null and atras.dados().get("peca", "") in ["maquina", "bau", "funil", "filtro"]:
 		return &"esteira"
 	if chega.call(esquerda) == chega.call(-esquerda):
 		return &"esteira"

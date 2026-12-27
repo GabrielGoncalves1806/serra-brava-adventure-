@@ -2,7 +2,7 @@ extends ObjetoMundo
 class_name Estrutura
 # O que o jogador constrói. Algumas são estação de fabricar.
 # base = células que ocupa; fio = onde o fio prende, a partir da posição; fonte = dá energia; usa = precisa dela;
-# peca = o que guarda dentro, na Fabrica; mastro = o conector só aparece quando tem fio; sem_fio = o que dizer a quem tenta prender um
+# peca = o que guarda dentro, na Fabrica; corre = leva item em cima, e passa energia por contato; mastro = o conector só aparece quando tem fio; sem_fio = o que dizer a quem tenta prender um
 
 const ESTRUTURAS := {
 	"cerca": {"nome": "cerca", "vida": 6, "altura": 2, "ferramenta": "axe", "solta": {"cerca": 1}, "caixa": Vector3(.6, 1.1, .6)},
@@ -28,7 +28,11 @@ const ESTRUTURAS := {
 		"caixa": Vector3(.9, .75, .7), "peca": "bau"},
 	"cama": {"nome": "cama", "vida": 6, "base": Vector3i(1, 1, 2), "ferramenta": "axe", "solta": {"cama": 1}, "caixa": Vector3(.96, .7, 1.92)},
 	"esteira": {"nome": "esteira", "vida": 4, "ferramenta": "axe", "solta": {"esteira": 1},
-		"caixa": Vector3(.9, .4, 1), "fio": Vector3(-0.46, 2.03, -0.46), "mastro": true, "usa": true, "peca": "esteira"},
+		"caixa": Vector3(.9, .4, 1), "fio": Vector3(-0.46, 2.03, -0.46), "mastro": true, "usa": true, "peca": "esteira", "corre": true},
+	"filtro": {"nome": "filtro", "vida": 5, "ferramenta": "axe", "solta": {"filtro": 1},
+		"caixa": Vector3(1, 1.5, 1), "fio": Vector3(-0.46, 2.03, -0.46), "mastro": true, "usa": true, "peca": "filtro", "corre": true},
+	"funil": {"nome": "funil", "vida": 6, "altura": 1, "ferramenta": "axe", "solta": {"funil": 1},
+		"caixa": Vector3(.8, .95, 1), "peca": "funil", "sem_fio": "O funil não usa energia: ele puxa no fôlego"},
 	"bomba": {"nome": "bomba", "vida": 6, "altura": 1, "ferramenta": "axe", "solta": {"bomba": 1},
 		"caixa": Vector3(.9, 1.15, .9), "na_beira": true, "fio": Vector3(0, 1.38, 0), "usa": true},
 	"quebrador": {"nome": "quebrador", "vida": 8, "altura": 1, "ferramenta": "axe", "solta": {"quebrador": 1},
@@ -145,7 +149,11 @@ func _visual() -> void:
 		_malha.add_child(Engenho.new(self))  # gira junto com ela
 	if tipo == "quebrador":
 		_malha.add_child(QuebradorVivo.new(self))
-	if tipo == "esteira":
+	elif tipo == "funil":
+		_malha.add_child(FunilVivo.new(self))
+	elif tipo == "filtro":
+		_malha.add_child(FiltroVivo.new(self))
+	if dados().has("corre"):
 		add_child(Carga.new(self))
 	_malha.transform = pose(StringName(tipo), giro)
 	add_child(_malha)

@@ -122,6 +122,10 @@ func _ao_entrar(e: Estrutura) -> void:
 			_pecas[e.celula] = Esteira.new(e.giro)
 		"quebrador":
 			_pecas[e.celula] = Quebrador.new(e.celula, e.giro)
+		"funil":
+			_pecas[e.celula] = Funil.new(e.celula, e.giro)
+		"filtro":
+			_pecas[e.celula] = Filtro.new(e.giro)
 
 func _ao_sair(e: Estrutura, quebrada: bool) -> void:
 	var soltos := energia.tirar(e)

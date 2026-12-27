@@ -100,7 +100,7 @@ func abrir(e: Estrutura) -> void:
 		painel = PainelFornalha.new(Jogo.fabrica.peca(e))
 		painel.mexeu.connect(_na_fornalha)
 		_miolo.add_child(painel)
-	elif Jogo.fabrica.peca(e) is Braco:
+	elif PainelDentro.TITULO.has(e.tipo):
 		braco = PainelDentro.new(e.tipo, Jogo.fabrica.peca(e))
 		braco.mexeu.connect(_no_braco)
 		dentro.assign(braco.slots)
@@ -164,7 +164,7 @@ func _process(dt: float) -> void:
 
 func _o_que_ha() -> Array:
 	if braco != null:
-		return [Jogo.fabrica.peca(_estrutura).conteudo(), _recado()]
+		return [braco.tem(), _recado()]
 	var m: Maquina = Jogo.fabrica.peca(_estrutura)
 	return [m.entrada.duplicate(), m.combustivel.duplicate(), m.saida.duplicate(), _recado()]
 
@@ -200,7 +200,9 @@ func _mandar(i: int) -> void:
 	var s: Variant = jogador.inventario.slots[i]
 	if s == null:
 		return
-	if Jogo.fabrica.peca(_estrutura) is Bau:
+	if _estrutura.tipo == "filtro":
+		_avisar(jogador.interacao.escolher(_estrutura, s["id"]))
+	elif Jogo.fabrica.peca(_estrutura) is Bau:
 		_avisar(jogador.interacao.mexer_no_bau(_estrutura, i, &"pro_bau"))
 	else:
 		_avisar(jogador.interacao.guardar(_estrutura, s["id"], s["n"], false, &"entra" if _estrutura.tipo == "fornalha_eletrica" else &""))
@@ -220,7 +222,9 @@ func _na_fornalha(onde: StringName, id: StringName, direito: bool, com_shift: bo
 
 func _no_braco(id: StringName, direito: bool, com_shift: bool) -> void:
 	var preso: Variant = jogador.inventario.preso
-	if preso != null:
+	if _estrutura.tipo == "filtro":
+		_avisar(jogador.interacao.escolher(_estrutura, preso["id"] if preso != null else &""))
+	elif preso != null:
 		_avisar(jogador.interacao.guardar(_estrutura, preso["id"], 1 if direito else preso["n"], true))
 	elif id != &"":
 		_avisar(jogador.interacao.retirar(_estrutura, id, Inventario.PILHA, not com_shift))
