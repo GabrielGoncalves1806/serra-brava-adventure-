@@ -98,3 +98,16 @@ Teste: `tests/test_som_de_tudo.gd`
 Pode mexer: `referencia/sons/gerar.py`, `scripts/sistemas/sons.gd`, `scripts/sistemas/engenho.gd`, `scripts/mundo/lascas.gd`, `scripts/jogador/fiacao.gd`, `assets/sons/serra.ogg`, `assets/sons/serra.ogg.import`, `assets/sons/roda.ogg`, `assets/sons/roda.ogg.import`, `assets/sons/motor.ogg`, `assets/sons/motor.ogg.import`, `assets/sons/fio_1.wav`, `assets/sons/fio_1.wav.import`
 Fazer: roda rangendo na água, serra, motor do gerador e da bomba, e o estalo de prender o fio. Só soa trabalhando. Bater em construção nova soa pelo material dela (hoje dá erro).
 Na mão: de fone, ande em volta da linha de produção.
+
+## A12 As regras do quebrador
+Pedido do dono (D200): uma máquina que derruba, minera e colhe com a ferramenta que tem dentro. Aqui só a conta; a construção, a tela e o desenho vêm depois que ele escolher a forma.
+Ler: CONTRATOS §Maquina, §Fabrica, §ObjetoMundo, §Régua da ferramenta.
+Teste: `tests/test_quebrador.gd`
+Pode mexer: `scripts/sistemas/braco.gd`, `scripts/sistemas/quebrador.gd`, `scripts/sistemas/estrutura.gd`, `scripts/mundo/objeto_mundo.gd`
+Fazer:
+- `Braco`: o que age na célula da frente, no seu ritmo, e diz por que está parado. `Quebrador` é um. Os dois falam a língua das máquinas.
+- Guarda uma ferramenta só: machado, picareta ou enxada. Ela não gasta. A esteira não leva a ferramenta embora.
+- Machado: árvore crescida, plantada ou da ilha. Picareta: pedra solta, veio e bloco que nasceu com a ilha, se o nível dela dá conta. Enxada: canteiro maduro, e a terra fica pronta.
+- Os golpes são os da régua, um a cada 1,2 s: ferramenta melhor acaba antes.
+- Nunca toca em muda, árvore nova, arbusto, canteiro verde, bloco que alguém pôs, construção de qualquer tipo, nem em nada de dungeon, com o chefe vivo ou não.
+Não fazer: arar terra crua, juntar do chão.
