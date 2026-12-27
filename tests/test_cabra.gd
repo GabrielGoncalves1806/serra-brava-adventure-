@@ -89,6 +89,7 @@ func test_quem_passa_ao_largo_nao_leva() -> bool:
 func test_as_poses_nao_quebram() -> bool:
 	var c := _montar(40.0)
 	var certo := []
+	c._vivo.plantar(c.no_mundo(), c._chao_em)
 	for qual: String in ["", "pasta", "alerta", "ameaca", "procura", "enrolado"]:
 		for k in 60:
 			c._vivo.posar(qual, c.ataque, 1.0, DT)

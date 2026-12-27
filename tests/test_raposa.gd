@@ -103,6 +103,7 @@ func test_com_gente_do_lado_ela_nao_vem() -> bool:
 func test_as_poses_nao_quebram() -> bool:
 	var r := _montar(40.0)
 	var certo := []
+	r._vivo.plantar(r.no_mundo(), r._chao_em)
 	for qual: String in ["", "pasta", "alerta", "espreita", "leva", "come", "mergulha", "enrolado"]:
 		for k in 90:
 			r._vivo.posar(qual, r.ataque, 0.0, DT)
