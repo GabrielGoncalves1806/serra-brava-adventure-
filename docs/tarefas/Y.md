@@ -60,3 +60,18 @@ Fazer:
 - No braço de mar, uma boca no paredão que só se vê de dentro do barco. O barco entra. Lá no fundo, no escuro, uma praia pequena com cristal, turquesa e um baú.
 Pronto quando: o teste passa, e em mais de cem ilhas se chega nos dois.
 Não fazer: quest ou marca no mapa pra gruta: é segredo.
+
+## Y6 O bosque de outono aparece: a ilha, as árvores e o cogumelo gigante
+A segunda ilha nova da noite, pequena e sossegada. O cânion é seco, de pé e vermelho; esta é macia, redonda e dourada.
+Ler: CONTRATOS §Formas, §Ilhas, §Pomar.
+Teste: `tests/test_outono.gd`, `tests/test_canion.gd`, `tests/test_mudas.gd`
+Pode mexer: `scripts/mundo/outono.gd`, `scripts/mundo/outono.gd.uid`, `scripts/mundo/cogumelo_gigante.gd`, `scripts/mundo/cogumelo_gigante.gd.uid`, `scripts/mundo/cogumelo_mola.gd`, `scripts/mundo/cogumelo_mola.gd.uid`, `scripts/mundo/folha_caindo.gdshader`, `scripts/mundo/folha_caindo.gdshader.uid`, `scripts/sistemas/folhas_caindo.gd`, `scripts/sistemas/folhas_caindo.gd.uid`, `tests/test_outono.gd.uid`, `scripts/mundo/ilha.gd`, `scripts/mundo/ilhas.gd`, `scripts/mundo/arquipelago.gd`, `scripts/mundo/horizonte.gd`, `scripts/mundo/terreno.gd`, `scripts/mundo/gerador.gd`, `scripts/mundo/formas.gd`, `scripts/mundo/visao_mundo.gd`, `scripts/mundo/folhas_do_mapa.gd`, `scripts/mundo/objeto_mundo.gd`, `scripts/mundo/lascas.gd`, `scripts/mundo/relva.gd`, `scripts/mundo/pomar.gd`, `scripts/nucleo/principal.gd`, `scripts/jogador/acoes.gd`, `scripts/sistemas/clima.gd`, `scripts/sistemas/sons.gd`, `scripts/sistemas/visitas.gd`, `scripts/sistemas/bichinhos.gd`, `scripts/sistemas/berco.gd`, `data/itens.json`, `data/objetivos.json`, `tools/icones_da_arvore.gd`, `referencia/modelos/sem_miolo.py`, `referencia/modelos/arvore_outono.json`, `referencia/modelos/arvore_outono_2.json`, `referencia/modelos/bordo.json`, `referencia/modelos/bordo_2.json`, `referencia/modelos/muda_dourada.json`, `referencia/modelos/muda_bordo.json`, `assets/modelos/arvore_outono.glb`, `assets/modelos/arvore_outono.glb.import`, `assets/modelos/arvore_outono_2.glb`, `assets/modelos/arvore_outono_2.glb.import`, `assets/modelos/bordo.glb`, `assets/modelos/bordo.glb.import`, `assets/modelos/bordo_2.glb`, `assets/modelos/bordo_2.glb.import`, `assets/modelos/muda_dourada.glb`, `assets/modelos/muda_dourada.glb.import`, `assets/modelos/muda_bordo.glb`, `assets/modelos/muda_bordo.glb.import`, `assets/icones/muda_dourada.png`, `assets/icones/muda_dourada.png.import`, `assets/icones/muda_bordo.png`, `assets/icones/muda_bordo.png.import`, `assets/icones/ui_outono.png`, `assets/icones/ui_outono.png.import`, `docs/CONTRATOS.md`
+Fazer:
+- Uma ilha pequena num canto livre do mar, vizinha da Ilha do Farol. As outras não saem do lugar, e em partida antiga ela entra pela mesma regra do cânion.
+- Morro baixo e manso, com uma clareira plana em cima. Da praia sai uma alameda, passa por um lago parado e sobe até ela.
+- Copa alta e oval em tronco fino e claro: seis em dez douradas, o resto ferrugem e vinho, em manchas. Folha no chão, na água do lago e caindo devagar.
+- No meio da clareira, um cogumelo de chapéu achatado com o dobro da altura das árvores. Em volta dele, cinco cogumelos que quicam quem pisa, um mais alto que o outro: é por eles que se sobe no chapéu, onde tem um baú e o mapa se abre em volta. Ninguém quebra nenhum deles.
+- Cortar uma árvore de lá dá a muda dela, dourada ou de bordo: planta-se em casa, e o outono vai junto.
+- Uma quest, na aba Ilhas, depois da do Farol: chegar e subir no chapéu.
+Pronto quando: os testes passam, e ela é bonita do barco, de dentro da mata, do alto do chapéu e de cima, no PC e na pintura do celular; o pior lugar dela não pesa mais que o pior do cânion.
+Não fazer: bicho novo, dungeon, bloco novo.

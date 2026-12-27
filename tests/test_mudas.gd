@@ -5,6 +5,7 @@ const Q := Vector3i(150, 50, 150)  # o canto do campo de teste, no nível em que
 const DIA := 240.0
 const FASES := {
 	&"muda_arvore": ["meia_arvore", "arvore"], &"muda_mata": ["meia_mata", "arvore_mata"], &"muda_pinheiro": ["meia_pinheiro", "pinheiro_neve"],
+	&"muda_dourada": ["meia_dourada", "arvore_outono"], &"muda_bordo": ["meia_bordo", "bordo"],
 	&"muda_brejo": ["meia_brejo", "arvore_brejo"], &"muda_arbusto": ["meia_arbusto", "arbusto"],
 }
 
@@ -216,7 +217,7 @@ func test_cresce_e_da_a_mesma_madeira() -> bool:
 		certo.append(_em(c) == "" and p.objetos.copa_em(Q + c) == "" and not m.ocupados.has(Q + c))
 		_passar(10.0)
 		certo.append(_em(c) == "")  # plantada que se corta não volta sozinha
-		x += 4
+		x += 3
 	_fechar()
 	return _certo(certo)
 

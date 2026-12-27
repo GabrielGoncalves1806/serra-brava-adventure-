@@ -34,7 +34,7 @@ static func _terra(ilha: Ilha, u: float, v: float) -> int:
 func test_as_de_antes_ficam_onde_estavam() -> bool:
 	var tudo := ""
 	for s in range(1, 60):
-		tudo += str(Ilhas.lista(s).filter(func(i: Dictionary) -> bool: return i["id"] != "canion"))
+		tudo += str(Ilhas.lista(s).filter(func(i: Dictionary) -> bool: return not i["id"] in Ilhas.NOVAS))
 	return hash(tudo) == DE_ANTES
 
 func test_areia_e_terra_vermelha_se_pegam_e_se_poem() -> bool:
@@ -180,13 +180,13 @@ func test_a_ilha_espera_o_lugar_ficar_livre() -> bool:
 	var certo := [Salvar.salvar() == OK]
 	p.free()
 	p = _abrir()
-	certo.append_array([not Ilhas.lista(777).any(func(i: Dictionary) -> bool: return i["id"] == "canion"), Ilhas.lista(777).size() == 3])
+	certo.append_array([not Ilhas.lista(777).any(func(i: Dictionary) -> bool: return i["id"] == "canion"), Ilhas.lista(777).size() == 4])
 	certo.append_array([Jogo.mundo.bloco(bloco) == Mundo.Bloco.TABUA, Jogo.mundo.bloco(bloco + Vector3i.DOWN) == Mundo.Bloco.AGUA, Ilhas.em(Vector3(bloco)).is_empty()])
 	Jogo.mundo.definir_bloco(bloco, Mundo.Bloco.AR)
 	Salvar.salvar()
 	p.free()
 	p = _abrir()
-	certo.append(Ilhas.lista(777).size() == 4)
+	certo.append(Ilhas.lista(777).size() == 5)
 	Jogo.arquipelago.garantir("canion")
 	var la := Vector3i(c.x, Jogo.mundo.altura(c.x, c.y), c.y)
 	Jogo.mundo.definir_bloco(la, Mundo.Bloco.TABUA)
@@ -196,7 +196,7 @@ func test_a_ilha_espera_o_lugar_ficar_livre() -> bool:
 	var ilha := Ilha.new(info, 777)
 	var no_braco := ilha.pra_local(40.0, Canion.eixo(40.0)) + ilha.origem  # é mar, mas o ar é o do cânion
 	certo.append_array([Jogo.mundo.bioma(Vector3(no_braco.x, 50, no_braco.y)) == Terreno.Bioma.MAR, Ilhas.ar(Vector3(no_braco.x, 50, no_braco.y)) == Terreno.Bioma.CANION, Ilhas.ar(Vector3(128, 33, 270)) == Terreno.Bioma.MAR])
-	certo.append_array([Ilhas.lista(777).size() == 4, Jogo.mundo.bloco(la) == Mundo.Bloco.TABUA, Jogo.mundo.bioma(Vector3(la)) == Terreno.Bioma.CANION])
+	certo.append_array([Ilhas.lista(777).size() == 5, Jogo.mundo.bloco(la) == Mundo.Bloco.TABUA, Jogo.mundo.bioma(Vector3(la)) == Terreno.Bioma.CANION])
 	p.free()
 	Jogo.semente = 0
 	Jogo.tempo = 0.0
