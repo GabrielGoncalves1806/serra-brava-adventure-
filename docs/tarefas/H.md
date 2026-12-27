@@ -202,3 +202,16 @@ Fazer:
 - `BausFalsos`: as salas de caverna em que não mora ninguém, e algumas ruínas, também em partida antiga. Perdeu a pessoa de vista, volta pro canto e fecha.
 Pronto quando: os testes passam, e fechado do lado de um baú de verdade não se diz qual é qual sem reparar.
 Não fazer: pôr mímico no lugar de baú que já existe, ou mudar quem mora nas salas de hoje.
+
+## H18 O cavaleiro esquecido
+O segundo mini chefe solto no mundo: um homem vivo e velho, de barba, espada e escudo, que mora do lado de uma ruína da ilha de casa, com uma fogueira. Também em partida antiga.
+Ler: CONTRATOS §SlimeRei, §Redutos, §Ogro, Covil e BarraDeLuta, §CorpoVivo e Bipede, §Ataque, §Escudo, §Régua do dano.
+Teste: `tests/test_cavaleiro.gd`, `tests/test_redutos.gd`, `tests/test_escudo.gd`, `tests/test_dano.gd`, `tests/test_slots_do_corpo.gd`, `tests/test_frio.gd`, `tests/test_arvore_na_tela.gd`
+Pode mexer: `assets/icones/escudo_do_cavaleiro.png`, `assets/icones/escudo_do_cavaleiro.png.import`, `assets/icones/ui_cavaleiro.png`, `assets/icones/ui_cavaleiro.png.import`, `assets/modelos/cavaleiro.glb`, `assets/modelos/cavaleiro.glb.import`, `assets/modelos/escudo_do_cavaleiro.glb`, `assets/modelos/escudo_do_cavaleiro.glb.import`, `assets/sons/cavaleiro_1.wav`, `assets/sons/cavaleiro_1.wav.import`, `assets/sons/cavaleiro_2.wav`, `assets/sons/cavaleiro_2.wav.import`, `assets/sons/cavaleiro_chama_1.wav`, `assets/sons/cavaleiro_chama_1.wav.import`, `assets/sons/cavaleiro_ergue_1.wav`, `assets/sons/cavaleiro_ergue_1.wav.import`, `assets/sons/cavaleiro_ombro_1.wav`, `assets/sons/cavaleiro_ombro_1.wav.import`, `assets/sons/cavaleiro_rende_1.wav`, `assets/sons/cavaleiro_rende_1.wav.import`, `data/constantes.json`, `data/itens.json`, `data/objetivos.json`, `docs/CONTRATOS.md`, `referencia/modelos/cavaleiro.py`, `referencia/sons/gerar.py`, `scripts/jogador/escudo.gd`, `scripts/jogador/pose_de_escudo.gd`, `scripts/mundo/lascas.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/baus_falsos.gd`, `scripts/sistemas/cavaleiro.gd`, `scripts/sistemas/cavaleiro_em_paz.gd`, `scripts/sistemas/corpo_de_cavaleiro.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/frio.gd`, `scripts/sistemas/redutos.gd`, `scripts/sistemas/sons.gd`, `tools/icones_da_arvore.gd`
+Fazer:
+- De frente, com a guarda fechada, o escudo dele segura tudo, também flecha. A guarda abre depois que ele bate, quando é aparado, e pelas costas.
+- Dois golpes: o corte, em arco, e a trombada de escudo, em linha. Cada um com aviso inteiro e marca no chão, e depois dele a guarda fica aberta mais de um segundo.
+- Vencido não morre: ajoelha, dá o escudo dele, volta andando pra fogueira e senta. Três dias depois quer revanche.
+- O escudo dele segura como o de ferro e dá mais tempo de aparar. Só na primeira vitória, e só ele tem.
+Pronto quando: os testes passam, e na partida antiga ele tem um lugar.
+Não fazer: homem que ataca sem ser provocado de longe, ou bloco mudado na ruína.
