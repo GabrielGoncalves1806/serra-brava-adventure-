@@ -1,7 +1,7 @@
 extends RefCounted
 class_name Caminhos
 # A árvore de caminhos: que nó abre depois de qual, de que ramo é, e qual vem em seguida. Só a conta; quem sabe o que já foi feito é a Progressao.
-# Os nós moram em data/objetivos.json. O tronco é o que todo mundo faz; ramo se segue se quiser, e nunca é preciso pra andar no tronco nem em outro ramo. Só as Dungeons nascem de um ramo.
+# Os nós moram em data/objetivos.json. O tronco é o que todo mundo faz; ramo se segue se quiser, e nunca é preciso pra andar no tronco nem em outro ramo. Só as Dungeons e as Ilhas nascem de um ramo, a Exploração.
 
 enum Estado { FECHADO, ABERTO, FEITO }
 
@@ -10,7 +10,8 @@ const TRONCO := "tronco"
 const RAMOS := {
 	"tronco": {"nome": "Principal", "cor": Color("#ffd166"), "icone": "picareta2"},
 	"luta": {"nome": "Luta", "cor": Color("#ff6f61"), "icone": "espada_cobre"},
-	"exploracao": {"nome": "Exploração", "cor": Color("#59c3f0"), "icone": "barco"},
+	"exploracao": {"nome": "Exploração", "cor": Color("#59c3f0"), "icone": "ui_mapa"},
+	"ilhas": {"nome": "Ilhas", "cor": Color("#7f9dff"), "icone": "barco"},
 	"casa": {"nome": "Casa", "cor": Color("#f39c4a"), "icone": "porta"},
 	"terra": {"nome": "Terra", "cor": Color("#8ed35f"), "icone": "cenoura"},
 	"automacao": {"nome": "Tecnologia", "cor": Color("#c39bff"), "icone": "engrenagem"},
@@ -55,7 +56,7 @@ static func ramo_a_vista(ramo: String, feitos: Array) -> bool:
 static func abas() -> Array:
 	return RAMOS.keys().filter(func(r: String) -> bool: return not RAMOS[r].get("guardado", false))
 
-# O nó de outra aba que abre esta: do tronco, ou, nas Dungeons, o da Exploração em que se acha a primeira entrada. {} na principal.
+# O nó de outra aba que abre esta: do tronco, ou, nas Dungeons e nas Ilhas, um da Exploração: a primeira entrada, e o marcador. {} na principal.
 static func abre_com(ramo: String) -> Dictionary:
 	for n: Dictionary in do_ramo(ramo):
 		for id: String in n["pede"]:

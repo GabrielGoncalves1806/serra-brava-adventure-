@@ -140,9 +140,9 @@ func test_tecla_e_controle_trocam_de_aba() -> bool:
 	await _abrir()
 	await _jornada()
 	var certo := []
-	for i in 7:  # a sétima não tem lugar na barra: é o 7 mesmo
+	for i in 8:  # a sétima e a oitava não têm lugar na barra: é o 7 e o 8 mesmo
 		var e := InputEventKey.new()
-		e.physical_keycode = (Teclas.da("barra_%d" % (i + 1)) if i < 6 else KEY_7) as Key
+		e.physical_keycode = (Teclas.da("barra_%d" % (i + 1)) if i < 6 else KEY_1 + i) as Key
 		e.pressed = true
 		Input.parse_input_event(e)
 		await _quadros(2)

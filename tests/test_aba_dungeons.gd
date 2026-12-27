@@ -1,5 +1,5 @@
 extends RefCounted
-# A aba Dungeons (tarefa L137): fechada até se achar a primeira entrada, com as quests da mina que já foram feitas, na tecla 7, e com lugar pra mais uma aba do lado.
+# A aba Dungeons (tarefa L137): fechada até se achar a primeira entrada, com as quests da mina que já foram feitas, e com lugar pra ela entre as oito.
 
 var p: Principal
 
@@ -58,7 +58,7 @@ func test_partida_antiga_abre_com_as_da_mina_feitas() -> bool:
 	_fechar()
 	return _certo(certo, Jogo.concluidos)
 
-# Sete abas hoje, e a História um dia: o nome inteiro em todas, com letra que não fica menor que a de baixo, na largura do PC e na do celular.
+# Oito abas hoje: o nome inteiro em todas, com letra que não fica menor que a de baixo, na largura do PC e na do celular.
 func test_o_nome_cabe_ate_com_oito_abas() -> bool:
 	var ruins := []
 	for dedo: bool in [false, true]:

@@ -87,12 +87,12 @@ func test_as_duas_quests() -> bool:
 	var certo := []
 	var canion := Caminhos.no("canion")
 	var turquesa := Caminhos.no("turquesa")
-	certo.append_array([canion["pede"] == ["farol"], turquesa["pede"] == ["canion"], Caminhos.do_ramo("exploracao").has(canion)])
+	certo.append_array([canion["pede"] == ["farol"], turquesa["pede"] == ["canion"], Caminhos.do_ramo("ilhas").has(canion)])
 	Ilhas.tirar(["canion"] as Array[String])  # partida em que a ilha não coube: a quest dela não pode ficar lá, sem ter como cumprir
 	Caminhos.de_novo()
-	certo.append_array([not Caminhos.do_ramo("exploracao").has(canion), not Caminhos.depois("farol").has(canion), not Caminhos.depois("canion").has(turquesa)])
+	certo.append_array([not Caminhos.do_ramo("ilhas").has(canion), not Caminhos.depois("farol").has(canion), not Caminhos.depois("canion").has(turquesa)])
 	Ilhas.tirar([] as Array[String])
 	Caminhos.de_novo()
-	certo.append(Caminhos.do_ramo("exploracao").has(turquesa))
+	certo.append(Caminhos.do_ramo("ilhas").has(turquesa))
 	certo.append(not Berco.dizer(canion["como"]).contains("{"))
 	return _certo(certo)

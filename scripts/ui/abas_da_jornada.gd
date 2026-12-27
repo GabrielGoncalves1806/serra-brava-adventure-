@@ -43,7 +43,7 @@ func _init() -> void:
 static func tecla(lugar: int) -> int:
 	return Teclas.da("barra_%d" % (lugar + 1)) if lugar < Inventario.BARRA else KEY_1 + lugar
 
-# [lado do desenho, letra do nome] pra todo nome caber numa aba desta largura. Igual em todas: com sete ou oito, apertam juntas.
+# [lado do desenho, letra do nome] pra todo nome caber numa aba desta largura. Igual em todas: com oito, apertam juntas.
 static func medidas(largo: float) -> Array:
 	var chave := Vector2(largo, Tamanhos.letra(15))
 	if not _medidas.has(chave):
