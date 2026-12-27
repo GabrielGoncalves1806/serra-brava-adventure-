@@ -39,6 +39,7 @@ func adiantar(semente: int) -> void:
 	var sistemas := Salvar.sistemas_do_arquivo(semente)
 	Ilhas.tirar([])
 	Ilhas.tirar(sem_lugar(semente, sistemas))
+	Caminhos.de_novo()
 	if _paralelo and not sistemas.is_empty():
 		for info in _citadas(Salvar.fora_de_casa(sistemas)):
 			_comecar(info)
@@ -169,7 +170,7 @@ func _por(ilha: Ilha) -> void:
 
 # Só quando alguém pisa lá: baú é construção, e com ela a ilha teria que ser levantada toda vez que a partida abre.
 func _por_baus(ilha: Ilha) -> void:
-	if _achados.has(ilha.info["id"]):
+	if _achados.has(ilha.info["id"]) or ilha.baus.is_empty():
 		return
 	_achados[ilha.info["id"]] = true
 	for b: Dictionary in ilha.baus:

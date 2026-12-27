@@ -552,6 +552,13 @@
     "n": "Barro",
     "place": 1
   },
+  "turquesa": {
+    "n": "Turquesa"
+  },
+  "azulejo": {
+    "n": "Azulejo",
+    "place": 1
+  },
   "figo_cacto": {
     "n": "Figo-da-índia",
     "food": 2

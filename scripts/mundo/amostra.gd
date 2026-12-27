@@ -24,6 +24,8 @@ static func molde(id: StringName) -> Molde:
 		_emoldurado(m, no_meio)
 	elif bloco == Mundo.Bloco.TRONCO:
 		_duas_toras(m, no_meio)
+	elif bloco == Mundo.Bloco.AZULEJO:
+		_azulejo(m)
 	elif bloco in [Mundo.Bloco.AREIA, Mundo.Bloco.TERRA_VERMELHA]:
 		_camadas(m, AREIA if bloco == Mundo.Bloco.AREIA else VERMELHA)
 	elif bloco in [Formas.VIDRO, Formas.JANELA]:  # na mão ele é azulado: sem parede atrás, só o reflexo não diz que é vidro
@@ -61,6 +63,20 @@ static func _duas_toras(m: Molde, onde: Transform3D) -> void:
 	for k in range(2, 6):
 		m.somar(Toras._cortada(k) if k < 4 else Toras._fazer(k, 0, 3, 0), onde)
 	m.quadro(Vector3(-0.5, 1, -0.5), Vector3(0.5, 1, -0.5), Vector3(0.5, 1, 0.5), Vector3(-0.5, 1, 0.5), Color(Toras.CASCA[2]))
+
+# O desenho do ladrilho em cada face: moldura clara, um quarto de roda em cada canto e o losango no meio.
+static func _azulejo(m: Molde) -> void:
+	m.caixa(Vector3(0, 0.5, 0), Vector3.ONE * 0.98, Color("#3fb0a2"))
+	for giro: Basis in [Basis(), Basis(Vector3.UP, PI / 2.0), Basis(Vector3.UP, PI), Basis(Vector3.UP, -PI / 2.0), Basis(Vector3.RIGHT, -PI / 2.0)]:
+		var peca := func(onde: Vector3, tamanho: Vector3, cor: String, torce := 0.0) -> void:
+			m.caixa(Vector3(0, 0.5, 0) + giro * onde, tamanho, Color(cor), giro * Basis(Vector3.BACK, torce))
+		for k: float in [-1.0, 1.0]:
+			peca.call(Vector3(k * 0.47, 0, 0.485), Vector3(0.06, 1.0, 0.03), "#ecd9ac")
+			peca.call(Vector3(0, k * 0.47, 0.485), Vector3(0.9, 0.06, 0.03), "#ecd9ac")
+			for q: float in [-1.0, 1.0]:
+				peca.call(Vector3(k * 0.35, q * 0.35, 0.487), Vector3(0.18, 0.18, 0.02), "#c4603a")
+		peca.call(Vector3(0, 0, 0.487), Vector3(0.34, 0.34, 0.03), "#ecd9ac", PI / 4.0)
+		peca.call(Vector3(0, 0, 0.495), Vector3(0.17, 0.17, 0.03), "#1f6f86", PI / 4.0)
 
 # Um torrão em camadas deitadas, cada uma um tico mais pra dentro ou pra fora.
 static func _camadas(m: Molde, cores: Array) -> void:

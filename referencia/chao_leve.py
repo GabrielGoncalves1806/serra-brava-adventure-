@@ -164,6 +164,13 @@ def areia(z=193):    # o vento penteia em ondinhas largas, com um grão claro aq
 def vermelha(z=201):    # lascas deitadas e compridas: a cor de cada camada é a altura que dá (Canion.FAIXAS)
     q,b,ox,oy=cacos(5,18,z,3,.9); f=.93+.15*sorte(q,1,z)+oy*.045+.05*(mancha(20,z+7)-.5)+grao(z,.035)
     f=f-np.where((b<1.)&(oy<=0),.12*(mancha(9,z+9)>.45),0)+np.where((b<1.)&(oy>0),.05,0); return media(degraus(f,26),.98)
+def azulejo(z=209):    # um ladrilho por bloco, com as cores já no desenho: o quarto de roda de cada canto fecha uma roda com os vizinhos
+    px,py=X%16,Y%16; cx=np.abs(px-7.5); cy=np.abs(py-7.5); rgb=lambda h:np.array([int(h[i:i+2],16) for i in (0,2,4)])/255
+    q=sorte(X//16,Y//16,z); f=np.ones((N,N,3))*rgb('3fb0a2')*(.95+.10*q)[...,None]
+    roda=np.hypot(np.minimum(px,15-px),np.minimum(py,15-py)); los=cx+cy
+    for m,h in [(roda<5.4,'ecd9ac'),(roda<4.4,'c4603a'),(roda<2.3,'8f3f2c'),(los<5.2,'ecd9ac'),(los<3.2,'1f6f86'),(los<1.2,'7fe0d0')]: f[m]=rgb(h)
+    f=f*(1+grao(z,.045))[...,None]; f=f*np.where((py==15)|(px==0),1.07,np.where((py==0)|(px==15),.80,1.))[...,None]
+    return f
 chao=terra(41); desce=16-(Y%16)-.5; pe=sorte(X,Y//16,3); vizinho=np.minimum(anda(pe,1,0),anda(pe,-1,0))    # a grama escorre em tufos
 ate=2.2+np.floor(np.clip(pe*.6+mancha(32,4)*.5,0,1)*4.6)+(pe>vizinho+.45); e=(desce<ate)*1.
 folha=media(grama(33))*(1.06-.045*desce)[...,None]*np.where((ate-desce<1)&(pe>.4),1.12,1.)[...,None]
@@ -174,5 +181,5 @@ saida=[camada(grama(33),np.ones((N,N))),camada(chao),camada(chao*sombra*(1-e[...
     camada(n,brilho),camada(l,agua),camada(onda),    # 7 é a onda da água
     pele(89),pele(97),pele(105),    # 8 a 10, na ordem do Mundo.Bloco: cobre, estanho, ferro
     camada(tabua()),camada(tijolo()),pele(113),viga(),camada(barro()),camada(telha()),camada(parede()),camada(gelo()),camada(*brasa()),
-    camada(areia()),camada(vermelha())]    # 11 em diante, o número do Mundo.Bloco; 14 é a madeira e a pedra lisas do Vigamento, 16 a telha, 17 a tábua em pé, 18 o gelo, 19 a brasa. Daí em diante, o número menos um: 20 a areia, 21 a terra vermelha
+    camada(areia()),camada(vermelha()),camada(azulejo())]    # 11 em diante, o número do Mundo.Bloco; 14 é a madeira e a pedra lisas do Vigamento, 16 a telha, 17 a tábua em pé, 18 o gelo, 19 a brasa. Daí em diante, o número menos um: 20 a areia, 21 a terra vermelha, 22 o azulejo
 Image.fromarray(np.vstack(saida)).save(SAIDA,optimize=True); print(VERSAO,len(saida),'camadas em',SAIDA)

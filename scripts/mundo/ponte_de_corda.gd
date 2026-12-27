@@ -24,6 +24,7 @@ var _t := 0.0
 var _agito := 0.0            # 0..1: alguém andando nela
 var _range_em := 0.0
 var _antes := Vector3.INF
+var _veio_de := 0            # 1 e 2: a ponta por que entrou
 var _tabuas: MultiMesh
 var _cordas: MultiMesh
 
@@ -165,6 +166,13 @@ func _process(dt: float) -> void:
 	var andou := nela and _antes != Vector3.INF and _antes.distance_to(j.corpo.position) > dt * 1.0
 	_antes = j.corpo.position
 	_agito = move_toward(_agito, 1.0 if andou else 0.0, dt * (2.5 if andou else 0.5))
+	if nela and (s < 1.5 or s > _comprida - 1.5):  # de uma ponta à outra
+		var ponta := 1 if s < 1.5 else 2
+		if _veio_de == 3 - ponta:
+			Eventos.fez.emit("atravessou:ponte", 1)
+		_veio_de = ponta
+	elif not nela and p.length() > _comprida * 2.0 + 10.0 or p.y < -4.0:
+		_veio_de = 0
 	_range_em -= dt
 	if andou and _range_em <= 0.0:
 		_range_em = randf_range(0.7, 1.5)

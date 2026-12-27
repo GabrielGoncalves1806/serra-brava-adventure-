@@ -27,7 +27,7 @@ static func material(id: int) -> int:
 
 # Que parte da casa ele é, pra jornada: "parede", "telha", "escada", "janela" ou "".
 static func parte(id: int) -> String:
-	if id in [Mundo.Bloco.TABUA, Mundo.Bloco.LISA, Mundo.Bloco.TRONCO, Mundo.Bloco.TIJOLO, Mundo.Bloco.BARRO]:
+	if id in [Mundo.Bloco.TABUA, Mundo.Bloco.LISA, Mundo.Bloco.TRONCO, Mundo.Bloco.TIJOLO, Mundo.Bloco.BARRO, Mundo.Bloco.AZULEJO]:
 		return "parede"
 	if id >= CORTE:
 		return "escada" if Cortes.jeito(id) >= Cortes.ESCADA else ""

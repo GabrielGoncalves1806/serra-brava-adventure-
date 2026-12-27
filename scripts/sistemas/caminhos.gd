@@ -30,8 +30,13 @@ static func no(id: String) -> Dictionary:
 # Só pra ler: a lista é uma só.
 static func do_ramo(ramo: String) -> Array:
 	if not _por_ramo.has(ramo):
-		_por_ramo[ramo] = Dados.objetivos_arr.filter(func(n: Dictionary) -> bool: return n["ramo"] == ramo)
+		_por_ramo[ramo] = Dados.objetivos_arr.filter(func(n: Dictionary) -> bool: return n["ramo"] == ramo and not n.get("ilha", "") in Ilhas._fora)  # quest de uma ilha que esta partida não tem não aparece
 	return _por_ramo[ramo]
+
+# Mudou o que esta partida tem.
+static func de_novo() -> void:
+	_por_ramo.clear()
+	Arrumacao._prontas.clear()
 
 # Este não acaba: cada vez que se cumpre, conta de novo.
 static func repete(n: Dictionary) -> bool:
@@ -65,7 +70,7 @@ static func quantos(ramo: String, feitos: Array) -> Vector2i:
 
 # Os que abrem depois deste.
 static func depois(id: String) -> Array:
-	return Dados.objetivos_arr.filter(func(n: Dictionary) -> bool: return n["pede"].has(id))
+	return Dados.objetivos_arr.filter(func(n: Dictionary) -> bool: return n["pede"].has(id) and not n.get("ilha", "") in Ilhas._fora)
 
 # O que falta fazer pra este abrir.
 static func falta(n: Dictionary, feitos: Array) -> Array:

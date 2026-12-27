@@ -54,6 +54,8 @@ const TIPOS := {
 	"cacto_bola": {"nome": "figo do cacto", "pega": "figo_cacto", "renasce": true, "caixa": Vector3(.9, .75, .9)},
 	"agave": {"nome": "fibra de agave", "pega": "cipo", "renasce": true, "caixa": Vector3(1, .7, 1)},
 	"arbusto_seco": {"nome": "arbusto seco", "vida": 2, "ferramenta": "axe", "mole": true, "solta": {"graveto": 2}, "caixa": Vector3(.9, .8, .9)},
+	"veio_turquesa": {"nome": "veio de turquesa", "dureza": "cobre", "vida": 20, "altura": 1, "ferramenta": "pick", "solta": {"turquesa": 2}, "caixa": Vector3(1, .95, 1)},
+	"pote": {"nome": "pote", "vida": 1, "mole": true, "solta": {"semente_milho": 1}, "caixa": Vector3(.6, .75, .6)},
 	"pedra_vermelha": {"nome": "pedra vermelha", "dureza": "rocha", "vida": 20, "altura": 1, "ferramenta": "pick", "solta": {"pedra": 3, "terra_vermelha": 1}, "caixa": Vector3(1.1, .9, 1.1)},
 	# plantadas (Pomar): a muda e a de meio tamanho, que ainda não seguram o corpo
 	"muda_arvore": {"nome": "muda de árvore", "pega": "muda_arvore", "caixa": Vector3(.6, .65, .6)},

@@ -138,6 +138,9 @@ static func dizer(texto: String) -> String:
 			continue
 		var lado := pra_que_lado(id)
 		texto = texto.replace("{%s}" % id, lado if lado != "" else "horizonte")
+	for ilha in Ilhas.lista(Jogo.semente) if Jogo.jogador != null else []:  # ou de uma ilha
+		texto = texto.replace("{%s}" % ilha["id"], Ilhas.pra_que_lado(Jogo.jogador.corpo.position, Vector3(ilha["centro"].x, 0, ilha["centro"].y)))
+	texto = texto.replace("{canion}", "horizonte")
 	return texto
 
 # Pra que lado fica a porta de uma delas, de onde a pessoa está; "" = não tem.

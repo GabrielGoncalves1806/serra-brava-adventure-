@@ -23,7 +23,7 @@ const ESCURO := 6.5     # metros de rocha em cima: daí pra baixo a luz do dia n
 const SOMBRA_DE_CASA := 3  # quanto de rocha o telhado vale, em metros
 const SEM_SOL := 4      # camada de desenho do que está lá: o sol não toca nela, tocha e fogo sim
 
-enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA, NEVE, LAMA, TABUA, TIJOLO, CARVAO, TRONCO, BARRO, LISA, GELO = 18, BRASA, QUEIMADA, AREIA, TERRA_VERMELHA }  # de Formas.DE em diante, os que não enchem a célula
+enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA, NEVE, LAMA, TABUA, TIJOLO, CARVAO, TRONCO, BARRO, LISA, GELO = 18, BRASA, QUEIMADA, AREIA, TERRA_VERMELHA, AZULEJO }  # de Formas.DE em diante, os que não enchem a célula
 
 # A ilha de casa agora, na ordem de indice(). Leitura direta é pra quem percorre muito.
 var blocos := PackedByteArray()

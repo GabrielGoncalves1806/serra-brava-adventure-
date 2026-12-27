@@ -1035,6 +1035,18 @@
     "desc": "Fecha o vão por cima. Em fila, vira um arco só, da largura que você quiser"
   },
   {
+    "id": "azulejo",
+    "saida": "azulejo",
+    "qtd": 4,
+    "custo": {
+      "turquesa": 1,
+      "areia": 2
+    },
+    "estacao": "mason",
+    "exige": null,
+    "desc": "Turquesa e areia da ilha do cânion. Um do lado do outro, o desenho se fecha em rodas"
+  },
+  {
     "id": "escada_barro",
     "saida": "escada_barro",
     "qtd": 1,

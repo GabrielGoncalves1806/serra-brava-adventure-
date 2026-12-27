@@ -13,6 +13,7 @@ func _ready() -> void:
 	await _gravar("ui_ruina", Modelos.malha("coluna_quebrada"), DE_LADO)
 	await _gravar("ui_farol", _farol(), DE_LADO)
 	await _gravar("ui_ilha", _anel(), DE_CIMA)
+	await _gravar("ui_canion", _canion(), DE_LADO)
 	await _gravar("ui_serra", _serra(), DE_LADO)
 	await _gravar("ui_mapa", _mapa(), Vector3(0.0, 0.0, 1.0))
 	await _gravar("ui_aparo", _aparo(), Vector3(0.0, 0.0, 1.0))
@@ -91,6 +92,22 @@ func _anel() -> ArrayMesh:
 		_cone(m, onde, 0.42, 0.34, 0.14, Color("#e3cf94"), 7)
 	for k in 2:
 		_cone(m, Vector3(-0.1, 0.0 + k * 0.26, -0.98 + 0.02 * k) + Vector3(0, 0.95, 0), 0.24 - k * 0.06, 0.0, 0.42, Color("#4f9a4a"), 7)
+	return m.fechar()
+
+# A ilha do cânion: duas mesas em faixas, com a ponte de corda por cima da água.
+func _canion() -> ArrayMesh:
+	var m := Malha.new()
+	_cone(m, Vector3(0, -0.12, 0), 1.75, 1.75, 0.1, Color("#3f93bd"), 20)
+	for mesa: Array in [[Vector3(-0.92, 0, -0.1), 0.74, 1.75], [Vector3(0.95, 0, 0.0), 0.66, 1.45]]:
+		_cone(m, mesa[0], mesa[1] + 0.16, mesa[1] + 0.10, 0.10, Color("#ecca98"), 9)
+		var y := 0.08
+		for k in 6:
+			var alto: float = mesa[2] * [0.20, 0.12, 0.24, 0.08, 0.18, 0.18][k]
+			_cone(m, mesa[0] + Vector3.UP * y, mesa[1] * (1.0 - 0.02 * k), mesa[1] * (0.985 - 0.02 * k), alto, [Canion.TERRACOTA, Canion.VINHO, Canion.LARANJA, Canion.CREME, Canion.TERRACOTA, Canion.LARANJA][k], 9)
+			y += alto
+	for k in 7:  # as tábuas
+		var t := (k + 0.5) / 7.0
+		_cone(m, Vector3(lerpf(-0.30, 0.40, t), 1.42 - 0.85 * t * (1.0 - t), 0.12), 0.09, 0.09, 0.06, Color("#d8b27a"), 4)
 	return m.fechar()
 
 func _serra() -> ArrayMesh:

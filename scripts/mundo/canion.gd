@@ -9,8 +9,8 @@ const BANCO := 2.2           # m de areia seca entre a água e a parede
 const PRAIA := 14.0          # m de rampa de areia em volta da ilha
 const CAMPINA := 7.0         # o chão em volta das mesas
 const CHAPADA := 14.0        # e o de trás, por onde o cânion segue seco
-const ALTA := Vector2(34, 50)    # a mesa mais alta
-const ALTA_R := 19.0
+const ALTA := Vector2(34, 52)    # a mesa mais alta
+const ALTA_R := 17.0
 const ALTA_H := 25.0
 const VARANDA := Vector2(34, 29) # o degrau dela em cima do cânion: é dali que sai a ponte
 const VARANDA_R := 15.0
@@ -28,6 +28,7 @@ const ARCO_FINO := 3.4       # metade da grossura
 const VAO := 7.0             # metade da largura do furo
 const VAO_ALTO := 13.6
 const COLUNAS := 9           # pedras finas em pé, com chapéu
+const TURQUESAS := 18
 const PESCOCO := 1.6         # raio delas
 const CHAPEU := 2.6
 
@@ -52,7 +53,7 @@ static func eixo(u: float) -> float:
 
 # m de (u, v) até o pé da parede do cânion; dentro dele, negativo.
 static func ate_a_parede(u: float, v: float, e: float, f: float) -> float:
-	return absf(v - eixo(u) - (e - 0.5) * 6.0) - MEIA - (f - 0.5) * 2.5 - 5.0 * smoothstep(58.0, 98.0, u)
+	return absf(v - eixo(u) - (e - 0.5) * 4.0) - MEIA - (f - 0.5) * 2.5 - 5.0 * smoothstep(58.0, 98.0, u)
 
 # O mesmo de Ilha._coluna. dentes = as colunas finas: Vector3(u, v, altura).
 static func coluna(u: float, v: float, raio: float, dentes: Array[Vector3], a: float, b: float, c: float, d: float, e: float, f: float) -> int:
@@ -79,12 +80,12 @@ static func chao(u: float, v: float, praia: float, q: float, a: float, b: float,
 	var r := sqrt(u * u + v * v)
 	var rampa := 0.5 + praia * 0.2
 	var alto := CAMPINA + (a - 0.5) * 3.0 + (CHAPADA - CAMPINA) * smoothstep(0.0, 1.0, (18.0 - u) / 26.0) * (1.0 - smoothstep(48.0, 74.0, r))
-	alto = _degraus(alto, e)
-	alto = minf(alto, rampa + maxf(0.0, praia - PRAIA) * 0.6)
+	var liso := minf(alto, rampa + maxf(0.0, praia - PRAIA) * 0.6)  # sem os patamares: é o que a trilha segue, senão um barranco corta ela
+	alto = minf(_degraus(alto, e), rampa + maxf(0.0, praia - PRAIA) * 0.6)
 	alto = minf(alto, 2.6 + maxf(0.0, Vector2((u - ARCO.x) * 0.3, v - ARCO.y).length() - 17.0) * 0.45)  # o chão é baixo de um lado e do outro do arco: por baixo dele se vê o céu
 	alto = minf(alto, 0.8 + maxf(q, 0.0) * 0.3 + maxf(0.0, praia - PRAIA) * 2.0)  # na foz a praia desce pra água dos dois lados
 	var torto := (b - 0.5) * 5.0 + (f - 0.5) * 3.0
-	var da_alta := Vector2(u, v).distance_to(ALTA) - ALTA_R - torto
+	var da_alta := Vector2(u, v).distance_to(ALTA) - ALTA_R - torto * 0.6  # menos torta que a outra: a varanda não pode estreitar na cabeça da ponte
 	var volta := atan2(v - ALTA.y, u - ALTA.x)
 	if praia > 3.0:
 		if da_alta < 0.0:
@@ -95,7 +96,7 @@ static func chao(u: float, v: float, praia: float, q: float, a: float, b: float,
 		elif Vector2(u, v).distance_to(VARANDA) - VARANDA_R - torto * 0.5 < 0.0:
 			alto = PONTE_H
 		elif da_alta < TRILHA_L and volta < TRILHA[0] and volta > TRILHA[1]:
-			alto = lerpf(alto, PONTE_H, (TRILHA[0] - volta) / (TRILHA[0] - TRILHA[1]))
+			alto = lerpf(liso, PONTE_H, (TRILHA[0] - volta) / (TRILHA[0] - TRILHA[1]))
 		elif Vector2(u, v).distance_to(OUTRA) - OUTRA_R - torto < 0.0:
 			alto = PONTE_H
 	return _cortar(alto, u, v, rampa, q, b, f)
@@ -161,6 +162,24 @@ static func plantar(ilha: Ilha) -> void:
 				tipo = "cacto" if qual < 0.30 else "arbusto_seco" if qual < 0.56 else "agave" if qual < 0.70 else "cacto_bola" if qual < 0.82 else "pedra_vermelha" if qual < 0.994 else "ossada"
 			if tipo != "" and (tipo not in ["cacto", "palmeira"] or _folgado(ilha, x, z)):
 				ilha._por_objeto(tipo, Vector3i(x, y + 1, z))
+
+	_por_turquesa(ilha)
+
+# No pé dos paredões, espalhada: a pedra azul que só tem aqui.
+static func _por_turquesa(ilha: Ilha) -> void:
+	var postos: Array[Vector2] = []
+	for z in range(1, ilha.lado - 1):
+		for x in range(1, ilha.lado - 1):
+			var i := x + z * ilha.lado
+			var y := ilha._topo[i]
+			if y == 0 or ilha._limpas.has(i) or Gerador._hash(ilha.semente, x + 3000, z + 3000) > 0.06:
+				continue
+			var parede := [i - 1, i + 1, i - ilha.lado, i + ilha.lado].any(func(v: int) -> bool: return ilha._topo[v] >= y + 4)
+			var uv := ilha.de_frente(Vector2i(x, z))
+			if not parede or na_trilha(uv) or y > Ilha.NIVEL + 12 or postos.any(func(p: Vector2) -> bool: return p.distance_to(uv) < 11.0) or postos.size() >= TURQUESAS:
+				continue
+			postos.append(uv)
+			ilha._por_objeto("veio_turquesa", Vector3i(x, y + 1, z))
 
 # Palmeira na praia de dentro e em grupos na de fora; no leito seco, o que a enxurrada trouxe.
 static func _na_areia(uv: Vector2, degrau: int, sorte: float, qual: float, grupo: float) -> String:

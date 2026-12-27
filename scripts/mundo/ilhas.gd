@@ -20,7 +20,7 @@ const MORAM := {
 	"casa": {"lobo": 3, "ogro": 1, "goblin": 1, "aranha": 2, "sapo": 2},
 	"farol": {"aranha": 1, "bichos": {Terreno.Bioma.MATA: ["coelho", "cervo"], Terreno.Bioma.CAMPO: ["coelho"]}},
 	"partida": {"aranha": 1, "bichos": {Terreno.Bioma.MATA: ["coelho", "cervo"], Terreno.Bioma.CAMPO: ["coelho", "coelho", "cervo"]}},
-	"canion": {"bichos": {Terreno.Bioma.CANION: ["coelho", "coelho", "javali"], Terreno.Bioma.CAMPO: ["coelho", "coelho", "javali"]}},
+	"canion": {"lobo": 2, "bichos": {Terreno.Bioma.CANION: ["coelho", "coelho", "javali"], Terreno.Bioma.CAMPO: ["coelho", "coelho", "javali"]}},
 	"grande": {"lobo": 4, "goblin": 1, "aranha": 2, "sapo": 2, "bichos": {Terreno.Bioma.CAMPO: ["cervo", "cervo", "javali", "coelho"], Terreno.Bioma.MATA: ["cervo", "javali", "javali"]}},
 }
 
