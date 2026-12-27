@@ -87,3 +87,15 @@ Fazer:
 - A poça só cobre chão: não passa da beira do degrau, nem entra na pedra do lado. Cavaram ali em volta, ela se refaz.
 Pronto quando: o teste passa, e em foto se vê água caindo nos dois modos.
 Não fazer: mexer no desenho da água do jogo.
+
+## T8 O ar dentro da ravina
+Na visita, uma coluna verde-clara e leitosa aparecia no meio da ravina, como um bloco de vidro. É a neblina da mata, clara e perto, vista de dentro de um buraco de pedra na sombra: a parede de longe some nela, e a de perto recorta a borda.
+Ler: CONTRATOS §Ravina e Ravinas.
+Teste: `tests/test_ar_da_ravina.gd`, `tests/test_clima.gd`
+Pode mexer: `scripts/sistemas/clima.gd`, `scripts/nucleo/principal.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Quem desce num rasgo a céu aberto vai saindo do ar do bioma: a neblina começa mais longe e fica da cor da pedra na sombra. Devagar, como toda troca de ar, e de noite escurece junto.
+- Na beirada e na ponte a cor é a do lugar, mas a neblina já recua; a uns passos dali, tudo é o do bioma. Na caverna e nas salas, o ar de caverna.
+- O céu que se vê lá de baixo não muda de cor.
+Pronto quando: o teste passa, e em foto a parede de longe é parede, nos dois modos.
+Não fazer: mexer na neblina de nenhum bioma.
