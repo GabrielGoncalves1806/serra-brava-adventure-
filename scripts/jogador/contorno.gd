@@ -2,6 +2,8 @@ extends MeshInstance3D
 class_name Contorno
 # Arestas em volta do que está na mira.
 
+const ALTA := 2.0  # m
+
 func _ready() -> void:
 	var linhas := ImmediateMesh.new()
 	var mat := StandardMaterial3D.new()
@@ -27,6 +29,9 @@ func mostrar(alvo: Dictionary) -> void:
 		caixa = (alvo["bicho"] as Animal).caixa()
 	elif alvo["objeto"] != null:
 		caixa = (alvo["objeto"] as ObjetoMundo).caixa()
+		if caixa.size.y > ALTA and not alvo["objeto"] is Estrutura:  # a árvore inteira não cabe na tela: uma cinta no tronco, onde se mira
+			caixa.position.y = clampf(float(alvo["bloco"].y), caixa.position.y, caixa.end.y - 1.0)
+			caixa.size.y = 1.0
 	caixa = caixa.grow(0.004)
 	position = caixa.position
 	scale = caixa.size
