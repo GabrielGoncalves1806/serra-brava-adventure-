@@ -128,7 +128,6 @@ func _visual() -> void:
 	m.scale.y *= sorte.randf_range(1.0 - folga, 1.0 + folga / 2.0)
 	add_child(m)
 	_corpo = m
-	ajustar_alcance()
 	if tipo == "flor_brejo":
 		m.add_child(_luzinha(Color("#7df0d0"), 0.9, 3.2))
 	elif tipo == "cristal_luz":
@@ -137,12 +136,15 @@ func _visual() -> void:
 		_frutas = MeshInstance3D.new()
 		_frutas.mesh = Modelos.malha("frutas")
 		m.add_child(_frutas)
+	ajustar_alcance()
 
 func ajustar_alcance() -> void:
 	var ate := 0.0 if dados().has("altura") else miudo_ate
 	if enterrado and fundo_ate > 0:
 		ate = fundo_ate
 	_corpo.visibility_range_end = ate
+	if _frutas != null:
+		_frutas.visibility_range_end = ate
 
 func _luzinha(cor: Color, forca: float, alcance: float) -> OmniLight3D:
 	var luz := OmniLight3D.new()
