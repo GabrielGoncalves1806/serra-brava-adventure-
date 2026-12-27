@@ -158,6 +158,8 @@ func test_nao_tira_caca_nem_entra_na_briga_dos_lobos() -> bool:
 
 func test_em_toda_ilha_que_tem_mata() -> bool:
 	for id: String in Ilhas.MORAM:
+		if not Ilhas.MORAM[id].get("bichos", {Terreno.Bioma.MATA: []}).has(Terreno.Bioma.MATA):  # a do cânion é seca: não tem copa onde ela se esconda
+			continue
 		if not Ilhas.MORAM[id].get("aranha", 0) > 0:
 			print("na ilha ", id, " não mora aranha")
 			return false

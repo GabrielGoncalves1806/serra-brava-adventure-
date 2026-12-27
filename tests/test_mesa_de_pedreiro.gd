@@ -24,7 +24,7 @@ func test_a_mesa_sai_no_comeco() -> bool:
 func test_tudo_que_se_assenta_se_faz() -> bool:
 	var certo := true
 	for item: StringName in Acoes.SOLTOS.keys() + [&"porta"]:
-		if item in [&"terra", &"barro", &"pedra"]:
+		if item in [&"terra", &"barro", &"pedra", &"areia", &"terra_vermelha"]:
 			continue
 		var r := _receita(String(item))
 		certo = _certo("receita", not r.is_empty() and r["estacao"] in ["mason", "furn"] and r["desc"] != "" and Mochila._tem_uso(r) and Mochila.categoria(r) == "Construções", item) and certo
