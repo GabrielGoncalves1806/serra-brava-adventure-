@@ -15,7 +15,7 @@ const AFASTA := {
 	&"colar_de_presas": [Vector3.ZERO, Vector3(0, -.035, .055), Vector3(0, -.02, .085)],
 }
 const ALARGA := {
-	&"capa_de_morcego": [1.0, 1.14, 1.14], &"bota_de_mola": [1.0, 1.0, 1.1], &"nadadeira": [1.0, 1.0, 1.1], &"garra_de_escalada": [1.0, 1.04, 1.08], &"luva_de_arqueiro": [1.0, 1.0, 1.04], &"coracao_de_pedra": [1.0, 1.0, 1.06], &"colar_de_presas": [1.0, 1.1, 1.15],
+	&"capa_de_morcego": [1.0, 1.14, 1.14], &"bota_de_mola": [1.0, 1.0, 1.17], &"nadadeira": [1.0, 1.0, 1.17], &"garra_de_escalada": [1.0, 1.04, 1.08], &"luva_de_arqueiro": [1.0, 1.0, 1.04], &"coracao_de_pedra": [1.0, 1.0, 1.06], &"colar_de_presas": [1.0, 1.1, 1.15],
 }
 const SO_SEM_ELMO := {&"chapeu_de_pena": "cabeca"}  # de elmo, só a pena
 const JUNTAS := {"tronco": Vector3(0, .88, 0), "cabeca": Vector3(0, 1.52, 0), "ante_e": Vector3(.285, 1.1, 0), "ante_d": Vector3(-.285, 1.1, 0), "canela_e": Vector3(.11, .45, 0), "canela_d": Vector3(-.11, .45, 0)}
@@ -129,7 +129,7 @@ func animar(dt: float, passo: float, anda: float, corre: float, plana: float, pr
 		elif id == &"bota_de_mola":
 			_esticar(nos, dt)
 		elif id == &"chapeu_de_pena":
-			(nos["pena"] as Node3D).rotation = Vector3(-.12 - .38 * anda * corre + sin(passo * 2.0) * .09 * anda + sin(_t * 1.9) * .03, .55, 0)
+			(nos["pena"] as Node3D).rotation = Vector3(-.12 - .38 * anda * corre + sin(passo * 2.0) * .09 * anda + sin(_t * 1.9) * .03, .95, 0)
 
 # Dobrada, cai a prumo nas costas e o vento da corrida ergue ela; aberta, é uma asa que pega o ar.
 func _bater_asa(nos: Dictionary, dt: float, passo: float, vento: float, plana: float, prumo: Vector3) -> void:

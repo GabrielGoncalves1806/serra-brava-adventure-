@@ -29,6 +29,11 @@ func olhar() -> void:
 	if armadura != &"":
 		_fez("vestiu:armadura")
 		_fez("vestiu:" + armadura)
+	var acessorios := Inventario.ACESSORIOS.filter(func(i: int) -> bool: return j.inventario.no(i) != &"").size()
+	if acessorios > 0:
+		_fez("vestiu:acessorio")
+	if acessorios == Inventario.ACESSORIOS.size():
+		_fez("vestiu:tres_acessorios")
 	if Jogo.mundo.fundo(p + Vector3.UP) >= DENTRO:
 		_fez("entrou:caverna")
 	if Jogo.masmorras != null and Jogo.masmorras.lista.any(func(m: Masmorra) -> bool: return Vector3(m.porta_de_fora()).distance_to(p) <= ENTRADA):

@@ -436,7 +436,7 @@ Bicho de tamanho variado: `Animal.no_mundo()` leva do desenho dele pro mundo, co
 
 ### Raros (`sistemas/raros.gd`, tudo estático; `tests/test_raros.gd` segura)
 O que o bicho solta de vez em quando: `"raros": {"item": chance}` na linha dele em `ESPECIES`, com a chance de 0 a 1. Bicho ou item novo = uma linha, e nada mais: o aviso, o som, o brilho no chão e a porcentagem no Diário saem dali.
-    static func sortear(especie: String, sorte: RandomNumberGenerator, vezes := 1.0, certo := false) -> Array[StringName]   # cada item é um sorteio à parte; vezes = quem tem mais sorte; certo = sai pelo menos um
+    static func sortear(especie: String, sorte: RandomNumberGenerator, vezes := 1.0, certo := false) -> Array[StringName]   # cada item é um sorteio à parte; vezes = quem tem mais sorte (`Raros.vezes(jogador)`: o pé de coelho); certo = sai pelo menos um
     static func soltar(a: Animal) -> void                                          # quem chama é `Animal.apanhar`, só no que a pessoa derrubou
 `Drop.realcar(raridade)` põe o facho da cor de `Saque.COR` no item caído, e vai no save. A cor é a `raridade` do item em data/itens.json, ou a de raro. `Eventos.fez` conta `raro:<bicho>:<item>`.
 `Dourado` (`sistemas/dourado.gd`, em `Animal.dourado`; `tests/test_dourado.gd` segura): um em cada `UM_EM`. Quem faz nascer bicho no mundo passa ele por `Fauna.talvez_dourado(a)`. `Animal.dourar()` troca as cores da malha, seja de peças ou de pele inteira; chefe e quem não tem raro não douram.
@@ -724,7 +724,7 @@ O da mão (`acessorio` = `mao`, `Inventario.na_mao()`) aparece também na 1ª pe
     func planando() -> bool; func agarrado() -> bool; func pendurado() -> bool   # pendurado: subiu parede e ainda não pisou; o fôlego não volta
     func corrida() -> float; func cansa_correndo() -> float; func nado() -> float; func cansa_nadando() -> float; func peso() -> float; func puxada() -> float
     func presas(bicho: Animal) -> float      # quanto o golpe dele machuca mais neste bicho, agora: quem multiplica é `Acoes.acertar`; `tests/test_lutar_com_acessorio.gd` segura os de luta
-`CorpoVoxel.pulo` e `CorpoVoxel.queda_max` são dele. Subir e planar pedem o pulo apertado, e a queda nunca muda de uma vez: a câmera anda com o corpo. As poses são de `PoseDeAcessorio`. Quem plana e chega no chão só pula de novo soltando a tecla. As dungeons aguentam os três juntos: nenhuma porta, grade ou teia se passa por cima.
+`CorpoVoxel.pulo` e `CorpoVoxel.queda_max` são dele. Subir e planar pedem o pulo apertado, e a queda nunca muda de uma vez: a câmera anda com o corpo. As poses são de `PoseDeAcessorio`. Quem plana e chega no chão só pula de novo soltando a tecla. Dentro de dungeon a capa não abre, a garra não crava e a mola sobe só 1,7 m, com aviso (`_em_dungeon`): sem isso se passava o lago da geleira sem o gelo e se pulava o `Parapeito`, que tem 2 blocos. O que separa sala de sala tem que ter 2 de altura ou mais.
 
 ## Pessoa (`jogador/pessoa.gd`) e Pedidos (`nucleo/pedidos.gd`)
 `Pessoa` é todo boneco de gente: `nome`, `corpo`, `boneco`, `status`, `ocupa(p)`, `ferir(dano)`, `intocavel()` (rolando, `ferir` não tira nada), `receber(golpe, de)` (§Escudo: é por aqui que golpe de bicho chega). `barulho()`: de quantos metros um bicho ouve o que ela faz com as mãos. `Jogador extends Pessoa`: câmera, tecla, mira e mochila.
@@ -812,7 +812,7 @@ A `Jornada` (`ui/jornada.gd`) tem as `AbasDaJornada` (`ui/abas_da_jornada.gd`, u
 
 Partida de antes da árvore (sem `concluidos` no save): `Passado.lembrar` (`sistemas/passado.gd`) diz o que ela já fez pelo que tem, vestiu, construiu e viu; nada disso comemora nem dá recompensa. Nó novo com condição que a partida já cumpriu também abre feito, em silêncio.
 
-Quem faz a coisa acontecer emite `Eventos.fez`: `matou:<espécie>`, `achou:dungeon` (chegou a `Pegadas.ENTRADA` da boca de uma), `revanche` e `revanche:<dungeon>`, `venceu` (bicho que briga), `defendeu`, `aparou`, `dormiu`, `navegou`, `marcou`, `descobriu` (quadras do mapa), `colheu`, `plantou_muda`, `cresceu_muda`, `ergueu` (bloco) e `ergueu:parede`, `:telha`, `:escada` ou `:janela` (`Formas.parte`; vale com qualquer material, e `Progressao.COM_O_QUE` diz a receita que o quadro mostra). `Pegadas` (`sistemas/pegadas.gd`) emite `chegou:<ilha>`, `chegou:baia`, `entrou:caverna` `vestiu:casaco` e `vestiu:lampiao`. Nunca ao abrir uma partida.
+Quem faz a coisa acontecer emite `Eventos.fez`: `matou:<espécie>`, `achou:dungeon` (chegou a `Pegadas.ENTRADA` da boca de uma), `revanche` e `revanche:<dungeon>`, `venceu` (bicho que briga), `defendeu`, `aparou`, `dormiu`, `navegou`, `marcou`, `descobriu` (quadras do mapa), `colheu`, `plantou_muda`, `cresceu_muda`, `ergueu` (bloco) e `ergueu:parede`, `:telha`, `:escada` ou `:janela` (`Formas.parte`; vale com qualquer material, e `Progressao.COM_O_QUE` diz a receita que o quadro mostra). `Pegadas` (`sistemas/pegadas.gd`) emite `chegou:<ilha>`, `chegou:baia`, `entrou:caverna` `vestiu:casaco`, `vestiu:lampiao`, `vestiu:acessorio` e `vestiu:tres_acessorios`. Nunca ao abrir uma partida.
 
 ## Descobertas (`itens/descobertas.gd`, Node)
 As receitas que a pessoa conhece, em `Jogo.receitas` (id -> true). Cada uma aparece, com um aviso curto, quando ela já teve na mochila tudo o que está no `custo` e a mesa da `estacao`. O que se aprendeu não se esquece.

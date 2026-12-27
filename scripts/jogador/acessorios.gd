@@ -3,6 +3,7 @@ class_name Acessorios
 # O que os acessórios vestidos mudam em quem joga: o pulo, a queda, a parede, a corrida e o nado. Quem está vestido é o Inventario que sabe (`usa`).
 
 const PULO_DE_MOLA := 10.6   # m/s: sobe 2 blocos e pouco
+const PULO_EM_DUNGEON := 9.0 # 1,7 m: mais que o pulo comum, e menos que a grade de 2 blocos que separa uma sala da outra
 const PLANA := 2.4           # m/s de queda com a capa aberta
 const FREIA := 45.0          # m/s²: abrindo no meio da queda, ela segura aos poucos
 const VAI_LONGE := 1.35      # planando se anda mais que no chão
@@ -32,6 +33,7 @@ var _subindo := false
 var _pendurou := false       # subiu parede desde que pisou no chão: o fôlego só volta lá embaixo, ou lá em cima
 var _livre := true           # chegou no chão planando: só pula de novo quem soltar a tecla
 var _vento_em := 0.0
+var _avisou := {}            # o que já se disse que não funciona em dungeon
 var _quem: Jogador
 
 func _init(quem: Jogador) -> void:
@@ -93,7 +95,9 @@ func passo(desejo: Vector3, pode_pular: bool, dt: float) -> void:
 	if inv.usa(&"nadadeira") and c.na_agua() and not Nado.nadando(_quem):
 		desejo *= NADA_NO_RIO
 	if aperta and _livre:
-		c.pulo = PULO_DE_MOLA if inv.usa(&"bota_de_mola") else CorpoVoxel.PULO
+		c.pulo = CorpoVoxel.PULO
+		if inv.usa(&"bota_de_mola"):
+			c.pulo = PULO_EM_DUNGEON if c.no_chao and _em_dungeon("O chão daqui não dá impulso: a mola pula menos") else PULO_DE_MOLA
 		if c.no_chao and c.pulo != CorpoVoxel.PULO and not c.na_agua():
 			molas += 1
 			Sons.tocar("mola", c.position)
@@ -106,7 +110,7 @@ func passo(desejo: Vector3, pode_pular: bool, dt: float) -> void:
 
 func _escalar(desejo: Vector3, aperta: bool, dt: float) -> void:
 	var c := _quem.corpo
-	if desejo == Vector3.ZERO or _quem.cansado() or c.na_agua() or c.no_chao or not c.encosta(desejo):
+	if desejo == Vector3.ZERO or _quem.cansado() or c.na_agua() or c.no_chao or not c.encosta(desejo) or _em_dungeon("A pedra daqui é dura demais: a garra não crava"):
 		return
 	if aperta:
 		if c.velocidade_y > SOBE + 0.1:  # ainda no embalo do pulo
@@ -129,6 +133,8 @@ func _planar(vinha: bool, dt: float) -> void:
 	var c := _quem.corpo
 	if c.no_chao or c.velocidade_y > 0.0 or c.na_agua() or Nado.nadando(_quem):
 		return
+	if _em_dungeon("Aqui embaixo o ar é parado: a capa não abre"):
+		return
 	_planando = true
 	if not vinha:
 		_abertura = maxf(PLANA, -c.velocidade_y)
@@ -140,3 +146,14 @@ func _planar(vinha: bool, dt: float) -> void:
 	if _vento_em <= 0.0:
 		_vento_em = 1.1
 		Sons.tocar("vento", c.position, 0.8)
+
+# Dentro de dungeon (as salas, os vãos e a escada, com pedra em cima) a capa e a garra não funcionam, a mola pula menos, e o jogo diz por quê, uma vez cada. É o que segura os enigmas: com as duas primeiras se atravessava o lago da geleira sem o gelo, e com a mola se pulava o parapeito pra sala de baixo.
+func _em_dungeon(aviso: String) -> bool:
+	var p := _quem.corpo.position + Vector3.UP * 0.5
+	var d := Jogo.masmorras.em(Vector3i(p.floor())) if Jogo.masmorras != null else null
+	if d == null or d.sala_em(p) < 0 and Jogo.mundo.fundo(p) < 1:
+		return false
+	if not _avisou.has(aviso):
+		_avisou[aviso] = true
+		Eventos.aviso.emit(aviso)
+	return true

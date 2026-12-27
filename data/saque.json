@@ -1,17 +1,17 @@
 {
   "mina": {
     "comum": [["tocha", 3, 5, 3], ["assada", 2, 3, 3], ["carvao_pedra", 4, 8, 3], ["lingote_cobre", 2, 4, 3], ["cipo", 3, 5, 1], ["remedio", 1, 1, 2]],
-    "raro": [["lingote_ferro", 3, 5, 4], ["bronze", 3, 5, 3], ["cristal", 2, 3, 2], ["remedio", 2, 3, 2], ["couro_ogro", 1, 2, 1]],
+    "raro": [["lingote_ferro", 3, 5, 4], ["bronze", 3, 5, 3], ["cristal", 2, 3, 2], ["remedio", 2, 3, 2], ["couro_ogro", 1, 2, 1], ["garra_de_escalada", 1, 1, 1]],
     "unico": [["malho_da_mina", 1, 1, 1], ["ferrao_de_cristal", 1, 1, 1]]
   },
   "arvore_oca": {
     "comum": [["tocha", 3, 5, 3], ["assada", 2, 3, 3], ["flecha", 6, 10, 3], ["teia", 2, 4, 3], ["curativo", 1, 2, 2], ["adubo", 1, 2, 1]],
-    "raro": [["lingote_ferro", 4, 6, 4], ["flecha_cobre", 8, 14, 3], ["bronze", 4, 6, 2], ["remedio", 2, 3, 2], ["cristal", 2, 3, 2]],
+    "raro": [["lingote_ferro", 4, 6, 4], ["flecha_cobre", 8, 14, 3], ["bronze", 4, 6, 2], ["remedio", 2, 3, 2], ["cristal", 2, 3, 2], ["capa_de_morcego", 1, 1, 1]],
     "unico": [["arco_da_rainha", 1, 1, 1]]
   },
   "gelada": {
     "comum": [["tocha", 3, 5, 3], ["assada", 2, 4, 3], ["flecha_cobre", 4, 8, 3], ["carvao_pedra", 5, 9, 2], ["curativo", 1, 2, 2], ["remedio", 1, 1, 2]],
-    "raro": [["lingote_ferro", 4, 7, 4], ["remedio", 2, 3, 2], ["cristal", 2, 4, 2], ["couro_ogro", 2, 3, 2], ["coracao_golem", 1, 1, 1]],
+    "raro": [["lingote_ferro", 4, 7, 4], ["remedio", 2, 3, 2], ["cristal", 2, 4, 2], ["couro_ogro", 2, 3, 2], ["coracao_golem", 1, 1, 1], ["luva_de_arqueiro", 1, 1, 1]],
     "unico": [["presa_em_brasa", 1, 1, 1]]
   }
 }

@@ -684,6 +684,18 @@
     "desc": "Segura o fio no alto, pra levar a energia longe"
   },
   {
+    "id": "chapeu_de_pena",
+    "saida": "chapeu_de_pena",
+    "qtd": 1,
+    "custo": {
+      "pele": 4,
+      "cipo": 3
+    },
+    "estacao": "",
+    "exige": null,
+    "desc": "Acessório: vista num dos três lugares do lado do boneco. Você corre mais e cansa menos"
+  },
+  {
     "id": "ima_de_cobre",
     "saida": "ima_de_cobre",
     "qtd": 1,
@@ -694,6 +706,32 @@
     "estacao": "workshop",
     "exige": null,
     "desc": "Acessório: vista num dos três lugares do lado do boneco. O que está no chão em volta vem até você"
+  },
+  {
+    "id": "bota_de_mola",
+    "saida": "bota_de_mola",
+    "qtd": 1,
+    "custo": {
+      "lingote_ferro": 5,
+      "fio_cobre": 6,
+      "pele": 4
+    },
+    "estacao": "workshop",
+    "exige": null,
+    "desc": "Acessório: vista num dos três lugares do lado do boneco. O pulo sobe dois blocos"
+  },
+  {
+    "id": "coracao_de_pedra",
+    "saida": "coracao_de_pedra",
+    "qtd": 1,
+    "custo": {
+      "coracao_golem": 2,
+      "lingote_ferro": 4,
+      "pele": 2
+    },
+    "estacao": "workshop",
+    "exige": null,
+    "desc": "Acessório: vista num dos três lugares do lado do boneco. Um quinto de cada golpe fica nele, e pesa um pouco"
   },
   {
     "id": "kit_eletrico",

@@ -38,6 +38,9 @@ const MONTE := 8
 # e esta, com o arco na mão e flecha na mochila, até acertar a primeira
 const ARCO := ["arco", "Segure {o quebrar} pra puxar o arco, e solte pra atirar. De longe, mire um pouco acima", "Segure {o quebrar} pra puxar o arco, e solte pra atirar",
 	"Segure Puxar, arraste pra mirar, e solte pra atirar", "Segure o dedo em cima do bicho pra puxar o arco, e solte pra atirar"]
+# com um acessório guardado, até vestir o primeiro
+const ACESSORIO := ["", "Vista o acessório: {inventario} abre a mochila, e os três lugares ficam do lado do boneco", "Vista o acessório: {inventario} abre a mochila, e os três lugares ficam do lado do boneco",
+	"Vista o acessório: abra a mochila, e os três lugares ficam do lado do boneco"]
 # as do escudo: a primeira com ele na mochila; as outras com ele no braço e um bicho brigando
 const NO_BRACO := ["", "Ponha o escudo na 2ª mão: {inventario} abre a mochila, e o lugar fica do lado do boneco", "Ponha o escudo na 2ª mão: {inventario} abre a mochila, e o lugar fica do lado do boneco",
 	"Ponha o escudo na 2ª mão: abra a mochila, e o lugar fica do lado do boneco"]
@@ -123,6 +126,8 @@ func _qual() -> String:
 		return ""
 	if _de_noite_no_escuro():
 		return NOITE
+	if _falta_vestir_acessorio():
+		return _nas_palavras_de(ACESSORIO)
 	if _falta_a_cama():
 		return CAMA
 	if _falta_achar_caverna():
@@ -148,6 +153,11 @@ func _qual() -> String:
 	if Arco.e_arco(jogador.mao()) and jogador.arco.proxima() != &"" and not Jogo.progressao.feito("dica:arco"):
 		return _nas_palavras_de(ARCO)
 	return _nas_palavras_de(MUDA) if Pomar.MUDAS.has(jogador.mao()) and not _ja_plantou() else ""
+
+func _falta_vestir_acessorio() -> bool:
+	if Jogo.progressao.feito("vestiu:acessorio"):
+		return false
+	return jogador.inventario.slots.slice(0, Inventario.TAMANHO).any(func(s: Variant) -> bool: return s != null and Dados.item(s["id"]).has("acessorio"))
 
 # De noite, com pele que chega, até fazer a primeira. Só aparece um tempo por partida aberta.
 func _falta_a_cama() -> bool:

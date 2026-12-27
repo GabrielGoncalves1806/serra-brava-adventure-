@@ -23,6 +23,10 @@ static func sortear(especie: String, sorte: RandomNumberGenerator, vezes := 1.0,
 				break
 	return sairam
 
+# Quantas vezes mais sorte esta pessoa tem: o pé de coelho.
+static func vezes(quem: Jogador) -> float:
+	return Acessorios.SORTE if quem != null and quem.inventario.usa(&"pe_de_coelho") else 1.0
+
 # O primeiro deste bicho: agora o Diário diz o que ele solta. Chamar antes de contar a vitória.
 static func apresentar(especie: String) -> void:
 	if not de(especie).is_empty() and Jogo.progressao != null and not CadernoDeBichos.venceu(especie):
@@ -30,7 +34,7 @@ static func apresentar(especie: String) -> void:
 
 # Ele morreu na mão da pessoa: cai o que o sorteio deu, com aviso, som e brilho, e o Diário anota.
 static func soltar(a: Animal) -> void:
-	for id in sortear(a.especie, a.fauna.sorte, 1.0, a.dourado != null):
+	for id in sortear(a.especie, a.fauna.sorte, vezes(Jogo.jogador), a.dourado != null):
 		Jogo.drops.soltar(id, 1, a.corpo.position + Vector3(a.fauna.sorte.randf_range(-0.5, 0.5), 0.6, a.fauna.sorte.randf_range(-0.5, 0.5)), ESPERA).realcar(raridade(id))
 		Eventos.fez.emit("raro:%s:%s" % [a.especie, id], 1)
 		Sons.tocar("raro")

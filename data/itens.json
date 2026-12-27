@@ -201,17 +201,20 @@
   "capa_de_morcego": {
     "n": "Capa de asa de morcego",
     "acessorio": "costas",
-    "serve": "Segure o pulo no ar: ela abre, e você plana"
+    "serve": "Segure o pulo no ar: ela abre, e você plana",
+    "raridade": "raro"
   },
   "garra_de_escalada": {
     "n": "Garra de escalada",
     "acessorio": "mao",
-    "serve": "Encoste numa parede e segure o pulo pra subir. Gasta fôlego"
+    "serve": "Encoste numa parede e segure o pulo pra subir. Gasta fôlego",
+    "raridade": "raro"
   },
   "nadadeira": {
     "n": "Nadadeira de sapo",
     "acessorio": "pe",
-    "serve": "Vestida, você nada bem mais depressa e cansa menos"
+    "serve": "Vestida, você nada bem mais depressa e cansa menos",
+    "raridade": "raro"
   },
   "chapeu_de_pena": {
     "n": "Chapéu de pena",
@@ -226,17 +229,20 @@
   "luva_de_arqueiro": {
     "n": "Luva de arqueiro",
     "acessorio": "mao",
-    "serve": "Vestida, o arco puxa bem mais depressa"
+    "serve": "Vestida, o arco puxa bem mais depressa",
+    "raridade": "raro"
   },
   "colar_de_presas": {
     "n": "Colar de presas",
     "acessorio": "pescoco",
-    "serve": "Vestido, você bate mais forte em bicho com menos da metade da vida"
+    "serve": "Vestido, você bate mais forte em bicho com menos da metade da vida",
+    "raridade": "raro"
   },
   "pe_de_coelho": {
     "n": "Pé de coelho",
     "acessorio": "mochila",
-    "serve": "Pendurado em você, o drop raro sai o dobro das vezes"
+    "serve": "Pendurado em você, o drop raro sai o dobro das vezes",
+    "raridade": "raro"
   },
   "kit_eletrico": {
     "n": "Kit elétrico"
