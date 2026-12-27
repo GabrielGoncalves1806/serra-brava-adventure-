@@ -86,3 +86,14 @@ Fazer:
 - O goblin e o ogro nascem já com a arma na mão.
 Pronto quando: os testes passam, com os da luta, do covil e das ruínas sem mudança.
 Não fazer: mudar caixa, alcance, dano, tempo de aviso, marca no chão, som ou comportamento.
+
+## H8 Preso na teia, o bicho se debate
+O Arco da rainha nasceu sem conhecer os corpos novos: enrolado, o cervo pastava e o coelho sentava.
+Ler: CONTRATOS §Quadrupede, §CorpoVivo e Bipede.
+Teste: `tests/test_teia_nos_corpos.gd`, `tests/test_premios_da_rainha.gd`, `tests/test_quadrupede.gd`, `tests/test_bipede.gd`
+Pode mexer: `scripts/sistemas/animal.gd`, `scripts/sistemas/corpo_vivo.gd`, `scripts/sistemas/quadrupede.gd`, `scripts/sistemas/corpo_de_goblin.gd`, `docs/CONTRATOS.md`, `tests/test_teia_nos_corpos.gd.uid`
+Fazer:
+- Enquanto `enrolado`, a pose de quem tem pele inteira é `_enrolado`: encolhe dentro da teia, se contorce, orelha pra trás, e nenhum pé sai do lugar.
+- Preso no meio do golpe ou no ar, e solto depois, o corpo passa de uma pose pra outra sem tranco.
+Pronto quando: os testes passam, e na foto de cada um a teia está em volta do corpo.
+Não fazer: mudar quanto tempo prende, em quem pega ou a malha da teia.
