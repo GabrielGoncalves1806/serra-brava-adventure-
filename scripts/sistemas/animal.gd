@@ -712,7 +712,11 @@ func _hora_da_pose() -> bool:
 	var a_vista := true
 	for plano in camera.get_frustum():
 		a_vista = a_vista and plano.distance_to(meio) < POSE_BEIRA
-	return hora_da_pose(camera.global_position.distance_to(meio), a_vista, Engine.get_process_frames(), get_index(), _vivo.quieto())
+	return hora_da_pose(camera.global_position.distance_to(meio), a_vista, Engine.get_process_frames(), get_index(), _em_paz())
+
+# Nada nele mudou desde a última pose: nem o lugar, nem apanhou, nem vai bater. Quem começa a se mexer tem a pose no mesmo quadro, senão a pata presa vai com o corpo.
+func _em_paz() -> bool:
+	return _vivo.quieto() and _inclina <= 0.0 and not ataque.ativo() and _pose_em.is_equal_approx(position)
 
 # vez = quem ele é na fila: os de longe não caem todos no mesmo quadro.
 static func hora_da_pose(longe: float, a_vista: bool, quadro: int, vez: int, quieto := false) -> bool:

@@ -176,7 +176,7 @@ func posar(novo: String, ataque: Ataque, raiva: float, dt: float) -> void:
 
 # Parado, em paz, com as quatro no chão: um quadro a menos não se nota.
 func quieto() -> bool:
-	return veloz < 0.05 and pressa < 10.0 and _caiu < 0.0 and not no_ar and pernas.all(func(q: Perna) -> bool: return q.u >= 1.0)
+	return veloz < 0.05 and jeito in ["", "pasta", "deita"] and _caiu < 0.0 and not no_ar and pernas.all(func(q: Perna) -> bool: return q.u >= 1.0)
 
 # lado: 1 ou -1, pra que lado ele tomba.
 func derrubar(lado: float) -> void:
