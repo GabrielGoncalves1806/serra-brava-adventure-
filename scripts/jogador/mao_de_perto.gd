@@ -21,6 +21,7 @@ const JEITO := {
 	"spear": {"segura": 0.14, "giro": Vector3(-64, 0, 14), "tam": 0.6},
 	"sword": {"segura": 0.15, "giro": Vector3(-24, 150, 14), "tam": 0.72},
 	"bow": {"segura": Corda.MEIO, "giro": Vector3(0, 78, -24), "tam": 0.56},
+	"rod": {"segura": 0.16, "giro": Vector3(-34, 90, 7), "tam": 0.74},
 	"shield": {"segura": 0.32, "giro": Vector3(-8, 205, 0), "tam": 0.78},
 	"tocha": {"segura": 0.24, "giro": Vector3(-14, 20, 8), "tam": 0.62},
 	"fogo_de_dragao": {"segura": 0.24, "giro": Vector3(-14, 20, 8), "tam": 0.6},
@@ -70,6 +71,7 @@ var _torce := Quaternion.IDENTITY  # quanto a mão vira pra acompanhar o cabo de
 var tiro: PoseDeArco     # a do boneco
 var do_arco: MaoDePerto  # só na segunda mão: a que segura o arco, com a corda que esta puxa
 var _corda := Corda.new(CAMADA)
+var vara: PoseDePesca    # a do boneco
 
 func _init() -> void:
 	add_child(_raiz)
@@ -225,6 +227,8 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, olhar: Vecto
 	_corda.visible = false
 	if tiro != null and tiro.peso > 0:
 		_atirar(tiro.quanto())
+	if vara != null and _tipo == "rod":
+		vara.de_perto(self)
 	_pose.passar(dt, luta)
 	if _pose.peso > 0:
 		_lutar(smoothstep(0.0, 1.0, _pose.peso))

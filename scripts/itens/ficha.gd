@@ -17,6 +17,8 @@ static func tipo(id: StringName) -> String:
 		return "luz"
 	if tool == "bow" or Dados.item(id).has("flecha"):
 		return "arco" if tool == "bow" else "flecha"
+	if tool == "rod":
+		return "vara"
 	return "casaco" if id == &"casaco" else (tool if tool in ["pick", "axe", "shield", "armor", "gancho"] else "")
 
 # O degrau dela entre as do mesmo tipo; 0 = não tem degrau (lança, enxada, material).
@@ -46,6 +48,8 @@ static func numeros(id: StringName) -> Array[Dictionary]:
 		"gancho":
 			lista.append(_um("Alcance", Puxao.ALCANCE, " m"))
 			lista.append(_um("Fôlego", Puxao.CUSTO))
+		"vara":
+			lista.append(_um("Linha", Pesca.ALCANCE, " m"))
 		"flecha":
 			lista.append(_um("Dano", Flechas.dano(id, 1.0)))
 			lista.append(_um("Volta", roundf((1.0 - Flechas.QUEBRA) * 10.0), " em 10"))

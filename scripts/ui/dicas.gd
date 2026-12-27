@@ -59,6 +59,11 @@ const POCAS := "Tem poças de gosma roxa pro %s. É coisa de slime, e dos grande
 const MINA := "Tem uma torre de madeira pro %s. Embaixo dela tem uma mina"
 const ARVORE := "Tem uma árvore enorme pro %s, oca por dentro. Dá pra descer nela"
 const MAR := "Tem terra do outro lado do mar. Dá pra fazer um barco"
+const PESCAR := "Com 3 gravetos e 3 cipós dá pra fazer uma vara de pesca"
+# com a vara na mão, até o primeiro peixe: jogar, esperar, puxar
+const VARA := [["", "Mire na água e aperte {quebrar} pra jogar a linha", "Mire na água e aperte {quebrar} pra jogar a linha", "Mire na água e toque em Jogar", "Toque na água pra jogar a linha"],
+	["", "Espere a boia afundar de vez. Beliscada ainda não vale"],
+	["", "Agora! Aperte {quebrar} pra puxar", "Agora! Aperte {quebrar} pra puxar", "Agora! Toque em Puxar!", "Agora! Toque na tela pra puxar"]]
 const CAMA := "Com 3 peles dá pra fazer uma cama. Dormir pula a noite"
 const PRAIA := 102.0  # m do meio da ilha de casa
 const DENTRO := 3.0  # metros de rocha em cima: já entrou
@@ -76,6 +81,8 @@ var _mina_por := 25.0
 var _pocas_por := 20.0   # e das poças do slime rei
 var _arvore_por := 25.0
 var _mar_por := 20.0     # e do outro lado do mar
+var _pescar_por := 20.0  # e da vara
+var _puxava := false     # a boia já estava no fundo: esta dica não espera a vez
 var _cama_por := 20.0    # e da cama
 
 func _init(dono: Jogador) -> void:
@@ -95,8 +102,10 @@ func _process(dt: float) -> void:
 		visible = false
 		return
 	_olhar_em -= dt
-	if _olhar_em <= 0:
+	var puxe := jogador.pesca.fisgou()
+	if _olhar_em <= 0 or puxe != _puxava:
 		_olhar_em = OLHA_A_CADA
+		_puxava = puxe
 		_mostrar(_qual())
 	if visible and quadro != null:
 		var dele := quadro.get_global_rect()
@@ -111,7 +120,7 @@ func _mostrar(dica: String) -> void:
 		offset_left = 0.0  # largura zero no centro: cresce igual pros dois lados até caber o texto
 		offset_right = 0.0
 		modulate.a = 0.0
-		create_tween().tween_property(self, "modulate:a", 1.0, 0.35)
+		create_tween().tween_property(self, "modulate:a", 1.0, 0.1 if _puxava else 0.35)
 
 func _qual() -> String:
 	if _comeco == Vector3.INF:
@@ -144,12 +153,19 @@ func _qual() -> String:
 		return MINA % Berco.pra_que_lado("mina")
 	if _falta_achar_a_arvore():
 		return ARVORE % Berco.pra_que_lado("arvore_oca")
+	if Pesca.e_vara(jogador.mao()) and not Jogo.progressao.feito("pescou"):
+		var pesca := jogador.pesca
+		if pesca.fisgou() or not pesca.ativo():
+			return _nas_palavras_de(VARA[2 if pesca.fisgou() else 0])
+		return VARA[1][1] if pesca.fase != Pesca.Fase.VOLTA else ""
 	for p: Array in PASSOS:
 		if Jogo.progressao.feito("dica:" + p[0]):
 			continue
 		if not _cumpriu(p[0]):
 			return _nas_palavras_de(p)
 		Jogo.progressao.marcar("dica:" + p[0])
+	if _falta_pescar():
+		return PESCAR
 	if _falta_ir_pro_mar():
 		return MAR
 	if Formas.parte(Acoes.SOLTOS.get(jogador.mao(), 0)) in ["parede", "telha"] and not Jogo.progressao.feito("dica:fila") and jogador.inventario.contar(jogador.mao()) >= MONTE:
@@ -172,12 +188,21 @@ func _falta_a_cama() -> bool:
 
 # Na beira do mar, até fazer o primeiro barco. Só aparece um tempo por partida aberta.
 func _falta_ir_pro_mar() -> bool:
-	var p := jogador.corpo.position
-	if _mar_por <= 0.0 or Jogo.progressao.feito("fabricou:barco") or jogador.barco != null or not Mundo.em_casa(floori(p.x), floori(p.z)) \
-			or Vector2(p.x - Mundo.MEIO, p.z - Mundo.MEIO).length() < PRAIA or Jogo.mundo.fundo(p + Vector3.UP) >= DENTRO:
+	if _mar_por <= 0.0 or Jogo.progressao.feito("fabricou:barco") or not _na_praia():
 		return false
 	_mar_por -= OLHA_A_CADA
 	return true
+
+func _falta_pescar() -> bool:
+	if _pescar_por <= 0.0 or Jogo.progressao.feito("fabricou:vara_pesca") or not _na_praia():
+		return false
+	_pescar_por -= OLHA_A_CADA
+	return true
+
+func _na_praia() -> bool:
+	var p := jogador.corpo.position
+	return jogador.barco == null and Mundo.em_casa(floori(p.x), floori(p.z)) and Vector2(p.x - Mundo.MEIO, p.z - Mundo.MEIO).length() >= PRAIA \
+		and Jogo.mundo.fundo(p + Vector3.UP) < DENTRO
 
 func _ja_plantou() -> bool:
 	if not Jogo.progressao.feito("dica:muda") and Jogo.pomar != null and not Jogo.pomar.vazio():

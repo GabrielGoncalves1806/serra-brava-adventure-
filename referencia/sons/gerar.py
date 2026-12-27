@@ -897,6 +897,50 @@ def fogo(v):
         por(x, ressoa(.08, [(320, .012, 1), (870, .008, .6)]) + ruido(.08, 800, 5000) * cai(.08, .009), em, .5, True)
     return x
 
+# ---------- a pesca
+def joga_linha(v):
+    """A vara corta o ar e a linha sai atrás, chiando fino."""
+    k = [1, 1.12][v]
+    s = .5
+    t = tempo(s)
+    sopro = ruido(s, 500 * k, 2600 * k) * np.exp(-((t - .09) / .045) ** 2)
+    chia = ruido(s, 3200 * k, 8000) * np.clip((t - .08) / .05, 0, 1) * np.exp(-np.maximum(t - .12, 0) / .09)
+    return sopro + chia * .35
+
+def boia_cai(v):
+    """Pluc: o corpo oco bate na água, uma bolha sobe."""
+    k = [1, 1.1][v]
+    return soma(.5, (desliza(.12, [(0, 300 * k), (.05, 520 * k), (.12, 760 * k)]) * cai(.12, .035), .01, 1), (ruido(.2, 700, 3800) * cai(.2, .03), 0, .45),
+        (borda(desliza(.06, [(0, 620 * k), (.06, 980 * k)]) * cai(.06, .02)), .13, .35))
+
+def belisca(v):
+    """Uma cutucada: duas bolhinhas curtas."""
+    k = [1, 1.13, .9][v]
+    return soma(.3, (borda(desliza(.06, [(0, 520 * k), (.06, 900 * k)]) * cai(.06, .02)), 0, 1), (borda(desliza(.05, [(0, 700 * k), (.05, 1150 * k)]) * cai(.05, .016)), .07, .55), (ruido(.08, 900, 3600) * cai(.08, .015), 0, .25))
+
+def fisga(v):
+    """A boia some: um gole fundo e o espirro em cima. É o som que manda puxar."""
+    gole = desliza(.3, [(0, 420), (.09, 190), (.3, 110)], (1, .35)) * cai(.3, .09)
+    agua = ruido(.6, 400, 3600) * np.minimum(tempo(.6) / .015, 1) * cai(.6, .1)
+    x = soma(.75, (gole, 0, 1), (agua, .02, .75))
+    for i in range(6):
+        f = sorte.uniform(450, 950)
+        por(x, borda(desliza(.05, [(0, f), (.05, f * 1.7)]) * cai(.05, .018)), .12 + .055 * i, .25)
+    return x
+
+def peixe_sai(v):
+    """Rasga a água pra cima, pinga, e o rabo bate no ar."""
+    k = [1, 1.1][v]
+    s = .9
+    sobe = ruido(.5, 500 * k, 5200) * np.minimum(tempo(.5) / .04, 1) * cai(.5, .11)
+    x = soma(s, (sobe, 0, 1), (ressoa(.2, [(95, .05, 1)]), 0, .5))
+    for i in range(5):
+        por(x, ruido(.05, 700 * k, 3200) * cai(.05, .012), .2 + .075 * i, .38 * (1 - i * .13))
+    for i in range(7):
+        f = sorte.uniform(700, 1500)
+        por(x, borda(desliza(.04, [(0, f), (.04, f * 1.5)]) * cai(.04, .012)), .32 + sorte.uniform(0, .5), .16)
+    return x
+
 def agua(v):
     s = 14
     t = tempo(s)
@@ -1002,7 +1046,7 @@ def passo_areia(v):
     return ruido(s, 500 + 120 * v, 3000) * np.hanning(int(s * TAXA)) ** .7 * cai(s, .07) + .5 * graos(s, 14, 1800, 6500, .004)
 
 
-EFEITOS = {mimico: 2, mimico_abre: 1, mimico_fecha: 1, mimico_range: 1, raposa: 2, berra: 2, cabra: 2, cabra_raspa: 1, slime_rei: 2, slime_rei_ronca: 1, slime_rei_aperta: 1, slime_rei_urra: 1, slime_rei_cai: 1, trampolim: 1, slime: 2, ploft: 2, borbulha: 2, gosma_aperta: 1, range_corda: 3, passo_areia: 3, golem: 2, raspa: 2, ressona: 2, pedra_acorda: 1, morcego: 2, guincha: 2, asas: 2, mola: 1, aranha: 2, chia: 2, farfalha: 2, coaxa: 2, incha: 1, estala: 1, sapo: 2, estica: 1, solta_corda: 2, crava: 2, racha: 2, resvala: 2, segura_madeira: 2, segura_ferro: 2, apara: 1, abre_guarda: 1, goblin: 2, risada: 2, atica: 2, pavor: 1, ogro: 2, resmunga: 2, ergue: 1, gira: 1, dispara: 1, urro: 1, porretada: 1, passo_ogro: 2, ronco: 1,
+EFEITOS = {joga_linha: 2, boia_cai: 2, belisca: 3, fisga: 1, peixe_sai: 2, mimico: 2, mimico_abre: 1, mimico_fecha: 1, mimico_range: 1, raposa: 2, berra: 2, cabra: 2, cabra_raspa: 1, slime_rei: 2, slime_rei_ronca: 1, slime_rei_aperta: 1, slime_rei_urra: 1, slime_rei_cai: 1, trampolim: 1, slime: 2, ploft: 2, borbulha: 2, gosma_aperta: 1, range_corda: 3, passo_areia: 3, golem: 2, raspa: 2, ressona: 2, pedra_acorda: 1, morcego: 2, guincha: 2, asas: 2, mola: 1, aranha: 2, chia: 2, farfalha: 2, coaxa: 2, incha: 1, estala: 1, sapo: 2, estica: 1, solta_corda: 2, crava: 2, racha: 2, resvala: 2, segura_madeira: 2, segura_ferro: 2, apara: 1, abre_guarda: 1, goblin: 2, risada: 2, atica: 2, pavor: 1, ogro: 2, resmunga: 2, ergue: 1, gira: 1, dispara: 1, urro: 1, porretada: 1, passo_ogro: 2, ronco: 1,
     passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2, golpe_folha: 2, vento: 3, lamina: 2, rolar: 2,
     quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, quebra_folha: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, rosna: 2, ameaca: 2, ronca: 1, bufa: 2, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
     pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1,

@@ -48,6 +48,8 @@ var defesa := PoseDeEscudo.new()
 var arco: Arco                    # o de quem é dono do boneco; null = só carrega
 var tiro := PoseDeArco.new()
 var corda := Corda.new()          # o arco enquanto se puxa
+var pesca: Pesca                  # a de quem é dono do boneco; null = só carrega
+var vara := PoseDePesca.new()
 var barco: Barco                  # o em que está sentado, ou null
 var deitado := false              # na cama, com as pernas embaixo da coberta
 var _com_casaco := false
@@ -193,6 +195,9 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, no_ar := fal
 	tiro.passar(dt, arco)
 	if tiro.peso > 0:
 		_atirar(tiro.quanto())
+	vara.passar(dt, pesca)
+	if _tipo == "rod":
+		vara.vestir(self)
 	defesa.passar(dt, defende)
 	if defesa.peso() > 0:
 		_defender(defesa.peso())

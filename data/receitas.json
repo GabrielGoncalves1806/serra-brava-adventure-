@@ -1141,5 +1141,28 @@
     "estacao": "",
     "exige": null,
     "desc": "Enfeite de casa. Vai no chão ou na parede"
+  },
+  {
+    "id": "vara_pesca",
+    "saida": "vara_pesca",
+    "qtd": 1,
+    "custo": {
+      "graveto": 3,
+      "cipo": 3
+    },
+    "estacao": "",
+    "exige": null,
+    "desc": "Jogue a linha na água, espere a boia afundar e puxe"
+  },
+  {
+    "id": "peixe_assado",
+    "saida": "peixe_assado",
+    "qtd": 1,
+    "custo": {
+      "peixe": 1
+    },
+    "estacao": "fire",
+    "exige": null,
+    "desc": "No espeto, em cima da brasa"
   }
 ]

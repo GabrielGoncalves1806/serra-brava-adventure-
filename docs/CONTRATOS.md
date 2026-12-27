@@ -572,6 +572,25 @@ Desenho: `PoseDeArco` (`jogador/pose_de_arco.gd`), em `Boneco.tiro`, vale pras d
 
 `Eventos.fez` conta `flechou:<bicho>` quando é a flecha que derruba. Na barra, `Slot.contar` põe no arco as flechas que sobraram.
 
+## Pesca (`jogador/pesca.gd`, RefCounted, em `Jogador.pesca`) e Peixes (`sistemas/peixes.gd`, tudo estático); `tests/test_pesca.gd`, `tests/test_peixes.gd` seguram
+A vara de pesca (`"tool": "rod"`) num botão só, o de bater: joga, espera a boia afundar, puxa. A `Pesca` só decide; quem desenha é a `LinhaDePesca`.
+    enum Fase { NADA, VOA, BOIA, BELISCA, FISGOU, VOLTA }
+    static func e_vara(id: StringName) -> bool
+    func ativo() -> bool; func na_agua() -> bool; func fisgou() -> bool   # a linha está fora; a boia está na água; é a hora de puxar
+    func passo(dt: float) -> void      # chamado por `Jogador._agir`
+    func parar() -> void               # guarda a linha na hora (trocou de item, apanhou, abriu a mochila). O que já vinha voando é entregue
+    func verbo() -> String             # "Jogar", "Recolher" ou "Puxar!"
+    var ponto: Vector3; var onde: String; var presa: StringName; var ha: float; var beliscadas: int; var numero: int
+    static func lugar(m: Mundo, p: Vector3i) -> String       # Peixes: "mar", "rio", "pantano", "caverna", ou "" (corrente, bomba, dungeon, poça)
+    static func porque_nao(m: Mundo, p: Vector3i) -> String  # o motivo do ""
+    static func sortear(onde: String, noite: bool, sorte: RandomNumberGenerator, vezes := 1.0) -> StringName
+    static func vira(id: StringName) -> Array                # o que vai pra mochila: [id, quantos]
+Peixe novo: uma linha em `PEIXES` e o id em `LUGARES`, o modelo `assets/modelos/peixe_<nome>.glb` (nariz em +X, 4 vezes o tamanho) e o desenho `assets/icones/peixe_<nome>.png`. O comum não é item: vira `peixe`. O raro (`carne` 0) é, com linha em `data/itens.json`. A chance escrita é a de cada fisgada, sorteada antes de tudo.
+Conta na jornada: `pescou` (peixe, nunca lixo) e `pescou:<id>`.
+`LinhaDePesca` (`jogador/linha_de_pesca.gd`, Node3D): a boia, a linha, a sombra que chega, o anel, o respingo e o que vem voando. Nasce na primeira jogada e só trabalha com a linha fora. Boia, sombra e anel crescem com a distância (`CRESCE`), pra se verem a 14 m na tela do celular. `traco` = por onde a linha passa.
+`PoseDePesca` (`jogador/pose_de_pesca.gd`, em `Boneco.vara` e `MaoDePerto.vara`): os braços, a vara nas duas visões e a curva dela, em `NIVEIS` malhas que ficam prontas na primeira vez. Com a linha fora, a câmera da 3ª pessoa chega `Pesca.DE_LADO` pro lado, pro boneco não tapar a boia.
+`CadernoDePesca` (`ui/caderno_de_pesca.gd`): no Diário, um cartão por água.
+
 ## Modelo de arma e ferramenta (`assets/modelos/<id>.glb`; `tests/test_armas_na_mao.gd` segura)
 Um GLB por item, com o nome do item. Arma com ordem de golpes própria tem `sequencia` em `itens.json` (nomes de `Golpe.Jeito`), e `guarda_aberta` multiplica o dano em quem está em `DESCANSA`. Em pé: pé do cabo em y 0, cabo em +Y passando por x 0 e z 0, lâmina ou ponta que bate em +X. Escudo: em pé, frente em +Z, alça na altura de `PoseDeEscudo.PEGA`.
 - A mão fecha a 0,125 m do pé na 3ª pessoa (lança 0,45, tocha 0,2) e na altura `segura` de `MaoDePerto.JEITO` na 1ª. Ali o cabo fica no eixo, com 5 a 8 cm de grossura: galho torto entorta acima disso.

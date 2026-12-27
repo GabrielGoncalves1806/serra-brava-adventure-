@@ -675,5 +675,50 @@
     "place": 1,
     "serve": "Posto no chão, joga quem pisa nele quatro blocos pra cima",
     "raridade": "unico"
+  },
+  "vara_pesca": {
+    "n": "Vara de pesca",
+    "tool": "rod",
+    "tier": 1
+  },
+  "peixe": {
+    "n": "Peixe",
+    "food": 1
+  },
+  "peixe_assado": {
+    "n": "Peixe assado",
+    "food": 1
+  },
+  "peixe_lua": {
+    "n": "Peixe-lua",
+    "raridade": "raro",
+    "serve": "Só no mar, e quase nunca. Dá um troféu e tanto"
+  },
+  "peixe_dourado": {
+    "n": "Dourado",
+    "raridade": "raro",
+    "serve": "O rei do rio. Dá um troféu e tanto"
+  },
+  "peixe_pirarucu": {
+    "n": "Pirarucu",
+    "raridade": "raro",
+    "serve": "O gigante do pântano. Dá um troféu e tanto"
+  },
+  "peixe_lanterna": {
+    "n": "Peixe-lanterna",
+    "raridade": "raro",
+    "serve": "Do lago mais escuro. Dá um troféu e tanto"
+  },
+  "bota_velha": {
+    "n": "Bota velha",
+    "queima": 2
+  },
+  "patinho": {
+    "n": "Patinho de borracha",
+    "serve": "Não serve pra nada. Mas olha a carinha dele"
+  },
+  "garrafa_bilhete": {
+    "n": "Garrafa com bilhete",
+    "serve": "Alguém escreveu, alguém pescou. Agora é tua"
   }
 }

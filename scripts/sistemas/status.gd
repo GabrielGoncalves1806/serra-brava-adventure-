@@ -23,6 +23,8 @@ const COMIDA := {
 	"remedio": {"fome": 0, "vida": 60},
 	"curativo": {"fome": 0, "vida": 30},
 	"carne": {"fome": 15, "vida": -8},
+	"peixe": {"fome": 10, "vida": -2},
+	"peixe_assado": {"fome": 30, "vida": 14},
 }
 
 func _ready() -> void:

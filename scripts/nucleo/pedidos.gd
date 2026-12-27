@@ -7,7 +7,7 @@ static func aplicar(pedido: Dictionary, executar: Callable) -> String:
 	if not is_instance_valid(quem) or not quem is Jogador or quem.corpo == null:
 		return "Jogador inválido"
 	var tipo: StringName = pedido.get("tipo", &"")
-	if tipo not in [&"quebrar", &"colocar", &"golpear", &"interagir", &"arar", &"semear", &"largar", &"ligar", &"guardar", &"retirar", &"bau", &"marcador", &"peca", &"melhorar", &"barco", &"atirar"]:
+	if tipo not in [&"quebrar", &"colocar", &"golpear", &"interagir", &"arar", &"semear", &"largar", &"ligar", &"guardar", &"retirar", &"bau", &"marcador", &"peca", &"melhorar", &"barco", &"atirar", &"pescar"]:
 		return "Pedido inválido"
 	if typeof(pedido.get("item")) != TYPE_STRING_NAME or pedido["item"] != quem.mao():
 		return "Item errado"
@@ -18,6 +18,13 @@ static func aplicar(pedido: Dictionary, executar: Callable) -> String:
 		if not Arco.e_arco(pedido["item"]) or typeof(de) != TYPE_VECTOR3 or not de.is_finite() or de.distance_to(quem.corpo.position) > 4.0 \
 				or not Dados.item(pedido.get("flecha", &"")).has("flecha") or pedido.get("forca", 0.0) <= 0.0 or pedido["forca"] > 1.0:
 			return "Pedido inválido"
+		return String(executar.call(pedido))
+	if tipo == &"pescar":
+		var onde: Variant = pedido.get("onde")
+		if not Pesca.e_vara(pedido["item"]) or typeof(onde) != TYPE_VECTOR3 or not onde.is_finite() or not (Peixes.PEIXES.has(pedido.get("presa")) or Peixes.DIZ.has(pedido.get("presa"))):
+			return "Pedido inválido"
+		if onde.distance_to(quem.corpo.position) > Pesca.LONGE + 1.0:
+			return "Longe demais"
 		return String(executar.call(pedido))
 	if tipo == &"marcador":
 		return _conferir_marcador(pedido, executar)

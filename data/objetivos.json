@@ -63,6 +63,31 @@
 	{"id": "mudas", "ramo": "terra", "icone": "muda_arvore", "nome": "Árvore nova", "desc": "Plante uma muda.", "vale": "Quem planta não fica sem madeira, nem precisa andar longe atrás dela.", "como": "Às vezes a árvore cortada solta uma muda. Com ela na mão, use na terra, com céu aberto em cima.", "passos": ["Plantar uma muda"], "condicoes": ["plantou_muda"], "pede": ["colheita"], "recompensa": {"muda_arbusto": 2}},
 	{"id": "pomar", "ramo": "terra", "icone": "muda_arbusto", "nome": "Pomar", "desc": "Veja três mudas crescerem até o fim.", "vale": "Madeira e fruta do lado de casa, pra sempre.", "como": "Levam uns dias. Deixe espaço em volta e em cima, e dormir adianta.", "passos": ["Mudas crescidas"], "condicoes": ["cresceu_muda*3"], "pede": ["mudas"], "recompensa": {"fruta": 6}},
 	{"id": "despensa", "ramo": "terra", "icone": "milho", "nome": "Despensa cheia", "desc": "Continue colhendo.", "vale": "Barriga cheia é fôlego, e fôlego é briga ganha.", "como": "Milho rende mais; cenoura é mais rápida.", "passos": ["Colher"], "condicoes": ["colheu*20"], "pede": ["pomar"], "recompensa": {"semente_milho": 3}, "repete": true},
+  {
+    "id": "pesca",
+    "ramo": "terra",
+    "icone": "vara_pesca",
+    "nome": "Vai um peixe?",
+    "desc": "Faça uma vara, ache uma água com peixe e tenha paciência.",
+    "vale": "Peixe é comida de graça em qualquer beira, de dia e de noite. E em cada água mora um raro.",
+    "como": "Jogue a linha na água e espere. A boia belisca antes: só puxe quando ela afundar de vez. Mar, rio, pântano e lago de caverna têm peixes diferentes: o Diário mostra quais faltam.",
+    "passos": [
+      "Fabricar uma vara de pesca",
+      "Pescar o primeiro peixe",
+      "Assar um peixe na fogueira"
+    ],
+    "condicoes": [
+      "fabricou:vara_pesca",
+      "pescou",
+      "fabricou:peixe_assado"
+    ],
+    "pede": [
+      "ferramentas"
+    ],
+    "recompensa": {
+      "peixe": 3
+    }
+  },
 	{"id": "assado", "ramo": "terra", "icone": "assada", "nome": "Carne no fogo", "desc": "Cace e asse a carne na fogueira.", "vale": "Assada, ela enche muito mais que crua.", "como": "Coelho e cervo fogem: chegue devagar. Perto da fogueira, a receita está na Oficina.", "passos": ["Assar carne"], "condicoes": ["fabricou:assada"], "pede": ["horta", "fogo"], "recompensa": {"pele": 1}},
 	{"id": "arco", "ramo": "terra", "icone": "arco", "nome": "De longe", "desc": "Faça um arco e derrube um cervo com flecha.", "vale": "O cervo foge de quem chega perto, e solta duas carnes e duas peles. E dá pra puxar um lobo só da matilha.", "como": "Madeira e cipó no arco, graveto e pedra na flecha. Segure pra puxar, solte pra atirar, e pegue a flecha de volta. Quem briga vem pra cima: tenha outra arma por perto.", "passos": ["Fabricar um arco", "Derrubar um cervo com flecha"], "condicoes": ["fabricou:arco", "flechou:cervo"], "pede": ["assado"], "recompensa": {"flecha": 6}},
 	{"id": "casaco", "ramo": "terra", "icone": "casaco", "nome": "Casaco de pele", "desc": "Faça um casaco e vista.", "vale": "Com ele a neve da serra não esfria você.", "como": "Cinco peles e cipó. Vista no lugar do casaco, do lado do boneco, na mochila.", "passos": ["Fabricar um casaco", "Vestir o casaco"], "condicoes": ["fabricou:casaco", "vestiu:casaco"], "pede": ["assado"], "recompensa": {"assada": 2}},

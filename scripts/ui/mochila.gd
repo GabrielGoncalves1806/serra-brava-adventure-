@@ -18,6 +18,7 @@ var rolagem := oficina.rolagem
 var abas := TabContainer.new()
 var paginas := VBoxContainer.new()  # na aba do diário, embaixo, as páginas achadas
 var caderno := CadernoDeBichos.new()  # e em cima os bichos
+var pescaria := CadernoDePesca.new()  # e os peixes
 var _jornada := Jornada.new()
 var _titulo := Label.new()
 var _dica := Label.new()
@@ -203,6 +204,8 @@ func _aba_diario() -> Control:
 	folha.add_theme_constant_override("separation", 14)
 	folha.add_child(Estilo.titulo("Bichos", Tamanhos.letra(20)))
 	folha.add_child(caderno)
+	folha.add_child(Estilo.titulo("Peixes", Tamanhos.letra(20)))
+	folha.add_child(pescaria)
 	folha.add_child(Estilo.titulo("Páginas", Tamanhos.letra(20)))
 	folha.add_child(paginas)
 	aba.add_child(folha)
@@ -256,6 +259,7 @@ func abrir(estacao: StringName = &"") -> void:
 	Jogo.pausar(true)
 	_listar_paginas()
 	caderno.atualizar()
+	pescaria.atualizar()
 	oficina.abrir(estacao)
 	_atualizar()
 

@@ -266,6 +266,7 @@ func _process(dt: float) -> void:
 	var id := jogador.mao()
 	_nos["agir"].figura = Dados.icone(id) if id != &"" else null
 	_nos["agir"].texto = _verbo(id)
+	_nos["agir"].modulate = Estilo.OURO if jogador.pesca.fisgou() else Color.WHITE
 	_nos["quebrar"].visible = se_coloca(id) and not sem and a_pe
 	_nos["girar"].visible = Construcao.conhece(id) and a_pe
 	_nos["defender"].visible = jogador.escudo.tem() and a_pe
@@ -280,6 +281,8 @@ func _process(dt: float) -> void:
 
 func _verbo(id: StringName) -> String:
 	var item := Dados.item(id)
+	if Pesca.e_vara(id):
+		return jogador.pesca.verbo()
 	if se_coloca(id):
 		return "Plantar" if Pomar.MUDAS.has(id) else "Colocar"
 	if jogador.alvo.get("bicho") != null and not jogador.alvo["bicho"].disfarcado() and not Arco.e_arco(id):

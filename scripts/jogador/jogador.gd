@@ -55,6 +55,7 @@ var lampiao := Lampiao.new(self)  # o da cintura
 var brasa := Brasa.new(self)  # o calor da presa do dragão
 var chama := ChamaViva.new(self)  # o fogo que se leva de um braseiro da geleira
 var arco := Arco.new(self)
+var pesca := Pesca.new(self)  # a vara, enquanto a linha está fora
 var acessorios := Acessorios.new(self)
 var _perto := 0.0
 var _colada := false
@@ -74,10 +75,12 @@ func montar(mundo: Mundo) -> void:
 	boneco.rola = rolamento
 	boneco.defende = escudo
 	boneco.arco = arco
+	boneco.pesca = pesca
 	boneco.acessorios = acessorios
 	esquerda.defesa = boneco.defesa
 	de_perto.luta = golpe
 	de_perto.tiro = boneco.tiro
+	de_perto.vara = boneco.vara
 	esquerda.tiro = boneco.tiro
 	esquerda.do_arco = de_perto
 	for no: Node in [camera_rig, contorno, rachadura, sombra, _tocha, fiacao, _rastro]:
@@ -158,6 +161,7 @@ func _physics_process(dt: float) -> void:
 		_dir = Vector3.ZERO
 		golpe.parar()
 		arco.parar()
+		pesca.parar()
 		puxao.parar()
 		rolamento.parar()
 		escudo.largar()
@@ -214,6 +218,7 @@ func _navegar(dt: float) -> void:
 func embarcar(em: Barco) -> void:
 	golpe.parar()
 	arco.parar()
+	pesca.parar()
 	puxao.parar()
 	rolamento.parar()
 	escudo.largar()
@@ -260,6 +265,7 @@ func _process(dt: float) -> void:
 	de_perto.escalar(dt, acessorios.agarrado(), acessorios.fase)
 	de_perto.planar(dt, acessorios.planando())
 	esquerda.escalar(dt, acessorios.agarrado(), acessorios.fase)
+	pesca.desenhar(dt, primeira)
 	brasa.pintar(boneco.ferramenta)
 	de_perto.pintar(brasa)
 	_rastro.cor = Brasa.COR if brasa.viva else Color.WHITE
@@ -326,6 +332,7 @@ func _agir(dt: float) -> void:
 	_golpe = maxf(0, _golpe - dt / 0.35)
 	_espera_golpe += golpe.agir(dt)
 	arco.passo(dt)
+	pesca.passo(dt)
 	if rolamento.ativo():
 		return
 	var problema := ""
@@ -333,7 +340,7 @@ func _agir(dt: float) -> void:
 		if Input.is_action_just_pressed("interagir"):
 			interacao.interagir(self)
 		return
-	if Arco.e_arco(mao()) or Puxao.e_gancho(mao()):  # com ele na mão, os dois botões são dele e do escudo
+	if Arco.e_arco(mao()) or Puxao.e_gancho(mao()) or Pesca.e_vara(mao()):  # com ele na mão, os dois botões são dele e do escudo
 		pass
 	elif _espera_golpe <= 0 and Input.is_action_pressed("quebrar") and Dados.item(mao()).has("food"):
 		_espera_golpe = 0.9
@@ -416,6 +423,8 @@ func _mover_boneco(onde: Vector3, dt: float) -> void:
 		olha = golpe.rumo()
 	if arco.mirando():
 		olha = arco.rumo()
+	if pesca.ativo():
+		olha = pesca.ponto - corpo.position
 	if escudo.erguido:
 		olha = escudo.frente()
 	if rolamento.ativo():
@@ -453,6 +462,7 @@ func receber(golpe_dele: Dictionary, de: Vector3) -> Escudo.Defesa:
 	elif doi > 0:
 		ferir(doi)
 		arco.abalar()
+		pesca.parar()
 	return deu
 
 func id_save() -> StringName:
@@ -496,6 +506,7 @@ func _separar_metade() -> Array:
 func renascer() -> void:
 	golpe.parar()
 	arco.parar()
+	pesca.parar()
 	puxao.parar()
 	rolamento.parar()
 	escudo.largar()
