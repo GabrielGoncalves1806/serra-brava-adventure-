@@ -65,6 +65,7 @@ Fazer:
 - A cabeça é a do próprio bicho, tirada do modelo dele, numa tábua: a do chefe na cor dele, a do bicho dourado em ouro. O peixe raro se pendura como é.
 - O dourado sempre deixa o seu. O chefe deixa na primeira vitória, também pra quem já o tinha vencido antes, e uma em quatro nas outras.
 - Vai só em parede, em bloco ou na casa de peças, olhando pra fora. A parede caiu, ele cai junto. Pegar de volta é como a tocha.
+- Também a raposa, a cabra, o mímico, o slime e o slime rei, que chegaram depois.
 - No Diário, todos, em sombra até ganhar. Uma quest na aba da casa, e uma dica com um na mão.
 Pronto quando: o teste passa, e um robô pendura e pega de volta nos quatro jeitos.
 Não fazer: troféu que dá bônus, receita de troféu, troféu de bicho comum.

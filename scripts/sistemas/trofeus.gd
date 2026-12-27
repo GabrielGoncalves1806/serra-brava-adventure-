@@ -1,21 +1,27 @@
 extends RefCounted
 class_name Trofeus
 # O que se pendura na parede: a cabeça de um chefe, a de um bicho dourado, e o peixe raro. A cabeça é a do próprio bicho, tirada do modelo dele, numa tábua.
-# de = o modelo; ossos = o que da pele dele aparece ([] = ele inteiro, fora o que está em `sem`); tam = m da maior medida; gira = graus; sobe e entra = m, pra cima e tábua adentro.
+# de = o modelo; ossos = o que da pele dele aparece ([] = ele inteiro, fora o que está em `sem`); abre = os que giram pra trás, como a tampa do mímico; tam = m da maior medida; gira = graus; sobe e entra = m, pra cima e tábua adentro.
 # Troféu novo: uma linha aqui, uma em Estrutura.ESTRUTURAS, o item (com `serve` e `raridade`) e o desenho.
 
 const OUTRA_VEZ := 0.25  # a chance de um chefe que já deu o dele dar outro
 const QUATRO_PATAS := ["cabeca", "mandibula", "olhos", "orelha_e", "orelha_d", "nuca", "pescoco"]
 const DUAS_PERNAS := ["cabeca", "mandibula", "olhos", "testa", "orelha_e", "ponta_e", "orelha_d", "ponta_d", "pescoco"]
+const SLIME := ["gel_0", "gel_1", "gel_2", "gel_3", "olho_e", "sobr_e", "olho_d", "sobr_d", "boca"]
 const TROFEUS := {
 	"trofeu_ogro": {"de": "ogro", "ossos": ["cabeca", "mandibula", "olhos", "testa", "coque", "orelha_e", "orelha_d", "pescoco"], "tam": 0.9, "sobe": 0.06, "entra": 0.09},
 	"trofeu_rei_da_mina": {"de": "rei_da_mina", "ossos": ["cabeca", "mandibula", "olhos", "testa", "coroa", "orelha_e", "ponta_e", "orelha_d", "ponta_d", "pescoco"], "tam": 1.05, "sobe": 0.03, "entra": 0.09},
 	"trofeu_aranha_rainha": {"de": "aranha_rainha", "ossos": ["cabeca", "olho_e", "olho_d", "palpebra_e", "palpebra_d", "presa_e", "presa_d", "dente_e", "dente_d", "palpo_e", "palpo_d", "palpo_b_e", "palpo_b_d"], "tam": 0.9, "sobe": 0.04, "entra": 0.14},
 	"trofeu_dragao": {"de": "dragao", "ossos": ["cabeca", "mandibula", "olho_e", "olho_d", "palpebra_e", "palpebra_d", "orelha_e", "orelha_d", "pescoco_6", "pescoco_5", "pescoco_4"], "tam": 1.3, "sobe": 0.05, "entra": 0.3},
+	"trofeu_slime_rei": {"de": "slime_rei", "ossos": SLIME + ["coroa"], "tam": 0.86, "entra": 0.2},
 	"trofeu_coelho": {"de": "coelho", "ossos": QUATRO_PATAS, "tam": 0.72, "entra": 0.09},
 	"trofeu_cervo": {"de": "cervo", "ossos": QUATRO_PATAS, "tam": 0.98, "sobe": 0.12, "entra": 0.1},
 	"trofeu_javali": {"de": "javali", "ossos": QUATRO_PATAS, "tam": 0.72},
 	"trofeu_lobo": {"de": "lobo", "ossos": QUATRO_PATAS, "tam": 0.74},
+	"trofeu_raposa": {"de": "raposa", "ossos": QUATRO_PATAS, "tam": 0.74},
+	"trofeu_cabra": {"de": "cabra", "ossos": QUATRO_PATAS, "tam": 0.84, "sobe": 0.06, "entra": 0.16},
+	"trofeu_mimico": {"de": "mimico", "ossos": ["caixa", "dentes_b", "lingua_1", "lingua_2", "lingua_3", "lingua_4", "pe_1", "pe_2", "pe_3", "pe_4"], "abre": ["tampa", "dentes_c", "olho_e", "olho_d"], "tam": 0.72},
+	"trofeu_slime": {"de": "slime", "ossos": SLIME + ["broto"], "tam": 0.62, "entra": 0.16},
 	"trofeu_goblin": {"de": "goblin", "ossos": DUAS_PERNAS + ["topete"], "tam": 0.86, "entra": 0.06},
 	"trofeu_golem": {"de": "golem", "ossos": ["cabeca", "mandibula", "olhos", "pescoco"], "tam": 0.56, "entra": 0.09},
 	"trofeu_aranha": {"de": "aranha", "ossos": [], "tam": 0.8, "gira": Vector3(90, 0, 0)},
@@ -96,6 +102,14 @@ static func _fazer(id: String) -> ArrayMesh:
 	return acesa.fechar(polida.fechar(fosca.fechar(), Malha.material_polido()), Malha.material_aceso())
 
 static func _cabeca(dele: Dictionary) -> ArrayMesh:
+	if dele.has("abre"):
+		var fosca := Malha.new()
+		var acesa := Malha.new()
+		var feito := Esqueleto._pronto(dele["de"])
+		var casa := func(o: String) -> Vector3: return feito["casas"][feito["nomes"].find(o)]
+		for parte: Array in [[dele["ossos"], 0.0], [dele["abre"], -0.75]]:
+			_somar(Esqueleto.peca(dele["de"], parte[0]), Transform3D(Basis(Vector3.RIGHT, parte[1]), casa.call(parte[0][0]) + Vector3(0, 0, 9)), fosca, fosca, acesa)
+		return acesa.fechar(fosca.fechar(), Malha.material_aceso())
 	if not dele["ossos"].is_empty():
 		return Esqueleto.peca(dele["de"], dele["ossos"])
 	return Modelos._juntar([[dele["de"], Transform3D(), {}, func(peca: String) -> bool: return not peca in dele.get("sem", [])]])

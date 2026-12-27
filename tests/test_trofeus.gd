@@ -51,7 +51,7 @@ func test_quem_da_e_quando() -> bool:
 	var certo := [Trofeus.sai("lobo", true, true, 0.99) == &"trofeu_lobo", Trofeus.sai("lobo", false, false, 0.0) == &"",
 		Trofeus.sai("ogro", false, false, 0.99) == &"trofeu_ogro", Trofeus.sai("ogro", false, true, 0.99) == &"", Trofeus.sai("ogro", false, true, 0.1) == &"trofeu_ogro",
 		Trofeus.sai("bicho_sem_trofeu", true, false, 0.0) == &""]
-	for e: String in ["rei_da_mina", "aranha_rainha", "dragao"]:
+	for e: String in ["rei_da_mina", "aranha_rainha", "dragao", "slime_rei"]:
 		certo.append(Trofeus.sai(e, false, false, 0.99) != &"")
 	return _certo(certo)
 
@@ -69,6 +69,16 @@ func test_o_bicho_dourado_solta_e_o_diario_anota() -> bool:
 	c.free()
 	_fechar()
 	return _certo(certo, textos)
+
+func test_o_chefe_deixa_o_dele_ao_cair() -> bool:
+	await _abrir()
+	var certo := []
+	for e: String in ["ogro", "slime_rei"]:
+		var a := Jogo.fauna.criar(e, Vector3(P) + Vector3(0.5, 0, 0.5))
+		a.apanhar(99999.0, Vector3.ZERO)
+		certo.append(Jogo.drops.get_children().any(func(d: Node) -> bool: return d is Drop and d.id == StringName("trofeu_" + e)) and Trofeus.ganhou("trofeu_" + e))
+	_fechar()
+	return _certo(certo)
 
 func test_pendura_na_parede_olhando_pra_fora_e_so_nela() -> bool:
 	await _abrir()

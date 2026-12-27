@@ -836,5 +836,35 @@
     "raridade": "raro",
     "place": 1,
     "serve": "Só o bicho dourado deixa. Pendure numa parede"
+  },
+  "trofeu_slime_rei": {
+    "n": "Troféu do Slime rei",
+    "raridade": "unico",
+    "place": 1,
+    "serve": "Ele deixa um na primeira vitória. Pendure numa parede"
+  },
+  "trofeu_raposa": {
+    "n": "Raposa de ouro",
+    "raridade": "raro",
+    "place": 1,
+    "serve": "Só o bicho dourado deixa. Pendure numa parede"
+  },
+  "trofeu_cabra": {
+    "n": "Cabra de ouro",
+    "raridade": "raro",
+    "place": 1,
+    "serve": "Só o bicho dourado deixa. Pendure numa parede"
+  },
+  "trofeu_mimico": {
+    "n": "Mímico de ouro",
+    "raridade": "raro",
+    "place": 1,
+    "serve": "Só o bicho dourado deixa. Pendure numa parede"
+  },
+  "trofeu_slime": {
+    "n": "Slime de ouro",
+    "raridade": "raro",
+    "place": 1,
+    "serve": "Só o bicho dourado deixa. Pendure numa parede"
   }
 }
