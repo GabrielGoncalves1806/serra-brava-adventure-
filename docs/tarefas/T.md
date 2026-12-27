@@ -1,0 +1,17 @@
+# T – A ravina e o que tem nas cavernas
+
+Pedido do dono em 27/12/2026: "mais coisas nas cavernas, tipo as ravinas do minecraft". Na votação da noite a ravina ganhou, com o geodo, o acampamento abandonado, o lago e a parede que sopra. Achar uma tem que ser um "caraca".
+Vale na partida que já existe, e a ilha de casa de quem já joga não muda um bloco. `Cavernas`, `Gerador` e `Terreno` ficam como estão: um sorteio a mais muda a ilha inteira.
+
+## T1 A ravina
+Ler: CONTRATOS §Mundo, §Ilhas, §Alvenaria, Lote, Masmorra e Masmorras, §O que se monta em volta de quem joga.
+Teste: `tests/test_ravina.gd`, `tests/test_ravina_na_ilha.gd`, `tests/test_ravina_nova.gd`
+Pode mexer: `scripts/mundo/ravina.gd`, `scripts/mundo/ravina.gd.uid`, `scripts/sistemas/ravinas.gd`, `scripts/sistemas/ravinas.gd.uid`, `tests/test_ravina.gd.uid`, `tests/test_ravina_na_ilha.gd.uid`, `tests/test_ravina_nova.gd.uid`, `scripts/mundo/mundo.gd`, `scripts/mundo/objetos.gd`, `scripts/mundo/ilha.gd`, `scripts/mundo/arquipelago.gd`, `scripts/mundo/folhas_do_mapa.gd`, `scripts/sistemas/berco.gd`, `scripts/sistemas/masmorras.gd`, `scripts/nucleo/Jogo.gd`, `scripts/nucleo/Salvar.gd`, `scripts/nucleo/principal.gd`, `docs/CONTRATOS.md`
+Fazer:
+- `Ravina` é o plano: um rasgo de uns 78 m, torto, de 10 m de largura e quase 30 de fundo. Parede em degraus com minério à vista, trilha que desce encostada na parede, uma ponte de pedra no alto e outra no meio, e mato no fundo. A luz do dia chega embaixo.
+- `Ravinas` guarda onde ela fica. Uma na Terra Grande, na partida nova e na antiga, perto de onde se desembarca vindo de casa, no campo ou na mata; e uma menor na ilha de casa, só em mundo novo.
+- Procura lugar depois das dungeons, e longe delas, do que é de alguém, da água, das ruínas, dos terreiros e das bocas de caverna. O lugar vai pro save uma vez, e a pedra vale como se a ilha tivesse nascido assim.
+- Do fundo se volta a pé, sem cavar nem pôr bloco: lugar em que não dá não serve.
+- O mapa mostra o rasgo, mais escuro onde é mais fundo.
+Pronto quando: o teste passa; em centenas de ilhas ela não encosta em nada de ninguém e dá pra subir; a ilha de casa da partida dele tem o mesmo hash antes e depois.
+Não fazer: escada de corda, salas, bicho, quest, som.

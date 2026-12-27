@@ -41,7 +41,8 @@ func test_nasce_uma_vez_e_volta_do_save() -> bool:
 	q.objetos.terminar()
 	var no_ar := 0
 	for i: int in q.objetos._vivos:
-		no_ar += 1 if Jogo.mundo.aberta(q.objetos._originais.get(i, {"pos": Vector3i(-999, 0, 0)})["pos"]) else 0
+		var o: Dictionary = q.objetos._originais.get(i, {"pos": Vector3i(-999, 0, 0)})
+		no_ar += 1 if Jogo.mundo.aberta(o["pos"]) and not o.has("no_fundo") else 0  # o que nasce no fundo da ravina de casa está no lugar dele
 	certo.append(no_ar == 0)
 	var torre := Jogo.masmorras.lista[0].vivas.moveis.filter(func(m: MovelDeMasmorra) -> bool: return m is EntradaDaMina)
 	certo.append(torre.size() == 1 and torre[0].celulas().size() == 8)

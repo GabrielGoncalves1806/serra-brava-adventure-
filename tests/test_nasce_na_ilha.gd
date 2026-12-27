@@ -152,7 +152,7 @@ func test_duas_na_mesma_ilha_e_a_que_nao_cabe() -> bool:
 	for vez in 3:
 		var p := _abrir()
 		Berco.ligado = true
-		certo.append(Berco.pedido(info).is_empty() == (vez >= Berco.TENTA))
+		certo.append(Berco.pedido(info).get("novas", []).is_empty() == (vez >= Berco.TENTA))
 		Jogo.arquipelago.garantir("grande")
 		certo.append_array([Jogo.masmorras.lista.is_empty(), Jogo.masmorras.tentou.get("toca", 0) == mini(vez + 1, Berco.TENTA), Salvar.salvar() == OK])
 		p.free()

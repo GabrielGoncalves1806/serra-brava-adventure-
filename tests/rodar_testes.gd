@@ -2,7 +2,7 @@ extends Node
 
 const MEDE_TEMPO := "test_visao_mundo.gd"  # precisa da máquina livre: fica fora das partes
 # Os mais demorados, em grupos de 8 do maior pro menor, na ordem que deixa as partes iguais (medidos em 26/12/2026, com o arco e a mina). Vão primeiro na divisão, senão caem vários na mesma parte e ela passa do tempo da trava.
-const PESADOS := ["rio", "terreno", "cavernas", "flechado", "nasce_na_ilha", "raizame", "toque_modos", "filoes", "ruinas", "escudo_no_jogo", "arquipelago", "c1_gerador", "lote", "arco", "salas_vivas",
+const PESADOS := ["rio", "ravina_nova", "ravina_na_ilha", "terreno", "cavernas", "flechado", "nasce_na_ilha", "raizame", "toque_modos", "filoes", "ruinas", "escudo_no_jogo", "arquipelago", "c1_gerador", "lote", "arco", "salas_vivas",
 	"tocas", "mapa", "paridade", "rolar", "duas_pessoas", "desmaio_na_dungeon", "golpe", "a_terra_grande", "carvao", "partida", "mina", "mudas", "menu_aberto",
 	"mundo_maior", "riqueza", "alvenaria", "arvore_oca", "planta", "planta_livre", "arvore_na_tela", "veios", "tela_mapa", "dungeon_noutra_ilha", "slots_do_corpo", "flecha", "naufragio", "covil", "quadro_e_recompensa",
 	"ficha", "partida_antiga_na_arvore", "arbusto", "toque", "lampiao", "mochila_no_dedo", "barco", "armadura", "berco", "cristais", "ferramentas", "qualidade", "dungeon_no_jogo",
