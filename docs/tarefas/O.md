@@ -198,3 +198,13 @@ Fazer: de raspão a água não deixa ver o que tem embaixo, como a de verdade; o
 Pronto quando: os testes passam, e na mesma foto da boca da gruta o corte some, com praia, rio e pântano sem mudança.
 Não fazer: mexer na água do celular, ou ler a profundidade da tela.
 Olhado junto, e não é defeito: os pontinhos claros na quina da margem do cânion são o sol passando rente à sombra do paredão, uns 4 segundos por dia.
+
+## O18 Quem desmaia longe acorda com o chão de outro lugar
+Achado filmando o trailer: pulando do cânion pro bosque de outono, o chão ficava verde. Quem joga passa por isso ao desmaiar na Terra Grande e acordar em casa: o rio vira mar, o pântano vira piscina, e a luz do dia se conta errado, até ele se afastar. Medido na partida do dono, em 19 pontos da Terra Grande: 15 dão errado na Alta e 2 na Leve. Das outras ilhas, e abrindo a partida longe de casa, não.
+O mapa da luz dá a volta a cada 512 colunas. O chão novo é montado antes de o velho ser solto, e o velho, ao sair, apagava o lugar que já era do novo: altura, água, cor da grama e correnteza.
+Ler: CONTRATOS §MapaDaLuz.
+Teste: `tests/test_mapa_da_luz.gd`, `tests/test_visao_mundo.gd`, `tests/test_mar_da_ilha_nova.gd`
+Pode mexer: `scripts/mundo/mapa_da_luz.gd`, `tests/test_mapa_da_luz.gd.uid`, `docs/CONTRATOS.md`
+Fazer: cada lugar do mapa sabe de que pedaço é. Quem sai só apaga o que ainda é dele; quem foi e voltou antes de soltar recupera o seu; cavar num pedaço que já não manda ali não suja o do outro.
+Pronto quando: os testes passam, e nenhum dos 19 pontos deixa pedaço errado.
+Não fazer: aumentar o mapa, ou montar e soltar noutra ordem (J25, J27).
