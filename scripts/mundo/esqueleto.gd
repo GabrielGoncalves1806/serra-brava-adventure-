@@ -151,12 +151,20 @@ func vestir_pronto(ossos: Array[Transform3D]) -> void:
 
 func _mandar() -> void:
 	var onde: PackedVector3Array = _feito["casas"]
+	var linhas := _linhas
+	var i := 0
 	for k in onde.size():
-		var b := _mundo[k].basis
-		var o := _mundo[k].origin - b * onde[k]
-		_linhas[k * 3] = Vector4(b.x.x, b.y.x, b.z.x, o.x)
-		_linhas[k * 3 + 1] = Vector4(b.x.y, b.y.y, b.z.y, o.y)
-		_linhas[k * 3 + 2] = Vector4(b.x.z, b.y.z, b.z.z, o.z)
+		var osso := _mundo[k]
+		var o := osso * -onde[k]
+		var deitado := Projection(Transform3D(osso.basis.transposed(), Vector3.ZERO))  # as linhas da matriz, prontas em Vector4: montar uma a uma custa o dobro
+		deitado.x.w = o.x
+		deitado.y.w = o.y
+		deitado.z.w = o.z
+		linhas[i] = deitado.x
+		linhas[i + 1] = deitado.y
+		linhas[i + 2] = deitado.z
+		i += 3
+	_linhas = linhas
 	if _tinta.shader != Malha.material_vivo().shader:  # mudaram a qualidade
 		_tinta.shader = Malha.material_vivo().shader
 	_tinta.set_shader_parameter(&"ossos", _linhas)

@@ -29,6 +29,7 @@ const EMBAIXO := 7.5     # m: já está no pé de quem subiu, ou rodeando
 const JEITOS := {Atencao.Fase.DESCONFIA: "alerta", Atencao.Fase.ENCARA: "ameaca", Atencao.Fase.BRAVO: "", Atencao.Fase.PROCURA: "procura"}
 const VIVOS := ["lobo", "javali", "cervo", "coelho"]  # os de pele inteira: ver `_corpo_de`. Os outros são de peças, e cada classe monta as suas
 const POSE_PERTO := 17.0     # m da câmera em que a pose é feita todo quadro; daí em diante, um em cada dois
+const POSE_CALMO := 5.0    # parado e em paz, já daqui um em cada dois: só respira e mexe a orelha
 const POSE_LONGE := 32.0     # e daqui, um em cada três
 const POSE_BEIRA := 2.5     # m fora da tela em que ainda se faz: a sombra e o rabo entram antes dele
 const POSE_SUMIU_S := 0.3    # sem pose por este tempo, volta já de pé no lugar, sem andar até lá
@@ -711,11 +712,11 @@ func _hora_da_pose() -> bool:
 	var a_vista := true
 	for plano in camera.get_frustum():
 		a_vista = a_vista and plano.distance_to(meio) < POSE_BEIRA
-	return hora_da_pose(camera.global_position.distance_to(meio), a_vista, Engine.get_process_frames(), get_index())
+	return hora_da_pose(camera.global_position.distance_to(meio), a_vista, Engine.get_process_frames(), get_index(), _vivo.quieto())
 
 # vez = quem ele é na fila: os de longe não caem todos no mesmo quadro.
-static func hora_da_pose(longe: float, a_vista: bool, quadro: int, vez: int) -> bool:
-	return a_vista and (quadro + vez) % (1 if longe < POSE_PERTO else 2 if longe < POSE_LONGE else 3) == 0
+static func hora_da_pose(longe: float, a_vista: bool, quadro: int, vez: int, quieto := false) -> bool:
+	return a_vista and (quadro + vez) % (1 if longe < (POSE_CALMO if quieto else POSE_PERTO) else 2 if longe < POSE_LONGE else 3) == 0
 
 func _animar_vivo(dt: float) -> void:
 	var onde := Transform3D(Basis.from_euler(_modelo.rotation), position)

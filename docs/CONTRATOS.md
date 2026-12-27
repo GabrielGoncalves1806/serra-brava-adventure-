@@ -411,7 +411,7 @@ Quem está em `Animal.VIVOS` é de pele inteira (§Esqueleto), com o corpo que `
     var andar: Dictionary; var troca: Array                                       # o jeito de cada passo, e em que m/s troca de um pro outro
 Bicho novo da família = um GLB com as mesmas juntas (gerador com `referencia/modelos/pele.py`; o lobo é o exemplo), uma classe que estende `Quadrupede` com `modelo()` e as poses, e o nome dela em `VIVOS` e em `_corpo_de`. As medidas saem dos ossos. Pose escreve em `alvo`; os canais estão em `CALMO`.
 Calmo e em `Estado.PASTA`, a pose é `_pasta`, em quem tem. `maos` põe as patas da frente no peito (o coelho sentado), e `salta`, no `andar`, tira o corpo do chão quando nenhuma pata está nele.
-A pata no chão fica presa num ponto do mundo. A pose é feita todo quadro até `POSE_PERTO` m da câmera, um em cada dois até `POSE_LONGE`, daí um em cada três, e nunca fora da vista.
+A pata no chão fica presa num ponto do mundo. A pose é feita todo quadro até `POSE_PERTO` m da câmera, um em cada dois até `POSE_LONGE`, daí um em cada três, e nunca fora da vista. Quem está `quieto()` já poupa a partir de `POSE_CALMO`.
     var casa: Vector3; var quintal: float                         # onde mora e até quantos metros passeia; INF = anda por aí
 Lobo mora: de dia, em matilha, onde `Fauna.terra_de_lobo(p)` (mata e serra); de noite, em todo lugar. Nasce a 26 m ou mais. Vivos ao mesmo tempo: até 10 bichos e 6 lobos (3 de dia).
     var jeito: String                                             # o que faz calmo e a pose disso: `fareja`, `deita`, `uiva` ou ""

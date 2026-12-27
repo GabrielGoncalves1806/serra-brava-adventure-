@@ -9,6 +9,8 @@ const QUADRIL := 0.67      # m: a perna de quem serviu de régua (o lobo). Bicho
 const FOLGA := 0.9          # m em volta da pele: o quanto a pose sai da de repouso
 const QUADRO := 0.1         # s: o maior passo que a conta aguenta
 const ESTICA := 1.07        # quanto a perna presa passa do tamanho antes de largar o chão
+const RABO_SOBE: Array[float] = [0.9, 0.35, 0.15, 0.1]     # de cada gomo: quanto do gesto é dele
+const RABO_DURO: Array[float] = [20.0, 16.0, 13.0, 11.0]   # e quão depressa persegue o anterior
 const PARADO := 0.12       # m/s: abaixo disto não anda, só acerta os pés
 const ERRO := 0.055        # m que o pé aguenta fora do lugar, parado
 # em que ponto da volta cada pata toca o chão (na ordem de PERNAS), quanto da volta ela fica nele, voltas por segundo (fixo + por m/s), quanto a pata sobe,
@@ -40,6 +42,8 @@ class Perna:
 	var carga := 0.6
 	var dz := 0.0                     # quanto está à frente do lugar de descanso
 	var ponta := 0.0                  # rad: a ponta do pé pra baixo
+	var volta: Array[Basis] = []      # desfaz a direção de repouso de cada osso
+	var meta_giro := 0.0
 	var mao := false                  # no peito, e não no chão
 	func no_chao() -> bool: return u >= 1.0 and not solta and not mao
 
@@ -49,11 +53,38 @@ var osso := {}
 var _piv: PackedVector3Array
 var _pai: PackedInt32Array
 var _g: Array[Transform3D] = []      # cada osso, no espaço do modelo
+var _sai: PackedVector3Array         # de cada osso, contado do pai
+var _o_lombo := 0
+var _o_quadril := 0
+var _o_peito := 0
+var _o_costelas := 0
+var _o_crista := 0
+var _o_pescoco := 0
+var _o_nuca := 0
+var _o_cabeca := 0
+var _o_mandibula := 0
+var _o_olhos := 0
+var _o_orelha := PackedInt32Array()  # esquerda, direita
+var _o_rabo := PackedInt32Array()    # os quatro gomos, e o fim
+var _z_quadril := 0.0
+var _z_ombro := 0.0
 var _k := 1.0
+var _k2 := 1.0                       # _k ao quadrado: o tamanho dele perto do lobo
 var _rabo_longo := 0.4
 var fase := 0.0
 var _toca: Array = [0.25, 0.75, 0.0, 0.5]
 var _peso := {"passo": 1.0, "trote": 0.0, "galope": 0.0}
+var _m := {"chao": 0.0, "alto": 0.0, "sobe": 0.0, "salta": 0.0, "dobra": 0.0, "pesc": 0.0, "rabo": 0.0}  # o de agora: ver _misturar
+var _misturado := false
+var _m_chao := 0.5                   # os mais usados, já no tamanho dele
+var _m_alto := 0.0
+var _m_sobe := 0.0
+var _m_salta := 0.0
+var _m_dobra := 0.0
+var _galopa := 0.0
+var _volta_fixa := 1.0
+var _volta_vel := 0.0
+var _volta := 1.0
 var qual := "passo"
 var veloz := 0.0
 var _vel := Vector3.ZERO
@@ -80,9 +111,10 @@ var _salto := 0.0
 # os canais da pose: valor, velocidade e alvo
 const CALMO := {"alto": 0.0, "inclina": 0.0, "avanca": 0.0, "lado": 0.0, "pesc": 0.0, "cab": 0.04, "olha": 0.0, "torce": 0.0, "boca": 0.0, "orelha": 0.0, "rabo": 0.0, "abana": 0.0, "crista": 0.0, "olho": 1.0,
 	"frente": 0.0, "tras": 0.0, "abre": 0.0, "flex": 0.0, "tomba": 0.0, "deitado": 0.0, "pata": 0.0, "raspa": 0.0, "maos": 0.0, "teso": 0.0, "fole": 1.0}
+const LIGEIROS := {"olha": true, "cab": true, "torce": true, "boca": true, "orelha": true, "olho": true}  # a cabeça chega antes do corpo
 var c := CALMO.duplicate()
-var _cv := {}
-var alvo := CALMO.duplicate()
+var _cv := {}                        # a velocidade dos que estão se mexendo
+var alvo := {}                       # o que a pose pede; o que ela não diz volta pro CALMO
 var pressa := 9.0                    # quão rápido o corpo chega na pose
 var treme := 0.0
 var no_ar := false
@@ -128,7 +160,7 @@ func posar(novo: String, ataque: Ataque, raiva: float, dt: float) -> void:
 		_ha = 0.0
 	_ha += dt
 	_passo = dt
-	alvo = CALMO.duplicate()
+	alvo = {}
 	treme = 0.0
 	no_ar = false
 	pressa = 7.0
@@ -141,6 +173,10 @@ func posar(novo: String, ataque: Ataque, raiva: float, dt: float) -> void:
 		call("_" + jeito, raiva)
 	else:
 		_calmo()
+
+# Parado, em paz, com as quatro no chão: um quadro a menos não se nota.
+func quieto() -> bool:
+	return veloz < 0.05 and pressa < 10.0 and _caiu < 0.0 and not no_ar and pernas.all(func(q: Perna) -> bool: return q.u >= 1.0)
 
 # lado: 1 ou -1, pra que lado ele tomba.
 func derrubar(lado: float) -> void:
@@ -173,6 +209,21 @@ func montar(pai: Node3D) -> void:
 	for i in _piv.size():
 		osso[corpo.nomes()[i]] = i
 		_g.append(Transform3D(Basis(), _piv[i]))
+		_sai.append(_piv[i] - (_piv[_pai[i]] if _pai[i] >= 0 else Vector3.ZERO))
+	_o_lombo = osso["lombo"]
+	_o_quadril = osso["quadril"]
+	_o_peito = osso["peito"]
+	_o_costelas = osso["costelas"]
+	_o_crista = osso["crista"]
+	_o_pescoco = osso["pescoco"]
+	_o_nuca = osso["nuca"]
+	_o_cabeca = osso["cabeca"]
+	_o_mandibula = osso["mandibula"]
+	_o_olhos = osso["olhos"]
+	_o_orelha = [osso["orelha_e"], osso["orelha_d"]]
+	_o_rabo = [osso["rabo_1"], osso["rabo_2"], osso["rabo_3"], osso["rabo_4"], osso["rabo_fim"]]
+	_z_quadril = _piv[osso["coxa_e"]].z
+	_z_ombro = _piv[osso["umero_e"]].z
 	for nome_p: String in PERNAS:
 		var q := Perna.new()
 		q.frente = nome_p.begins_with("f")
@@ -185,11 +236,13 @@ func montar(pai: Node3D) -> void:
 		q.canela = _piv[q.ossos[1]].distance_to(_piv[q.ossos[2]])
 		q.pe0 = _piv[q.ossos[3]]
 		q.meta = _piv[q.ossos[2]] - q.pe0
+		q.meta_giro = atan2(q.meta.z, q.meta.y)
+		for par: Vector3 in [_piv[q.ossos[1]] - _piv[q.ossos[0]], _piv[q.ossos[2]] - _piv[q.ossos[1]], -q.meta]:
+			q.volta.append(_moldura(par, Vector3.RIGHT).transposed())
 		pernas.append(q)
-	_k = sqrt(_piv[osso["coxa_e"]].y / QUADRIL)
+	_k2 = _piv[osso["coxa_e"]].y / QUADRIL
+	_k = sqrt(_k2)
 	_rabo_longo = _piv[osso["rabo_1"]].distance_to(_piv[osso["rabo_fim"]])
-	for nome_c: String in c:
-		_cv[nome_c] = 0.0
 	for k in 4:
 		_rabo.append(Vector3.BACK)
 		_rabo_v.append(Vector3.ZERO)
@@ -245,14 +298,15 @@ func _ritmar(dt: float) -> void:
 		qual = "trote"
 	elif v < troca[0]:
 		qual = "passo"
-	var volta := 0.0
-	for nome: String in _peso:
-		_peso[nome] = move_toward(_peso[nome], 1.0 if nome == qual else 0.0, dt * 4.5)
-		volta += _peso[nome] * (andar[nome]["volta"][0] + andar[nome]["volta"][1] * v)
-	volta /= maxf(0.01, _peso["passo"] + _peso["trote"] + _peso["galope"])
-	_volta = volta / _k
-	for i in 4:
-		_toca[i] = move_toward(_toca[i], andar[qual]["toca"][i], dt * 1.8)
+	if not _misturado or _peso[qual] < 1.0:
+		for nome: String in _peso:
+			_peso[nome] = move_toward(_peso[nome], 1.0 if nome == qual else 0.0, dt * 4.5)
+		_misturar()
+	_volta = (_volta_fixa + _volta_vel * v) / _k
+	var quer: Array = andar[qual]["toca"]
+	if _toca != quer:
+		for i in 4:
+			_toca[i] = move_toward(_toca[i], quer[i], dt * 1.8)
 	var andava := _anda
 	_anda = v > PARADO * (0.7 if _anda else 1.0) and not no_ar
 	if _anda and not andava:  # sai com a pata que está mais pra trás
@@ -260,42 +314,60 @@ func _ritmar(dt: float) -> void:
 		for i in [2, 3]:
 			if pernas[i].dz < pernas[pior].dz:
 				pior = i
-		fase = _toca[pior] + _mistura("chao") - 0.02
+		fase = _toca[pior] + _m_chao - 0.02
 	if _anda:
 		fase = fposmod(fase + _volta * dt, 1.0)
-var _volta := 1.0
 
-func _mistura(o_que: String) -> float:
-	var soma := 0.0
-	var tudo := 0.0
+# O jeito de andar de agora: o do passo dele, ou a mistura de dois enquanto troca. Só se refaz enquanto está trocando.
+func _misturar() -> void:
+	var tudo: float = _peso["passo"] + _peso["trote"] + _peso["galope"]
+	_galopa = _peso["galope"]
+	_volta_fixa = 0.0
+	_volta_vel = 0.0
+	for o_que: String in _m:
+		_m[o_que] = 0.0
 	for nome: String in _peso:
-		soma += _peso[nome] * andar[nome][o_que]
-		tudo += _peso[nome]
-	return soma / maxf(0.01, tudo)
+		var quanto: float = _peso[nome] / maxf(0.01, tudo)
+		if quanto > 0.0:
+			var dele: Dictionary = andar[nome]
+			_volta_fixa += quanto * dele["volta"][0]
+			_volta_vel += quanto * dele["volta"][1]
+			for o_que: String in _m:
+				_m[o_que] += quanto * dele[o_que]
+	_m_chao = _m["chao"]
+	_m_alto = _m["alto"] * _k2
+	_m_sobe = _m["sobe"] * _k2
+	_m_salta = _m["salta"] * _k2
+	_m_dobra = _m["dobra"] / _k2
+	_misturado = is_equal_approx(_peso[qual], 1.0) and is_equal_approx(tudo, 1.0)
 
 # Onde o pé descansa agora, no modelo.
 func _descanso(i: int) -> Vector3:
 	var q := pernas[i]
 	var lado := signf(q.pe0.x)
-	return q.pe0 + Vector3(lado * c["abre"] * (1.0 if q.frente else 0.5), 0, (c["frente"] if q.frente else c["tras"]) * _k * _k)
+	return q.pe0 + Vector3(lado * c["abre"] * (1.0 if q.frente else 0.5), 0, (c["frente"] if q.frente else c["tras"]) * _k2)
 
 func _andar(dt: float) -> void:
-	var chao := _mistura("chao")
+	var chao := _m_chao
+	var depressa := 1.0 - exp(-30.0 * dt)
+	var firme := 1.0 - exp(-24.0 * dt)
+	var solta: bool = no_ar or c["tomba"] > 0.25
+	var maos: float = c["maos"]
 	for i in 4:
 		var q := pernas[i]
 		var descanso := _descanso(i)
-		if no_ar or c["tomba"] > 0.25:
+		if solta:
 			if not q.solta:
 				q.no_corpo = _no * q.pe
 			q.solta = true
 			q.u = 0.0
-			q.carga = lerpf(q.carga, 0.0, 1.0 - exp(-30.0 * dt))
+			q.carga = lerpf(q.carga, 0.0, depressa)
 			continue
 		if q.solta:  # voltou pro chão: a da frente chega antes
 			q.solta = false
 			_levantar(q, 0.07 if q.frente else 0.13, 0.03)
 		var tinha := q.mao
-		q.mao = q.frente and c["maos"] > (0.15 if tinha else 0.3)
+		q.mao = q.frente and maos > (0.15 if tinha else 0.3)
 		if q.mao:
 			q.u = 1.0
 			q.carga = 0.0
@@ -307,16 +379,15 @@ func _andar(dt: float) -> void:
 			if p < chao:
 				q.pode = true
 			if q.u >= 1.0 and q.pode and p >= chao:
-				_levantar(q, (1.0 - chao) / _volta, _mistura("alto") * _k * _k)
+				_levantar(q, (1.0 - chao) / _volta, _m_alto)
 				q.pode = false
 		elif q.u >= 1.0:
 			q.pode = true
 			var longe := _plano(_no * q.pe, descanso)
-			var so_eu := pernas.all(func(o: Perna) -> bool: return o == q or o.u >= 0.75)
-			var erro := ERRO * minf(1.0, _k * _k)
-			var ja := pressa > 15.0 and longe > erro  # golpe: os dois da frente de uma vez
-			if ja or so_eu and (longe > erro or _acerta == i):
-				_levantar(q, 0.13 if ja else 0.22 if longe > 0.12 else 0.28, clampf(longe * 0.5, 0.035, 0.09) * minf(1.0, _k * _k))
+			var fora := longe > ERRO * minf(1.0, _k2)
+			var ja := pressa > 15.0 and fora  # golpe: os dois da frente de uma vez
+			if ja or (fora or _acerta == i) and _so_ela(q):
+				_levantar(q, 0.13 if ja else 0.22 if longe > 0.12 else 0.28, clampf(longe * 0.5, 0.035, 0.09) * minf(1.0, _k2))
 				_acerta = -1
 		if q.u < 1.0:
 			q.u = minf(1.0, q.u + dt / q.dura)
@@ -330,11 +401,18 @@ func _andar(dt: float) -> void:
 			var sobe := q.pra.y - q.de.y
 			q.pe.y = q.de.y + sobe * (smoothstep(0.0, 0.5, q.u) if sobe > 0 else smoothstep(0.45, 1.0, q.u)) + (q.alto + absf(sobe) * 0.12) * sin(PI * q.u)
 			q.ponta = 1.0 * sin(PI * minf(1.0, q.u * 1.25)) * (1.0 - q.u) * minf(1.0, q.alto / 0.09) - 0.25 * sin(PI * q.u) * q.u
-			q.carga = lerpf(q.carga, 0.0, 1.0 - exp(-30.0 * dt))
+			q.carga = lerpf(q.carga, 0.0, depressa)
 		else:
-			q.ponta = lerpf(q.ponta, 0.0, 1.0 - exp(-30.0 * dt))
-			q.carga = lerpf(q.carga, sin(PI * clampf(p / chao, 0.0, 1.0)) if _anda else 0.6, 1.0 - exp(-24.0 * dt))
+			q.ponta = lerpf(q.ponta, 0.0, depressa)
+			q.carga = lerpf(q.carga, sin(PI * clampf(p / chao, 0.0, 1.0)) if _anda else 0.6, firme)
 		q.dz = (_no * q.pe).z - q.pe0.z
+
+# As outras três já estão no chão, ou chegando?
+func _so_ela(q: Perna) -> bool:
+	for o in pernas:
+		if o != q and o.u < 0.75:
+			return false
+	return true
 
 func _levantar(q: Perna, dura: float, alto: float) -> void:
 	q.de = q.pe
@@ -347,15 +425,28 @@ func _plano(a: Vector3, b: Vector3) -> float:
 
 # ---------- a pose
 func _canais(dt: float) -> void:
-	for nome: String in c:  # mola: chega rápido e assenta
-		var a: float = alvo[nome]
-		if absf(a - c[nome]) < 0.0001 and absf(_cv[nome]) < 0.001:
-			continue
-		var w := pressa * (1.7 if nome in ["olha", "cab", "torce", "boca", "orelha", "olho"] else 1.0)
-		var passos := ceili(w * dt / 0.5)
-		for n in passos:
-			_cv[nome] += (w * w * (a - c[nome]) - 1.7 * w * _cv[nome]) * dt / passos
-			c[nome] += _cv[nome] * dt / passos
+	for nome: String in alvo:
+		_mola(nome, alvo[nome], dt)
+	for nome: String in _cv.keys():
+		if not alvo.has(nome):
+			_mola(nome, CALMO[nome], dt)
+
+# Chega rápido e assenta. Só sai da lista quem assentou no CALMO: o resto ainda tem pra onde voltar.
+func _mola(nome: String, a: float, dt: float) -> void:
+	var x: float = c[nome]
+	var v: float = _cv.get(nome, 0.0)
+	if absf(a - x) < 0.0001 and absf(v) < 0.001:
+		if a == CALMO[nome]:
+			_cv.erase(nome)
+		return
+	var w := pressa * (1.7 if LIGEIROS.has(nome) else 1.0)
+	var passos := ceili(w * dt / 0.5)
+	var h := dt / passos
+	for n in passos:
+		v += (w * w * (a - x) - 1.7 * w * v) * h
+		x += v * h
+	_cv[nome] = v
+	c[nome] = x
 
 # Pisca, mexe a orelha, muda o peso de perna: ninguém manda.
 func _viver(dt: float) -> void:
@@ -381,8 +472,8 @@ func _viver(dt: float) -> void:
 
 # ---------- o tronco
 func _tronco(dt: float) -> void:
-	var zh := _piv[osso["coxa_e"]].z
-	var zs := _piv[osso["umero_e"]].z
+	var zh := _z_quadril
+	var zs := _z_ombro
 	var solto := 1.0 - exp(-15.0 * dt)
 	if veloz > 0.05 or not _onde.origin.is_equal_approx(_perguntou):  # parado, o chão é o mesmo
 		_perguntou = _onde.origin
@@ -393,43 +484,42 @@ func _tronco(dt: float) -> void:
 	var gs := _chao_s - _onde.origin.y
 	_gh = gh if absf(gh - _gh) > 1.5 else lerpf(_gh, gh, solto)
 	_gs = gs if absf(gs - _gs) > 1.5 else lerpf(_gs, gs, solto)
-	var chao := _mistura("chao")
+	var chao := _m_chao
 	var media := chao * 4.0 / PI if _anda else 1.2
-	var amp := _mistura("sobe") * _k * _k * (1.0 if _anda else 0.0)
+	var amp := _m_sobe if _anda else 0.0
 	var firme := 1.0 - exp(-22.0 * dt)
 	var f := [pernas[0].carga, pernas[1].carga, pernas[2].carga, pernas[3].carga]
 	_bob = _bob.lerp(Vector2(f[0] + f[1] - media, f[2] + f[3] - media) * amp, firme)
 	var anda := smoothstep(0.1, 0.8, veloz) * (0.0 if no_ar else 1.0)
 	var vivo: float = (1.0 - anda) * (1.0 - c["deitado"]) * (1.0 - minf(1.0, c["teso"]))
-	_rola = _rola.lerp(Vector2(f[0] - f[1], f[2] - f[3]) * 0.055 * anda * (1.0 - 0.6 * _peso["galope"]) + Vector2(0.02, 0.055) * _pende * vivo, firme * (1.0 if _anda else 0.12))
+	_rola = _rola.lerp(Vector2(f[0] - f[1], f[2] - f[3]) * 0.055 * anda * (1.0 - 0.6 * _galopa) + Vector2(0.02, 0.055) * _pende * vivo, firme * (1.0 if _anda else 0.12))
 	_torce = _torce.lerp(Vector2(pernas[1].dz - pernas[0].dz, pernas[3].dz - pernas[2].dz) * 0.24 * anda, firme)
 	var junta := (pernas[2].dz + pernas[3].dz - pernas[0].dz - pernas[1].dz) * 0.5  # patas juntas embaixo: a espinha arqueia; esticado: ela abre
-	_flex = lerpf(_flex, clampf(junta * _mistura("dobra") / (_k * _k), -0.30, 0.42) * anda, firme)
+	_flex = lerpf(_flex, clampf(junta * _m_dobra, -0.30, 0.42) * anda, firme)
 	var flex: float = _flex + c["flex"]
 	var morro := clampf(-atan2(_gs - _gh, zs - zh), -0.80, 0.70)
 	var ladeira := morro - (_bob.x - _bob.y) / (zs - zh)
 	var tremor := sin(_t * 47.0) * treme
 	var vira := clampf(_virou * 0.07, -0.22, 0.22)
-	var lombo := _piv[osso["lombo"]]
-	_desce = lerpf(_desce, clampf(_desce + _curta, 0.0, 0.10 * _k * _k) if _curta > 0.0 else 0.0, 1.0 - exp(-(30.0 if _curta > 0.0 else 7.0) * dt))
+	var lombo := _piv[_o_lombo]
+	_desce = lerpf(_desce, clampf(_desce + _curta, 0.0, 0.10 * _k2) if _curta > 0.0 else 0.0, 1.0 - exp(-(30.0 if _curta > 0.0 else 7.0) * dt))
 	_curta = 0.0
-	var voa := _anda and pernas.all(func(q: Perna) -> bool: return not q.no_chao())
-	_salto = lerpf(_salto, _mistura("salta") * _k * _k if voa else 0.0, 1.0 - exp(-(16.0 if voa else 11.0) * dt))
-	var mexe := Vector3(c["lado"] + _pende * 0.022 * vivo + (f[0] + f[2] - f[1] - f[3]) * 0.008 * anda, 0.0, c["avanca"] + sin(_t * 0.7) * 0.006 * vivo) * _k * _k
-	var centro := Vector3(0, lombo.y + minf(_gh, _gs) + (zs - zh) * 0.5 * sin(absf(morro)) + (_bob.x + _bob.y) * 0.5 + c["alto"] * _k * _k + absf(flex) * 0.05 * (1.0 if flex > 0 else -0.4) - 0.02 * _peso["galope"] * anda - _desce + _salto, lombo.z) + mexe
+	var voa := _anda and not (pernas[0].no_chao() or pernas[1].no_chao() or pernas[2].no_chao() or pernas[3].no_chao())
+	_salto = lerpf(_salto, _m_salta if voa else 0.0, 1.0 - exp(-(16.0 if voa else 11.0) * dt))
+	var mexe := Vector3(c["lado"] + _pende * 0.022 * vivo + (f[0] + f[2] - f[1] - f[3]) * 0.008 * anda, 0.0, c["avanca"] + sin(_t * 0.7) * 0.006 * vivo) * _k2
+	var centro := Vector3(0, lombo.y + minf(_gh, _gs) + (zs - zh) * 0.5 * sin(absf(morro)) + (_bob.x + _bob.y) * 0.5 + c["alto"] * _k2 + absf(flex) * 0.05 * (1.0 if flex > 0 else -0.4) - 0.02 * _galopa * anda - _desce + _salto, lombo.z) + mexe
 	var raiz := Basis(Vector3.UP, sin(_t * 8.0) * treme * 0.6) * Basis(Vector3.RIGHT, ladeira + c["inclina"] + tremor * 0.5) * Basis(Vector3.BACK, c["tomba"])
-	_g[osso["lombo"]] = Transform3D(raiz, centro)
-	_junta("quadril", Basis(Vector3.UP, _torce.y - vira) * Basis(Vector3.RIGHT, -flex) * Basis(Vector3.BACK, _rola.y + tremor * 0.4))
-	_junta("peito", Basis(Vector3.UP, _torce.x + vira) * Basis(Vector3.RIGHT, flex * 0.8) * Basis(Vector3.BACK, _rola.x))
+	_g[_o_lombo] = Transform3D(raiz, centro)
+	_junta(_o_quadril, Basis(Vector3.UP, _torce.y - vira) * Basis(Vector3.RIGHT, -flex) * Basis(Vector3.BACK, _rola.y + tremor * 0.4))
+	_junta(_o_peito, Basis(Vector3.UP, _torce.x + vira) * Basis(Vector3.RIGHT, flex * 0.8) * Basis(Vector3.BACK, _rola.x))
 	var ar: float = 1.0 + sin(_folego) * lerpf(0.030, 0.045, c["deitado"]) * c["fole"] + 0.13 * c["crista"]
-	_junta("costelas", Basis.from_scale(Vector3(ar, ar, 1.0)))
-	_junta("crista", Basis())
-	_g[osso["crista"]].origin -= _g[osso["peito"]].basis.y * 0.040 * _k * _k * (1.0 - c["crista"])
+	_junta(_o_costelas, Basis.from_scale(Vector3(ar, ar, 1.0)))
+	_junta(_o_crista, Basis())
+	_g[_o_crista].origin -= _g[_o_peito].basis.y * 0.040 * _k2 * (1.0 - c["crista"])
 
-func _junta(nome: String, giro: Basis) -> void:
-	var i: int = osso[nome]
+func _junta(i: int, giro: Basis) -> void:
 	var pai := _g[_pai[i]]
-	_g[i] = Transform3D(pai.basis * giro, pai * (_piv[i] - _piv[_pai[i]]))
+	_g[i] = Transform3D(pai.basis * giro, pai * _sai[i])
 
 # A altura do chão embaixo de um ponto do corpo, alisada: degrau vira ladeira.
 func _rampa(z: float, onde: Array) -> float:
@@ -441,11 +531,11 @@ func _rampa(z: float, onde: Array) -> float:
 
 # ---------- as pernas
 func _perna(q: Perna) -> void:
-	var raiz := _g[osso["lombo"]]
-	var tronco := raiz * Transform3D(Basis(), -_piv[osso["lombo"]])
+	var raiz := _g[_o_lombo]
+	var tronco := raiz.translated_local(-_piv[_o_lombo])
 	var pe: Vector3
 	if q.solta:
-		pe = tronco * (q.pe0 + (ar_frente if q.frente else ar_tras) * _k * _k * (1.0 if no_ar else 0.35) + Vector3(0, 0.0 if no_ar else 0.06, 0))
+		pe = tronco * (q.pe0 + (ar_frente if q.frente else ar_tras) * _k2 * (1.0 if no_ar else 0.35) + Vector3(0, 0.0 if no_ar else 0.06, 0))
 		pe = q.no_corpo.lerp(pe, 1.0 - exp(-48.0 * _dt))
 		q.no_corpo = pe
 		q.pe = _onde * pe
@@ -454,21 +544,20 @@ func _perna(q: Perna) -> void:
 	else:
 		pe = _no * q.pe
 		if q == pernas[0] and c["pata"] > 0.02:  # em guarda, uma pata fica no ar
-			pe += Vector3(0, 0.15 * c["pata"], c["raspa"]) * _k * _k
+			pe += Vector3(0, 0.15 * c["pata"], c["raspa"]) * _k2
 			q.ponta = 0.9 * c["pata"]
 		if q.mao:  # sentado nas de trás: as da frente vão junto com o peito
-			pe = (_no * q.pe).lerp(tronco * (q.pe0 + Vector3(-signf(q.pe0.x) * 0.02, 0.30, 0.16) * _k * _k), 1.0 - exp(-14.0 * _dt))
+			pe = (_no * q.pe).lerp(tronco * (q.pe0 + Vector3(-signf(q.pe0.x) * 0.02, 0.30, 0.16) * _k2), 1.0 - exp(-14.0 * _dt))
 			q.pe = _onde * pe
 			q.ponta = 0.9 * c["maos"]
 	if q.frente:  # a escápula desliza por cima das costelas
 		var e := q.escapula
 		var peito := _g[_pai[e]]
-		var leva := clampf(q.dz * 0.95 / (_k * _k), -0.5, 0.5)
-		var i_e := e
-		_g[i_e] = Transform3D(peito.basis * Basis(Vector3.RIGHT, -leva), peito * (_piv[e] - _piv[_pai[e]] + Vector3(0, (q.carga - 0.5) * 0.026 * _k * _k, 0)))
+		var leva := clampf(q.dz * 0.95 / _k2, -0.5, 0.5)
+		_g[e] = Transform3D(peito.basis * Basis(Vector3.RIGHT, -leva), peito * (_sai[e] + Vector3(0, (q.carga - 0.5) * 0.026 * _k2, 0)))
 	var pai := _g[_pai[q.ossos[0]]]
-	var quadril := pai * (_piv[q.ossos[0]] - _piv[_pai[q.ossos[0]]])
-	var teto := quadril.y - 0.17 * _k * _k  # pé nenhum passa por cima do próprio ombro
+	var quadril := pai * (_sai[q.ossos[0]])
+	var teto := quadril.y - 0.17 * _k2  # pé nenhum passa por cima do próprio ombro
 	if pe.y > teto and not q.solta:
 		if q.no_chao() and _anda:
 			_levantar(q, 0.16, 0.05)
@@ -482,19 +571,21 @@ func _perna(q: Perna) -> void:
 	elif q.u < 1.0:
 		dobra = (1.15 if q.frente else 0.85) * sin(PI * pow(q.u, 0.8)) * minf(1.0, q.alto / 0.09) - q.dz * 0.9
 	else:
-		dobra = clampf(-q.dz * 1.25 / (_k * _k), -0.30, 0.75)
+		dobra = clampf(-q.dz * 1.25 / _k2, -0.30, 0.75)
 	if q == pernas[0]:
 		dobra += 1.0 * c["pata"]
 	var deita: float = c["deitado"] * (1.38 if q.frente else 1.42)
 	dobra = lerpf(dobra, -deita, minf(1.0, c["deitado"]))
 	var alcance := (q.coxa + q.canela) * 0.995
-	var reto := atan2(quadril.z - pe.z, quadril.y - pe.y) - atan2(q.meta.z, q.meta.y)
 	var jarrete := pe
 	var gira := tronco.basis if q.solta else Basis()
-	for k in 6:
-		jarrete = pe + gira * (Basis(Vector3.RIGHT, lerpf(dobra, reto, k / 5.0)) * q.meta)
-		if jarrete.distance_to(quadril) <= alcance:
-			break
+	jarrete = pe + gira * (Basis(Vector3.RIGHT, dobra) * q.meta)
+	if jarrete.distance_to(quadril) > alcance:  # vai esticando o pé, até dar
+		var reto := atan2(quadril.z - pe.z, quadril.y - pe.y) - q.meta_giro
+		for k in range(1, 6):
+			jarrete = pe + gira * (Basis(Vector3.RIGHT, lerpf(dobra, reto, k / 5.0)) * q.meta)
+			if jarrete.distance_to(quadril) <= alcance:
+				break
 	var falta := jarrete - quadril
 	var longe := falta.length()
 	if q.no_chao() or q.u > 0.8 and not q.solta:
@@ -506,7 +597,7 @@ func _perna(q: Perna) -> void:
 		if q.no_chao():
 			q.pode = true
 			if _anda:
-				_levantar(q, (1.0 - _mistura("chao")) / _volta, _mistura("alto") * _k * _k)
+				_levantar(q, (1.0 - _m_chao) / _volta, _m_alto)
 				q.pode = false
 		jarrete -= puxa
 		pe -= puxa
@@ -518,15 +609,12 @@ func _perna(q: Perna) -> void:
 	polo = (polo - d * polo.dot(d)).normalized()
 	var cosseno := clampf((q.coxa * q.coxa + longe * longe - q.canela * q.canela) / (2.0 * q.coxa * longe), -1.0, 1.0)
 	var joelho := quadril + d * q.coxa * maxf(cosseno, longe / (q.coxa + q.canela)) + polo * q.coxa * sqrt(1.0 - cosseno * cosseno)
-	_g[q.ossos[0]] = Transform3D(_vira(_piv[q.ossos[1]] - _piv[q.ossos[0]], joelho - quadril, x), quadril)
-	_g[q.ossos[1]] = Transform3D(_vira(_piv[q.ossos[2]] - _piv[q.ossos[1]], jarrete - joelho, x), joelho)
-	_g[q.ossos[2]] = Transform3D(_vira(-q.meta, pe - jarrete, x), jarrete)
+	_g[q.ossos[0]] = Transform3D(_moldura(joelho - quadril, x) * q.volta[0], quadril)
+	_g[q.ossos[1]] = Transform3D(_moldura(jarrete - joelho, x) * q.volta[1], joelho)
+	_g[q.ossos[2]] = Transform3D(_moldura(pe - jarrete, x) * q.volta[2], jarrete)
 	_g[q.ossos[3]] = Transform3D(gira * Basis(Vector3.RIGHT, q.ponta), pe)
 
-# O giro que leva o osso da direção de descanso pra nova, sem torcer em volta dele.
-func _vira(antes: Vector3, agora: Vector3, x: Vector3) -> Basis:
-	return _moldura(agora, x) * _moldura(antes, Vector3.RIGHT).transposed()
-
+# Um giro com o y em d e o x perto de x. Vezes o contrário do de repouso (Perna.volta), leva o osso da direção de antes pra nova, sem torcer.
 func _moldura(d: Vector3, x: Vector3) -> Basis:
 	var y := d.normalized()
 	var xx := (x - y * x.dot(y)).normalized()
@@ -535,23 +623,18 @@ func _moldura(d: Vector3, x: Vector3) -> Basis:
 # ---------- cabeça: olha pra onde quer, e o balanço do corpo não chega nela
 func _cabeca(dt: float) -> void:
 	var anda := smoothstep(0.1, 0.8, veloz) * (0.0 if no_ar else 1.0)
-	var peito := _g[osso["peito"]].basis.get_euler(EULER_ORDER_YXZ)
-	var pesc: float = c["pesc"] + _mistura("pesc") * anda * (1.0 - minf(1.0, absf(c["pesc"]))) + _bob.x * 1.6 / (_k * _k)
+	var peito := _g[_o_peito].basis.get_euler(EULER_ORDER_YXZ)
+	var pesc: float = c["pesc"] + _m["pesc"] * anda * (1.0 - minf(1.0, absf(c["pesc"]))) + _bob.x * 1.6 / _k2
 	var olha: float = c["olha"] + clampf(_virou * 0.13, -0.4, 0.4)
 	var solta: float = clampf(c["tomba"], 0.0, 1.0)  # caindo, vai com o corpo
-	var tronco := _g[osso["peito"]].basis
-	var giros := [["pescoco", Vector3(pesc + peito.x * 0.35, peito.y * 0.6 + olha * 0.35, peito.z * 0.5)], ["nuca", Vector3(pesc * 1.12 + peito.x * 0.12, peito.y * 0.3 + olha * 0.7, 0)],
-		["cabeca", Vector3(c["cab"] + peito.x * 0.05 + sin(_t * 47.0 + 1.0) * treme * 0.35, olha, c["torce"])]]
-	for par: Array in giros:
-		var i: int = osso[par[0]]
-		var b := Basis.from_euler(par[1], EULER_ORDER_YXZ)
-		if solta > 0.0:
-			b = Basis(Quaternion(b.orthonormalized()).slerp(Quaternion((tronco * Basis(Vector3.RIGHT, 0.25)).orthonormalized()), solta))
-		_g[i] = Transform3D(b, _g[_pai[i]] * (_piv[i] - _piv[_pai[i]]))
-	var cab := _g[osso["cabeca"]].basis
-	_junta("mandibula", Basis(Vector3.RIGHT, maxf(0.0, c["boca"])))
+	var tronco := _g[_o_peito].basis
+	_erguer(_o_pescoco, Vector3(pesc + peito.x * 0.35, peito.y * 0.6 + olha * 0.35, peito.z * 0.5), solta, tronco)
+	_erguer(_o_nuca, Vector3(pesc * 1.12 + peito.x * 0.12, peito.y * 0.3 + olha * 0.7, 0), solta, tronco)
+	_erguer(_o_cabeca, Vector3(c["cab"] + peito.x * 0.05 + sin(_t * 47.0 + 1.0) * treme * 0.35, olha, c["torce"]), solta, tronco)
+	var cab := _g[_o_cabeca].basis
+	_junta(_o_mandibula, Basis(Vector3.RIGHT, maxf(0.0, c["boca"])))
 	var fecha := sin(PI * clampf(_pisca / 0.16, 0.0, 1.0))
-	_junta("olhos", Basis.from_scale(Vector3(1.0, maxf(0.06, clampf(c["olho"], 0.0, 1.15) * (1.0 - fecha)), 1.0)))
+	_junta(_o_olhos, Basis.from_scale(Vector3(1.0, maxf(0.06, clampf(c["olho"], 0.0, 1.15) * (1.0 - fecha)), 1.0)))
 	# a orelha fica pra trás quando a cabeça mexe
 	var mexeu := (cab * _cab_antes.transposed()).get_euler() / dt
 	_cab_antes = cab
@@ -559,41 +642,51 @@ func _cabeca(dt: float) -> void:
 	for k in 2:
 		var lado := 1.0 if k == 0 else -1.0
 		var tique := sin(_treme_orelha[k] * 42.0) * 0.30 * smoothstep(0.0, 0.2, _treme_orelha[k])
-		_junta("orelha_" + ("e" if k == 0 else "d"), Basis(Vector3.RIGHT, -clampf(c["orelha"], -0.3, 1.1) * 1.05 + clampf(_orelha_lag.x, -0.45, 0.35)) * Basis(Vector3.BACK, -lado * maxf(0.0, c["orelha"]) * 0.30 + clampf(_orelha_lag.y, -0.3, 0.3) + tique))
+		_junta(_o_orelha[k], Basis(Vector3.RIGHT, -clampf(c["orelha"], -0.3, 1.1) * 1.05 + clampf(_orelha_lag.x, -0.45, 0.35)) * Basis(Vector3.BACK, -lado * maxf(0.0, c["orelha"]) * 0.30 + clampf(_orelha_lag.y, -0.3, 0.3) + tique))
+
+# giro = contado do bicho, e não do osso de trás; solta = quanto vai largado com o corpo.
+func _erguer(i: int, giro: Vector3, solta: float, tronco: Basis) -> void:
+	var b := Basis.from_euler(giro, EULER_ORDER_YXZ)
+	if solta > 0.0:
+		b = Basis(Quaternion(b.orthonormalized()).slerp(Quaternion((tronco * Basis(Vector3.RIGHT, 0.25)).orthonormalized()), solta))
+	_g[i] = Transform3D(b, _g[_pai[i]] * _sai[i])
 
 # ---------- rabo: cada gomo é uma mola que persegue o anterior
 func _cauda(dt: float) -> void:
-	var quadril := _g[osso["quadril"]]
+	var quadril := _g[_o_quadril]
 	var antes := quadril.basis
 	var anda := smoothstep(0.1, 0.8, veloz)
-	var sobe: float = c["rabo"] + _mistura("rabo") * anda
+	var sobe: float = c["rabo"] + _m["rabo"] * anda
 	var y := (_onde * quadril.origin).y
 	var vy := clampf((y - _quadril_y) / dt, -1.6, 1.6)
 	_quadril_y = y
-	var ponto := quadril * (_piv[osso["rabo_1"]] - _piv[osso["quadril"]])
+	var ponto := quadril * _sai[_o_rabo[0]]
 	var ponta := _onde * (ponto + (_no.basis * _rabo[1]) * _rabo_longo)
 	var barranco: float = _chao.call(ponta.x, ponta.z, _onde.origin.y) - ponta.y
 	_foge = lerpf(_foge, clampf((barranco + 0.15) * 3.0, 0.0, 1.6), 1.0 - exp(-(26.0 if barranco > -0.15 else 5.0) * dt))
 	sobe += _foge
 	for k in 4:
-		var i: int = osso["rabo_%d" % (k + 1)]
-		var fim: int = osso["rabo_%d" % (k + 2)] if k < 3 else osso["rabo_fim"]
-		var osso_dele := _piv[fim] - _piv[i]
+		var i := _o_rabo[k]
+		var osso_dele := _sai[_o_rabo[k + 1]]
 		var balanca: float = c["abana"] * (0.5 if k == 0 else 0.35) + sin(_t * (1.3 + 2.0 * anda) - k * 0.8) * (0.05 + 0.03 * k) * (1.0 - 0.8 * minf(1.0, c["teso"])) - _torce.y * 0.5
-		var quer := (_onde.basis * antes * Basis(Vector3.UP, -balanca) * Basis(Vector3.RIGHT, sobe * [0.9, 0.35, 0.15, 0.1][k]) * osso_dele).normalized()
+		var quer := (_onde.basis * antes * Basis(Vector3.UP, -balanca) * Basis(Vector3.RIGHT, sobe * RABO_SOBE[k]) * osso_dele).normalized()
 		quer = (quer + Vector3(0, -vy * 0.05 * (k + 1), 0)).normalized()
-		var w: float = [20.0, 16.0, 13.0, 11.0][k] * (1.0 + 0.6 * c["teso"])
+		var w: float = RABO_DURO[k] * (1.0 + 0.6 * c["teso"])
 		var partes := ceili(dt / 0.012)
+		var h := dt / partes
+		var aponta := _rabo[k]
+		var v := _rabo_v[k]
 		for n in partes:
-			_rabo_v[k] += ((quer - _rabo[k]) * w * w - _rabo_v[k] * w) * dt / partes
-			_rabo[k] = (_rabo[k] + _rabo_v[k] * dt / partes).normalized()
-		var torto := _rabo[k].dot(quer)
-		if torto < 0.72:  # não quebra: no máximo uns 45 graus de atraso
-			_rabo[k] = _rabo[k].slerp(quer, 0.5).normalized()
-		var agora := (_no.basis * _rabo[k]).normalized()
+			v += ((quer - aponta) * w * w - v * w) * h
+			aponta = (aponta + v * h).normalized()
+		if aponta.dot(quer) < 0.72:  # não quebra: no máximo uns 45 graus de atraso
+			aponta = aponta.slerp(quer, 0.5).normalized()
+		_rabo[k] = aponta
+		_rabo_v[k] = v
+		var agora := (_no.basis * aponta).normalized()
 		var vinha := (antes * osso_dele).normalized()
 		var giro := Basis(Quaternion(vinha, agora)) * antes if vinha.dot(agora) > -0.99 else antes
 		_g[i] = Transform3D(giro.orthonormalized(), ponto)
 		ponto = _g[i] * osso_dele
 		antes = _g[i].basis
-	_g[osso["rabo_fim"]] = Transform3D(antes, ponto)
+	_g[_o_rabo[4]] = Transform3D(antes, ponto)
