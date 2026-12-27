@@ -129,3 +129,15 @@ Teste: `tests/test_esqueleto.gd`, `tests/test_quadrupede.gd`, `tests/test_bipede
 Pode mexer: `referencia/modelos/pele.py`, `assets/modelos/lobo.glb`, `assets/modelos/javali.glb`, `assets/modelos/cervo.glb`, `assets/modelos/coelho.glb`, `assets/modelos/goblin.glb`, `assets/modelos/ogro.glb`, `assets/modelos/golem.glb`, `assets/modelos/lobo.glb.import`, `assets/modelos/javali.glb.import`, `assets/modelos/cervo.glb.import`, `assets/modelos/coelho.glb.import`, `assets/modelos/goblin.glb.import`, `assets/modelos/ogro.glb.import`, `assets/modelos/golem.glb.import`
 Pronto quando: os testes passam, e a foto de cada um, no modo do celular, sai igual à de antes: nenhum ponto muda mais de 1 em 255, que é o arredondamento da conta.
 Não fazer: mudar forma, cor ou osso.
+
+## H12 O Rei da mina de corpo inteiro
+Ele e o carrinho viram uma pele só: a cara, a coroa e o carrinho continuam os dele, e agora ele vive lá dentro.
+Ler: CONTRATOS §CorpoVivo e Bipede, §ReiDaMina, §Esqueleto.
+Teste: `tests/test_corpo_do_rei.gd`, `tests/test_rei_da_mina.gd`, `tests/test_depois_do_rei.gd`, `tests/test_esqueleto.gd`, `tests/test_flecha.gd`, `tests/test_flechado.gd`
+Pode mexer: `assets/modelos/rei_da_mina.glb`, `assets/modelos/rei_da_mina.glb.import`, `referencia/modelos/rei_da_mina.json`, `referencia/modelos/rei_da_mina.py`, `scripts/sistemas/corpo_do_rei.gd`, `scripts/sistemas/corpo_do_rei.gd.uid`, `scripts/sistemas/pose_do_rei.gd`, `scripts/sistemas/pose_do_rei.gd.uid`, `scripts/sistemas/queda_do_rei.gd`, `scripts/sistemas/rei_da_mina.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/dinamite.gd`, `scripts/mundo/esqueleto.gd`, `tools/icones_da_arvore.gd`, `docs/CONTRATOS.md`, `tests/test_corpo_do_rei.gd.uid`
+Fazer:
+- Coroa, presas, dente e argola de ouro, gola, manto vermelho, pança, picareta e cristais de antes, mais bonitos. O carrinho de tábuas e ferro, do mesmo tamanho, com roda que gira o que andou.
+- Ele se segura na beira, olha em volta, gargalha pulando, bate a picareta com as duas mãos e puxa até soltar; na disparada o manto voa; na trombada a coroa cai no olho, e ele ajeita; a dinamite sai da mão esquerda, na volta do trilho também.
+- Vencido: o carrinho tomba, ele cai de cambalhota, e a coroa quica e roda no chão até parar.
+Pronto quando: os testes passam, com os da luta sem mudança, e a lanterna fica onde ficava em cada golpe.
+Não fazer: mudar caixa, alcance, dano, tempo de aviso, ordem dos golpes, marca no chão, som ou a lanterna.
