@@ -8,7 +8,7 @@ const ESCADA := 2
 const VIRADA := 6
 const LADOS := Telhas.LADOS
 const SEIS := [Vector3i.UP, Vector3i.DOWN, Vector3i.RIGHT, Vector3i.LEFT, Vector3i.BACK, Vector3i.FORWARD]
-const QUINA := {Mundo.Bloco.TABUA: "#5b3c25", Mundo.Bloco.PEDRA: "#a4a8ad", Mundo.Bloco.TIJOLO: "#a9aeb4", Mundo.Bloco.BARRO: "#cfc4ae"}  # o friso na beira do degrau
+const QUINA := {Mundo.Bloco.TABUA: "#6b4a2e", Mundo.Bloco.PEDRA: "#aeb2b7", Mundo.Bloco.TIJOLO: "#a9aeb4", Mundo.Bloco.BARRO: "#cfc4ae"}  # a borda
 
 static var _caixas: Dictionary = {}
 
@@ -36,16 +36,18 @@ static func de_um(id: int) -> Array[AABB]:
 		_caixas[j] = lista
 	return _caixas[j]
 
-# Que face não se vê: a do lado de um bloco inteiro, ou de um corte igual.
+# Que face não se vê: a do lado de um bloco inteiro, ou de um corte igual. Do lado do igual a borda também não corre.
 static func molde(v: PackedByteArray) -> Molde:
 	var id := v[13]
 	var some := []
+	var iguais := []
 	for d: Vector3i in SEIS:
 		var la := Telhas._la(v, d)
-		some.append(MalhaChunk._tapa(la) or la == id and d.y == 0 and (jeito(id) < ESCADA or absi(d.x) != absi(LADOS[(jeito(id) - ESCADA) % 4].x)))
-	return Molde.pronto(["corte", id, some], func() -> Molde: return _fazer(id, some))
+		iguais.append(la == id and d.y == 0 and (jeito(id) < ESCADA or absi(d.x) != absi(LADOS[(jeito(id) - ESCADA) % 4].x)))
+		some.append(MalhaChunk._tapa(la) or iguais[-1])
+	return Molde.pronto(["corte", id, some, iguais], func() -> Molde: return _fazer(id, some, iguais))
 
-static func _fazer(id: int, some: Array) -> Molde:
+static func _fazer(id: int, some: Array, iguais: Array) -> Molde:
 	var m := Molde.new()
 	var todas := de_um(id)
 	var de := material(id)
@@ -58,13 +60,41 @@ static func _fazer(id: int, some: Array) -> Molde:
 			var lado := SEIS.find(Vector3i(n))
 			if some[lado] and is_equal_approx(onde, 1.0 if n[eixo] > 0 else 0.0):
 				continue
-			var cor := MalhaChunk._cor_bloco(de, Vector3.UP)
-			cor.a8 = Formas.pele(de, false)
+			var cor := MalhaChunk._cor_bloco(de, n if de == Mundo.Bloco.TABUA else Vector3.UP)
+			cor.a8 = Formas.pele(de, n.y == 0.0)
 			for r: AABB in _sem_o_encosto(q, todas, k):
 				var p: Array = f["verts"].map(func(c: Vector3) -> Vector3: return r.position + c * r.size)
 				m.quadro(p[0], p[1], p[2], p[3], cor)
-	_frisos(m, id, de)
+				if k != 1:  # por baixo ninguém vê
+					_borda(m, r, k, todas, some, iguais, Color(Color(QUINA[de]), Vigamento.PELE / 255.0))
 	return m
+
+# A mesma borda fina do bloco inteiro, em volta da face k da caixa r: onde o corte acaba ou dobra, e não onde a face segue.
+static func _borda(m: Molde, r: AABB, k: int, todas: Array[AABB], some: Array, iguais: Array, cor: Color) -> void:
+	var n: Vector3 = MalhaChunk.FACES[k]["normal"]
+	var eixo := n.abs().max_axis_index()
+	var chapa := r
+	chapa.position[eixo] = r.end[eixo] if n[eixo] > 0 else r.position[eixo]
+	chapa.size[eixo] = 0.0
+	var cheio := func(p: Vector3) -> bool: return todas.any(func(c: AABB) -> bool: return c.has_point(p))
+	for lado in 6:
+		var d := Vector3(SEIS[lado])
+		var e := d.abs().max_axis_index()
+		if e == eixo:
+			continue
+		var beira := chapa.get_center() + d * (chapa.size[e] / 2.0 + 0.02)
+		var fora: bool = beira[e] < 0.0 or beira[e] > 1.0
+		if fora and iguais[lado] or not fora and cheio.call(beira - n * 0.02) and not cheio.call(beira + n * 0.02):
+			continue
+		var tira := chapa
+		tira.size[e] = Vigamento.FINA
+		if d[e] > 0:
+			tira.position[e] = chapa.end[e] - Vigamento.FINA
+		if not cheio.call(beira + n * 0.02) and not (fora and some[lado]):  # dá a volta na quina
+			tira = tira.expand(tira.get_center() + d * (tira.size[e] / 2.0 + Vigamento.SAI))
+		tira.position += n * Vigamento.SAI
+		var p: Array = MalhaChunk.FACES[k]["verts"].map(func(c: Vector3) -> Vector3: return tira.position + c * tira.size)
+		m.quadro(p[0], p[1], p[2], p[3], cor)
 
 # A face de q sem a metade em que a outra caixa encosta.
 static func _sem_o_encosto(q: AABB, todas: Array[AABB], k: int) -> Array:
@@ -83,19 +113,6 @@ static func _sem_o_encosto(q: AABB, todas: Array[AABB], k: int) -> Array:
 			livre.size[e] = 0.5
 			livre.position[e] = 0.0 if outra.position[e] > 0.25 else 0.5
 	return [livre]
-
-# Uma ripa na beira de cada degrau, pra ele se ler de longe.
-static func _frisos(m: Molde, id: int, de: int) -> void:
-	var j := jeito(id)
-	if j < ESCADA:
-		return
-	var cor := Color(Color(QUINA[de]), Vigamento.PELE / 255.0)
-	var d := Vector3(LADOS[(j - ESCADA) % 4])
-	var largo := Vector3.ONE - d.abs() + Vector3(0, 0, 0)
-	for n in 2:
-		var alto := 0.46 + n * 0.5 if j < VIRADA else 0.04 + n * 0.5
-		var pe := Vector3(0.5, alto, 0.5) - d * (0.5 if (n == 0) == (j < VIRADA) else 0.0)
-		m.caixa(pe - d * 0.005, Vector3(largo.x if d.x == 0 else 0.05, 0.08, largo.z if d.z == 0 else 0.05), cor)
 
 # Pra que lado se olha, com o número de LADOS.
 static func lado(olha: Vector3) -> int:

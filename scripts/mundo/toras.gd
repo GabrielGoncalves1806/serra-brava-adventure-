@@ -5,6 +5,7 @@ class_name Toras
 
 const CASCA := ["#7a5133", "#6d472c", "#83593a"]
 const CERNE := ["#c99a62", "#bd8f59"]
+const ANEL := "#a9773f"  # o do meio do corte, e o coração
 const SAI := 0.13      # m que a tora arredonda pra fora
 const PONTA := 0.24    # e que ela passa da quina
 const LUZ := [0.8, 1.0, 1.16]  # embaixo, no meio e em cima
@@ -15,7 +16,8 @@ static func por(malha: Malha, blocos: PackedByteArray, i: int, p: Vector3i, k: i
 	var atras: int = -MalhaChunk.VIZINHO[k]
 	var tora := func(onde: int) -> bool: return Vigamento._em(blocos, onde) == Mundo.Bloco.TRONCO
 	var onde := Transform3D(Basis(), Vector3(p))
-	if tora.call(i + atras) and not tora.call(i + dir) and not tora.call(i - dir):  # a parede vem de trás: aqui se vê o corte
+	var solta: bool = not (tora.call(i + 1) or tora.call(i - 1) or tora.call(i + MalhaChunk.LADO) or tora.call(i - MalhaChunk.LADO))
+	if tora.call(i + atras) and not tora.call(i + dir) and not tora.call(i - dir) or solta and k < 4:  # a parede vem de trás, ou ela está sozinha: aqui se vê o corte
 		malha.somar(Molde.pronto(["corte da tora", k], _cortada.bind(k)), onde)
 		return
 	var sobra := 0
@@ -61,6 +63,7 @@ static func _toco(m: Molde, k: int, y: float, x: float, quina: float, volta: Arr
 	var pontos := borda.map(func(q: Vector2) -> Vector3: return _no(k, x, y + q.x, q.y))
 	for q in range(1, pontos.size() - 1):
 		_tri(m, pontos[0], pontos[q], pontos[q + 1], Vigamento._lados[k][0] * fora, _tinta(Color(CERNE[0]), 1.0))
+	_aneis(m, Vigamento._lados[k][0] * fora, func(q: Vector2, z: float) -> Vector3: return _no(k, x + fora * z, y + 0.25 + q.x * 0.44, -0.105 + q.y * 0.44), Color(CERNE[0]))
 	var n: Vector3 = MalhaChunk.FACES[k]["normal"]
 	for lado: Array in [[Vector2(0.06, fundo), Vector2(0.44, fundo), -n], [Vector2(0.44, fundo), Vector2(0.5, 0.0), Vector3.UP], [Vector2(0.06, fundo), Vector2(0.0, 0.0), Vector3.DOWN]]:
 		var a := _no(k, quina, y + lado[0].x, lado[0].y)
@@ -69,6 +72,17 @@ static func _toco(m: Molde, k: int, y: float, x: float, quina: float, volta: Arr
 		var d := _no(k, x, y + lado[0].x, lado[0].y)
 		_tri(m, a, b, c, lado[2], _tinta(cor, 0.9))
 		_tri(m, a, c, d, lado[2], _tinta(cor, 0.9))
+
+# O anel da idade e o coração, no meio de um corte. onde.call(ponto de -0.5 a 0.5, quanto pra fora) -> Vector3
+static func _aneis(m: Molde, pra: Vector3, onde: Callable, cerne: Color) -> void:
+	for anel: Array in [[0.64, 0.005, Color(ANEL), 1.0, 6], [0.44, 0.01, cerne, 1.04, 6], [0.14, 0.015, Color(ANEL), 0.8, 4]]:
+		var volta := []
+		var lados: int = anel[4]
+		for n in lados:
+			var q := Vector2.from_angle(TAU * (n + 0.5) / lados) * 0.54
+			volta.append(onde.call(q.clampf(-0.5, 0.5) * anel[0], anel[1]))
+		for n in range(1, lados - 1):
+			_tri(m, volta[0], volta[n], volta[n + 1], pra, _tinta(anel[2], anel[3]))
 
 # As duas pontas serradas, uma em cima da outra.
 static func _cortada(k: int) -> Molde:
@@ -81,6 +95,7 @@ static func _cortada(k: int) -> Molde:
 			pontos.append(_no(k, q.x, y + q.y, 0.03))
 		for q in range(1, pontos.size() - 1):
 			_tri(m, pontos[0], pontos[q], pontos[q + 1], MalhaChunk.FACES[k]["normal"], _tinta(Color(CERNE[t]), 1.0))
+		_aneis(m, MalhaChunk.FACES[k]["normal"], func(q: Vector2, z: float) -> Vector3: return _no(k, 0.5 + q.x * 0.84, y + 0.25 + q.y * 0.42, 0.03 + z), Color(CERNE[t]))
 	return m
 
 static func _tri(m: Molde, a: Vector3, b: Vector3, c: Vector3, pra: Vector3, cor: Color) -> void:

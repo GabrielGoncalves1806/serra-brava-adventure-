@@ -11,6 +11,7 @@ varying flat float camada;
 void vertex() {
 	claro = ceu_leve((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz);
 	camada = round(COLOR.a * 255.0);
+	camada -= camada > 19.0 ? 1.0 : 0.0;  // da QUEIMADA em diante o número da camada é um a menos que o do bloco, como no chao.gdshader
 }
 
 void fragment() {

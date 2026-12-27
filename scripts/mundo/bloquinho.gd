@@ -4,7 +4,7 @@ class_name Bloquinho
 # Terra, barro e pedra são um cubo, com o quadradinho mais bonito do desenho em cada face; o de construir é o do mundo, com a borda dele.
 
 const DE := {&"terra": Mundo.Bloco.TERRA, &"barro": Mundo.Bloco.LAMA, &"pedra": Mundo.Bloco.PEDRA}
-const DE_OBRA := {&"bloco_tabua": Mundo.Bloco.TABUA}
+const SO_DE_AMOSTRA := [&"telha", &"vidro", &"janela"]  # sozinhos no mundo não dizem o que são: a Amostra desenha outra coisa
 # De cada bloco: a camada do desenho em cima, embaixo e do lado, e de que quadradinhos dela (de 0 a 7) saem as seis faces, na ordem de MalhaChunk.FACES.
 const FACES := {
 	Mundo.Bloco.TERRA: {"camadas": [0, 1, 2], "onde": [Vector2(3, 2), Vector2(1, 1), Vector2(0, 5), Vector2(3, 5), Vector2(2, 4), Vector2(5, 5)]},
@@ -17,7 +17,7 @@ static var _material: ShaderMaterial
 static var _prontos: Dictionary = {}
 
 static func tem(id: StringName) -> bool:
-	return DE.has(id) or DE_OBRA.has(id)
+	return Acoes.SOLTOS.has(id) and id not in SO_DE_AMOSTRA
 
 static func material() -> ShaderMaterial:
 	if _material == null:
@@ -30,8 +30,8 @@ static func material() -> ShaderMaterial:
 static func malha(id: StringName) -> ArrayMesh:
 	if _prontos.has(id):
 		return _prontos[id]
-	if DE_OBRA.has(id):
-		_prontos[id] = _de_obra(DE_OBRA[id])
+	if not DE.has(id):
+		_prontos[id] = _de_obra(Acoes.SOLTOS[id])
 		return _prontos[id]
 	var bloco: int = DE[id]
 	var pontos := PackedVector3Array()

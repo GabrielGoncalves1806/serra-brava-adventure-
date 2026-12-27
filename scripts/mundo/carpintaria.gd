@@ -214,7 +214,7 @@ static func _pro_lado(d: Vector3i) -> Basis:
 
 # O que se desenha aqui, e não na Bigorna.
 static func desenha(id: StringName) -> bool:
-	return id in [&"mesa_pedreiro", &"tijolo_pedra"] or Peca.e_peca(id) or Amostra.tem(id)
+	return id == &"mesa_pedreiro" or Peca.e_peca(id) or Amostra.tem(id)
 
 # Tampo de pedra em cima de cavalete, com uma pedra meio talhada, a marreta e a talhadeira.
 static func _mesa() -> Molde:
@@ -236,23 +236,12 @@ static func _mesa() -> Molde:
 	m.caixa(Vector3(-0.1, 0.775, 0.24), Vector3(0.26, 0.04, 0.05), Color(FERRO), Basis(Vector3.UP, -0.3))
 	return m
 
-# O tijolo de pedra na mão e no ícone: duas fiadas desencontradas.
-static func _tijolo() -> Molde:
-	var m := Molde.new()
-	m.caixa(Vector3(0, 0.5, 0), Vector3(0.94, 0.98, 0.94), Color(PEDRA[4]).darkened(0.25))
-	for k in 2:
-		var y := 0.25 + k * 0.5
-		for x: float in [-0.25, 0.25]:
-			var tam := Vector3(0.48, 0.47, 1.0) if k == 0 else Vector3(1.0, 0.47, 0.48)
-			m.caixa(Vector3(x, y, 0) if k == 0 else Vector3(0, y, x), tam, _um(PEDRA, k * 2 + int(x > 0) + 5))
-	return m
-
 # A peça sozinha, com a origem no meio do pé: na mão, no chão, no ícone e na sombra verde.
 static func solta(id: StringName) -> ArrayMesh:
 	var chave := "solta " + id
 	if not _prontos.has(chave):
 		if not Peca.e_peca(id):
-			_prontos[chave] = (_mesa() if id == &"mesa_pedreiro" else (Amostra.molde(id) if Amostra.tem(id) else _tijolo())).malha()
+			_prontos[chave] = (_mesa() if id == &"mesa_pedreiro" else Amostra.molde(id)).malha()
 			return _prontos[chave]
 		var m := Molde.new()
 		var meio := Transform3D(Basis(), Vector3(-2, 0, 0 if Peca.forma(id) == "parede" else -2))
