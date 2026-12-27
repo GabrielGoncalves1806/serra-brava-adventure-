@@ -95,3 +95,14 @@ Fazer:
 - Nenhum bloco muda. O golem usa as mesmas peças.
 Pronto quando: o teste passa, uma face não passa de 100 triângulos, e a 7 m cada minério ainda se conhece.
 Não fazer: os veios do chão e os ícones.
+
+## O8 A tocha na parede sem os triângulos de sombra
+A luz nasce dentro da tocha, colada na parede: a sombra dela mesma cobre metade do cômodo em triângulos.
+Teste: `tests/test_sombra_da_tocha.gd`
+Pode mexer: `scripts/sistemas/fogo.gd`, `scripts/sistemas/estrutura.gd`, `scripts/jogador/mao_de_perto.gd`
+Fazer:
+- A luz da tocha e do lampião presos nasce 25 cm mais pra fora da parede, e eles não fazem sombra de si.
+- A sombra do resto tem borda macia e não chega ao preto.
+- Na pintura do celular, a mão que segura a tocha não fica mais branca que a outra.
+Pronto quando: o teste passa, e na foto da casa de noite não sobra triângulo. No celular, tocha presa segue sem sombra.
+Não fazer: a luz da mão, da fogueira e das dungeons.
