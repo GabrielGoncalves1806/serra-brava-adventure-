@@ -228,3 +228,12 @@ Fazer: a janela do pedaço que cai inteira numa terra só se copia direto; a luz
 Pronto quando: os testes passam, e nos núcleos lentos o quadro chegando na Terra Grande gasta perto de metade da lógica de antes, sem o chão levar mais tempo pra ficar pronto nem faltar chão mais perto.
 Na mão: de barco até a Terra Grande, na Leve, não se vê buraco no chão.
 Não fazer: mudar o que se vê, a ordem em que os pedaços aparecem ou até onde se monta.
+
+## J26 Uma tinta lisa só
+Medido no emulador: cada material diferente custa quase 2 s de preparo na primeira vez. O "!" do golpe, o rastro da espada, o clarão de quem apanha e o pó da ravina são quatro materiais padrão sem luz, quase iguais, cada um pago à parte. A sombra do bloco na mão, o fantasma da construção, a brasa da garganta do dragão e o facho do item raro usam os mesmos quatro: têm que vir junto, senão passam a travar.
+Ler: CONTRATOS §Aquecimento.
+Teste: `tests/test_tinta_lisa.gd`
+Pode mexer: `scripts/sistemas/lisa.gdshader`, `scripts/sistemas/lisa.gdshader.uid`, `scripts/sistemas/tinta_lisa.gd`, `scripts/sistemas/tinta_lisa.gd.uid`, `scripts/sistemas/marca_de_golpe.gd`, `scripts/jogador/rastro.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/parede_que_sopra.gd`, `scripts/sistemas/ponto_de_escama.gd`, `scripts/jogador/sombra.gd`, `scripts/sistemas/construcao.gd`, `scripts/itens/brilho_raro.gd`, `docs/CONTRATOS.md`
+Fazer: um shader só, com chaves pro que muda de um pro outro.
+Pronto quando: os testes passam, a mesma cena sai igual ponto por ponto com a tinta de antes no "!", no rastro, no clarão e no pó, e no emulador as quatro juntas custam menos da metade.
+Não fazer: mudar cor, forma ou tempo de efeito nenhum; mexer no `aquecimento.gd`.
