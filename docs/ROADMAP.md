@@ -171,7 +171,7 @@ O que está decidido está na tabela "Decisões do dono". O que vem com "sugest�
 - [ ] Uma máquina nova em cada dungeon (**adiado pelo dono**; as peças do portal estão suspensas). Sugestão: na mina, broca que minera sozinha. Fábrica: máquina que monta peças. Laboratório: máquina que acelera o tempo em volta.
 - [ ] Virada do tempo.
 
-## A noite das novidades (27/12/2026, **falta o teste na mão do dono**, e nada foi medido no celular; tarefas em `tarefas/H.md`, `J.md`, `O.md`, `T.md`, `W.md`, `X.md` e `Y.md`)
+## A noite das novidades (27/12/2026, **falta o teste na mão do dono**; tarefas em `tarefas/H.md`, `J.md`, `O.md`, `T.md`, `W.md`, `X.md` e `Y.md`)
 Pedido dele antes de dormir: "gostaria de chegar amanha e ter um jogo muito massa pra jogar e me divertir, coloca mais mobs, mini boss, biomas novos, mais coisas nas cavernas". O que entrou saiu de uma votação.
 - [x] (H1 a H12, H19 a H21) Bicho de corpo inteiro: joelho, rabo que atrasa, pé que planta e não escorrega. Todos: lobo, javali, cervo, coelho, goblin, ogro, golem, Rei da mina, aranha, sapo gigante e morcego. A luta de cada um não mudou.
 - [x] (H13 a H18) Bicho novo: slime que se divide, borboleta e vagalume que vão em pote, raposa que pega carne do chão, cabra-montesa que empurra, e mímico que finge de baú. Dois mini chefes soltos na ilha de casa: o slime rei, que deixa o trampolim, e o cavaleiro esquecido, que vencido dá o escudo.
@@ -185,7 +185,15 @@ Pedido dele antes de dormir: "gostaria de chegar amanha e ter um jogo muito mass
 - [x] (W46 a W48) Sai a visão de cima ("Vamos remover a visão de cima"): ficam a 1ª e a 3ª pessoa. Encostado na parede, o boneco não tapa mais a tela.
 - [x] (J10 a J16, J18, O5 a O13, T5 a T10) Beleza: serra sem tabuleiro, água, nuvem, mata clara com um furo em volta do boneco, mão com dedos, item que cai aos tombos, minério que sai de uma fenda.
 - [ ] Verme da ravina e lobo alfa: ficaram de fora, melhor nenhum do que pela metade.
-- [ ] Medir no celular dele, e ouvir com ele os sons novos.
+- [x] Medido no celular dele: acima de 30 quadros por segundo nos 12 lugares medidos (a ravina é a mais justa, com 31), e sem as travadas da primeira luta. "Ficou bom e rápido".
+- [ ] Ouvir com ele os sons novos.
+
+## O dia depois da noite (27/12/2026, tarefas em `tarefas/J.md`, `K2.md`, `O.md` e `Z.md`)
+- [x] (J19 a J27) O celular sem tranco: a ilha grande chega aos poucos, os efeitos se preparam antes, o chão novo não segura o quadro, o número do golpe não enche a memória, e o mar não some quando a ilha aparece.
+- [x] (K2-1 a K2-10) A tela de carregar, com barra e frases que mudam ("Prepara antes e salva em cache, põe aqueles loadings genéricos").
+- [x] (Z1 a Z4) As opções em abas, com fogo e partículas reduzidos, resolução, sombra e distância separadas.
+- [x] (O14 a O17) A serra de casa à vista também no celular, sombra de tocha só do que existe e com três modos, e a água rasa sem corte reto em volta do barco.
+- [ ] Ele jogar com calma e dizer o que ficou chato, difícil ou fácil demais.
 
 ## M10 Final
 **Em aberto (24/12/2026):** vai ter um final, mas ainda não se sabe se é o portal, um boss ou outra coisa. O dono planeja depois, junto com magia. Não preparar nada de portal até lá.
