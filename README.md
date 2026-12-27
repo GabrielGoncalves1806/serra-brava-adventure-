@@ -14,10 +14,12 @@ Feito em [Godot](https://godotengine.org) 4.7, com GDScript tipado e sem plugins
 |---|---|
 | ![O ogro da serra levantando o porrete](docs/fotos/ogro.jpg) | ![Goblins em volta da fogueira, no fundo da caverna](docs/fotos/goblins.jpg) |
 | **Luta que se lê.** Todo inimigo avisa antes de bater. Dá pra rolar, defender e aparar. O ogro mora na serra. | **Cavernas com dono.** Os goblins vivem em bando no fundo delas, em volta do fogo. |
-| ![As três armaduras: couro com capuz de lobo, ferro de crista azul e pele de ogro](docs/fotos/armaduras.jpg) | ![De armadura de couro, puxando o arco no campo, com um cervo atrás](docs/fotos/arco.jpg) |
-| **Armadura com cara própria.** Couro, ferro e pele de ogro, cada uma com o seu desenho e o quanto segura. | **Arco e flecha.** Segure pra puxar, solte pra atirar. A flecha faz curva, finca onde bate e volta pra mochila. |
+| ![As quatro armaduras: couro com capuz de lobo, ferro de crista azul, pele de ogro e escama com a cabeça do dragão](docs/fotos/armaduras.jpg) | ![De armadura de couro, puxando o arco no campo, com um cervo atrás](docs/fotos/arco.jpg) |
+| **Armadura com cara própria.** Couro, ferro, pele de ogro e escama de dragão, cada uma com o seu desenho e o quanto segura. | **Arco e flecha.** Segure pra puxar, solte pra atirar. A flecha faz curva, finca onde bate e volta pra mochila. |
 | ![A torre de madeira que marca a entrada da mina antiga, com a lanterna acesa](docs/fotos/mina.jpg) | ![O Rei da mina no carrinho, com a lanterna da frente escancarada](docs/fotos/rei.jpg) |
 | **Uma mina pra desbravar.** Salas que mudam a cada ilha, vagonete, enigma, chave e porta grande. A torre se vê de longe. | **Chefe com ponto fraco.** O Rei da mina só apanha quando a lanterna do carrinho abre. O baú dele tem sempre uma arma única, e um altar chama ele de volta. |
+| ![Garras de gelo fechadas em arco em cima de uma escada na neve, com brasa no fundo e uma coluna de vapor](docs/fotos/geleira.jpg) | ![O dragão cospe fogo num corredor vermelho no chão, entre colunas de gelo](docs/fotos/dragao.jpg) |
+| **Uma geleira com alguma coisa quente dentro.** Leve fogo na mão, fuja do vento, corra no gelo que se desfaz e gire os espelhos. Na serra da maior das ilhas. | **O dragão.** Golpe nenhum passa da escama. Faça o fogo dele derreter a coluna certa, e o teto cai em cima. |
 | ![Cristais de cobre e de carvão na parede, à luz da tocha](docs/fotos/cristais.jpg) | ![Linha de produção com gerador, esteiras e serraria](docs/fotos/fabrica.jpg) |
 | **Minério de verdade.** Carvão, cobre, estanho e ferro saem da rocha em cristais. Ferramenta melhor se sente no primeiro bloco. | **Automação.** Roda d'água, gerador, fios, esteiras, serraria e fornalha elétrica trabalhando sozinhos. |
 | ![Casa de dois andares com as janelas acesas de noite](docs/fotos/casa.jpg) | ![Barco a remo no mar, com a ilha ao fundo](docs/fotos/barco.jpg) |
@@ -31,7 +33,7 @@ Feito em [Godot](https://godotengine.org) 4.7, com GDScript tipado e sem plugins
 
 ![A jornada aberta na aba Luta, com as quests ligadas](docs/fotos/jornada.jpg)
 
-**Jornada.** Seis caminhos de quests que mostram o próximo passo sem trancar nada.
+**Jornada.** Sete caminhos de quests que mostram o próximo passo sem trancar nada.
 
 E mais: horta e pomar, bichos que notam você antes de atacar, mapa com marcador, e ruínas com páginas de um diário.
 
