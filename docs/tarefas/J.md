@@ -54,3 +54,15 @@ Pode mexer: `scripts/sistemas/dourado.gd`, `scripts/sistemas/animal.gd`, `script
 Fazer: a cor da malha vira ouro, com uma luz e umas faíscas em volta; de tempos em tempos ele tilinta, e a tela avisa quando ele está à vista. Serve pro corpo de peças e pro de pele inteira. O golem que finge de pedra só brilha de pé.
 Pronto quando: os testes passam, e a folha mostra cada um do lado do comum.
 Não fazer: modelo novo; mudar vida, golpe ou jeito; chefe dourado.
+
+## J7 A tábua bonita sozinha, com borda fina que se liga
+Pedido dele: "o bloco de madeira não parece bonito, a pegada de construir e ela se ligar é boa mas o bloco sozinho fica feio [...] olha como alguns blocos a borda fina se conecta, hoje tá bem grosso".
+Ler: CONTRATOS §Vigamento, §Formas, §Blocos.
+Teste: `tests/test_vigamento.gd`, `tests/test_bloquinho.gd`
+Pode mexer: `scripts/mundo/vigamento.gd`, `scripts/mundo/malha_chunk.gd`, `scripts/mundo/bloquinho.gd`, `scripts/mundo/amostra.gd`, `referencia/chao_leve.py`, `referencia/chao/lascas.png`, `referencia/chao/placas.png`, `referencia/chao/suave.png`, `assets/chao_leve.png`, `assets/icones/bloco_tabua.png`, `docs/CONTRATOS.md`
+Fazer:
+- A borda tem 1/16 do bloco e só corre no contorno do grupo, também em cima e embaixo. O pilar grosso fica só na quina de parede com três blocos ou mais de altura.
+- Desenho novo da tábua, do tijolo de pedra e do de barro: tons próximos, e bonito num bloco só.
+- A tábua na mão, no chão e no ícone é o mesmo bloco do mundo, com a borda.
+Pronto quando: os testes passam, a casa pesa igual ou menos, e a folha mostra a tábua sozinha, em fila, em parede e na casa, antes e depois, no PC e no celular.
+Não fazer: mudar número de bloco, save, receita ou caixa de colisão.
