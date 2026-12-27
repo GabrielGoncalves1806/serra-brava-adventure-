@@ -2,10 +2,13 @@ extends Node3D
 class_name MaoDePerto
 # O braço direito e o que está na mão, na 1ª pessoa. Mora na câmera: x pro lado, y pra cima, -z pra frente.
 
+const LUZ_QUENTE := Color("#ffd2a0")  # mais claras que a tocha e o lampião: a pele fica da mesma cor em toda luz
+const LUZ_FRIA := Color("#dcdcf2")
 const PERTO := 0.16    # encolhida e colada no olho: parece do mesmo tamanho e não entra na parede
 const LENTE := 60.0   # campo de visão em que os lugares abaixo foram acertados
 const LUGAR := Vector3(0.40, -0.30, -0.74)
 const BRACO := Vector3(0.42, -0.62, 0.66)  # pra onde o antebraço vai, a partir da mão
+const ONDE_O_PULSO := Vector3(.030, 0, .125)  # o osso do antebraço, na MaoViva
 const CAMADA := 2     # a luz da tocha de verdade não pega aqui: colada na mão, ela estoura
 const TROCA_S := 0.22
 const POR_S := 0.24
@@ -36,12 +39,8 @@ var _braco := Node3D.new()  # a mão e o braço
 var _pulso := Node3D.new()  # o que ela segura gira mais que o braço
 var _luz := OmniLight3D.new()
 var _item := MeshInstance3D.new()
-var _manga: MeshInstance3D
-var _pele: MeshInstance3D
-var _punho: MeshInstance3D       # a gola da manga do casaco: some embaixo da braçadeira
+var _mao := MaoViva.new(CAMADA)
 var _chapa := MeshInstance3D.new()  # a braçadeira da armadura
-var _luva := MeshInstance3D.new()   # a do acessório que se calça na mão
-var _calca: StringName = &""
 var _sobe_parede := 0.0
 var _asas: Array[Node3D] = []       # a capa aberta, nos cantos de cima da vista
 var _plana := 0.0
@@ -66,6 +65,8 @@ var _pose := PoseDeLuta.new(PoseDeLuta.PERTO)
 var _rastro := Rastro.new(CAMADA)
 var defesa: PoseDeEscudo  # a do boneco, na mão do escudo
 var _em_pe := Quaternion()  # como o item fica no pulso parado
+var _deitado := Basis.looking_at(-BRACO).scaled(Vector3.ONE * 0.82)  # o antebraço, na câmera
+var _torce := Quaternion.IDENTITY  # quanto a mão vira pra acompanhar o cabo deste item
 var tiro: PoseDeArco     # a do boneco
 var do_arco: MaoDePerto  # só na segunda mão: a que segura o arco, com a corda que esta puxa
 var _corda := Corda.new(CAMADA)
@@ -75,21 +76,12 @@ func _init() -> void:
 	_raiz.add_child(_braco)
 	_raiz.add_child(_rastro)
 	_braco.add_child(_pulso)
-	var braco := Node3D.new()
-	braco.basis = Basis.looking_at(-BRACO).scaled(Vector3.ONE * 0.82)
-	_braco.add_child(braco)
-	braco.add_child(_peca([[.13, .14, .14, 0, 0, 0, Boneco.SOMBRA], [.05, .06, .11, -.075, .03, -.015, Boneco.PELE], [.115, .125, .26, 0, 0, .19, Boneco.PELE]]))
-	_manga = _peca([[.17, .18, .06, 0, 0, .33, Boneco.CAMISA2], [.15, .16, .6, 0, 0, .65, Boneco.CAMISA]])
-	_pele = _peca([[.165, .175, .8, 0, 0, .54, Boneco.PELO]])
-	_punho = _peca([[.18, .19, .07, 0, 0, .11, Boneco.GOLA]])
+	_mao.basis = _deitado
+	_braco.add_child(_mao)
 	_chapa.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_chapa.layers = CAMADA
-	_chapa.transform = Transform3D(Basis(Vector3.LEFT, Vector3.BACK, Vector3.UP), Vector3(0, 0, .32))  # o antebraço do boneco, deitado
-	_luva.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_luva.layers = CAMADA
-	_luva.transform = Transform3D(Basis(Vector3.DOWN, Vector3.BACK, Vector3.LEFT), Vector3(0, 0, .32))  # deitada, com as costas da mão pra cima
-	for no: Node3D in [_manga, _pele, _punho, _chapa, _luva]:
-		braco.add_child(no)
+	_chapa.transform = Transform3D(Basis(Vector3.LEFT, Vector3.BACK, Vector3.UP), Vector3(.02, 0, .37) - ONDE_O_PULSO)  # o antebraço do boneco, deitado
+	_mao.ante.add_child(_chapa)
 	_item.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_item.layers = CAMADA
 	_pulso.add_child(_item)
@@ -101,18 +93,12 @@ func _init() -> void:
 	add_child(_luz)
 	agasalhar(false)
 
-func _peca(partes: Array) -> MeshInstance3D:
-	var m := MeshInstance3D.new()
-	m.mesh = Malha.voxels(partes)
-	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	m.layers = CAMADA
-	return m
-
 func agasalhar(sim: bool) -> void:
 	_com_casaco = sim
-	_pele.visible = sim
-	_punho.visible = sim and _chapa.mesh == null
-	_manga.visible = not sim
+	var quais: Array[String] = ["manga"]
+	if sim:
+		quais.assign(["casaco"] if _chapa.mesh != null else ["casaco", "gola"])  # a gola some embaixo da braçadeira
+	_mao.mangas(quais)
 
 # A armadura (&"" = nenhuma): daqui só se vê a braçadeira.
 func vestir(armadura: StringName) -> void:
@@ -121,9 +107,7 @@ func vestir(armadura: StringName) -> void:
 
 # O acessório da mão: &"" = nenhum.
 func calcar(id: StringName) -> void:
-	if id != _calca:
-		_calca = id
-		_luva.mesh = Modelos.partes("enfeite_" + id)["ante_d"]["malha"] if id != &"" else null
+	_mao.calcar(id)
 
 # Subindo parede: uma mão de cada vez vai buscar mais alto, e larga o que segurava.
 func escalar(dt: float, sim: bool, fase: float) -> void:
@@ -194,6 +178,7 @@ func _trocar() -> void:
 		return
 	var giro: Vector3 = jeito["giro"] * PI / 180.0
 	var pose := (Basis(Vector3.BACK, giro.z) * Basis(Vector3.RIGHT, giro.x) * Basis(Vector3.UP, giro.y)).scaled(Vector3.ONE * jeito["tam"])
+	_torce = Quaternion(MaoViva.CABO.normalized(), (_deitado.orthonormalized().inverse() * pose.y).normalized())
 	_item.transform = Transform3D(pose, -(pose * Vector3(0, PoseDeEscudo.PEGA.get(_id, jeito["segura"]), 0)))
 	_em_pe = Quaternion(pose.orthonormalized())
 
@@ -207,8 +192,8 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, olhar: Vecto
 	_luz.visible = _da_luz or na_cintura
 	if _luz.visible:
 		var fria := _tipo == "lampiao" or not _da_luz
-		_luz.light_color = Fogo.FRIA if fria else Color("#ffb060")
-		_luz.light_energy = 0.35 if fria else 0.55
+		_luz.light_color = LUZ_FRIA if fria else LUZ_QUENTE
+		_luz.light_energy = 0.3 if fria else 0.45
 	var abre := tan(deg_to_rad(lente) / 2.0) / tan(deg_to_rad(LENTE) / 2.0)
 	_raiz.scale = Vector3(PERTO * abre, PERTO * abre, PERTO)
 	_relogio += dt
@@ -244,6 +229,23 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, olhar: Vecto
 	if _pose.peso > 0:
 		_lutar(smoothstep(0.0, 1.0, _pose.peso))
 	_rastro.passar(dt, _item, luta != null and luta.riscando())
+	_fechar(dt)
+
+# A mão se fecha no que segura, e vira com ele.
+func _fechar(dt: float) -> void:
+	var com_cabo := JEITO.has(_tipo) or _id in Lampiao.DA_CINTURA
+	var pose := "solta" if _id == &"" else ("fechada" if com_cabo else "aberta")
+	if _sobe_parede > 0.0:
+		pose = "parede"
+	elif do_arco != null and tiro != null and tiro.peso > 0.3:
+		pose = "puxa"
+	elif luta != null and luta.ativo() and luta.jeito == Golpe.Jeito.SOCO:
+		pose = "soco"
+	elif _troca > 0.55:  # vindo de baixo, ainda abrindo a mão
+		pose = "solta"
+	var gira := _pulso.quaternion if com_cabo and pose == "fechada" else Quaternion.IDENTITY
+	var deitado := _deitado.orthonormalized().get_rotation_quaternion()
+	_mao.passar(dt, pose, deitado.inverse() * gira * deitado * (_torce if pose == "fechada" else Quaternion.IDENTITY))
 
 # Sobe pro lado da mira, sem tapar. A pancada traz ele pra perto; aberto, cai pro canto. (Na segunda mão, x é pra esquerda.)
 func _defender() -> void:

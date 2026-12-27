@@ -748,7 +748,14 @@ Armadura nova: a linha em `data/itens.json` (`armor`, `tier`, `defende`), a rece
     func por(ids: Array, casaco: bool, armadura: StringName) -> void   # quem chama é `Boneco.vestir` e `Boneco.agasalhar`
     func a_vista() -> Array[StringName]; func tirar(sim: bool) -> void  # na cama somem
 Acessório novo: a linha em `data/itens.json` com `acessorio` = o canto do corpo em que aparece (dois do mesmo canto: só o primeiro) e `serve`; de onde ele vem; o GLB e o ícone; o número em `Ficha._do_acessorio`; o desenho em `Enfeites`, com um lugar pra cada camada (camisa, casaco, armadura): `PENDE` se balança num cordão, senão `assets/modelos/enfeite_<id>.glb`, um grupo por junta (`JUNTAS`) ou por peça que se mexe sozinha (`DONA`), na medida do `Boneco`; e quem sente o efeito pergunta `inventario.usa(id)`. Slot, save, desmaio, retrato e corpo caído vêm sozinhos.
-O da mão (`acessorio` = `mao`, `Inventario.na_mao()`) aparece também na 1ª pessoa: `MaoDePerto.calcar`. Os modelos nascem de um gerador só, com os números lá em cima.
+O da mão (`acessorio` = `mao`, `Inventario.na_mao()`) aparece também na 1ª pessoa: `MaoDePerto.calcar`, que troca a pele da mão (`MaoViva.PELES`); acessório de mão novo pede a dele em `referencia/modelos/mao.py`. Os modelos nascem de um gerador só, com os números lá em cima.
+
+## MaoViva (`jogador/mao_viva.gd`, Node3D), em `MaoDePerto._mao`: a mão da 1ª pessoa, de pele inteira; `tests/test_mao_viva.gd` segura
+    func passar(dt: float, pose: String, vira: Quaternion) -> void   # corre atrás da pose; vira = quanto o pulso acompanha o cabo. Sem mudança, não faz conta
+    func saltar(pose: String, vira := Quaternion.IDENTITY) -> void
+    func calcar(id: StringName) -> void; func mangas(quais: Array[String]) -> void   # "manga", "casaco", "gola"
+    var ante: Node3D   # no antebraço: a braçadeira se pendura aqui
+Item com cabo (`MaoDePerto.JEITO`) é segurado na pose `fechada`; o que não tem cabo vai na `aberta`, apoiado na palma. Item novo não pede nada. Gesto novo é uma linha em `POSES`, e quem escolhe a pose é `MaoDePerto._fechar`.
 
 ## Acessorios (`jogador/acessorios.gd`, RefCounted), em `Jogador.acessorios`: o que os vestidos mudam no andar; `tests/test_andar_com_acessorio.gd` segura
     func passo(desejo: Vector3, pode_pular: bool, dt: float) -> void   # um passo a pé: pula, sobe parede, plana e chama `corpo.mover`
