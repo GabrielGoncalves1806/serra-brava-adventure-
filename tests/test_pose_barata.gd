@@ -81,3 +81,36 @@ func test_a_mistura_dos_passos_assenta() -> bool:
 				certo.append(is_equal_approx(v._m[o_que], v.andar[v.qual][o_que]))
 	pai.free()
 	return _deu([not certo.has(false)])
+
+# Parado ele poupa; no quadro em que é empurrado, apanha ou começa um golpe, já não: a pose não pode chegar um quadro atrasada.
+func test_quem_comeca_a_se_mexer_nao_espera() -> bool:
+	var m := Mundo.new()
+	for x in 32:
+		for z in 32:
+			m.blocos[Mundo.indice(Vector3i(x, 33, z))] = Mundo.Bloco.TERRA
+	var fauna := Fauna.new()
+	fauna.sorte.seed = 4
+	fauna.montar(m)
+	var certo := []
+	for especie: String in Animal.VIVOS:
+		var a := fauna.criar(especie, Vector3(16.5, 34, 16.5))
+		a.estado = Animal.Estado.ATENTO
+		var espera := 0
+		while espera < 600 and not a._em_paz():
+			a._animar_vivo(DT)
+			espera += 1
+		certo.append(a._em_paz())
+		a.position.x += 0.02
+		certo.append(not a._em_paz())
+		a.position.x -= 0.02
+		a._inclina = 1.0
+		certo.append(not a._em_paz())
+		a._inclina = 0.0
+		if a.dados().has("golpe"):
+			a.ataque.golpe = a.dados()["golpe"]
+			a.ataque.fase = Ataque.Fase.AVISA
+			certo.append(not a._em_paz())
+		fauna.sumir(a)
+	fauna.free()
+	m.free()
+	return _deu(certo)
