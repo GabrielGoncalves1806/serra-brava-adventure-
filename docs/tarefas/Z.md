@@ -36,3 +36,15 @@ Fazer:
 - No celular ela é maior. Vale pra toda chavinha do jogo.
 Pronto quando: os testes passam, e nas fotos das opções dá pra dizer de longe qual está ligada.
 Não fazer: mexer na tela de opções, em outro botão ou em cor de outra coisa.
+
+## Z4 Resolução, sombra e distância, cada uma separada
+Ler: CONTRATOS §Opcoes.
+Teste: `tests/test_video_avancado.gd`, `tests/test_abas_das_opcoes.gd`, `tests/test_qualidade.gd`
+Pode mexer: `scripts/nucleo/qualidade.gd`, `scripts/nucleo/opcoes.gd`, `scripts/ui/tela_opcoes.gd`, `scripts/ui/tela_video.gd`, `scripts/ui/tela_video.gd.uid`, `tests/test_video_avancado.gd.uid`, `docs/CONTRATOS.md`
+Fazer:
+- Na aba Vídeo, ao lado da Qualidade, "Avançado" abre à parte: **Resolução** (50% a 100%), **Sombra do sol** (ligada ou não), **Sombra das tochas** (Nenhuma, Só a mais perto, Todas) e **Distância** (Perto, Média, Longe: até onde se enxerga, o mato e as miudezas). Voltar, Esc e B voltam pra aba.
+- A Qualidade continua o jeito fácil: escolher um nível põe as quatro no lugar; mexer numa delas faz ela mostrar "Personalizada", e apertar de novo volta ao nível. Deixar uma igual ao nível não conta como mexida.
+- A pintura do celular segue o nível. Fica guardado, vale na hora, e opção guardada de antes continua valendo.
+- Tochas no padrão: todas na Alta, só a mais perto na Média, nenhuma na Leve.
+Pronto quando: os testes passam, a parte avançada cabe no celular, e está medido no Mac quanto cada uma das quatro rende, na Alta e na Leve.
+Não fazer: como a sombra da tocha se desenha (é a O16), mexer em `scripts/nucleo/aquecimento.gd`.
