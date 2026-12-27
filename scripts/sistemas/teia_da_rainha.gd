@@ -214,7 +214,7 @@ static func _malha_do_cabo() -> ArrayMesh:   # 1 m no Y, três fios trançados
 				var a := k * TAU * 0.25 + q * TAU / 3.0
 				linha.append(Vector3(cos(a) * 0.055, k / 8.0, sin(a) * 0.055))
 			Torno.fio(m, linha, 0.045, Mata.SEDA)
-		return m.malha())
+		return m.malha_que_some())
 
 static func _malha_do_no() -> ArrayMesh:
 	return _guardada("no", func() -> ArrayMesh:

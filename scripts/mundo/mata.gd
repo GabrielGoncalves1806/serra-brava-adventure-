@@ -111,7 +111,7 @@ static func arco(largo: int, alto: int) -> ArrayMesh:
 			for k in curva.size():
 				raios.append(lerpf(0.36 if largo < 4 else 0.5, 0.12, pow(k / float(curva.size() - 1), 1.3)))
 			Torno.tubo(m, curva, raios, 5, [CASCA[0], CASCA[2], CASCA[1], CASCA[0], CASCA[3]], 0.3)
-		return m.malha())
+		return m.malha_que_some())
 
 # Pé torto, chapéu redondo que brilha, e dois pequenos do lado.
 static func cogumelo() -> ArrayMesh:

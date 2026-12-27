@@ -8,6 +8,8 @@ const INCLINA := {Modo.PRIMEIRA: 0.0, Modo.TERCEIRA: -0.25, Modo.CIMA: -1.15}  #
 const LIMITE := {Modo.PRIMEIRA: Vector2(-1.5, 1.5), Modo.TERCEIRA: Vector2(-1.3, 0.5)}
 const LONGE := 400.0
 const ACIMA_DA_CABECA := 0.5  # na 3ª, a mira passa por cima do boneco
+const FOLGA_DA_LENTE := 0.15  # m do teto
+const VOLTA := 5.0            # quão depressa a de 3ª volta pro lugar: uns 0,5 s
 
 @export var fov_cima := 40.0
 @export var sensibilidade := 0.003
@@ -99,7 +101,23 @@ func seguir(olhos: Vector3, dt: float) -> void:
 	var y := lerpf(position.y, olhos.y, 1.0 - exp(-18.0 * dt)) if absf(position.y - olhos.y) < 2.0 else olhos.y
 	position = Vector3(olhos.x, y, olhos.z)
 	rotation = Vector3(_pitch, _yaw, 0)
-	camera.position.z = _recuo() if modo != Modo.PRIMEIRA else 0.0
+	var quer := _recuo() if modo != Modo.PRIMEIRA else 0.0
+	# chega perto na hora, senão atravessa a parede; e se afasta com calma, senão vai e volta a cada viga e a cada porta
+	if modo == Modo.TERCEIRA and quer > camera.position.z:
+		var volta := lerpf(camera.position.z, quer, 1.0 - exp(-VOLTA * dt))
+		quer = volta if quer - volta > 0.05 else quer
+	camera.position.z = quer
+	if modo == Modo.TERCEIRA:
+		camera.v_offset = _acima(dt)
+	Malha.material_que_some().set_shader_parameter("ate_ela", camera.position.z if modo == Modo.TERCEIRA else 0.0)
+
+# Na 3ª a lente fica acima do ponto que ela segue. Com teto baixo ela desce, em vez de entrar na pedra: de lá de dentro se via o céu.
+func _acima(dt: float) -> float:
+	var giro := Basis.from_euler(rotation)
+	var cabe := ACIMA_DA_CABECA
+	while mundo != null and cabe > 0.0 and mundo.cheio(position + giro * Vector3(0, cabe + FOLGA_DA_LENTE, camera.position.z)):
+		cabe = maxf(0.0, cabe - 0.1)
+	return cabe if cabe < camera.v_offset else lerpf(camera.v_offset, cabe, 1.0 - exp(-VOLTA * dt))
 
 func _longe() -> float:
 	return distancia_cima if modo == Modo.CIMA else distancia

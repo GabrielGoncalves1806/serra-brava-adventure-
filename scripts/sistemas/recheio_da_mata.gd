@@ -11,6 +11,7 @@ static func por(vivas: SalasVivas) -> void:
 		for fora: int in [-1, 1]:
 			var m := MeshInstance3D.new()
 			m.mesh = Mata.arco(tem.x * 2 + 1, tem.y)
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			m.rotation.y = atan2(de_lado.x * fora, de_lado.z * fora)
 			m.position = Vector3(d.no_mundo(v.onde)) + Vector3(0.5, 0, 0.5) + Vector3(de_lado) * 1.35 * fora
 			_soltar(vivas, m)

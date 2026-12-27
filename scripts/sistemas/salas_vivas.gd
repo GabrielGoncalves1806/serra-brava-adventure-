@@ -213,7 +213,7 @@ func _vencer(quem: Pessoa) -> void:
 	for onde: Vector3i in letra("B", Planta.CHEFE):
 		Recheio.por(self, "arca", onde, Planta.CHEFE)
 	Selo.cair(masmorra, quem.corpo.position if quem != null else masmorra.miolo(Planta.CHEFE).get_center())
-	Eventos.aviso.emit("O selo se desfez. Tirando esta sala, a ruína agora é sua")
+	Eventos.aviso.emit("O selo se desfez. %s agora é sua, menos esta sala" % masmorra.dados()["nome"])
 
 # Sala de passagem sem ninguém que guarda chave: ela está lá desde o começo, pra se ver de longe. O difícil é chegar.
 func a_vista(k: int) -> bool:

@@ -2,7 +2,7 @@ extends MultiMeshInstance3D
 class_name Selo
 # O que se vê da pedra selada: a runa acesa em cima de cada vão, a que brilha onde se bate, e a onda que corre as paredes quando o selo cai.
 
-const AVISO := "Pedra selada. Só solta quando o chefe daqui cair"
+const AVISO := "Está selada. Só solta quando o chefe daqui cair"
 const PRA_SEMPRE := "A sala do chefe não se quebra nunca"
 const DURA_S := 0.75
 const RUNAS := 260          # na queda do selo

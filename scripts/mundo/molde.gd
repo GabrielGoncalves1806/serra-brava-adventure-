@@ -72,3 +72,22 @@ func malha() -> ArrayMesh:
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	m.surface_set_material(0, Malha.material())
 	return m
+
+# A mesma, com o meio de cada triângulo no uv: ver Malha.material_que_some.
+func malha_que_some() -> ArrayMesh:
+	if pontos.is_empty():
+		return ArrayMesh.new()
+	var arrays := malha().surface_get_arrays(0)
+	var uv := PackedVector2Array()
+	var uv2 := PackedVector2Array()
+	for k in range(0, pontos.size(), 3):
+		var meio := (pontos[k] + pontos[k + 1] + pontos[k + 2]) / 3.0
+		for q in 3:
+			uv.push_back(Vector2(meio.x, meio.y))
+			uv2.push_back(Vector2(meio.z, 0.0))
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	arrays[Mesh.ARRAY_TEX_UV2] = uv2
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	m.surface_set_material(0, Malha.material_que_some())
+	return m

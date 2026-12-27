@@ -8,7 +8,7 @@ var _molde: Molde
 func forrar(celulas: Dictionary, vaos: Dictionary, alto: float) -> void:
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if DisplayServer.get_name() == "headless":
-		mesh = Mata.forro(celulas, vaos, alto, position).malha()
+		mesh = Mata.forro(celulas, vaos, alto, position).malha_que_some()
 		return
 	var canto := position
 	_tarefa = WorkerThreadPool.add_task(func() -> void: _molde = Mata.forro(celulas, vaos, alto, canto))
@@ -16,7 +16,7 @@ func forrar(celulas: Dictionary, vaos: Dictionary, alto: float) -> void:
 func _process(_dt: float) -> void:
 	if _tarefa >= 0 and WorkerThreadPool.is_task_completed(_tarefa):
 		_acabar()
-		mesh = _molde.malha()
+		mesh = _molde.malha_que_some()
 		_molde = null
 	if _tarefa < 0:
 		set_process(false)

@@ -7,6 +7,7 @@ const CONTAGEM := 1 << 16  # mais que os pontos de qualquer pedaço
 static var _contagem := PackedInt32Array(range(CONTAGEM))  # 0, 1, 2...: o índice de um desenho solto é só um pedaço daqui
 static var _material: ShaderMaterial
 static var _polido: ShaderMaterial
+static var _que_some: ShaderMaterial
 static var _aceso: StandardMaterial3D
 static var _vivo: ShaderMaterial
 
@@ -27,6 +28,13 @@ static func material_polido() -> ShaderMaterial:
 		_polido = material().duplicate()
 		_polido.set_shader_parameter("aspereza", 0.35)
 	return _polido
+
+# Raiz de parede, moldura e cabo de teia: o mesmo material, mas em 3ª pessoa o que fica entre a lente e quem joga não se desenha. O bloco já faz isso sozinho: a face de trás dele não aparece.
+# O CameraRig diz a que distância da lente ela está. Só serve pra malha de Molde.malha_que_some, que leva o meio de cada triângulo.
+static func material_que_some() -> ShaderMaterial:
+	if _que_some == null:
+		_que_some = material().duplicate()
+	return _que_some
 
 # Bicho de pele inteira (Esqueleto): o que acende nele é o mesmo desenho.
 static func material_vivo() -> ShaderMaterial:
