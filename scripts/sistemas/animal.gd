@@ -28,6 +28,8 @@ const SOLTO_S := 4.0     # saiu da teia: por este tempo ela não pega de novo
 const EMBAIXO := 7.5     # m: já está no pé de quem subiu, ou rodeando
 const JEITOS := {Atencao.Fase.DESCONFIA: "alerta", Atencao.Fase.ENCARA: "ameaca", Atencao.Fase.BRAVO: "", Atencao.Fase.PROCURA: "procura"}
 const VIVOS := ["lobo", "javali", "cervo", "coelho"]  # os de pele inteira: ver `_corpo_de`. Os outros são de peças, e cada classe monta as suas
+const BOIANDO := 2.4         # m/s de quem caiu na água, indo pra beira
+const MARGEM := 12           # m em que procura ela
 const POSE_PERTO := 17.0     # m da câmera em que a pose é feita todo quadro; daí em diante, um em cada dois
 const POSE_CALMO := 5.0    # parado e em paz, já daqui um em cada dois: só respira e mexe a orelha
 const POSE_LONGE := 32.0     # e daqui, um em cada três
@@ -180,6 +182,9 @@ var atencao: Atencao     # null em quem só foge
 var _avanca := false     # é a vez dele de bater
 var _dispara := 0.0
 var _alvejado := 0.0
+var _beira := Vector3.ZERO  # pra que lado é a terra, de quem caiu na água
+var _beira_em := 0.0
+var _boiando := false
 var _tentando := 0.0     # s sem conseguir chegar em quem atira nele
 var _some := 0.0         # s que ainda corre pra longe
 var _nao_chega := 0.0    # s que ainda lembra que lá não dá pra ir
@@ -696,6 +701,9 @@ func _longe_de(p: Vector3) -> Vector3:
 # Bateu em parede, água ou beirada do mapa: contorna por um tempinho.
 func _desviar(quer: Vector3, dt: float) -> Vector3:
 	_desvio -= dt
+	_boiando = caiu_na_agua() or _boiando and not corpo.no_chao   # no pulo pra fora ainda não está em terra
+	if _boiando:
+		return _ir_pra_beira(dt)
 	if quer == Vector3.ZERO:
 		return quer
 	if _desvio > 0:
@@ -706,6 +714,31 @@ func _desviar(quer: Vector3, dt: float) -> Vector3:
 		if not _molha(corpo.position + dir * dt) and not _molha(corpo.position + dir * dt * 1.5 + dir.normalized() * 0.5):
 			return dir
 	return Vector3.ZERO
+
+# Bicho de terra não entra na água sozinho, mas pancada empurra. É água de verdade nos pés: caverna embaixo de lago não conta, nem quem mora em dungeon.
+func caiu_na_agua() -> bool:
+	if cerca.has_volume() or not _molha(corpo.position):
+		return false
+	var pe := Vector3i((corpo.position + Vector3.UP * 0.1).floor())
+	return corpo.mundo.agua(pe) > 0 or corpo.mundo.agua(pe + Vector3i.DOWN) > 0
+
+# Boia e vai pra beira mais perto: em volta dele tudo é água, e desviar não sairia do lugar.
+func _ir_pra_beira(dt: float) -> Vector3:
+	corpo.pular()
+	_beira_em -= dt
+	if _beira == Vector3.ZERO or _beira_em <= 0.0:
+		_beira_em = 0.5
+		_beira = _achar_a_beira()
+	return _beira * BOIANDO
+
+func _achar_a_beira() -> Vector3:
+	for r in range(1, MARGEM + 1):
+		for k in 12:
+			var pra := Vector3.FORWARD.rotated(Vector3.UP, k * TAU / 12.0)
+			var p := corpo.position + pra * r
+			if not _molha(p) and absf(corpo.mundo.altura(floori(p.x), floori(p.z)) - corpo.position.y) < 3.0:
+				return pra
+	return _ate(casa).normalized() if casa != Vector3.INF else Vector3.ZERO
 
 func _molha(p: Vector3) -> bool:
 	var c := Vector3i(floori(p.x), Mundo.NIVEL_AGUA, floori(p.z))

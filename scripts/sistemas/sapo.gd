@@ -49,6 +49,10 @@ func na_agua() -> bool:
 func repara() -> float:
 	return 0.7 if jeito == "boia" else 1.0
 
+# Ele sabe nadar.
+func caiu_na_agua() -> bool:
+	return false
+
 func _molha(p: Vector3) -> bool:
 	return not Mundo.dentro(Vector3i(p.floor())) or corpo.mundo.mar_aberto(p)
 

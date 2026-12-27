@@ -758,6 +758,9 @@ Borboleta de dia e vagalume de noite: só desenho, um MultiMesh por espécie, fo
     func perto(quem: Jogador) -> NaMao      # o que a mão alcança, ou null; a Interacao pergunta por último. Com bicho bravo por perto, sempre null
 Pegar emite `pegou:borboleta` ou `pegou:vagalume`. Modelo parado feito à mão sai de `referencia/modelos/solto.py`.
 
+## Bicho que cai na água (`Animal`; `tests/test_bicho_na_agua.gd` segura)
+Bicho de terra não entra na água sozinho (`_molha`). Empurrado, `caiu_na_agua()` é verdade, e `_desviar` boia ele até a beira, até pisar em terra. Quem sabe nadar devolve `false`, como o Sapo; quem tem `cerca` fica como estava.
+
 ## Mimico (`sistemas/mimico.gd`, extends Animal), CorpoDeMimico e BausFalsos (`sistemas/baus_falsos.gd`, em `Tocas.falsos`); `tests/test_mimico.gd` segura
 Fechado, é `disfarcado()`, não repara em ninguém e não sai do lugar; a `Interacao` recebe a `isca` dele no lugar do bicho. `acordar(quem)` abre ele e já começa a dentada. `virar_pra(giro)` encosta ele na parede, como baú. O modelo sai do GLB do baú (`referencia/modelos/mimico.py`): mudou o baú, rode de novo.
 
