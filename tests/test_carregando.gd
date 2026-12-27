@@ -129,3 +129,14 @@ func test_segura_o_que_se_aperta() -> bool:
 	certo.append(not tela.is_input_handled())
 	_fechar(c)
 	return not certo.has(false)
+
+# Quadro de meio segundo conta meio segundo: o tempo que o motor diz é cortado, e a frase ficava parada.
+func test_quadro_comprido_conta_inteiro() -> bool:
+	var c := _abrir()
+	c._process(0.0)
+	var antes := c._ha
+	OS.delay_msec(500)
+	c._process(0.13)
+	var certo := c._ha - antes >= 0.5
+	_fechar(c)
+	return certo
