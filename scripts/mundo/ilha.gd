@@ -407,6 +407,7 @@ func _enfeitar() -> void:
 		_lapidar()
 		_estender_ponte()
 		AldeiaDoParedao.erguer(self)
+		SegredosDoCanion.por(self)
 		mirante = Vector3(origem.x, 0, origem.y) + Vector3(pra_local(Canion.ALTA.x, Canion.ALTA.y).x + 0.5, NIVEL + Canion.ALTA_H + 1.0, pra_local(Canion.ALTA.x, Canion.ALTA.y).y + 0.5)
 
 # O que uma coluna de terra não faz sozinha: o furo do arco, com o céu do outro lado, e o chapéu das pedras finas.
