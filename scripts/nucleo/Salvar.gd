@@ -33,6 +33,8 @@ func _notification(o_que: int) -> void:
 
 func salvar() -> Error:
 	_desde_o_ultimo = 0.0
+	if Carregando.atual != null:  # a partida ainda está pela metade: não pode entrar por cima da boa
+		return ERR_BUSY
 	if _bloqueado:
 		Eventos.aviso.emit("Save de outra versão: não vou sobrescrever")
 		return ERR_UNAUTHORIZED
