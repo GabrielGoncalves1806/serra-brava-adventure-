@@ -227,3 +227,15 @@ Fazer:
 - Vale também pra `aranhinha` e pra que espera no teto da dungeon.
 Pronto quando: os testes passam, com os da luta e da tocaia sem mudança.
 Não fazer: mudar caixa, alcance, dano, tempo de aviso, marca no chão, som ou comportamento.
+
+## H20 O sapo gigante de corpo inteiro
+O do pântano vira uma pele só: o bocão, o olho amarelo e o nenúfar com a flor continuam, e agora ele pula de verdade.
+Ler: CONTRATOS §Sapo, §Esqueleto, §CorpoVivo e Bipede.
+Teste: `tests/test_corpo_de_sapo.gd`, `tests/test_sapo.gd`, `tests/test_tocaias.gd`, `tests/test_teia_nos_corpos.gd`, `tests/test_bicho_na_agua.gd`
+Pode mexer: `assets/modelos/sapo.glb`, `assets/modelos/sapo.glb.import`, `assets/modelos/aranha.glb`, `referencia/modelos/aranha.py`, `referencia/modelos/sapo.json`, `referencia/modelos/sapo.py`, `scripts/sistemas/corpo_de_sapo.gd`, `scripts/sistemas/pose_de_sapo.gd`, `scripts/sistemas/sapo.gd`, `scripts/sistemas/animal.gd`, `tools/icones_da_arvore.gd`, `docs/CONTRATOS.md`
+Fazer:
+- No pulo a perna de trás estica inteira e se recolhe, as mãos chegam primeiro, e a barriga amassa na queda. Nadando, dá pernada; boiando, só o olho de fora.
+- O papo enche pra baixo e pra frente, coaxando ou encarando; o nenúfar atrasa e balança; ele pisca, e engole de olho fechado.
+- A língua sai de dentro da boca, onde quer que ela esteja. Vencido, vira de barriga pra cima.
+Pronto quando: os testes passam, com os da luta e da tocaia sem mudança.
+Não fazer: mudar caixa, alcance, dano, tempo de aviso, marca no chão, som, a língua ou comportamento.
