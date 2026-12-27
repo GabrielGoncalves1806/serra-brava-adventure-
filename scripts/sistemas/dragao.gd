@@ -152,18 +152,31 @@ func _queimar() -> void:
 	if _parou_em < INF:
 		return
 	var de := ataque._de
-	var perto: ColunaDeGelo = null
-	for c: ColunaDeGelo in ColunaDeGelo.de_pe(corpo.mundo):
-		var falta := (c.meio() - de) * Vector3(1, 0, 1)
-		var frente := falta.dot(ataque.rumo)
-		var ate := alcance_do_fogo() + (float(ataque.golpe["raio"]) if golpe_atual == "cospe" and ataque.p >= Ataque.CAI else 0.0)
-		if frente > 0 and frente - GROSSO < ate and (falta - ataque.rumo * frente).length() < float(ataque.golpe["largura"]) / 2.0 + GROSSO:
-			if perto == null or frente < (perto.meio() - de).dot(ataque.rumo):
-				perto = c
+	var perto := _coluna_no_caminho(de, alcance_do_fogo() + (float(ataque.golpe["raio"]) if golpe_atual == "cospe" and ataque.p >= Ataque.CAI else 0.0))
 	if perto != null:
 		_parou_em = (perto.meio() - de).dot(ataque.rumo) - GROSSO
 		ataque.golpe["alcance"] = minf(ataque.golpe["alcance"], _parou_em)  # quem está atrás dela não se queima, nem depois que ela some
 		perto.derreter(self)
+
+# A primeira coluna de pé na faixa, até tantos m dele; null = caminho livre.
+func _coluna_no_caminho(de: Vector3, ate: float) -> ColunaDeGelo:
+	var perto: ColunaDeGelo = null
+	for c: ColunaDeGelo in ColunaDeGelo.de_pe(corpo.mundo):
+		var falta := (c.meio() - de) * Vector3(1, 0, 1)
+		var frente := falta.dot(ataque.rumo)
+		if frente > 0 and frente - GROSSO < ate and (falta - ataque.rumo * frente).length() < float(ataque.golpe["largura"]) / 2.0 + GROSSO:
+			if perto == null or frente < (perto.meio() - de).dot(ataque.rumo):
+				perto = c
+	return perto
+
+# Até onde a faixa do sopro se pinta, já no aviso: atrás da coluna é seguro, e o chão tem que dizer isso.
+func faixa_ate() -> float:
+	if _parou_em < INF:
+		return _parou_em
+	var de := ataque._de if ataque.fase == Ataque.Fase.BATE else corpo.position
+	var longe := float(dados()["golpes"]["sopro"]["alcance"])
+	var c := _coluna_no_caminho(de, longe)
+	return longe if c == null else (c.meio() - de).dot(ataque.rumo) - GROSSO
 
 # O teto caiu em cima dele: estatelado, com a escama do peito rachada. Só aí ele apanha.
 func soterrar() -> void:
@@ -292,6 +305,8 @@ func _animar(dt: float) -> void:
 	_chao.passar(ataque)
 	if golpe_atual in ["cospe", "pouso"] and ataque.armado():
 		_chao.andar(_embaixo(), ataque.golpe["longe"])
+	elif golpe_atual == "sopro" and ataque.armado():
+		_chao.ate(faixa_ate())
 	_chao.visible = _chao.visible and golpe_atual != "soterrado"
 	var cospe := golpe_atual in ["sopro", "cospe"] and ataque.fase == Ataque.Fase.BATE
 	_fogo.passar(cospe, _corpo.boca(), _embaixo(), ataque.rumo, alcance_do_fogo() if cospe else 0.0, dt, _parou_em < INF and golpe_atual == "sopro", golpe_atual == "cospe", float(ataque.golpe.get("raio", 2.0)))

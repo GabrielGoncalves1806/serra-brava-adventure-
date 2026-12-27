@@ -34,6 +34,10 @@ func comecar(dono: Animal, pe := dono.corpo.position) -> void:
 func cair_a(longe: float) -> void:
 	_tinta.set_shader_parameter("longe", longe)
 
+# A faixa para antes do fim: alguma coisa segura o golpe.
+func ate(m: float) -> void:
+	_tinta.set_shader_parameter("raio", m)
+
 # E este sai do lugar com quem voa. O forro é o do começo: chame com `longe` até onde a marca pode ir.
 func andar(de: Vector3, longe: float) -> void:
 	_tinta.set_shader_parameter("de", de)
