@@ -66,8 +66,8 @@ Fazer:
 Pronto quando: o teste passa, a trilha continua livre, e na Leve o verde inteiro fica abaixo de 30 mil triângulos.
 Não fazer: água de verdade, planta que se colhe.
 
-## T6 O slime rei longe da ravina
-Os dois procuram o mesmo chão liso do campo: em mundo novo, uma ilha em vinte punha o slime rei na beira dela.
+## T6 Mini chefe longe da ravina
+Os dois procuram o mesmo chão liso: em mundo novo, uma ilha em vinte punha o slime rei na beira dela, e outra, o cavaleiro.
 Ler: CONTRATOS §Ravina e Ravinas.
 Teste: `tests/test_reduto_e_ravina.gd`
 Pode mexer: `scripts/sistemas/redutos.gd`
@@ -75,3 +75,15 @@ Fazer:
 - Quem escolhe o canto de um mini chefe pula o que fica perto de uma ravina, como já pula boca de caverna, ruína, dungeon e o covil.
 Pronto quando: o teste passa. Partida antiga não tem ravina na ilha de casa, e nela o canto dele não muda.
 Não fazer: mudar o lugar da ravina.
+
+## T7 No celular a bica cai em riscos
+Com a água nova, na Leve, a bica virou uma fita lisa com borrões quase parados. No PC ela ficou boa.
+Ler: CONTRATOS §Ravina e Ravinas.
+Teste: `tests/test_bica_da_ravina.gd`
+Pode mexer: `scripts/sistemas/bica_da_ravina.gd`, `scripts/mundo/bica_leve.gdshader`, `scripts/mundo/bica_leve.gdshader.uid`, `docs/CONTRATOS.md`
+Fazer:
+- Na pintura de celular, um desenho só da queda: riscos finos, claros e escuros, cada coluna na sua pressa, sempre pra baixo, e espuma no pé. Sem textura e sem transparência.
+- Trocou a qualidade no meio do jogo, ela troca junto. No PC segue o material da água.
+- A poça só cobre chão: não passa da beira do degrau, nem entra na pedra do lado. Cavaram ali em volta, ela se refaz.
+Pronto quando: o teste passa, e em foto se vê água caindo nos dois modos.
+Não fazer: mexer no desenho da água do jogo.
