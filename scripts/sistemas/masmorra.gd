@@ -14,6 +14,7 @@ var caixa: AABB             # tudo, com a casca e a escada
 var estado: EstadoDaMasmorra
 var vivas: SalasVivas       # o que tem dentro; null enquanto a ilha dela não chega
 var _mundo: Mundo
+var _falta: Array[Callable] = []  # os passos que faltam pra ela ficar inteira: ver assentar
 var _miolos: Array[AABB] = []
 var _furo := 0             # 0 = falta olhar, 1 = inteira, 2 = furada: ver furada
 var _faixas: Array = []     # na planta livre, o ar de cada sala em caixas: ver ChaoDaSala
@@ -81,7 +82,8 @@ static func obra(da: Planta, lugar: Dictionary, terra: Object) -> Dictionary:
 	return {"blocos": blocos, "pecas": lista, "limpas": limpas}
 
 # Põe a pedra dela no mundo, como se a ilha tivesse nascido assim. pronta = as peças de quem já veio com a pedra posta: ver Berco.construir.
-func assentar(pronta: Array[Dictionary] = []) -> void:
+# aos_poucos = o que tem dentro fica pra depois, com quem chamar `passar` ou `terminar`.
+func assentar(pronta: Array[Dictionary] = [], aos_poucos := false) -> void:
 	pecas = pronta
 	if pecas.is_empty():
 		var feita := obra(planta, {"canto": canto, "giro": giro, "desce": desce}, _mundo)
@@ -90,10 +92,26 @@ func assentar(pronta: Array[Dictionary] = []) -> void:
 		pecas = feita["pecas"]
 	vivas = SalasVivas.new()
 	vivas.montar(self, _mundo)
+	_falta = vivas.limpar()
+	if not aos_poucos:
+		terminar()
 	if not Eventos.bloco_mudou.is_connected(_ao_mudar):
 		Eventos.bloco_mudou.connect(_ao_mudar)
 		_mundo.recarregado.connect(func() -> void: _furo = 0)
 	add_child(vivas)
+
+func montando() -> bool:
+	return not _falta.is_empty()
+
+# Mais um passo.
+func passar() -> void:
+	(_falta.pop_front() as Callable).call()
+	if _falta.is_empty():
+		vivas.set_physics_process(true)
+
+func terminar() -> void:
+	while montando():
+		passar()
 
 func _ao_mudar(p: Vector3i) -> void:
 	if dela(p):
@@ -213,6 +231,7 @@ func salvar() -> Dictionary:
 
 func carregar(d: Dictionary) -> void:
 	estado.carregar(d)
+	terminar()
 	if vivas != null:
 		vivas.refazer()
 

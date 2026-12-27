@@ -2,25 +2,23 @@ extends RefCounted
 class_name RecheioDaMata
 # O que só a árvore oca tem: a raiz que forra cada sala e a moldura de cada vão. O resto dos móveis o Recheio põe, letra por letra, como em qualquer dungeon.
 
-# As molduras já; o forro de cada sala, quando alguém chega perto dela: ver forrar.
-static func por(vivas: SalasVivas) -> void:
+# As duas molduras do vão k já; o forro de cada sala, quando alguém chega perto dela: ver forrar.
+static func moldura(vivas: SalasVivas, k: int) -> void:
 	var d := vivas.masmorra
-	for v in d.planta.portas:
-		var tem: Vector2i = Alvenaria.VAO.get(v.liga, Alvenaria.VAO_COMUM)
-		var de_lado := Lote.girar(Vector3i(v.lado.x, 0, v.lado.y), d.giro)
-		for fora: int in [-1, 1]:
-			var m := MeshInstance3D.new()
-			m.mesh = Mata.arco(tem.x * 2 + 1, tem.y)
-			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			m.rotation.y = atan2(de_lado.x * fora, de_lado.z * fora)
-			m.position = Vector3(d.no_mundo(v.onde)) + Vector3(0.5, 0, 0.5) + Vector3(de_lado) * 1.35 * fora
-			_soltar(vivas, m)
+	var v := d.planta.portas[k]
+	var tem: Vector2i = Alvenaria.VAO.get(v.liga, Alvenaria.VAO_COMUM)
+	var de_lado := Lote.girar(Vector3i(v.lado.x, 0, v.lado.y), d.giro)
+	for fora: int in [-1, 1]:
+		var m := MeshInstance3D.new()
+		m.mesh = Mata.arco(tem.x * 2 + 1, tem.y)
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		m.rotation.y = atan2(de_lado.x * fora, de_lado.z * fora)
+		m.position = Vector3(d.no_mundo(v.onde)) + Vector3(0.5, 0, 0.5) + Vector3(de_lado) * 1.35 * fora
+		_soltar(vivas, m)
 
-# Com todo móvel no lugar: a teia de cada vão que ainda tem, o fio do casulo até o nó dele, e as duas pontas do atalho.
+# Com todo móvel no lugar, e a árvore de cima também: a teia de cada vão que ainda tem, o fio do casulo até o nó dele, e as duas pontas do atalho.
 static func ligar(vivas: SalasVivas) -> void:
 	var d := vivas.masmorra
-	if d.planta.caracol:
-		EntradaDaArvore.fincar_em(vivas)
 	for k in d.planta.portas.size():
 		if d.planta.portas[k].tapa == "teia" and not d.estado.ligadas.has(TeiaDoVao.chave(k)) and d.estado.vitorias == 0:
 			var t := TeiaDoVao.new()

@@ -2,9 +2,9 @@ extends RefCounted
 class_name RecheioDaGeleira
 # O que só a geleira tem: a boca de gelo lá em cima, e as paredes finas de gelo que fecham vãos. O resto dos móveis o Recheio põe, letra por letra, como em qualquer dungeon.
 
+# Com todo móvel no lugar, e a boca lá de cima também.
 static func ligar(vivas: SalasVivas) -> void:
 	var d := vivas.masmorra
-	EntradaDaGeleira.fincar_em(vivas)
 	for k in d.planta.portas.size():
 		if d.planta.portas[k].tapa == "gelo" and not d.estado.ligadas.has(GeloDoVao.chave(k)) and d.estado.vitorias == 0:
 			var g := GeloDoVao.new()

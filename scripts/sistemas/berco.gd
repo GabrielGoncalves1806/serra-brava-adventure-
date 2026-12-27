@@ -71,6 +71,8 @@ static func construir(ilha: Ilha, p: Dictionary) -> void:
 	Ravinas.construir(ilha, terra, p)
 
 static func _erguer(ilha: Ilha, terra: TerraDeIlha, planta: Planta, lugar: Dictionary) -> void:
+	if planta.caracol:
+		Copa.adiantar()
 	var feita := Masmorra.obra(planta, lugar, terra)
 	var abertas := terra.assentar(feita["blocos"])
 	abertas.append_array(feita["limpas"])

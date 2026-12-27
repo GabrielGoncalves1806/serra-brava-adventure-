@@ -16,44 +16,69 @@ const PORTA_ALTA := 4.7
 const FORA := [[6.5, -0.8], [6.2, 1.4], [6.0, 4.7], [5.7, 8.0], [4.7, 11.0], [3.3, 13.4], [1.6, 15.2], [0.0, 15.8]]
 const DENTRO := [[5.15, -0.8], [5.05, 1.4], [4.85, 4.7], [4.4, 8.0], [3.2, 11.0], [1.3, 13.0], [0.0, 13.6]]
 
+static var _contas: Dictionary = {}  # longe -> [o desenho, o que acende nele]; [] = já virou malha
+static var _trava := Mutex.new()
+
 # longe = a versão de quem está a mais de uns 70 m: as mesmas formas, com menos faces.
 static func arvore(longe := false) -> ArrayMesh:
 	return Mata._guardada("árvore oca %s" % longe, func() -> ArrayMesh:
-		var m := Molde.new()
-		var aceso := Molde.new()
-		_casca(m, FORA, false)
-		_casca(m, DENTRO, true)
-		_batente(m)
-		for i in VEIAS:
-			_veia(m, i, longe)
-		for c: Array in [[-0.42, 5.0, 0.3, 9.6, 0.74], [0.45, 5.2, -0.26, 10.4, 0.7], [-0.3, 7.6, 0.34, 12.6, 0.62], [0.12, 6.3, -0.4, 13.0, 0.5]]:  # as que se trançam em cima da porta
-			var linha := PackedVector3Array()
-			var grossa := PackedFloat32Array()
-			for k in 7:
-				var t := k / 6.0
-				var alto: float = lerpf(c[1], c[3], t)
-				var a: float = lerpf(c[0], c[2], smoothstep(0.0, 1.0, t))
-				linha.append(Vector3(sin(a), 0, cos(a)) * (6.75 - 0.22 * maxf(0.0, alto - 6.5)) + Vector3.UP * alto)
-				grossa.append(c[4] * (0.35 + 0.65 * sin(PI * clampf(t * 0.9 + 0.05, 0.0, 1.0))))
-			Torno.tubo(m, linha, grossa, 6, [CASCA.darkened(0.05), CASCA], 0.15)
-		for b in GALHOS:
-			_galhinhos(m, b, longe)
-		for q: Array in [[Vector3(0, 19.4, 0), 4.6], [Vector3(2.6, 22.2, -1.4), 3.6], [Vector3(-2.2, 23.0, 0.8), 3.0], [Vector3(0.4, 25.6, -0.4), 2.1]]:
-			_tufo(m, q[0], q[1], int(q[1] * 10.0), longe)
-		for lado: float in [-1.0, 1.0]:
-			_oco(m, aceso, 0.36 * lado, 8.5 - 0.35 * lado, 1.02 - 0.16 * lado)
-		_no(m, 1.9, 5.6, 0.7)
-		_no(m, -1.5, 9.6, 0.55)
-		_no(m, 2.9, 3.4, 0.8)
-		if not longe:
-			for c: Array in [[Vector3(2.4, 0, 9.9), 0.9], [Vector3(-2.3, 0, 10.6), 0.65], [Vector3(-2.9, 0, 9.8), 1.1], [Vector3(2.2, 0.0, -4.5), 1.3], [Vector3(-3.4, 0.0, -3.5), 1.0]]:
-				_cogumelo(m, aceso, c[0], c[1])
-			_teia_na_porta(m)
-		_teia(m, _galho(0)[2] * 0.5 + _galho(1)[2] * 0.5 + Vector3.DOWN * 1.2, 4.3, 0.45, longe)
-		_teia(m, _galho(3)[2] * 0.5 + _galho(4)[2] * 0.5 + Vector3.DOWN * 0.6, 3.4, 3.3, longe)
-		for c: Array in [[0, 0.72, 5.2, 0.62], [1, 0.9, 3.4, 0.45], [2, 0.62, 6.6, 0.7], [4, 0.85, 4.4, 0.55], [5, 0.7, 7.4, 0.5], [6, 0.95, 3.0, 0.4]]:
-			_pendurado(m, _galho(c[0])[1].lerp(_galho(c[0])[2], c[1]), c[2], c[3])
-		return Ferragem._com_brilho(m, aceso))
+		_trava.lock()
+		var feita: Array = _contas.get(longe, [])
+		_contas[longe] = []  # já é malha: ninguém precisa da conta de novo
+		_trava.unlock()
+		if feita.is_empty():
+			feita = _conta(longe)
+		return Ferragem._com_brilho(feita[0], feita[1]))
+
+# A conta dos dois troncos, que num celular leva um quarto de segundo. Só a conta: serve fora da linha principal.
+static func adiantar() -> void:
+	for longe: bool in [false, true]:
+		_trava.lock()
+		var tem := _contas.has(longe)
+		_trava.unlock()
+		if tem:
+			continue
+		var feita := _conta(longe)
+		_trava.lock()
+		_contas[longe] = feita
+		_trava.unlock()
+
+static func _conta(longe: bool) -> Array:
+	var m := Molde.new()
+	var aceso := Molde.new()
+	_casca(m, FORA, false)
+	_casca(m, DENTRO, true)
+	_batente(m)
+	for i in VEIAS:
+		_veia(m, i, longe)
+	for c: Array in [[-0.42, 5.0, 0.3, 9.6, 0.74], [0.45, 5.2, -0.26, 10.4, 0.7], [-0.3, 7.6, 0.34, 12.6, 0.62], [0.12, 6.3, -0.4, 13.0, 0.5]]:  # as que se trançam em cima da porta
+		var linha := PackedVector3Array()
+		var grossa := PackedFloat32Array()
+		for k in 7:
+			var t := k / 6.0
+			var alto: float = lerpf(c[1], c[3], t)
+			var a: float = lerpf(c[0], c[2], smoothstep(0.0, 1.0, t))
+			linha.append(Vector3(sin(a), 0, cos(a)) * (6.75 - 0.22 * maxf(0.0, alto - 6.5)) + Vector3.UP * alto)
+			grossa.append(c[4] * (0.35 + 0.65 * sin(PI * clampf(t * 0.9 + 0.05, 0.0, 1.0))))
+		Torno.tubo(m, linha, grossa, 6, [CASCA.darkened(0.05), CASCA], 0.15)
+	for b in GALHOS:
+		_galhinhos(m, b, longe)
+	for q: Array in [[Vector3(0, 19.4, 0), 4.6], [Vector3(2.6, 22.2, -1.4), 3.6], [Vector3(-2.2, 23.0, 0.8), 3.0], [Vector3(0.4, 25.6, -0.4), 2.1]]:
+		_tufo(m, q[0], q[1], int(q[1] * 10.0), longe)
+	for lado: float in [-1.0, 1.0]:
+		_oco(m, aceso, 0.36 * lado, 8.5 - 0.35 * lado, 1.02 - 0.16 * lado)
+	_no(m, 1.9, 5.6, 0.7)
+	_no(m, -1.5, 9.6, 0.55)
+	_no(m, 2.9, 3.4, 0.8)
+	if not longe:
+		for c: Array in [[Vector3(2.4, 0, 9.9), 0.9], [Vector3(-2.3, 0, 10.6), 0.65], [Vector3(-2.9, 0, 9.8), 1.1], [Vector3(2.2, 0.0, -4.5), 1.3], [Vector3(-3.4, 0.0, -3.5), 1.0]]:
+			_cogumelo(m, aceso, c[0], c[1])
+		_teia_na_porta(m)
+	_teia(m, _galho(0)[2] * 0.5 + _galho(1)[2] * 0.5 + Vector3.DOWN * 1.2, 4.3, 0.45, longe)
+	_teia(m, _galho(3)[2] * 0.5 + _galho(4)[2] * 0.5 + Vector3.DOWN * 0.6, 3.4, 3.3, longe)
+	for c: Array in [[0, 0.72, 5.2, 0.62], [1, 0.9, 3.4, 0.45], [2, 0.62, 6.6, 0.7], [4, 0.85, 4.4, 0.55], [5, 0.7, 7.4, 0.5], [6, 0.95, 3.0, 0.4]]:
+		_pendurado(m, _galho(c[0])[1].lerp(_galho(c[0])[2], c[1]), c[2], c[3])
+	return [m, aceso]
 
 static func _acaso(i: int, qual := 0) -> float:
 	return Mata.acaso(Vector3(i * 1.7, qual * 3.1, i * 0.37), qual)

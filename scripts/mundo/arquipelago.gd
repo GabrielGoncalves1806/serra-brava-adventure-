@@ -138,15 +138,15 @@ func _reconhecer() -> void:
 			_reconhecendo[info["id"]] = {"ilha": ilha, "tarefa": WorkerThreadPool.add_task(_levantar.bind(ilha, Salvar.do_jogo, pedido))}
 			return
 
-# Agora, custe o que custar.
+# Agora, custe o que custar: com as dungeons dela inteiras.
 func garantir(id: String) -> void:
-	if prontas.has(id):
-		return
-	for info in Ilhas.lista(_semente):
+	for info in Ilhas.lista(_semente) if not prontas.has(id) else []:
 		if info["id"] == id:
 			_comecar(info)
 	if _fazendo.has(id):
 		_colher(id)
+	if Jogo.masmorras != null and prontas.has(id):
+		Jogo.masmorras.terminar(id)
 
 # A ilha em que p está, se não é a de casa.
 func garantir_em(p: Vector3) -> void:

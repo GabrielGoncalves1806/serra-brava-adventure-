@@ -4,6 +4,7 @@ class_name Masmorras
 # Sem nenhuma, não entra no save: a partida grava igual a antes de elas existirem.
 
 const OUTRAS_PLANTAS := 6
+const POR_QUADRO_MS := 3.0  # montando a que chegou com a ilha; o passo que passa disto fecha o quadro
 
 var lista: Array[Masmorra] = []
 var tentou := {}            # id -> em quantas partidas abertas ela não achou lugar: ver Berco
@@ -12,6 +13,23 @@ var _mundo: Mundo
 func montar(mundo: Mundo) -> void:
 	_mundo = mundo
 	mundo.selo = selado
+	set_process(false)
+
+# As que chegaram com a ilha se montam aqui, um pouco por quadro: de uma vez, o celular parava mais de meio segundo.
+func _process(_dt: float) -> void:
+	var de := Time.get_ticks_usec()
+	for m in lista:
+		while m.montando():
+			m.passar()
+			if Time.get_ticks_usec() - de > POR_QUADRO_MS * 1000.0:
+				return
+	set_process(false)
+
+# As desta ilha inteiras, agora.
+func terminar(ilha: String) -> void:
+	for m in lista:
+		if m.montando() and Ilhas.em(Vector3(m.canto)).get("id", "") == ilha:
+			m.terminar()
 
 # Uma nova, no melhor lugar deste pedaço do mundo. Se a planta não couber, tenta outras. nota: ver Lote.achar. null = não coube em lugar nenhum.
 func nova(id: String, janela: Rect2i, nota: Callable, basta := -INF) -> Masmorra:
@@ -46,11 +64,11 @@ func por(planta: Planta, lugar: Dictionary) -> Masmorra:
 	_mundo.recarregado.emit()
 	return m
 
-func _acrescentar(planta: Planta, lugar: Dictionary, pronta: Array[Dictionary] = []) -> Masmorra:
+func _acrescentar(planta: Planta, lugar: Dictionary, pronta: Array[Dictionary] = [], aos_poucos := false) -> Masmorra:
 	var m := Masmorra.new()
 	m.montar(_mundo, planta, lugar)
 	if not pronta.is_empty() or _tem_terra(m):
-		m.assentar(pronta)
+		m.assentar(pronta, aos_poucos)
 	lista.append(m)
 	add_child(m)
 	add_to_group("persistente")
@@ -133,15 +151,16 @@ func marcar(ilha: Ilha) -> void:
 	for id: String in ilha.sem_lugar:
 		nao_coube(id)
 
-# Chegou uma ilha: as dungeons de lá vão junto. As que o Berco.construir já deixou de pé só ganham o que têm dentro.
+# Chegou uma ilha: as dungeons de lá vão junto. As que o Berco.construir já deixou de pé só ganham o que têm dentro, aos poucos: ver _process.
 func somar(ilha: Ilha) -> void:
 	for feita in ilha.dungeons:
 		_mundo.abrir_colunas(feita["abertas"])
 		var k := lista.find_custom(func(m: Masmorra) -> bool: return m.canto == feita["lugar"]["canto"])
 		if k >= 0:
-			lista[k].assentar(feita["pecas"])
+			lista[k].assentar(feita["pecas"], true)
 		else:
-			_acrescentar(feita["planta"], feita["lugar"], feita["pecas"])
+			_acrescentar(feita["planta"], feita["lugar"], feita["pecas"], true)
+	set_process(true)
 	for id: String in ilha.sem_lugar:
 		nao_coube(id)
 	for m in lista:

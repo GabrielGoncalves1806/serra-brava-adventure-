@@ -8,40 +8,57 @@ const DE_LETRA := {"T": "braseiro", "A": "alavanca", "B": "arca", "L": "altar", 
 const CONTADOS := ["alavanca", "cogumelo"]
 const DE_PERTO := 10.0      # m da casca, embaixo da terra
 
-static func por_tudo(vivas: SalasVivas) -> void:
-	var planta := vivas.masmorra.planta
+# O que falta fazer pra ela ficar inteira, na ordem: cada passo põe uma coisa, e leva poucos ms até num celular.
+static func passos(vivas: SalasVivas) -> Array[Callable]:
+	var d := vivas.masmorra
+	var planta := d.planta
+	var lista: Array[Callable] = []
 	for k in planta.portas.size():
-		var vao := planta.portas[k]
-		var grade := [vao.de, vao.ate].any(func(s: int) -> bool: return vivas.tranca(s) or fecha(vivas.masmorra, s))
-		if grade or vao.liga != Planta.Liga.ABERTA:
-			var p := PortaDeMasmorra.new()
-			p.por(vivas.masmorra, k, grade)
-			fincar(vivas, p)
-			vivas.portas[k] = p
+		lista.append(_por_porta.bind(vivas, k))
 	for k in planta.salas.size():
-		var linha := trilho_de(vivas.masmorra, k)
-		if not linha.is_empty():
-			vivas.add_child(_deitar(vivas, linha, k))
-	if vivas.masmorra.tema() == "mina":
-		EntradaDaMina.fincar_em(vivas)
-	elif vivas.masmorra.tema() == "mata":
-		RecheioDaMata.por(vivas)
+		lista.append(_por_trilho.bind(vivas, k))
+	if d.tema() == "mina":
+		lista.append(EntradaDaMina.fincar_em.bind(vivas))
+	elif d.tema() == "mata":
+		for k in planta.portas.size():
+			lista.append(RecheioDaMata.moldura.bind(vivas, k))
 	var alavancas := {}  # sala -> quantas já pôs, de quem se conta: alavanca e cogumelo
-	for p in vivas.masmorra.pecas:
+	for p in d.pecas:
 		var sala: int = p["sala"]
 		var tipo: String = DE_LETRA.get(p["o_que"], "")
 		if tipo == "" or tipo == "arca" and planta.salas[sala].bau < 0 and not (sala == Planta.CHEFE and vivas.estado.vitorias > 0):
 			continue
-		var movel := _novo(tipo)
-		if tipo == "altar":
-			vivas.altar = movel
-		por(vivas, tipo, p["onde"], sala, alavancas.get(sala, 0) if tipo in CONTADOS else 0, movel)
+		lista.append(_por_peca.bind(vivas, tipo, p["onde"], sala, alavancas.get(sala, 0) if tipo in CONTADOS else 0))
 		if tipo in CONTADOS:
 			alavancas[sala] = alavancas.get(sala, 0) + 1
-	if vivas.masmorra.tema() == "mata":
-		RecheioDaMata.ligar(vivas)
-	elif vivas.masmorra.tema() == "gelada":
-		RecheioDaGeleira.ligar(vivas)
+	if d.tema() == "mata":
+		if planta.caracol:
+			lista.append(EntradaDaArvore.fincar_em.bind(vivas))
+		lista.append(RecheioDaMata.ligar.bind(vivas))
+	elif d.tema() == "gelada":
+		lista.append(EntradaDaGeleira.fincar_em.bind(vivas))
+		lista.append(RecheioDaGeleira.ligar.bind(vivas))
+	return lista
+
+static func _por_porta(vivas: SalasVivas, k: int) -> void:
+	var vao := vivas.masmorra.planta.portas[k]
+	var grade := [vao.de, vao.ate].any(func(s: int) -> bool: return vivas.tranca(s) or fecha(vivas.masmorra, s))
+	if grade or vao.liga != Planta.Liga.ABERTA:
+		var p := PortaDeMasmorra.new()
+		p.por(vivas.masmorra, k, grade)
+		fincar(vivas, p)
+		vivas.portas[k] = p
+
+static func _por_trilho(vivas: SalasVivas, k: int) -> void:
+	var linha := trilho_de(vivas.masmorra, k)
+	if not linha.is_empty():
+		vivas.add_child(_deitar(vivas, linha, k))
+
+static func _por_peca(vivas: SalasVivas, tipo: String, celula: Vector3i, sala: int, numero: int) -> void:
+	var movel := _novo(tipo)
+	if tipo == "altar":
+		vivas.altar = movel
+	por(vivas, tipo, celula, sala, numero, movel)
 
 static func _novo(tipo: String) -> MovelDeMasmorra:
 	match tipo:

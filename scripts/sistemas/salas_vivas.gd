@@ -29,10 +29,18 @@ func montar(da: Masmorra, mundo: Mundo) -> void:
 	masmorra = da
 	estado = da.estado
 	_mundo = mundo
-	refazer()
+
+# Pela metade, ela ainda não anda: quem liga é o Masmorra.passar.
+func _ready() -> void:
+	set_physics_process(not masmorra.montando())
 
 # Tudo de novo, como o estado diz.
 func refazer() -> void:
+	for passo in limpar():
+		passo.call()
+
+# Tira o que tem, e devolve os passos que põem tudo de volta: ver Masmorra.passar.
+func limpar() -> Array[Callable]:
 	for v in salas:
 		Moradores.esvaziar(v)
 	for no: ObjetoMundo in moveis + portas.values():
@@ -46,7 +54,12 @@ func refazer() -> void:
 	_forradas.clear()
 	for k in masmorra.planta.salas.size():
 		salas.append(Viva.new())
-	Recheio.por_tudo(self)
+	var passos := Recheio.passos(self)
+	passos.append(_acabar)
+	return passos
+
+# As chaves, o fogo e as runas, com tudo no lugar.
+func _acabar() -> void:
 	_a_vista = true
 	for k in salas.size():
 		_mostrar_chave(k)
