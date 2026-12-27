@@ -683,6 +683,9 @@ O corpo não tem perna: quatro ossos empilhados (`gel_0` a `gel_3`) e a cara, po
     func tranco(quanto: float); func levar(de: Vector3, forca: float)   # um empurrão na mola da altura; e o de uma pancada, contada do corpo dele
     var pulo: float; var enfeite: String                                # o pulo de andar; `broto`, `flor` ou `cogumelo` na cabeça
 
+## Raposa (`sistemas/raposa.gd`) e Cabra (`sistemas/cabra.gd`), extends Animal, com CorpoDeRaposa e CorpoDeCabra (Quadrupede); `tests/test_raposa.gd` e `tests/test_cabra.gd` seguram
+Quem faz as duas nascerem são as Visitas. A raposa só olha o que está em `Jogo.drops`: `serve(d)` diz se vale a pena, `na_boca` é o que ela leva, e `largar()` devolve ao chão. A cabra joga quem levou por `Pessoa.arrastar`.
+
 ## SlimeRei (`sistemas/slime_rei.gd`, extends Slime), CorpoDoSlimeRei e QuedaDoSlimeRei; `tests/test_slime_rei.gd` segura
 Os números da luta moram na linha `slime_rei` de `ESPECIES`, como os do ogro. `tamanho` é [vencido, inteiro]: a escala, a `caixa()` e a largura dele seguem a vida. `pula` = [menos, mais] m que o golpe alcança: o `longe` segue quem ele mira até a mira travar. `so_dele` sai na primeira vitória, e com a chance `depois` nas outras.
 `Mola` (`sistemas/mola.gd`) é o que o `trampolim` faz: quem está no chão em cima dele sobe a `SOBE` m/s, ou mais, se veio caindo.

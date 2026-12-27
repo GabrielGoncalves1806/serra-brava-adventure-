@@ -17,11 +17,11 @@ const NOVAS := ["canion"]  # chegaram com gente já jogando: em partida antiga s
 # Quem mora em cada ilha. Bicho manso: por bioma, como em Fauna.SORTEIO (sem o bioma, vale o de lá). lobo = quantos andam juntos de dia; 0 = não tem.
 # Inimigo novo: uma linha em cada ilha em que ele mora, e quem faz ele nascer pergunta Ilhas.mora("nome", onde).
 const MORAM := {
-	"casa": {"lobo": 3, "ogro": 1, "goblin": 1, "aranha": 2, "sapo": 2, "slime": 2},
-	"farol": {"aranha": 1, "slime": 1, "bichos": {Terreno.Bioma.MATA: ["coelho", "cervo"], Terreno.Bioma.CAMPO: ["coelho"]}},
+	"casa": {"lobo": 3, "ogro": 1, "goblin": 1, "aranha": 2, "sapo": 2, "slime": 2, "raposa": 1, "cabra": 2},
+	"farol": {"aranha": 1, "slime": 1, "raposa": 1, "bichos": {Terreno.Bioma.MATA: ["coelho", "cervo"], Terreno.Bioma.CAMPO: ["coelho"]}},
 	"partida": {"aranha": 1, "slime": 1, "bichos": {Terreno.Bioma.MATA: ["coelho", "cervo"], Terreno.Bioma.CAMPO: ["coelho", "coelho", "cervo"]}},
 	"canion": {"lobo": 2, "bichos": {Terreno.Bioma.CANION: ["coelho", "coelho", "javali"], Terreno.Bioma.CAMPO: ["coelho", "coelho", "javali"]}},
-	"grande": {"lobo": 4, "goblin": 1, "aranha": 2, "sapo": 2, "slime": 3, "bichos": {Terreno.Bioma.CAMPO: ["cervo", "cervo", "javali", "coelho"], Terreno.Bioma.MATA: ["cervo", "javali", "javali"]}},
+	"grande": {"lobo": 4, "goblin": 1, "aranha": 2, "sapo": 2, "slime": 3, "raposa": 1, "cabra": 2, "bichos": {Terreno.Bioma.CAMPO: ["cervo", "cervo", "javali", "coelho"], Terreno.Bioma.MATA: ["cervo", "javali", "javali"]}},
 }
 
 static var _semente := -1

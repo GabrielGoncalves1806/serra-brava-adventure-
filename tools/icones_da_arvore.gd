@@ -27,6 +27,8 @@ func _ready() -> void:
 	await _gravar("ui_dragao", _dragao(), Vector3(0.85, 0.2, 1.0))
 	await _gravar("ui_slime", _sem("slime", ["flor", "cogumelo", "sobr_e", "sobr_d"]), Vector3(0.35, 0.28, 1.0))
 	await _gravar("ui_slime_rei", _sem("slime_rei", ["sobr_e", "sobr_d"]), Vector3(0.35, 0.28, 1.0))
+	await _gravar("ui_raposa", _so("raposa", ["cabeca", "mandibula", "olhos", "orelha_e", "orelha_d", "nuca"]), Vector3(0.75, 0.25, 1.0))
+	await _gravar("ui_cabra", _so("cabra", ["cabeca", "mandibula", "olhos", "orelha_e", "orelha_d", "nuca"]), Vector3(0.75, 0.25, 1.0))
 	print("Ícones da árvore gravados")
 	get_tree().quit()
 
@@ -40,6 +42,10 @@ func _pele(nome: String) -> ArrayMesh:
 	m.surface_set_material(0, Malha.material())
 	pai.free()
 	return m
+
+# E só as destes: a cabeça de quem tem corpo comprido.
+func _so(nome: String, ossos: Array) -> ArrayMesh:
+	return _sem(nome, Esqueleto._pronto(nome)["nomes"].filter(func(o: String) -> bool: return not o in ossos))
 
 # O mesmo, sem as faces destes ossos: o enfeite que ele não está usando.
 func _sem(nome: String, ossos: Array) -> ArrayMesh:

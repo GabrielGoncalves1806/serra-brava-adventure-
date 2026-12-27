@@ -6,6 +6,8 @@ class_name Visitas
 # biomas; longe = m de quem joga; cada = s até o próximo, depois que um caiu ou se foi; fogo e obra = m que guarda de fogueira e de construção
 const QUEM := {
 	"slime": {"biomas": [Terreno.Bioma.CAMPO, Terreno.Bioma.PANTANO], "longe": [14.0, 32.0], "cada": [25.0, 50.0], "fogo": 8.0, "obra": 8.0},
+	"raposa": {"biomas": [Terreno.Bioma.MATA, Terreno.Bioma.CAMPO], "longe": [18.0, 36.0], "cada": [60.0, 120.0], "fogo": 6.0, "obra": 10.0},
+	"cabra": {"biomas": [Terreno.Bioma.SERRA], "longe": [16.0, 36.0], "cada": [50.0, 100.0], "fogo": 6.0, "obra": 10.0},
 }
 const COMECA := 3.0       # s depois de abrir a partida: quem abre já encontra alguém
 const TENTA := 1.0        # s entre uma tentativa e outra, enquanto não acha lugar
