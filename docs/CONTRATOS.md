@@ -399,10 +399,10 @@ Peça da casa conta por célula, como bloco: vem com `objeto` e com `normal`. Os
     func caixa() -> AABB
     Fauna: func criar(especie: String, onde: Vector3) -> Animal   # e a lista `bichos`
 Bicho não fica dentro de bicho (`Animal.ESPACO`). Carne crua no chão some em 5 minutos (`Drop.ESTRAGA`); o resto fica.
-Bicho novo = uma linha em `Animal.ESPECIES` e o GLB com as partes `corpo`, `cabeca` e `perna_1` a `perna_4`.
+Bicho novo = uma linha em `Animal.ESPECIES`, e o corpo: o de quatro patas é um `Quadrupede`; outro tem classe própria, que monta o modelo e a pose.
 
 ### Quadrupede (`sistemas/quadrupede.gd`, RefCounted): o bicho de quatro patas de pele inteira; `tests/test_quadrupede.gd` segura
-Quem está em `Animal.VIVOS` usa o GLB de pele inteira (§Esqueleto) no lugar das partes, com o corpo que `Animal._corpo_de(qual)` devolve, em `Animal._vivo` (null em quem é de peças). Só desenho: caixa, golpe e tempo continuam no `Animal` e no `Ataque`.
+Quem está em `Animal.VIVOS` é de pele inteira (§Esqueleto), com o corpo que `Animal._corpo_de(qual)` devolve, em `Animal._vivo` (null em quem é de peças). Só desenho: caixa, golpe e tempo continuam no `Animal` e no `Ataque`.
     func posar(jeito: String, ataque: Ataque, raiva: float, dt: float)            # escolhe a pose: `_nome(raiva)`, ou no golpe `_jeito(fase, p)`; sem nada, `_calmo()`
     func passar(dt, onde: Transform3D, vel: Vector3, chao: Callable)              # o andar, a espinha, a cabeça e o rabo; chao(x, z, y) -> a altura do chão ali
     func plantar(onde, chao)                                                      # já de pé no lugar, sem andar até lá
@@ -410,6 +410,7 @@ Quem está em `Animal.VIVOS` usa o GLB de pele inteira (§Esqueleto) no lugar da
     func prender(junta: String) -> Node3D; func onde_crava(de, dir) -> Array      # [o que seguir, ponto], contados do pé dele
     var andar: Dictionary; var troca: Array                                       # o jeito de cada passo, e em que m/s troca de um pro outro
 Bicho novo da família = um GLB com as mesmas juntas (gerador com `referencia/modelos/pele.py`; o lobo é o exemplo), uma classe que estende `Quadrupede` com `modelo()` e as poses, e o nome dela em `VIVOS` e em `_corpo_de`. As medidas saem dos ossos. Pose escreve em `alvo`; os canais estão em `CALMO`.
+Calmo e em `Estado.PASTA`, a pose é `_pasta`, em quem tem. `maos` põe as patas da frente no peito (o coelho sentado), e `salta`, no `andar`, tira o corpo do chão quando nenhuma pata está nele.
 A pata no chão fica presa num ponto do mundo. A pose é feita todo quadro até `POSE_PERTO` m da câmera, um em cada dois até `POSE_LONGE`, daí um em cada três, e nunca fora da vista.
     var casa: Vector3; var quintal: float                         # onde mora e até quantos metros passeia; INF = anda por aí
 Lobo mora: de dia, em matilha, onde `Fauna.terra_de_lobo(p)` (mata e serra); de noite, em todo lugar. Nasce a 26 m ou mais. Vivos ao mesmo tempo: até 10 bichos e 6 lobos (3 de dia).
@@ -428,7 +429,7 @@ O que o bicho sabe de gente. Só vê e ouve; nunca adivinha.
     static func ve_daqui(mundo, de, ate) -> bool        # nada tapando: bloco, peça, tronco, pedra, arbusto
 Inimigo novo = o campo `olho` na linha dele em `ESPECIES` (os campos estão no topo de `atencao.gd`), com `de_noite` pro que muda no escuro. O `_decidir()` de `Animal` já usa: calmo, chama `_passear()`; bravo, `_investir()`. Troque só esses dois.
 Ganchos: `repara()` (0 a 1, o quanto enxerga agora), `briga_em(p)` (aceita brigar com quem está ali?), `sossegar(de)` (desistiu).
-Cada fase tem a sua pose, em `Animal.JEITOS`: `alerta`, `ameaca` (cresce com `raiva`) e `procura`, desenhadas em `pose_de_bicho.gd`. Pose nova = um `_nome(raiva)` lá. O som da ameaça é o `som` do `olho`. `OlhosNoEscuro` é o brilho do olho do lobo que te olha.
+Cada fase tem a sua pose, em `Animal.JEITOS`: `alerta`, `ameaca` (cresce com `raiva`) e `procura`, desenhadas no corpo de cada um (`corpo_de_*.gd`, `pose_de_*.gd`). Pose nova = um `_nome(raiva)` lá. O som da ameaça é o `som` do `olho`. `OlhosNoEscuro` é o brilho do olho do lobo que te olha.
 Encara pelo menos `ENCARA_S` antes de atacar, a não ser que apanhe. Quem não andou na direção dele não o provoca, se `insiste` for 0. Quem vê conta pro `bando` até 14 m. Olha a cada `OLHA_A_CADA`, cada um num quadro.
 
 ### Flechado (`tests/test_flechado.gd` segura)
@@ -448,7 +449,7 @@ O golpe do bicho: avisa, bate, descansa. Dano em gente só sai daqui, nunca dire
     func desequilibrar() -> void; var tonto: float   # apararam: fica `TONTO_S` (1,1 s) a mais de guarda aberta
 Golpe com `atropela` pega em volta do corpo enquanto ele corre, e passa por cima; com `joga`, quem machuca é o que ele jogou: a `Dinamite` (`sistemas/dinamite.gd`, `Dinamite.jogar(pai, mundo, de, ate, golpe)`), a única fora daqui, também por `Pessoa.receber`.
 Inimigo novo = a linha em `ESPECIES` com `golpe` (os campos estão no topo de `ataque.gd`) e com `olho` (§Atencao), que quando fica bravo chama `_investir()`: chega perto, espera a vez no bando (`_tem_vez`), rodeia (`_rodear`) e começa o golpe.
-O aviso tem no mínimo 0,5 s. A pose é um `_jeito` novo em `pose_de_bicho.gd` (quatro patas), e o "!" (`marca_de_golpe.gd`) vem sozinho.
+O aviso tem no mínimo 0,5 s. A pose é um `_jeito(fase, p)` novo no `corpo_de_*.gd` dele (quatro patas), e o "!" (`marca_de_golpe.gd`) vem sozinho.
 
 ## Ogro (`sistemas/ogro.gd`, extends Animal), Covil (`sistemas/covil.gd`, Node3D, em `Jogo.covil`) e BarraDeLuta (`ui/barra_de_luta.gd`)
 O grandão da serra: um por ilha. **Todos os números da luta moram na linha `ogro` de `Animal.ESPECIES`** (golpes, ordem, fúria, coleira, o que solta); a vida, em `constantes.json` (`animais_vida`); quando volta e onde mora, nas constantes do `Covil`.

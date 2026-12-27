@@ -8,16 +8,15 @@ const PERNAS := ["f_e", "f_d", "t_e", "t_d"]  # da frente e de trás; "e" é a e
 const QUADRIL := 0.67      # m: a perna de quem serviu de régua (o lobo). Bicho maior dá passada maior e mais lenta
 const FOLGA := 0.9          # m em volta da pele: o quanto a pose sai da de repouso
 const QUADRO := 0.1         # s: o maior passo que a conta aguenta
-const RABO := 0.42          # m do quadril à ponta do rabo caído, no lobo
 const ESTICA := 1.07        # quanto a perna presa passa do tamanho antes de largar o chão
 const PARADO := 0.12       # m/s: abaixo disto não anda, só acerta os pés
 const ERRO := 0.055        # m que o pé aguenta fora do lugar, parado
 # em que ponto da volta cada pata toca o chão (na ordem de PERNAS), quanto da volta ela fica nele, voltas por segundo (fixo + por m/s), quanto a pata sobe,
-# quanto o corpo sobe (+) ou afunda (-) em cima da pata de apoio, e quanto a espinha dobra
+# quanto o corpo sobe (+) ou afunda (-) em cima da pata de apoio, quanto ele salta com as quatro no ar, e quanto a espinha dobra
 var andar := {
-	"passo": {"toca": [0.25, 0.75, 0.0, 0.5], "chao": 0.63, "volta": [0.75, 0.62], "alto": 0.065, "sobe": 0.022, "dobra": 0.10, "pesc": 0.26, "rabo": 0.05},
-	"trote": {"toca": [0.5, 1.0, 0.0, 0.5], "chao": 0.45, "volta": [1.2, 0.5], "alto": 0.10, "sobe": -0.040, "dobra": 0.15, "pesc": 0.14, "rabo": 0.22},
-	"galope": {"toca": [0.60, 0.47, 0.0, 0.13], "chao": 0.29, "volta": [1.60, 0.18], "alto": 0.15, "sobe": -0.062, "dobra": 1.15, "pesc": 0.34, "rabo": 0.42},
+	"passo": {"toca": [0.25, 0.75, 0.0, 0.5], "chao": 0.63, "volta": [0.75, 0.62], "alto": 0.065, "sobe": 0.022, "salta": 0.0, "dobra": 0.10, "pesc": 0.26, "rabo": 0.05},
+	"trote": {"toca": [0.5, 1.0, 0.0, 0.5], "chao": 0.45, "volta": [1.2, 0.5], "alto": 0.10, "sobe": -0.040, "salta": 0.0, "dobra": 0.15, "pesc": 0.14, "rabo": 0.22},
+	"galope": {"toca": [0.60, 0.47, 0.0, 0.13], "chao": 0.29, "volta": [1.60, 0.18], "alto": 0.15, "sobe": -0.062, "salta": 0.0, "dobra": 1.15, "pesc": 0.34, "rabo": 0.42},
 }
 var troca := [1.95, 3.2]   # m/s: do passo pro trote, e do trote pro galope
 
@@ -41,7 +40,8 @@ class Perna:
 	var carga := 0.6
 	var dz := 0.0                     # quanto está à frente do lugar de descanso
 	var ponta := 0.0                  # rad: a ponta do pé pra baixo
-	func no_chao() -> bool: return u >= 1.0 and not solta
+	var mao := false                  # no peito, e não no chão
+	func no_chao() -> bool: return u >= 1.0 and not solta and not mao
 
 var corpo: Esqueleto
 var pernas: Array[Perna] = []
@@ -50,6 +50,7 @@ var _piv: PackedVector3Array
 var _pai: PackedInt32Array
 var _g: Array[Transform3D] = []      # cada osso, no espaço do modelo
 var _k := 1.0
+var _rabo_longo := 0.4
 var fase := 0.0
 var _toca: Array = [0.25, 0.75, 0.0, 0.5]
 var _peso := {"passo": 1.0, "trote": 0.0, "galope": 0.0}
@@ -75,9 +76,10 @@ var _torce := Vector2.ZERO
 var _flex := 0.0
 var _curta := 0.0                    # m que faltou de perna no último quadro, e quanto o corpo desce por isso
 var _desce := 0.0
+var _salto := 0.0
 # os canais da pose: valor, velocidade e alvo
 const CALMO := {"alto": 0.0, "inclina": 0.0, "avanca": 0.0, "lado": 0.0, "pesc": 0.0, "cab": 0.04, "olha": 0.0, "torce": 0.0, "boca": 0.0, "orelha": 0.0, "rabo": 0.0, "abana": 0.0, "crista": 0.0, "olho": 1.0,
-	"frente": 0.0, "tras": 0.0, "abre": 0.0, "flex": 0.0, "tomba": 0.0, "deitado": 0.0, "pata": 0.0, "teso": 0.0, "fole": 1.0}
+	"frente": 0.0, "tras": 0.0, "abre": 0.0, "flex": 0.0, "tomba": 0.0, "deitado": 0.0, "pata": 0.0, "raspa": 0.0, "maos": 0.0, "teso": 0.0, "fole": 1.0}
 var c := CALMO.duplicate()
 var _cv := {}
 var alvo := CALMO.duplicate()
@@ -135,7 +137,7 @@ func posar(novo: String, ataque: Ataque, raiva: float, dt: float) -> void:
 		_cai()
 	elif ataque != null and ataque.ativo():
 		call("_" + jeito, ataque.fase, ataque.p)
-	elif jeito != "":
+	elif jeito != "" and has_method("_" + jeito):
 		call("_" + jeito, raiva)
 	else:
 		_calmo()
@@ -185,6 +187,7 @@ func montar(pai: Node3D) -> void:
 		q.meta = _piv[q.ossos[2]] - q.pe0
 		pernas.append(q)
 	_k = sqrt(_piv[osso["coxa_e"]].y / QUADRIL)
+	_rabo_longo = _piv[osso["rabo_1"]].distance_to(_piv[osso["rabo_fim"]])
 	for nome_c: String in c:
 		_cv[nome_c] = 0.0
 	for k in 4:
@@ -291,6 +294,14 @@ func _andar(dt: float) -> void:
 		if q.solta:  # voltou pro chão: a da frente chega antes
 			q.solta = false
 			_levantar(q, 0.07 if q.frente else 0.13, 0.03)
+		var tinha := q.mao
+		q.mao = q.frente and c["maos"] > (0.15 if tinha else 0.3)
+		if q.mao:
+			q.u = 1.0
+			q.carga = 0.0
+			continue
+		if tinha:  # desce a mão de onde ela está
+			_levantar(q, 0.10, 0.02)
 		var p := fposmod(fase - _toca[i], 1.0)
 		if _anda:
 			if p < chao:
@@ -302,9 +313,10 @@ func _andar(dt: float) -> void:
 			q.pode = true
 			var longe := _plano(_no * q.pe, descanso)
 			var so_eu := pernas.all(func(o: Perna) -> bool: return o == q or o.u >= 0.75)
-			var ja := pressa > 15.0 and longe > ERRO  # golpe: os dois da frente de uma vez
-			if ja or so_eu and (longe > ERRO or _acerta == i):
-				_levantar(q, 0.13 if ja else 0.22 if longe > 0.12 else 0.28, clampf(longe * 0.5, 0.035, 0.09))
+			var erro := ERRO * minf(1.0, _k * _k)
+			var ja := pressa > 15.0 and longe > erro  # golpe: os dois da frente de uma vez
+			if ja or so_eu and (longe > erro or _acerta == i):
+				_levantar(q, 0.13 if ja else 0.22 if longe > 0.12 else 0.28, clampf(longe * 0.5, 0.035, 0.09) * minf(1.0, _k * _k))
 				_acerta = -1
 		if q.u < 1.0:
 			q.u = minf(1.0, q.u + dt / q.dura)
@@ -401,8 +413,10 @@ func _tronco(dt: float) -> void:
 	var lombo := _piv[osso["lombo"]]
 	_desce = lerpf(_desce, clampf(_desce + _curta, 0.0, 0.10 * _k * _k) if _curta > 0.0 else 0.0, 1.0 - exp(-(30.0 if _curta > 0.0 else 7.0) * dt))
 	_curta = 0.0
+	var voa := _anda and pernas.all(func(q: Perna) -> bool: return not q.no_chao())
+	_salto = lerpf(_salto, _mistura("salta") * _k * _k if voa else 0.0, 1.0 - exp(-(16.0 if voa else 11.0) * dt))
 	var mexe := Vector3(c["lado"] + _pende * 0.022 * vivo + (f[0] + f[2] - f[1] - f[3]) * 0.008 * anda, 0.0, c["avanca"] + sin(_t * 0.7) * 0.006 * vivo) * _k * _k
-	var centro := Vector3(0, lombo.y + minf(_gh, _gs) + (zs - zh) * 0.5 * sin(absf(morro)) + (_bob.x + _bob.y) * 0.5 + c["alto"] * _k * _k + absf(flex) * 0.05 * (1.0 if flex > 0 else -0.4) - 0.02 * _peso["galope"] * anda - _desce, lombo.z) + mexe
+	var centro := Vector3(0, lombo.y + minf(_gh, _gs) + (zs - zh) * 0.5 * sin(absf(morro)) + (_bob.x + _bob.y) * 0.5 + c["alto"] * _k * _k + absf(flex) * 0.05 * (1.0 if flex > 0 else -0.4) - 0.02 * _peso["galope"] * anda - _desce + _salto, lombo.z) + mexe
 	var raiz := Basis(Vector3.UP, sin(_t * 8.0) * treme * 0.6) * Basis(Vector3.RIGHT, ladeira + c["inclina"] + tremor * 0.5) * Basis(Vector3.BACK, c["tomba"])
 	_g[osso["lombo"]] = Transform3D(raiz, centro)
 	_junta("quadril", Basis(Vector3.UP, _torce.y - vira) * Basis(Vector3.RIGHT, -flex) * Basis(Vector3.BACK, _rola.y + tremor * 0.4))
@@ -440,8 +454,12 @@ func _perna(q: Perna) -> void:
 	else:
 		pe = _no * q.pe
 		if q == pernas[0] and c["pata"] > 0.02:  # em guarda, uma pata fica no ar
-			pe += Vector3(0, 0.15, 0.0) * c["pata"] * _k * _k
+			pe += Vector3(0, 0.15 * c["pata"], c["raspa"]) * _k * _k
 			q.ponta = 0.9 * c["pata"]
+		if q.mao:  # sentado nas de trás: as da frente vão junto com o peito
+			pe = (_no * q.pe).lerp(tronco * (q.pe0 + Vector3(-signf(q.pe0.x) * 0.02, 0.30, 0.16) * _k * _k), 1.0 - exp(-14.0 * _dt))
+			q.pe = _onde * pe
+			q.ponta = 0.9 * c["maos"]
 	if q.frente:  # a escápula desliza por cima das costelas
 		var e := q.escapula
 		var peito := _g[_pai[e]]
@@ -553,7 +571,7 @@ func _cauda(dt: float) -> void:
 	var vy := clampf((y - _quadril_y) / dt, -1.6, 1.6)
 	_quadril_y = y
 	var ponto := quadril * (_piv[osso["rabo_1"]] - _piv[osso["quadril"]])
-	var ponta := _onde * (ponto + (_no.basis * _rabo[1]) * RABO * _k * _k)
+	var ponta := _onde * (ponto + (_no.basis * _rabo[1]) * _rabo_longo)
 	var barranco: float = _chao.call(ponta.x, ponta.z, _onde.origin.y) - ponta.y
 	_foge = lerpf(_foge, clampf((barranco + 0.15) * 3.0, 0.0, 1.6), 1.0 - exp(-(26.0 if barranco > -0.15 else 5.0) * dt))
 	sobe += _foge

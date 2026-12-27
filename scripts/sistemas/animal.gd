@@ -27,8 +27,7 @@ const LEMBRA_S := 20.0   # e, se levar outra de lá, nem tenta
 const SOLTO_S := 4.0     # saiu da teia: por este tempo ela não pega de novo
 const EMBAIXO := 7.5     # m: já está no pé de quem subiu, ou rodeando
 const JEITOS := {Atencao.Fase.DESCONFIA: "alerta", Atencao.Fase.ENCARA: "ameaca", Atencao.Fase.BRAVO: "", Atencao.Fase.PROCURA: "procura"}
-const PARTES := ["corpo", "cabeca", "perna_1", "perna_2", "perna_3", "perna_4"]
-const VIVOS := ["lobo"]  # os de pele inteira: ver `_corpo_de`. Os outros ainda são de peças
+const VIVOS := ["lobo", "javali", "cervo", "coelho"]  # os de pele inteira: ver `_corpo_de`. Os outros são de peças, e cada classe monta as suas
 const POSE_PERTO := 17.0     # m da câmera em que a pose é feita todo quadro; daí em diante, um em cada dois
 const POSE_LONGE := 32.0     # e daqui, um em cada três
 const POSE_BEIRA := 2.5     # m fora da tela em que ainda se faz: a sombra e o rabo entram antes dele
@@ -130,14 +129,13 @@ var casa := Vector3.INF     # onde mora: passeia até `quintal` metros dela. INF
 var quintal := 12.0
 var cerca := AABB()         # não sai daqui de dentro, nem empurrado; sem tamanho = anda solto. Quem mora em dungeon tem a sala, e quem cuida dele é ela
 var curral := Callable()    # (ponto, folga em m) -> bool: na sala que não é quadrada, a `cerca` é só a caixa em volta, e isto diz o que é dela mesmo
-var jeito := ""             # o que faz calmo, e a pose disso: uma de PoseDeBicho, ou nada
+var jeito := ""             # o que faz calmo, e a pose disso: uma do corpo dele, ou nada
 var foge_de := Vector3.ZERO
 var fauna: Fauna
 var _destino := Vector3.ZERO
 var _pensa_em := 0.0
 var _brabo := 0.0
 var ataque := Ataque.new(self)
-var _pose := PoseDeBicho.new()
 var ponto: PontoFraco    # só o chefe de dungeon tem: fora dele, golpe nenhum tira vida
 var _marca: MarcaDeGolpe
 var _tontura: Tontura
@@ -242,14 +240,10 @@ func configurar(nova: String, onde: Vector3, da_fauna: Fauna, mundo: Mundo) -> v
 	_pensa_em = fauna.sorte.randf() * 2.0
 
 func _montar_modelo() -> void:
-	if VIVOS.has(modelo()):
-		_vivo = _corpo_de(modelo())
-		_vivo.montar(_modelo)
-		_vivo.sorte.seed = get_instance_id()  # e não o da fauna: o sorteio dela não pode mudar por causa do desenho
-		_partes = {"pele": _vivo.corpo.pele}
-		return
-	for nome: String in PARTES:
-		_por_parte(nome, _modelo)
+	_vivo = _corpo_de(modelo())
+	_vivo.montar(_modelo)
+	_vivo.sorte.seed = get_instance_id()  # e não o da fauna: o sorteio dela não pode mudar por causa do desenho
+	_partes = {"pele": _vivo.corpo.pele}
 
 # O chefe de pele inteira que não é Quadrupede diz qual é o esqueleto dele: é nele que a flecha crava. null = peças, ou `_vivo`.
 func pele_dobrada() -> Esqueleto:
@@ -372,7 +366,8 @@ func _decidir(dt: float) -> Vector3:
 
 # O que sabe de gente manda na pose; calmo, vale o jeito da vida dele.
 func _jeito_de_agora() -> String:
-	return JEITOS.get(atencao.fase, jeito) if atencao != null and vida > 0 else jeito
+	var calmo := "pasta" if _vivo != null and jeito == "" and estado == Estado.PASTA else jeito
+	return JEITOS.get(atencao.fase, calmo) if atencao != null and vida > 0 else calmo
 
 # Quanto ele enxerga agora, de 0 a 1: de cabeça baixa, comendo, repara menos.
 func repara() -> float:
@@ -688,35 +683,24 @@ func _process(dt: float) -> void:
 	_piscar(dt)
 
 func _animar(dt: float) -> void:
-	if _vivo != null:
-		var cai := _tombo()
-		_modelo.position = Vector3.ZERO
-		_modelo.rotation.x = cai.z * 0.8
-		_modelo.rotation.z = -cai.x * 0.8 + sin(_treme * 60.0) * _treme * 0.25
-		_deve += dt
-		if _hora_da_pose():
-			_animar_vivo(_deve)
-		return
-	_passo += dt * lerpf(5.0, 17.0, _ritmo)
-	var abre := sin(_passo) * 0.75 * minf(1.0, _ritmo * 2.2)
-	for i in 4:
-		_partes[PARTES[i + 2]].rotation.x = abre if i == 0 or i == 3 else -abre
-	_modelo.position.y = absf(sin(_passo)) * dados()["pulo"] * _ritmo * 2.0
-	var baixa := 0.75 + 0.1 * sin(_passo * 0.8) if estado == Estado.PASTA else -0.08
-	_partes["cabeca"].rotation.x = lerpf(_partes["cabeca"].rotation.x, baixa, minf(1.0, dt * 4.0))
-	var tomba := _tombo()
-	_modelo.rotation.x = tomba.z
-	_modelo.rotation.z = -tomba.x + sin(_treme * 60.0) * _treme * 0.4
-	_modelo.position.y += sin(_inclina * PI) * 0.12 * _forca
-	_pose.passar(ataque, _jeito_de_agora(), atencao.raiva if atencao != null else 0.0, _ritmo, dt)
-	_pose.vestir(_modelo, _partes)
+	var cai := _tombo()
+	_modelo.position = Vector3.ZERO
+	_modelo.rotation.x = cai.z * 0.8
+	_modelo.rotation.z = -cai.x * 0.8 + sin(_treme * 60.0) * _treme * 0.25
+	_deve += dt
+	if _hora_da_pose():
+		_animar_vivo(_deve)
 
 # Pra que lado o corpo balança com a pancada, contado da frente dele (rad).
 func _tombo() -> Vector3:
 	return _longe_de(_empurra_de).rotated(Vector3.UP, -_modelo.rotation.y) * sin(_inclina * PI) * 0.38 * _forca if _inclina > 0 else Vector3.ZERO
 
 # ---------- pele inteira
-static func _corpo_de(_qual: String) -> Quadrupede:
+static func _corpo_de(qual: String) -> Quadrupede:
+	match qual:
+		"javali": return CorpoDeJavali.new()
+		"cervo": return CorpoDeCervo.new()
+		"coelho": return CorpoDeCoelho.new()
 	return CorpoDeLobo.new()
 
 func _hora_da_pose() -> bool:

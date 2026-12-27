@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # O que os bichos de pele inteira têm em comum: juntar pontos com peso, fazer anel e tubo, e gravar o GLB com esqueleto que o Esqueleto (scripts/mundo/esqueleto.gd) lê.
-# Quem usa: lobo.py. Metros, chão em y=0, frente em +Z; "_e" fica em +X, a esquerda do bicho. Cada face é um triângulo chapado, num tom sorteado, mais escuro virada pra baixo.
+# Quem usa: lobo.py, javali.py, cervo.py, coelho.py. Metros, chão em y=0, frente em +Z; "_e" fica em +X, a esquerda do bicho. Cada face é um triângulo chapado, num tom sorteado, mais escuro virada pra baixo.
 import json, math, random, struct
 from math import cos, sin, radians as rad
 from pathlib import Path
@@ -47,6 +47,43 @@ def tubo(cs, rs, pesos, mats, n=6, giro=0, ponta=None, bico=None):  # por uma li
         t = ponto(*ponta, pesos[-1])
         for k in range(n): face(bico or mats[-1], rr[-1][k], rr[-1][(k + 1) % n], t)
     return rr
+
+def galho(cs, rs, peso, m, n=4, bico=True):  # chifre, presa: por uma linha qualquer no espaço, afinando
+    un = lambda v: [q / (math.hypot(*v) or 1) for q in v]; vez = lambda a, b: [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; rr = []; L = len(cs)
+    for i, (c, r) in enumerate(zip(cs[:-1] if bico else cs, rs)):
+        d = un([cs[min(i + 1, L - 1)][k] - cs[max(i - 1, 0)][k] for k in range(3)]); e = un(vez([0, 0, 1] if abs(d[1]) > .8 else [0, 1, 0], d)); g = vez(d, e)
+        rr.append([ponto(*[c[k] + r * (e[k] * cos(j * math.tau / n) + g[k] * sin(j * math.tau / n)) for k in range(3)], peso) for j in range(n)])
+    for a, b in zip(rr, rr[1:]):
+        for k in range(n): face(m, a[k], a[(k + 1) % n], b[(k + 1) % n], b[k])
+    face(m, *rr[0][::-1])
+    if bico:
+        t = ponto(*cs[-1], peso)
+        for k in range(n): face(m, rr[-1][k], rr[-1][(k + 1) % n], t)
+    else: face(m, *rr[-1])
+
+def casco(x, z, w, alto, osso, m):  # duas unhas, com a fenda no meio; w = meia largura, z = onde a bola do pé pisa
+    for s in (1, -1):
+        a = [ponto(x + s * u * w, y, z + d, osso) for u, y, d in ((.06, alto, -.55 * w), (.80, alto, -.60 * w), (1.05, 0, -.75 * w), (.10, 0, -.70 * w))]
+        b = [ponto(x + s * u * w, y, z + d, osso) for u, y, d in ((.06, alto * .82, .55 * w), (.62, alto * .82, .50 * w), (.72, 0, 1.15 * w), (.14, 0, 1.30 * w))]
+        for k in range(4): face(m, *((a[k], b[k], b[(k + 1) % 4], a[(k + 1) % 4]) if s < 0 else (a[k], a[(k + 1) % 4], b[(k + 1) % 4], b[k])))
+        face(m, *(b[::-1] if s < 0 else b)); face(m, *(a if s < 0 else a[::-1]))
+
+def olho(x, y, z, r, s, iris, m, brilho, osso="olhos", cova=None, vira=.35, sobe=1.):  # um losango pra fora, com a luz dentro; s = lado
+    def em(u, v, f): return (s * (x + f * r + abs(u) * 0 - u * vira * r * .6), y + v * r * sobe, z + u * r)
+    def quadro(m, w, ps, f): i = [ponto(*em(u, v, f), w) for u, v in ps]; face(m, *(i[::-1] if s > 0 else i))
+    if cova: quadro(cova, "cabeca", ((-1.7, .1), (0, -1.25), (1.7, -.2), (.1, 1.35)), .02)
+    quadro(m, osso, ((-1.05, .05), (0, -.85), (1.05, -.1), (.05, .95)), .10)
+    if iris: quadro(iris, osso, ((-.45, .05), (0, -.45), (.45, 0), (0, .5)), .16)
+    quadro(brilho, osso, ((-.05, .52), (-.02, .16), (.32, .14), (.28, .5)), .22)
+
+def orelha(s, osso, fora, dentro, base, ponta, w, grossa):  # base e ponta em (x, y, z) do lado +X; w = meia largura
+    bx, by, bz = base; px, py, pz = ponta; d = [px - bx, py - by, pz - bz]; t = math.hypot(*d); d = [q / t for q in d]; l = [d[1], -d[0], 0]; tl = math.hypot(*l) or 1; l = [q / tl for q in l]
+    em = lambda u, h, f: ponto(s * (bx + d[0] * t * h + l[0] * w * u), by + d[1] * t * h + l[1] * w * u, bz + d[2] * t * h + f, osso)
+    a, b, c, e, m = em(1, 0, 0), em(-1, 0, 0), em(1.15, .42, 0), em(-1.15, .42, 0), em(0, .35, -grossa * .1); q = em(0, 1, 0); tr = em(0, .2, -grossa); fr = em(0, .02, grossa * .5)
+    volta = [fr, a, c, q, e, b]; miolo = [em(0, .10, grossa * .28), em(.52, .12, 0), em(.68, .42, 0), em(0, .84, 0), em(-.68, .42, 0), em(-.52, .12, 0)]  # a borda de pelo, e o de dentro
+    for k in range(6):
+        for f, cor in (((volta[k], miolo[k], miolo[(k + 1) % 6]), fora), ((volta[k], miolo[(k + 1) % 6], volta[(k + 1) % 6]), fora), ((miolo[k], m, miolo[(k + 1) % 6]), dentro)): face(cor, *(f if s < 0 else f[::-1]))
+    for f in ((a, c, tr), (c, q, tr), (q, e, tr), (e, b, tr)): face(fora, *(f if s < 0 else f[::-1]))
 
 # ---------- triângulos virados pra fora
 def _cruz(t):
