@@ -136,12 +136,12 @@ func test_todo_gerador_obedece_e_o_que_avisa_nao() -> bool:
 	var certo := []
 	for caminho: String in _scripts("res://scripts"):
 		var texto := FileAccess.get_file_as_string(caminho)
-		if texto.contains("CPUParticles3D.new()") and not INTEIROS.has(caminho.get_file()) and not texto.contains("Enfeites."):
+		if texto.contains("CPUParticles3D.new()") and not INTEIROS.has(caminho.get_file()) and not texto.contains("Particulas."):
 			print("   sem a opção: ", caminho)
 			certo.append(false)
 	for caminho: String in AVISAM:
 		var texto := FileAccess.get_file_as_string("res://scripts/" + caminho)
-		certo.append(texto != "" and not texto.contains("Enfeites") and not texto.contains("fogo_reduzido"))
+		certo.append(texto != "" and not texto.contains("Particulas") and not texto.contains("fogo_reduzido"))
 	return _certo(certo)
 
 func test_o_botao_na_aba_video() -> bool:

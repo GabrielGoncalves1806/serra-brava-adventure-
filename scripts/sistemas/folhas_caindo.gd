@@ -28,6 +28,11 @@ func _init() -> void:
 	custom_aabb = AABB(Vector3(-22, -6, -22), Vector3(44, 20, 44))
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	visible = false
+	add_to_group(Particulas.GRUPO)
+	enfeitar()
+
+func enfeitar() -> void:
+	multimesh.visible_instance_count = Particulas.quantos(QUANTAS) if Particulas.reduzidos() else -1
 
 func passar(dt: float, cai: bool) -> void:
 	_forca = move_toward(_forca, 1.0 if cai else 0.0, dt / DEMORA_S)

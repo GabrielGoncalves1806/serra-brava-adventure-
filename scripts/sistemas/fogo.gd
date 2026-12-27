@@ -15,6 +15,7 @@ const FORCA_NA_CINTURA := 1.35  # nasce colada no corpo: mais fraca de perto, e 
 const CAI_NA_CINTURA := 0.65
 
 static var sombra := true  # tocha e lampião presos fazem sombra? No celular fraco, três deles derrubam os quadros pela metade
+static var _chama: ShaderMaterial  # uma só pra toda chama
 
 var _luz := OmniLight3D.new()
 var _forca := 1.0
@@ -26,8 +27,7 @@ static func da_fogueira() -> Fogo:
 	f._acender(Vector3(0, 0.8, 0), 1.0, 7.0)
 	var chama := MeshInstance3D.new()
 	chama.mesh = Modelos.malha("chama")
-	chama.material_override = ShaderMaterial.new()
-	chama.material_override.shader = load("res://scripts/sistemas/fogo.gdshader")
+	chama.material_override = tinta_da_chama()
 	chama.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	chama.position.y = 0.05
 	chama.scale = Vector3(0.74, 0.88, 0.74)  # mais estreita que a roda de pedra, pra lenha aparecer
@@ -36,6 +36,18 @@ static func da_fogueira() -> Fogo:
 	f._fumaca(Vector3(0, 0.85, 0))
 	f.add_child(Sons.laco("fogo", 0.0, 18.0))
 	return f
+
+static func tinta_da_chama() -> ShaderMaterial:
+	if _chama == null:
+		_chama = ShaderMaterial.new()
+		_chama.shader = load("res://scripts/sistemas/fogo.gdshader")
+	acalmar_chama()
+	return _chama
+
+# Com o fogo reduzido a chama continua viva, só balança menos.
+static func acalmar_chama() -> void:
+	if _chama != null:
+		_chama.set_shader_parameter("mexe", 0.4 if Particulas.reduzidos() else 1.0)
 
 # Nasce apagada. A luz nunca faz sombra: no celular fraco, uma fila delas pesaria demais.
 static func da_fornalha(eletrica: bool) -> Fogo:
@@ -97,8 +109,7 @@ static func de_braseiro() -> Fogo:
 	f._sumir_de_longe()
 	var chama := MeshInstance3D.new()
 	chama.mesh = Modelos.malha("chama")
-	chama.material_override = ShaderMaterial.new()
-	chama.material_override.shader = load("res://scripts/sistemas/fogo.gdshader")
+	chama.material_override = tinta_da_chama()
 	chama.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	chama.scale = Vector3(0.62, 0.72, 0.62)
 	f.add_child(chama)
@@ -249,6 +260,7 @@ func _faisca(onde: Vector3) -> void:
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.albedo_color = Color(3.0, 1.3, 0.35)
 	p.mesh.material = mat
+	Particulas.cuidar(p)
 
 # Muitas bolinhas bem transparentes, uma por cima da outra: juntas viram uma coluna.
 func _fumaca(onde: Vector3) -> void:
@@ -266,6 +278,7 @@ func _fumaca(onde: Vector3) -> void:
 	p.color_ramp = Gradient.new()
 	p.color_ramp.offsets = PackedFloat32Array([0.0, 0.12, 1.0])
 	p.color_ramp.colors = PackedColorArray([Color(0.45, 0.44, 0.44, 0.0), Color(0.45, 0.44, 0.44, 0.13), Color(0.6, 0.6, 0.62, 0.0)])
+	Particulas.cuidar(p)
 
 # tamanho: pontos [momento da vida, escala]
 func _particulas(onde: Vector3, quantas: int, vida: float, malha: Mesh, tamanho: Array) -> CPUParticles3D:

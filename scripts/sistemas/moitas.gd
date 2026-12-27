@@ -32,10 +32,13 @@ static func malha() -> ArrayMesh:
 		_feita = m.malha()
 	return _feita
 
+static func quantas() -> int:
+	return 1 if Particulas.reduzidos() else QUANTAS
+
 func passar(dt: float, sopra: bool) -> void:
 	var j := Jogo.jogador
 	_em -= dt
-	if sopra and _em <= 0.0 and _vivas.size() < QUANTAS:
+	if sopra and _em <= 0.0 and _vivas.size() < quantas():
 		_em = randf_range(ESPERA[0], ESPERA[1])
 		_nascer(j.corpo.position)
 	for m: Dictionary in _vivas.duplicate():

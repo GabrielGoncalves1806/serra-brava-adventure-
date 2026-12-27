@@ -119,6 +119,7 @@ func _montar_respingo() -> void:
 	gota.size = Vector3.ONE * 0.075
 	gota.material = _tinta(GOTA)
 	_respingo.mesh = gota
+	Particulas.cuidar(_respingo)
 
 func _espirrar(onde: Vector3, forca: float) -> void:
 	_respingo.position = onde + Vector3.UP * 0.05

@@ -120,7 +120,7 @@ static func _soltar(pai: Node, cores: Array, onde: Vector3, pra_onde: Vector3, q
 	p.position = onde
 	p.one_shot = true
 	p.explosiveness = 1.0
-	p.amount = 22 if quebrou else 9
+	p.amount = Particulas.quantos(22 if quebrou else 9)
 	p.lifetime = 0.75 if quebrou else 0.55
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
 	p.emission_sphere_radius = 0.32 if quebrou else 0.08
@@ -170,7 +170,7 @@ static func poeira(pai: Node, id: int, onde: Vector3, pra_onde: Vector3) -> void
 	p.position = onde
 	p.one_shot = true
 	p.explosiveness = 0.9
-	p.amount = 13
+	p.amount = Particulas.quantos(13)
 	p.lifetime = 0.45
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 	p.emission_box_extents = Vector3(0.28, 0.03, 0.28)

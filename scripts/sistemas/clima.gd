@@ -90,6 +90,7 @@ func _solto(quantos: int, vida: float, tamanho: float, cor: Color, area: Vector3
 	gema.material.albedo_color = cor
 	p.mesh = gema
 	add_child(p)
+	Particulas.cuidar(p)
 	return p
 
 func _process(dt: float) -> void:

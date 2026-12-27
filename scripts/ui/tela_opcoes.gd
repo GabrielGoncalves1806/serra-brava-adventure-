@@ -18,6 +18,7 @@ const BARRAS := {
 const FOLGA := 24.0            # da tela até o painel, em cima e embaixo
 const TITULO_DO_MENU := 109.0  # o nome do jogo em cima
 const TOQUES := ["Botões e cruz (split)", "Direto na tela (touch)"]
+const MODOS_DAS_PARTICULAS := ["Completos", "Reduzidos"]
 
 static var ultima := SOM  # a aba em que a pessoa estava, até fechar o jogo
 
@@ -94,6 +95,14 @@ func _montar_video() -> void:
 		qual.text = Qualidade.NOMES[Qualidade.nivel()]
 		Eventos.qualidade_mudou.emit())
 	_grade.add_child(qual)
+	_texto("")
+	_nome("Fogo e partículas")
+	var fogo := Button.new()
+	fogo.text = MODOS_DAS_PARTICULAS[int(Particulas.reduzidos())]
+	fogo.pressed.connect(func() -> void:
+		Opcoes.mudar(Particulas.CHAVE, not Particulas.reduzidos())
+		fogo.text = MODOS_DAS_PARTICULAS[int(Particulas.reduzidos())])
+	_grade.add_child(fogo)
 	_texto("")
 	_barra("campo_visao")
 	_chave("Quadros por segundo", "mostrar_fps")

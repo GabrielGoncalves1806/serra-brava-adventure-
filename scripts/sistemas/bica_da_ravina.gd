@@ -123,6 +123,7 @@ func _montar_respingo() -> void:
 	_respingo.emission_sphere_radius = 0.22
 	_respingo.visibility_range_end = 40.0
 	add_child(_respingo)
+	Particulas.cuidar(_respingo)
 
 # Onde ela cabe nesta ravina, do lado que não tem trilha, longe das pontes e das portas das salas: {boca, pra, cava: as células que a água comeu da parede}. {} = em lugar nenhum. Só conta.
 static func achar(r: Ravina, blocos: Dictionary, terra: Object) -> Dictionary:

@@ -29,6 +29,7 @@ Cópias, só no APK (que tem carimbo de versão): `<nome>.antes`, trocada a cada
     static func mudar(chave: String, valor: Variant) -> void   # vale na hora
     static func guardar() -> void                 # user://opcoes.cfg, fora do save
 Canais de áudio: `Efeitos` e `Musica`, em `default_bus_layout.tres`.
+`fogo_reduzido` é a chave de "Fogo e partículas" (`nucleo/particulas.gd`, `Particulas`, tudo estático). Efeito novo que só enfeita passa por ela: gerador que fica chama `Particulas.cuidar(p)` depois de pronto, o de uma vez só pede `Particulas.quantos(n)`, e o que não é partícula entra no grupo `Particulas.GRUPO` e responde a `enfeitar()`. O que avisa ou machuca não passa. `tests/test_fogo_reduzido.gd` reprova gerador que esquecer.
 
 ## Sons (`sistemas/sons.gd`)
     static func tocar(nome: String, onde := Vector3.INF) -> void   # INF = sem lugar; sem cena montada, não faz nada

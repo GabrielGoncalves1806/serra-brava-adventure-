@@ -109,4 +109,5 @@ func _serragem() -> CPUParticles3D:
 	lasca.material = StandardMaterial3D.new()
 	lasca.material.albedo_color = Color("#e3bd83")
 	p.mesh = lasca
+	Particulas.cuidar(p)
 	return p

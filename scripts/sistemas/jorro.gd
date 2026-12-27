@@ -87,3 +87,4 @@ func _montar_respingo() -> void:
 	gota.material = StandardMaterial3D.new()
 	gota.material.albedo_color = Color("#d8f1fb")
 	_respingo.mesh = gota
+	Particulas.cuidar(_respingo)

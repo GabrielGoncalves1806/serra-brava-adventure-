@@ -18,7 +18,7 @@ Não fazer: a chave de fogo e partículas (é a Z2), opção nova, mudar o que a
 ## Z2 Fogo e partículas: completos ou reduzidos
 Ler: CONTRATOS §Opcoes.
 Teste: `tests/test_fogo_reduzido.gd`, `tests/test_abas_das_opcoes.gd`
-Pode mexer: `scripts/nucleo/enfeites.gd`, `scripts/nucleo/enfeites.gd.uid`, `scripts/nucleo/opcoes.gd`, `scripts/ui/tela_opcoes.gd`, `scripts/sistemas/fogo.gd`, `scripts/sistemas/fogo.gdshader`, `scripts/sistemas/clima.gd`, `scripts/sistemas/moitas.gd`, `scripts/sistemas/folhas_caindo.gd`, `scripts/mundo/lascas.gd`, `scripts/jogador/linha_de_pesca.gd`, `scripts/sistemas/bica_da_ravina.gd`, `scripts/sistemas/jorro.gd`, `scripts/sistemas/engenho.gd`, `tests/test_fogo_reduzido.gd.uid`, `docs/CONTRATOS.md`
+Pode mexer: `scripts/nucleo/particulas.gd`, `scripts/nucleo/particulas.gd.uid`, `scripts/nucleo/opcoes.gd`, `scripts/ui/tela_opcoes.gd`, `scripts/sistemas/fogo.gd`, `scripts/sistemas/fogo.gdshader`, `scripts/sistemas/clima.gd`, `scripts/sistemas/moitas.gd`, `scripts/sistemas/folhas_caindo.gd`, `scripts/mundo/lascas.gd`, `scripts/jogador/linha_de_pesca.gd`, `scripts/sistemas/bica_da_ravina.gd`, `scripts/sistemas/jorro.gd`, `scripts/sistemas/engenho.gd`, `tests/test_fogo_reduzido.gd.uid`, `docs/CONTRATOS.md`
 Fazer:
 - Na aba Vídeo, "Fogo e partículas": Completos ou Reduzidos. Vale na hora, sem reabrir. Vem Completos, em todo aparelho.
 - Reduzidos: cerca de um terço da fumaça e da faísca da fogueira, da lasca, da poeira, do floco de neve, da folha de outono, da areia do cânion, do vagalume de enfeite, do respingo e da serragem; uma moita rolando em vez de duas; e a chama balança menos.
