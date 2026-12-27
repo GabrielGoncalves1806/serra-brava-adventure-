@@ -705,7 +705,7 @@ Lugar novo no corpo: a constante no fim, `do_jogador()`, `limite`, `lugar_de` e 
 Receita: `{id, saida, qtd, custo:{id:n}, estacao, exige, desc}`. Objetivo não trava receita: ver §Descobertas. As de estação `furn` são da fornalha: aparecem na lista, mas não se fabricam à mão. A fornalha prefere a última do arquivo, e o `carvao`, que é a primeira, fica pro fim; receita nova entra logo depois dele, pra não embaralhar o que está no meio num save.
 
 ## Caminhos (`sistemas/caminhos.gd`) e Progressao (`sistemas/progressao.gd`)
-A árvore de caminhos. Nó novo é uma linha em `data/objetivos.json`: `{id, ramo, icone, nome, desc, vale, como, passos, condicoes, pede: [ids], recompensa: {id: n}, repete}`. Os ramos, com nome, cor e ícone, estão em `Caminhos.RAMOS`. `pede` só pode ter nó do tronco ou do mesmo ramo; `repete` = não acaba, conta de novo. Condição: `"fabricou:machado1"`, `"a|b"` = tanto faz qual, `"matou:goblin*3"` = três vezes.
+A árvore de caminhos. Nó novo é uma linha em `data/objetivos.json`: `{id, ramo, icone, nome, desc, vale, como, passos, condicoes, pede: [ids], recompensa: {id: n}, repete}`. Os ramos, com nome, cor e ícone, estão em `Caminhos.RAMOS`. `pede` só pode ter nó do tronco ou do mesmo ramo (fora a aba Dungeons, que nasce de `entrada`, da Exploração: a primeira quest de cada dungeon pede ela); `repete` = não acaba, conta de novo. Condição: `"fabricou:machado1"`, `"a|b"` = tanto faz qual, `"matou:goblin*3"` = três vezes.
 `Caminhos` é só a conta, a partir dos ids já feitos (`Jogo.concluidos`):
     static func no(id: String) -> Dictionary
     static func do_ramo(ramo: String) -> Array
@@ -713,7 +713,7 @@ A árvore de caminhos. Nó novo é uma linha em `data/objetivos.json`: `{id, ram
     static func ramo_a_vista(ramo: String, feitos: Array) -> bool
     static func depois(id: String) -> Array; static func falta(n: Dictionary, feitos: Array) -> Array
     static func proximo(ramo: String, feitos: Array) -> Dictionary
-    static func abas() -> Array                                   # os ramos que são aba da Jornada, na ordem
+    static func abas() -> Array                                   # os ramos que são aba da Jornada, na ordem. As seis primeiras são as teclas da barra; daí em diante, 7 e 8 (`AbasDaJornada.tecla`)
     static func abre_com(ramo: String) -> Dictionary              # o nó do tronco que abre a aba
     static func quantos(ramo: String, feitos: Array) -> Vector2i  # (já foram, de quantos), sem os que não acabam
 `Arrumacao.da_aba(ramo) -> Dictionary` (`sistemas/arrumacao.gd`): id -> Vector2i(coluna, fileira), tirado do `pede` de cada nó. Quest nova se arruma sozinha; até 6 colunas e 3 fileiras cabem na tela sem arrastar. `Arrumacao.linha(de, ate)` é o traço entre dois nós.
@@ -733,7 +733,7 @@ A `Jornada` (`ui/jornada.gd`) tem as `AbasDaJornada` (`ui/abas_da_jornada.gd`, u
 
 Partida de antes da árvore (sem `concluidos` no save): `Passado.lembrar` (`sistemas/passado.gd`) diz o que ela já fez pelo que tem, vestiu, construiu e viu; nada disso comemora nem dá recompensa. Nó novo com condição que a partida já cumpriu também abre feito, em silêncio.
 
-Quem faz a coisa acontecer emite `Eventos.fez`: `matou:<espécie>`, `venceu` (bicho que briga), `defendeu`, `aparou`, `dormiu`, `navegou`, `marcou`, `descobriu` (quadras do mapa), `colheu`, `plantou_muda`, `cresceu_muda`, `ergueu` (bloco) e `ergueu:parede`, `:telha`, `:escada` ou `:janela` (`Formas.parte`; vale com qualquer material, e `Progressao.COM_O_QUE` diz a receita que o quadro mostra). `Pegadas` (`sistemas/pegadas.gd`) emite `chegou:<ilha>`, `chegou:baia`, `entrou:caverna` `vestiu:casaco` e `vestiu:lampiao`. Nunca ao abrir uma partida.
+Quem faz a coisa acontecer emite `Eventos.fez`: `matou:<espécie>`, `achou:dungeon` (chegou a `Pegadas.ENTRADA` da boca de uma), `revanche` e `revanche:<dungeon>`, `venceu` (bicho que briga), `defendeu`, `aparou`, `dormiu`, `navegou`, `marcou`, `descobriu` (quadras do mapa), `colheu`, `plantou_muda`, `cresceu_muda`, `ergueu` (bloco) e `ergueu:parede`, `:telha`, `:escada` ou `:janela` (`Formas.parte`; vale com qualquer material, e `Progressao.COM_O_QUE` diz a receita que o quadro mostra). `Pegadas` (`sistemas/pegadas.gd`) emite `chegou:<ilha>`, `chegou:baia`, `entrou:caverna` `vestiu:casaco` e `vestiu:lampiao`. Nunca ao abrir uma partida.
 
 ## Descobertas (`itens/descobertas.gd`, Node)
 As receitas que a pessoa conhece, em `Jogo.receitas` (id -> true). Cada uma aparece, com um aviso curto, quando ela já teve na mochila tudo o que está no `custo` e a mesa da `estacao`. O que se aprendeu não se esquece.

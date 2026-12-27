@@ -1,18 +1,21 @@
 extends HBoxContainer
 class_name AbasDaJornada
 # As abas da Jornada, em cima do mapa: uma por caminho, com a cor, o desenho e quanto já foi.
-# Clique, dedo, a tecla do lugar na barra (1 a 6), e os botões de trocar de item no controle.
+# Clique, dedo, a tecla do lugar na barra (1 a 6) e a do número seguinte nas que sobram, e os botões de trocar de item no controle.
 
 signal escolheu(ramo: String)
 
 const FUNDO := Color("#1d150f")
 const APAGADA := Color("#7d6b57")
+const DO_LADO := 8.0
+const ENTRE := 7.0          # do desenho ao nome
 const DESCE := 7.0          # quanto a escolhida é mais alta que as outras
 
 var atual := Caminhos.TRONCO
 var novas := {}             # ramo -> true: abriu quest ou ganhou prêmio, e a pessoa ainda não olhou
 var _botoes := {}
 var _icones := {}          # guardados aqui, senão somem e o Godot pinta de branco
+static var _medidas := {}
 var _dicas: Array[Label] = []  # no controle, os dois botões que trocam
 
 func _init() -> void:
@@ -35,6 +38,20 @@ func _init() -> void:
 	add_child(_dicas[1])
 	Eventos.objetivo_concluido.connect(_ao_concluir)
 	Eventos.jornada_mudou.connect(func() -> void: mostrar(atual))
+
+# A tecla de cada lugar: as da barra, que se trocam nas opções, e daí em diante o número mesmo.
+static func tecla(lugar: int) -> int:
+	return Teclas.da("barra_%d" % (lugar + 1)) if lugar < Inventario.BARRA else KEY_1 + lugar
+
+# [lado do desenho, letra do nome] pra todo nome caber numa aba desta largura. Igual em todas: com sete ou oito, apertam juntas.
+static func medidas(largo: float) -> Array:
+	var chave := Vector2(largo, Tamanhos.letra(15))
+	if not _medidas.has(chave):
+		for aperta in 7:
+			_medidas[chave] = [Tamanhos.lado(30) - aperta * 3, Tamanhos.letra(15) - aperta]
+			if Caminhos.RAMOS.values().all(func(e: Dictionary) -> bool: return DO_LADO + _medidas[chave][0] + ENTRE + ThemeDB.fallback_font.get_string_size(e["nome"], HORIZONTAL_ALIGNMENT_LEFT, -1, _medidas[chave][1]).x <= largo - 4.0):
+				break
+	return _medidas[chave]
 
 func botao(ramo: String) -> Button:
 	return _botoes[ramo]
@@ -90,13 +107,14 @@ func _desenhar(b: Button, ramo: String) -> void:
 	if escolhida:
 		folha.size.y += 3.0  # por cima da borda da página: a aba e a página são uma coisa só
 	b.draw_style_box(c, folha)
-	var lado := Tamanhos.lado(30)
+	var medida := medidas(b.size.x)
+	var lado: int = medida[0]
 	var meio := folha.get_center().y + 1.0
-	var x := 10.0
+	var x := DO_LADO
 	b.draw_texture_rect(_icone(e["icone"]), Rect2(x, meio - lado / 2.0, lado, lado), false, tinta(ramo))
-	x += lado + 8.0
+	x += lado + ENTRE
 	var fonte := ThemeDB.fallback_font
-	var grande := Tamanhos.letra(15)
+	var grande: int = medida[1]
 	var miuda := Tamanhos.letra(12)
 	b.draw_string(fonte, Vector2(x, meio - 3.0), e["nome"], HORIZONTAL_ALIGNMENT_LEFT, b.size.x - x - 4.0, grande, Color.WHITE if escolhida else cor)
 	var embaixo := Vector2(x, meio + miuda + 2.0)
@@ -109,9 +127,7 @@ func _desenhar(b: Button, ramo: String) -> void:
 	elif Jogo.progressao.atual()["ramo"] == ramo:  # a bandeira: é daqui a quest de agora
 		BotaoDedo.tracar(b, "jornada", Rect2(x, embaixo.y - miuda, miuda + 2.0, miuda + 2.0), Estilo.OURO)
 	if not Toque.usando and not Controle.usando:
-		var lugar := _botoes.keys().find(ramo) + 1
-		if lugar <= Inventario.BARRA:
-			b.draw_string(fonte, Vector2(0, embaixo.y), Teclas.nome(Teclas.da("barra_%d" % lugar)), HORIZONTAL_ALIGNMENT_RIGHT, b.size.x - 9.0, 12, Color(Estilo.FRACO, 0.6))
+		b.draw_string(fonte, Vector2(0, embaixo.y), Teclas.nome(tecla(_botoes.keys().find(ramo))), HORIZONTAL_ALIGNMENT_RIGHT, b.size.x - 9.0, 12, Color(Estilo.FRACO, 0.6))
 	if novas.has(ramo):
 		var em := Vector2(b.size.x - 8.0, folha.position.y + 5.0)
 		var raio := (8.0 if Toque.usando else 6.0) + sin(Time.get_ticks_msec() / 260.0)

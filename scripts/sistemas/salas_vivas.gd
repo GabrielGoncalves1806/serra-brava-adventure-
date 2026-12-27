@@ -200,6 +200,7 @@ func _vencer(quem: Pessoa) -> void:
 			Eventos.aviso.emit("Coisa rara! O chefe deixou cair: " + Dados.nome(StringName(id)))
 	if estado.vitorias > 1:
 		Eventos.fez.emit("revanche:" + masmorra.planta.id, 1)
+		Eventos.fez.emit("revanche", 1)
 		Sons.tocar("sala_feita")
 		return
 	for p: PortaDeMasmorra in portas.values():

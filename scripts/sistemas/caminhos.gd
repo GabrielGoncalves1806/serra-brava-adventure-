@@ -1,7 +1,7 @@
 extends RefCounted
 class_name Caminhos
 # A árvore de caminhos: que nó abre depois de qual, de que ramo é, e qual vem em seguida. Só a conta; quem sabe o que já foi feito é a Progressao.
-# Os nós moram em data/objetivos.json. O tronco é o que todo mundo faz; ramo se segue se quiser, e nunca é preciso pra andar no tronco nem em outro ramo.
+# Os nós moram em data/objetivos.json. O tronco é o que todo mundo faz; ramo se segue se quiser, e nunca é preciso pra andar no tronco nem em outro ramo. Só as Dungeons nascem de um ramo.
 
 enum Estado { FECHADO, ABERTO, FEITO }
 
@@ -14,6 +14,7 @@ const RAMOS := {
 	"casa": {"nome": "Casa", "cor": Color("#f39c4a"), "icone": "porta"},
 	"terra": {"nome": "Terra", "cor": Color("#8ed35f"), "icone": "cenoura"},
 	"automacao": {"nome": "Tecnologia", "cor": Color("#c39bff"), "icone": "engrenagem"},
+	"dungeons": {"nome": "Dungeons", "cor": Color("#45d1c0"), "icone": "ui_porta"},
 	"historia": {"nome": "História", "cor": Color("#f2e6c8"), "icone": "tocha", "guardado": true},
 }
 
@@ -49,11 +50,11 @@ static func ramo_a_vista(ramo: String, feitos: Array) -> bool:
 static func abas() -> Array:
 	return RAMOS.keys().filter(func(r: String) -> bool: return not RAMOS[r].get("guardado", false))
 
-# O nó do tronco que abre a aba; {} na principal.
+# O nó de outra aba que abre esta: do tronco, ou, nas Dungeons, o da Exploração em que se acha a primeira entrada. {} na principal.
 static func abre_com(ramo: String) -> Dictionary:
 	for n: Dictionary in do_ramo(ramo):
 		for id: String in n["pede"]:
-			if ramo != TRONCO and no(id)["ramo"] == TRONCO:
+			if no(id)["ramo"] != ramo:
 				return no(id)
 	return {}
 

@@ -31,11 +31,14 @@ func montar(dona: Mochila) -> void:
 	lados.add_child(ficha)
 	visibility_changed.connect(_ao_aparecer)
 
-# As teclas da barra vão direto numa aba; no controle, os botões de trocar de item passam pra do lado.
+# As teclas da barra vão direto numa aba, e as que sobram ficam com o número seguinte (7, 8); no controle, os botões de trocar de item passam pra do lado.
 func _input(event: InputEvent) -> void:
 	if is_visible_in_tree():
 		var pra := int(event.is_action_pressed("item_depois")) - int(event.is_action_pressed("item_antes"))
 		var qual := range(Inventario.BARRA).find_custom(func(i: int) -> bool: return event is InputEventKey and Teclas.apertou(self, event, "barra_%d" % (i + 1)))
+		if qual < 0 and event is InputEventKey and event.pressed and not event.echo:
+			qual = range(Inventario.BARRA, Caminhos.abas().size()).find_custom(func(i: int) -> bool: return event.physical_keycode == AbasDaJornada.tecla(i)) + Inventario.BARRA
+			qual = qual if qual >= Inventario.BARRA else -1
 		if pra != 0 or qual >= 0 and qual < Caminhos.abas().size():
 			mudar_aba(abas.do_lado(pra) if pra != 0 else Caminhos.abas()[qual])
 			get_viewport().set_input_as_handled()
