@@ -1,7 +1,7 @@
 extends RefCounted
 # O que tem na ilha do cânion (Y2): a ponte de corda se atravessa a pé, ninguém quebra, e o que nasce lá não tapa caminho nenhum.
 
-const SEMENTES := [777, 12345, 31, 92848, 4, 38, 263]  # nas duas últimas a varanda já foi estreita demais na cabeça da ponte
+const SEMENTES := [777, 12345, 31, 92848, 4, 38, 263, 757]  # na 38 e na 263 a varanda já foi estreita demais na cabeça da ponte; na 757 a trilha nascia num barranco
 const DE_LA := ["palmeira", "cacto", "cacto_bola", "agave", "arbusto_seco", "pedra_vermelha"]
 
 func _certo(lista: Array) -> bool:

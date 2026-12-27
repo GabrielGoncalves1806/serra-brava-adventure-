@@ -101,7 +101,7 @@ func passar(dt: float) -> void:
 	if j == null or j.corpo == null:
 		return
 	var onde := j.corpo.position
-	var aqui := Jogo.mundo.bioma(onde)
+	var aqui := Ilhas.ar(onde)
 	var alvo: Dictionary = AR.get(aqui, AR[Terreno.Bioma.CAMPO])
 	var frio := smoothstep(NEVE_DE, NEVE_ATE, onde.y) if aqui == Terreno.Bioma.SERRA else 0.0
 	var k := 1.0 - exp(-dt / DEMORA_S * 1.6) if _chegou else 1.0  # abriu a partida: já nasce certo

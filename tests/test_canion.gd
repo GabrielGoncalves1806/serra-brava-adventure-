@@ -193,6 +193,9 @@ func test_a_ilha_espera_o_lugar_ficar_livre() -> bool:
 	Salvar.salvar()
 	p.free()
 	p = _abrir()
+	var ilha := Ilha.new(info, 777)
+	var no_braco := ilha.pra_local(40.0, Canion.eixo(40.0)) + ilha.origem  # é mar, mas o ar é o do cânion
+	certo.append_array([Jogo.mundo.bioma(Vector3(no_braco.x, 50, no_braco.y)) == Terreno.Bioma.MAR, Ilhas.ar(Vector3(no_braco.x, 50, no_braco.y)) == Terreno.Bioma.CANION, Ilhas.ar(Vector3(128, 33, 270)) == Terreno.Bioma.MAR])
 	certo.append_array([Ilhas.lista(777).size() == 4, Jogo.mundo.bloco(la) == Mundo.Bloco.TABUA, Jogo.mundo.bioma(Vector3(la)) == Terreno.Bioma.CANION])
 	p.free()
 	Jogo.semente = 0

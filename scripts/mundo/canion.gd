@@ -96,7 +96,8 @@ static func chao(u: float, v: float, praia: float, q: float, a: float, b: float,
 		elif Vector2(u, v).distance_to(VARANDA) - VARANDA_R - torto * 0.5 < 0.0:
 			alto = PONTE_H
 		elif da_alta < TRILHA_L and volta < TRILHA[0] and volta > TRILHA[1]:
-			alto = lerpf(liso, PONTE_H, (TRILHA[0] - volta) / (TRILHA[0] - TRILHA[1]))
+			var ja := (TRILHA[0] - volta) / (TRILHA[0] - TRILHA[1])
+			alto = lerpf(lerpf(alto, liso, smoothstep(0.0, 0.2, ja)), PONTE_H, ja)  # sai do chão como ele está
 		elif Vector2(u, v).distance_to(OUTRA) - OUTRA_R - torto < 0.0:
 			alto = PONTE_H
 	return _cortar(alto, u, v, rampa, q, b, f)

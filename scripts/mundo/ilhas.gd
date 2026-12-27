@@ -78,6 +78,12 @@ static func bichos(p: Vector3, bioma: int) -> Array:
 		bioma = Terreno.Bioma.CAMPO
 	return MORAM.get(em(p).get("id", ""), {}).get("bichos", {}).get(bioma, [])
 
+# De que lugar é o ar em p: no braço de mar do cânion, e na ponte por cima dele, o chão é mar, mas o ar é o do cânion.
+static func ar(p: Vector3) -> int:
+	var bioma := Jogo.mundo.bioma(p)
+	var ilha := em(p) if bioma == Terreno.Bioma.MAR else {}
+	return Terreno.Bioma.CANION if ilha.get("id", "") == "canion" and ate(ilha, p) < -8.0 else bioma
+
 # Metros de p até a praia, por fora.
 static func ate(ilha: Dictionary, p: Vector3) -> float:
 	return Vector2(p.x, p.z).distance_to(Vector2(ilha["centro"])) - ilha["raio"]

@@ -30,7 +30,7 @@ func test_os_tres_baus() -> bool:
 		for o: Dictionary in ilha.objetos.values():
 			for k in int(ObjetoMundo.TIPOS[o["tipo"]].get("altura", 0)):
 				tapado[o["pos"] + Vector3i(0, k, 0)] = true
-		var circulo: Vector3i = ilha.baus[1]["pos"]  # do outro lado da ponte: o círculo de pedra não pode fechar o baú
+		var circulo: Vector3i = ilha.baus[1]["pos"]  # do outro lado da ponte: o círculo de barro não pode fechar o baú
 		certo.append([Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.BACK].any(func(d: Vector3i) -> bool: return not tapado.has(circulo + d) and not m.solido(circulo + d)))
 		var leito := ilha.pra_local(AldeiaDoParedao.U, Canion.eixo(AldeiaDoParedao.U)) + ilha.origem
 		var de := Vector3i(leito.x, m.altura(leito.x, leito.y), leito.y)

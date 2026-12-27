@@ -138,6 +138,7 @@ O `Mundo` mexe nos blocos do `Trecho`: se o gerador guardar a ilha pra depois, e
     static func bichos(p: Vector3, bioma: int) -> Array    # os mansos daqui; [] = os de sempre do bioma
     static func ate(ilha: Dictionary, p: Vector3) -> float # m de p até a praia dela
     static func pra_que_lado(de: Vector3, ate_la: Vector3) -> String
+    static func ar(p: Vector3) -> int                      # o bioma de que é o ar aqui (névoa, poeira, vento): no braço de mar do cânion é o do cânion
     static func fundura(x: int, z: int) -> int             # blocos de água em volta da ilha de casa
 **Inimigo que mora numa ilha:** uma linha em `Ilhas.MORAM`, e quem faz ele nascer pergunta `Ilhas.mora("nome", onde)`.
 **Ilha nova:** uma linha em `FORMAS` (o `lado` é múltiplo de 16; `tests/test_arquipelago.gd` cobra que não encoste em nada), outra em `MORAM`, os passos do ruído em `Ilha.PASSOS` e a forma dela numa função de coluna, em `Ilha._coluna`. O resto (mapa, luz, save, silhueta, barco) já funciona. Entra no fim da lista, que o sorteio das de antes não pode mudar, e em `Ilhas.NOVAS`: na partida que já existia ela só aparece se `Arquipelago.sem_lugar(semente, sistemas)` não achar nada de ninguém no quadrado dela. Isso se olha a cada vez que se abre, antes de tudo (`adiantar`), e quem não entra sai de `Ilhas.lista` (`Ilhas.tirar`); a que entrou vai no save (`novas`) e fica.

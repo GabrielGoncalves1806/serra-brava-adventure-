@@ -85,8 +85,10 @@ static func _casa(ilha: Ilha, vao: Dictionary, c: Vector2i, alto: int, frente: V
 			var parede := absi(a) == 2 or absi(b) == 2
 			for k in range(1, mini(alto, cabe) + 1):
 				var vazio := a == 2 and b == 0 and k <= 2 or absi(b) == 2 and a == 0 and k == 2 or a == 2 and absi(b) == 1 and k == 3 and alto > 3
-				if parede and not vazio:
-					ilha._blocos_a_mais[Vector3i(p.x, y + k, p.y)] = Mundo.Bloco.AREIA
+				if a == 2 and b == 0 and k == 3:  # a verga da porta
+					ilha._blocos_a_mais[Vector3i(p.x, y + k, p.y)] = Formas.VIGA + (1 if frente.x != 0 else 0)
+				elif parede and not vazio:  # o fundo é da terra do paredão: é o escuro dele que faz a porta se ler de longe
+					ilha._blocos_a_mais[Vector3i(p.x, y + k, p.y)] = Mundo.Bloco.TERRA_VERMELHA if a == -2 and absi(b) < 2 else Mundo.Bloco.AREIA
 			if cabe > alto and not (a == -1 and b == 1):  # um furo no teto, por onde se subia
 				ilha._blocos_a_mais[Vector3i(p.x, y + alto + 1, p.y)] = Mundo.Bloco.AREIA
 			if cabe > alto + 1 and (a == 2 and absi(b) == 2 or a == -2 and absi(b) == 2):  # os quatro cantos mais altos
@@ -116,7 +118,7 @@ static func _mobiliar(ilha: Ilha, vao: Dictionary, casas: Array[Vector2i], frent
 			ilha._em_pe("pote", p, k * 1.7)
 			potes += 1
 
-# Do outro lado da ponte: um círculo de pedra caído, e no meio o que ninguém levou.
+# Do outro lado da ponte: um círculo de barro que já desabou, e no meio o que ninguém levou.
 static func _na_outra_mesa(ilha: Ilha) -> void:
 	var c := ilha.pra_local(Canion.OUTRA.x - 3.0, Canion.OUTRA.y - 3.0)
 	for k in 14:
@@ -125,12 +127,13 @@ static func _na_outra_mesa(ilha: Ilha) -> void:
 		var i := p.x + p.y * ilha.lado
 		ilha._limpas[i] = true
 		for y in [2, 1, 3, 0, 1, 2, 0, 3, 1, 1, 0, 2, 1, 0][k]:
-			ilha._blocos_a_mais[Vector3i(p.x, ilha._topo[i] + 1 + y, p.y)] = Mundo.Bloco.RUINA
+			ilha._blocos_a_mais[Vector3i(p.x, ilha._topo[i] + 1 + y, p.y)] = Mundo.Bloco.AREIA
 		ilha.ruinas.append(ilha.origem + p)
 	for x in range(-4, 5):
 		for z in range(-4, 5):
 			ilha._limpas[c.x + x + (c.y + z) * ilha.lado] = true
-	ilha._em_pe("menir_2", c + Vector2i(2, 1), 0.7)
+	for d: Vector2i in [Vector2i(2, 1), Vector2i(-2, 2)]:
+		ilha._em_pe("pote", c + d, d.x * 0.7)
 	_bau(ilha, c, Vector2i(0, 1), {"lingote_ferro": 5, "bronze": 3, "turquesa": 3, "remedio": 2})
 
 # Se vê de baixo, e subir lá é com quem quiser: o baú fica no alto do arco.

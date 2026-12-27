@@ -192,7 +192,7 @@ func _process(dt: float) -> void:
 	_agua.volume_db = move_toward(_agua.volume_db, MAR_DB if _tem_agua else MUDO, dt * 40.0)
 	_agua.max_db = _agua.volume_db
 	_continuar(_noite, NOITE_DB if Relogio.e_noite() and _fundo < 3.0 else MUDO, dt * (12.0 if _fundo < 3.0 else 40.0))
-	var sopra := Jogo.mundo.bioma(j.corpo.position) == Terreno.Bioma.CANION and _fundo < 3.0
+	var sopra := Ilhas.ar(j.corpo.position) == Terreno.Bioma.CANION and _fundo < 3.0
 	_continuar(_canion, (NO_FUNDO_DB if j.corpo.position.y < Mundo.NIVEL_AGUA + 7.0 else CANION_DB) if sopra else MUDO, dt * 14.0)
 	_continuar(_caverna, CAVERNA_DB if _fundo > 4.0 else MUDO, dt * 30.0)
 
