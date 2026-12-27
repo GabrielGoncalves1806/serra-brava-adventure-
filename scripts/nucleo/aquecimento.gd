@@ -96,13 +96,13 @@ func _ready() -> void:
 	var forma := BoxMesh.new()
 	forma.size = Vector3.ONE * MIUDO
 	var casos := [[NA_LUZ, 1], [NA_LUZ, Mundo.SEM_SOL], [LONGE_DA_LUZ, 1], [LONGE_DA_LUZ, Mundo.SEM_SOL]]
-	for tinta: Material in _do_mundo + _tintas:
+	for tinta: Material in _tintas + _do_mundo:  # a primeira paga também o que é de todas, e estas são mais baratas que o chão
 		_abrir_grupo()
 		for par: Array in casos:
 			var m := MeshInstance3D.new()
 			m.mesh = forma
 			_por(m, tinta, par[0], par[1])
-	for tinta: Material in _do_mundo_em_monte + _em_monte:
+	for tinta: Material in _em_monte + _do_mundo_em_monte:
 		_abrir_grupo()
 		for par: Array in casos:
 			var m := MultiMeshInstance3D.new()
