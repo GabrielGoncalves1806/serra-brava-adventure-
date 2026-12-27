@@ -21,9 +21,7 @@ func montar(mundo: Mundo) -> void:
 		add_child(no)
 
 func ocupa(p: Vector3i) -> bool:
-	var m := corpo.largura / 2.0
-	var caixa := AABB(corpo.position - Vector3(m, 0, m), Vector3(corpo.largura, corpo.altura, corpo.largura))
-	return caixa.intersects(AABB(Vector3(p), Vector3.ONE))
+	return corpo.ocupa(p)
 
 # Muda de lugar de uma vez, sem deslizar até lá.
 func _pular_pra(p: Vector3) -> void:

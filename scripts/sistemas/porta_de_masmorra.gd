@@ -117,10 +117,11 @@ func prender(sim: bool) -> bool:
 	set_process(true)
 	return true
 
+# O corpo inteiro: com o ombro no vão, a grade prendia a pessoa, e o corpo se soltava subindo pela rocha até a rua.
 func _tem_alguem() -> bool:
 	var dela := celulas()
 	for quem: Node3D in Jogo.pessoas + (Jogo.fauna.bichos if Jogo.fauna != null else []):
-		if is_instance_valid(quem) and dela.has(Vector3i((quem.corpo.position + Vector3.UP * 0.1).floor())):
+		if is_instance_valid(quem) and dela.any(quem.corpo.ocupa):
 			return true
 	return false
 

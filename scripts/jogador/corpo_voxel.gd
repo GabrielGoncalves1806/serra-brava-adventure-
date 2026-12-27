@@ -19,6 +19,11 @@ var velocidade_y := 0.0
 var _encostado := false  # bateu numa parede no último passo
 var _na_forma := false   # o que barrou agora foi um bloco que não enche a célula
 
+# O corpo inteiro, e não só o centro, encosta nesta célula?
+func ocupa(c: Vector3i) -> bool:
+	var m := largura / 2.0
+	return AABB(position - Vector3(m, 0, m), Vector3(largura, altura, largura)).intersects(AABB(Vector3(c), Vector3.ONE))
+
 func _colide_em(p: Vector3) -> bool:
 	var m := largura / 2.0
 	for x in range(floori(p.x - m), floori(p.x + m - 0.001) + 1):
