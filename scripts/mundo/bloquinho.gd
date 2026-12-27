@@ -1,16 +1,21 @@
 extends RefCounted
 class_name Bloquinho
 # O bloco na mão, no chão, no ícone e na mochila: o mesmo desenho que ele tem no mundo (assets/chao_leve.png).
-# Terra, barro e pedra são um cubo, com o quadradinho mais bonito do desenho em cada face; o de construir é o do mundo, com a borda dele.
+# O bloco do chão (terra, barro, pedra, areia, terra vermelha) e o azulejo são um cubo, com o quadradinho mais bonito do desenho em cada face; o de construir é o do mundo, com a borda dele.
 
-const DE := {&"terra": Mundo.Bloco.TERRA, &"barro": Mundo.Bloco.LAMA, &"pedra": Mundo.Bloco.PEDRA}
+const DE := {&"terra": Mundo.Bloco.TERRA, &"barro": Mundo.Bloco.LAMA, &"pedra": Mundo.Bloco.PEDRA, &"areia": Mundo.Bloco.AREIA, &"terra_vermelha": Mundo.Bloco.TERRA_VERMELHA, &"azulejo": Mundo.Bloco.AZULEJO}
 const SO_DE_AMOSTRA := [&"telha", &"vidro", &"janela"]  # sozinhos no mundo não dizem o que são: a Amostra desenha outra coisa
-# De cada bloco: a camada do desenho em cima, embaixo e do lado, e de que quadradinhos dela (de 0 a 7) saem as seis faces, na ordem de MalhaChunk.FACES.
+# De cada bloco: a camada do desenho em cima, embaixo e do lado (da QUEIMADA em diante, o número do bloco: o shader desconta um), e de que quadradinhos dela (de 0 a 7) saem as seis faces, na ordem de MalhaChunk.FACES.
 const FACES := {
 	Mundo.Bloco.TERRA: {"camadas": [0, 1, 2], "onde": [Vector2(3, 2), Vector2(1, 1), Vector2(0, 5), Vector2(3, 5), Vector2(2, 4), Vector2(5, 5)]},
 	Mundo.Bloco.LAMA: {"camadas": [6, 6, 6], "onde": [Vector2(3, 5), Vector2(4, 6), Vector2(3, 6), Vector2(1, 5), Vector2(2, 5), Vector2(1, 6)]},
 	Mundo.Bloco.PEDRA: {"camadas": [3, 3, 3], "onde": [Vector2(2, 1), Vector2(0, 1), Vector2(1, 2), Vector2(2, 7), Vector2(7, 2), Vector2(6, 1)]},
+	Mundo.Bloco.AREIA: {"camadas": [21, 21, 21], "onde": [Vector2(2, 3), Vector2(5, 1), Vector2(4, 4), Vector2(1, 6), Vector2(6, 2), Vector2(3, 1)]},
+	Mundo.Bloco.TERRA_VERMELHA: {"camadas": [22, 22, 22], "onde": [Vector2(1, 2), Vector2(5, 5), Vector2(3, 4), Vector2(6, 1), Vector2(2, 6), Vector2(4, 0)]},
+	Mundo.Bloco.AZULEJO: {"camadas": [23, 23, 23], "onde": [Vector2(1, 1), Vector2(2, 1), Vector2(3, 2), Vector2(4, 1), Vector2(5, 3), Vector2(6, 2)]},
 }
+# No mundo quem pinta a terra vermelha é a altura; no cubo vão quatro das camadas dela, em dezesseis avos, de baixo pra cima.
+const FAIXAS := [[0, 4, Canion.VINHO], [4, 9, Canion.TERRACOTA], [9, 11, Canion.CREME], [11, 16, Canion.LARANJA]]
 const LADO := 8.0  # quadradinhos em cada lado de uma camada
 
 static var _material: ShaderMaterial
@@ -42,16 +47,22 @@ static func malha(id: StringName) -> ArrayMesh:
 	for k in 6:
 		var f: Dictionary = MalhaChunk.FACES[k]
 		var normal: Vector3 = f["normal"]
-		var cor := MalhaChunk._cor_bloco(bloco, normal)
-		cor.a8 = FACES[bloco]["camadas"][mini(k, 2)]
-		for i: int in [0, 1, 2, 0, 2, 3]:
-			indices.push_back(pontos.size() + i)
-		for v: Vector3 in f["verts"]:
-			pontos.push_back(v - Vector3(0.5, 0, 0.5))
-			normais.push_back(normal)
-			cores.push_back(cor)
-			var na_face := Vector2(v.x, v.z) if normal.y != 0 else Vector2(v.z if normal.x != 0 else v.x, v.y)
-			folha.push_back((FACES[bloco]["onde"][k] + na_face) / LADO)
+		var tiras: Array = [[0, 16, MalhaChunk._cor_bloco(bloco, normal)]]
+		if bloco == Mundo.Bloco.TERRA_VERMELHA:
+			tiras = FAIXAS if normal.y == 0 else [[0, 16, Canion.EM_CIMA if normal.y > 0 else Canion.VINHO]]
+		for tira: Array in tiras:
+			var cor: Color = tira[2]
+			cor.a8 = FACES[bloco]["camadas"][mini(k, 2)]
+			for i: int in [0, 1, 2, 0, 2, 3]:
+				indices.push_back(pontos.size() + i)
+			for v: Vector3 in f["verts"]:
+				if normal.y == 0:
+					v.y = lerpf(tira[0], tira[1], v.y) / 16.0
+				pontos.push_back(v - Vector3(0.5, 0, 0.5))
+				normais.push_back(normal)
+				cores.push_back(cor)
+				var na_face := Vector2(v.x, v.z) if normal.y != 0 else Vector2(v.z if normal.x != 0 else v.x, v.y)
+				folha.push_back((FACES[bloco]["onde"][k] + na_face) / LADO)
 	_prontos[id] = _fechar(pontos, normais, cores, folha, indices)
 	return _prontos[id]
 
