@@ -28,8 +28,7 @@ static func nivel() -> int:
 static func agora() -> Dictionary:
 	var q := NIVEIS[nivel()].duplicate()
 	q["escala"] = resolucao()
-	if not sombra_do_sol():
-		q["sombra"] = 0.0
+	q["sombra_so_embaixo"] = not sombra_do_sol()  # nunca zero de todo: caverna rasa só é escura por causa dela
 	q["tocha"] = tochas()
 	for chave: String in DE_LONGE:
 		q[chave] = NIVEIS[distancia()][chave]

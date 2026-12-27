@@ -90,7 +90,7 @@ func test_mexer_numa_personaliza_e_o_nivel_desfaz() -> bool:
 	Qualidade.mexer("sombra_das_tochas", 1)
 	Qualidade.mexer("distancia", Qualidade.LEVE)
 	q = Qualidade.agora()
-	certo.append_array([Qualidade.personalizada(), q["sombra"] == 0.0, q["tocha"] == Fogo.Sombras.PERTO, q["vista"] == 68.0, q["relva"] == 24.0, q["mato"] == 0.6, q["escala"] == 1.0])
+	certo.append_array([Qualidade.personalizada(), q["sombra_so_embaixo"], q["tocha"] == Fogo.Sombras.PERTO, q["vista"] == 68.0, q["relva"] == 24.0, q["mato"] == 0.6, q["escala"] == 1.0])
 	Qualidade.escolher(Qualidade.ALTA)
 	certo.append_array([not Qualidade.personalizada(), Qualidade.agora()["sombra"] == 70.0, Qualidade.agora()["vista"] == INF])
 	_limpar()
@@ -124,6 +124,42 @@ func test_vale_na_hora_na_partida() -> bool:
 	Eventos.qualidade_mudou.emit()
 	await _quadros(3)
 	certo.append_array([_raiz().scaling_3d_scale == 1.0, p._sol.shadow_enabled, Fogo.sombra == Fogo.Sombras.TODAS, p.jogador.camera_rig.camera.far == CameraRig.LONGE])
+	_fechar()
+	return _certo(certo)
+
+# Caverna rasa só é escura por causa da sombra do sol: desligada, ela volta enquanto houver rocha em cima de quem joga.
+func test_sem_sombra_do_sol_a_caverna_continua_escura() -> bool:
+	_limpar()
+	Qualidade.escolher(Qualidade.ALTA)
+	await _abrir()
+	p.pausa.opcoes.fechar()
+	p.pausa.alternar()
+	Qualidade.mexer("sombra_do_sol", 0)
+	Eventos.qualidade_mudou.emit()
+	await _quadros(3)
+	var j := p.jogador
+	var fora := j.corpo.position
+	var certo := [not p._sol.shadow_enabled]
+	var dentro := Vector3.INF
+	for c: Vector3i in Terreno.da(Jogo.semente).cavernas.pisos:
+		var o := Vector3(c) + Vector3(0.5, 0.1, 0.5)
+		if Jogo.mundo.fundo(o + Vector3.UP) > 2.0:
+			dentro = o
+			break
+	certo.append(dentro != Vector3.INF)
+	j._pular_pra(dentro)
+	await _quadros(5)
+	certo.append(p._sol.shadow_enabled)
+	p.pausa.alternar()  # ligando e desligando no menu, lá embaixo, com o jogo parado
+	Qualidade.mexer("sombra_do_sol", 1)
+	Eventos.qualidade_mudou.emit()
+	Qualidade.mexer("sombra_do_sol", 0)
+	Eventos.qualidade_mudou.emit()
+	certo.append(p._sol.shadow_enabled)
+	p.pausa.alternar()
+	j._pular_pra(fora)
+	await _quadros(5)
+	certo.append(not p._sol.shadow_enabled)
 	_fechar()
 	return _certo(certo)
 

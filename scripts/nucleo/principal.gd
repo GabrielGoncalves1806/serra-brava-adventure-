@@ -30,6 +30,7 @@ var _ambiente: Environment
 var _ceu := ShaderMaterial.new()
 var _clima := Clima.new()
 var _vista := INF  # a neblina fecha no máximo aqui
+var _sombra_embaixo := false  # nas opções, a sombra do sol só debaixo da terra
 var _no_fundo := false  # ver _esconder_a_mata
 var _opengl := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 
@@ -198,7 +199,9 @@ func desenhar_com(q: Dictionary) -> void:
 	get_viewport().scaling_3d_scale = q["escala"]
 	_ambiente.ssao_enabled = q["canto"]
 	_ambiente.glow_enabled = q["brilho"]
+	_sombra_embaixo = q.get("sombra_so_embaixo", false)
 	_sol.shadow_enabled = q["sombra"] > 0
+	_sombra_de_caverna()
 	_sol.directional_shadow_mode = q["divisoes"]
 	_sol.directional_shadow_max_distance = q["sombra"]
 	jogador.camera_rig.camera.far = minf(CameraRig.LONGE, _vista + 6.0)
@@ -209,6 +212,11 @@ func desenhar_com(q: Dictionary) -> void:
 	relva.ver_ate(q["relva"], q["mato"])
 	objetos.bosque.mudar_detalhe(q["pintura_leve"])
 	Pintura.usar(q["pintura_leve"], visao.material_agua())
+
+# Sombra do sol desligada: volta enquanto houver rocha em cima de quem joga, senão o sol acende a caverna rasa.
+func _sombra_de_caverna() -> void:
+	if _sombra_embaixo:
+		_sol.shadow_enabled = Jogo.mundo.fundo(jogador.corpo.position + Vector3.UP) > 0.0
 
 func _exit_tree() -> void:
 	get_viewport().scaling_3d_scale = 1.0
@@ -282,6 +290,7 @@ func _process(_dt: float) -> void:
 	var poente := 1.0 - smoothstep(0.01, 0.10, f) + smoothstep(0.93, 0.97, f) + smoothstep(0.50, 0.61, f) * (1.0 - smoothstep(0.64, 0.70, f))
 	# o caminho do sol é meio deitado, pra sempre ter sombra e parede iluminada
 	_sol.basis = Basis(Vector3.UP, -0.6) * Basis(Vector3.BACK, 0.5) * Basis(Vector3.RIGHT, -lerpf(SOL_BAIXO, PI - SOL_BAIXO, giro))
+	_sombra_de_caverna()
 	_sol.light_cull_mask = 1 if Jogo.mundo.camada(jogador.corpo.position + Vector3.UP) == Mundo.SEM_SOL else 1 | MaoDePerto.CAMADA
 	_sol.light_color = Color("#fff1d6").lerp(Color("#ffb476"), poente)
 	_sol.light_energy = lerpf(0.05, 0.95 + 0.25 * poente, claro) * _clima.sol

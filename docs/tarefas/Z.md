@@ -46,5 +46,6 @@ Fazer:
 - A Qualidade continua o jeito fácil: escolher um nível põe as quatro no lugar; mexer numa delas faz ela mostrar "Personalizada", e apertar de novo volta ao nível. Deixar uma igual ao nível não conta como mexida.
 - A pintura do celular segue o nível. Fica guardado, vale na hora, e opção guardada de antes continua valendo.
 - Tochas no padrão: todas na Alta, só a mais perto na Média, nenhuma na Leve.
+- Sombra do sol desligada some a céu aberto; com rocha em cima ela volta sozinha, pra caverna não acender.
 Pronto quando: os testes passam, a parte avançada cabe no celular, e está medido no Mac quanto cada uma das quatro rende, na Alta e na Leve.
 Não fazer: como a sombra da tocha se desenha (é a O16), mexer em `scripts/nucleo/aquecimento.gd`.
