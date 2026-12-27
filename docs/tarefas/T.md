@@ -28,3 +28,27 @@ Fazer:
 - O boneco sobe de degrau em degrau, com a mão e o pé no pau.
 Pronto quando: o teste passa, e o robô sobe a ravina inteira com a tecla de andar.
 Não fazer: escada que se põe de baixo pra cima, bicho subindo, quest.
+
+## T3 O que a ravina tem dentro da rocha
+Ler: CONTRATOS §Ravina e Ravinas, §O que se monta em volta de quem joga, §Fabrica.
+Teste: `tests/test_salas_da_ravina.gd`, `tests/test_andar_com_acessorio.gd`
+Pode mexer: `scripts/jogador/acessorios.gd`, `scripts/mundo/salas_da_ravina.gd`, `scripts/mundo/ravina.gd`, `scripts/mundo/grutas.gd`, `scripts/sistemas/ravinas.gd`, `scripts/sistemas/lago_da_ravina.gd`, `scripts/sistemas/parede_que_sopra.gd`, `scripts/sistemas/sons.gd`, `scripts/nucleo/principal.gd`, `referencia/sons/gerar.py`, `assets/sons/sopro_1.wav`, `assets/sons/sopro_1.wav.import`, `assets/sons/sopro_2.wav`, `assets/sons/sopro_2.wav.import`, `assets/sons/degrau_1.wav`, `assets/sons/degrau_1.wav.import`, `assets/sons/degrau_2.wav`, `assets/sons/degrau_2.wav.import`, `assets/sons/degrau_3.wav`, `assets/sons/degrau_3.wav.import`, `docs/CONTRATOS.md`
+Fazer:
+- **Acampamento,** na outra ponta da ponte do meio: barraca, fogo apagado, mesa e um baú, com uma escada de corda dentro.
+- **Geodo,** no fundo: por fora, pedra comum com uma rachadura que brilha; por dentro, uma bola de cristal.
+- **Lago,** no fim de um túnel que sai do fundo: dois blocos de água, estalactite, cogumelo e peixes que brilham e fogem de quem chega.
+- **Parede que sopra,** na trilha: rachadura com poeira e assobio. Atrás de uma pedra só, uma salinha com um baú melhor. Quebrou, para de soprar pra sempre.
+- Cada sala só existe se a rocha em volta é inteira e de ninguém. Quais couberam se decide uma vez, quando a ravina nasce, e vai pro save com ela.
+- O baú entra uma vez só, quando alguém chega perto. A escada de corda range a cada degrau, e nela a garra não crava nem a capa abre.
+Pronto quando: o teste passa, dá pra ir a pé a cada sala, e em centenas de ilhas a Terra Grande quase sempre tem as quatro.
+Não fazer: bicho novo, pesca, item novo.
+
+## T4 A ravina na jornada
+Ler: CONTRATOS §Caminhos e Progressao.
+Teste: `tests/test_ravina_na_jornada.gd`, `tests/test_caminhos.gd`
+Pode mexer: `data/objetivos.json`, `scripts/sistemas/berco.gd`, `scripts/sistemas/ravinas.gd`, `scripts/sistemas/pegadas.gd`, `scripts/ui/dicas.gd`, `tools/icones_da_arvore.gd`, `assets/icones/ui_ravina.png`, `assets/icones/ui_ravina.png.import`, `assets/icones/ui_geodo.png`, `assets/icones/ui_geodo.png.import`, `docs/CONTRATOS.md`, `README.md`, `docs/ROADMAP.md`, `docs/fotos/ravina.jpg`, `docs/fotos/geodo.jpg`
+Fazer:
+- Duas quests na aba Ilhas (D160), a primeira depois do marcador no mapa: achar a ravina e descer até o fundo; e achar o que ela esconde, o geodo e a sala atrás da parede que sopra. A primeira diz em que ilha e pra que lado fica a mais perto.
+- Uma dica pra quem passa perto sem ver, uma com a escada na mão, e outra na primeira vez em que se sobe nela.
+Pronto quando: os testes passam, com a aba inteira na tela sem arrastar, no PC e no celular.
+Não fazer: aba nova.

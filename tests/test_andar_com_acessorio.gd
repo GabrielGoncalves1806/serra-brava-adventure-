@@ -212,3 +212,17 @@ func test_os_cinco_aparecem_e_o_mesmo_canto_so_uma_vez() -> bool:
 	certo.append(j.boneco.enfeites.a_vista() == [&"nadadeira"] and j.inventario.usa(&"bota_de_mola"))
 	_fechar()
 	return _certo(certo)
+
+# Na escada de corda (tarefa T3) quem segura são os degraus: nem a garra crava e cansa, nem a capa abre.
+func test_na_escada_de_corda_a_garra_e_a_capa_ficam_quietas() -> bool:
+	await _abrir()
+	_parede(3, 12)
+	Jogo.construcao.colocar(&"escada_corda", CHAO + Vector3i(2, 11, 0), 4 + Construcao.LADOS.find(Vector3i.RIGHT))
+	var certo := []
+	for id: StringName in [&"garra_de_escalada", &"capa_de_morcego"]:
+		_veste(id)
+		_em(Vector3(2.5, 0, 0.5))
+		_anda(1.2, ["mover_frente", "pular"])
+		certo.append_array([j.corpo.escada != null, j.corpo.position.y > CHAO.y + 2.5, not j.acessorios.agarrado(), not j.acessorios.planando(), j.estamina == j.estamina_max])
+	_fechar()
+	return _certo(certo)
