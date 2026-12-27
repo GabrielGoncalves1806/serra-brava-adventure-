@@ -49,3 +49,16 @@ Fazer:
 - Parado e em paz, a mais de `POSE_CALMO` m da câmera, a pose é feita quadro sim, quadro não.
 Pronto quando: os testes passam, e a pose sai a mesma de antes, osso por osso.
 Não fazer: tirar osso, mudar pose ou passo.
+
+## H5 O goblin de corpo inteiro, e o andar de duas pernas
+O primeiro da família que anda em pé: depois dele vêm o ogro e o golem.
+Ler: CONTRATOS §Quadrupede, §CorpoVivo e Bipede, §Goblin, §Esqueleto.
+Teste: `tests/test_bipede.gd`, `tests/test_quadrupede.gd`, `tests/test_familia.gd`, `tests/test_goblin.gd`, `tests/test_flechado.gd`
+Pode mexer: `assets/modelos/goblin.glb`, `referencia/modelos/goblin.json`, `referencia/modelos/goblin.py`, `scripts/sistemas/corpo_vivo.gd`, `scripts/sistemas/corpo_vivo.gd.uid`, `scripts/sistemas/quadrupede.gd`, `scripts/sistemas/bipede.gd`, `scripts/sistemas/bipede.gd.uid`, `scripts/sistemas/corpo_de_goblin.gd`, `scripts/sistemas/corpo_de_goblin.gd.uid`, `scripts/sistemas/corpo_de_javali.gd`, `scripts/sistemas/corpo_de_cervo.gd`, `scripts/sistemas/corpo_de_coelho.gd`, `scripts/sistemas/pose_de_goblin.gd`, `scripts/sistemas/pose_de_goblin.gd.uid`, `scripts/sistemas/goblin.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/bicho_caindo.gd`, `scripts/sistemas/flechas.gd`, `scripts/sistemas/tocas.gd`, `tools/icones_da_arvore.gd`, `docs/CONTRATOS.md`, `tests/test_bipede.gd.uid`
+Fazer:
+- O que serve a quatro patas e a duas pernas vai pra `CorpoVivo`; lobo, javali, cervo e coelho saem iguais, osso por osso.
+- `Bipede`: joelho, cotovelo, espinha que dobra aos poucos, a mão que alcança um ponto, o pulo com os dois pés. O pé no chão não escorrega.
+- O goblin com as poses de sempre: em casa, provocando, com medo, a facada e a paulada, agora com as duas mãos no porrete. O olho pisca, a boca ri, a orelha e a barriga atrasam.
+- Uma pele só: as duas armas, a panela e o topete estão nela, e só aparece o que é dele.
+Pronto quando: os testes passam, com os do goblin, das tocas, das dungeons, do escudo e do dano sem mudança.
+Não fazer: mudar caixa, alcance, dano, tempo de aviso, som, ícone ou comportamento.
