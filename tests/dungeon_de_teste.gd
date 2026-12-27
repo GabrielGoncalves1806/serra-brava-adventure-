@@ -46,7 +46,8 @@ func montar(semente: int, giro := 0, salvo := {}, qual := "prova") -> Masmorra:
 		var achou := Raizame.achar(Lote.new(mundo, Rect2i(30, 30, 196, 196)), qual, semente, func(l: Dictionary) -> float: return -Vector2(l["porta"].x, l["porta"].z).distance_to(Vector2(128, 128)))
 		d = Jogo.masmorras.por(achou[0], achou[1])
 	elif salvo.is_empty():
-		d = Jogo.masmorras.por(Planta.gerar(qual, semente), {"canto": Vector3i(120, PE, 120), "giro": giro, "desce": CHAO - PE - 1})
+		var p := Planta.gerar(qual, semente)
+		d = Jogo.masmorras.por(p, {"canto": Vector3i(120, PE, 120), "giro": giro, "desce": CHAO - PE - 1 - Alvenaria.pe_da_escada(p).y})
 	else:
 		Jogo.masmorras.preparar(salvo)
 		mundo.carregar(salvo["mundo"])

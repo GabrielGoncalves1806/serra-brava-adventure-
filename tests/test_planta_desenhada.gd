@@ -67,9 +67,14 @@ func _desenhadas() -> Array:
 func test_toda_planta_desenhada_fecha() -> bool:
 	var certo := [not _desenhadas().is_empty()]
 	for id: String in _desenhadas():
+		var dela := Dados.planta(Dados.masmorra(id)["planta"])
+		var nomes: Array = dela["salas"].map(func(q: Dictionary) -> String: return q["nome"])
+		var abertas: Array = dela.get("a_vista", []).map(func(par: Array) -> String:   # as que se veem de propósito: ponte e poço
+			var k := [nomes.find(par[0]), nomes.find(par[1])]
+			return "%d %d" % [k.min(), k.max()])
 		for s in SEMENTES:
 			for vez in 2:
-				var problema := Confere.problema(Planta.gerar(id, s, vez))
+				var problema := Confere.problema(Planta.gerar(id, s, vez), abertas)
 				if problema != "":
 					push_error("%s, semente %d, vez %d: %s" % [id, s, vez, problema])
 				certo.append(problema == "")

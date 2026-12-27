@@ -1734,3 +1734,15 @@ Fazer:
 - Um desenho só, sem transparência e sem luz com sombra.
 Pronto quando: os testes passam, e sai igual no PC, no OpenGL e no OpenGL ES.
 Não fazer: mudar tempo, dano ou alcance de golpe; mexer no corpo do dragão.
+
+## L129 A geleira nos dados: a planta do mapa aprovado, e a ponte com parapeito
+Ler: CONTRATOS §Planta, §PlantaDesenhada, §Alvenaria.
+Teste: `tests/test_geleira.gd`, `tests/test_planta_desenhada.gd`, `tests/test_pecas_de_bloco.gd` (e `tests/dungeon_de_teste.gd`)
+Pode mexer: `data/plantas.json`, `data/salas.json`, `data/masmorras.json`, `scripts/mundo/alvenaria.gd`, `scripts/mundo/formas.gd`, `scripts/mundo/parapeito.gd`, `scripts/mundo/parapeito.gd.uid`, `scripts/jogador/acoes.gd`, `tests/test_geleira.gd.uid`, `docs/CONTRATOS.md`
+Fazer:
+- As doze salas do mapa aprovado (D110), em plantas e salas de dados, com o tema `gelada`: por enquanto neve e pedra. Fora do jogo, até ter enigma, prêmio e entrada.
+- As chaves na ordem do mapa: do 1 ao 5 sai a primeira; com ela, 6 e 7, e a segunda; com essa, o 8 e o 9, e a mestra. Nenhuma chave pula um pedaço.
+- A ponte passa por cima do poço, à vista dele, com grade de pontas de gelo nas duas beiradas: ninguém cai nem pula, e da ponte se vê a chave mestra lá embaixo.
+- A grade é uma letra do desenho (`^`), e serve pra qualquer dungeon. Depois do chefe ela se quebra e não deixa nada.
+Pronto quando: os testes passam, com um robô que se joga da ponte pros dezesseis lados.
+Não fazer: os blocos de gelo e de brasa, enigma, prêmio, entrada, onde ela nasce.

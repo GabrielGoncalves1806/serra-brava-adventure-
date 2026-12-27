@@ -151,7 +151,7 @@ func test_o_arco_faz_a_volta_conforme_o_vao() -> bool:
 	return certo
 
 func test_tudo_dentro_da_celula_e_do_lado_certo() -> bool:
-	for id: int in [Formas.VIDRO, Formas.JANELA, Formas.JANELA + 2, Formas.PILAR, Formas.COLUNA, Formas.VIGA, Formas.VIGA + 1, Formas.ARCO, Formas.ARCO + 1]:
+	for id: int in [Formas.VIDRO, Formas.JANELA, Formas.JANELA + 2, Formas.PILAR, Formas.COLUNA, Formas.VIGA, Formas.VIGA + 1, Formas.ARCO, Formas.ARCO + 1, Formas.PARAPEITO]:
 		for em_volta: Dictionary in [{}, {Vector3i(1, 0, 0): Mundo.Bloco.TIJOLO, Vector3i(-1, 0, 0): Mundo.Bloco.TIJOLO}, {Vector3i(0, 0, 1): id, Vector3i(0, 1, 0): id, Vector3i(0, -1, 0): id}, {Vector3i(1, 0, 0): Formas.PILAR, Vector3i(0, -1, 0): Formas.COLUNA}]:
 			var m := Formas.molde(_volta(id, em_volta))
 			var caixa := _largura(m)
