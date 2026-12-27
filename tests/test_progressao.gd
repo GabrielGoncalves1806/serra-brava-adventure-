@@ -76,6 +76,8 @@ func test_seguir_largar_e_o_proximo_do_mesmo_ramo() -> bool:
 	_fazer("lanca")
 	certo.append(pr.seguindo() == "" and pr.atual()["id"] == "lobo")  # sugere o próximo do mesmo ramo
 	_fazer("lobo")
+	certo.append(pr.atual()["id"] == "slime")
+	_fazer("slime")
 	_fazer("escudo")
 	_fazer("aparar")
 	certo.append(pr.atual()["id"] == "armadura_couro")
