@@ -424,6 +424,13 @@ A pata no chão fica presa num ponto do mundo. A pose é feita todo quadro até 
 Preso na teia (`Animal.enrolado`), a pose é `_enrolado(raiva)`, em quem tem; sem ela, a de quem está à toa.
 Bicho de tamanho variado: `Animal.no_mundo()` leva do desenho dele pro mundo, com a escala do modelo.
     var casa: Vector3; var quintal: float                         # onde mora e até quantos metros passeia; INF = anda por aí
+
+### Raros (`sistemas/raros.gd`, tudo estático; `tests/test_raros.gd` segura)
+O que o bicho solta de vez em quando: `"raros": {"item": chance}` na linha dele em `ESPECIES`, com a chance de 0 a 1. Bicho ou item novo = uma linha, e nada mais: o aviso, o som, o brilho no chão e a porcentagem no Diário saem dali.
+    static func sortear(especie: String, sorte: RandomNumberGenerator, vezes := 1.0, certo := false) -> Array[StringName]   # cada item é um sorteio à parte; vezes = quem tem mais sorte; certo = sai pelo menos um
+    static func soltar(a: Animal) -> void                                          # quem chama é `Animal.apanhar`, só no que a pessoa derrubou
+`Drop.realcar(raridade)` põe o facho da cor de `Saque.COR` no item caído, e vai no save. A cor é a `raridade` do item em data/itens.json, ou a de raro. `Eventos.fez` conta `raro:<bicho>:<item>`.
+
 O lobo não caça outro bicho: só briga com gente. Lobo mora: de dia, em matilha, onde `Fauna.terra_de_lobo(p)` (mata e serra); de noite, em todo lugar. Nasce a 26 m ou mais. Vivos ao mesmo tempo: até 10 bichos e 6 lobos (3 de dia).
     var jeito: String                                             # o que faz calmo e a pose disso: `fareja`, `deita`, `uiva` ou ""
     Fauna: func a_vista(p: Vector3) -> bool                       # alguém está olhando pra lá

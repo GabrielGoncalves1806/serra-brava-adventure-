@@ -18,6 +18,7 @@ var _visual := Node3D.new()
 var fincado := false      # flecha: fica no lugar e do jeito em que bateu
 var _em := Vector3i.ZERO  # no que ela está presa
 var _solta_em := SOLTA_S
+var raridade := ""       # de bicho: brilha da cor dela (Saque.COR) até alguém pegar
 
 func configurar(novo_id: StringName, quantos: int, atraso_coleta: float) -> void:
 	id = novo_id
@@ -31,6 +32,11 @@ func configurar(novo_id: StringName, quantos: int, atraso_coleta: float) -> void
 	_visual.add_child(m)
 	_visual.rotation.y = randf() * TAU
 	add_child(_visual)
+
+func realcar(qual: String) -> void:
+	raridade = qual
+	if qual != "":
+		add_child(BrilhoRaro.new(Saque.COR[qual]))
 
 # Fica presa em `em`, de ponta pra `dir`, no tamanho de verdade. A posição é a da ponta.
 func fincar(dir: Vector3, em: Vector3i) -> void:

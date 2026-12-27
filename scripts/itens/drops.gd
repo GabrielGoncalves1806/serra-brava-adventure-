@@ -33,11 +33,11 @@ func id_save() -> StringName:
 func salvar() -> Dictionary:
 	var itens: Array = []
 	for d in lista():
-		itens.append([String(d.id), d.n, d.position.x, d.position.y, d.position.z])
+		itens.append([String(d.id), d.n, d.position.x, d.position.y, d.position.z] + ([d.raridade] if d.raridade != "" else []))
 	return {"itens": itens}
 
 func carregar(dados: Dictionary) -> void:
 	for d in lista():
 		d.queue_free()
 	for i: Array in dados.get("itens", []):
-		soltar(StringName(i[0]), int(i[1]), Vector3(i[2], i[3], i[4]))
+		soltar(StringName(i[0]), int(i[1]), Vector3(i[2], i[3], i[4])).realcar(i[5] if i.size() > 5 else "")

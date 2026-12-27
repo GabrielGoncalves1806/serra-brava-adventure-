@@ -709,6 +709,17 @@ def chave(v):
     """Tilintar e uma terça clara."""
     return borda(sala(soma(1.4, (ressoa(.4, [(3100, .05, .5), (4700, .04, .4)]), 0, .35), (ressoa(.4, [(3500, .05, .5), (5200, .03, .3)]), .07, .3), (sino(1046.5), .1, .6), (sino(1318.5), .2, .6), (sino(1568.0), .3, .5)), .25, .3), .002, .3)
 
+def raro(v):
+    """Caiu coisa boa: um tilintar que sobe depressa, e um sino que fica."""
+    notas = [(sino(f, .5), .055 * i, .4 + .05 * i) for i, f in enumerate([880.0, 1108.7, 1318.5, 1760.0])]
+    return borda(sala(soma(1.7, (ressoa(.4, [(3100, .05, .5), (4700, .04, .4)]), 0, .3), *notas, (sino(2217.5, 1.3), .24, .6), (sino(1108.7, 1.3), .24, .45)), .3, .35), .002, .4)
+
+def dourado(v):
+    """Moedinha ao longe: dois toques finos que tremem."""
+    s = 1.1
+    treme = .7 + .3 * np.sin(2 * np.pi * 9 * tempo(s))
+    return borda(sala(soma(1.5, (sino(1568.0, s) * treme, 0, .55), (sino(2349.3, s) * treme, .16, .5), (ressoa(.4, [(5200, .06, .4), (6800, .04, .3)]), .16, .25)), .3, .35), .004, .4)
+
 # ---------- a mina ----------
 def vagonete(v):
     """Ferro rolando em ferro: um ronco baixo, e o tec-tec das emendas do trilho."""
@@ -847,7 +858,7 @@ EFEITOS = {golem: 2, raspa: 2, ressona: 2, pedra_acorda: 1, morcego: 2, guincha:
     passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2, golpe_folha: 2, vento: 3, lamina: 2, rolar: 2,
     quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, quebra_folha: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, rosna: 2, ameaca: 2, ronca: 1, bufa: 2, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
     pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1,
-    alavanca: 1, arca: 1, trancada: 1, destranca: 1, porta_sobe: 1, porta_grande: 1, grade_desce: 1, grade_sobe: 1, sala_feita: 1, chave: 1, selo: 2, selo_cai: 1, olho_abre: 1, olho_fecha: 1, altar_chama: 1,
+    alavanca: 1, arca: 1, trancada: 1, destranca: 1, porta_sobe: 1, porta_grande: 1, grade_desce: 1, grade_sobe: 1, sala_feita: 1, chave: 1, raro: 1, dourado: 1, selo: 2, selo_cai: 1, olho_abre: 1, olho_fecha: 1, altar_chama: 1,
     vagonete: 1, batida_de_ferro: 1, acende_lanterna: 1, apaga_lanterna: 1, rei_ri: 1, rei_da_mina: 2, rei_apita: 1, pavio: 1, estouro: 1,
     dragao: 2, dragao_rosna: 1, dragao_puxa: 1, dragao_fogo: 1, dragao_ruge: 1, dragao_asas: 1, gelo_racha: 1, gelo_cai: 1, vento_chega: 1,
     aranha_rainha: 2, rainha_chia: 1, rainha_cospe: 1, rainha_cai: 1, rainha_passo: 1, rainha_morre: 1, teia_arrebenta: 1, teia_gruda: 1}
