@@ -56,7 +56,7 @@ func test_bloco_parado_recupera() -> bool:
 	var a := _preparar(Mundo.Bloco.TERRA, &"")
 	a.golpear(_alvo())
 	a.golpear(_alvo())
-	Jogo.tempo += 5.0
+	Jogo.tempo += 5.01  # 5 justos, somados num relógio quebrado que outro teste deixou, dão 4,9999999
 	a.golpear(_alvo())
 	var certo := a.mundo.solido(P) and is_equal_approx(a.vida_restante(_alvo()), 2.0 / 3.0)
 	_limpar(a)
