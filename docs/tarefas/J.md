@@ -190,3 +190,12 @@ Pode mexer: `scripts/sistemas/animal.gd`, `scripts/sistemas/redutos.gd`, `script
 Fazer: mini chefe e ogro calmos, inteiros, a mais de 30 m de todo mundo e fora da tela ficam parados até alguém chegar, olhar ou acertar; arbusto só roda depois de colhido, até a fruta voltar; e a fogueira do cavaleiro só se procura com alguém perto dela.
 Pronto quando: os testes passam, e o campo vazio gasta no Mac pelo menos 60 us a menos por quadro.
 Não fazer: mexer em bicho que anda solto, no lobo, em pose ou em luta.
+
+## J22 O chão do celular só faz a conta do que tem
+Medido na placa do Mac, na Leve, versão contra versão: a pintura do chão ficou 8% mais cara no campo, 7% na mata e 20% na caverna. Faixa do cânion, neve por cima da pedra, brilho de gelo e de brasa: tudo se calculava em cada ponto da tela, também onde só há grama e pedra.
+Ler: CONTRATOS §MalhaChunk.
+Teste: `tests/test_chao_liso.gd`
+Pode mexer: `scripts/mundo/chao_leve.gdshader`, `scripts/mundo/chao_leve.gdshaderinc`, `scripts/mundo/chao_liso_leve.gdshader`, `scripts/mundo/malha_chunk.gd`, `scripts/mundo/malha.gd`, `scripts/mundo/visao_mundo.gd`, `scripts/mundo/mapa_da_luz.gd`, `scripts/nucleo/pintura.gd`, `scripts/nucleo/principal.gd`, `scripts/nucleo/aquecimento.gd`, `docs/CONTRATOS.md`
+Fazer: duas tintas de um arquivo só. O pedaço com neve, gelo, brasa, terra vermelha ou serra leva a completa, que pula a conta rara onde ela não muda nada; os outros levam a lisa.
+Pronto quando: os testes passam, a mesma vista sai igual ponto por ponto com a tinta de antes, e a caverna custa pelo menos 12% menos placa.
+Não fazer: mudar cor, desenho ou malha; mexer na pintura do PC.
