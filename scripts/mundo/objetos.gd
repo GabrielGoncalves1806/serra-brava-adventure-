@@ -30,7 +30,7 @@ var _checar_em := 0.0
 var _modelos: Array = []         # nomes que faltam carregar
 var bosque := Bosque.new(_vivos_de)
 var pomar := Pomar.new(self)     # as que alguém plantou
-var _na_frente: Dictionary = {}  # árvores com furo agora
+var _na_frente: Dictionary = {}  # árvore com furo agora -> a câmera está dentro da copa dela?
 
 func montar(mundo: Mundo, semente: int, tudo := true) -> void:
 	_mundo = mundo
@@ -269,16 +269,17 @@ func _abrir_visao() -> void:
 	if j.camera_rig.modo != CameraRig.Modo.PRIMEIRA:
 		var camera := j.camera_rig.camera.global_position
 		var peito := j.corpo.position + Vector3.UP
-		Malha.material_furado().set_shader_parameter("peito", peito)
-		Malha.material_furado().set_shader_parameter("lente", camera)
+		for m: ShaderMaterial in [Malha.material_furado(), Malha.material_sem_copa()]:
+			m.set_shader_parameter("peito", peito)
 		var perto := _chunk(Vector3i(peito))
 		for x in range(-1, 2):
 			for z in range(-1, 2):
 				for o: ObjetoMundo in _arvores.get(perto + Vector2i(x, z), []):
 					if AABB(COPA.position + o.position, COPA.size).grow(FURO).intersects_segment(camera, peito) != null:
-						tapam[o] = true
-						if not _na_frente.has(o):
-							o.furar(true)
+						var dentro := o.dentro_da_copa(camera, _na_frente.get(o, false))
+						if _na_frente.get(o) != dentro:
+							o.furar(true, dentro)
+						tapam[o] = dentro
 	for o: Variant in _na_frente:
 		if not tapam.has(o) and is_instance_valid(o):
 			o.furar(false)

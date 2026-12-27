@@ -62,3 +62,20 @@ func test_o_furo_existe_nas_duas_pinturas() -> bool:
 		var campos: Array = (load("res://scripts/mundo/%s.gdshader" % nome) as Shader).get_shader_uniform_list().map(func(d: Dictionary) -> String: return d["name"])
 		certo = certo and campos.has("peito")
 	return certo
+
+# A copa sai inteira ou fica inteira: nada de pontilhar a tela toda. E na beira não pisca.
+func test_com_a_camera_na_copa_ela_sai_inteira() -> bool:
+	var o := ObjetoMundo.new()
+	o.configurar("arvore_mata", Vector3i(3, 40, 3))
+	var pe := o.position
+	var certo := [o.dentro_da_copa(pe + Vector3(1.5, 3.4, 0), false), not o.dentro_da_copa(pe + Vector3(1.5, 1.6, 0), false), not o.dentro_da_copa(pe + Vector3(2.2, 3.4, 0), false),
+		o.dentro_da_copa(pe + Vector3(2.2, 3.4, 0), true), not o.dentro_da_copa(pe + Vector3(2.5, 3.4, 0), true)]
+	o.furar(true, true)
+	var m := (o.get_child(0) as GeometryInstance3D).material_override as ShaderMaterial
+	certo.append(m == Malha.material_sem_copa() and m.get_shader_parameter("sem_copa") == true and Malha.material_furado().get_shader_parameter("sem_copa") != true)
+	o.furar(true)
+	certo.append((o.get_child(0) as GeometryInstance3D).material_override == Malha.material_furado())
+	o.free()
+	if certo.has(false):
+		print(certo)
+	return not certo.has(false)

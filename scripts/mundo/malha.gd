@@ -9,6 +9,7 @@ static var _material: ShaderMaterial
 static var _polido: ShaderMaterial
 static var _que_some: ShaderMaterial
 static var _furado: ShaderMaterial
+static var _sem_copa: ShaderMaterial
 static var _aceso: StandardMaterial3D
 static var _vivo: ShaderMaterial
 
@@ -43,6 +44,13 @@ static func material_furado() -> ShaderMaterial:
 		_furado = ShaderMaterial.new()
 		_furado.shader = load("res://scripts/mundo/modelo_furado.gdshader")
 	return _furado
+
+# E o da árvore em que a câmera entrou: o mesmo, sem a copa.
+static func material_sem_copa() -> ShaderMaterial:
+	if _sem_copa == null:
+		_sem_copa = material_furado().duplicate()
+		_sem_copa.set_shader_parameter("sem_copa", true)
+	return _sem_copa
 
 # Bicho de pele inteira (Esqueleto): o que acende nele é o mesmo desenho.
 static func material_vivo() -> ShaderMaterial:

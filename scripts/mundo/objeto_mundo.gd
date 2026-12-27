@@ -68,6 +68,7 @@ const TIPOS := {
 	"meia_brejo": {"nome": "árvore nova", "escala": 0.5, "dureza": "arvore", "vida": 6, "ferramenta": "axe", "solta": {"muda_brejo": 1}, "caixa": Vector3(.8, 1.8, .8)},
 	"meia_arbusto": {"nome": "arbusto novo", "escala": 0.65, "vida": 2, "ferramenta": "axe", "mole": true, "solta": {"muda_arbusto": 1}, "caixa": Vector3(.7, .6, .7)},
 }
+const COPA_EM_VOLTA := 2.0  # m do tronco até a ponta da copa mais larga
 const VARIANTES := {"cacto": ["cacto", "cacto_2"], "pedra_vermelha": ["pedra_vermelha", "pedra_vermelha_2"], "arvore": ["arvore", "arvore_2"], "pedra": ["pedra", "pedra_2"], "arvore_mata": ["arvore_mata", "arvore_mata_2", "arvore_mata_3"],
 	"pinheiro_neve": ["pinheiro_neve", "pinheiro_neve_2"], "arvore_brejo": ["arvore_brejo", "arvore_brejo_2"], "tronco": ["tronco_caido"],
 	"meia_arvore": ["arvore", "arvore_2"], "meia_mata": ["arvore_mata", "arvore_mata_2"], "meia_pinheiro": ["pinheiro_neve", "pinheiro_neve_2"],
@@ -196,9 +197,19 @@ func _process(_dt: float) -> void:
 		var balanco := sin(passou * TAU * 1.75) * (1.0 - passou)
 		rotation = Vector3(_pancada.z, 0, -_pancada.x) * balanco
 
-# Entre a câmera e quem joga: abre um furo em volta dele.
-func furar(sim: bool) -> void:
-	(get_child(0) as GeometryInstance3D).material_override = Malha.material_furado() if sim else null
+# Entre a câmera e quem joga: abre um furo em volta dele. Com a câmera dentro da copa, a copa sai inteira.
+func furar(sim: bool, sem_copa := false) -> void:
+	var m: ShaderMaterial = null
+	if sim:
+		m = Malha.material_sem_copa() if sem_copa else Malha.material_furado()
+	(get_child(0) as GeometryInstance3D).material_override = m
+
+# A lente está dentro da copa? Já estando, precisa se afastar um pouco mais pra ela voltar: senão, na beira, pisca.
+func dentro_da_copa(lente: Vector3, ja_estava: bool) -> bool:
+	var folga := 0.35 if ja_estava else 0.0
+	var acima := lente.y - position.y
+	var de := 2.4 if tipo == "arvore_mata" else 0.6  # a da mata tem o tronco limpo até lá
+	return acima > de - folga and acima < 6.4 + folga and Vector2(lente.x - position.x, lente.z - position.z).length() < COPA_EM_VOLTA + folga
 
 func texto_acao() -> String:
 	if tipo == "arbusto":
