@@ -286,6 +286,7 @@ func golpear(item: StringName, quem: Jogador = null) -> String:
 		Lascas.faisca(get_parent(), _onde_bateu(), -_pancada.normalized())
 		Sons.tocar("resvala", position)
 		return Regua.precisa(dados()["dureza"])
+	var de_maquina := rumo != Vector3.ZERO
 	vida -= float(dados()["vida"]) / aguenta
 	if vida < 0.001 * dados()["vida"]:  # a conta em pedaços não fecha redonda
 		vida = 0.0
@@ -297,6 +298,8 @@ func golpear(item: StringName, quem: Jogador = null) -> String:
 			Jogo.drops.soltar(StringName(id), dados()["solta"][id], position + Vector3(0, 0.6, 0))
 			Eventos.extraiu.emit(StringName(id))
 		var mudas := Pomar.quantas() if dados().has("muda") else 0
+		if de_maquina and dados().has("muda"):
+			mudas = maxi(1, mudas)  # senão a farm pequena morre num dia de azar
 		if mudas > 0:
 			Jogo.drops.soltar(StringName(dados()["muda"]), mudas, position + Vector3(0, 0.6, 0))
 		if tipo == "arbusto" and Jogo.tempo >= fruta_em:
