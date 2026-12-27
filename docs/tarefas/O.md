@@ -29,3 +29,15 @@ Fazer:
 - A câmera não dá solavanco em nenhum deles.
 Pronto quando: os testes passam, e nas fotos de toda pose nada fura a mochila, as quatro armaduras nem o lampião.
 Não fazer: de onde eles vêm (O4), os de luta (O3).
+
+## O3 Quatro acessórios de luta e de sorte
+Ler: CONTRATOS §Acessorios, §Enfeites, §Régua do dano, §Arco.
+Teste: `tests/test_lutar_com_acessorio.gd`, `tests/test_acessorios.gd`
+Pode mexer: `scripts/itens/inventario.gd`, `scripts/itens/ficha.gd`, `scripts/jogador/acessorios.gd`, `scripts/jogador/enfeites.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/arco.gd`, `scripts/jogador/acoes.gd`, `data/itens.json`, `assets/modelos/coracao_de_pedra.glb`, `assets/modelos/coracao_de_pedra.glb.import`, `referencia/modelos/coracao_de_pedra.json`, `assets/modelos/enfeite_coracao_de_pedra.glb`, `assets/modelos/enfeite_coracao_de_pedra.glb.import`, `referencia/modelos/enfeite_coracao_de_pedra.json`, `assets/icones/coracao_de_pedra.png`, `assets/icones/coracao_de_pedra.png.import`, `assets/modelos/luva_de_arqueiro.glb`, `assets/modelos/luva_de_arqueiro.glb.import`, `referencia/modelos/luva_de_arqueiro.json`, `assets/modelos/enfeite_luva_de_arqueiro.glb`, `assets/modelos/enfeite_luva_de_arqueiro.glb.import`, `referencia/modelos/enfeite_luva_de_arqueiro.json`, `assets/icones/luva_de_arqueiro.png`, `assets/icones/luva_de_arqueiro.png.import`, `assets/modelos/colar_de_presas.glb`, `assets/modelos/colar_de_presas.glb.import`, `referencia/modelos/colar_de_presas.json`, `assets/modelos/enfeite_colar_de_presas.glb`, `assets/modelos/enfeite_colar_de_presas.glb.import`, `referencia/modelos/enfeite_colar_de_presas.json`, `assets/icones/colar_de_presas.png`, `assets/icones/colar_de_presas.png.import`, `assets/modelos/pe_de_coelho.glb`, `assets/modelos/pe_de_coelho.glb.import`, `referencia/modelos/pe_de_coelho.json`, `assets/icones/pe_de_coelho.png`, `assets/icones/pe_de_coelho.png.import`, `tests/test_lutar_com_acessorio.gd.uid`, `docs/CONTRATOS.md`
+Fazer:
+- Coração de pedra: segura um quinto de cada golpe de bicho, somando com a armadura, e deixa o andar um tico mais lento. A "Defesa" embaixo do boneco já conta com ele.
+- Luva de arqueiro: o arco puxa em dois terços do tempo.
+- Colar de presas: bicho com menos da metade da vida leva 30% a mais, de espada e de flecha, com o número em dourado.
+- Os quatro aparecem no boneco: o coração no peito, a luva nas duas mãos (também na 1ª pessoa), o colar no pescoço e o pé pendurado do lado da mochila.
+Pronto quando: os testes passam, e nas fotos nada fura o casaco nem as quatro armaduras.
+Não fazer: de onde eles vêm, e a sorte do pé de coelho (O4).
