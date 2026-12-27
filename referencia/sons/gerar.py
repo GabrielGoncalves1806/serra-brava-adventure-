@@ -483,6 +483,63 @@ def pedra_acorda(v):
     x = raspando(1.35, 70, 420, (7, 19)) * np.interp(tempo(1.35), [0, .2, 1.1, 1.35], [.2, 1, .8, 0])
     return soma(1.6, (ressoa(.3, [(120, .06, 1), (330, .03, .6)]), 0, 1), (x, .08, .9), (graos(1.1, 40, 800, 5000, .006), .15, .4), (ressoa(.34, [(82, .08, 1), (190, .04, .5)]), 1.2, 1))
 
+# ---------- o dragão da geleira ----------
+def dragao(v):
+    """Levou uma: garganta enorme, curta, com o peito cheio de ar."""
+    k = [1, .87][v]
+    return borda(sala(gutural(.62, [70 * k, 96 * k, 48 * k], [(260, 100, 1), (610, 190, .6), (1500, 420, .2)], .28, 2.4) * cai(.62, .24), .2, .3), .008, .2)
+
+def dragao_rosna(v):
+    """O aviso da mordida: rosnado que sobe, com estalo de dente no fim."""
+    s = 1.05
+    voz = gutural(s, [44, 50, 58, 74], [(230, 90, 1), (560, 170, .6), (1300, 380, .25)], .26, 2.2) * np.interp(tempo(s), [0, .12, .85, s], [0, .7, 1, .2])
+    return borda(soma(1.15, (voz * (1 + .3 * np.sin(2 * np.pi * 17 * tempo(s))), 0, 1), (ressoa(.1, [(1900, .012, 1), (3100, .008, .6)]), 1.0, .5)), .02, .08)
+
+def dragao_puxa(v):
+    """O aviso do fogo: puxa o ar da sala inteira, e a brasa acende lá dentro."""
+    s = 1.5
+    sobe = np.interp(tempo(s), [0, .25, 1.35, s], [0, .35, 1, 0])
+    ar = ruido(s, 300, 2400) * sobe + .5 * ruido(s, 1600, 6000) * sobe ** 2
+    peito = gutural(s, [40, 44, 52, 66], [(180, 70, 1), (420, 140, .4)], .12, 1.6) * sobe
+    return borda(soma(s, (ar, 0, .8), (peito, 0, .55), (graos(.7, 24, 1200, 6000, .005), .75, .5)), .03, .05)
+
+def dragao_fogo(v):
+    """O fogo saindo: bafo grosso que ronca, com estalo de brasa por cima."""
+    s = 1.55
+    t = tempo(s)
+    forma = np.interp(t, [0, .06, .9, 1.25, s], [0, 1, .95, .5, 0])
+    bafo = ruido(s, 70, 700) * (1 + .4 * np.sin(2 * np.pi * 13 * t) * np.sin(2 * np.pi * 3.1 * t)) + .45 * ruido(s, 700, 3800)
+    return borda(sala(soma(1.8, (bafo * forma, 0, 1), (desliza(s, [(0, 70), (.3, 52), (s, 40)], (1, .4)) * forma, 0, .5), (graos(1.5, 60, 1400, 7000, .005), .1, .6)), .3, .25), .01, .4)
+
+def dragao_ruge(v):
+    """O rugido: duas gargantas juntas, uma grave e uma rasgada, e o salão devolve."""
+    s = 1.7
+    forma = np.interp(tempo(s), [0, .1, .4, 1.2, s], [0, .7, 1, .75, 0])
+    grave = gutural(s, [58, 92, 104, 84, 50], [(320, 120, 1), (760, 220, .7), (1700, 450, .35)], .32, 2.8)
+    rasga = gutural(s, [150, 236, 262, 210, 130], [(900, 260, 1), (2200, 600, .6)], .4, 2.2)
+    return borda(sala(soma(s, (grave * forma, 0, 1), (rasga * forma * (1 + .3 * np.sin(2 * np.pi * 27 * tempo(s))), 0, .45)), .45, .45), .01, .5)
+
+def dragao_asas(v):
+    """O couro grande batendo o ar: três remadas, cada uma mais funda."""
+    s = .52
+    rema = (ruido(s, 60, 520) + .35 * ruido(s, 500, 1800)) * np.interp(tempo(s), [0, .1, .2, s], [0, 1, .5, 0])
+    couro = ressoa(.12, [(140, .05, 1), (310, .02, .5)])
+    return borda(soma(1.6, (rema, 0, .8), (couro, .08, .5), (rema, .46, 1), (couro, .54, .6), (rema, .94, 1.1), (couro, 1.02, .6)), .02, .1)
+
+def gelo_racha(v):
+    """A coluna derretendo: estalos secos que se apertam, e um rangido de vidro."""
+    x = np.zeros(int(1.0 * TAXA))
+    for k in range(15):
+        por(x, ressoa(.12, [(1500 + 260 * (k % 5), .02, 1), (3300 + 310 * (k % 4), .012, .6)]) + .4 * ruido(.12, 1500, 8000) * cai(.12, .01), .85 * (k / 15) ** .6, .35 + .04 * k)
+    return borda(soma(1.05, (x, 0, 1), (desliza(.9, [(0, 620), (.9, 1150)], (1, .4, .3), (31, .04)) * np.interp(tempo(.9), [0, .5, .9], [0, .25, .5]), 0, .3)), .002, .06)
+
+def gelo_cai(v):
+    """O teto no chão: tranco grave e vidro grosso se espalhando."""
+    caco = np.zeros(int(1.6 * TAXA))
+    for k in range(34):
+        por(caco, ressoa(.16, [(sorte.uniform(1300, 4200), .03, 1), (sorte.uniform(4200, 7600), .015, .5)]), sorte.uniform(0, 1) ** 1.7 * 1.2, .5 * sorte.uniform(.3, 1))
+    return borda(sala(soma(1.9, (baque(44, .3), 0, 1.7), (ruido(.45, 90, 1700) * cai(.45, .09), 0, 1.1), (caco, .03, .6), (graos(1.2, 50, 900, 7000, .006), .04, .6)), .4, .35), .001, .4)
+
 # ---------- o que o jogador faz ----------
 def pegar(v):
     gota = lambda a, b: borda(desliza(.07, [(0, a), (.07, b)], (1, .2)) * cai(.07, .028))
@@ -734,7 +791,8 @@ EFEITOS = {golem: 2, raspa: 2, ressona: 2, pedra_acorda: 1, morcego: 2, guincha:
     quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, quebra_folha: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, rosna: 2, ameaca: 2, ronca: 1, bufa: 2, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
     pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1,
     alavanca: 1, arca: 1, trancada: 1, destranca: 1, porta_sobe: 1, porta_grande: 1, grade_desce: 1, grade_sobe: 1, sala_feita: 1, chave: 1, selo: 2, selo_cai: 1, olho_abre: 1, olho_fecha: 1, altar_chama: 1,
-    vagonete: 1, batida_de_ferro: 1, acende_lanterna: 1, apaga_lanterna: 1, rei_ri: 1, rei_da_mina: 2, rei_apita: 1, pavio: 1, estouro: 1}
+    vagonete: 1, batida_de_ferro: 1, acende_lanterna: 1, apaga_lanterna: 1, rei_ri: 1, rei_da_mina: 2, rei_apita: 1, pavio: 1, estouro: 1,
+    dragao: 2, dragao_rosna: 1, dragao_puxa: 1, dragao_fogo: 1, dragao_ruge: 1, dragao_asas: 1, gelo_racha: 1, gelo_cai: 1}
 LACOS = [fogo, agua, noite, roda, serra, motor, caverna]
 
 

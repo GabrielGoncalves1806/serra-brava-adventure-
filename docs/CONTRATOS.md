@@ -419,6 +419,13 @@ O `Covil` escolhe o lugar pelo `Terreno`, então a ilha dá sempre o mesmo, a 58
 ## ReiDaMina (`sistemas/rei_da_mina.gd`, extends Animal), PoseDoRei e QuedaDoRei; `tests/test_rei_da_mina.gd` segura
 O chefe da mina. A ordem dos golpes está em `sequencia` e em `furia.sequencia`, na linha dele em `ESPECIES`; a vida e a lanterna, em `data/masmorras.json`. A `volta` corre a linha da sala dele, de um `F` ao outro; sala sem trilho, ele dispara no lugar. Quem não deixa chegar perto leva dinamite depois de `LARGA_S`.
 
+## Dragao (`sistemas/dragao.gd`, extends Animal), CorpoDeDragao, PoseDeDragao, SoproDeFogo, QuedaDoDragao e ColunaDeGelo (`sistemas/coluna_de_gelo.gd`, extends MovelDeMasmorra); `tests/test_dragao.gd` segura, no salão de `tests/salao_do_dragao.gd`
+O chefe da geleira. Golpe nenhum passa da escama: quem abre o peito (`ponto`, de `forma` "escama" e `depois_de` ["soterrado"]) é o teto. O `sopro` corre no chão até a primeira `ColunaDeGelo` do caminho, que o segura e derrete; se ele está a menos de `ColunaDeGelo.PEGA` dela, o gelo cai nele: `soterrar()`. Quem está atrás da coluna não se queima. Na fúria ele voa (`voando`): `cospe` de cima e `pouso`; o teto o derruba do céu, com `bateu`.
+    PoseDeDragao.quadro(jeito, fase, p, t, ritmo) -> Dictionary   # só diz a pose, sem guardar nada
+    CorpoDeDragao: montar(em); passar(ataque, jeito, anda, olha, dt); vestir(inclina, treme); saltar(jeito, fase, p, t); pisou: int; boca() -> Vector3   # põe a pose no esqueleto, com o passo, o atraso e o fogo na garganta
+    ColunaDeGelo: letra `G` do desenho, a quina de menor x e z de 2 × 2 células; fase; derreter(quem); static de_pe(mundo) -> Array   # volta sozinha em `SUMIDA_S`, nunca em cima de alguém
+De pé ela tapa o corpo, o golpe, a flecha e a câmera (`Mundo.firme`). `Ataque.derrubar(com)` põe um bicho direto no descanso de um golpe; `PontoFraco.abrir()` abre o ponto por outro motivo que não o fim do golpe; `Animal._junta(parte)` e `_pivo(parte)` dizem onde ele se prende; `MarcaNoChao.andar(de, longe)` leva a marca com quem voa.
+
 ## Golpe (`jogador/golpe.gd`, RefCounted), em `Jogador.golpe`
 O golpe de luta: bicho na mira, espada na mão ou lança no vazio. Quebrar e cortar não passam por aqui.
     enum Jeito { DIREITA, ESQUERDA, CIMA, ESTOCADA, PANCADA, SOCO }

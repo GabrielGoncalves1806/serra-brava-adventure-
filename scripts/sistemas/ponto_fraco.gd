@@ -3,7 +3,7 @@ class_name PontoFraco
 # O olho do chefe: fechado, golpe nenhum tira vida; abre quando o ataque dele termina, e é só ali que ele apanha. Serve pra qualquer Animal com `ponto` na linha dele em ESPECIES:
 # parte = em que peça do corpo fica; onde = m, contando do pé do bicho em pé; raio em m; dura = s aberto; depois_de = os golpes que abrem, [] = todos;
 # furia = por quanto `dura` se multiplica na segunda fase; batida = e quando ele acaba o golpe batendo de frente em pedra (`bateu`); cor = a do brilho;
-# forma = "lanterna" pra PontoDeLanterna; aviso = o que dizer a quem bate com ele fechado.
+# forma = "lanterna" pra PontoDeLanterna, "escama" pra PontoDeEscama; aviso = o que dizer a quem bate com ele fechado.
 
 const PISCA_S := 0.16
 const FALA_A_CADA := 7.0
@@ -27,7 +27,10 @@ func _init(dono: Animal) -> void:
 	_dono = dono
 
 static func de(dono: Animal) -> PontoFraco:
-	return PontoDeLanterna.new(dono) if dono.dados()["ponto"].get("forma", "") == "lanterna" else PontoFraco.new(dono)
+	match dono.dados()["ponto"].get("forma", ""):
+		"lanterna": return PontoDeLanterna.new(dono)
+		"escama": return PontoDeEscama.new(dono)
+	return PontoFraco.new(dono)
 
 func dados() -> Dictionary:
 	return _dono.dados()["ponto"]
@@ -133,6 +136,10 @@ func _serve(golpe: Dictionary) -> bool:
 
 func dura() -> float:
 	return dados()["dura"] * (dados().get("furia", 1.0) if _dono.get("furia") == true else 1.0) * (dados().get("batida", 1.0) if _dono.get("bateu") == true else 1.0)
+
+# Pra quem abre por outro motivo que não o fim de um golpe.
+func abrir() -> void:
+	_abrir()
 
 # Fica parado, de guarda aberta, enquanto o olho estiver aberto.
 func _abrir() -> void:

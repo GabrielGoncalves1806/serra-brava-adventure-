@@ -321,7 +321,7 @@ func tem_coisa(p: Vector3i) -> bool:
 # Segura o que se apoia, tapa a câmera e para o golpe: bloco ou peça da casa.
 func firme(p: Vector3i) -> bool:
 	var tem: Variant = ocupados.get(p)
-	return solido(p) or (tem is Peca or tem is Porta or tem is PortaDeMasmorra) and tem.tapa(p)
+	return solido(p) or (tem is Peca or tem is Porta or tem is PortaDeMasmorra or tem is ColunaDeGelo) and tem.tapa(p)
 
 # O mesmo num ponto certo: por cima do meio bloco e do lado da escada se passa.
 func cheio(p: Vector3) -> bool:

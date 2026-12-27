@@ -68,6 +68,12 @@ func desequilibrar() -> void:
 func agarrou() -> void:
 	_entrar(Fase.DESCANSA)
 
+# Derrubaram ele no meio do que fazia: vai direto pro descanso deste golpe, sem bater.
+func derrubar(com: Dictionary) -> void:
+	golpe = com
+	tonto = 0.0
+	_entrar(Fase.DESCANSA)
+
 # Desiste de vez, sem ficar de guarda aberta.
 func largar() -> void:
 	_folga = golpe.get("folga", 0.0)

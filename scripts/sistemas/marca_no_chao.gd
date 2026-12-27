@@ -15,23 +15,29 @@ func _init() -> void:
 	_tinta.render_priority = 2
 	material_override = _tinta
 
-func comecar(dono: Animal) -> void:
+# pe = onde está o chão embaixo dele, se ele não pisa nele
+func comecar(dono: Animal, pe := dono.corpo.position) -> void:
 	var golpe := dono.ataque.golpe
 	var raio: float = golpe["longe"] + golpe["raio"] if golpe.has("raio") else golpe["alcance"]
 	_tinta.set_shader_parameter("forma", 0 if golpe.has("raio") else 1 if golpe.has("arco") else 2)
-	_tinta.set_shader_parameter("de", dono.corpo.position)
+	_tinta.set_shader_parameter("de", pe)
 	_tinta.set_shader_parameter("raio", golpe.get("raio", golpe.get("alcance", 0.0)))
 	_tinta.set_shader_parameter("longe", golpe.get("longe", 0.0))
 	_tinta.set_shader_parameter("miolo", golpe.get("miolo", 0.0))
 	_tinta.set_shader_parameter("meio_arco", deg_to_rad(golpe.get("arco", 0.0)) / 2.0)
 	_tinta.set_shader_parameter("meia_largura", golpe.get("largura", 0.0) / 2.0)
 	if is_inside_tree():
-		mesh = _forrar(dono.corpo.mundo, dono.corpo.position, raio)
+		mesh = _forrar(dono.corpo.mundo, pe, raio)
 		dono.corpo.mundo.sombrear(self, dono.corpo.position)
 
 # O círculo anda junto com a mira de quem cai de cima.
 func cair_a(longe: float) -> void:
 	_tinta.set_shader_parameter("longe", longe)
+
+# E este sai do lugar com quem voa. O forro é o do começo: chame com `longe` até onde a marca pode ir.
+func andar(de: Vector3, longe: float) -> void:
+	_tinta.set_shader_parameter("de", de)
+	cair_a(longe)
 
 # Um círculo solto, sem bicho: a dinamite. Quem enche ele é quem chamou.
 func circulo(mundo: Mundo, meio: Vector3, raio: float) -> void:
