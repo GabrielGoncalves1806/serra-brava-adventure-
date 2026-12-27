@@ -109,9 +109,10 @@ static func clareia(luz: OmniLight3D, p: Vector3) -> float:
 		return 0.0
 	return clampf(1.0 - luz.global_position.distance_to(p) / luz.omni_range, 0.0, 1.0)
 
-# Vale na hora, pra todos os que já estão presos.
+# Vale na hora, pra todos os que já estão presos, também com o jogo parado no menu.
 static func mudar_sombra(modo: Sombras) -> void:
 	sombra = modo
+	_escolher()
 	(Engine.get_main_loop() as SceneTree).call_group("preso", "ajustar_sombra")
 
 func ajustar_sombra() -> void:
@@ -126,13 +127,17 @@ func _por_sombra() -> void:
 # Em PERTO: uma some enquanto a outra aparece.
 func _passar_sombra(dt: float) -> void:
 	var agora := Engine.get_process_frames()
-	if agora - _olhou >= OLHA_CADA and Jogo.jogador != null:
+	if agora - _olhou >= OLHA_CADA:
 		_olhou = agora
-		_dona = mais_perto(Jogo.jogador.corpo.position, get_tree().get_nodes_in_group("preso"), _dona if is_instance_valid(_dona) else null)
+		_escolher()
 	var quer := float(_dona == self)
 	if _faz != quer:
 		_faz = move_toward(_faz, quer, dt / TROCA_S)
 		_por_sombra()
+
+static func _escolher() -> void:
+	var dela: Fogo = _dona if is_instance_valid(_dona) else null
+	_dona = mais_perto(Jogo.jogador.corpo.position, (Engine.get_main_loop() as SceneTree).get_nodes_in_group("preso"), dela) if Jogo.jogador != null else dela
 
 # Quem faz a sombra pra quem está em p. A dona de agora só perde pra uma FOLGA mais perto.
 static func mais_perto(p: Vector3, presos: Array, dona: Fogo) -> Fogo:
