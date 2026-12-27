@@ -50,7 +50,7 @@ static func na_trilha(uv: Vector2, folga := 0.0) -> bool:
 
 # As copas mudam de cor em manchas, e não uma a uma: seis em dez são douradas.
 static func e_bordo(semente: int, x: float, z: float) -> bool:
-	return Gerador._noise(semente + 83, x / 13.0, z / 13.0) * 0.75 + Gerador._hash(semente + 5, int(x), int(z)) * 0.25 > 0.565
+	return Gerador._noise(semente + 83, x / 11.0, z / 11.0) * 0.75 + Gerador._hash(semente + 5, int(x), int(z)) * 0.25 > 0.585
 
 static func plantar(ilha: Ilha) -> void:
 	var s := ilha.semente
@@ -85,6 +85,7 @@ static func enfeitar(ilha: Ilha) -> void:
 		for x in ilha.lado:
 			if ilha._topo[x + z * ilha.lado] == 0 and ate_o_lago(ilha.de_frente(Vector2i(x, z)).x, ilha.de_frente(Vector2i(x, z)).y, 0.5) < 4.0:
 				ilha.rio[ilha.origem + Vector2i(x, z)] = Vector2i.ZERO
+				ilha._bioma[x + z * ilha.lado] = Terreno.Bioma.OUTONO  # senão ele conta como mar
 	var pe := ilha.pra_local(CLAREIRA.x, CLAREIRA.y)
 	var chao := Ilha.NIVEL + int(MORRO) + 1
 	_por(ilha, {"pos": Vector3i(pe.x, chao, pe.y), "alto": CogumeloGigante.ALTO, "raio": CogumeloGigante.RAIO, "gigante": true}, CogumeloGigante.blocos())
