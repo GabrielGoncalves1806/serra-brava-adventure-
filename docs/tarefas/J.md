@@ -28,3 +28,12 @@ Pode mexer: `scripts/mundo/bloquinho.gd`, `scripts/mundo/bloquinho.gd.uid`, `scr
 Fazer: um cubo com o mesmo desenho que o bloco tem no mundo, no ícone, na mão e no chão, nas duas pinturas; e a sombra de colocar aparece pra eles também.
 Pronto quando: os testes passam, e a folha mostra os três ao lado dos outros blocos.
 Não fazer: mexer no desenho dos blocos de construção, que é do M20; mexer na pedrinha que fica solta no campo.
+
+## J4 O drop raro, com porcentagem
+Pedido dele: "coloca mobs com drops mais raros e com porcentagens".
+Ler: CONTRATOS §Raros.
+Teste: `tests/test_raros.gd`
+Pode mexer: `scripts/sistemas/raros.gd`, `scripts/sistemas/animal.gd`, `scripts/itens/drop.gd`, `scripts/itens/drops.gd`, `scripts/itens/brilho_raro.gd`, `scripts/sistemas/sons.gd`, `referencia/sons/gerar.py`, `assets/sons/raro_1.wav`, `assets/sons/raro_1.wav.import`, `assets/sons/dourado_1.wav`, `assets/sons/dourado_1.wav.import`, `docs/CONTRATOS.md`
+Fazer: cada bicho de hoje com pelo menos um raro, de item que já existe; ao cair, aviso com o nome e a porcentagem, som e um facho da cor da raridade.
+Pronto quando: em mil bichos a conta bate com a porcentagem escrita.
+Não fazer: raro em chefe de dungeon, que já tem o baú dele, nem na aranhinha que a rainha chama sem parar.

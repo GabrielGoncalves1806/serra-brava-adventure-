@@ -283,9 +283,9 @@ func test_solta_uma_coisa_so_que_ja_serve_pra_algo() -> bool:
 		fauna.sorte.seed = vez
 		var g := _bando(1)[0]
 		g.apanhar(99.0, MEIO)
-		var lista := Jogo.drops.lista()
+		var lista := Jogo.drops.lista().filter(func(d: Drop) -> bool: return d.raridade == "")  # o raro é à parte: test_raros
 		var n := 0
-		for d in lista:
+		for d: Drop in lista:
 			n += d.n
 			vistos[d.id] = true
 			certo = certo and Dados.itens.has(String(d.id))
