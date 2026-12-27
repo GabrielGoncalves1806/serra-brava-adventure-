@@ -350,7 +350,7 @@ Bloco de minério é desenhado como `PEDRA`, e o número dele só aparece nos cr
 Metal novo = uma linha em `JEITOS` (cores, forma e tamanho das peças). Os arranjos se fazem uma vez, ao carregar; o pedaço só copia. A raiz fica dentro da pedra, e a ponta a até `ALTO` da face, menos quem encosta em bloco do lado.
 
 ## Esqueleto (`mundo/esqueleto.gd`, RefCounted): bicho de pele inteira; `tests/test_esqueleto.gd` segura
-Uma malha só, que os ossos dobram no shader (`ossos.gdshaderinc`, no `modelo_vivo` e no `modelo_vivo_leve`): um desenho por bicho. Não usa o `Skeleton3D` do Godot pra desenhar, que no OpenGL custa várias vezes mais. O modelo é um GLB com esqueleto comum, até 64 ossos, o pai antes do filho, e em repouso nenhum osso tem giro. Exemplo de gerador: `referencia/modelos/dragao.py`.
+Uma malha só, que os ossos dobram no shader (`ossos.gdshaderinc`, no `modelo_vivo` e no `modelo_vivo_leve`): um desenho por bicho. Não usa o `Skeleton3D` do Godot pra desenhar, que no OpenGL custa várias vezes mais. O modelo é um GLB com esqueleto comum, até 64 ossos, o pai antes do filho, e em repouso nenhum osso tem giro. Bicho novo que não é de quatro patas: `referencia/modelos/pele_de_tubos.py` tem a malha, os pesos e o GLB prontos (`Pele`: osso, tubo, rede, calota, tufo, grava); exemplo, `aranha_rainha.py`. O `dragao.py` é de antes dele.
     Esqueleto.new(nome, em)                                   # pele: MeshInstance3D, já dentro de `em`
     girar(osso, Quaternion); girar_em(osso, Vector3); deslocar(osso, Vector3); escalar(osso, Vector3)   # contado da pose em que ele foi feito
     agora(osso) -> Transform3D; casa(osso) -> Vector3          # onde está, e onde nasce, contado do pé do bicho. Vale também fora da cena
@@ -470,6 +470,14 @@ O chefe da geleira. Golpe nenhum passa da escama: quem abre o peito (`ponto`, de
     SoproDeFogo.passar(aceso, boca, pe, rumo, vai, dt, coluna, direto, raio)   # o jato que se vê: uma malha só, movida pelo shader
     GeloDaColuna: static desenho(teto, passo) -> ArrayMesh   # da inteira (0) à derretida (PASSOS), guardado; lasca(molde, pe, alto, raio, tomba)
 De pé ela tapa o corpo, o golpe, a flecha e a câmera (`Mundo.firme`). `Ataque.derrubar(com)` põe um bicho direto no descanso de um golpe; `PontoFraco.abrir()` abre o ponto por outro motivo que não o fim do golpe; `Animal._junta(parte)` e `_pivo(parte)` dizem onde ele se prende; `MarcaNoChao.andar(de, longe)` leva a marca com quem voa; `ate(m)` encurta a faixa. `Dragao.faixa_ate() -> float`: até onde a do sopro se pinta, pela mesma conta do golpe.
+
+## CorpoDeRainha e PoseDeRainha (`sistemas/`); `tests/test_corpo_de_rainha.gd` segura
+O corpo da Aranha-rainha, com a mesma divisão do dragão: a pose só conta, o corpo põe no esqueleto e dá o passo, o atraso e o olhar.
+    PoseDeRainha.quadro(jeito, fase, p, t, ritmo, alto) -> Dictionary   # "", ameaca, tece, escala (sobe no fio), cai, queda (de costas; p de 0 a 1 vai do baque a ficar de pé), bote, cuspe, varrida, morta
+    CorpoDeRainha: montar(em); passar(ataque, jeito, anda, olha, dt); vestir(inclina, treme); saltar(jeito, fase, p, t); pisou: int
+    var pendurada: bool                          # de barriga pros fios, com os pés a `PoseDeRainha.ALTO` m do pé dela
+    var segura: Callable                         # (Vector3) -> Vector3, no mundo: onde um pé que quer pisar ali encosta de verdade
+Cada pé fica onde pisou até ficar pra trás, e não sai com um vizinho no ar: a onda vem disso. Perna solta (`par_1` a `par_4`) dobra sempre de lado pra ela mesma; dar o lado do joelho na mão faz a canela girar quando a perna passa por ele.
 
 ## Golpe (`jogador/golpe.gd`, RefCounted), em `Jogador.golpe`
 O golpe de luta: bicho na mira, espada na mão ou lança no vazio. Quebrar e cortar não passam por aqui.
