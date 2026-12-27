@@ -37,6 +37,27 @@ func test_todo_efeito_de_luta_esta_na_lista() -> bool:
 		certo.append(tem.has(shader))
 	return _deu(certo, str(tem))
 
+# A tinta que está no mundo, mesmo fora da vista da câmera, também se prepara, uma de cada jeito; e o mundo volta inteiro, sem mostrar o que já estava escondido.
+func test_colhe_as_do_mundo() -> bool:
+	var mundo := Node3D.new()
+	var agua := ShaderMaterial.new()
+	agua.shader = load("res://scripts/mundo/agua.gdshader")
+	for k in 3:
+		var m := MeshInstance3D.new()
+		m.mesh = BoxMesh.new()
+		m.material_override = agua if k < 2 else Malha.material_vivo()
+		m.visible = k != 1
+		mundo.add_child(m)
+	var a := Aquecimento.new()
+	var grupos := a.colher_do_mundo(mundo)
+	var certo := [a._do_mundo.size() == 1 and a._do_mundo[0] == agua, a._do_mundo_em_monte.is_empty()]
+	certo.append(grupos.size() == 2 and grupos.all(func(g: Array) -> bool: return g.size() == 1 and g[0].visible))
+	certo.append(_tem().has("horizonte.gdshader"))
+	certo.append(_tem().has(_jeito(Malha.material_furado())) and _tem().has(_jeito(VerdeDaRavina.material_do_musgo())) and _tem().has(_jeito(Malha.material_aceso())))
+	a.free()
+	mundo.free()
+	return _deu(certo, "do mundo")
+
 # Shader novo em sistemas/ entra na lista, ou alguém diz aqui por que não.
 func test_shader_novo_nao_passa_batido() -> bool:
 	var tem := _tem()
@@ -65,18 +86,18 @@ func test_aparece_e_some() -> bool:
 	certo.append(not Aquecimento.precisa())  # sem janela, a partida nem chama
 	return _deu(certo, "aparece e some")
 
-# Atrás da tela de carregar: uma tinta por vez, com os quatro casos dela, e no fim passou por todas.
+# Atrás da tela de carregar: uma tinta por vez, o primeiro caso de luz dela num quadro e os outros três no seguinte, e no fim passou por todas.
 func test_uma_tinta_por_vez() -> bool:
 	var a := Aquecimento.new()
 	a.aos_poucos = true
 	(Engine.get_main_loop() as SceneTree).root.add_child(a)
 	var vistas := func() -> int: return a.get_children().filter(func(n: Node) -> bool: return n is GeometryInstance3D and n.visible).size()
-	var certo := [vistas.call() == 0, a.quantas() == Aquecimento._tintas.size() + Aquecimento._em_monte.size() + 1]
+	var certo := [vistas.call() == 0, a.quantas() == (Aquecimento._tintas.size() + Aquecimento._em_monte.size() + 1) * 2]
 	for k in Aquecimento.FICA + 5:
 		a._process(0.016)
 	certo.append(not a.is_queued_for_deletion())  # quem diz quando acabou é quem está mostrando
 	for k in a.quantas():
 		a.mostrar(k)
-		certo.append(vistas.call() == (k + 1) * 4)
+		certo.append(vistas.call() == k / 2 * 4 + (1 if k % 2 == 0 else 4))
 	a.free()
 	return _deu(certo, "uma por vez")
