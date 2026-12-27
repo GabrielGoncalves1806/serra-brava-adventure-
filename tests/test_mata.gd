@@ -79,3 +79,13 @@ func test_com_a_camera_na_copa_ela_sai_inteira() -> bool:
 	if certo.has(false):
 		print(certo)
 	return not certo.has(false)
+
+# Só a árvore entre a câmera e o peito: a que está nas costas dele fica inteira, mesmo perto.
+func test_a_arvore_de_tras_nao_abre() -> bool:
+	var pe := Vector3(3.5, 40, 3.5)
+	var peito := Vector3(3.5, 41, 2.0)  # a 1,5 m do tronco
+	var certo := [Objetos.tapa(pe, Vector3(3.5, 42, 6.5), peito), not Objetos.tapa(pe, Vector3(3.5, 42, -2.5), peito),
+		not Objetos.tapa(pe, Vector3(8.0, 42, 1.0), Vector3(3.5, 41, 1.0)), Objetos.tapa(pe, Vector3(3.5, 42, -2.5), Vector3(3.5, 41, 3.0))]  # o último: ele dentro da copa
+	if certo.has(false):
+		print(certo)
+	return not certo.has(false)

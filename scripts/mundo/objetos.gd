@@ -260,6 +260,10 @@ func _soltar_longe() -> void:
 	if not _de_sobra.is_empty():
 		_soltar(_de_sobra.pop_back())
 
+# A árvore com o pé aqui fica entre a câmera e o peito dele? A largura do furo só conta pro lado da câmera: a que está nas costas não tapa nada.
+static func tapa(pe: Vector3, camera: Vector3, peito: Vector3) -> bool:
+	return AABB(COPA.position + pe, COPA.size).grow(FURO).intersects_segment(camera, peito.move_toward(camera, minf(FURO, camera.distance_to(peito) * 0.5))) != null
+
 # Árvore entre a câmera e o jogador ganha um furo em volta dele. Na 1ª pessoa não tem o que tapar.
 func _abrir_visao() -> void:
 	var j := Jogo.jogador
@@ -275,7 +279,7 @@ func _abrir_visao() -> void:
 		for x in range(-1, 2):
 			for z in range(-1, 2):
 				for o: ObjetoMundo in _arvores.get(perto + Vector2i(x, z), []):
-					if AABB(COPA.position + o.position, COPA.size).grow(FURO).intersects_segment(camera, peito) != null:
+					if tapa(o.position, camera, peito):
 						var dentro := o.dentro_da_copa(camera, _na_frente.get(o, false))
 						if _na_frente.get(o) != dentro:
 							o.furar(true, dentro)
