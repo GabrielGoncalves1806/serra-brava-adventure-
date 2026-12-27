@@ -132,3 +132,14 @@ O nome do lugar e os outros recados curtos são letra solta: em cima de areia, n
 Pode mexer: `scripts/ui/barra.gd`
 Fazer: a mesma placa escura das dicas, menor, atrás do texto. Some junto com ele.
 Na mão: no cânion e na neve, no PC e no celular.
+
+## O12 A ilha de perto não vira fantasma no celular
+Na qualidade Leve a neblina fecha em 68 m e pinta de branco o que é de verdade; a silhueta logo atrás leva só um pouco de ar. O de longe fica mais nítido que o de perto, no cânion, no farol e na Terra Grande.
+Ler: CONTRATOS §Ilhas (`Horizonte`).
+Teste: `tests/test_horizonte.gd`
+Pode mexer: `scripts/mundo/horizonte.gd`, `scripts/mundo/horizonte.gdshader`, `scripts/nucleo/principal.gd`, `tests/test_horizonte.gd.uid`, `docs/CONTRATOS.md`
+Fazer:
+- Fora de casa e onde a vista da qualidade é mais curta que o ar do lugar, a neblina fecha só até 55%, e a silhueta começa nesse mesmo tom.
+- Em casa ela fecha toda: atrás não tem silhueta. Na caverna, na mata e na qualidade Alta, nada muda. De um pro outro, aos poucos.
+Pronto quando: os testes passam, e nas fotos do celular, chegando de barco nas três ilhas, a de perto tem cor e emenda na de longe, de dia e de noite.
+Não fazer: aumentar a vista da qualidade Leve.
