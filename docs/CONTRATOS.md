@@ -106,6 +106,7 @@ O mundo tem 1280 x 1280, com a ilha de casa no meio. **Ela vai de 0 a 255 em x e
     const ESCURO := 6.5                     # com tanta rocha em cima, a luz do dia não chega
     const SEM_SOL := 4                      # camada de desenho do que está lá: o sol não toca nela
     func camada(p: Vector3) -> int          # SEM_SOL ou 1
+    const SO_DO_SOL := 8                    # camada do que só faz sombra no sol: a da tocha não conta
     func sombrear(no: Node3D, p: Vector3) -> void   # dá a camada de p ao que se desenha em `no`; quem se move chama todo quadro
     func correnteza(p: Vector3i) -> Vector3i   # pra onde o rio ou a corrente vai ali, num eixo só; ZERO = parada ou sem água
     const CAINDO := 8; const FONTE := 9; const LAGO := 10   # LAGO = parada como a fonte, mas posta pela bomba
@@ -360,7 +361,7 @@ Dentro dela, o `Minimapa` troca a folha pela planta: as salas em `estado.vistas`
 
 `Masmorras.no_fundo()` = todo mundo está nas salas de baixo de uma dungeon `livre` (a árvore, a geleira) inteira: a `Principal` esconde `objetos`, `relva`, o horizonte e o que flutua no ar (`Clima`), que têm rocha no meio. O chão de cima nunca se esconde, porque o teto das salas é da mesma malha e segura a sombra do sol. `Masmorra.furada()` = depois da vitória, alguém abriu buraco na casca: aí se desenha tudo.
 
-Em 3ª pessoa, com a lente a menos de `Jogador.COLADA` do corpo, o boneco some da câmera e continua fazendo sombra (`Boneco.so_sombra`), com tudo que carrega; só volta depois de `Jogador.DESCOLADA`, pra não piscar. `tests/test_camera.gd` segura.
+Em 3ª pessoa, com a lente a menos de `Jogador.COLADA` do corpo, o boneco some da câmera e continua fazendo a sombra do sol (`Boneco.so_sombra`), com tudo que carrega, e nenhuma na luz da tocha; só volta depois de `Jogador.DESCOLADA`, pra não piscar. `tests/test_camera.gd` segura.
 
 Enfeite de parede que sai pra dentro da sala (raiz, moldura, cabo) usa `Molde.malha_que_some()` no lugar de `malha()`: em 3ª pessoa, o que fica entre a lente e quem joga não se desenha. O `CameraRig` diz ao material a que distância ela está (`Malha.material_que_some()`), e a conta é por triângulo, no vértice.
 

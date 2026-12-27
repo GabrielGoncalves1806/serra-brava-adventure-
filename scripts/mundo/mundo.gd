@@ -21,6 +21,7 @@ const DE_BOMBA := 16  # somado à força de tudo que veio dela
 
 const ESCURO := 6.5     # metros de rocha em cima: daí pra baixo a luz do dia não chega (é o mesmo do shader)
 const SOMBRA_DE_CASA := 3  # quanto de rocha o telhado vale, em metros
+const SO_DO_SOL := 8    # camada do que só o sol pode fazer sombra: a da tocha não conta (ver Boneco.so_sombra)
 const SEM_SOL := 4      # camada de desenho do que está lá: o sol não toca nela, tocha e fogo sim
 
 enum Bloco { AR, GRAMA, TERRA, PEDRA, AGUA, COBRE, ESTANHO, FERRO, RUINA, NEVE, LAMA, TABUA, TIJOLO, CARVAO, TRONCO, BARRO, LISA, GELO = 18, BRASA, QUEIMADA, AREIA, TERRA_VERMELHA, AZULEJO }  # de Formas.DE em diante, os que não enchem a célula

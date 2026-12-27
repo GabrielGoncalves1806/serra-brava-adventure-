@@ -40,6 +40,7 @@ func _visual() -> void:
 	_ao_longe.rotation.y = _corpo.rotation.y
 	_ao_longe.visibility_range_begin = DE_LONGE
 	_ao_longe.visibility_range_end = SOME_DE
+	_ao_longe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # a luz da tocha não olha o alcance: de perto, ela riscaria a porta
 	add_child(_ao_longe)
 	var luz := OmniLight3D.new()  # a dos cogumelos lá dentro: é o que chama pela porta
 	luz.light_color = Color("#8ff5dc")

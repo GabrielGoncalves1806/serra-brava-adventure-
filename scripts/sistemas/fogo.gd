@@ -70,6 +70,7 @@ static func de_parede(tipo: String, fora := Vector3.ZERO) -> Fogo:
 	f.add_to_group("preso")
 	f.ajustar_sombra()
 	f._sumir_de_longe()
+	f._luz.shadow_caster_mask &= ~Mundo.SO_DO_SOL
 	f._luz.distance_fade_shadow = 12.0
 	f._luz.shadow_blur = 2.4  # borda macia
 	f._luz.shadow_opacity = 0.75  # e nunca preta: a chama é larga, e as paredes devolvem luz

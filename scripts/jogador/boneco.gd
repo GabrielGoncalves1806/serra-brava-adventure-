@@ -287,7 +287,8 @@ func _defender(quanto: float) -> void:
 # No braço, a frente dele aponta pra fora.
 const NO_BRACO := Basis(Vector3(0, 0, -1), Vector3(0, 1, 0), Vector3(1, 0, 0))
 
-# Some da câmera e continua fazendo sombra (a lente está colada nele), ou volta ao que era. Roda todo quadro enquanto some: o que ele veste ou pega no meio também some.
+# Some da câmera e continua fazendo a sombra do sol (a lente está colada nele), ou volta ao que era. A da tocha some junto: num quarto, seria um vulto na parede sem ninguém na tela.
+# Roda todo quadro enquanto some: o que ele veste ou pega no meio também some.
 func so_sombra(sim: bool) -> void:
 	if not sim and not _so_sombra:
 		return
@@ -297,9 +298,14 @@ func so_sombra(sim: bool) -> void:
 			if not g.has_meta("sombra"):
 				g.set_meta("sombra", g.cast_shadow)
 			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			if g.layers not in [0, Mundo.SO_DO_SOL]:
+				g.set_meta("camada_dela", g.layers)
+			# no fundo da rocha não tem sol, e o que nunca fez sombra (fio, linha) segue sem fazer
+			g.layers = Mundo.SO_DO_SOL if g.get_meta("camada_dela") != Mundo.SEM_SOL and g.get_meta("sombra") != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF else 0
 		elif g.has_meta("sombra"):
 			g.cast_shadow = g.get_meta("sombra")
 			g.remove_meta("sombra")
+			g.layers = g.get_meta("camada_dela")
 
 var mao_vazia := false  # o bumerangue está no ar
 
