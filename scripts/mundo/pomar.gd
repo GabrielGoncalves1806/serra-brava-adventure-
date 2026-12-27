@@ -3,7 +3,7 @@ class_name Pomar
 # As árvores e os arbustos que alguém plantou: muda, metade do tamanho e de verdade. Os que nascem com a ilha são dos Objetos.
 # No save, o lugar é contado do centro da ilha: se o mapa crescer em volta, nada sai do lugar.
 
-const MUDAS := {&"muda_arvore": "arvore", &"muda_mata": "arvore_mata", &"muda_pinheiro": "pinheiro_neve", &"muda_brejo": "arvore_brejo", &"muda_arbusto": "arbusto"}
+const MUDAS := {&"muda_arvore": "arvore", &"muda_mata": "arvore_mata", &"muda_pinheiro": "pinheiro_neve", &"muda_brejo": "arvore_brejo", &"muda_dourada": "arvore_outono", &"muda_bordo": "bordo", &"muda_arbusto": "arbusto"}
 const SOLO := [Mundo.Bloco.GRAMA, Mundo.Bloco.TERRA, Mundo.Bloco.LAMA, Mundo.Bloco.NEVE]
 const NO_MEIO := 0.4          # quanto do tempo até a segunda fase
 const CONFERE_S := 2.0

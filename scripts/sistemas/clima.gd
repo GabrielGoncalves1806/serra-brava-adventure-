@@ -11,6 +11,7 @@ const AR := {
 	Terreno.Bioma.MATA: {"sol": 0.45, "ambiente": 0.62, "de": 10.0, "ate": 90.0, "tom": Color("#5f8a70"), "puxa": 0.75},
 	Terreno.Bioma.SERRA: {"sol": 1.0, "ambiente": 1.0, "de": 60.0, "ate": 185.0, "tom": Color("#9fc9d8"), "puxa": 0.0},
 	Terreno.Bioma.PANTANO: {"sol": 0.72, "ambiente": 0.85, "de": 6.0, "ate": 80.0, "tom": Color("#a3ab86"), "puxa": 0.8},
+	Terreno.Bioma.OUTONO: {"sol": 1.0, "ambiente": 1.0, "de": 34.0, "ate": 175.0, "tom": Color("#f3cf98"), "puxa": 0.42},
 	Terreno.Bioma.CANION: {"sol": 1.08, "ambiente": 0.95, "de": 45.0, "ate": 185.0, "tom": Color("#edc39a"), "puxa": 0.5},
 }
 const NEVANDO := {"sol": 0.85, "ambiente": 1.05, "de": 14.0, "ate": 105.0, "tom": Color("#dfe9f3"), "puxa": 0.85}
@@ -18,6 +19,7 @@ const EMBAIXO := {"de": 3.0, "ate": 42.0, "tom": Color("#040509")}
 const AVISOS := {
 	Terreno.Bioma.MATA: ["mata", "Mata fechada. Aqui tem lobo até de dia"],
 	Terreno.Bioma.SERRA: ["serra", "Serra. Lá em cima faz frio"],
+	Terreno.Bioma.OUTONO: ["outono", "Bosque de outono. No alto do morro tem um cogumelo do tamanho de uma torre"],
 	Terreno.Bioma.CANION: ["canion", "Cânion. Tem uma ponte de corda lá em cima"],
 	Terreno.Bioma.PANTANO: ["pantano", "Pântano. Procure a flor que brilha"],
 }
@@ -38,6 +40,7 @@ var _vagalumes: CPUParticles3D
 var _poeira: CPUParticles3D
 var _areia: CPUParticles3D
 var _moitas := Moitas.new()
+var _folhas := FolhasCaindo.new()
 
 func _ready() -> void:
 	_flocos = _solto(700, 7.0, 0.085, Color(0.93, 0.96, 1.0), Vector3(14, 3, 14), Vector3(0, 8, 0))
@@ -50,6 +53,7 @@ func _ready() -> void:
 	_areia = _solto(110, 5.0, 0.05, Color(1.0, 0.80, 0.56), Vector3(13, 3.5, 13), Vector3(0, 2.6, 0))
 	_moitas.top_level = true
 	add_child(_moitas)
+	add_child(_folhas)
 	for p: CPUParticles3D in [_vagalumes, _poeira, _areia]:  # nascem e somem encolhendo, vagando à toa
 		p.gravity = Vector3.ZERO
 		p.spread = 180.0
@@ -91,10 +95,11 @@ func _process(dt: float) -> void:
 	position = Jogo.jogador.corpo.position
 	var ao_ar_livre := embaixo < 0.3
 	_flocos.emitting = neve > 0.25 and ao_ar_livre and not Jogo.mundo.coberto(position + Vector3.UP)
-	_vagalumes.emitting = ao_ar_livre and _bioma == Terreno.Bioma.PANTANO and Relogio.fracao() > 0.56
+	_vagalumes.emitting = ao_ar_livre and _bioma in [Terreno.Bioma.PANTANO, Terreno.Bioma.OUTONO] and Relogio.fracao() > 0.56
 	_poeira.emitting = ao_ar_livre and _bioma == Terreno.Bioma.MATA and not Relogio.e_noite()
 	_areia.emitting = ao_ar_livre and _bioma == Terreno.Bioma.CANION
 	_moitas.passar(dt, _areia.emitting)
+	_folhas.passar(dt, ao_ar_livre and _bioma == Terreno.Bioma.OUTONO)
 
 func passar(dt: float) -> void:
 	var j := Jogo.jogador

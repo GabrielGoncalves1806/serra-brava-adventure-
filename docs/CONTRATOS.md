@@ -149,6 +149,8 @@ O `Mundo` mexe nos blocos do `Trecho`: se o gerador guardar a ilha pra depois, e
     PonteDeCorda.new(de, ate, cai)                                              # o desenho, que balança; `de` e `ate` são onde se pisa em cada ponta, na mesma altura
 `AldeiaDoParedao` (`mundo/aldeia_do_paredao.gd`; `tests/test_aldeia.gd` segura) abre a gruta com as casas e põe três baús (na aldeia, na mesa do outro lado da ponte e no alto do arco). `SegredosDoCanion` (`mundo/segredos_do_canion.gd`) põe os outros dois: na ramada do mirante e na gruta do mar, em que se entra de barco. A ordem em `Ilha.baus` é essa. A turquesa (`veio_turquesa`) nasce em `Canion._por_turquesa`.
 A ilha guarda as dela em `Ilha.pontes`, e o `Arquipelago` põe o desenho quando ela chega.
+**O bosque de outono** (`Outono`, `mundo/outono.gd`, tudo estático; `tests/test_outono.gd` segura): a forma, também em `u` e `v`; `Outono.plantar` e `Outono.enfeitar` põem as árvores, o lago (água de `rio` parada) e os cogumelos; `Outono.de_longe` desenha as copas e o cogumelo na silhueta do `Horizonte`. Bioma `OUTONO`, só lá: folha caindo (`FolhasCaindo`, uma malha só, com a conta no shader) e folha no chão, que é uma das malhas da `Relva`. As árvores são `arvore_outono` e `bordo`, e as mudas delas (`muda_dourada`, `muda_bordo`) se plantam em qualquer lugar.
+**Cogumelo em que se sobe:** `Ilha.cogumelos`, com `{pos, alto, raio}` e, no gigante, `gigante`. O corpo é `Formas.COGUMELO` (célula cheia, invisível, que ninguém quebra); o desenho é o nó que o `Arquipelago` põe: `CogumeloGigante.new(pos)`, firme, ou `CogumeloMola.new(pos, alto, raio)`, que joga pra cima quem pisa, uns cinco blocos. Um chapéu fica até três blocos acima do outro e a uns 4,6 m do meio ao meio.
 `Ilha.new(info, semente).levantar()` só faz conta e roda fora da linha principal: não pode tocar em `Jogo`, `Mundo` nem em cena. Dá `trecho`, `objetos`, `baus`, `rio`, `janelas` (as cavernas: `{salas, bocas, de, semente, enfeites}`, com o plano num quadrado de 256 que começa em `de`), `mirante` e
     terreiros: Array[Dictionary]   # {pos: Vector3i, onde se pisa no meio, raio (chão plano), rocha (raio sem nenhuma caverna embaixo), bioma}: o lugar guardado pra uma ruína grande. São dois na Terra Grande
 No APK, `Ilha.trazer(versão)` guarda a ilha pronta em `user://ilhas/` e da segunda vez só lê. O arquivo vale só pra mesma versão do jogo; mudou o que vai nele, suba `Ilha.FORMATO`. Depois de posta no mundo ela larga o rascunho (`esquecer`): `janelas`, `objetos` e `por_chunk` ficam vazios.
@@ -214,7 +216,7 @@ Grupos de 2 a 5 blocos na parede da caverna, um terço deles escondido na rocha,
 O carvão é sorteado depois, com semente própria: mexer nele não tira nenhum metal do lugar. Dois filões à vista a até 40 passos de cada boca. O veio do chão (`veio_carvao`) também só entra onde não ia nascer mais nada.
 
 ## Terreno (`mundo/terreno.gd`)
-    enum Bioma { MAR, CAMPO, MATA, SERRA, PANTANO }
+    enum Bioma { MAR, CAMPO, MATA, SERRA, PANTANO, CANION, OUTONO }
     static func da(semente: int) -> Terreno     # guarda a última
     var topo: PackedByteArray                   # y do bloco de cima de cada coluna (x + z * 256); 0 = água
     var bioma: PackedByteArray

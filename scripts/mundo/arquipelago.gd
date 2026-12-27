@@ -166,6 +166,8 @@ func _por(ilha: Ilha) -> void:
 		Jogo.mapa.somar(ilha)
 	for ponte in ilha.pontes:
 		add_child(PonteDeCorda.new(ponte["de"], ponte["ate"], ponte["cai"]))
+	for c in ilha.cogumelos:
+		add_child(CogumeloGigante.new(c["pos"]) if c.has("gigante") else CogumeloMola.new(c["pos"], c["alto"], c["raio"]))
 	chegou.emit(ilha)
 	ilha.esquecer()
 

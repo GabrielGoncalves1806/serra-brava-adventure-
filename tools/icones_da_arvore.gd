@@ -14,6 +14,7 @@ func _ready() -> void:
 	await _gravar("ui_farol", _farol(), DE_LADO)
 	await _gravar("ui_ilha", _anel(), DE_CIMA)
 	await _gravar("ui_canion", _canion(), DE_LADO)
+	await _gravar("ui_outono", _outono(), Vector3(0.6, 0.28, 1.0))
 	await _gravar("ui_serra", _serra(), DE_LADO)
 	await _gravar("ui_mapa", _mapa(), Vector3(0.0, 0.0, 1.0))
 	await _gravar("ui_aparo", _aparo(), Vector3(0.0, 0.0, 1.0))
@@ -167,6 +168,19 @@ func _canion() -> ArrayMesh:
 		var t := (k + 0.5) / 7.0
 		_cone(m, Vector3(lerpf(-0.30, 0.40, t), 1.42 - 0.85 * t * (1.0 - t), 0.12), 0.09, 0.09, 0.06, Color("#d8b27a"), 4)
 	return m.fechar()
+
+# O bosque de outono: o cogumelo gigante entre uma copa dourada e uma de bordo.
+func _outono() -> ArrayMesh:
+	var m := Malha.new()
+	_cone(m, Vector3(0, -0.9, 0), 9.5, 8.6, 0.9, Color("#a8913f"), 16)
+	m.somar(CogumeloGigante.molde(), Transform3D(Basis().scaled(Vector3(1.0, 0.86, 1.0)), Vector3.ZERO))
+	var tudo := m.fechar()
+	for a: Array in [["arvore_outono", Vector3(-6.4, 0, 3.6), 1.5], ["bordo", Vector3(5.6, 0, 4.4), 1.45], ["arvore_outono_2", Vector3(6.6, 0, -2.6), 1.45]]:
+		var arr: Array = Modelos.malha(a[0]).surface_get_arrays(0)
+		arr[Mesh.ARRAY_VERTEX] = Transform3D(Basis().scaled(Vector3.ONE * a[2]), a[1]) * (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+		tudo.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		tudo.surface_set_material(tudo.get_surface_count() - 1, Malha.material())
+	return tudo
 
 func _serra() -> ArrayMesh:
 	var m := Malha.new()

@@ -11,12 +11,13 @@ const CHAO := {Mundo.Bloco.RUINA: Color("#a89f8d"), Mundo.Bloco.NEVE: Color("#d3
 	Mundo.Bloco.TABUA: Color("#c1935c"), Mundo.Bloco.LISA: Color("#c1935c"), Mundo.Bloco.TIJOLO: Color("#868b93"), Mundo.Bloco.BARRO: Color("#a1604a"),
 	Mundo.Bloco.TRONCO: Color("#7d5638"), Mundo.Bloco.GELO: Color("#a5d5ea"), Mundo.Bloco.BRASA: Color("#7a4a3a"), Mundo.Bloco.QUEIMADA: Color("#86726b"), Mundo.Bloco.AREIA: Color("#e8c896"), Mundo.Bloco.TERRA_VERMELHA: Color("#b9553a"), Mundo.Bloco.AZULEJO: Color("#58a89a")}
 const TELHA := Color("#9a5a48")
+const COGUMELO := Color("#8a3036")
 const GRAMA := Color("#7fb556")
 const BEIRA := Color("#7cc6dc")  # água encostada em terra
 const RASO := Color("#4a9cc2")
 const FUNDO := Color("#2c6796")
 const FUNDURA := 6.0      # blocos de água até a cor mais escura
-const COPAS := {"arvore": Color("#3f8f50"), "arvore_mata": Color("#22603a"), "pinheiro_neve": Color("#a9c4cf"), "arvore_brejo": Color("#6f7a38"), "palmeira": Color("#6fa04a")}
+const COPAS := {"arvore": Color("#3f8f50"), "arvore_mata": Color("#22603a"), "pinheiro_neve": Color("#a9c4cf"), "arvore_brejo": Color("#6f7a38"), "palmeira": Color("#6fa04a"), "arvore_outono": Color("#d99a2c"), "bordo": Color("#b04a30")}
 
 var folhas: Dictionary = {}  # Vector2i -> {imagem: Image, textura: ImageTexture}
 var numero := 0              # muda quando uma folha aparece ou some
@@ -110,6 +111,8 @@ func _de_longe(tem: int) -> Color:
 	var cor: Color = GRAMA * VisaoMundo.TINTAS[bioma]
 	if tem >> 12 != 0:
 		cor = CHAO.get(tem >> 12, PEDRA)
+	elif bioma == Terreno.Bioma.OUTONO:
+		cor = COPAS["arvore_outono"]
 	elif bioma != Terreno.Bioma.CAMPO:
 		cor = CHAO[Mundo.Bloco.LAMA] if bioma == Terreno.Bioma.PANTANO else COPAS["arvore_mata"].lightened(0.10) if bioma == Terreno.Bioma.MATA \
 			else CHAO[Mundo.Bloco.NEVE] if y - Mundo.NIVEL_AGUA >= Gerador.NEVE_DE else PEDRA
@@ -148,7 +151,7 @@ func _cor(x: int, z: int) -> Color:
 
 func _do_chao(id: int, p: Vector3i) -> Color:
 	if id > Mundo.Bloco.TERRA:  # minério no alto sai como pedra: o mapa não entrega veio
-		return TELHA if id == Formas.TELHA else CHAO.get(Formas.material(id), PEDRA)
+		return TELHA if id == Formas.TELHA else COGUMELO if id == Formas.COGUMELO else CHAO.get(Formas.material(id), PEDRA)
 	if _mundo.diferencas.has(Mundo.indice(p)):
 		return TERRA_POSTA
 	return GRAMA * VisaoMundo.TINTAS[_mundo.bioma(Vector3(p))]

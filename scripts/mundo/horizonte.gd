@@ -2,10 +2,10 @@ extends Node3D
 class_name Horizonte
 # As ilhas vistas de longe: uma silhueta barata de cada uma, que aparece além de onde a neblina fecha. É o que chama pra atravessar o mar, e o que mostra o caminho de volta.
 
-const PASSO := {"farol": 2, "partida": 3, "grande": 11, "canion": 4}      # m entre um ponto e outro; o resto usa PASSO_COMUM
+const PASSO := {"farol": 2, "partida": 3, "grande": 11, "canion": 4, "outono": 4}      # m entre um ponto e outro; o resto usa PASSO_COMUM
 const PASSO_COMUM := 8
 const SAI_DE_CASA := [112.0, 150.0]  # m do meio: a ilha de casa só se vê de longe por quem saiu dela
-const CORES := {Terreno.Bioma.CAMPO: Color("#6f9a4e"), Terreno.Bioma.MATA: Color("#3f6b45"), Terreno.Bioma.SERRA: Color("#8f949c"), Terreno.Bioma.PANTANO: Color("#6b6b45"), Terreno.Bioma.CANION: Color("#c4683f")}
+const CORES := {Terreno.Bioma.CAMPO: Color("#6f9a4e"), Terreno.Bioma.MATA: Color("#3f6b45"), Terreno.Bioma.SERRA: Color("#8f949c"), Terreno.Bioma.PANTANO: Color("#6b6b45"), Terreno.Bioma.CANION: Color("#c4683f"), Terreno.Bioma.OUTONO: Color("#a8913f")}
 const NEVE := Color("#e6eef6")
 const PEDRA := Color("#83868d")
 const LUZ := Color(0.80, 0.93, 1.0, 0.0)  # sem alfa = brilha
@@ -34,6 +34,8 @@ func montar(semente: int) -> void:
 				prontas["canion"] = _em_mesas(info["lado"], PASSO["canion"], ilha)
 				continue
 			prontas[info["id"]] = _desenhar(info["lado"], PASSO.get(info["id"], PASSO_COMUM), ilha.ponto)
+			if info["id"] == "outono":
+				Outono.de_longe(prontas["outono"], ilha)
 			if ilha.farol() != Vector3.INF:
 				_acender(prontas[info["id"]], ilha.farol())
 		_malhas = prontas

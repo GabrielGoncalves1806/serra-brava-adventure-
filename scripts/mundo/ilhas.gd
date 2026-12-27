@@ -12,8 +12,9 @@ const FORMAS := {
 	"grande": {"nome": "Terra Grande", "raio": 214.0, "lado": 512, "longe": 543.06},
 	"partida": {"nome": "Ilha Partida", "raio": 60.0, "lado": 160, "longe": 272.0},
 	"canion": {"nome": "Ilha do Cânion", "raio": 104.0, "lado": 256, "longe": 424.0},  # as que vieram depois entram no fim: o sorteio das de antes não muda
+	"outono": {"nome": "Bosque de Outono", "raio": 62.0, "lado": 160, "longe": 368.0},
 }
-const NOVAS := ["canion"]  # chegaram com gente já jogando: em partida antiga só entram se não tem nada de ninguém no quadrado delas. Ver Arquipelago.sem_lugar
+const NOVAS := ["canion", "outono"]  # chegaram com gente já jogando: em partida antiga só entram se não tem nada de ninguém no quadrado delas. Ver Arquipelago.sem_lugar
 # Quem mora em cada ilha. Bicho manso: por bioma, como em Fauna.SORTEIO (sem o bioma, vale o de lá). lobo = quantos andam juntos de dia; 0 = não tem.
 # Inimigo novo: uma linha em cada ilha em que ele mora, e quem faz ele nascer pergunta Ilhas.mora("nome", onde).
 const MORAM := {
@@ -21,6 +22,7 @@ const MORAM := {
 	"farol": {"aranha": 1, "slime": 1, "raposa": 1, "bichos": {Terreno.Bioma.MATA: ["coelho", "cervo"], Terreno.Bioma.CAMPO: ["coelho"]}},
 	"partida": {"aranha": 1, "slime": 1, "bichos": {Terreno.Bioma.MATA: ["coelho", "cervo"], Terreno.Bioma.CAMPO: ["coelho", "coelho", "cervo"]}},
 	"canion": {"lobo": 2, "bichos": {Terreno.Bioma.CANION: ["coelho", "coelho", "javali"], Terreno.Bioma.CAMPO: ["coelho", "coelho", "javali"]}},
+	"outono": {"raposa": 1, "bichos": {Terreno.Bioma.OUTONO: ["cervo", "coelho", "coelho"], Terreno.Bioma.CAMPO: ["cervo", "coelho", "coelho"]}},
 	"grande": {"lobo": 4, "goblin": 1, "aranha": 2, "sapo": 2, "slime": 3, "raposa": 1, "cabra": 2, "bichos": {Terreno.Bioma.CAMPO: ["cervo", "cervo", "javali", "coelho"], Terreno.Bioma.MATA: ["cervo", "javali", "javali"]}},
 }
 
@@ -56,6 +58,8 @@ static func tirar(quais: Array[String]) -> void:
 static func _rumo(id: String, quina: int, pro_lado: int, torce: float) -> Vector2:
 	if id in ["grande", "canion"]:  # a do cânion, no canto oposto
 		return Vector2.from_angle((quina + (0.5 if id == "grande" else 2.5)) * PI / 2.0)
+	if id == "outono":  # no canto livre que é vizinho do Farol: de cima da torre se vê o dourado dela
+		return Vector2.from_angle((quina + (1.5 if pro_lado == 1 else 3.5)) * PI / 2.0)
 	var do_outro_lado := 2 if id == "partida" else 0  # pra todo canto do mar tem alguma coisa
 	return Vector2.from_angle((quina + pro_lado + do_outro_lado) * PI / 2.0 + torce * 0.5)
 
@@ -78,11 +82,11 @@ static func bichos(p: Vector3, bioma: int) -> Array:
 		bioma = Terreno.Bioma.CAMPO
 	return MORAM.get(em(p).get("id", ""), {}).get("bichos", {}).get(bioma, [])
 
-# De que lugar é o ar em p: no braço de mar do cânion, e na ponte por cima dele, o chão é mar, mas o ar é o do cânion.
+# De que lugar é o ar em p: no braço de mar do cânion, e na ponte por cima dele, o chão é mar, mas o ar é o do cânion. No lago do bosque de outono, o mesmo.
 static func ar(p: Vector3) -> int:
 	var bioma := Jogo.mundo.bioma(p)
 	var ilha := em(p) if bioma == Terreno.Bioma.MAR else {}
-	return Terreno.Bioma.CANION if ilha.get("id", "") == "canion" and ate(ilha, p) < -8.0 else bioma
+	return {"canion": Terreno.Bioma.CANION, "outono": Terreno.Bioma.OUTONO}.get(ilha.get("id", ""), bioma) if not ilha.is_empty() and ate(ilha, p) < -8.0 else bioma
 
 # Metros de p até a praia, por fora.
 static func ate(ilha: Dictionary, p: Vector3) -> float:

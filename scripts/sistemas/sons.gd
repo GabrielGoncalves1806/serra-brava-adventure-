@@ -38,7 +38,7 @@ const LISTA := {
 	"aranha_rainha": [2, 1, 0.06, 65], "rainha_chia": [1, 4, 0.04, 90], "rainha_cospe": [1, 2, 0.05, 60], "rainha_cai": [1, 4, 0.04, 90], "rainha_passo": [1, -7, 0.10, 30], "rainha_morre": [1, 4, 0.0, 100], "teia_arrebenta": [1, 3, 0.05, 80], "teia_gruda": [1, 0, 0.08, 50],
 }
 const MATERIAL := {
-	"palmeira": "madeira", "cacto": "folha", "arbusto_seco": "folha", "pedra_vermelha": "pedra", "veio_turquesa": "metal", "pote": "pedra", "arvore_mata": "madeira", "pinheiro_neve": "madeira", "arvore_brejo": "madeira", "tronco": "madeira", "pedra_neve": "pedra",
+	"arvore_outono": "madeira", "bordo": "madeira", "meia_dourada": "madeira", "meia_bordo": "madeira", "palmeira": "madeira", "cacto": "folha", "arbusto_seco": "folha", "pedra_vermelha": "pedra", "veio_turquesa": "metal", "pote": "pedra", "arvore_mata": "madeira", "pinheiro_neve": "madeira", "arvore_brejo": "madeira", "tronco": "madeira", "pedra_neve": "pedra",
 	"meia_arvore": "madeira", "meia_mata": "madeira", "meia_pinheiro": "madeira", "meia_brejo": "madeira", "meia_arbusto": "folha",
 	"arbusto": "folha", "arvore": "madeira", "cerca": "madeira", "oficina": "madeira", "fornalha": "pedra", "fornalha_eletrica": "pedra", "fogueira": "pedra", "canteiro": "terra",
 	"roda_agua": "madeira", "poste": "madeira", "serraria": "madeira", "bau": "madeira", "cama": "madeira", "calha": "madeira",

@@ -56,16 +56,23 @@ const TIPOS := {
 	"veio_turquesa": {"nome": "veio de turquesa", "dureza": "cobre", "vida": 20, "altura": 1, "ferramenta": "pick", "solta": {"turquesa": 2}, "caixa": Vector3(1, .95, 1)},
 	"pote": {"nome": "pote", "vida": 1, "mole": true, "solta": {"semente_milho": 1}, "caixa": Vector3(.6, .75, .6)},
 	"pedra_vermelha": {"nome": "pedra vermelha", "dureza": "rocha", "vida": 20, "altura": 1, "ferramenta": "pick", "solta": {"pedra": 3, "terra_vermelha": 1}, "caixa": Vector3(1.1, .9, 1.1)},
+	# o bosque de outono
+	"arvore_outono": {"nome": "árvore dourada", "copa": true, "muda": "muda_dourada", "dureza": "arvore", "vida": 24, "altura": 4, "ferramenta": "axe", "solta": {"madeira": 5, "cipo": 1}, "caixa": Vector3(.9, 4.4, .9)},
+	"bordo": {"nome": "bordo", "copa": true, "muda": "muda_bordo", "dureza": "arvore", "vida": 24, "altura": 4, "ferramenta": "axe", "solta": {"madeira": 5, "cipo": 1}, "caixa": Vector3(.9, 4.0, .9)},
 	# plantadas (Pomar): a muda e a de meio tamanho, que ainda não seguram o corpo
 	"muda_arvore": {"nome": "muda de árvore", "pega": "muda_arvore", "caixa": Vector3(.6, .65, .6)},
 	"muda_mata": {"nome": "muda da mata", "pega": "muda_mata", "caixa": Vector3(.6, .65, .6)},
 	"muda_pinheiro": {"nome": "muda de pinheiro", "pega": "muda_pinheiro", "caixa": Vector3(.6, .65, .6)},
 	"muda_brejo": {"nome": "muda do brejo", "pega": "muda_brejo", "caixa": Vector3(.6, .65, .6)},
+	"muda_dourada": {"nome": "muda dourada", "pega": "muda_dourada", "caixa": Vector3(.6, .7, .6)},
+	"muda_bordo": {"nome": "muda de bordo", "pega": "muda_bordo", "caixa": Vector3(.6, .6, .6)},
 	"muda_arbusto": {"nome": "muda de arbusto", "pega": "muda_arbusto", "caixa": Vector3(.6, .4, .6)},
 	"meia_arvore": {"nome": "árvore nova", "escala": 0.5, "dureza": "arvore", "vida": 6, "ferramenta": "axe", "solta": {"muda_arvore": 1}, "caixa": Vector3(.8, 1.9, .8)},
 	"meia_mata": {"nome": "árvore nova", "escala": 0.45, "dureza": "arvore", "vida": 6, "ferramenta": "axe", "solta": {"muda_mata": 1}, "caixa": Vector3(.8, 2.2, .8)},
 	"meia_pinheiro": {"nome": "pinheiro novo", "escala": 0.5, "dureza": "arvore", "vida": 6, "ferramenta": "axe", "solta": {"muda_pinheiro": 1}, "caixa": Vector3(.8, 1.9, .8)},
 	"meia_brejo": {"nome": "árvore nova", "escala": 0.5, "dureza": "arvore", "vida": 6, "ferramenta": "axe", "solta": {"muda_brejo": 1}, "caixa": Vector3(.8, 1.8, .8)},
+	"meia_dourada": {"nome": "árvore dourada nova", "escala": 0.45, "dureza": "arvore", "vida": 6, "ferramenta": "axe", "solta": {"muda_dourada": 1}, "caixa": Vector3(.8, 2.2, .8)},
+	"meia_bordo": {"nome": "bordo novo", "escala": 0.45, "dureza": "arvore", "vida": 6, "ferramenta": "axe", "solta": {"muda_bordo": 1}, "caixa": Vector3(.8, 2.0, .8)},
 	"meia_arbusto": {"nome": "arbusto novo", "escala": 0.65, "vida": 2, "ferramenta": "axe", "mole": true, "solta": {"muda_arbusto": 1}, "caixa": Vector3(.7, .6, .7)},
 }
 const COPA_EM_VOLTA := 2.0  # m do tronco até a ponta da copa mais larga
@@ -73,6 +80,7 @@ const VARIANTES := {"cacto": ["cacto", "cacto_2"], "pedra_vermelha": ["pedra_ver
 	"pinheiro_neve": ["pinheiro_neve", "pinheiro_neve_2"], "arvore_brejo": ["arvore_brejo", "arvore_brejo_2"], "tronco": ["tronco_caido"],
 	"meia_arvore": ["arvore", "arvore_2"], "meia_mata": ["arvore_mata", "arvore_mata_2"], "meia_pinheiro": ["pinheiro_neve", "pinheiro_neve_2"],
 	"meia_brejo": ["arvore_brejo", "arvore_brejo_2"], "meia_arbusto": ["arbusto"],
+	"arvore_outono": ["arvore_outono", "arvore_outono_2"], "bordo": ["bordo", "bordo", "bordo_2"], "meia_dourada": ["arvore_outono", "arvore_outono_2"], "meia_bordo": ["bordo", "bordo", "bordo_2"],
 	"pagina_1": ["pagina"], "pagina_2": ["pagina"], "pagina_3": ["pagina"], "pagina_4": ["pagina"], "pagina_5": ["pagina"], "pagina_6": ["pagina"]}
 static var miudo_ate := 85.0  # coisa miúda: a essa distância não se vê mesmo
 static var fundo_ate := 0.0   # a que está dentro da rocha; 0 = sem limite

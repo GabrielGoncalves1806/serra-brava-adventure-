@@ -7,7 +7,7 @@ const CAMADA := Mundo.TAM.x * Mundo.TAM.z
 const POR_BLOCO := 3      # tufos num bloco de mato fechado
 const FLORES := [["petala", "#f4f1e6"], ["petala", "#f3c53f"], ["petala", "#b48ae0"]]  # uma cor por canteiro natural
 const LADOS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
-enum { CAPIM, FLOR, JUNCO = 4, NENUFAR, SAMAMBAIA }  # posição em _malhas
+enum { CAPIM, FLOR, JUNCO = 4, NENUFAR, SAMAMBAIA, FOLHAS }  # posição em _malhas
 const COM_MATO := [Mundo.Bloco.GRAMA, Mundo.Bloco.TERRA, Mundo.Bloco.LAMA]
 const SOBRA := 10.0       # o shader já encolheu tudo antes
 
@@ -38,6 +38,7 @@ func montar(mundo: Mundo, semente: int, tudo := true) -> void:
 		_malhas.append(Modelos.tingida("flor", {f[0]: f[1]}))
 	for nome: String in ["junco", "nenufar", "samambaia"]:
 		_malhas.append(Modelos.malha(nome))
+	_malhas.append(Outono.folhas_no_chao())
 	_fila.encher(mundo.pedacos())
 	_montar_ate(INF if tudo else PertoPrimeiro.PERTO)
 	Eventos.bloco_mudou.connect(_sujar)
@@ -198,12 +199,14 @@ func _plantar(x: int, y: int, z: int, lugares: Array[Array]) -> void:
 	sorte.seed = hash(Vector3i(x, _semente, z))
 	var mato := smoothstep(0.35, 0.75, Gerador._noise(_semente + 7, x / 9.0, z / 9.0))
 	var bioma := _mundo.bioma(Vector3(x, 0, z))
-	var ralo: float = {Terreno.Bioma.MATA: 0.45, Terreno.Bioma.SERRA: 0.5, Terreno.Bioma.PANTANO: 0.6, Terreno.Bioma.CANION: 0.22}.get(bioma, 1.0)
+	var ralo: float = {Terreno.Bioma.MATA: 0.45, Terreno.Bioma.SERRA: 0.5, Terreno.Bioma.PANTANO: 0.6, Terreno.Bioma.CANION: 0.22, Terreno.Bioma.OUTONO: 0.42}.get(bioma, 1.0)
 	for k in POR_BLOCO:
 		if sorte.randf() < lerpf(0.06, 0.62, mato) * ralo:
 			lugares[CAPIM].append(_lugar(x, y, z, sorte))
 	if bioma == Terreno.Bioma.MATA and sorte.randf() < 0.05 + 0.30 * smoothstep(0.4, 0.8, Gerador._noise(_semente + 57, x / 6.0, z / 6.0)):
 		lugares[SAMAMBAIA].append(_lugar(x, y, z, sorte))
+	if bioma == Terreno.Bioma.OUTONO and sorte.randf() < 0.28 + 0.50 * smoothstep(0.30, 0.65, Gerador._noise(_semente + 91, x / 5.0, z / 5.0)):
+		lugares[FOLHAS].append(_lugar(x, y, z, sorte))
 	if bioma != Terreno.Bioma.CAMPO:
 		return
 	var florido := smoothstep(0.62, 0.85, Gerador._noise(_semente + 19, x / 7.0, z / 7.0))
@@ -222,7 +225,7 @@ func _enfeitar_rio(x: int, y: int, z: int, lugares: Array[Array]) -> void:
 		if parada and _mundo.agua(agua) == Mundo.FONTE and not _mundo.ocupados.has(agua) and sorte.randf() < 0.22:
 			var folha := _lugar(x, Mundo.NIVEL_AGUA, z, sorte)
 			folha.origin.y += MalhaChunk.ALTURA_AGUA + 0.03
-			lugares[NENUFAR].append(folha)
+			lugares[FOLHAS if sorte.randf() < 0.6 and Ilhas.ar(Vector3(agua)) == Terreno.Bioma.OUTONO else NENUFAR].append(folha)
 	elif y == Mundo.NIVEL_AGUA + 1 and LADOS.any(func(d: Vector2i) -> bool: return _mundo.agua(Vector3i(x + d.x, Mundo.NIVEL_AGUA, z + d.y)) == Mundo.FONTE):
 		var touceira := smoothstep(0.5, 0.8, Gerador._noise(_semente + 43, x / 5.0, z / 5.0))
 		for k in 2:

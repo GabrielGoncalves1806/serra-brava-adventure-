@@ -12,6 +12,7 @@ const VIGA := 72    # ao longo do x; 73, do z
 const ARCO := 74    # de tijolo de pedra; 75, de barro
 const PARAPEITO := 76  # de gelo; dois, um em cima do outro
 const CORDA := 77      # o piso da ponte de corda, na metade de baixo da célula; 78, na de cima. Quem desenha é a PonteDeCorda, e ninguém quebra
+const COGUMELO := 79   # o corpo dos cogumelos do bosque de outono: célula cheia. Quem desenha é o CogumeloGigante e o CogumeloMola, e ninguém quebra
 const CORTE := 80  # daqui pra cima, meio bloco e escada: ver Cortes
 
 static var _vistos: Dictionary = {}  # a volta, em texto -> Molde
@@ -23,7 +24,7 @@ static func material(id: int) -> int:
 		return id
 	if id >= CORTE:
 		return Cortes.material(id)
-	return {COLUNA: Mundo.Bloco.TIJOLO, ARCO: Mundo.Bloco.TIJOLO, ARCO + 1: Mundo.Bloco.BARRO, PARAPEITO: Mundo.Bloco.NEVE}.get(id, Mundo.Bloco.TABUA)
+	return {COLUNA: Mundo.Bloco.TIJOLO, ARCO: Mundo.Bloco.TIJOLO, ARCO + 1: Mundo.Bloco.BARRO, PARAPEITO: Mundo.Bloco.NEVE, COGUMELO: Mundo.Bloco.TERRA}.get(id, Mundo.Bloco.TABUA)
 
 # Que parte da casa ele é, pra jornada: "parede", "telha", "escada", "janela" ou "".
 static func parte(id: int) -> String:
@@ -106,6 +107,8 @@ static func _quem(id: int) -> GDScript:
 		return Parapeito
 	if id == CORDA or id == CORDA + 1:
 		return PonteDeCorda
+	if id == COGUMELO:
+		return CogumeloMola
 	return Esteios if id < ARCO else Arcos
 
 # A partir do canto da célula.

@@ -13,6 +13,7 @@ const MAIS_LONGE := 190.0   # m: daqui pra lá a neblina já fechou, em qualquer
 const TINTAS := {
 	Terreno.Bioma.MAR: Color(1, 1, 1), Terreno.Bioma.CAMPO: Color(1, 1, 1), Terreno.Bioma.MATA: Color(0.60, 0.72, 0.72),
 	Terreno.Bioma.SERRA: Color(1.05, 0.95, 1.35), Terreno.Bioma.PANTANO: Color(0.92, 0.74, 0.62), Terreno.Bioma.CANION: Color(1.85, 1.08, 0.95),
+	Terreno.Bioma.OUTONO: Color(1.56, 0.94, 0.80),
 }
 
 var mundo: Mundo

@@ -5,7 +5,7 @@ class_name Ilha
 
 const NIVEL := Mundo.NIVEL_AGUA
 # m entre um sorteio e outro em cada ruído: morro, morrinho, costa, praia, divisa, pedreira
-const PASSOS := {"farol": [22.0, 10.0, 26.0, 8.0, 34.0, 19.0], "grande": [30.0, 11.0, 70.0, 14.0, 48.0, 24.0], "partida": [18.0, 9.0, 24.0, 8.0, 30.0, 12.0], "canion": [24.0, 9.0, 40.0, 9.0, 30.0, 14.0]}
+const PASSOS := {"farol": [22.0, 10.0, 26.0, 8.0, 34.0, 19.0], "grande": [30.0, 11.0, 70.0, 14.0, 48.0, 24.0], "partida": [18.0, 9.0, 24.0, 8.0, 30.0, 12.0], "canion": [24.0, 9.0, 40.0, 9.0, 30.0, 14.0], "outono": [20.0, 9.0, 26.0, 8.0, 17.0, 12.0]}
 const DEGRAU_DE_AREIA := 2.5  # m de mar pra cada bloco mais fundo
 
 # o Farol: uma torre de pedra antiga, com um caminho em caracol por fora até o topo
@@ -37,7 +37,7 @@ const PICO := 54.0        # m do meio até o mais alto, pra frente da crista
 # pronta, fica guardada no aparelho: da segunda vez em diante é só ler
 const PASTA := "user://ilhas"
 const GUARDA := 8         # arquivos
-const FORMATO := 2        # muda quando muda o que vai no arquivo
+const FORMATO := 3        # muda quando muda o que vai no arquivo
 
 var info: Dictionary
 var semente := 0
@@ -56,6 +56,7 @@ var dungeons: Array[Dictionary] = []     # as que já vieram de pé, ver Berco.c
 var sem_lugar: Array[String] = []        # as que não couberam nela
 var pontes: Array[Dictionary] = []       # de corda: {de, ate: Vector3 do mundo, onde se pisa em cada ponta, cai: m de barriga}
 var ravina: Dictionary = {}              # a que já veio aberta, ver Ravinas.construir: {ravina, abertas, objetos}. Também é da partida
+var cogumelos: Array[Dictionary] = []    # os do bosque de outono: {pos: Vector3i, onde o pé encosta no chão, alto, raio, gigante (só um)}
 var mirante := Vector3.INF               # quem chega aqui vê o mundo em volta
 var _topo := PackedByteArray()
 var _bioma := PackedByteArray()
@@ -76,7 +77,7 @@ func _init(qual: Dictionary, da_semente: int) -> void:
 	_passos = PASSOS[qual["id"]]
 	origem = qual["origem"]
 	var giro: float = qual["giro"]
-	if qual["id"] in ["partida", "canion"]:  # a passagem olha pra casa: é por ela que se conhece a ilha de longe
+	if qual["id"] in ["partida", "canion", "outono"]:  # a passagem olha pra casa: é por ela que se conhece a ilha de longe
 		var pra_casa := Vector2(Ilhas.CASA["centro"] - (qual["centro"] as Vector2i))
 		giro = pra_casa.angle() + (Gerador._hash(semente, 1, 1) - 0.5) * 0.5
 	_cos = cos(giro)
@@ -93,6 +94,8 @@ func _init(qual: Dictionary, da_semente: int) -> void:
 func _coluna(dx: float, dz: float, a: float, b: float, c: float, d: float, e: float, f: float) -> int:
 	if info["id"] == "canion":
 		return Canion.coluna(dx * _cos + dz * _sin, dz * _cos - dx * _sin, info["raio"], _dentes, a, b, c, d, e, f)
+	if info["id"] == "outono":
+		return Outono.coluna(dx * _cos + dz * _sin, dz * _cos - dx * _sin, info["raio"], a, b, c, d, e)
 	if _dentes.size() > 0:
 		return _farol(dx, dz, a, b, c, d, e, f)
 	return _partida(dx, dz, a, b, c, d, e, f) if lado == 160 else _grande(dx, dz, a, b, c, d, e, f)
@@ -213,13 +216,13 @@ func ler(carimbo: String) -> bool:
 	rio = d["rio"]
 	for parte: String in ["objetos", "por_chunk", "mirante"]:
 		set(parte, d[parte])
-	for parte: String in ["baus", "ruinas", "terreiros", "janelas", "pontes"]:
+	for parte: String in ["baus", "ruinas", "terreiros", "janelas", "pontes", "cogumelos"]:
 		get(parte).assign(d[parte])
 	return true
 
 func _guardar(carimbo: String) -> void:
 	var d := {"blocos": trecho.blocos, "topo": trecho.topo, "bioma": trecho.bioma, "rio": rio}
-	for parte: String in ["objetos", "por_chunk", "mirante", "baus", "ruinas", "terreiros", "janelas", "pontes"]:
+	for parte: String in ["objetos", "por_chunk", "mirante", "baus", "ruinas", "terreiros", "janelas", "pontes", "cogumelos"]:
 		d[parte] = get(parte)
 	var aberto := var_to_bytes(d)
 	var fechado := aberto.compress(FileAccess.COMPRESSION_ZSTD)
@@ -404,6 +407,8 @@ func _enfeitar() -> void:
 		_no_topo_do_farol()
 	elif info["id"] == "partida":
 		_no_fundo_da_baia()
+	elif info["id"] == "outono":
+		Outono.enfeitar(self)
 	elif info["id"] == "canion":
 		_lapidar()
 		_estender_ponte()
@@ -580,7 +585,7 @@ func _por_blocos() -> void:
 	blocos.resize(camada * NIVEL)
 	blocos.fill(Mundo.Bloco.PEDRA)
 	blocos.resize(camada * Mundo.TAM.y)  # o que cresce vem AR
-	var areia: bool = info["id"] == "canion"
+	var areia: bool = info["id"] in ["canion", "outono"]
 	for i in camada:
 		var y := _topo[i]
 		if y == 0:
@@ -615,6 +620,9 @@ func _por_blocos() -> void:
 func _plantar() -> void:
 	if info["id"] == "canion":
 		Canion.plantar(self)
+		return
+	if info["id"] == "outono":
+		Outono.plantar(self)
 		return
 	for z in lado:
 		for x in lado:
