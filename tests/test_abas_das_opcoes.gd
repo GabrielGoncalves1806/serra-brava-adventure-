@@ -180,6 +180,8 @@ func test_o_dedo_troca_de_aba() -> bool:
 # Na pausa e no menu, PC e celular: cabe na tela, o painel não muda de tamanho, e no celular nada rola.
 func test_cabe_e_nao_rola() -> bool:
 	var certo := []
+	var janela: Vector2i = Engine.get_main_loop().root.size
+	Engine.get_main_loop().root.size = Vector2i(1280, 720)  # sem janela ela nasce quadrada, e tudo caberia
 	for toque: bool in [false, true]:
 		for no_menu: bool in [false, true]:
 			var menu: Menu
@@ -203,11 +205,14 @@ func test_cabe_e_nao_rola() -> bool:
 					print("   toque=", toque, " menu=", no_menu, " aba ", i, ": painel ", o.get_global_rect(), " na tela ", tela, ", pede ", pede, " tem ", tem)
 					certo.append(false)
 				tamanhos.append(o.size)
-			certo.append(tamanhos.all(func(t: Vector2) -> bool: return t.is_equal_approx(tamanhos[0])))
+			if not tamanhos.all(func(t: Vector2) -> bool: return t.is_equal_approx(tamanhos[0])):
+				print("   toque=", toque, " menu=", no_menu, " tamanhos ", tamanhos)
+				certo.append(false)
 			if no_menu:
 				menu.free()
 				Toque.usando = false
 				TelaOpcoes.ultima = 0
 			else:
 				_fechar()
+	Engine.get_main_loop().root.size = janela
 	return _certo(certo)
