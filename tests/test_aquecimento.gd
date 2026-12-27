@@ -44,13 +44,15 @@ func test_shader_novo_nao_passa_batido() -> bool:
 func test_aparece_e_some() -> bool:
 	var a := Aquecimento.new()
 	(Engine.get_main_loop() as SceneTree).root.add_child(a)
-	var pecas := a.get_children().filter(func(n: Node) -> bool: return n is GeometryInstance3D)
+	var letras := a.get_children().filter(func(n: Node) -> bool: return n is Label3D)
+	var pecas := a.get_children().filter(func(n: Node) -> bool: return n is GeometryInstance3D and not n is Label3D)
 	var vezes := {}
 	for g: GeometryInstance3D in pecas:
 		vezes.get_or_add(g.material_override, {})["%s %d" % [g.position, g.layers]] = true
 	var certo := [pecas.size() == (Aquecimento._tintas.size() + Aquecimento._em_monte.size()) * 4]
 	certo.append(vezes.values().all(func(casos: Dictionary) -> bool: return casos.size() == 4))
 	certo.append(pecas.all(func(g: GeometryInstance3D) -> bool: return g.get_aabb().size.length() < 0.01))
+	certo.append(letras.size() == 4 and letras.all(func(l: Label3D) -> bool: return l.billboard == BaseMaterial3D.BILLBOARD_ENABLED))
 	certo.append(not a.is_queued_for_deletion())
 	for k in Aquecimento.FICA + 1:
 		a._process(0.016)

@@ -69,6 +69,11 @@ func _ready() -> void:
 			m.multimesh.instance_count = 1
 			m.multimesh.set_instance_transform(0, Transform3D())
 			_por(m, tinta, par[0], par[1])
+		var letra := Label3D.new()  # o número do altar, e o "z" do ogro dormindo: a tinta é do motor
+		letra.text = "z"
+		letra.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		letra.pixel_size = MIUDO / 32.0
+		_por(letra, null, par[0], par[1])
 	var luz := OmniLight3D.new()
 	luz.omni_range = 1.0
 	luz.light_energy = 0.01
