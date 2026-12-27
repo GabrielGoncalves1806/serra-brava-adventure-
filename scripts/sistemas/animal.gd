@@ -40,7 +40,7 @@ const ESPECIES := {
 	"javali": {"arisco": false, "passeio": 1.15, "corrida": 3.7, "carne": 1, "pele": 1, "caixa": Vector3(.8, 1.05, 1.4), "pulo": .03, "firme": true,
 		"olho": {"ve": 9.0, "abre": 170.0, "ouve": 4.0, "tolera": 4.0, "pavio": 1.5, "larga": 11.0, "persegue": 14.0, "cansa": 12.0, "procura": 2.0, "insiste": 0.0, "som": "ronca"},
 		"golpe": {"dano": 10.0, "de": 2.2, "avisa": .8, "bate": .2, "descansa": 1.0, "folga": .3, "alcance": 2.4, "arco": 110.0, "avanca": .9, "jeito": "chifrada", "som": "bufa"}},
-	"lobo": {"arisco": false, "passeio": 1.6, "corrida": 4.6, "cacando": 5.6, "carne": 1, "pele": 2, "caixa": Vector3(.6, 1.15, 1.5), "pulo": .05,
+	"lobo": {"arisco": false, "passeio": 1.6, "corrida": 4.6, "carne": 1, "pele": 2, "caixa": Vector3(.6, 1.15, 1.5), "pulo": .05,
 		"olho": {"ve": 12.0, "abre": 200.0, "ouve": 5.0, "tolera": 5.5, "pavio": 1.5, "larga": 22.0, "persegue": 45.0, "cansa": 40.0, "procura": 7.0, "insiste": 0.0, "cacador": true, "som": "ameaca",
 			"de_noite": {"ve": 14.0, "tolera": 8.0, "pavio": 1.1, "insiste": 5.0}},
 		"golpe": {"dano": 9.0, "de": 2.6, "avisa": .65, "bate": .18, "descansa": .6, "folga": .6, "alcance": 2.7, "largura": 1.0, "avanca": 1.9, "jeito": "bote", "som": "rosna"}},
@@ -331,7 +331,9 @@ func _physics_process(dt: float) -> void:
 		quer = _desviar(quer, dt)
 	_de = corpo.position
 	var abre := _abrir_espaco()
-	corpo.mover(quer if _molha(corpo.position + abre * 0.2) else quer + abre, dt)
+	if _molha(corpo.position + abre * 0.2) or _molha(corpo.position + (quer + abre) * dt):  # empurrado pelo do lado, ninguém cai no lago
+		abre = Vector3.ZERO
+	corpo.mover(quer + abre, dt)
 	if cerca.has_volume():
 		var beira := Vector3(corpo.largura, 0, corpo.largura) / 2.0
 		corpo.position = corpo.position.clamp(cerca.position + beira, cerca.end - beira)

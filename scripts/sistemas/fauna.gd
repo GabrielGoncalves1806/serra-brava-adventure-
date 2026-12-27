@@ -182,7 +182,6 @@ func _nascer_bando(especie: String, primeiro: Variant = null) -> void:
 			a.lider = i == 0
 			if a is Lobo:
 				a.casa = primeiro
-				a._cheio = sorte.randf_range(10.0, 60.0)
 				a._uiva_em = Jogo.tempo + sorte.randf_range(8.0, 40.0)
 
 # Distribui os bandos sem aumentar o limite total de bichos.

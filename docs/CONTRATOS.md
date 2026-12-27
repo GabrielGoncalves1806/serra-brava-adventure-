@@ -424,7 +424,7 @@ A pata no chão fica presa num ponto do mundo. A pose é feita todo quadro até 
 Preso na teia (`Animal.enrolado`), a pose é `_enrolado(raiva)`, em quem tem; sem ela, a de quem está à toa.
 Bicho de tamanho variado: `Animal.no_mundo()` leva do desenho dele pro mundo, com a escala do modelo.
     var casa: Vector3; var quintal: float                         # onde mora e até quantos metros passeia; INF = anda por aí
-Lobo mora: de dia, em matilha, onde `Fauna.terra_de_lobo(p)` (mata e serra); de noite, em todo lugar. Nasce a 26 m ou mais. Vivos ao mesmo tempo: até 10 bichos e 6 lobos (3 de dia).
+O lobo não caça outro bicho: só briga com gente. Lobo mora: de dia, em matilha, onde `Fauna.terra_de_lobo(p)` (mata e serra); de noite, em todo lugar. Nasce a 26 m ou mais. Vivos ao mesmo tempo: até 10 bichos e 6 lobos (3 de dia).
     var jeito: String                                             # o que faz calmo e a pose disso: `fareja`, `deita`, `uiva` ou ""
     Fauna: func a_vista(p: Vector3) -> bool                       # alguém está olhando pra lá
     Fauna: func lugar(centro, de, ate, longe_do_fogo, longe_das_pessoas, morro, serve) -> Variant   # chão livre, fora da vista e nunca em cima de obra, ou null
