@@ -73,7 +73,7 @@ static func falta_andar(ilha: Ilha) -> Array:
 			falta.append("a alameda está tapada em %d" % u)
 	return falta
 
-# O lago existe, é raso e parado, e não encosta no mar.
+# O lago existe, é raso e parado, não encosta no mar, e é do bosque: a pesca, o ar e a cor da beirada perguntam o bioma.
 func test_o_lago_e_agua_parada() -> bool:
 	return _em_todas(falta_lago)
 
@@ -91,6 +91,8 @@ static func falta_lago(ilha: Ilha) -> Array:
 		falta.append("lago de %d colunas" % visto.size())
 	elif not visto.keys().all(func(c: Vector2i) -> bool: return ilha.rio.get(ilha.origem + c, Vector2i.ONE) == Vector2i.ZERO):
 		falta.append("o lago corre")
+	elif not visto.keys().all(func(c: Vector2i) -> bool: return ilha.trecho.bioma[c.x + c.y * ilha.lado] == Terreno.Bioma.OUTONO):
+		falta.append("o lago é mar: a pesca daria sardinha")
 	return falta
 
 # Seis em dez copas são douradas, com folga pro sorteio de cada ilha.
@@ -110,7 +112,7 @@ static func copas(ilha: Ilha) -> Vector2i:
 
 static func falta_copas(ilha: Ilha) -> Array:
 	var c := copas(ilha)
-	return [] if c.x + c.y > 200 and c.x + c.y < 460 and c.x > c.y and c.y > 25 else ["%d douradas e %d de bordo" % [c.x, c.y]]
+	return [] if c.x + c.y > 200 and c.x + c.y < 460 and c.x > c.y * 1.1 and c.y > 25 else ["%d douradas e %d de bordo" % [c.x, c.y]]
 
 # Com o corpo de verdade: quem pisa no primeiro e vai mirando no próximo chega no alto do chapéu, sem nunca precisar de pulo.
 func test_quicando_se_chega_no_chapeu() -> bool:
