@@ -75,7 +75,8 @@
     "fora_do_jogo": true,
     "tema": "gelada",
     "planta": "gelada",
-    "inimigos": [[{"morcego": 3}], [{"golem": 1, "morcego": 2}], [{"morcego": 3}]],
+    "trancam": ["luta", "chefe", "centro"],
+    "inimigos": [[{"morcego": 3}], [{"goblin": 3}, {"goblin": 2, "morcego": 2}], [{"golem": 1}]],
     "bau": [{"lingote_ferro": 2, "assada": 2}, {"remedio": 1, "lingote_ferro": 2}],
     "chefe": {
       "de": "dragao", "chefe": "Dragão da geleira", "vida": 480, "solta": {},

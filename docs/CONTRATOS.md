@@ -293,6 +293,8 @@ Sala **feita**: os inimigos caíram, ou todas as alavancas estão ligadas. É a�
 Derrubados de fora, pela porta, valem do mesmo jeito. Os inimigos nascem quando alguém chega na sala do lado, um por `i` do desenho, e somem duas salas depois. `Animal.cerca: AABB` prende qualquer bicho dentro da sala dele, também empurrado; quem tem `cerca` não é da `Fauna`.
 `PortaDeMasmorra`: `fechada()`, `presa` (a grade), `prender(sim) -> bool` (false = tem alguém embaixo). `MovelDeMasmorra.MOVEIS`: alavanca, arca, chave, mestra, braseiro. Nada disso é `Construcao`. O desenho é da `Ferragem` (`mundo/ferragem.gd`). A luz do braseiro só acende na sala em que se está e nas do lado que não estão atrás de porta trancada, sem sombra.
 
+`trancam`, em `data/masmorras.json` = os tipos de sala que descem a grade na briga (sem ele, `TRANCAM`). `a_vista(k)`: sala de passagem sem ninguém que guarda chave mostra ela desde o começo. `inimigos` numa sala da planta vale pra qualquer tipo.
+
 Enigma novo = um `MovelDeMasmorra` que chama `SalasVivas.fazer(sala)` quando se resolve, uma linha em `Recheio.DE_LETRA` e outra em `Recheio._novo`. `Trilhos` (`mundo/trilhos.gd`) desenha a linha de uma sala e diz o `caminho` do carrinho; `Vagonete` corre ele e volta sozinho se não parou na placa, e não passa por cima de ninguém; `ChaveDoTrilho` vira o desvio, que nasce sempre pro lado errado; `LanternaApagada` dura `DURA_S`. Sala da entrada com placa fica de grade fechada até a placa afundar (`Recheio.fecha`).
 `tests/test_mina.gd` segura, com o mesmo robô, que resolve por tentativa.
 

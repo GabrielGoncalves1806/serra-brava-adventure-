@@ -59,7 +59,7 @@ func refazer() -> void:
 		add_child(runas)
 
 func tranca(sala: int) -> bool:
-	return masmorra.planta.salas[sala].tipo in TRANCAM
+	return masmorra.planta.salas[sala].tipo in masmorra.dados().get("trancam", TRANCAM)
 
 func letra(qual: String, sala: int) -> Array:
 	return masmorra.pecas.filter(func(p: Dictionary) -> bool: return p["o_que"] == qual and p["sala"] == sala).map(func(p: Dictionary) -> Vector3i: return p["onde"])
@@ -212,9 +212,13 @@ func _vencer(quem: Pessoa) -> void:
 	Selo.cair(masmorra, quem.corpo.position if quem != null else masmorra.miolo(Planta.CHEFE).get_center())
 	Eventos.aviso.emit("O selo se desfez. Tirando esta sala, a ruína agora é sua")
 
+# Sala de passagem sem ninguém que guarda chave: ela está lá desde o começo, pra se ver de longe. O difícil é chegar.
+func a_vista(k: int) -> bool:
+	return masmorra.planta.salas[k].tipo == "passagem" and masmorra.planta.salas[k].inimigos.is_empty()
+
 func _mostrar_chave(k: int) -> void:
 	var guarda := masmorra.planta.salas[k].guarda
-	if guarda == "" or estado.pegos.has(k) or not estado.feitas.has(k) or salas[k].chave != null:
+	if guarda == "" or estado.pegos.has(k) or not (estado.feitas.has(k) or a_vista(k)) or salas[k].chave != null:
 		return
 	salas[k].chave = Recheio.por(self, guarda, letra("C", k)[0], k)
 
