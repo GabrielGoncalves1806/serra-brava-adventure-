@@ -165,7 +165,7 @@ func test_quem_sai_da_terra_deles_ou_vai_longe_fica_em_paz() -> bool:
 		_limpar()
 	return certo
 
-func test_a_matilha_come_uma_presa_so() -> bool:
+func test_a_matilha_deixa_os_coelhos_em_paz() -> bool:
 	_montar(MATA)
 	for i in 3:
 		fauna.criar("lobo", MATA + Vector3(13, 0, i * 2.0)).bando = 9
@@ -175,7 +175,7 @@ func test_a_matilha_come_uma_presa_so() -> bool:
 	fauna._matilha_em = 99999.0
 	_passar(40.0)
 	_limpar()
-	if comidos[0] != 1:
+	if comidos[0] != 0:
 		print("comeram ", comidos[0], " coelhos de 4")
 		return false
 	return true

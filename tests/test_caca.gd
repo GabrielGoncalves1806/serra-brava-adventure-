@@ -1,5 +1,5 @@
 extends RefCounted
-# Caça sem bagunça (tarefa L7). Mundo plano, de noite, como em test_lobos.
+# Caça sem bagunça (tarefas L7 e J2). Mundo plano, de noite, como em test_lobos.
 
 const MEIO := Vector3(64.5, 34, 64.5)
 const DT := 0.05
@@ -47,50 +47,56 @@ func _passar(segundos: float, a_cada := Callable()) -> void:
 func _arisco() -> int:
 	return fauna.bichos.filter(func(a: Animal) -> bool: return not a is Lobo).size()
 
-func test_presa_do_lobo_nao_solta_nada_e_a_da_pessoa_solta() -> bool:
+# De dia, na mata, e de noite: o coelho e o cervo passam do lado, e lobo nenhum vai atrás (tarefa J2).
+func test_lobo_nao_caca_outro_bicho() -> bool:
 	_montar()
-	fauna.criar("coelho", MEIO + Vector3(26, 0, 0))
-	fauna.criar("lobo", MEIO + Vector3(21, 0, 0))
-	_passar(30.0)
-	var cacou := _arisco() == 0
+	Jogo.jogador.corpo.position = MEIO + Vector3(-34, 0, 0)  # longe: a briga com gente não entra na conta
+	var mortos := [0]
+	var presas: Array[Animal] = []
+	for i in 3:
+		var a := fauna.criar(["coelho", "cervo", "coelho"][i], MEIO + Vector3(2.0 + i, 0, 3.0 * i - 3.0))
+		a.morreu.connect(func(_a: Animal) -> void: mortos[0] += 1)
+		presas.append(a)
+	var lobos: Array[Animal] = []
+	for i in 3:
+		var l := fauna.criar("lobo", MEIO + Vector3(-1.0 - i, 0, 0))
+		l.casa = MEIO
+		l.quintal = 10.0
+		lobos.append(l)
+	var atacou := [false]
+	_passar(60.0, func() -> void:
+		for l in lobos:
+			atacou[0] = atacou[0] or l.ataque.ativo())
+	var feridas := presas.any(func(a: Variant) -> bool: return is_instance_valid(a) and a.vida < a.vida_cheia())
+	var certo := [mortos[0] == 0, not feridas, not atacou[0], Jogo.drops.lista().is_empty()]
+	_limpar()
+	if certo != [true, true, true, true]:
+		print(certo)
+		return false
+	return true
+
+# E com gente ele é o de sempre: quem chega perto apanha.
+func test_com_gente_o_lobo_e_o_de_sempre() -> bool:
+	_montar()
+	fauna.criar("coelho", MEIO + Vector3(6, 0, 2))
+	fauna.criar("lobo", MEIO + Vector3(5, 0, 0))
+	var pior := [100.0]
+	_passar(10.0, func() -> void: pior[0] = minf(pior[0], Jogo.jogador.status.vida))
+	_limpar()
+	return pior[0] < 100.0
+
+# Morto por outro bicho não solta nada; morto pela pessoa, solta.
+func test_so_solta_o_que_a_pessoa_derrubou() -> bool:
+	_montar()
+	fauna.criar("cervo", MEIO + Vector3(9, 0, 0)).apanhar(100.0, MEIO, 1.0, false)
 	var no_chao := Jogo.drops.lista().size()
 	fauna.criar("cervo", MEIO + Vector3(5, 0, 0)).apanhar(100.0, MEIO)
 	var minha := {}
 	for d in Jogo.drops.lista():
 		minha[d.id] = minha.get(d.id, 0) + d.n
 	_limpar()
-	if not (cacou and no_chao == 0 and minha == {&"carne": 2, &"pele": 2}):
-		print([cacou, no_chao, minha])
-		return false
-	return true
-
-func test_depois_de_comer_descansa_da_caca() -> bool:
-	_montar()
-	var restam := [3]  # só conta o que ele matou: coelho que corre pra longe some sozinho
-	for i in 3:
-		fauna.criar("coelho", MEIO + Vector3(26 + i * 2.0, 0, 6)).morreu.connect(func(_a: Animal) -> void: restam[0] -= 1)
-	var lobo := fauna.criar("lobo", MEIO + Vector3(26, 0, 0))
-	var viu := [3]
-	var comeu_em := [-1.0]
-	var t := [0.0]
-	var segunda := [-1.0]
-	_passar(100.0, func() -> void:
-		t[0] += DT
-		if restam[0] < viu[0]:
-			viu[0] = restam[0]
-			if comeu_em[0] < 0:
-				comeu_em[0] = t[0]
-			elif segunda[0] < 0:
-				segunda[0] = t[0])
-	var longe := Fauna._distancia(lobo.corpo.position, Jogo.jogador.corpo.position)
-	# chegou perto e ficou: ataca, mesmo de bucho cheio
-	Jogo.jogador.corpo.position = lobo.corpo.position + Vector3(5, 0, 0)
-	for i in 160:
-		lobo._physics_process(DT)
-	var vida := Jogo.jogador.status.vida
-	_limpar()
-	if not (comeu_em[0] > 0 and segunda[0] < 0 and longe > 9.0 and vida < 100.0):
-		print("comeu em ", comeu_em[0], ", de novo em ", segunda[0], ", ficou a ", longe, " m, vida ", vida)
+	if not (no_chao == 0 and minha == {&"carne": 2, &"pele": 2}):
+		print([no_chao, minha])
 		return false
 	return true
 

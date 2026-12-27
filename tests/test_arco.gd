@@ -352,3 +352,36 @@ func test_a_barra_conta_as_flechas() -> bool:
 	certo.append(p.barra.slots[0]._conta.text == "0")
 	_fechar()
 	return _certo(certo)
+
+# Na 1ª pessoa a flecha na mão aponta pra cruz, puxando pouco ou muito, e a que sai aparece saindo do arco (tarefa J1).
+func test_de_perto_a_flecha_aponta_pra_cruz() -> bool:
+	await _abrir()
+	var certo := []
+	var camera := j.camera_rig.camera
+	for olhar: Vector2 in [Vector2.ZERO, Vector2(0.8, 0.3), Vector2(-2.0, -0.5)]:
+		await _de_novo()
+		j.camera_rig._yaw = olhar.x
+		j.camera_rig._pitch = olhar.y
+		await _quadros(60)  # a mão alcança o olhar
+		Input.action_press("quebrar")
+		for puxa: float in [0.4, 0.8]:
+			_andar(puxa)
+			await _quadros(40)
+			var na_mao: Vector3 = (camera.global_basis.inverse() * j.de_perto._corda._flecha.global_basis.y).normalized()
+			certo.append(rad_to_deg(na_mao.angle_to(Vector3.FORWARD)) < 1.5)
+			if not certo[-1]:
+				print("olhando ", olhar, ", puxada ", j.arco.puxada, ": a da mão aponta ", na_mao)
+		var ponta := camera.global_transform.affine_inverse() * j.de_perto._corda.ponta()
+		Input.action_release("quebrar")
+		_andar(DT)
+		var f := Jogo.flechas.voando()[0]
+		var saiu := camera.global_transform.affine_inverse() * (f.position + f.do_arco)
+		certo.append(rad_to_deg(ponta.angle_to(saiu)) < 1.5)  # no mesmo lugar da tela em que estava na mão
+		var dir := camera.global_transform.affine_inverse().basis * f.velocidade.normalized()
+		certo.append(absf(rad_to_deg(atan2(dir.x, -dir.z))) < 0.2)  # e vai reto pra cruz
+		for i in 12:
+			Jogo.flechas.passo(DT)
+		if not Jogo.flechas.voando().is_empty():
+			certo.append((f._corpo.position + Vector3.UP * Flecha.TAMANHO).length() < 0.01)  # logo o desenho está em cima dela
+	_fechar()
+	return _certo(certo)

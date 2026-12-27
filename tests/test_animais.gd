@@ -113,7 +113,11 @@ func test_morto_solta_carne_e_sai_da_lista() -> bool:
 
 # 10 minutos de vida solta: ninguém some no vazio, vira NaN, entra na água ou passa do limite.
 func test_dez_minutos_sem_enlouquecer() -> bool:
+	return _dez_minutos(7) and _dez_minutos(8)  # com a sorte 8, um empurrava o outro pra dentro do lago (tarefa J2)
+
+func _dez_minutos(sorte: int) -> bool:
 	_montar()
+	fauna.sorte.seed = sorte
 	var certo := true
 	var maximo := 0
 	for i in 6000:

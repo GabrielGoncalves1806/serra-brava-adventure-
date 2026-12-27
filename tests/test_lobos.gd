@@ -89,16 +89,17 @@ func test_fogueira_protege_a_noite_toda() -> bool:
 	_limpar()
 	return certo
 
-# Longe de gente ele cuida da vida: caça, e não vem atrás de ninguém.
-func test_longe_da_pessoa_caca_o_coelho() -> bool:
+# Longe de gente ele cuida da vida, e não vem atrás de ninguém: nem da pessoa, nem do coelho (tarefa J2).
+func test_longe_da_pessoa_fica_na_dele() -> bool:
 	_montar(160.0)
-	fauna.criar("coelho", MEIO + Vector3(27, 0, 0))
+	var morreu := [false]
+	fauna.criar("coelho", MEIO + Vector3(27, 0, 0)).morreu.connect(func(_a: Animal) -> void: morreu[0] = true)
 	fauna.criar("lobo", MEIO + Vector3(21, 0, 0))
 	fauna._lobo_em = 99999.0
 	_passar(30.0)
-	var certo: bool = Jogo.jogador.status.vida == 100.0 and fauna.bichos.size() == 1 and fauna.bichos[0] is Lobo
+	var certo: bool = Jogo.jogador.status.vida == 100.0 and not morreu[0] and _lobos().size() == 1
 	if not certo:
-		print("sobraram ", fauna.bichos.map(func(a: Animal) -> String: return a.especie))
+		print("morreu ", morreu[0], ", sobraram ", fauna.bichos.map(func(a: Animal) -> String: return a.especie))
 	_limpar()
 	return certo
 
@@ -115,7 +116,7 @@ func test_some_quando_amanhece() -> bool:
 	return certo
 
 # Passa um coelho do lado no meio da briga: ninguém larga a pessoa (tarefa L12).
-func test_brigando_nao_larga_a_pessoa_pra_cacar() -> bool:
+func test_brigando_nao_larga_a_pessoa() -> bool:
 	_montar(160.0)
 	fauna._lobo_em = 99999.0
 	var a := fauna.criar("lobo", MEIO + Vector3(6, 0, 0))
@@ -138,8 +139,8 @@ func test_brigando_nao_larga_a_pessoa_pra_cacar() -> bool:
 		return false
 	return true
 
-# O que está caçando longe não prende a vez de quem está brigando.
-func test_quem_caca_nao_segura_a_vez() -> bool:
+# O que está calmo, longe, não prende a vez de quem está brigando.
+func test_quem_esta_longe_nao_segura_a_vez() -> bool:
 	_montar(160.0)
 	fauna._lobo_em = 99999.0
 	var caca := fauna.criar("lobo", MEIO + Vector3(12.5, 0, 0))
@@ -150,6 +151,6 @@ func test_quem_caca_nao_segura_a_vez() -> bool:
 	_passar(1.0)
 	var certo: bool = not caca._avanca and (briga._avanca or briga.ataque.ativo())
 	if not certo:
-		print("caçando com a vez: ", caca._avanca, "; quem briga: ", briga._avanca, " ", briga.ataque.fase)
+		print("o de longe com a vez: ", caca._avanca, "; quem briga: ", briga._avanca, " ", briga.ataque.fase)
 	_limpar()
 	return certo
