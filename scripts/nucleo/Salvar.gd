@@ -112,6 +112,8 @@ func carregar() -> bool:
 		Jogo.arquipelago.preparar(d["sistemas"])
 	if Jogo.masmorras != null:
 		Jogo.masmorras.preparar(d["sistemas"])
+	if Jogo.ravinas != null:
+		Jogo.ravinas.preparar(d["sistemas"])
 	for no in get_tree().get_nodes_in_group("persistente"):
 		no.carregar(d["sistemas"].get(String(no.id_save()), {}))
 	return true

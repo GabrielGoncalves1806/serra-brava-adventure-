@@ -126,12 +126,13 @@ func _reconhecer() -> void:
 		if WorkerThreadPool.is_task_completed(_reconhecendo[id]["tarefa"]):
 			WorkerThreadPool.wait_for_task_completion(_reconhecendo[id]["tarefa"])
 			Jogo.masmorras.marcar(_reconhecendo[id]["ilha"])
+			Jogo.ravinas.marcar(_reconhecendo[id]["ilha"])
 			_reconhecendo.erase(id)
 	if _aberta_ha < RECONHECE_EM or not _reconhecendo.is_empty() or not _fazendo.is_empty():
 		return
 	for info in Ilhas.lista(_semente):
 		var pedido := Berco.pedido(info) if not prontas.has(info["id"]) and not _reconhecidas.has(info["id"]) else {}
-		if not pedido.get("novas", []).is_empty():
+		if not pedido.get("novas", []).is_empty() or pedido.get("ravina", {}).get("falta", false):
 			var ilha := Ilha.new(info, _semente)
 			_reconhecidas[info["id"]] = true
 			_reconhecendo[info["id"]] = {"ilha": ilha, "tarefa": WorkerThreadPool.add_task(_levantar.bind(ilha, Salvar.do_jogo, pedido))}

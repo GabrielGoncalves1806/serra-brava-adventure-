@@ -83,6 +83,8 @@ func de_alguem(janela: Rect2i) -> Array[Vector3i]:
 		tudo.append(Vector3i(int(pe[1]) + Mundo.MEIO, int(pe[2]), int(pe[3]) + Mundo.MEIO))
 	for m in lista:
 		tudo.append_array(enchendo(m.caixa))
+	if Jogo.ravinas != null:
+		tudo.append_array(Jogo.ravinas.ocupadas())
 	var perto := janela.grow(Lote.LONGE_DA_BOCA)
 	return tudo.filter(func(p: Vector3i) -> bool: return perto.has_point(Vector2i(p.x, p.z)))
 

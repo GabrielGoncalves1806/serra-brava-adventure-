@@ -40,6 +40,7 @@ var selo := Callable()           # (célula) -> true onde ninguém quebra, põe 
 var _base := PackedByteArray()
 var _base_propria := false       # já é uma cópia só deste mundo
 var _abertas: Dictionary = {}    # colunas em que uma dungeon abriu o chão: Vector2i -> true
+var _claras: Dictionary = {}     # colunas de ravina: Vector2i -> até onde a luz desce, mesmo com ponte ou saliência em cima
 
 func _init() -> void:
 	_base.resize(CASA)
@@ -56,6 +57,7 @@ func iniciar(gerado: PackedByteArray, novo_rio := {}, novos_biomas := PackedByte
 	fora.limpar()
 	mexidas.clear()
 	_abertas.clear()
+	_claras.clear()
 	_base = gerado  # a do Gerador, que ele guarda pra próxima vez: ninguém escreve nela (ver assentar)
 	_base_propria = false
 	blocos = gerado.duplicate()
@@ -92,6 +94,16 @@ func abrir_colunas(quais: Array[Vector2i]) -> void:
 	for c in quais:
 		_abertas[c] = true
 	mexidas.merge(_abertas)
+
+# O mesmo, num rasgo a céu aberto: a luz entra pelos lados e chega embaixo da ponte e da saliência. Vector2i -> y do chão mais fundo
+func abrir_rasgo(quais: Dictionary) -> void:
+	_claras.merge(quais, true)
+	for c: Vector2i in quais:
+		_abertas[c] = true
+	mexidas.merge(_abertas)
+
+func no_rasgo(x: int, z: int) -> bool:
+	return _claras.has(Vector2i(x, z))
 
 # Uma dungeon abriu o chão desta coluna? O que nascia em cima dela (graveto, flor) não nasce mais.
 func aberta(p: Vector3i) -> bool:
@@ -165,7 +177,7 @@ func nasceu(x: int, z: int) -> int:
 # Até onde a luz do dia desce nesta coluna. Parede de ruína em que ninguém mexeu não conta.
 func topo_da_luz(x: int, z: int) -> int:
 	if mexidas.has(Vector2i(x, z)):
-		return maxi(altura_da_terra(x, z) - 1, 0)
+		return clampi(altura_da_terra(x, z) - 1, 0, _claras.get(Vector2i(x, z), TAM.y))
 	var y := nasceu(x, z)
 	return y if y > 0 else NIVEL_AGUA - 1
 

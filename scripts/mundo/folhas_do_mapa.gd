@@ -142,6 +142,8 @@ func _cor(x: int, z: int) -> Color:
 		if vizinho != NADA:
 			degrau += clampf(y - vizinho, -3, 3) * 0.5
 	var claro := 1.0 + degrau * RELEVO + (y - Mundo.NIVEL_AGUA) * 0.006 - posmod(x * 7 + z * 13, 5) * 0.012
+	if _mundo.no_rasgo(x, z):  # o fundo escurece com a altura: é o que faz a ravina aparecer no mapa
+		claro *= 1.0 - minf((_mundo.nasceu(x, z) - y) * 0.022, 0.62)
 	return Color(minf(cor.r * claro, 1.0), minf(cor.g * claro, 1.0), minf(cor.b * claro, 1.0))
 
 func _do_chao(id: int, p: Vector3i) -> Color:

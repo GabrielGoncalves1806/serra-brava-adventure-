@@ -19,6 +19,7 @@ var covil: Covil
 var redutos: Redutos
 var tocas: Tocas
 var masmorras: Masmorras
+var ravinas: Ravinas
 var barcos: Barcos
 var caidos: Caidos
 var arquipelago: Arquipelago

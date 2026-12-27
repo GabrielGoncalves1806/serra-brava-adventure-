@@ -58,6 +58,19 @@ func somar(novos: Dictionary, por_chunk: Dictionary) -> void:
 	_por_chunk.merge(por_chunk)
 	_fila.encher(por_chunk.keys())
 
+# O que nasce no fundo de uma ravina, onde o chão de cima já foi aberto: [{tipo, pos, giro}].
+func juntar(novos: Array) -> void:
+	var pedacos := {}
+	for o: Dictionary in novos:
+		var i := Mundo.indice(o["pos"])
+		if not _originais.has(i):
+			_por_chunk.get_or_add(_chunk(o["pos"]), []).append(i)
+		_originais[i] = o.merged({"no_fundo": true})
+		pedacos[_chunk(o["pos"])] = true
+	for c: Vector2i in pedacos:
+		_prontos.erase(c)
+	_fila.encher(pedacos.keys())
+
 # vista = até onde se enxerga, em metros.
 func montar_ate(vista: float) -> void:
 	_ate = minf(vista, VisaoMundo.MAIS_LONGE) + PertoPrimeiro.ALEM
@@ -104,7 +117,7 @@ func _povoar(quantos: float) -> int:
 		if feitos >= quantos:
 			return feitos
 		var i: int = _fazendo.pop_back()
-		if _removidos.has(i) or _vivos.has(i) or _mundo.aberta(_originais[i]["pos"]):
+		if _removidos.has(i) or _vivos.has(i) or _tirado(i):
 			continue
 		var pos: Vector3i = _originais[i]["pos"]
 		if _cabe(pos) and not _mundo.ocupados.get(pos) is Estrutura and pomar.em(pos) == null:
@@ -138,15 +151,19 @@ func _soltar(c: Vector2i) -> void:
 # Uma dungeon abriu o chão embaixo do que já estava montado: sai da cena, sem contar como colhido por ninguém.
 func _tirar_do_ar() -> void:
 	for i: int in _vivos.keys():
-		if _originais.has(i) and _mundo.aberta(_originais[i]["pos"]):
+		if _originais.has(i) and _tirado(i):
 			(_vivos[i] as ObjetoMundo).guardar()
 			_vivos.erase(i)
+
+# Abriram o chão embaixo dele? O que nasceu junto com o buraco fica.
+func _tirado(i: int) -> bool:
+	return _mundo.aberta(_originais[i]["pos"]) and not _originais[i].has("no_fundo")
 
 # O tipo do que existe nesta célula e ainda não está montado, ou "".
 func ausente(p: Vector3i) -> String:
 	for y in ALTO:
 		var i := Mundo.indice(p - Vector3i(0, y, 0))
-		if _originais.has(i) and not _vivos.has(i) and not _removidos.has(i) and not _mundo.aberta(p):
+		if _originais.has(i) and not _vivos.has(i) and not _removidos.has(i) and not _tirado(i):
 			var tipo: String = _originais[i]["tipo"]
 			return tipo if int(ObjetoMundo.TIPOS[tipo].get("altura", 1)) > y else ""
 	return ""

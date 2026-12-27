@@ -55,6 +55,7 @@ var terreiros: Array[Dictionary] = []    # lugar guardado pra uma ruína grande:
 var dungeons: Array[Dictionary] = []     # as que já vieram de pé, ver Berco.construir: {planta, lugar, pecas, abertas}. São da partida: não vão pro arquivo da ilha
 var sem_lugar: Array[String] = []        # as que não couberam nela
 var pontes: Array[Dictionary] = []       # de corda: {de, ate: Vector3 do mundo, onde se pisa em cada ponta, cai: m de barriga}
+var ravina: Dictionary = {}              # a que já veio aberta, ver Ravinas.construir: {ravina, abertas, objetos}. Também é da partida
 var mirante := Vector3.INF               # quem chega aqui vê o mundo em volta
 var _topo := PackedByteArray()
 var _bioma := PackedByteArray()

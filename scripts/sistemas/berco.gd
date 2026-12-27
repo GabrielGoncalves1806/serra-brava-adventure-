@@ -48,7 +48,8 @@ static func pedido(info: Dictionary) -> Dictionary:
 		if m.vivas == null and area.has_point(Vector2i(m.canto.x, m.canto.z)):
 			de_pe.append({"planta": m.planta, "lugar": {"canto": m.canto, "giro": m.giro, "desce": m.desce}})
 	var novas := _de(info["id"]) if ligado else []
-	return {"semente": Jogo.semente, "de_pe": de_pe, "novas": novas, "de_alguem": Jogo.masmorras.de_alguem(area)} if not (de_pe + novas).is_empty() else {}
+	var rasgo := Jogo.ravinas.pedido(info) if Jogo.ravinas != null else {}
+	return {"semente": Jogo.semente, "de_pe": de_pe, "novas": novas, "ravina": rasgo, "de_alguem": Jogo.masmorras.de_alguem(area)} if not (de_pe + novas).is_empty() or not rasgo.is_empty() else {}
 
 # Fora da linha principal, com a ilha ainda fora do mundo: a pedra das que o save já tinha, e o lugar e a pedra das que faltam. Quem recebe é o Masmorras.somar.
 static func construir(ilha: Ilha, p: Dictionary) -> void:
@@ -67,6 +68,7 @@ static func construir(ilha: Ilha, p: Dictionary) -> void:
 			continue
 		_erguer(ilha, terra, achou[0], achou[1])
 		de_alguem.append_array(Masmorras.enchendo(Masmorra.caixa_de(achou[0], achou[1])))  # a próxima não encosta nela
+	Ravinas.construir(ilha, terra, p)
 
 static func _erguer(ilha: Ilha, terra: TerraDeIlha, planta: Planta, lugar: Dictionary) -> void:
 	var feita := Masmorra.obra(planta, lugar, terra)

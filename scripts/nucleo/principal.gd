@@ -97,6 +97,9 @@ func _ready() -> void:
 	Jogo.masmorras = Masmorras.new()
 	Jogo.masmorras.montar(visao.mundo)
 	add_child(Jogo.masmorras)
+	Jogo.ravinas = Ravinas.new()
+	Jogo.ravinas.montar(visao.mundo, objetos)
+	add_child(Jogo.ravinas)
 	Jogo.redutos = Redutos.new()  # depois das dungeons e do covil: fica longe deles
 	Jogo.redutos.montar(visao.mundo, objetos)
 	add_child(Jogo.redutos)
@@ -115,6 +118,7 @@ func _ready() -> void:
 	Jogo.arquipelago.chegou.connect(func(ilha: Ilha) -> void: relva.somar(ilha.trecho))
 	Jogo.arquipelago.chegou.connect(Jogo.tocas.somar)
 	Jogo.arquipelago.chegou.connect(Jogo.masmorras.somar)
+	Jogo.arquipelago.chegou.connect(Jogo.ravinas.somar)
 	Jogo.sono = Sono.new()
 	add_child(Jogo.sono)
 	ao_longe = Horizonte.new()
@@ -161,9 +165,11 @@ func _ready() -> void:
 	Eventos.qualidade_mudou.connect(func() -> void: desenhar_com(Qualidade.agora()))
 	add_child(Cortina.new())  # depois das telas e do toque: dormindo, segura o que se aperta
 	add_child(Controle.new())  # por último: recebe o botão antes de todo mundo
-	if not Salvar.carregar():
+	var nova := not Salvar.carregar()
+	if nova:
 		_encher_baus()
 	Berco.nascer()
+	Jogo.ravinas.nascer(nova)  # depois das dungeons: elas escolhem primeiro
 	Jogo.arquipelago.aberta = true
 	visao.terminar_perto()  # a partida pode ter sido salva longe do começo
 	objetos.terminar_perto()
@@ -215,6 +221,7 @@ func _exit_tree() -> void:
 	Jogo.redutos = null
 	Jogo.tocas = null
 	Jogo.masmorras = null
+	Jogo.ravinas = null
 	Jogo.barcos = null
 	Jogo.caidos = null
 	Jogo.arquipelago = null
