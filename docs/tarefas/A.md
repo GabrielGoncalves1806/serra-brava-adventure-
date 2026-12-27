@@ -144,3 +144,15 @@ A A13 prometeu que o que passa de 4 segue adiante, e só a conta solta estava pr
 Teste: `tests/test_farm_sozinha.gd`
 Pode mexer: `tests/test_farm_sozinha.gd`
 Fazer: dois colocadores em fila, ligados por esteira, com as mudas chegando só no primeiro: os dois plantam, e nenhuma muda some nem dobra.
+
+## A17 O quebrador no jogo
+O dono escolheu a forma: o cavalete (concept A), com mais corpo e contraste, pra não sumir no mato.
+Ler: CONTRATOS §Construcao, §Fabrica, §Braco.
+Teste: `tests/test_quebrador_no_jogo.gd`, `tests/test_paridade.gd`, `tests/test_som_de_tudo.gd`, `tests/test_icones.gd`, `tests/test_arrumacao.gd`
+Pode mexer: `scripts/sistemas/estrutura.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/quebrador.gd`, `scripts/sistemas/quebrador_vivo.gd`, `scripts/sistemas/engenho.gd`, `scripts/sistemas/sons.gd`, `scripts/mundo/obras.gd`, `scripts/mundo/lascas.gd`, `scripts/ui/tela_maquina.gd`, `scripts/ui/painel_dentro.gd`, `data/itens.json`, `data/receitas.json`, `data/objetivos.json`, `referencia/modelos/quebrador.json`, `assets/modelos/quebrador.glb`, `assets/icones/quebrador.png`
+Fazer:
+- Construção de uma célula, com frente, que se gira como a esteira. Pede energia, por fio ou por esteira encostada.
+- A tela tem um lugar só, o da ferramenta, e diz por que ele está parado.
+- O braço sobe devagar e desce de uma vez, e o golpe cai no instante em que a conta bate. A ferramenta de dentro é a que se vê nele. As três engrenagens giram e a lâmpada acende enquanto trabalha.
+- Receita na oficina, com bronze e engrenagem. Quest na Tecnologia: colocar um e deixar que ele derrube uma árvore.
+Não fazer: colocador, funil e filtro, que vêm nas próximas.
