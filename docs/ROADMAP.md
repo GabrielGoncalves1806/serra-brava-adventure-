@@ -6,11 +6,11 @@ Revisto em 24/12/2026, com o levantamento da POC, dos documentos e do código. O
 | Marco | Entrega jogável | Depende |
 |---|---|---|
 | M0 a M6b | base, mundo, jogador, mexer, fabricar, viver, progredir, cara de jogo | feito |
-| **Co-op, etapa 1** (novo) | nada muda na tela; o código deixa de achar que só tem um jogador | M6b |
-| **M7 Automatizar** | água vira energia, energia vira produção | M6 |
-| **M7b Biomas** (novo) | ilha 4× maior, com campo, mata, serra e pântano | M7 |
-| **M8 Cavar** | caverna, escuro, veio rico | M7b |
-| **Combate e inimigos** (novo) | inimigo que dá medo, espada e armadura | M8 |
+| **Co-op, etapa 1** (novo) | nada muda na tela; o código deixa de achar que só tem um jogador | feito |
+| **M7 Automatizar** | água vira energia, energia vira produção | feito |
+| **M7b Biomas** (novo) | ilha 4× maior, com campo, mata, serra e pântano | feito |
+| **M8 Cavar** | caverna, escuro, veio rico | feito |
+| **Combate e inimigos** (novo) | inimigo que dá medo, espada e armadura | feito |
 | **M9 Ruínas** | dungeons | Combate e inimigos |
 | **Co-op, etapa 2** (novo) | amigos na mesma ilha | etapa 1 e M9 |
 | **M10 Final** | boss ou outro final, exportar | co-op |

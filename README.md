@@ -24,18 +24,24 @@ Feito em [Godot](https://godotengine.org) 4.7, com GDScript tipado e sem plugins
 | **O chão rasgado.** Uma ravina de quase 30 metros. Ponha a escada de corda na beirada, ou desça pela trilha. | **O que ela esconde.** Um geodo, um lago com peixe que brilha, o acampamento de alguém, e uma parede que assobia. |
 | ![Cristais de cobre e de carvão na parede, à luz da tocha](docs/fotos/cristais.jpg) | ![Linha de produção com gerador, esteiras e serraria](docs/fotos/fabrica.jpg) |
 | **Minério de verdade.** Carvão, cobre, estanho e ferro saem da rocha em cristais. Ferramenta melhor se sente no primeiro bloco. | **Automação.** Roda d'água, gerador, fios, esteiras, serraria e fornalha elétrica trabalhando sozinhos. |
-| ![Casa de dois andares com as janelas acesas de noite](docs/fotos/casa.jpg) | ![Barco a remo no mar, com a ilha ao fundo](docs/fotos/barco.jpg) |
+| ![De capa de asa de morcego aberta, planando por cima do campo, com o rio, a torre da mina e a serra na frente](docs/fotos/acessorios.jpg) | ![Na beira do mar, com a vara erguida e um baiacu saindo da água na ponta da linha](docs/fotos/pesca.jpg) |
+| **Dez acessórios, três lugares.** Capa que plana, bota de mola, garra que sobe parede. Eles se somam: escolha os seus três. | **Pescaria.** Doze peixes entre mar, rio, pântano e lago de caverna, com um raro em cada água. Só puxe quando a boia afundar de vez. |
+| ![Casa de dois andares, de pedra embaixo e tábua em cima, com as janelas acesas de noite](docs/fotos/casa.jpg) | ![Barco a remo no mar, com a ilha ao fundo](docs/fotos/barco.jpg) |
 | **Sua casa, do seu jeito.** Bloco por bloco: o pilar, a viga e o telhado inclinado nascem sozinhos, em qualquer planta. | **Mar aberto.** Outras ilhas pra alcançar remando. |
+| ![Uma ponte de corda de uma mesa vermelha à outra, com o boneco no meio dela e, lá embaixo, palmeiras em volta da água](docs/fotos/canion.jpg) | ![Três casas cor de areia encostadas num paredão vermelho, com vasos na porta e uma fogueira apagada](docs/fotos/aldeia.jpg) |
+| **A ilha do cânion.** O mar entra no meio dela, e o barco também. Lá no alto, uma ponte de corda balança de um lado ao outro. | **Uma aldeia vazia no paredão.** Vaso na porta, fogo apagado e ninguém. A turquesa só brota nesta ilha, e dela sai azulejo. |
 | ![Uma aranha roxa de meias laranja descendo da copa por um fio, com a mancha vermelha no chão onde vai cair](docs/fotos/aranha.jpg) | ![O sapo gigante no brejo, com a língua esticada pra cima do boneco](docs/fotos/sapo.jpg) |
 | **A mata tem dona.** A aranha mora na copa. O casulo branco diz em que árvore, e a mancha no chão, onde ela vai cair. | **O pântano também.** O sapo gigante puxa com a língua. Um passo pro lado, ou o escudo na hora certa. |
 | ![Um morcego azul de asas vermelhas e olhos amarelos, de asas abertas na caverna escura, com o ponto de exclamação do aviso](docs/fotos/morcego.jpg) | ![Uma pedra com cobre que abre dois olhos no escuro, e o golem de pé ao lado, com as duas mãos erguidas](docs/fotos/golem.jpg) |
 | **Quem mora no teto.** O morcego vem pela luz que você carrega. Um passo pro lado no mergulho, ou apague o lampião. | **Nem toda pedra é pedra.** O golem finge ser minério. Espada só arranha: aqui a picareta é a arma. |
+| ![O slime rei, roxo e de coroa, encara o boneco de escudo dentro do círculo laranja no chão, com dois slimes azuis em volta](docs/fotos/slime_rei.jpg) | ![Um baú de dentes e olhos amarelos pula de boca aberta em quem chegou com a tocha, na caverna](docs/fotos/mimico.jpg) |
+| **O slime rei.** O círculo no chão diz onde ele vai cair. Apanhando, encolhe e solta filhotes. | **Nem todo baú é baú.** O mímico fica quieto num canto de caverna ou de ruína. Quem repara vê a tampa respirar. |
 | ![A mata fechada](docs/fotos/mata.jpg) | ![A serra coberta de neve](docs/fotos/serra.jpg) |
-| **Mata, pântano e campo,** em ilhas geradas por semente, com lobo, javali, cervo, coelho e quem mora em cada canto. | **A serra,** onde o frio cobra um casaco. |
+| **Mata, pântano e campo,** em ilhas geradas por semente, com lobo, javali, cervo, coelho, slime que vira dois e raposa que rouba a carne largada. | **A serra,** onde o frio cobra um casaco, e a cabra, distância. |
 
 ![A jornada aberta na aba Luta, com as quests ligadas](docs/fotos/jornada.jpg)
 
-**Jornada.** Sete caminhos de quests que mostram o próximo passo sem trancar nada.
+**Jornada.** Oito caminhos de quests que mostram o próximo passo sem trancar nada.
 
 E mais: horta e pomar, bichos que notam você antes de atacar, mapa com marcador, e ruínas com páginas de um diário.
 
