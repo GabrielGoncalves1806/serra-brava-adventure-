@@ -11,6 +11,7 @@ uniform float claro = 1.0;     // 0 = noite
 uniform float aparece = 1.0;
 uniform float fecha = 1.0;     // quanto de neblina tem o que é de verdade, em `vista`: a silhueta começa nesse tom
 
+const vec3 LUAR = vec3(0.30, 0.35, 0.47);  // a luz da noite no que é de verdade: a silhueta começa nela, e longe escurece
 const float CRISTAL = 34.0;    // m: daqui pra perto a luz do farol é a do cristal de verdade
 
 varying vec3 cor;
@@ -35,7 +36,8 @@ void fragment() {
 	}
 	float chega = brilha > 0.5 ? 1.0 : smoothstep(vista * 0.98, vista + 50.0, longe);
 	float ar = brilha > 0.5 ? 0.5 * claro : mix(0.38, 0.66, smoothstep(90.0, 620.0, longe));  // o ar no meio do caminho
-	vec3 corpo = brilha > 0.5 ? cor : cor * mix(0.13, 1.0, claro);
+	vec3 noite = mix(LUAR, vec3(0.13), smoothstep(vista, vista + 80.0, longe));
+	vec3 corpo = brilha > 0.5 ? cor : cor * mix(noite, vec3(1.0), claro);
 	vec3 dia = mix(corpo, neblina, mix(1.0, max(ar, (1.0 - chega) * fecha), aparece));
 	ALBEDO = dia;
 }

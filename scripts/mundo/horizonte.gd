@@ -4,7 +4,7 @@ class_name Horizonte
 
 const PASSO := {"farol": 2, "partida": 3, "grande": 11, "canion": 4, "outono": 4}      # m entre um ponto e outro; o resto usa PASSO_COMUM
 const PASSO_COMUM := 8
-const SAI_DE_CASA := [112.0, 150.0]  # m do meio: a ilha de casa só se vê de longe por quem saiu dela
+const SAI_DE_CASA := [112.0, 150.0]  # m do meio: sem a vista encurtada, a ilha de casa só se vê de longe por quem saiu dela
 const CORES := {Terreno.Bioma.CAMPO: Color("#6f9a4e"), Terreno.Bioma.MATA: Color("#3f6b45"), Terreno.Bioma.SERRA: Color("#8f949c"), Terreno.Bioma.PANTANO: Color("#6b6b45"), Terreno.Bioma.CANION: Color("#c4683f"), Terreno.Bioma.OUTONO: Color("#a8913f")}
 const NEVE := Color("#e6eef6")
 const PEDRA := Color("#83868d")
@@ -172,10 +172,14 @@ func _por(id: String, malha: Malha, info: Dictionary) -> void:
 	add_child(no)
 	_nos[id] = no
 
-# Quanto a neblina fecha onde a vista (da qualidade) é mais curta que o ar do lugar (ate). Em casa, toda: atrás não tem silhueta. Fora dela, só até o tom da silhueta que está logo atrás: fechando toda, a ilha de perto vira um fantasma branco na frente da de longe.
-static func fecha(de: Vector3, vista: float, ate: float) -> float:
+# Quanto a neblina fecha onde a vista (da qualidade) é mais curta que o ar do lugar (ate): só até o tom da silhueta que está logo atrás. Fechando toda, o que é de perto vira um fantasma branco na frente do que é de longe.
+static func fecha(vista: float, ate: float) -> float:
+	return lerpf(1.0, AR, smoothstep(vista, vista * 1.2, ate))
+
+# Quanto aparece a silhueta da ilha de casa. De dentro dela, só onde a vista é curta: a serra que passa da vista tem que estar lá, na frente das ilhas de longe.
+static func da_de_casa(de: Vector3, fecha_em: float) -> float:
 	var fora := smoothstep(SAI_DE_CASA[0], SAI_DE_CASA[1], Vector2(de.x, de.z).distance_to(Vector2(Ilhas.CASA["centro"])))
-	return lerpf(1.0, AR, fora * smoothstep(vista, vista * 1.2, ate))
+	return maxf(fora, inverse_lerp(1.0, AR, fecha_em))
 
 # A cada quadro. vista = onde a neblina fecha; fim = até onde a câmera desenha.
 func mostrar(neblina: Color, claro: float, vista: float, fim: float, de: Vector3, fecha_em := 1.0) -> void:
@@ -191,7 +195,7 @@ func mostrar(neblina: Color, claro: float, vista: float, fim: float, de: Vector3
 		var m: ShaderMaterial = no.mesh.surface_get_material(0)
 		var aparece := 1.0
 		if id == "casa":
-			aparece = smoothstep(SAI_DE_CASA[0], SAI_DE_CASA[1], Vector2(de.x, de.z).distance_to(Vector2(no.get_meta("centro"))))
+			aparece = da_de_casa(de, fecha_em)
 		no.visible = aparece > 0.0
 		m.set_shader_parameter("neblina", neblina)
 		m.set_shader_parameter("claro", claro)
