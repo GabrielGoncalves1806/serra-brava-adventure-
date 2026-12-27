@@ -40,30 +40,20 @@ var trancado := false       # a grade da sala dele desceu: não tem pra onde fug
 var _acuado := 0.0          # há quanto tempo está sozinho e trancado
 var _conta_em := 0.0
 var _fuga_em := 0.0
-var _corpo_do_goblin := PoseDeGoblin.new()
+var _corpo_do_goblin: CorpoDeGoblin
 
 func _montar_modelo() -> void:
-	var tronco := _por_parte("corpo", _modelo)
-	var pivo := func(nome: String) -> Vector3: return Modelos.partes(especie)[nome]["pivo"]
-	for nome: String in ["cabeca", "braco_d", "braco_e"]:
-		_por_parte(nome, tronco, pivo.call("corpo"))
-	for nome: String in ["orelha_d", "orelha_e", "topete", "panela"]:
-		_por_parte(nome, _partes["cabeca"], pivo.call("cabeca"))
-	for nome: String in ["perna_d", "perna_e"]:
-		_por_parte(nome, _modelo)
-	for nome: String in ["faca", "porrete"]:
-		_por_parte(nome, _partes["braco_d"], pivo.call("braco_d"))
-	_corpo_do_goblin.montar(_partes)
+	super()
+	_corpo_do_goblin = _vivo
 	_modelo.scale = Vector3.ONE * fauna.sorte.randf_range(0.93, 1.07)
-	_olhos = OlhosNoEscuro.new(Vector3(0.092, 0.2, 0.225))
-	_partes["cabeca"].add_child(_olhos)
+	_olhos = OlhosNoEscuro.new(Vector3(0.090, 0.172, 0.195))
+	_junta("cabeca").add_child(_olhos)
 	_lado = 1.0 if fauna.sorte.randf() < 0.5 else -1.0  # metade por um lado, metade pelo outro
 	armar("porrete" if fauna.sorte.randf() < 0.4 else "faca")
 
 func armar(qual: String) -> void:
 	arma = qual
-	_partes["faca"].visible = arma == "faca"
-	_partes["porrete"].visible = arma == "porrete"
+	_corpo_do_goblin.arma = qual
 
 func apavorado() -> bool:
 	return medo != Medo.NADA
@@ -432,13 +422,5 @@ func _jeito_de_agora() -> String:
 	return super()
 
 func _animar(dt: float) -> void:
-	_passo += dt * lerpf(6.0, 19.0, _ritmo)
-	_partes["panela"].visible = lider
-	_partes["topete"].visible = not lider
-	_corpo_do_goblin.passar(ataque, _jeito_de_agora(), atencao.raiva, _ritmo, _passo, dt)
-	_corpo_do_goblin.vestir(_modelo, _inclina * _forca, _treme)
-
-func _cair(pra: Vector3) -> void:
-	for m: MeshInstance3D in _partes.values():
-		m.material_overlay = null
-	super(pra)
+	_corpo_do_goblin.lider = lider
+	super(dt)

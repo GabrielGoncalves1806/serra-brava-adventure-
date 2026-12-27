@@ -43,7 +43,7 @@ func montar(mundo: Mundo, objetos: Objetos) -> void:
 	_objetos = objetos
 	breu = Breu.new(self, mundo)
 	add_to_group("persistente")
-	Modelos.partes("goblin")  # monta o corpo agora, e não na hora em que aparecem
+	Esqueleto._pronto("goblin")  # monta o corpo agora, e não na hora em que aparecem
 	var c := Terreno.da(Jogo.semente).cavernas
 	_das_cavernas(c.salas, c.bocas, Jogo.semente, Vector2i.ZERO)
 

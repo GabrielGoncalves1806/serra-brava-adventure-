@@ -399,7 +399,7 @@ Peça da casa conta por célula, como bloco: vem com `objeto` e com `normal`. Os
     func caixa() -> AABB
     Fauna: func criar(especie: String, onde: Vector3) -> Animal   # e a lista `bichos`
 Bicho não fica dentro de bicho (`Animal.ESPACO`). Carne crua no chão some em 5 minutos (`Drop.ESTRAGA`); o resto fica.
-Bicho novo = uma linha em `Animal.ESPECIES`, e o corpo: o de quatro patas é um `Quadrupede`; outro tem classe própria, que monta o modelo e a pose.
+Bicho novo = uma linha em `Animal.ESPECIES`, e o corpo: o de quatro patas é um `Quadrupede`, o de duas pernas é um `Bipede`; outro tem classe própria, que monta o modelo e a pose.
 
 ### Quadrupede (`sistemas/quadrupede.gd`, RefCounted): o bicho de quatro patas de pele inteira; `tests/test_quadrupede.gd` segura
 Quem está em `Animal.VIVOS` é de pele inteira (§Esqueleto), com o corpo que `Animal._corpo_de(qual)` devolve, em `Animal._vivo` (null em quem é de peças). Só desenho: caixa, golpe e tempo continuam no `Animal` e no `Ataque`.
@@ -412,6 +412,14 @@ Quem está em `Animal.VIVOS` é de pele inteira (§Esqueleto), com o corpo que `
 Bicho novo da família = um GLB com as mesmas juntas (gerador com `referencia/modelos/pele.py`; o lobo é o exemplo), uma classe que estende `Quadrupede` com `modelo()` e as poses, e o nome dela em `VIVOS` e em `_corpo_de`. As medidas saem dos ossos. Pose escreve em `alvo`; os canais estão em `CALMO`.
 Calmo e em `Estado.PASTA`, a pose é `_pasta`, em quem tem. `maos` põe as patas da frente no peito (o coelho sentado), e `salta`, no `andar`, tira o corpo do chão quando nenhuma pata está nele.
 A pata no chão fica presa num ponto do mundo. A pose é feita todo quadro até `POSE_PERTO` m da câmera, um em cada dois até `POSE_LONGE`, daí um em cada três, e nunca fora da vista. Quem está `quieto()` já poupa a partir de `POSE_CALMO`.
+
+### CorpoVivo (`sistemas/corpo_vivo.gd`, RefCounted) e Bipede (`sistemas/bipede.gd`): quem anda com os próprios pés; `tests/test_bipede.gd` segura
+`CorpoVivo` é o que o `Quadrupede` e o `Bipede` têm em comum: o pé preso no mundo, o tempo dos passos, a perna que dobra, e `posar`, `passar`, `plantar`, `derrubar`, `prender` e `onde_crava`, como acima. É o tipo de `Animal._vivo`. Quem estende com `_init` próprio chama `super()` antes de mexer no `andar`.
+`Bipede`: juntas `quadril`, `cintura`, `peito`, `pescoco`, `cabeca`, e por lado `braco_`, `ante_`, `mao_`, `coxa_`, `canela_`, `pe_`, `dedos_`; `barriga`, `mandibula`, `olhos` e `testa`, se tiver. `_d` é a direita dele, -X. Pose escreve em `alvo`; os canais, cada um um Vector3, estão em `CALMO`.
+    var pula: float                               # m do chão com os dois pés, dito pela pose a cada quadro
+    "pega" + "alvo_d"/"alvo_e"                    # leva a mão a um ponto da cabeça, e o cotovelo se acerta; pega.z = a esquerda segura a arma também, em `segura`
+    func _arma(); func _na_arma(); func _enfeites()   # quem estende: a arma na mão direita, onde ela está, e orelha, cabelo, chapéu
+Bicho de tamanho variado: `Animal.no_mundo()` leva do desenho dele pro mundo, com a escala do modelo.
     var casa: Vector3; var quintal: float                         # onde mora e até quantos metros passeia; INF = anda por aí
 Lobo mora: de dia, em matilha, onde `Fauna.terra_de_lobo(p)` (mata e serra); de noite, em todo lugar. Nasce a 26 m ou mais. Vivos ao mesmo tempo: até 10 bichos e 6 lobos (3 de dia).
     var jeito: String                                             # o que faz calmo e a pose disso: `fareja`, `deita`, `uiva` ou ""
@@ -601,6 +609,7 @@ O golpe chega por `Pessoa.receber(golpe, de) -> Escudo.Defesa`, nunca por `ferir
 Desenho: `jogador/pose_de_escudo.gd`, em `Boneco.defesa`, vale pras duas câmeras. Escudo novo: as duas linhas em `data/`, o GLB em pé com a frente em +Z, a altura da alça em `PoseDeEscudo.PEGA`, as cores em `Lascas.DE_OBJETO`.
 
 ## Goblin (`sistemas/goblin.gd`, extends Animal), Tocas (`sistemas/tocas.gd`, Node3D, em `Jogo.tocas`) e Trilha (`sistemas/trilha.gd`, tudo estático)
+O corpo é o `CorpoDeGoblin` (§Bipede), numa pele só: faca, porrete, panela e topete têm cada um o seu osso, e o que não está em uso encolhe até sumir (`arma`, `lider`). Gerador: `referencia/modelos/goblin.py`.
 Bando na caverna: atrevido junto, medroso sozinho. Os números estão na linha `goblin` de `Animal.ESPECIES`; a vida, em `constantes.json`.
     enum Medo { NADA, FOGE, ESCONDE, ESPIA }    # só quando não sobrou ninguém do `bando`; aí ele nunca bate
     func armar(qual: String) -> void            # `faca` ou `porrete`: cada arma é um golpe em `golpes`

@@ -160,7 +160,7 @@ var _encara := Vector3.ZERO  # rodeando, olha pra pessoa e não pra onde anda
 var _de := Vector3.ZERO
 var _modelo := Node3D.new()
 var _partes: Dictionary = {}
-var _vivo: Quadrupede    # null em quem é de peças
+var _vivo: CorpoVivo    # null em quem é de peças
 var _deve := 0.0         # s sem fazer a pose
 var _pose_em := Vector3.INF  # onde estava na última
 var _colunas := {}       # célula -> altura do chão, guardada por um instante
@@ -697,8 +697,9 @@ func _tombo() -> Vector3:
 	return _longe_de(_empurra_de).rotated(Vector3.UP, -_modelo.rotation.y) * sin(_inclina * PI) * 0.38 * _forca if _inclina > 0 else Vector3.ZERO
 
 # ---------- pele inteira
-static func _corpo_de(qual: String) -> Quadrupede:
+static func _corpo_de(qual: String) -> CorpoVivo:
 	match qual:
+		"goblin": return CorpoDeGoblin.new()
 		"javali": return CorpoDeJavali.new()
 		"cervo": return CorpoDeCervo.new()
 		"coelho": return CorpoDeCoelho.new()
@@ -722,8 +723,12 @@ func _em_paz() -> bool:
 static func hora_da_pose(longe: float, a_vista: bool, quadro: int, vez: int, quieto := false) -> bool:
 	return a_vista and (quadro + vez) % (1 if longe < (POSE_CALMO if quieto else POSE_PERTO) else 2 if longe < POSE_LONGE else 3) == 0
 
+# Do espaço do desenho dele pro do mundo.
+func no_mundo() -> Transform3D:
+	return Transform3D(Basis.from_euler(_modelo.rotation).scaled(_modelo.scale), position)
+
 func _animar_vivo(dt: float) -> void:
-	var onde := Transform3D(Basis.from_euler(_modelo.rotation), position)
+	var onde := no_mundo()
 	if _pose_em == Vector3.INF or dt > POSE_SUMIU_S or _pose_em.distance_to(position) > maxf(1.5, dt * 14.0):
 		_vivo.plantar(onde, _chao_em)
 		_pose_em = position

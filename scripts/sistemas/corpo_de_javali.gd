@@ -6,6 +6,7 @@ var _olha_em := 0.0
 var _mira := 0.0
 
 func _init() -> void:
+	super()
 	andar["passo"].merge({"volta": [1.0, 0.62], "alto": 0.075, "sobe": 0.016, "dobra": 0.06, "pesc": 0.10, "rabo": 0.0}, true)
 	andar["trote"].merge({"volta": [1.5, 0.55], "alto": 0.10, "sobe": -0.045, "dobra": 0.10, "pesc": 0.08, "rabo": 0.5}, true)
 	andar["galope"].merge({"volta": [2.0, 0.20], "chao": 0.31, "alto": 0.14, "sobe": -0.07, "dobra": 0.75, "pesc": 0.12, "rabo": 1.5}, true)
