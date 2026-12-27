@@ -22,7 +22,7 @@ func jogar(semente: int, ate := 999) -> String:
 			return "" if d.estado.tem_mestra() else "entrou na sala do chefe sem a chave mestra"
 		if d.estado.chaves() < 0:
 			return "gastou chave que não tinha"
-		if not _cortar_teia(chao) and not _cuidar_das_salas(chao, salas) and not _abrir_porta(chao, sorte):
+		if not _cortar_teia(chao) and not _derreter_gelo(chao) and not _cuidar_das_salas(chao, salas) and not _abrir_porta(chao, sorte):
 			return "ficou preso: salas %s, estado %s" % [salas.keys(), d.estado.salvar()]
 		feitos += 1
 	return "andou em círculo"
@@ -68,6 +68,25 @@ func _cortar_teia(chao: Dictionary) -> bool:
 					for golpe in 3:
 						m.golpear(&"espada_cobre", t.j)
 					return m.usado()
+	return false
+
+# A parede de gelo que tapa um vão alcançável: pega fogo num braseiro a que se chega, e leva até ela a tempo.
+func _derreter_gelo(chao: Dictionary) -> bool:
+	for m: MovelDeMasmorra in d.vivas.moveis.duplicate():
+		if m is GeloDoVao:
+			for c: Vector3i in m.celulas():
+				var onde: Variant = t.do_lado(chao, c)
+				for b: MovelDeMasmorra in d.vivas.moveis if onde != null else []:
+					var la: Variant = t.do_lado(chao, b.celula) if b.tipo == "braseiro" else null
+					if la != null and Trilha.ate(Trilha.chao(t.mundo, la, 100, 6000), onde).size() < 100:
+						t.ir(la)
+						b.interagir(t.j)
+						t.ir(onde)
+						for passo in 100:
+							if is_instance_valid(m):
+								m.passar(t.DT)
+						t.j.chama.apagar()
+						return d.estado.ligadas.has(GeloDoVao.chave(m.porta)) if is_instance_valid(m) else true
 	return false
 
 # Os cogumelos na ordem que eles piscam, e o nó do casulo até ele virar ponte.

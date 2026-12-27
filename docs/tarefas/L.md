@@ -1759,3 +1759,16 @@ Fazer:
 - O desenho dos outros blocos fica igual, ponto por ponto.
 Pronto quando: os testes passam, e sai igual no PC e no modo do celular.
 Não fazer: enigma, frio, dano de pisar na brasa.
+
+## L131 O fogo do dragão que se carrega, e a parede fina de gelo
+Ler: CONTRATOS §PlantaDesenhada (`tapa`), §SalasVivas, §Lampiao, §A árvore oca por dentro (TeiaDoVao).
+Teste: `tests/test_fogo_de_dragao.gd` (com o robô de `tests/robo_de_dungeon.gd`)
+Pode mexer: `scripts/jogador/chama_viva.gd`, `scripts/jogador/chama_viva.gd.uid`, `scripts/jogador/jogador.gd`, `scripts/jogador/lampiao.gd`, `scripts/jogador/mao_de_perto.gd`, `scripts/sistemas/gelo_do_vao.gd`, `scripts/sistemas/gelo_do_vao.gd.uid`, `scripts/sistemas/recheio_da_geleira.gd`, `scripts/sistemas/recheio_da_geleira.gd.uid`, `scripts/sistemas/recheio.gd`, `scripts/sistemas/movel_de_masmorra.gd`, `scripts/sistemas/fogo.gd`, `scripts/ui/barra.gd`, `scripts/itens/inventario.gd`, `scripts/mundo/chao.gdshader`, `scripts/mundo/chao_leve.gdshader`, `data/itens.json`, `data/plantas.json`, `referencia/modelos/fogo_de_dragao.json`, `assets/modelos/fogo_de_dragao.glb`, `assets/modelos/fogo_de_dragao.glb.import`, `assets/icones/fogo_de_dragao.png`, `assets/icones/fogo_de_dragao.png.import`, `tests/test_fogo_de_dragao.gd.uid`, `docs/CONTRATOS.md`
+Fazer:
+- Num braseiro da geleira: "Pegar fogo". A pessoa leva a chama na mão esquerda por 25 segundos, em qualquer visão, e sem o escudo enquanto isso. No fim ela fraqueja. A água apaga, e fora da geleira ela não vive. Não é item de mochila nem vai pro save.
+- Três vãos têm parede fina de gelo: entrada, fim do corredor e a pata do salão. Chegar perto com o fogo derrete, e ela não volta. A da entrada é a que ensina: braseiro do lado, sem texto.
+- Tocha comum não derrete, e nem golpe: a fala diz que fogo resolve.
+- De algum braseiro se chega em cada parede com folga pra errar.
+- O bloco de gelo e a parede guardam um azul próprio: na luz laranja do fogo ficavam verdes.
+Pronto quando: os testes passam, e se vê bem a chama e a parede na 1ª pessoa e na 3ª.
+Não fazer: o vento, os outros enigmas.
