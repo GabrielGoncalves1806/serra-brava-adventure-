@@ -8,8 +8,12 @@ const JUNTA := 0.3         # até aqui do pulo está no chão, juntando
 const CAI := 0.72          # e daqui em diante, no chão de novo
 const NASCE_S := 0.16      # quanto o pequeno voa pra fora do grande
 const RESPIRA := 1.3       # s de sossego de quem acabou de nascer
+const BOIANDO := 2.4       # m/s pra sair da água
+const MARGEM := 12         # m em que procura a beira
 
 var _salto := 0.0          # 0 a 1, de um pulo
+var _beira := Vector3.ZERO  # pra que lado é a terra, de quem caiu na água
+var _beira_em := 0.0
 
 func _montar_modelo() -> void:
 	super()
@@ -44,6 +48,27 @@ func _aos_pulos(quer: Vector3, dt: float) -> Vector3:
 	if _salto >= 1.0:
 		_salto = 0.0
 	return quer / (CAI - JUNTA) if _salto > JUNTA and _salto < CAI else Vector3.ZERO
+
+# Sozinho ele não entra na água. Empurrado pra dentro, boia e vai pra beira mais perto: em volta dele tudo é água, e o desvio de todo bicho não sairia do lugar.
+func _desviar(quer: Vector3, dt: float) -> Vector3:
+	if not _molha(corpo.position):
+		return super(quer, dt)
+	_salto = 0.0
+	corpo.pular()
+	_beira_em -= dt
+	if _beira == Vector3.ZERO or _beira_em <= 0.0:
+		_beira_em = 0.5
+		_beira = _achar_a_beira()
+	return _beira * BOIANDO
+
+func _achar_a_beira() -> Vector3:
+	for r in range(1, MARGEM + 1):
+		for k in 12:
+			var pra := Vector3.FORWARD.rotated(Vector3.UP, k * TAU / 12.0)
+			var p := corpo.position + pra * r
+			if not _molha(p) and absf(corpo.mundo.altura(floori(p.x), floori(p.z)) - corpo.position.y) < 3.0:
+				return pra
+	return _ate(casa).normalized() if casa != Vector3.INF else Vector3.ZERO
 
 func _animar_vivo(dt: float) -> void:
 	_gosma().pulo = _salto

@@ -176,3 +176,31 @@ func test_no_brejo_ele_tem_cogumelo_e_o_filho_puxa_o_pai() -> bool:
 	var certo := [_slimes().all(func(f: Slime) -> bool: return f._gosma().enfeite == "cogumelo" and f._modelo.scale.x < 0.7)]
 	_limpar()
 	return _deu(certo)
+
+# Empurrado pra dentro do rio, ele boia e sai sozinho; antes ficava no fundo pra sempre, da cor da água.
+func test_caiu_na_agua_boia_e_sai() -> bool:
+	var certo := []
+	var pior := 0.0
+	for lado: float in [-1.0, 1.0]:
+		_montar(20.0)
+		var s: Slime = fauna.criar("slime", MEIO)
+		for x in range(66, 71):
+			for z in 128:
+				for y in [32, 33]:
+					Jogo.mundo.definir_bloco(Vector3i(x, y, z), Mundo.Bloco.AGUA)
+		s.corpo.position = Vector3(68.5 + lado * 1.2, 32, 64.5)
+		s.casa = Vector3(60.5, 34, 64.5)
+		var saiu := false
+		var levou := 0.0
+		while levou < 12.0 and not saiu:
+			s._physics_process(DT)
+			Jogo.tempo += DT
+			levou += DT
+			saiu = not s._molha(s.corpo.position) and s.corpo.position.y > 33.9
+		pior = maxf(pior, levou)
+		for i in 240:   # e não volta
+			s._physics_process(DT)
+			Jogo.tempo += DT
+		certo.append_array([saiu, not s._molha(s.corpo.position)])
+		_limpar()
+	return _deu(certo, "levou %.1f s" % pior)
