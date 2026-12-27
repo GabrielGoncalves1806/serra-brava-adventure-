@@ -43,7 +43,8 @@ void sky() {
 		float raio = max(abs(p.x), abs(p.y));
 		vec3 luz = mix(vec3(1.0, 0.95, 0.80), vec3(1.0, 0.66, 0.34), poente);
 		float dia = 1.0 - noite;
-		cor += luz * dia * (raio < 0.13 ? 0.10 : 0.0) + luz * dia * (raio < 0.09 ? 0.12 : 0.0);
+		float some = 1.0 - smoothstep(0.05, 0.30, length(p));  // o brilho em volta: redondo, e some aos poucos
+		cor += luz * dia * 0.26 * some * some;
 		cor = mix(cor, luz * 1.7, raio < 0.055 ? dia : 0.0);
 	}
 	COLOR = cor;
