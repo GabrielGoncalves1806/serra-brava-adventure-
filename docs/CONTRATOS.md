@@ -1023,7 +1023,7 @@ A noite só passa com todas as `Jogo.pessoas` com `dormindo`; passa em pedaços,
 ## Fabrica (`sistemas/fabrica.gd`, Node)
 O único lugar que faz a produção andar: energia, máquina, esteira e irrigação, nesta ordem, a cada passo.
     var energia: Energia
-    func peca(e: Estrutura) -> RefCounted    # Maquina, Bau, Esteira ou null
+    func peca(e: Estrutura) -> RefCounted    # Maquina, Bau, Esteira, Filtro, Quebrador, Colocador, Funil ou null
     func eletrificar(e: Estrutura) -> Dictionary   # a fornalha a lenha vira elétrica no mesmo lugar; devolve o que estava no fogo
 Salva como `fabrica`: os fios e o conteúdo de cada peça, pela célula. Quebrou, o conteúdo e os fios caem no chão. Fornalha gravada sem `combustivel` é de antes do carvão: se estava numa rede com roda ou gerador, abre elétrica.
 Com a tela de uma máquina aberta o mundo para, mas a `TelaMaquina` continua chamando `passo`.
@@ -1047,10 +1047,13 @@ Os três têm: `aceita(id) -> bool`, `inserir(id, n) -> int` (a sobra), `tirar(i
              LENHA_S = 8 (uma madeira na fornalha), QUEIMA_S = 20 (no gerador); resta e cheio (segundos de fogo), feito() (0..1), fazendo() -> StringName
              O fogo só gasta enquanto funde. Na elétrica, madeira que chega vira carvão, e carvão que chega pela esteira passa direto pro `sai`.
     Esteira: var item: StringName, var andou: float (0..1), var dir: Vector3i. Um item por segmento.
-## Braco (`sistemas/braco.gd`, RefCounted), Quebrador e Colocador (`sistemas/`); `tests/test_quebrador.gd` e `tests/test_colocador.gd` seguram
+## Braco (`sistemas/braco.gd`, RefCounted), Quebrador, Colocador, Funil e Filtro (`sistemas/`); `tests/test_quebrador.gd`, `test_colocador.gd`, `test_funil_e_filtro.gd` e `test_farm_sozinha.gd` seguram
 Máquina que age na célula da frente (`dir`, como a esteira). Fala a língua de cima, e mais `processar(dt, ligado)`, `trabalhando` e `motivo(ligado)`, como a `Maquina`.
     func frente() -> Vector3i; func problema() -> String   # "" = tem o que fazer ali agora
 Quebrador: `ferramenta`, uma só, que não gasta e que a esteira não leva. Um golpe a cada `GOLPE_S`, quantos a `Regua` mandar. Só o que nasceu com a ilha (`NATURAIS`, fora de `Mundo.diferencas`), árvore com `copa` e canteiro maduro. Nunca em dungeon, nem depois do chefe.
+Funil: junta do chão a até `LONGE`, no máximo `CABE`, e só entrega ao que está atrás; `aceita` é sempre false. Não pede energia.
+Filtro (extends Esteira): `escolhido` segue em frente, o resto sai pro lado que receber (`Esteira.saidas()`); sem saída, espera.
+Quem passa as coisas de uma peça pra outra é `Transporte` (`sistemas/transporte.gd`), por ordem da `Fabrica`.
 Colocador: até `TIPOS` coisas, `CABE` de cada; põe a primeira que couber na frente. O que passa de `GUARDA` é o que `proximo()` dá à esteira que sai dele.
 
 ## Aquecimento (`nucleo/aquecimento.gd`); `tests/test_aquecimento.gd` segura

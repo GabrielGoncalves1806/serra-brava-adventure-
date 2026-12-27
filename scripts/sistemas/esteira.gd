@@ -37,6 +37,10 @@ func proximo() -> StringName:
 func conteudo() -> Dictionary:
 	return {} if item == &"" else {item: 1}
 
+# Pra que lados o item que está nela pode sair.
+func saidas() -> Array[Vector3i]:
+	return [dir]
+
 func avancar(dt: float) -> void:
 	if item != &"":
 		andou = minf(1.0, andou + dt * VELOCIDADE)

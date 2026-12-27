@@ -8,12 +8,14 @@ signal rede_mudou  # fio novo, fio solto ou energia que chegou ou acabou
 
 var energia := Energia.new()
 var _construcao: Construcao
-var _pecas: Dictionary = {}      # célula -> Maquina, Bau ou Esteira
+var _pecas: Dictionary = {}      # célula -> Maquina, Bau, Esteira, Braco ou Funil
 var _fila: Array[Vector3i] = []  # as esteiras, da ponta pro começo: quem está na frente anda primeiro
+var _transporte: Transporte
 var _refazer := true  # alguém entrou, saiu, ligou ou soltou: a energia tem que ser contada de novo
 
 func montar(construcao: Construcao) -> void:
 	_construcao = construcao
+	_transporte = Transporte.new(self, construcao, _pecas)
 	add_to_group("persistente")
 	add_to_group("passa_junto")
 	construcao.entrou.connect(_ao_entrar)
@@ -42,7 +44,7 @@ func passo(dt: float) -> void:
 		_refazer = false
 		energia.recalcular(_construcao.todas(), _construcao.todas().filter(func(e: Estrutura) -> bool:
 			return e.dados().has("fonte") and _construcao.molhada(e) and (peca(e) == null or peca(e).trabalhando)))  # gerador só aceso
-		_ordenar_esteiras()
+		_fila = _transporte.ordenar()
 		rede_mudou.emit()
 	for c: Vector3i in _pecas:
 		if _pecas[c] is Maquina:
@@ -53,11 +55,15 @@ func passo(dt: float) -> void:
 				_refazer = true
 			if _pecas[c].terminou:
 				_contar(_pecas[c])
+		elif _pecas[c] is Braco:
+			_pecas[c].processar(dt, _pode_andar(_construcao.em(c)))
+		elif _pecas[c] is Funil and _pecas[c].juntar(dt):
+			_transporte.entregar(c, _pecas[c])
 	for c in _fila:
 		if energia.energizado(_construcao.em(c)):
-			_levar(c, _pecas[c], dt)
+			_transporte.levar(c, _pecas[c], dt)
 	if not _fila.is_empty():
-		_apanhar_do_chao()
+		_transporte.apanhar_do_chao()
 	for c: Vector3i in energia.molhadas():
 		var e := _construcao.em(c)
 		if e != null and e.cultura != "" and e.crescimento() < 1.0:
@@ -83,51 +89,6 @@ func _contar(m: Maquina) -> void:
 		if m.tipo == "fornalha_eletrica" and not m.fez.has("carvao"):
 			Eventos.automatizou.emit("fundiu_sozinha")
 
-func _levar(c: Vector3i, e: Esteira, dt: float) -> void:
-	e.avancar(dt)
-	if e.proximo() != &"":
-		var frente := _construcao.em(c + e.dir)
-		if frente == null and not _construcao.mundo().solido(c + e.dir):
-			frente = _construcao.em(c + e.dir + Vector3i.DOWN)  # cai no degrau de baixo
-		var destino := peca(frente) if frente != null else null
-		if destino != null and not (destino is Esteira and destino.dir == -e.dir) and destino.inserir(e.item, 1) == 0:
-			e.tirar(e.item, 1)
-			if destino is Esteira:
-				destino.veio = -e.dir
-			else:
-				Eventos.automatizou.emit("transportou")
-				if destino is Maquina:
-					destino.pela_esteira = true
-	if e.item == &"":
-		var atras := _construcao.em(c - e.dir)
-		var origem := peca(atras) if atras != null else null
-		if origem != null and not origem is Esteira and origem.proximo() != &"":
-			var id: StringName = origem.proximo()
-			e.inserir(id, origem.tirar(id, 1))
-
-# Item solto em cima de uma esteira livre sobe nela, um por vez.
-func _apanhar_do_chao() -> void:
-	for d in Jogo.drops.lista():
-		var e: Variant = _pecas.get(Vector3i(d.position.floor()))
-		if e is Esteira and e.item == &"" and energia.energizado(_construcao.em(Vector3i(d.position.floor()))):
-			e.inserir(d.id, 1)
-			d.n -= 1
-			if d.n <= 0:
-				d.queue_free()
-
-func _ordenar_esteiras() -> void:
-	var falta := {}  # quantos segmentos até a ponta
-	for c: Vector3i in _pecas:
-		if _pecas[c] is Esteira:
-			var visto := {}
-			var a := c
-			while _pecas.get(a) is Esteira and not visto.has(a):
-				visto[a] = true
-				a += _pecas[a].dir
-			falta[c] = visto.size()
-	_fila.assign(falta.keys())
-	_fila.sort_custom(func(a: Vector3i, b: Vector3i) -> bool: return falta[a] < falta[b])
-
 func ligar(a: Estrutura, b: Estrutura) -> void:
 	energia.ligar(a, b)
 	_refazer = true
@@ -148,7 +109,7 @@ func eletrificar(e: Estrutura) -> Dictionary:
 
 func trabalhando(e: Estrutura) -> bool:
 	var p := peca(e)
-	return p.trabalhando if p is Maquina else energia.energizado(e) and _construcao.molhada(e)
+	return p.trabalhando if p is Maquina or p is Braco or p is Funil else energia.energizado(e) and _construcao.molhada(e)
 
 func _ao_entrar(e: Estrutura) -> void:
 	_refazer = true
