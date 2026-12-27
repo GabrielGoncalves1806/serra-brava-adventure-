@@ -105,6 +105,13 @@ func test_deitado_repara_menos() -> bool:
 
 # A dica fica enquanto encaram, e só some de vez quando a pessoa escapa sem briga.
 func test_dica_de_quem_e_encarado() -> bool:
+	return await _dica_de("lobo", Dicas.ENCARADO)
+
+# Com o morcego, recuar não resolve: é a luz. E aprender uma não apaga a outra.
+func test_a_dica_do_morcego_e_apagar_a_luz() -> bool:
+	return await _dica_de("morcego", Dicas.NA_LUZ)
+
+func _dica_de(especie: String, texto: String) -> bool:
 	var p: Principal = load("res://scenes/principal.tscn").instantiate()
 	Engine.get_main_loop().root.add_child(p)
 	for i in 3:
@@ -114,16 +121,22 @@ func test_dica_de_quem_e_encarado() -> bool:
 	for a: Animal in Jogo.fauna.bichos.duplicate():
 		Jogo.fauna.sumir(a)
 	var d: Dicas = p.barra.find_children("*", "Dicas", true, false)[0]
-	var a := Jogo.fauna.criar("lobo", Jogo.jogador.corpo.position + Vector3(9, 0, 0))
+	var a := Jogo.fauna.criar(especie, Jogo.jogador.corpo.position + Vector3(9, 0, 0))
 	a.set_physics_process(false)
 	var viu := []
 	for fase: int in [Atencao.Fase.CALMO, Atencao.Fase.ENCARA, Atencao.Fase.BRAVO, Atencao.Fase.CALMO, Atencao.Fase.ENCARA, Atencao.Fase.CALMO, Atencao.Fase.ENCARA]:
 		a.atencao.fase = fase as Atencao.Fase
-		viu.append(d._qual() == Dicas.ENCARADO)
+		viu.append(d._qual() == texto)
+	# aprendeu esta; a do outro bicho ainda vem
+	Jogo.fauna.sumir(a)
+	var outro := Jogo.fauna.criar("lobo" if especie == "morcego" else "morcego", Jogo.jogador.corpo.position + Vector3(9, 0, 0))
+	outro.set_physics_process(false)
+	outro.atencao.fase = Atencao.Fase.ENCARA
+	viu.append(d._qual() == (Dicas.ENCARADO if especie == "morcego" else Dicas.NA_LUZ))
 	p.free()
 	Jogo.concluidos = []
 	Jogo.tempo = 0.0
-	if viu != [false, true, false, false, true, false, false]:
-		print(viu)
+	if viu != [false, true, false, false, true, false, false, true]:
+		print(especie, " ", viu)
 		return false
 	return true

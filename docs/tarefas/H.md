@@ -251,3 +251,13 @@ Fazer:
 - No aviso abre tudo de frente; no mergulho, varre pra trás. Vencido, dá uma cambalhota no ar.
 Pronto quando: os testes passam, com os do voo, da luta e das cavernas sem mudança.
 Não fazer: mudar caixa, alcance, dano, tempo de aviso, som, voo ou comportamento.
+
+## H22 A dica do morcego é a luz
+Com quem encara, a dica manda recuar andando. Com o morcego isso não adianta: é a luz que chama ele.
+Teste: `tests/test_rotina.gd`, `tests/test_dicas_e_teclas.gd`, `tests/test_dica_da_caverna.gd`, `tests/test_dica_no_dedo.gd`
+Pode mexer: `scripts/ui/dicas.gd`
+Fazer:
+- Só morcego encarando: "É a sua luz que chama o morcego. Apague ou guarde, e ele perde a graça". Em sala de dungeon, em que a luz não é a de quem joga, nenhuma das duas.
+- Aprender uma não apaga a outra.
+Pronto quando: os testes passam.
+Não fazer: mudar o morcego ou as outras dicas.
