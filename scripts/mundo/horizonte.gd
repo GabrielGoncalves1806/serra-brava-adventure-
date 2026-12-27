@@ -2,10 +2,10 @@ extends Node3D
 class_name Horizonte
 # As ilhas vistas de longe: uma silhueta barata de cada uma, que aparece além de onde a neblina fecha. É o que chama pra atravessar o mar, e o que mostra o caminho de volta.
 
-const PASSO := {"farol": 2, "partida": 3, "grande": 11}      # m entre um ponto e outro; o resto usa PASSO_COMUM
+const PASSO := {"farol": 2, "partida": 3, "grande": 11, "canion": 4}      # m entre um ponto e outro; o resto usa PASSO_COMUM
 const PASSO_COMUM := 8
 const SAI_DE_CASA := [112.0, 150.0]  # m do meio: a ilha de casa só se vê de longe por quem saiu dela
-const CORES := {Terreno.Bioma.CAMPO: Color("#6f9a4e"), Terreno.Bioma.MATA: Color("#3f6b45"), Terreno.Bioma.SERRA: Color("#8f949c"), Terreno.Bioma.PANTANO: Color("#6b6b45")}
+const CORES := {Terreno.Bioma.CAMPO: Color("#6f9a4e"), Terreno.Bioma.MATA: Color("#3f6b45"), Terreno.Bioma.SERRA: Color("#8f949c"), Terreno.Bioma.PANTANO: Color("#6b6b45"), Terreno.Bioma.CANION: Color("#c4683f")}
 const NEVE := Color("#e6eef6")
 const PEDRA := Color("#83868d")
 const LUZ := Color(0.80, 0.93, 1.0, 0.0)  # sem alfa = brilha
@@ -30,6 +30,9 @@ func montar(semente: int) -> void:
 		var prontas := {"casa": casa}
 		for info: Dictionary in outras:
 			var ilha := Ilha.new(info, semente)
+			if info["id"] == "canion":
+				prontas["canion"] = _em_mesas(info["lado"], PASSO["canion"], ilha)
+				continue
 			prontas[info["id"]] = _desenhar(info["lado"], PASSO.get(info["id"], PASSO_COMUM), ilha.ponto)
 			if ilha.farol() != Vector3.INF:
 				_acender(prontas[info["id"]], ilha.farol())
@@ -87,6 +90,56 @@ static func _desenhar(lado: int, passo: int, coluna: Callable) -> Malha:
 				var cor := cores[i + (t[1] % 2) + (1 if t[1] > 1 else 0) * (n + 1)]
 				malha.triangulo(p[t[0]], p[t[1]], p[t[2]], Color(cor.r * luz, cor.g * luz, cor.b * luz, 1.0))
 	return malha
+
+# A ilha do cânion: topo reto e parede em pé, com a cor de cada camada da terra, e o arco vazado.
+static func _em_mesas(lado: int, passo: int, ilha: Ilha) -> Malha:
+	var malha := Malha.new()
+	var n := lado / passo
+	var mar := Mundo.NIVEL_AGUA + 1
+	var altos := PackedInt32Array()
+	var furos := PackedInt32Array()
+	var areia := PackedByteArray()
+	for z in n:
+		for x in n:
+			var c := Vector2i(x, z) * passo + Vector2i.ONE * (passo / 2)
+			var tem := ilha.ponto(c.x, c.y)
+			altos.append(maxi((tem & 255) + 1, mar) if tem > 0 else mar)
+			areia.append(1 if tem >> 12 == Mundo.Bloco.AREIA else 0)
+			var furo := int(Canion.furo(ilha.de_frente(c).x, ilha.de_frente(c).y))
+			furos.append(mar + furo if furo > 0 and altos[-1] > mar + furo else 0)
+	var olha := [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
+	for z in range(1, n - 1):
+		for x in range(1, n - 1):
+			var i := x + z * n
+			var alto := altos[i]
+			if alto == mar:
+				continue
+			var p := Vector3(x, 0, z) * passo
+			var de := furos[i] if furos[i] > 0 else mar
+			var cor: Color = FolhasDoMapa.CHAO[Mundo.Bloco.AREIA] if areia[i] == 1 else Canion.EM_CIMA
+			_chapa(malha, [p + Vector3(0, alto, 0), p + Vector3(passo, alto, 0), p + Vector3(passo, alto, passo), p + Vector3(0, alto, passo)], cor)
+			if furos[i] > 0:  # embaixo do arco, a areia da ponta
+				_chapa(malha, [p + Vector3(0, mar + 2, 0), p + Vector3(passo, mar + 2, 0), p + Vector3(passo, mar + 2, passo), p + Vector3(0, mar + 2, passo)], FolhasDoMapa.CHAO[Mundo.Bloco.AREIA])
+			for k in 4:
+				var d: Vector2i = olha[k]
+				var j := i + d.x + d.y * n
+				var y := de if furos[j] > 0 else maxi(de, altos[j])
+				var meio := p + Vector3(passo, 0, passo) / 2.0 + Vector3(d.x, 0, d.y) * passo / 2.0
+				var lateral := Vector3(d.y, 0, -d.x) * passo / 2.0
+				var luz := [0.78, 0.92, 1.06, 1.0][k] as float
+				while y < alto:  # um pedaço por cor
+					var ate := y + 1
+					while ate < alto and Canion.faixa(ate) == Canion.faixa(y):
+						ate += 1
+					var c: Color = FolhasDoMapa.CHAO[Mundo.Bloco.AREIA] if areia[i] == 1 else Canion.faixa(y)
+					_chapa(malha, [meio - lateral + Vector3.UP * y, meio + lateral + Vector3.UP * y, meio + lateral + Vector3.UP * ate, meio - lateral + Vector3.UP * ate], Color(c.r * luz, c.g * luz, c.b * luz))
+					y = ate
+	return malha
+
+static func _chapa(malha: Malha, p: Array, cor: Color) -> void:
+	cor.a = 1.0
+	malha.triangulo(p[0], p[1], p[2], cor)
+	malha.triangulo(p[0], p[2], p[3], cor)
 
 static func _acender(malha: Malha, onde: Vector3) -> void:
 	var pontas := [Vector3.RIGHT, Vector3.BACK, Vector3.LEFT, Vector3.FORWARD]

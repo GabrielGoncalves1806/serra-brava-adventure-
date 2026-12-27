@@ -3,6 +3,8 @@ class_name Amostra
 # O bloco e o corte na mão, no chão, no ícone e na mochila. Ali não há o desenho do chão: as tábuas e os tijolos são de verdade.
 
 const BARRO := ["#a5573f", "#96492f", "#b3654b", "#9d5038"]
+const AREIA := ["#dfb983", "#ecca98", "#e4c08b", "#f2d7ab"]
+const VERMELHA := ["#873c33", "#b5472f", "#cb6238", "#ecc594", "#e08a4f"]
 const BRUTA := ["#9aa0a6", "#8d939a", "#a5aaaf"]
 
 static func tem(id: StringName) -> bool:
@@ -22,6 +24,8 @@ static func molde(id: StringName) -> Molde:
 		_emoldurado(m, no_meio)
 	elif bloco == Mundo.Bloco.TRONCO:
 		_duas_toras(m, no_meio)
+	elif bloco in [Mundo.Bloco.AREIA, Mundo.Bloco.TERRA_VERMELHA]:
+		_camadas(m, AREIA if bloco == Mundo.Bloco.AREIA else VERMELHA)
 	elif bloco in [Formas.VIDRO, Formas.JANELA]:  # na mão ele é azulado: sem parede atrás, só o reflexo não diz que é vidro
 		m.caixa(Vector3(0, 0.5, 0), Vector3(0.9, 0.9, 0.02), Color("#a9d3e6"))
 		m.somar(Vidraca._fazer(bloco + 2 if bloco == Formas.JANELA else bloco, [0, 1], [true, true], [true, true], true, true, 0.0), no_meio)
@@ -57,6 +61,15 @@ static func _duas_toras(m: Molde, onde: Transform3D) -> void:
 	for k in range(2, 6):
 		m.somar(Toras._cortada(k) if k < 4 else Toras._fazer(k, 0, 3, 0), onde)
 	m.quadro(Vector3(-0.5, 1, -0.5), Vector3(0.5, 1, -0.5), Vector3(0.5, 1, 0.5), Vector3(-0.5, 1, 0.5), Color(Toras.CASCA[2]))
+
+# Um torrão em camadas deitadas, cada uma um tico mais pra dentro ou pra fora.
+static func _camadas(m: Molde, cores: Array) -> void:
+	var y := 0.0
+	for k in cores.size():
+		var alto: float = [0.26, 0.24, 0.17, 0.09, 0.24][k] if cores.size() == 5 else 0.25
+		var folga: float = [0.0, 0.03, 0.01, 0.045, 0.015][k]
+		m.caixa(Vector3(0, y + alto / 2.0, 0), Vector3(1.0 - folga, alto, 1.0 - folga), Color(cores[k]))
+		y += alto
 
 # Uma caixa cheia de tábuas deitadas, ou de fiadas de pedra desencontradas.
 static func _fiadas(m: Molde, q: AABB, de: int, sorte: int) -> void:

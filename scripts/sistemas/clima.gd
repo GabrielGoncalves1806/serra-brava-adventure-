@@ -11,6 +11,7 @@ const AR := {
 	Terreno.Bioma.MATA: {"sol": 0.45, "ambiente": 0.62, "de": 10.0, "ate": 90.0, "tom": Color("#5f8a70"), "puxa": 0.75},
 	Terreno.Bioma.SERRA: {"sol": 1.0, "ambiente": 1.0, "de": 60.0, "ate": 185.0, "tom": Color("#9fc9d8"), "puxa": 0.0},
 	Terreno.Bioma.PANTANO: {"sol": 0.72, "ambiente": 0.85, "de": 6.0, "ate": 80.0, "tom": Color("#a3ab86"), "puxa": 0.8},
+	Terreno.Bioma.CANION: {"sol": 1.08, "ambiente": 0.95, "de": 45.0, "ate": 185.0, "tom": Color("#edc39a"), "puxa": 0.5},
 }
 const NEVANDO := {"sol": 0.85, "ambiente": 1.05, "de": 14.0, "ate": 105.0, "tom": Color("#dfe9f3"), "puxa": 0.85}
 const EMBAIXO := {"de": 3.0, "ate": 42.0, "tom": Color("#040509")}

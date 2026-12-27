@@ -11,18 +11,22 @@ const FORMAS := {
 	"farol": {"nome": "Ilha do Farol", "raio": 46.0, "lado": 128, "longe": 250.0},
 	"grande": {"nome": "Terra Grande", "raio": 214.0, "lado": 512, "longe": 543.06},
 	"partida": {"nome": "Ilha Partida", "raio": 60.0, "lado": 160, "longe": 272.0},
+	"canion": {"nome": "Ilha do Cânion", "raio": 104.0, "lado": 256, "longe": 424.0},  # as que vieram depois entram no fim: o sorteio das de antes não muda
 }
+const NOVAS := ["canion"]  # chegaram com gente já jogando: em partida antiga só entram se não tem nada de ninguém no quadrado delas. Ver Arquipelago.sem_lugar
 # Quem mora em cada ilha. Bicho manso: por bioma, como em Fauna.SORTEIO (sem o bioma, vale o de lá). lobo = quantos andam juntos de dia; 0 = não tem.
 # Inimigo novo: uma linha em cada ilha em que ele mora, e quem faz ele nascer pergunta Ilhas.mora("nome", onde).
 const MORAM := {
 	"casa": {"lobo": 3, "ogro": 1, "goblin": 1, "aranha": 2, "sapo": 2},
 	"farol": {"aranha": 1, "bichos": {Terreno.Bioma.MATA: ["coelho", "cervo"], Terreno.Bioma.CAMPO: ["coelho"]}},
 	"partida": {"aranha": 1, "bichos": {Terreno.Bioma.MATA: ["coelho", "cervo"], Terreno.Bioma.CAMPO: ["coelho", "coelho", "cervo"]}},
+	"canion": {"bichos": {Terreno.Bioma.CANION: ["coelho", "coelho", "javali"], Terreno.Bioma.CAMPO: ["coelho", "coelho", "javali"]}},
 	"grande": {"lobo": 4, "goblin": 1, "aranha": 2, "sapo": 2, "bichos": {Terreno.Bioma.CAMPO: ["cervo", "cervo", "javali", "coelho"], Terreno.Bioma.MATA: ["cervo", "javali", "javali"]}},
 }
 
 static var _semente := -1
 static var _lista: Array[Dictionary] = []
+static var _fora: Array[String] = []  # as que esta partida não tem
 
 # As outras ilhas desta semente, sem a de casa: {id, nome, centro, raio, origem, lado, giro}. centro e origem em blocos do mundo.
 static func lista(semente: int) -> Array[Dictionary]:
@@ -39,14 +43,19 @@ static func lista(semente: int) -> Array[Dictionary]:
 		var ilha := f.duplicate()
 		ilha.merge({"id": id, "origem": origem, "centro": origem + Vector2i.ONE * (int(f["lado"]) / 2), "giro": Gerador._hash(semente, 9010 + nova.size(), 11) * TAU})
 		nova.append(ilha)
-	_lista = nova
+	_lista = nova.filter(func(i: Dictionary) -> bool: return not i["id"] in _fora)
 	_semente = semente
-	return nova
+	return _lista
+
+# Nesta partida estas ilhas não existem: ali é mar.
+static func tirar(quais: Array[String]) -> void:
+	_fora = quais
+	_semente = -1
 
 # A grande vai num canto do mundo; as pequenas, de frente pra um lado da ilha de casa. Assim nenhum quadrado encosta em outro.
 static func _rumo(id: String, quina: int, pro_lado: int, torce: float) -> Vector2:
-	if id == "grande":
-		return Vector2.from_angle((quina + 0.5) * PI / 2.0)
+	if id in ["grande", "canion"]:  # a do cânion, no canto oposto
+		return Vector2.from_angle((quina + (0.5 if id == "grande" else 2.5)) * PI / 2.0)
 	var do_outro_lado := 2 if id == "partida" else 0  # pra todo canto do mar tem alguma coisa
 	return Vector2.from_angle((quina + pro_lado + do_outro_lado) * PI / 2.0 + torce * 0.5)
 

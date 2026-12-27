@@ -32,6 +32,7 @@ static func material_chao() -> ShaderMaterial:
 	if _chao == null:
 		_chao = ShaderMaterial.new()
 		_chao.shader = load("res://scripts/mundo/chao.gdshader")
+		_chao.set_shader_parameter("faixas", PackedVector3Array(Canion.FAIXAS.map(func(c: Color) -> Vector3: return Vector3(c.r, c.g, c.b))))
 	return _chao
 
 static func _cor_bloco(id: int, normal: Vector3) -> Color:
@@ -58,6 +59,10 @@ static func _cor_bloco(id: int, normal: Vector3) -> Color:
 			return Color("#8fcfea")
 		Mundo.Bloco.BRASA, Mundo.Bloco.QUEIMADA:  # a mesma rocha, com e sem fogo na rachadura
 			return Color("#86726b")
+		Mundo.Bloco.AREIA:
+			return Color("#ecca98") if normal.y > 0 else Color("#f0c384")  # o degrau na sombra: sem o tom quente ele fica cinza
+		Mundo.Bloco.TERRA_VERMELHA:  # no chão quem dá a cor é a altura: ver Canion.FAIXAS
+			return Color("#b9553a")
 		Mundo.Bloco.TABUA:
 			return Color("#d6ab78") if normal.y == 0 else Color("#b98a55")
 		Mundo.Bloco.LISA:

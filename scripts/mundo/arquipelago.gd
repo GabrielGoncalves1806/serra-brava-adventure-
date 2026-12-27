@@ -36,9 +36,36 @@ func montar(visao: VisaoMundo, objetos: Objetos, semente: int) -> void:
 # Antes de tudo: a partida que vai abrir tem coisa numa ilha? Então ela já vai sendo levantada, junto com a de casa.
 func adiantar(semente: int) -> void:
 	_semente = semente
-	if _paralelo:
-		for info in _citadas(Salvar.fora_do_arquivo(semente)):
+	var sistemas := Salvar.sistemas_do_arquivo(semente)
+	Ilhas.tirar([])
+	Ilhas.tirar(sem_lugar(semente, sistemas))
+	if _paralelo and not sistemas.is_empty():
+		for info in _citadas(Salvar.fora_de_casa(sistemas)):
 			_comecar(info)
+
+# As ilhas novas que não entram nesta partida, porque alguém já tem alguma coisa no mar em que elas ficariam. Quem só está de passagem (a pessoa e o barco) atrapalha se a terra subiria embaixo dele.
+# Olha de novo a cada vez que se abre: no dia em que o lugar estiver livre, a ilha entra, e daí em diante fica (é o "novas" do save).
+static func sem_lugar(semente: int, sistemas: Dictionary) -> Array[String]:
+	var nao: Array[String] = []
+	if sistemas.is_empty():
+		return nao
+	var parado := sistemas.duplicate()
+	parado.erase("jogador")
+	parado.erase("barcos")
+	var passando: Array = Salvar.fora_de_casa({"jogador": sistemas.get("jogador", {}), "barcos": sistemas.get("barcos", {})})
+	for info in Ilhas.lista(semente):
+		if not info["id"] in Ilhas.NOVAS or info["id"] in sistemas.get("arquipelago", {}).get("novas", []):
+			continue
+		var ilha := Ilha.new(info, semente)
+		if not _dentro(info, Salvar.fora_de_casa(parado)).is_empty() or _dentro(info, passando).any(func(p: Array) -> bool:
+			return ilha.ponto(floori(p[0]) - ilha.origem.x, floori(p[2]) - ilha.origem.y) > 0):
+			nao.append(info["id"])
+	return nao
+
+# O que está no quadrado desta ilha. onde = [x, y, z] de cada coisa.
+static func _dentro(info: Dictionary, onde: Array) -> Array:
+	var dela := Rect2(Vector2(info["origem"]), Vector2.ONE * info["lado"])
+	return onde.filter(func(p: Array) -> bool: return dela.has_point(Vector2(p[0], p[2])))
 
 func _physics_process(dt: float) -> void:
 	_olha_em -= dt
@@ -184,15 +211,14 @@ func preparar(sistemas: Dictionary) -> void:
 
 # As ilhas em que tem alguma coisa. onde = [x, y, z] de cada uma.
 func _citadas(onde: Array) -> Array[Dictionary]:
-	return Ilhas.lista(_semente).filter(func(info: Dictionary) -> bool:
-		var dela := Rect2(Vector2(info["origem"]), Vector2.ONE * info["lado"])
-		return onde.any(func(p: Array) -> bool: return dela.has_point(Vector2(p[0], p[2]))))
+	return Ilhas.lista(_semente).filter(func(info: Dictionary) -> bool: return not _dentro(info, onde).is_empty())
 
 func id_save() -> StringName:
 	return &"arquipelago"
 
 func salvar() -> Dictionary:
-	return {"visitadas": visitadas.keys(), "achados": _achados.keys()}
+	var novas := Ilhas.lista(_semente).map(func(i: Dictionary) -> String: return i["id"]).filter(func(id: String) -> bool: return id in Ilhas.NOVAS)
+	return {"visitadas": visitadas.keys(), "achados": _achados.keys(), "novas": novas}
 
 func carregar(d: Dictionary) -> void:
 	visitadas.clear()

@@ -2,7 +2,7 @@ extends RefCounted
 class_name Terreno
 # A forma da ilha: altura, bioma e rio de cada coluna. Mesma semente, mesma ilha. Quem vira isso em bloco é o Gerador.
 
-enum Bioma { MAR, CAMPO, MATA, SERRA, PANTANO }
+enum Bioma { MAR, CAMPO, MATA, SERRA, PANTANO, CANION }  # CANION só existe na ilha dele
 
 const TAM := Mundo.TAM.x
 const MEIO := Mundo.MEIO

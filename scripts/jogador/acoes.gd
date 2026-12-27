@@ -15,6 +15,8 @@ const BLOCOS := {
 	Mundo.Bloco.GELO: ["pedra", &"", 0],  # derrete também
 	Mundo.Bloco.BRASA: ["pedra", &"pedra", 1],
 	Mundo.Bloco.QUEIMADA: ["pedra", &"pedra", 1],
+	Mundo.Bloco.AREIA: ["terra", &"areia", 1],
+	Mundo.Bloco.TERRA_VERMELHA: ["terra", &"terra_vermelha", 1],
 	Mundo.Bloco.TABUA: ["tabua", &"bloco_tabua", 1],
 	Mundo.Bloco.LISA: ["tabua", &"tabua_lisa", 1],
 	Mundo.Bloco.TRONCO: ["tabua", &"bloco_tronco", 1],
@@ -27,7 +29,7 @@ const BLOCOS := {
 }
 
 # O que se coloca solto, e o bloco que vira.
-const SOLTOS := {&"terra": Mundo.Bloco.TERRA, &"barro": Mundo.Bloco.LAMA, &"bloco_tabua": Mundo.Bloco.TABUA, &"pedra": Mundo.Bloco.PEDRA, &"tijolo_pedra": Mundo.Bloco.TIJOLO, &"tijolo_barro": Mundo.Bloco.BARRO, &"telha": Formas.TELHA, &"tabua_lisa": Mundo.Bloco.LISA,
+const SOLTOS := {&"terra": Mundo.Bloco.TERRA, &"barro": Mundo.Bloco.LAMA, &"areia": Mundo.Bloco.AREIA, &"terra_vermelha": Mundo.Bloco.TERRA_VERMELHA, &"bloco_tabua": Mundo.Bloco.TABUA, &"pedra": Mundo.Bloco.PEDRA, &"tijolo_pedra": Mundo.Bloco.TIJOLO, &"tijolo_barro": Mundo.Bloco.BARRO, &"telha": Formas.TELHA, &"tabua_lisa": Mundo.Bloco.LISA,
 	&"bloco_tronco": Mundo.Bloco.TRONCO, &"vidro": Formas.VIDRO, &"janela": Formas.JANELA, &"pilar_madeira": Formas.PILAR, &"pilar_pedra": Formas.COLUNA,
 	&"viga": Formas.VIGA, &"arco_tijolo": Formas.ARCO, &"arco_barro": Formas.ARCO + 1,
 	# os cortes, na ordem de Cortes.DE_QUE; o número final sai de como se coloca
@@ -125,7 +127,7 @@ static func _som(id: int) -> String:
 	id = Formas.material(id)
 	if id in [Mundo.Bloco.TABUA, Mundo.Bloco.LISA, Mundo.Bloco.TRONCO]:
 		return "madeira"
-	var macio := id <= Mundo.Bloco.TERRA or id in [Mundo.Bloco.NEVE, Mundo.Bloco.LAMA]
+	var macio := id <= Mundo.Bloco.TERRA or id in [Mundo.Bloco.NEVE, Mundo.Bloco.LAMA, Mundo.Bloco.AREIA, Mundo.Bloco.TERRA_VERMELHA]
 	return "pedra" if id in [Mundo.Bloco.PEDRA, Mundo.Bloco.RUINA, Mundo.Bloco.TIJOLO, Mundo.Bloco.BARRO, Mundo.Bloco.CARVAO] else ("terra" if macio else "metal")
 
 # 1 = inteiro, 0 = quebrou. Pra barrinha na tela.

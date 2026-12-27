@@ -15,6 +15,7 @@ const NATUREZA := {
 		[0.94, "cogumelo"], [1.0, "tronco"]]],
 	Terreno.Bioma.SERRA: [0.04, [[0.35, "arvore"], [0.75, "pedra"], [1.0, "pedrinha"]]],
 	Terreno.Bioma.PANTANO: [0.06, [[0.50, "arvore_brejo"], [0.56, "flor_brejo"], [0.76, "graveto"], [1.0, "cipo"]]],
+	Terreno.Bioma.CANION: [0.0, [[1.0, "pedrinha"]]],  # quem planta lá é a Canion
 }
 # Embaixo da terra, por andar: [chance numa sala, no túnel], metal, riqueza.
 const VEIOS_NO_FUNDO := [

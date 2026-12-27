@@ -50,7 +50,7 @@ static func escolher(de: int, alvo: Dictionary, raio: Dictionary) -> int:
 
 # Só existe porque alguém pôs?
 static func de_obra(id: int) -> bool:
-	return id >= Mundo.Bloco.TABUA and id not in [Mundo.Bloco.CARVAO, Mundo.Bloco.GELO, Mundo.Bloco.BRASA, Mundo.Bloco.QUEIMADA]
+	return id >= Mundo.Bloco.TABUA and id not in [Mundo.Bloco.CARVAO, Mundo.Bloco.GELO, Mundo.Bloco.BRASA, Mundo.Bloco.QUEIMADA, Mundo.Bloco.AREIA, Mundo.Bloco.TERRA_VERMELHA]
 
 # A camada do desenho do chão em cada face de um bloco que a pessoa põe.
 static func pele(id: int, de_lado: bool) -> int:

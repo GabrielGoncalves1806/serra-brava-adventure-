@@ -86,10 +86,15 @@ static func fora_de_casa(sistemas: Dictionary) -> Array:
 
 # O mesmo, da partida que vai abrir. Quase sempre nada saiu de casa, e aí nem precisa entender o arquivo.
 func fora_do_arquivo(semente: int) -> Array:
+	var sistemas := sistemas_do_arquivo(semente)
+	return fora_de_casa(sistemas) if not sistemas.is_empty() else []
+
+# Tudo que ela guarda, se tem algo fora de casa; {} = não tem, ou não é desta ilha.
+func sistemas_do_arquivo(semente: int) -> Dictionary:
 	if not FileAccess.file_exists(caminho) or not FileAccess.get_file_as_string(caminho).contains("\"versao\":%d" % COM_MAR):
-		return []
+		return {}
 	var d := _decifrar(caminho)
-	return fora_de_casa(d["sistemas"]) if not d.is_empty() and int(d["semente"]) == semente else []
+	return d["sistemas"] if not d.is_empty() and int(d["semente"]) == semente else {}
 
 # 0 = não tem save que dê pra usar.
 func semente_salva() -> int:

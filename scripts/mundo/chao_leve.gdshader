@@ -20,6 +20,10 @@ const int QUEIMADA = 20;  // o desenho da brasa, sem o fogo
 const vec3 COR_BRASA = vec3(1.0, 0.45, 0.10);
 const int GELO = 18;
 const vec3 COR_GELO = vec3(0.10, 0.27, 0.38);  // o azul que ele guarda: na luz laranja do fogo ele ficava verde
+const int VERMELHA = 22;
+const vec3 POEIRA = vec3(0.800, 0.443, 0.275);  // Canion.EM_CIMA
+uniform vec3 faixas[38];  // Canion.FAIXAS
+const float FAIXA_DE = 26.0;
 const int ABERTO = 64;  // MalhaChunk.ABERTO
 const int MINERIO_CAMADA = 8;  // cobre; estanho e ferro vêm depois
 const vec3 COR_GRAMA = vec3(0.435, 0.620, 0.298);
@@ -29,6 +33,9 @@ varying vec3 verde;  // a da grama que escorre na borda
 varying vec2 folha;
 varying flat float camada;
 varying float claro;
+varying float alto;  // da terra vermelha: em que camada ela está; -99 = não é ela
+varying float tom_dela;
+varying flat float deitada;
 varying flat vec4 aceso;  // o que brilha sozinho: a cor, e se só onde o alfa do desenho manda
 
 float sorte(ivec2 p) {
@@ -56,6 +63,12 @@ void vertex() {
 	verde = tinta;
 	camada = 3.0;
 	aceso = vec4(0.0);
+	alto = -99.0;
+	tom_dela = tom;
+	deitada = em_cima ? 0.72 : 0.0;
+	if (id == VERMELHA) {
+		alto = lugar.y - 0.5 * NORMAL.y + (mancha(lugar.xz / 19.0) - 0.5) * 3.4 + (mancha(lugar.xz / 5.0 + 9.0) - 0.5) * 0.9 - FAIXA_DE;
+	}
 	if (id <= TERRA_ATE) {
 		verde = COR_GRAMA * textureLod(tintas, lugar.xz / LADO, 0.0).rgb * 2.0 * tom;
 		if (em_cima) {
@@ -75,7 +88,7 @@ void vertex() {
 	} else if ((id >= MINERIO_DE && id <= MINERIO_ATE) || id == CARVAO) {
 		camada = float(id == CARVAO ? id : MINERIO_CAMADA + id - MINERIO_DE);
 	} else if (id >= TABUA) {
-		camada = float(min(id, BRASA));
+		camada = float(id > BRASA ? id - 1 : id);
 		if (id == BRASA) {
 			aceso = vec4(pra_linear(COR_BRASA) * (0.85 + 0.15 * sin(TIME * 1.7 + lugar.x * 0.6 + lugar.z * 0.8)), 1.0);
 		} else if (id == GELO) {
@@ -86,7 +99,13 @@ void vertex() {
 
 void fragment() {
 	vec4 desenho = texture(camadas, vec3(folha, camada));
-	ALBEDO = pra_linear(min(mix(tinta, verde, desenho.a) * desenho.rgb * 1.992, 1.0));
+	vec3 base = mix(tinta, verde, desenho.a);
+	if (alto > -50.0) {
+		float faixa = floor(alto * 16.0) / 16.0;
+		base = faixas[clamp(int(floor(faixa)), 0, 37)] * (fract(faixa) < 0.07 && deitada == 0.0 ? 0.88 : 1.0);
+		base = mix(base, POEIRA, deitada) * tom_dela;
+	}
+	ALBEDO = pra_linear(min(base * desenho.rgb * 1.992, 1.0));
 	EMISSION = aceso.rgb * mix(1.0, desenho.a, aceso.w);
 	AO = claro;
 	AO_LIGHT_AFFECT = 0.0;

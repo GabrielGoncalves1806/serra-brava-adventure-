@@ -496,6 +496,14 @@
     "n": "Barro",
     "place": 1
   },
+  "areia": {
+    "n": "Areia",
+    "place": 1
+  },
+  "terra_vermelha": {
+    "n": "Terra vermelha",
+    "place": 1
+  },
   "malho_da_mina": {
     "n": "Malho da mina",
     "tool": "sword",

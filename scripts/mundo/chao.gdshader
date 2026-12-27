@@ -19,6 +19,10 @@ const int CARVAO = 13;
 const int BRASA = 19;  // e a rocha queimada, 20: o mesmo desenho, sem o fogo
 const vec3 COR_BRASA = vec3(1.0, 0.45, 0.10);
 const vec3 COR_GELO = vec3(0.10, 0.27, 0.38);  // o azul que ele guarda: na luz laranja do fogo ele ficava verde
+const int VERMELHA = 22;
+const vec3 POEIRA = vec3(0.800, 0.443, 0.275);  // Canion.EM_CIMA
+uniform vec3 faixas[38];  // Canion.FAIXAS: a cor de cada camada da terra, de FAIXA_DE pra cima
+const float FAIXA_DE = 26.0;
 const int ABERTO = 64;  // MalhaChunk.ABERTO
 const int MINERIO_CAMADA = 8;  // cobre; estanho e ferro vêm depois
 const vec3 COR_GRAMA = vec3(0.435, 0.620, 0.298);
@@ -55,7 +59,7 @@ void vertex() {
 	} else if (id >= MINERIO_DE && id <= MINERIO_ATE) {
 		camada = float(MINERIO_CAMADA + id - MINERIO_DE);
 	} else if (id >= TABUA) {
-		camada = float(min(id, BRASA));
+		camada = float(id > BRASA ? id - 1 : id);
 	}
 }
 
@@ -83,6 +87,12 @@ void fragment() {
 		cor = em_cima ? cor * 0.985 : mix(cor, vec3(0.70, 0.80, 0.92), 0.28);
 		outra = cor;
 		aspero = mix(0.8, 0.3, desenho.a);  // os flocos que brilham
+	} else if (id == VERMELHA) {
+		float alto = lugar.y - 0.5 * lado.y + (mancha(lugar.xz / 19.0) - 0.5) * 3.4 + (mancha(lugar.xz / 5.0 + 9.0) - 0.5) * 0.9 - FAIXA_DE;
+		alto = floor(alto * 16.0) / 16.0;  // a divisa anda de pixel em pixel, como o resto
+		cor = faixas[clamp(int(floor(alto)), 0, 37)] * (fract(alto) < 0.07 && !em_cima ? 0.88 : 1.0);
+		cor = (em_cima ? mix(cor, POEIRA, 0.72) : cor) * tom;
+		outra = cor;
 	} else if (id == LAMA) {
 		aspero = mix(1.0, 0.22, desenho.a);  // a poça
 	} else if (id == GELO) {

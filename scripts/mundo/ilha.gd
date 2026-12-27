@@ -5,7 +5,7 @@ class_name Ilha
 
 const NIVEL := Mundo.NIVEL_AGUA
 # m entre um sorteio e outro em cada ruído: morro, morrinho, costa, praia, divisa, pedreira
-const PASSOS := {"farol": [22.0, 10.0, 26.0, 8.0, 34.0, 19.0], "grande": [30.0, 11.0, 70.0, 14.0, 48.0, 24.0], "partida": [18.0, 9.0, 24.0, 8.0, 30.0, 12.0]}
+const PASSOS := {"farol": [22.0, 10.0, 26.0, 8.0, 34.0, 19.0], "grande": [30.0, 11.0, 70.0, 14.0, 48.0, 24.0], "partida": [18.0, 9.0, 24.0, 8.0, 30.0, 12.0], "canion": [24.0, 9.0, 40.0, 9.0, 30.0, 14.0]}
 const DEGRAU_DE_AREIA := 2.5  # m de mar pra cada bloco mais fundo
 
 # o Farol: uma torre de pedra antiga, com um caminho em caracol por fora até o topo
@@ -36,8 +36,8 @@ const PICO := 54.0        # m do meio até o mais alto, pra frente da crista
 
 # pronta, fica guardada no aparelho: da segunda vez em diante é só ler
 const PASTA := "user://ilhas"
-const GUARDA := 6         # arquivos
-const FORMATO := 1        # muda quando muda o que vai no arquivo
+const GUARDA := 8         # arquivos
+const FORMATO := 2        # muda quando muda o que vai no arquivo
 
 var info: Dictionary
 var semente := 0
@@ -74,12 +74,14 @@ func _init(qual: Dictionary, da_semente: int) -> void:
 	_passos = PASSOS[qual["id"]]
 	origem = qual["origem"]
 	var giro: float = qual["giro"]
-	if qual["id"] == "partida":  # a passagem olha pra casa: é por ela que se conhece a ilha de longe
+	if qual["id"] in ["partida", "canion"]:  # a passagem olha pra casa: é por ela que se conhece a ilha de longe
 		var pra_casa := Vector2(Ilhas.CASA["centro"] - (qual["centro"] as Vector2i))
 		giro = pra_casa.angle() + (Gerador._hash(semente, 1, 1) - 0.5) * 0.5
 	_cos = cos(giro)
 	_sin = sin(giro)
-	if info["id"] == "farol":
+	if info["id"] == "canion":
+		_dentes = Canion.por_colunas(semente)
+	elif info["id"] == "farol":
 		for k in 4:
 			var d := Vector2.from_angle(info["giro"] + k * 1.45 + Gerador._hash(semente, k, 1) * 0.7) * (18.0 + 12.0 * Gerador._hash(semente, k, 2))
 			_dentes.append(Vector3(d.x, d.y, 6.0 + 8.0 * Gerador._hash(semente, k, 3)))
@@ -87,6 +89,8 @@ func _init(qual: Dictionary, da_semente: int) -> void:
 # O que tem na coluna, de uma vez só: negativo = mar, com tantos blocos de fundo; senão topo + bioma * 256 + bloco de cima * 4096.
 # dx e dz contam do meio da ilha; de `a` a `f`, os ruídos de PASSOS.
 func _coluna(dx: float, dz: float, a: float, b: float, c: float, d: float, e: float, f: float) -> int:
+	if info["id"] == "canion":
+		return Canion.coluna(dx * _cos + dz * _sin, dz * _cos - dx * _sin, info["raio"], _dentes, a, b, c, d, e, f)
 	if _dentes.size() > 0:
 		return _farol(dx, dz, a, b, c, d, e, f)
 	return _partida(dx, dz, a, b, c, d, e, f) if lado == 160 else _grande(dx, dz, a, b, c, d, e, f)
@@ -398,6 +402,37 @@ func _enfeitar() -> void:
 		_no_topo_do_farol()
 	elif info["id"] == "partida":
 		_no_fundo_da_baia()
+	elif info["id"] == "canion":
+		_lapidar()
+
+# O que uma coluna de terra não faz sozinha: o furo do arco, com o céu do outro lado, e o chapéu das pedras finas.
+func _lapidar() -> void:
+	for z in lado:
+		for x in lado:
+			var uv := de_frente(Vector2i(x, z))
+			var i := x + z * lado
+			for k in range(3, int(Canion.furo(uv.x, uv.y)) + 1):
+				if NIVEL + k <= _topo[i]:
+					_blocos_a_mais[Vector3i(x, NIVEL + k, z)] = Mundo.Bloco.AR
+			for dente in _dentes:
+				var r := uv.distance_to(Vector2(dente.x, dente.y))
+				if r >= Canion.PESCOCO and r < Canion.CHAPEU and _topo[i] > 0:
+					var pe := pra_local(dente.x, dente.y)
+					var alto := _topo[pe.x + pe.y * lado]
+					for k in 3 if r < Canion.CHAPEU - 0.5 else 2:
+						if alto - k > _topo[i] + 2:
+							_blocos_a_mais[Vector3i(x, alto - k, z)] = Mundo.Bloco.TERRA_VERMELHA
+							_limpas[i] = true
+					ruinas.append(origem + Vector2i(x, z))
+
+# E a volta: que (u, v) tem a coluna local.
+func de_frente(c: Vector2i) -> Vector2:
+	var d := Vector2(c) + Vector2.ONE * (0.5 - lado / 2.0)
+	return Vector2(d.x * _cos + d.y * _sin, d.y * _cos - d.x * _sin)
+
+# A coluna local que fica em (u, v): metros do meio pro lado de casa, e de lado.
+func pra_local(u: float, v: float) -> Vector2i:
+	return Vector2i(floori(lado / 2.0 + u * _cos - v * _sin), floori(lado / 2.0 + u * _sin + v * _cos))
 
 # No fundo da baía, de frente pra quem entra: um barco grande quebrado na areia, o que sobrou do acampamento de quem veio nele, e cristais nas pedras em volta.
 func _no_fundo_da_baia() -> void:
@@ -498,14 +533,21 @@ func _por_blocos() -> void:
 	blocos.resize(camada * NIVEL)
 	blocos.fill(Mundo.Bloco.PEDRA)
 	blocos.resize(camada * Mundo.TAM.y)  # o que cresce vem AR
+	var areia: bool = info["id"] == "canion"
 	for i in camada:
 		var y := _topo[i]
 		if y == 0:
 			for k in range(NIVEL - _fundo[i] + 1, NIVEL + 1):
 				blocos[i + k * camada] = Mundo.Bloco.AGUA
+			if areia and _fundo[i] < Ilhas.FUNDO:
+				blocos[i + (NIVEL - _fundo[i]) * camada] = Mundo.Bloco.AREIA
 			continue
 		for k in range(y + 1, NIVEL):  # rampa de caverna
 			blocos[i + k * camada] = Mundo.Bloco.AR
+		if _bioma[i] == Terreno.Bioma.CANION:  # a parede do cânion mostra o miolo: é tudo da mesma terra, até embaixo do mar
+			for k in range(NIVEL - 4, y + 1):
+				blocos[i + k * camada] = _capa[i] if k > y - 3 else Mundo.Bloco.TERRA_VERMELHA
+			continue
 		var capa := Gerador._capa(_bioma[i], y - NIVEL, i) if _capa[i] == Mundo.Bloco.AR else Vector2i(_capa[i], Mundo.Bloco.PEDRA)
 		var obra := _capa[i] == Mundo.Bloco.RUINA
 		if obra:

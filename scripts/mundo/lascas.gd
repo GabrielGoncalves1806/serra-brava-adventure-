@@ -68,6 +68,8 @@ const DE_BLOCO := {
 	Mundo.Bloco.GELO: ["#c9f2fc", "#8fd2ea", "#74bcd8"],
 	Mundo.Bloco.BRASA: ["#86726b", "#ff8a2a", "#3d3130"],
 	Mundo.Bloco.QUEIMADA: ["#86726b", "#54433f", "#3d3130"],
+	Mundo.Bloco.AREIA: ["#f2d8ac", "#e2bd88", "#cfa873"],
+	Mundo.Bloco.TERRA_VERMELHA: ["#b5472f", "#e08a4f", "#7d3530"],
 	Mundo.Bloco.TABUA: ["#b98a55", "#8a6238", "#d2ab76"],
 	Mundo.Bloco.TRONCO: ["#7a5133", "#6d472c", "#d2a56c"],
 	Mundo.Bloco.LISA: ["#b98a55", "#8a6238", "#d2ab76"],

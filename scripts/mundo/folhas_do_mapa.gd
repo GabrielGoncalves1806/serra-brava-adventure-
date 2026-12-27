@@ -9,7 +9,7 @@ const TERRA_POSTA := Color("#a8794c")  # bloco que a pessoa colocou: por cima o 
 const PEDRA := Color("#9c9da1")
 const CHAO := {Mundo.Bloco.RUINA: Color("#a89f8d"), Mundo.Bloco.NEVE: Color("#d3dfea"), Mundo.Bloco.LAMA: Color("#6b5d3c"),
 	Mundo.Bloco.TABUA: Color("#c1935c"), Mundo.Bloco.LISA: Color("#c1935c"), Mundo.Bloco.TIJOLO: Color("#868b93"), Mundo.Bloco.BARRO: Color("#a1604a"),
-	Mundo.Bloco.TRONCO: Color("#7d5638"), Mundo.Bloco.GELO: Color("#a5d5ea"), Mundo.Bloco.BRASA: Color("#7a4a3a"), Mundo.Bloco.QUEIMADA: Color("#86726b")}
+	Mundo.Bloco.TRONCO: Color("#7d5638"), Mundo.Bloco.GELO: Color("#a5d5ea"), Mundo.Bloco.BRASA: Color("#7a4a3a"), Mundo.Bloco.QUEIMADA: Color("#86726b"), Mundo.Bloco.AREIA: Color("#e8c896"), Mundo.Bloco.TERRA_VERMELHA: Color("#b9553a")}
 const TELHA := Color("#9a5a48")
 const GRAMA := Color("#7fb556")
 const BEIRA := Color("#7cc6dc")  # água encostada em terra
