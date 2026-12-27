@@ -26,3 +26,13 @@ Fazer:
 - Nada reduz a zero: a neve continua neve, e a lasca continua dizendo que o golpe pegou.
 Pronto quando: os testes passam, o acampamento de noite continua bonito com o fogo reduzido, nas duas pinturas, e o quanto a chave rende está medido no Mac, na Leve e na Alta.
 Não fazer: controle de resolução, sombra ou distância; mexer em `scripts/nucleo/aquecimento.gd`; tirar a luz que treme.
+
+## Z3 A chavinha desligada se vê
+Ler: CONTRATOS §Opcoes.
+Teste: `tests/test_chavinha.gd`
+Pode mexer: `scripts/ui/estilo.gd`, `tests/test_chavinha.gd.uid`
+Fazer:
+- No tema do jogo (`Estilo`), a chavinha ganha desenho próprio: desligada, trilho escuro com borda clara e o pino claro à esquerda; ligada, trilho dourado e o pino claro, com contorno, à direita. As apagadas são as mesmas, mais fracas.
+- No celular ela é maior. Vale pra toda chavinha do jogo.
+Pronto quando: os testes passam, e nas fotos das opções dá pra dizer de longe qual está ligada.
+Não fazer: mexer na tela de opções, em outro botão ou em cor de outra coisa.
