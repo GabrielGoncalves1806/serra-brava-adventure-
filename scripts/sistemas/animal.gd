@@ -109,13 +109,13 @@ const ESPECIES := {
 			"lingua": {"dano": 6.0, "de": 7.5, "avisa": 1.0, "trava": .35, "bate": .26, "descansa": .85, "folga": 1.2, "alcance": 8.0, "largura": .5, "altura": 6.5, "vem": .8, "jeito": "lingua", "som": "incha", "dor": "estala"},
 			"barrigada": {"dano": 10.0, "de": 2.6, "avisa": .95, "trava": .3, "bate": .34, "descansa": 1.0, "folga": .7, "raio": 1.3, "longe": 1.35, "altura": 2.0, "vem": .8, "avanca": 1.2, "jeito": "barrigada", "som": "incha", "dor": "golpe_bicho"}}},
 	# fraco por carne no chão: ver Raposa
-	"raposa": {"raros": {"lingote_cobre": .06, "cristal": .02}, "arisco": true, "passeio": 1.5, "corrida": 5.6, "carne": 0, "pele": 2, "caixa": Vector3(.5, .75, 1.05), "pulo": .05},
+	"raposa": {"raros": {"chapeu_de_pena": .04, "lingote_cobre": .06, "cristal": .02}, "arisco": true, "passeio": 1.5, "corrida": 5.6, "carne": 0, "pele": 2, "caixa": Vector3(.5, .75, 1.05), "pulo": .05},
 	# a marrada joga longe: ver Cabra
-	"cabra": {"raros": {"lingote_ferro": .05, "cristal": .02}, "arisco": false, "passeio": 1.2, "corrida": 4.0, "carne": 2, "pele": 1, "caixa": Vector3(.75, 1.25, 1.3), "pulo": .05, "firme": true,
+	"cabra": {"raros": {"garra_de_escalada": .04, "lingote_ferro": .05, "cristal": .02}, "arisco": false, "passeio": 1.2, "corrida": 4.0, "carne": 2, "pele": 1, "caixa": Vector3(.75, 1.25, 1.3), "pulo": .05, "firme": true,
 		"olho": {"ve": 9.0, "abre": 260.0, "ouve": 4.0, "tolera": 4.2, "pavio": 1.7, "larga": 12.0, "persegue": 13.0, "cansa": 12.0, "procura": 2.0, "insiste": 0.0, "som": "cabra"},
 		"golpe": {"dano": 8.0, "de": 4.4, "avisa": 1.1, "trava": .25, "bate": .40, "descansa": 1.1, "folga": 1.1, "alcance": 4.6, "largura": 1.1, "avanca": 3.8, "jeito": "marrada", "som": "cabra_raspa", "dor": "golpe_bicho"}},
 	# vira = em quantos de quem ele se divide: ver Slime. sorteia = o que ele tinha engolido
-	"slime": {"raros": {"lingote_cobre": .08, "cristal": .02}, "vira": {"slimezinho": 2}, "arisco": false, "passeio": .95, "corrida": 2.3, "carne": 0, "pele": 0, "sorteia": ["graveto", "graveto", "pedra", "cipo", "carvao_pedra"], "caixa": Vector3(1.05, .85, 1.05), "corpo": Vector2(.8, .8), "pulo": 0.0,
+	"slime": {"raros": {"bota_de_mola": .04, "lingote_cobre": .08, "cristal": .02}, "vira": {"slimezinho": 2}, "arisco": false, "passeio": .95, "corrida": 2.3, "carne": 0, "pele": 0, "sorteia": ["graveto", "graveto", "pedra", "cipo", "carvao_pedra"], "caixa": Vector3(1.05, .85, 1.05), "corpo": Vector2(.8, .8), "pulo": 0.0,
 		"olho": {"ve": 8.0, "abre": 200.0, "ouve": 4.0, "alto": .5, "tolera": 3.8, "pavio": 1.5, "larga": 11.0, "persegue": 12.0, "cansa": 14.0, "procura": 2.0, "insiste": 0.0, "som": "borbulha"},
 		"golpe": {"dano": 7.0, "de": 2.5, "avisa": .85, "trava": .22, "bate": .36, "descansa": .95, "folga": .8, "alcance": 2.7, "largura": 1.0, "altura": 1.6, "avanca": 1.9, "jeito": "esborracha", "som": "gosma_aperta", "dor": "ploft"}},
 	"slimezinho": {"de": "slime", "tamanho": .58, "vida": 5.0, "arisco": false, "passeio": 1.0, "corrida": 2.6, "carne": 0, "pele": 0, "sorteia": ["gosma", "gosma", "graveto"], "caixa": Vector3(.65, .55, .65), "corpo": Vector2(.5, .48), "pulo": 0.0,
