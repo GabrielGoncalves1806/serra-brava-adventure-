@@ -541,7 +541,8 @@ Teste: `tests/test_camera.gd`
 Pode mexer: `scripts/jogador/camera_rig.gd`, `scripts/mundo/malha.gd`, `scripts/mundo/molde.gd`, `scripts/mundo/mata.gd`, `scripts/mundo/mapa_da_luz.gd`, `scripts/mundo/modelo.gdshader`, `scripts/mundo/modelo_leve.gdshader`, `scripts/nucleo/pintura.gd`, `scripts/sistemas/forro_da_sala.gd`, `scripts/sistemas/recheio_da_mata.gd`, `scripts/sistemas/teia_da_rainha.gd`, `scripts/sistemas/selo.gd`, `scripts/sistemas/salas_vivas.gd`, `docs/CONTRATOS.md`
 Fazer:
 - Em 3ª pessoa, raiz de parede, moldura de porta e cabo da teia não se desenham entre a lente e quem joga. Nas outras visões, nada muda.
-- O recuo da câmera confere também o ponto em que a lente está, que fica acima do que ela segue.
+- Com teto baixo a lente, que fica acima do ponto que ela segue, desce em vez de entrar na pedra. O recuo não muda por causa do teto.
+- A câmera chega perto na hora, e volta pro lugar com calma, em meio segundo: não vai e volta a cada viga.
 - Os avisos do selo falam o nome da dungeon, e não "ruína" nem "pedra".
-Pronto quando: os testes passam, a raiz tapa mais de um quarto da tela em menos de 5% dos olhares, e em 1ª pessoa a foto de cada sala é a mesma.
+Pronto quando: os testes passam, a raiz tapa mais de um quarto da tela em menos de 5% dos olhares, e em 1ª pessoa a foto de cada sala é a mesma. Andando a céu aberto, no barco, em casa com telhado, na caverna, na mina e na árvore, os solavancos não aumentam em lugar nenhum.
 Não fazer: mudar o recuo de quem está longe de parede e de teto.

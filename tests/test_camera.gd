@@ -112,7 +112,37 @@ func test_a_lente_nao_entra_no_teto() -> bool:
 			r.seguir(Vector3(41.5, 10, 30.5) + Jogador.OLHOS, 1.0)
 			var lente := r.position + Basis.from_euler(r.rotation) * Vector3(0, r.camera.v_offset, r.camera.position.z)
 			certo.append(not m.solido(Vector3i(lente.floor())))
-	certo.append(r.camera.position.z > 2.0)   # e não fica grudada na nuca à toa
+	# e quem desce é a lente: com o teto baixo ela não chega mais perto do que chegaria sem ele
+	r.distancia = 5.0
+	r._pitch = -0.2
+	r.seguir(Vector3(41.5, 10, 30.5) + Jogador.OLHOS, 1.0)
+	certo.append(r.camera.position.z > 4.9 and r.camera.v_offset < CameraRig.ACIMA_DA_CABECA)
+	r.free()
+	if certo.has(false):
+		push_error("%s" % [certo])
+	return not certo.has(false)
+
+# Passou uma parede, a câmera chega perto na hora e volta pro lugar com calma: não vai e volta a cada viga (tarefa W45).
+func test_a_camera_volta_com_calma() -> bool:
+	const Prova := preload("res://tests/dungeon_de_teste.gd")
+	var m := Prova.chato()
+	for y in range(Prova.CHAO, Prova.CHAO + 6):
+		m.definir_bloco(Vector3i(60, y, 63), Mundo.Bloco.PEDRA)
+	var r := CameraRig.new()
+	r.mundo = m
+	r.usar(CameraRig.Modo.TERCEIRA)
+	r._yaw = 0.0
+	r.seguir(Vector3(62.5, Prova.CHAO, 60.5) + Jogador.OLHOS, 1.0)
+	var certo := [r.camera.position.z > 4.9]
+	r.seguir(Vector3(60.5, Prova.CHAO, 60.5) + Jogador.OLHOS, 1.0 / 60.0)
+	certo.append(r.camera.position.z < 2.6)
+	var antes := r.camera.position.z
+	var maior := 0.0
+	for k in 90:
+		r.seguir(Vector3(62.5, Prova.CHAO, 60.5) + Jogador.OLHOS, 1.0 / 60.0)
+		maior = maxf(maior, r.camera.position.z - antes)
+		antes = r.camera.position.z
+	certo.append_array([maior < 0.4, antes > 4.9])
 	r.free()
 	if certo.has(false):
 		push_error("%s" % [certo])
