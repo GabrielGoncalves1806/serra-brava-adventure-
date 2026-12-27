@@ -190,3 +190,15 @@ Fazer:
 - Cabra: pasta em paz; quem encosta leva uma marrada que dói pouco e joga longe. O escudo segura a dor e metade do tranco.
 Pronto quando: os testes passam, e as poses de cada uma foram olhadas de perto, de lado e de trás.
 Não fazer: raposa que rouba da mochila, ou cabra que caça de longe.
+
+## H17 O mímico
+Um baú que não é baú, num canto de caverna ou de ruína. Quem repara não cai.
+Ler: CONTRATOS §Tocas, §Golem, §Interagivel, §CorpoVivo e Bipede, §Ataque.
+Teste: `tests/test_mimico.gd`, `tests/test_breu.gd`, `tests/test_tocas.gd`, `tests/test_aviso.gd`, `tests/test_dano.gd`, `tests/test_raros.gd`, `tests/test_caderno.gd`
+Pode mexer: `assets/icones/ui_mimico.png`, `assets/icones/ui_mimico.png.import`, `assets/modelos/mimico.glb`, `assets/modelos/mimico.glb.import`, `assets/sons/mimico_1.wav`, `assets/sons/mimico_1.wav.import`, `assets/sons/mimico_2.wav`, `assets/sons/mimico_2.wav.import`, `assets/sons/mimico_abre_1.wav`, `assets/sons/mimico_abre_1.wav.import`, `assets/sons/mimico_fecha_1.wav`, `assets/sons/mimico_fecha_1.wav.import`, `assets/sons/mimico_range_1.wav`, `assets/sons/mimico_range_1.wav.import`, `data/constantes.json`, `docs/CONTRATOS.md`, `referencia/modelos/mimico.py`, `referencia/sons/gerar.py`, `scripts/jogador/interacao.gd`, `scripts/mundo/lascas.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/baus_falsos.gd`, `scripts/sistemas/corpo_de_mimico.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/mimico.gd`, `scripts/sistemas/sons.gd`, `scripts/sistemas/tocas.gd`, `tools/icones_da_arvore.gd`
+Fazer:
+- Fechado, é o baú do jogo, face por face, e a mão oferece "Abrir baú". O que entrega: a tampa respira, a dobradiça range, e de bem perto um olho espia pela fresta.
+- Abrir ou bater acorda ele. A dentada tem o aviso inteiro, como a de qualquer bicho. Vencido, solta o que um baú teria.
+- `BausFalsos`: as salas de caverna em que não mora ninguém, e algumas ruínas, também em partida antiga. Perdeu a pessoa de vista, volta pro canto e fecha.
+Pronto quando: os testes passam, e fechado do lado de um baú de verdade não se diz qual é qual sem reparar.
+Não fazer: pôr mímico no lugar de baú que já existe, ou mudar quem mora nas salas de hoje.
