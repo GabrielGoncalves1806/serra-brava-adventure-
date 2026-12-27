@@ -111,3 +111,13 @@ Fazer:
 - Os golpes são os da régua, um a cada 1,2 s: ferramenta melhor acaba antes.
 - Nunca toca em muda, árvore nova, arbusto, canteiro verde, bloco que alguém pôs, construção de qualquer tipo, nem em nada de dungeon, com o chefe vivo ou não.
 Não fazer: arar terra crua, juntar do chão.
+
+## A13 As regras do colocador
+Ler: CONTRATOS §Maquina, §Pomar, §Construcao.
+Teste: `tests/test_colocador.gd`
+Pode mexer: `scripts/sistemas/colocador.gd`, `scripts/sistemas/braco.gd`
+Fazer:
+- Põe na célula da frente o primeiro item de dentro que couber ali: muda na terra, semente no canteiro vazio, bloco inteiro no ar. Um a cada 1,5 s.
+- As perguntas são as de quem joga (`Pomar.pode_plantar`, `Mundo.selado`), e nunca em cima de gente nem de bicho.
+- Cabe pouco: 20 de cada, e até 4 coisas diferentes. Passou de 4 iguais, o resto está à disposição da esteira que sai dele: um colocador enche e alimenta o próximo.
+Não fazer: telha, janela, viga, porta, construção.
