@@ -399,3 +399,17 @@ Fazer:
 - Duas na mesma ilha não se encostam. A que não cabe é tentada em duas partidas abertas e desiste.
 Pronto quando: os testes passam, e a mina continua nascendo onde nascia.
 Não fazer: pôr no jogo uma dungeon de verdade; as de prova não nascem.
+
+## W34 A planta que cresce: a raiz desvia da caverna
+O mapa da dungeon da mata foi aprovado pelo dono com a planta crescendo de um jeito em cada ilha. Planta fixa de 90 m não coube embaixo do terreiro em nenhuma de 12.
+Ler: CONTRATOS §PlantaDesenhada, §Alvenaria, Lote e Masmorras.
+Teste: `tests/test_raizame.gd`, `tests/confere_planta.gd`, `tests/rodar_testes.gd`
+Pode mexer: `data/salas.json`, `data/masmorras.json`, `data/saque.json`, `docs/CONTRATOS.md`, `scripts/mundo/raizame.gd`, `scripts/mundo/gomo.gd`, `scripts/mundo/caracol.gd`, `scripts/mundo/lote.gd`, `scripts/mundo/planta.gd`, `scripts/mundo/planta_desenhada.gd`, `scripts/mundo/alvenaria.gd`, `scripts/sistemas/masmorra.gd`, `scripts/sistemas/masmorras.gd`
+Fazer:
+- O tronco procura um chão plano perto do terreiro da mata, com rocha inteira pro salão em volta dele e pro ninho do lado. Cada raiz sai do salão peça por peça, e só vai por onde não tem caverna, nem outra raiz, nem coisa de alguém.
+- Três raízes abertas, cada uma com uma chave, e a funda, que pede as três e guarda a mestra. Ninguém pula nenhuma.
+- Se der, uma raiz passa por baixo da outra. Sempre tem ao menos um baú fora do caminho.
+- Desce-se por dentro do tronco, numa escada que roda encostada na parede, com o meio aberto.
+- A mesma ilha dá sempre a mesma planta, e ela vai inteira no save.
+Pronto quando: os testes passam, e ela cabe em toda ilha de centenas, contando as do dono.
+Não fazer: móvel, inimigo, chefe e a árvore em cima do chão. A dungeon continua fora do jogo.

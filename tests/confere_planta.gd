@@ -42,7 +42,7 @@ static func problema(p: Planta, abertas := []) -> String:
 				for alto in tem.y:
 					if dona.get(c + Vector3i.UP * alto) != dona[c]:
 						return "a porta de %d pra %d é mais alta que a sala, em %s" % [v.de, v.ate, c]
-	for n in range(-1, 2):
+	for n in range(-1, 2) if not p.caracol else []:
 		if dona.get(Alvenaria.pe_da_escada(p) + Vector3i(n, 0, -4)) != Planta.ENTRADA:
 			return "a escada não dá na sala da entrada"
 	for c: Vector3i in dona:
