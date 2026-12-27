@@ -22,7 +22,10 @@ func test_tudo_tem_apoio_e_cabe_no_celular() -> bool:
 		var tipos := {}
 		for e: Array in o["verde"]:
 			soltos += 1 if bloco.call(e[2]) in [Mundo.Bloco.AR, Mundo.Bloco.AGUA] or bloco.call(e[1]) != Mundo.Bloco.AR else 0
-			var pesa := VerdeDaRavina.molde(e[0], posmod(hash(e[1]), VerdeDaRavina.JEITOS[e[0]])).pontos.size() / 3
+			var pecas := Malha.new()
+			var musgo := Malha.new()
+			VerdeDaRavina.por(e, Vector3.ZERO, pecas, musgo, func(p: Vector3i) -> bool: return not bloco.call(p) in [Mundo.Bloco.AR, Mundo.Bloco.AGUA])
+			var pesa := pecas.pontos().size() / 3 + musgo.pontos().size() / 2
 			conta += pesa
 			tipos[e[0]] = tipos.get(e[0], 0) + pesa
 		certo.append_array([soltos == 0, conta < LIMITE, tipos.size() == 5])
@@ -43,6 +46,26 @@ func test_tudo_tem_apoio_e_cabe_no_celular() -> bool:
 		if certo.has(false):
 			print("   ", semente, " soltos ", soltos, " triângulos ", conta, " por tipo ", tipos, " línguas ", linguas, " bica ", o.get("bica", {}).get("boca"))
 	return _deu(certo)
+
+# O musgo da parede vai um pouco além do bloco dele: só se do lado a parede continua no mesmo plano. Senão ficava pendurado no ar ou entrava na pedra (tarefa T9).
+func test_o_musgo_nao_sai_da_pedra() -> bool:
+	var parede := {}
+	for x in range(-1, 2):
+		for y in range(-1, 2):
+			parede[Vector3i(10 + x, 10 + y, 5)] = true
+	parede.erase(Vector3i(11, 10, 5))    # à direita, a parede acaba
+	parede[Vector3i(10, 11, 6)] = true   # em cima, uma pedra vem pra frente
+	parede.erase(Vector3i(9, 9, 5))      # e falta a do canto de baixo
+	var solido := func(p: Vector3i) -> bool: return parede.has(p)
+	var musgo := Malha.new()
+	VerdeDaRavina.por([VerdeDaRavina.MUSGO, Vector3i(10, 10, 6), Vector3i(10, 10, 5), Transform3D()], Vector3.ZERO, Malha.new(), musgo, solido)
+	var certo := [musgo.pontos().size() == 4]
+	var caixa := AABB(musgo.pontos()[0], Vector3.ZERO)
+	for p in musgo.pontos():
+		caixa = caixa.expand(p)
+	certo.append_array([is_equal_approx(caixa.end.x, 11.0), is_equal_approx(caixa.end.y, 11.0), is_equal_approx(caixa.position.y, 10.0), caixa.position.x < 9.9])
+	certo.append(caixa.position.z > 6.0 and caixa.position.z < 6.03)
+	return _deu(certo, "%s" % caixa)
 
 # Terra de três blocos em cima da rocha, até o y 36.
 class _Terra:

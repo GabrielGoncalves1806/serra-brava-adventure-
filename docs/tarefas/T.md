@@ -99,3 +99,25 @@ Fazer:
 - O céu que se vê lá de baixo não muda de cor.
 Pronto quando: o teste passa, e em foto a parede de longe é parede, nos dois modos.
 Não fazer: mexer na neblina de nenhum bioma.
+
+## T9 O musgo da parede com o desenho dos blocos
+Na visita: "placas grandes, chapadas e de borda dura, como adesivo".
+Ler: CONTRATOS §Ravina e Ravinas.
+Teste: `tests/test_verde_da_ravina.gd`
+Pode mexer: `scripts/mundo/verde_da_ravina.gd`, `scripts/mundo/musgo.gdshader`, `scripts/mundo/musgo_leve.gdshader`, `scripts/mundo/musgo.gdshaderinc`, `docs/CONTRATOS.md`
+Fazer:
+- O musgo é pintado em pontinhos do tamanho dos do bloco (1/16 m), em vários verdes, com a borda comida e um pouco escorrido. Da cor da grama daquele lugar.
+- Ele não passa da pedra: onde a parede acaba, ou vem pra frente, ele para.
+- Um quadro só por mancha, nos dois modos.
+Pronto quando: o teste passa, e na Leve o verde inteiro continua abaixo de 30 mil triângulos.
+Não fazer: mudar onde ele nasce, nem bloco nenhum.
+
+## T10 O musgo do chão com o desenho dos blocos
+Na visita: "um tapete de quadrados lisos, sem o desenho dos outros blocos".
+Ler: CONTRATOS §Ravina e Ravinas.
+Teste: `tests/test_verde_da_ravina.gd`
+Pode mexer: `scripts/mundo/verde_da_ravina.gd`, `scripts/mundo/musgo.gdshaderinc`
+Fazer:
+- O tapete da beira das saliências e o que escorre dela seguem o mesmo desenho do musgo da parede: pontinhos, a borda de trás comida, e pingos de tamanhos diferentes na beira, como a grama faz no lado do bloco.
+Pronto quando: o teste passa, e em foto se vê musgo, e não papel recortado.
+Não fazer: mudar onde ele nasce, nem bloco nenhum.
