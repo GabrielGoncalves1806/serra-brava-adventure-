@@ -78,6 +78,17 @@ func test_em_fila_a_borda_corre_so_no_contorno() -> bool:
 	certo = _confere("fila, em cima", fila, [Vector3(6.5, Y + 1, 8.03), Vector3(6.5, Y + 1, 8.97), Vector3(5.03, Y + 1, 8.5)], [Vector3(6.0, Y + 1, 8.5), Vector3(6.97, Y + 1, 8.5)], Vector3.UP) and certo
 	return certo
 
+# O canto da moldura é reforçado no bloco sozinho e na ponta da fila, e em mais lugar nenhum. Com parede alta de outra coisa atrás, também não quebra.
+func test_canto_reforcado_so_no_bloco_solto() -> bool:
+	var certo := _confere("canto sozinho", _pecas(_muro(7, 7, Mundo.Bloco.TABUA, 1)), [Vector3(7.09, Y + 0.09, 9), Vector3(7.91, Y + 0.91, 9)], [Vector3(7.2, Y + 0.2, 9)])
+	certo = _confere("canto da fila", _pecas(_muro(5, 9, Mundo.Bloco.TABUA, 1)), [Vector3(5.09, Y + 0.91, 9), Vector3(9.91, Y + 0.09, 9)], [Vector3(6.09, Y + 0.91, 9), Vector3(8.91, Y + 0.91, 9)]) and certo
+	certo = _confere("canto da parede", _pecas(_muro(5, 7)), [], [Vector3(5.09, Y + 0.09, 9), Vector3(7.91, Y + 2.91, 9)]) and certo
+	certo = _confere("canto do tijolo", _pecas(_muro(7, 7, Mundo.Bloco.TIJOLO, 1)), [], [Vector3(7.09, Y + 0.09, 9)]) and certo
+	var encostado := _muro(7, 7)
+	for y in 3:
+		encostado[Vector3i(7, Y + y, 7)] = Mundo.Bloco.TIJOLO
+	return _confere("coluna encostada", _pecas(encostado), [Vector3(7.03, Y + 1.5, 9)], [Vector3(7.5, Y + 1.5, 9)]) and certo
+
 func test_ponta_alto_e_pe() -> bool:
 	var certo := true
 	for id: int in [Mundo.Bloco.TABUA, Mundo.Bloco.TIJOLO]:

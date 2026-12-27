@@ -77,3 +77,11 @@ Fazer:
 - Na mão, no chão e no ícone, cada um é o mesmo bloco do mundo. Porta, telha, vidro e janela seguem com o desenho próprio.
 Pronto quando: os testes passam, e a folha mostra cada bloco sozinho, em fila e em parede, antes e depois, no PC e no celular.
 Não fazer: mudar número de bloco, save, receita ou caixa de colisão.
+
+## J9 A tábua mais quente, e um charme no bloco solto
+Voto nas opções da J7: a B, com dois acertos.
+Ler: CONTRATOS §Vigamento.
+Teste: `tests/test_vigamento.gd`
+Pode mexer: `scripts/mundo/vigamento.gd`, `scripts/mundo/malha_chunk.gd`, `docs/CONTRATOS.md`, `assets/icones/bloco_tabua.png`, `assets/icones/meio_tabua.png`, `assets/icones/escada_tabua.png`
+Fazer: o lado da tábua no mesmo tom quente do topo, e o canto da moldura reforçado só no bloco sozinho e na ponta da fila.
+Pronto quando: os testes passam, e a casa não fica laranja.
