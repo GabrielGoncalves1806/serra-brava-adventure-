@@ -97,3 +97,14 @@ Fazer:
 - Preso no meio do golpe ou no ar, e solto depois, o corpo passa de uma pose pra outra sem tranco.
 Pronto quando: os testes passam, e na foto de cada um a teia está em volta do corpo.
 Não fazer: mudar quanto tempo prende, em quem pega ou a malha da teia.
+
+## H9 A pança do ogro
+O corpo inteiro da H7 perdeu o que fazia ele simpático: a barriga redonda que pula pra frente e cai por cima do cinto.
+Ler: CONTRATOS §Ogro, §CorpoVivo e Bipede.
+Teste: `tests/test_corpo_de_ogro.gd`, `tests/test_ogro.gd`, `tests/test_covil.gd`
+Pode mexer: `assets/modelos/ogro.glb`, `referencia/modelos/ogro.py`, `scripts/sistemas/corpo_de_ogro.gd`, `scripts/sistemas/ogro.gd`, `docs/CONTRATOS.md`
+Fazer:
+- A pança é um volume próprio, no osso que balança, com a mancha clara redonda e a pele escura em volta. A alça passa por cima dela, e a caveira pende embaixo.
+- O olho do guarda da ruína fica encaixado nela, inteiro, em pé e curvado.
+Pronto quando: os testes passam, e a silhueta de lado e de frente tem a barriga do antigo.
+Não fazer: mudar caixa, golpe, tempo ou o resto do corpo.
