@@ -29,6 +29,7 @@ Cópias, só no APK (que tem carimbo de versão): `<nome>.antes`, trocada a cada
     static func mudar(chave: String, valor: Variant) -> void   # vale na hora
     static func guardar() -> void                 # user://opcoes.cfg, fora do save
 Canais de áudio: `Efeitos` e `Musica`, em `default_bus_layout.tres`.
+Vídeo: `qualidade` é o nível, e `resolucao`, `sombra_do_sol`, `sombra_das_tochas` e `distancia` mexem uma coisa por fora dele (-1 = a do nível). Quem desenha lê `Qualidade.agora()`, nunca `NIVEIS[nivel()]`; muda com `Qualidade.mexer(chave, valor)` e `Qualidade.escolher(nivel)`, e avisa com `Eventos.qualidade_mudou`. A tela é `ui/tela_video.gd`, dentro da `TelaOpcoes`.
 `fogo_reduzido` é a chave de "Fogo e partículas" (`nucleo/particulas.gd`, `Particulas`, tudo estático). Efeito novo que só enfeita passa por ela: gerador que fica chama `Particulas.cuidar(p)` depois de pronto, o de uma vez só pede `Particulas.quantos(n)`, e o que não é partícula entra no grupo `Particulas.GRUPO` e responde a `enfeitar()`. O que avisa ou machuca não passa. `tests/test_fogo_reduzido.gd` reprova gerador que esquecer.
 
 ## Sons (`sistemas/sons.gd`)

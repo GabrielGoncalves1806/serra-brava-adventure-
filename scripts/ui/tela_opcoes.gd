@@ -26,6 +26,8 @@ var atual := SOM
 var abas := AbasDasOpcoes.new(ABAS)
 var grades: Array[GridContainer] = []
 var controles: TelaControles  # no lugar das opções enquanto está aberta; no celular não tem
+var avancado: TelaVideo  # idem
+var _qualidade := Button.new()
 var _coluna := VBoxContainer.new()
 var _pagina := PanelContainer.new()
 var _rolagem := ScrollContainer.new()  # numa janela baixa nem tudo cabe
@@ -35,7 +37,7 @@ var _arrumar: Button  # só no celular
 var _onde_arruma: Label  # fora da partida, no lugar dele
 
 func _init() -> void:
-	custom_minimum_size.x = 780 if Toque.usando else 580
+	custom_minimum_size.x = 780 if Toque.usando else 620
 	add_theme_stylebox_override("panel", Estilo.painel(14 if Toque.usando else 20))
 	_coluna.add_theme_constant_override("separation", 14)
 	add_child(_coluna)
@@ -79,6 +81,7 @@ func _init() -> void:
 		pe.add_child(Tamanhos.botao(b))
 	visibility_changed.connect(func() -> void:
 		if visible:
+			_voltar_do_aparte()
 			mostrar(ultima))
 	mostrar(ultima)
 
@@ -88,14 +91,16 @@ func _montar_som() -> void:
 
 func _montar_video() -> void:
 	_nome("Qualidade")
-	var qual := Button.new()
-	qual.text = Qualidade.NOMES[Qualidade.nivel()]
-	qual.pressed.connect(func() -> void:
-		Opcoes.mudar("qualidade", (Qualidade.nivel() + 1) % Qualidade.NOMES.size())
-		qual.text = Qualidade.NOMES[Qualidade.nivel()]
+	_qualidade.pressed.connect(func() -> void:  # mexida, a primeira apertada volta ao nível
+		Qualidade.escolher(Qualidade.nivel() if Qualidade.personalizada() else (Qualidade.nivel() + 1) % Qualidade.NOMES.size())
+		_mostrar_qualidade()
 		Eventos.qualidade_mudou.emit())
-	_grade.add_child(qual)
-	_texto("")
+	_grade.add_child(_qualidade)
+	_mostrar_qualidade()
+	var mais := Button.new()
+	mais.text = "Avançado"
+	mais.pressed.connect(_abrir_avancado)
+	_grade.add_child(mais)
 	_nome("Fogo e partículas")
 	var fogo := Button.new()
 	fogo.text = MODOS_DAS_PARTICULAS[int(Particulas.reduzidos())]
@@ -139,6 +144,9 @@ func _montar_controles() -> void:
 	_onde_arruma.add_theme_font_size_override("font_size", Tamanhos.letra(15))
 	_onde_arruma.add_theme_color_override("font_color", Estilo.FRACO)
 	_texto("")
+
+func _mostrar_qualidade() -> void:
+	_qualidade.text = "Personalizada" if Qualidade.personalizada() else Qualidade.NOMES[Qualidade.nivel()]
 
 func mostrar(aba: int) -> void:
 	atual = aba
@@ -189,10 +197,30 @@ func _abrir_controles() -> void:
 	_coluna.visible = false
 	controles.visible = true
 
-# Da tela de controles volta pras opções; das opções, pra quem as abriu.
+func _abrir_avancado() -> void:
+	if avancado == null:
+		avancado = TelaVideo.new()
+		avancado.fechou.connect(func() -> void:
+			_coluna.visible = true
+			_mostrar_qualidade())
+		add_child(avancado)
+	avancado.mostrar()
+	_coluna.visible = false
+
+func _voltar_do_aparte() -> void:
+	for aparte: Control in [controles, avancado]:
+		if aparte != null:
+			aparte.visible = false
+	_coluna.visible = true
+	_mostrar_qualidade()
+
+# De uma tela à parte volta pras opções; das opções, pra quem as abriu.
 func fechar() -> void:
 	if controles != null and controles.visible:
 		controles.fechar()
+		return
+	if avancado != null and avancado.visible:
+		avancado.fechar()
 		return
 	Opcoes.guardar()
 	visible = false

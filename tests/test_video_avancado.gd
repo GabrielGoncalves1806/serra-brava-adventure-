@@ -62,7 +62,7 @@ func test_vem_seguindo_o_nivel_e_quem_ja_tinha_nivel_guardado_nao_muda() -> bool
 	c.save(Opcoes.arquivo)
 	Opcoes._valores.clear()
 	certo.append_array([Qualidade.nivel() == Qualidade.MEDIA, not Qualidade.personalizada()])
-	for chave: String in ["escala", "vista", "miudo", "fundo", "relva", "mato", "sombra", "tocha", "tochas", "pintura_leve"]:
+	for chave: String in ["escala", "vista", "miudo", "fundo", "relva", "mato", "sombra", "tocha", "pintura_leve"]:
 		certo.append(Qualidade.agora()[chave] == Qualidade.NIVEIS[Qualidade.MEDIA][chave])
 	_limpar()
 	return _certo(certo)
@@ -74,7 +74,7 @@ func test_o_nivel_poe_as_quatro_no_lugar() -> bool:
 	for par: Array in [[Qualidade.LEVE, 0.6, 0, 68.0], [Qualidade.MEDIA, 0.8, 1, 110.0], [Qualidade.ALTA, 1.0, 2, INF]]:
 		Qualidade.escolher(par[0])
 		certo.append_array([Qualidade.resolucao() == par[1], Qualidade.sombra_do_sol(), Qualidade.tochas() == par[2],
-			Qualidade.distancia() == par[0], Qualidade.agora()["vista"] == par[3], Qualidade.agora()["tocha"] == (par[2] > 0)])
+			Qualidade.distancia() == par[0], Qualidade.agora()["vista"] == par[3], Qualidade.agora()["tocha"] == par[2]])
 	_limpar()
 	return _certo(certo)
 
@@ -83,14 +83,14 @@ func test_mexer_numa_personaliza_e_o_nivel_desfaz() -> bool:
 	Qualidade.escolher(Qualidade.ALTA)
 	Qualidade.mexer("resolucao", 0.7)
 	var q := Qualidade.agora()
-	var certo := [Qualidade.personalizada(), q["escala"] == 0.7, q["vista"] == INF, q["sombra"] == 70.0, q["tochas"] == 2, not q["pintura_leve"]]
+	var certo := [Qualidade.personalizada(), q["escala"] == 0.7, q["vista"] == INF, q["sombra"] == 70.0, q["tocha"] == Fogo.Sombras.TODAS, not q["pintura_leve"]]
 	Qualidade.mexer("resolucao", 1.0)  # voltou pro que o nível pede: não é mais mexida
 	certo.append(not Qualidade.personalizada())
 	Qualidade.mexer("sombra_do_sol", 0)
 	Qualidade.mexer("sombra_das_tochas", 1)
 	Qualidade.mexer("distancia", Qualidade.LEVE)
 	q = Qualidade.agora()
-	certo.append_array([Qualidade.personalizada(), q["sombra"] == 0.0, q["tochas"] == 1, q["tocha"], q["vista"] == 68.0, q["relva"] == 24.0, q["mato"] == 0.6, q["escala"] == 1.0])
+	certo.append_array([Qualidade.personalizada(), q["sombra"] == 0.0, q["tocha"] == Fogo.Sombras.PERTO, q["vista"] == 68.0, q["relva"] == 24.0, q["mato"] == 0.6, q["escala"] == 1.0])
 	Qualidade.escolher(Qualidade.ALTA)
 	certo.append_array([not Qualidade.personalizada(), Qualidade.agora()["sombra"] == 70.0, Qualidade.agora()["vista"] == INF])
 	_limpar()
@@ -114,16 +114,16 @@ func test_vale_na_hora_na_partida() -> bool:
 	_limpar()
 	Qualidade.escolher(Qualidade.ALTA)
 	await _abrir()
-	var certo := [_raiz().scaling_3d_scale == 1.0, p._sol.shadow_enabled, Fogo.sombra]
+	var certo := [_raiz().scaling_3d_scale == 1.0, p._sol.shadow_enabled, Fogo.sombra == Fogo.Sombras.TODAS]
 	for par: Array in [["resolucao", 0.5], ["sombra_do_sol", 0], ["sombra_das_tochas", 0], ["distancia", Qualidade.LEVE]]:
 		Qualidade.mexer(par[0], par[1])
 		Eventos.qualidade_mudou.emit()
 	await _quadros(3)
-	certo.append_array([is_equal_approx(_raiz().scaling_3d_scale, 0.5), not p._sol.shadow_enabled, not Fogo.sombra, p.jogador.camera_rig.camera.far == 74.0])
+	certo.append_array([is_equal_approx(_raiz().scaling_3d_scale, 0.5), not p._sol.shadow_enabled, Fogo.sombra == Fogo.Sombras.SEM, p.jogador.camera_rig.camera.far == 74.0])
 	Qualidade.escolher(Qualidade.ALTA)
 	Eventos.qualidade_mudou.emit()
 	await _quadros(3)
-	certo.append_array([_raiz().scaling_3d_scale == 1.0, p._sol.shadow_enabled, Fogo.sombra, p.jogador.camera_rig.camera.far == CameraRig.LONGE])
+	certo.append_array([_raiz().scaling_3d_scale == 1.0, p._sol.shadow_enabled, Fogo.sombra == Fogo.Sombras.TODAS, p.jogador.camera_rig.camera.far == CameraRig.LONGE])
 	_fechar()
 	return _certo(certo)
 
