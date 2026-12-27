@@ -27,6 +27,12 @@ uniform vec3 faixas[38];  // Canion.FAIXAS
 const float FAIXA_DE = 26.0;
 const int ABERTO = 64;  // MalhaChunk.ABERTO
 const int CANTO = 128;  // Cobertura.CANTO: a neve ou a grama por cima da pedra chega neste canto
+uniform float dia = 0.0;  // quanto o sol clareia agora: 0 de noite. Quem diz é a Principal
+// A neve de dia: o topo é que brilha, e a lateral tem cor própria, quase sem depender do sol. Senão, na encosta em degraus, um lado aceso e o outro não viram tabuleiro.
+const vec3 LADO_DA_NEVE = vec3(0.77, 0.85, 0.94);
+const float PESO_DO_SOL = 0.45;  // o que sobra pra luz de verdade na lateral; de noite e embaixo da terra ela volta inteira
+const float TOPO_DEVOLVE = 0.10;  // e na sombra ele devolve um pouco do dia
+const float LADO_DEVOLVE = 0.82;
 const float NEVE_INTEIRA = 41.5;  // daqui pra cima a cobertura fecha; o andar de baixo é em manchas, e o outro, manchas de grama
 const int MINERIO_CAMADA = 8;  // cobre; estanho e ferro vêm depois
 const vec3 COR_GRAMA = vec3(0.435, 0.620, 0.298);
@@ -42,6 +48,7 @@ varying flat float deitada;
 varying flat vec4 aceso;  // o que brilha sozinho: a cor, e se só onde o alfa do desenho manda
 varying float cobre;  // quanto da cobertura chega aqui
 varying vec3 cor_da_capa;
+varying vec3 luz_da_capa;  // a neve por cima da pedra tem a mesma luz da outra
 
 float sorte(ivec2 p) {
 	uint n = uint(p.x) * 374761393u + uint(p.y) * 668265263u;
@@ -83,9 +90,15 @@ void vertex() {
 	verde = tinta;
 	camada = 3.0;
 	cobre = 0.0;
+	luz_da_capa = vec3(0.0);
 	cor_da_capa = tinta;
 	if (id == PEDRA) {
 		cobre = coberta(codigo, lugar, NORMAL, tom, cor_da_capa);
+		if (cor_da_capa.b > 0.9) {
+			float de_dia = dia * claro;
+			luz_da_capa = (NORMAL.y > 0.5 ? pra_linear(vec3(0.80, 0.90, 1.0)) * TOPO_DEVOLVE : pra_linear(LADO_DA_NEVE) * LADO_DEVOLVE) * de_dia;
+			cor_da_capa *= NORMAL.y > 0.5 ? 1.0 : mix(1.0, PESO_DO_SOL, de_dia);
+		}
 	}
 	aceso = vec4(0.0);
 	alto = -99.0;
@@ -106,7 +119,9 @@ void vertex() {
 		camada = 4.0;
 	} else if (id == NEVE) {
 		tinta = mix(COLOR.rgb, tinta, 0.3);  // neve suja parece pedra
-		tinta = em_cima ? tinta * 0.985 : mix(tinta, vec3(0.70, 0.80, 0.92), 0.28);
+		float de_dia = dia * claro;
+		aceso = vec4((em_cima ? vec3(0.80, 0.90, 1.0) * TOPO_DEVOLVE : LADO_DA_NEVE * LADO_DEVOLVE) * de_dia, 0.0);
+		tinta = em_cima ? tinta * 0.90 : mix(tinta, vec3(0.70, 0.80, 0.92), 0.28) * mix(1.0, PESO_DO_SOL, de_dia);
 		camada = 5.0;
 	} else if (id == LAMA) {
 		camada = 6.0;
@@ -134,7 +149,7 @@ void fragment() {
 	float beira = step(desenho.a + 0.001, cobre + 0.09) * step(0.01, cobre) * (1.0 - tem);
 	vec3 risco = mix(desenho.rgb, vec3(0.502), tem * 0.8) * (1.0 - 0.16 * beira);
 	ALBEDO = pra_linear(min(mix(base, cor_da_capa, tem) * risco * 1.992, 1.0));
-	EMISSION = aceso.rgb * mix(1.0, desenho.a, aceso.w);
+	EMISSION = aceso.rgb * mix(1.0, desenho.a, aceso.w) + luz_da_capa * tem;
 	AO = claro;
 	AO_LIGHT_AFFECT = 0.0;
 }

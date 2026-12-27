@@ -112,4 +112,6 @@ func test_os_dois_desenhos_sabem_da_cobertura() -> bool:
 	for nome: String in ["chao", "chao_leve"]:
 		var fonte := FileAccess.get_file_as_string("res://scripts/mundo/%s.gdshader" % nome)
 		certo = certo and fonte.contains("const int CANTO = 128;") and not fonte.contains(">= ABERTO")
+		var campos: Array = (load("res://scripts/mundo/%s.gdshader" % nome) as Shader).get_shader_uniform_list().map(func(d: Dictionary) -> String: return d["name"])
+		certo = certo and campos.has("dia")  # compila, e sabe a hora: de noite a neve não brilha sozinha
 	return certo
