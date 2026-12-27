@@ -455,3 +455,26 @@ Fazer:
 - Depois da queda ela sobe e tece em outros tocos. Nunca falta o que cortar.
 Pronto quando: os testes passam, e um robô vence de espada, de arco, de tocha, e só chamando o mergulho, sem que ficar parado ou longe vença de graça.
 Não fazer: o prêmio, o altar e o invocador dela; pôr a dungeon no jogo.
+
+## W38 O que a Aranha-rainha deixa: o arco que enrola e o fio que puxa
+Arma única que combina com o lugar, garantida só no baú do chefe (D22, D23), e drop raro que muda como se explora (D27, D68).
+Ler: CONTRATOS §Flechas, §Arco, §Modelo de arma e ferramenta, §Animal.
+Teste: `tests/test_premios_da_rainha.gd`
+Pode mexer: `data/itens.json`, `data/saque.json`, `docs/CONTRATOS.md`, `referencia/modelos/arco_da_rainha.json`, `referencia/modelos/arco_da_rainha_puxado.json`, `referencia/modelos/fio_da_rainha.json`, `referencia/modelos/seda_da_rainha.json`, `referencia/modelos/isca_da_rainha.json`, `assets/modelos/arco_da_rainha.glb`, `assets/modelos/arco_da_rainha.glb.import`, `assets/modelos/arco_da_rainha_puxado.glb`, `assets/modelos/arco_da_rainha_puxado.glb.import`, `assets/modelos/fio_da_rainha.glb`, `assets/modelos/fio_da_rainha.glb.import`, `assets/modelos/seda_da_rainha.glb`, `assets/modelos/seda_da_rainha.glb.import`, `assets/modelos/isca_da_rainha.glb`, `assets/modelos/isca_da_rainha.glb.import`, `assets/icones/arco_da_rainha.png`, `assets/icones/arco_da_rainha.png.import`, `assets/icones/fio_da_rainha.png`, `assets/icones/fio_da_rainha.png.import`, `assets/icones/seda_da_rainha.png`, `assets/icones/seda_da_rainha.png.import`, `assets/icones/isca_da_rainha.png`, `assets/icones/isca_da_rainha.png.import`, `scripts/mundo/mata.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/morcego.gd`, `scripts/sistemas/golem.gd`, `scripts/sistemas/flecha.gd`, `scripts/sistemas/flechas.gd`, `scripts/jogador/arco.gd`, `scripts/jogador/corda.gd`, `scripts/jogador/pose_de_arco.gd`, `scripts/jogador/boneco.gd`, `scripts/jogador/mao_de_perto.gd`, `scripts/jogador/puxao.gd`, `scripts/jogador/jogador.gd`, `scripts/itens/ficha.gd`, `scripts/ui/toque.gd`
+Fazer:
+- Arco da rainha: puxado da metade em diante, a flecha enrola o bicho em teia por uns 2,6 s. Preso, não anda nem bate, e quem voa cai. Chefe rasga na hora, e quem saiu da teia não é preso de novo em seguida.
+- Fio da rainha: atira um gancho de teia até 15 m e puxa a pessoa pra lá. Na beira, sobe nela; segurando, fica pendurada. Gasta fôlego.
+- O fio não fura nada: nem pedra, nem grade, nem porta, nem selo.
+Pronto quando: os testes passam, nos quatro jeitos de jogar, com foto dos dois na mão.
+Não fazer: o altar e a receita da isca (é a W39).
+
+## W39 A árvore oca com gente dentro, e o motivo pra voltar
+Ler: CONTRATOS §SalasVivas, §AltarDoChefe, §Aranha, §Raizame.
+Teste: `tests/test_arvore_viva.gd`, `tests/test_paridade.gd`
+Pode mexer: `data/masmorras.json`, `data/receitas.json`, `docs/CONTRATOS.md`, `scripts/mundo/planta_desenhada.gd`, `scripts/mundo/ferragem.gd`, `scripts/sistemas/moradores.gd`, `scripts/sistemas/porta_de_masmorra.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/aranha.gd`
+Fazer:
+- Cada peça com o seu bando: morcego na sala dos morcegos, aranhinha no berçário, golem no poço. Uma aranha sim, outra não, espera no teto.
+- A porta dos três fechos acende um por chave que a pessoa já tem.
+- Três dias depois, os inimigos voltam e deixam seda. Com ela se faz a isca, que chama a rainha de novo no altar. O raro dela é o fio.
+Pronto quando: os testes passam, com o robô jogando a árvore até a porta grande.
+Não fazer: pôr no jogo, quest e dica (é a W40).
