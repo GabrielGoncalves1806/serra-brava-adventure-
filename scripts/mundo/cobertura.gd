@@ -44,6 +44,12 @@ static func pele(y: int, topo: int, k: int) -> int:
 		return Mundo.Bloco.NEVE
 	return Mundo.Bloco.TERRA if topo == GRAMA else Mundo.Bloco.PEDRA
 
+# O que se vê de cima neste bloco: a pedra que nasceu no topo, vestida. É o que o mapa pinta.
+static func de_cima(mundo: Mundo, p: Vector3i, id: int) -> int:
+	if id != Mundo.Bloco.PEDRA or p.y < GRAMA or p.y != mundo.nasceu(p.x, p.z) or mundo.mexidas.has(Vector2i(p.x, p.z)) or mundo.bioma(Vector3(p)) != Terreno.Bioma.SERRA:
+		return id
+	return pele(p.y, p.y, 0)
+
 # Em cima, só no topo; de lado, só a neve escorre.
 static func escorre(y: int, topo: int, k: int) -> bool:
 	return y == topo if k == 0 else y >= NEVE - 1

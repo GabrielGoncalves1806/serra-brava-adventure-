@@ -135,7 +135,7 @@ func _cor(x: int, z: int) -> Color:
 				if vizinho > y:
 					return BEIRA
 			return RASO.lerp(FUNDO, clampf((fundo - 1) / FUNDURA, 0.0, 1.0))
-		cor = _do_chao(id, Vector3i(x, y, z))
+		cor = _do_chao(Cobertura.de_cima(_mundo, Vector3i(x, y, z), id), Vector3i(x, y, z))
 	# a luz vem de cima e da esquerda: quem sobe pra lá fica escuro, quem desce fica claro
 	var degrau := 0.0
 	for vizinho: int in [_topo(x - 1, z), _topo(x, z - 1)]:
