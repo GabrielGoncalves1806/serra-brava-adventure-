@@ -156,6 +156,11 @@ static func _no_corpo(a: Animal, de: Vector3, dir: Vector3) -> Array:
 		var volta := Transform3D(Basis.from_euler(a._modelo.rotation), a.position).affine_inverse()
 		var crava := a._vivo.onde_crava(volta * de, volta.basis * dir)
 		return [crava[0], volta.affine_inverse() * (crava[1] as Vector3)] if not crava.is_empty() else melhor
+	var pele := a.pele_dobrada()
+	if pele != null:   # a malha dele está dobrada noutra pose: quem sabe onde a pele está é o esqueleto
+		var volta := Transform3D(Basis.from_euler(a._modelo.rotation), a.position).affine_inverse()
+		var bateu := pele.encostar(volta * de, volta.basis * dir)
+		return [a._junta(bateu[0]), volta.affine_inverse() * (bateu[1] as Vector3)] if not bateu.is_empty() else melhor
 	var perto := INF
 	for peca: MeshInstance3D in a._partes.values():
 		var ali := peca.global_transform.affine_inverse()

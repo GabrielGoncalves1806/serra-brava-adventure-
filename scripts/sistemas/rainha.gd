@@ -1,7 +1,7 @@
 extends Animal
 class_name Rainha
 # A Aranha-rainha, no ninho da árvore oca. Mora de barriga pros fios da TeiaDaRainha: de baixo só se vê o casco, e golpe nenhum passa dele. Quem corta os cabos
-# (no toco, no nó, ou fazendo ela mergulhar em cima do toco) derruba ela de costas, e aí a marca da barriga aparece: é só ali que ela apanha.
+# (no toco, no nó, ou fazendo ela mergulhar ou varrer o toco) derruba ela de costas, e aí a marca da barriga aparece: é só ali que ela apanha.
 # Depois se vira, briga um pouco no chão, sobe pelo fio e tece de novo, noutros tocos. Da metade da vida em diante são quatro cabos, e os casulos que ninguém quebrou se abrem.
 # Os números da luta moram em ESPECIES e em data/masmorras.json; o corpo, em CorpoDeRainha.
 
@@ -14,7 +14,7 @@ const FURIA_S := 1.8
 const NO_CHAO_S := 7.0      # quanto briga no chão antes de subir
 const NO_CHAO_GOLPES := 2
 const PERTO := 4.0          # m: aqui ela varre; mais longe, pula
-const CORTA := 2.3          # m do toco: mergulhou ali, rasga o cabo
+const CORTA := 2.6          # m do toco: mergulhou ali, rasga o cabo
 const NO_RAIO := 0.55       # m em volta do nó que brilha: flecha que passa por ele corta
 const GRUDA_S := 1.9
 const MIRA_ATE := 13.0      # m
@@ -23,6 +23,7 @@ const ARCO := 1.6           # m que sobe no meio do pulo
 const GANCHO := 7.4         # m do chão, na parede
 const FILHOTES := 3         # vivos ao mesmo tempo
 const VIRA_S := 5.0
+const FLECHA := 2.8
 const QUEDA := {"avisa": 0.5, "bate": 0.1, "descansa": VIRA_S, "folga": 0.5, "alcance": 0.0, "jeito": "queda", "som": "rainha_cai"}
 
 var modo := Modo.NADA
@@ -61,6 +62,9 @@ func _piscar(dt: float) -> void:
 	if _pisca > 0:
 		_pisca -= dt
 		_corpo.corpo.pintar(&"pisca", 1.0 if _pisca > 0 else 0.0)
+
+func pele_dobrada() -> Esqueleto:
+	return _corpo.corpo
 
 func _junta(parte: String) -> Node3D:
 	return _corpo.corpo.prender(parte)
@@ -222,6 +226,10 @@ func _ameacar(quanto: float) -> void:
 	Sons.tocar("rainha_chia", corpo.position)
 	Ogro.tremer(corpo.position, 2.5)
 
+# De arco só cabem umas quatro por queda: na barriga mole a flecha entra fundo.
+func sofre(com: StringName) -> float:
+	return FLECHA if Dados.item(com).has("flecha") else 1.0
+
 func apanhar(dano: float, de: Vector3, forca := 1.0, rende := true) -> void:
 	super(dano, de, forca, rende)
 	if vida <= 0:
@@ -365,8 +373,11 @@ func _acabou() -> void:
 			_bater_no_chao(5.0)
 		"bote":
 			_bater_no_chao(3.5)
-		"varrida":
-			Sons.tocar("vento", corpo.position)
+		"varrida":   # a garra passa pelo toco que estiver no caminho, e rasga o cabo também
+			for a in _com_cabo.duplicate():
+				var falta := _ate(a.position)
+				if a.ligada() and falta.length() < float(ataque.golpe["alcance"]) and ataque.rumo.angle_to(falta) < deg_to_rad(ataque.golpe["arco"]) / 2.0:
+					a.romper()
 
 func _bater_no_chao(forca: float) -> void:
 	Sons.tocar("porretada", corpo.position)

@@ -79,9 +79,9 @@ const ESPECIES := {
 	"aranha_rainha": {"chefe": "Aranha-rainha", "arisco": false, "passeio": 1.4, "corrida": 3.7, "carne": 0, "pele": 0, "caixa": Vector3(2.5, 2.4, 3.3), "corpo": Vector2(1.9, 1.8), "pulo": 0.0, "firme": true, "pesado": true,
 		"olho": {"ve": 30.0, "abre": 360.0, "ouve": 12.0, "alto": 1.4, "tolera": 13.0, "pavio": 1.0, "larga": 60.0, "persegue": 60.0, "cansa": 9999.0, "procura": 5.0, "insiste": 1.0, "som": "chia"},
 		"golpes": {
-			"mergulho": {"esmaga": true, "dano": 30.0, "de": 40.0, "avisa": 1.35, "trava": .4, "bate": .5, "descansa": 1.1, "folga": .5, "raio": 2.0, "longe": 0.0, "altura": 6.0, "vem": .3, "jeito": "mergulho", "som": "rainha_chia", "dor": "golpe_bicho"},
-			"cuspe": {"dano": 10.0, "de": 40.0, "avisa": 1.05, "trava": .35, "bate": .5, "descansa": .5, "folga": .75, "raio": 1.5, "longe": 0.0, "altura": 12.0, "vem": .3, "jeito": "cuspe", "som": "chia", "dor": "estala"},
-			"bote": {"dano": 24.0, "de": 9.0, "avisa": 1.0, "trava": .3, "bate": .45, "descansa": 1.1, "folga": .5, "raio": 1.7, "longe": 0.0, "altura": 3.0, "vem": .3, "jeito": "bote", "som": "rainha_chia", "dor": "golpe_bicho"},
+			"mergulho": {"esmaga": true, "dano": 30.0, "de": 40.0, "avisa": 1.25, "trava": .4, "bate": .5, "descansa": 1.1, "folga": .5, "raio": 2.0, "longe": 0.0, "altura": 6.0, "vem": .3, "jeito": "mergulho", "som": "rainha_chia", "dor": "golpe_bicho"},
+			"cuspe": {"dano": 12.0, "de": 40.0, "avisa": .95, "trava": .35, "bate": .45, "descansa": .4, "folga": .6, "raio": 1.5, "longe": 0.0, "altura": 12.0, "vem": .3, "jeito": "cuspe", "som": "chia", "dor": "estala"},
+			"bote": {"dano": 25.0, "de": 9.0, "avisa": .95, "trava": .3, "bate": .45, "descansa": 1.1, "folga": .5, "raio": 1.7, "longe": 0.0, "altura": 3.0, "vem": .3, "jeito": "bote", "som": "rainha_chia", "dor": "golpe_bicho"},
 			"varrida": {"dano": 21.0, "de": 4.0, "avisa": .95, "trava": .25, "bate": .36, "descansa": 1.1, "folga": .5, "alcance": 4.3, "arco": 200.0, "altura": 1.9, "vem": .7, "jeito": "varrida", "som": "chia", "dor": "golpe_bicho"}},
 		"sequencia": ["cuspe", "mergulho"],
 		"furia": {"abaixo": .5, "avisa": .85, "descansa": .9, "corrida": 4.3, "sequencia": ["cuspe", "cuspe", "mergulho"]}},
@@ -246,6 +246,10 @@ func _montar_modelo() -> void:
 		return
 	for nome: String in PARTES:
 		_por_parte(nome, _modelo)
+
+# O chefe de pele inteira que não é Quadrupede diz qual é o esqueleto dele: é nele que a flecha crava. null = peças, ou `_vivo`.
+func pele_dobrada() -> Esqueleto:
+	return null
 
 # A peça do corpo em que se prende alguma coisa, e onde ela nasce.
 func _junta(parte: String) -> Node3D:

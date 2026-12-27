@@ -60,6 +60,11 @@ func test_flecha_no_no_e_no_toco() -> bool:
 	var certo := [teia.inteiros() == 2, not teia.cabos[0].inteiro]
 	n.com_cabo()[0].flechado(&"flecha")
 	certo.append(teia.inteiros() == 1)
+	n.com_cabo()[0].flechado(&"flecha")
+	n.passar(3.0, func() -> bool: return n.rainha.ponto.aberto)
+	var cheia := n.rainha.vida
+	Acoes.acertar(n.rainha, 8.0, n.j.corpo.position, 0.3, false, n.j, &"flecha_cobre", true)
+	certo.append(absf(cheia - n.rainha.vida - 8.0 * Rainha.FLECHA) < 0.6)
 	n.limpar()
 	return _deu(certo)
 
@@ -86,7 +91,27 @@ func test_sem_cabo_ela_cai_e_apanha() -> bool:
 	n.limpar()
 	return _deu(certo, "caiu em %.1f s, aberta %.1f s, voltou em %.1f s" % [levou, aberta, voltou])
 
-# Quem não tem arco, nem tocha, nem lâmina: fica do lado de um toco, sai na hora, e ela mesma rasga o cabo.
+# Caída de costas, a flecha crava onde a barriga está agora, e não onde estaria com ela em pé.
+func test_a_flecha_crava_na_barriga_virada() -> bool:
+	var n := _novo()
+	n.passar(0.5)
+	var r := n.rainha
+	_sem_teia(n)
+	n.passar(3.0, func() -> bool: return r.ponto.aberto)
+	for k in 60:
+		n.passar(Ninho.DT)
+		r.position = r.corpo.position
+		r._animar(Ninho.DT)
+	var frente := r._frente()
+	var marca := r.corpo.position + Basis(Vector3.UP, r._modelo.rotation.y) * r._corpo.corpo.agora("folego").origin
+	var de := marca + Vector3.UP * 5.0 + frente * 3.0
+	var onde := Flechas._no_corpo(r, de, (marca - de).normalized())
+	var alto: float = onde[1].y - r._piso
+	var certo := [onde[0] is Node3D, alto > 0.6 and alto < 2.8, onde[1].distance_to(marca) < 1.5]
+	n.limpar()
+	return _deu(certo, "cravou a %.1f m do chão, a %.1f m da marca" % [alto, onde[1].distance_to(marca)])
+
+# Quem não tem arco, nem tocha, nem lâmina: fica do lado de um toco, sai na hora, e ela mesma rasga o cabo, mergulhando ou varrendo.
 func test_o_mergulho_dela_corta() -> bool:
 	var n := _novo()
 	n.passar(1.0)
@@ -98,7 +123,7 @@ func test_o_mergulho_dela_corta() -> bool:
 		var a := n.com_cabo()[0]
 		var pra := ((r._hub - a.position) * Vector3(1, 0, 1)).normalized()
 		n.j._pular_pra(Vector3(a.position.x, r._piso, a.position.z) + pra * 1.4)
-		n.passar(12.0, func() -> bool: return r.golpe_atual in ["mergulho", "bote"] and r.ataque.fase == Ataque.Fase.BATE)
+		n.passar(12.0, func() -> bool: return r.golpe_atual in ["mergulho", "bote", "varrida"] and r.ataque.fase == Ataque.Fase.BATE)
 		n.j._pular_pra(n.j.corpo.position + pra.rotated(Vector3.UP, 1.4) * 4.0)
 		var tinha := n.com_cabo().size()
 		n.passar(1.0)
