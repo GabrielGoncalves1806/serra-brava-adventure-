@@ -328,6 +328,7 @@ Dorme até a primeira vitória. Depois aceita o `invocador` e chama o chefe de n
     EstadoDaMasmorra: chamado; pronto_em (Jogo.tempo); falta() -> float; motivo_do_altar(mochila) -> String; cai_o_raro(vitoria, semente) -> bool
 `bandos` ({peça: [bando, ...]}) diz quem mora em cada peça da planta livre, no lugar de `inimigos`; `do_teto` ([espécie]) faz uma sim, outra não, esperar pendurada. Porta com `custa` maior que 1 tem um fecho por chave, que acende (`PortaDeMasmorra.fechos_acesos()`).
 `voltam_em` (dias) e `de_volta` ({id: n}), na dungeon: quando os inimigos das salas de luta voltam (`Moradores.voltaram`), e o que o bando que voltou deixa. A hora está em `EstadoDaMasmorra.limpas`; sala em que se construiu não os recebe, e a grade não desce pra eles.
+O que o chefe solta toda vez (`chefe.solta`) paga o invocador seguinte; o raro dá pra uma peça inteira: na geleira, 5 escamas, uma armadura.
 A sorte do raro sai da ilha e do número da vitória: salvar e abrir não muda. Quem desmaia na revanche perde o invocador, e a espera não recomeça. Salvo no meio, o chefe volta inteiro e o invocador continua gasto.
 
 ## PlantaNaTela (`ui/planta_na_tela.gd`) e ChavesNaTela (`ui/chaves_na_tela.gd`); `tests/test_planta_na_tela.gd` segura

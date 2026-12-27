@@ -89,13 +89,15 @@
     "planta": "gelada",
     "trancam": ["luta", "chefe", "centro"],
     "inimigos": [[{"morcego": 3}], [{"goblin": 3}, {"goblin": 2, "morcego": 2}], [{"golem": 1}]],
-    "bau": [{"lingote_ferro": 2, "assada": 2}, {"remedio": 1, "lingote_ferro": 2}],
+    "bau": [{"certo": {"assada": 2}, "comum": 2, "raro": 0.6}, {"certo": {"remedio": 1}, "comum": 2, "raro": 0.6}],
     "chefe": {
-      "de": "dragao", "chefe": "Dragão da geleira", "vida": 480, "solta": {},
+      "de": "dragao", "chefe": "Dragão da geleira", "vida": 480, "solta": {"gelo_antigo": 3},
       "ponto": {"forma": "escama", "parte": "peito", "onde": [0, 1.86, 1.84], "raio": 0.46, "dura": 5.0, "batida": 1.35, "depois_de": ["soterrado"], "furia": 0.9, "cor": "#ffb03a",
         "aviso": "A escama dele não racha: faça o fogo pegar numa coluna perto dele"}
     },
-    "bau_do_chefe": {"lingote_ferro": 4, "remedio": 2},
-    "altar": {"invocador": "couro_ogro", "dias": 3, "raro": {"lingote_ferro": 5}, "chance": 0.2, "sobe": 0.1}
+    "bau_do_chefe": {"comum": 2, "raro": 2, "unico": 1},
+    "altar": {"invocador": "trompa_do_dragao", "dias": 3, "raro": {"escama_dragao": 5}, "chance": 0.2, "sobe": 0.1},
+    "voltam_em": 3,
+    "de_volta": {"gelo_antigo": 1}
   }
 }

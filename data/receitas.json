@@ -1041,5 +1041,17 @@
     "estacao": "",
     "exige": null,
     "desc": "Posta no altar do ninho, chama a Aranha-rainha de novo"
+  },
+  {
+    "id": "trompa_do_dragao",
+    "saida": "trompa_do_dragao",
+    "qtd": 1,
+    "custo": {
+      "gelo_antigo": 3,
+      "lingote_ferro": 2
+    },
+    "estacao": "",
+    "exige": null,
+    "desc": "Posta no altar da geleira, chama o dragão de novo"
   }
 ]
