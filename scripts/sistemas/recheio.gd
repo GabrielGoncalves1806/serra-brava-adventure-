@@ -40,6 +40,8 @@ static func por_tudo(vivas: SalasVivas) -> void:
 			alavancas[sala] = alavancas.get(sala, 0) + 1
 	if vivas.masmorra.tema() == "mata":
 		RecheioDaMata.ligar(vivas)
+	elif vivas.masmorra.tema() == "gelada":
+		RecheioDaGeleira.ligar(vivas)
 
 static func _novo(tipo: String) -> MovelDeMasmorra:
 	match tipo:

@@ -160,6 +160,11 @@
     "light": 1,
     "quente": 1
   },
+  "fogo_de_dragao": {
+    "n": "Fogo do dragão",
+    "light": 1,
+    "quente": 1
+  },
   "cristal": {
     "n": "Cristal"
   },

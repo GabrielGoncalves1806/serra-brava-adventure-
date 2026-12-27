@@ -33,6 +33,8 @@ func alumiar(fogo: Fogo, onde: Vector3, giro: float) -> void:
 	# com tocha numa mão e lampião na outra, vale o lampião, que vai mais longe
 	var na_direita := direita in DA_CINTURA or direita == &"tocha" and not esquerda in DA_CINTURA
 	fogo.na_mao(direita if na_direita else esquerda)
+	if not na_direita and esquerda == ChamaViva.ITEM:
+		fogo.fraquejar(_quem.chama.forca())
 	fogo.rotation.y = giro
 	alumia = not fogo.visible and tem() and aceso
 	if alumia:

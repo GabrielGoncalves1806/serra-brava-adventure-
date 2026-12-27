@@ -18,6 +18,8 @@ const int CARVAO = 13;
 const int BRASA = 19;
 const int QUEIMADA = 20;  // o desenho da brasa, sem o fogo
 const vec3 COR_BRASA = vec3(1.0, 0.45, 0.10);
+const int GELO = 18;
+const vec3 COR_GELO = vec3(0.10, 0.27, 0.38);  // o azul que ele guarda: na luz laranja do fogo ele ficava verde
 const int ABERTO = 64;  // MalhaChunk.ABERTO
 const int MINERIO_CAMADA = 8;  // cobre; estanho e ferro vêm depois
 const vec3 COR_GRAMA = vec3(0.435, 0.620, 0.298);
@@ -27,7 +29,7 @@ varying vec3 verde;  // a da grama que escorre na borda
 varying vec2 folha;
 varying flat float camada;
 varying float claro;
-varying flat float fogo;
+varying flat vec4 aceso;  // o que brilha sozinho: a cor, e se só onde o alfa do desenho manda
 
 float sorte(ivec2 p) {
 	uint n = uint(p.x) * 374761393u + uint(p.y) * 668265263u;
@@ -53,7 +55,7 @@ void vertex() {
 	tinta = COLOR.rgb * tom;
 	verde = tinta;
 	camada = 3.0;
-	fogo = 0.0;
+	aceso = vec4(0.0);
 	if (id <= TERRA_ATE) {
 		verde = COR_GRAMA * textureLod(tintas, lugar.xz / LADO, 0.0).rgb * 2.0 * tom;
 		if (em_cima) {
@@ -75,7 +77,9 @@ void vertex() {
 	} else if (id >= TABUA) {
 		camada = float(min(id, BRASA));
 		if (id == BRASA) {
-			fogo = 0.85 + 0.15 * sin(TIME * 1.7 + lugar.x * 0.6 + lugar.z * 0.8);
+			aceso = vec4(pra_linear(COR_BRASA) * (0.85 + 0.15 * sin(TIME * 1.7 + lugar.x * 0.6 + lugar.z * 0.8)), 1.0);
+		} else if (id == GELO) {
+			aceso = vec4(pra_linear(COR_GELO), 0.0);
 		}
 	}
 }
@@ -83,7 +87,7 @@ void vertex() {
 void fragment() {
 	vec4 desenho = texture(camadas, vec3(folha, camada));
 	ALBEDO = pra_linear(min(mix(tinta, verde, desenho.a) * desenho.rgb * 1.992, 1.0));
-	EMISSION = pra_linear(COR_BRASA) * (desenho.a * fogo);
+	EMISSION = aceso.rgb * mix(1.0, desenho.a, aceso.w);
 	AO = claro;
 	AO_LIGHT_AFFECT = 0.0;
 }

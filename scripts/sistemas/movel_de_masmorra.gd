@@ -24,6 +24,7 @@ const MOVEIS := {
 	"teia": {"nome": "teia", "altura": 1, "caixa": Vector3.ONE},
 	"cogumelo": {"nome": "cogumelo", "altura": 1, "caixa": Vector3(.9, 1.2, .9)},
 	"casulo": {"nome": "casulo", "caixa": Vector3.ONE},
+	"gelo_do_vao": {"nome": "parede de gelo", "altura": 1, "caixa": Vector3.ONE},
 	"no": {"nome": "fio preso", "altura": 1, "caixa": Vector3(.8, 1.3, .8)},
 	"fio": {"nome": "fio de teia", "caixa": Vector3(.7, 2.4, .7)},
 }
@@ -140,9 +141,15 @@ func texto_acao() -> String:
 			return "" if usado() else "Puxar a alavanca"
 		"arca":
 			return "" if usado() else "Abrir o baú"
+		"braseiro" when masmorra.tema() == "gelada":
+			return "Pegar fogo"
 	return ""
 
 func interagir(quem: Node = null) -> void:
+	if tipo == "braseiro":
+		if masmorra.tema() == "gelada" and quem is Jogador:
+			(quem as Jogador).chama.pegar()
+		return
 	if usado():
 		return
 	if tipo == "alavanca":

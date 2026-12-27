@@ -20,6 +20,7 @@ const JEITO := {
 	"bow": {"segura": Corda.MEIO, "giro": Vector3(0, 78, -24), "tam": 0.56},
 	"shield": {"segura": 0.32, "giro": Vector3(-8, 205, 0), "tam": 0.78},
 	"tocha": {"segura": 0.24, "giro": Vector3(-14, 20, 8), "tam": 0.62},
+	"fogo_de_dragao": {"segura": 0.24, "giro": Vector3(-14, 20, 8), "tam": 0.6},
 	"lampiao": {"segura": 0.5, "giro": Vector3(0, 25, 0), "tam": 0.54, "sobe": 0.22},
 }
 const ERGUIDO := Vector3(0.36, -0.25, -0.72)  # o escudo

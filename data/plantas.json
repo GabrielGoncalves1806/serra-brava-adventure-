@@ -38,8 +38,8 @@
       {"nome": "pata da descida", "tipo": "tesouro", "onde": [26, 4, 15], "desenho": "gelada: pata da descida", "galho": 2}
     ],
     "portas": [
-      {"de": "entrada", "ate": "corredor", "onde": [17, 6, 29], "lado": "oeste"},
-      {"de": "corredor", "ate": "salão", "onde": [-23, 6, -14], "lado": "leste"},
+      {"de": "entrada", "ate": "corredor", "onde": [17, 6, 29], "lado": "oeste", "tapa": "gelo"},
+      {"de": "corredor", "ate": "salão", "onde": [-23, 6, -14], "lado": "leste", "tapa": "gelo"},
       {"de": "salão", "ate": "lago", "onde": [3, 6, -28], "lado": "norte"},
       {"de": "salão", "ate": "costelas", "onde": [10, 6, -19], "lado": "leste", "liga": "chave"},
       {"de": "costelas", "ate": "espelhos", "onde": [28, 4, -4], "lado": "leste"},
@@ -48,7 +48,7 @@
       {"de": "descida", "ate": "antessala", "onde": [-19, 0, 11], "lado": "norte"},
       {"de": "antessala", "ate": "ninho", "onde": [-15, 0, 4], "lado": "leste", "liga": "mestra"},
       {"de": "antessala", "ate": "salão", "onde": [-21, 6, -7], "lado": "norte", "liga": "atalho"},
-      {"de": "salão", "ate": "pata do salão", "onde": [-12, 6, -26], "lado": "norte"},
+      {"de": "salão", "ate": "pata do salão", "onde": [-12, 6, -26], "lado": "norte", "tapa": "gelo"},
       {"de": "descida", "ate": "pata da descida", "onde": [24, 4, 16], "lado": "leste"}
     ],
     "a_vista": [["corredor", "poço"]]

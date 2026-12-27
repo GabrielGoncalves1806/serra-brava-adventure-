@@ -132,7 +132,7 @@ func atualizar() -> void:
 		slots[i].mostrar(jogador.inventario.slots[i], i == jogador.selecionado)
 		if Arco.e_arco(slots[i].item):
 			slots[i].contar(jogador.arco.quantas())
-	segunda.mostrar(jogador.inventario.slots[Inventario.SEGUNDA], false)
+	segunda.mostrar({"id": ChamaViva.ITEM, "n": 1} if jogador.chama.acesa() else jogador.inventario.slots[Inventario.SEGUNDA], false)
 	segunda.visible = jogador.segunda() != &""
 	if jogador.mao() != _mao:
 		_mao = jogador.mao()

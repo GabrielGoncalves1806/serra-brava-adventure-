@@ -18,6 +18,7 @@ const int TABUA = 11;  // daqui pra cima, a camada do desenho tem o número do b
 const int CARVAO = 13;
 const int BRASA = 19;  // e a rocha queimada, 20: o mesmo desenho, sem o fogo
 const vec3 COR_BRASA = vec3(1.0, 0.45, 0.10);
+const vec3 COR_GELO = vec3(0.10, 0.27, 0.38);  // o azul que ele guarda: na luz laranja do fogo ele ficava verde
 const int ABERTO = 64;  // MalhaChunk.ABERTO
 const int MINERIO_CAMADA = 8;  // cobre; estanho e ferro vêm depois
 const vec3 COR_GRAMA = vec3(0.435, 0.620, 0.298);
@@ -86,6 +87,7 @@ void fragment() {
 		aspero = mix(1.0, 0.22, desenho.a);  // a poça
 	} else if (id == GELO) {
 		aspero = 0.35;
+		EMISSION = pra_linear(COR_GELO) * desenho.rgb * 1.992;
 	} else if (id == BRASA) {
 		EMISSION = pra_linear(COR_BRASA) * desenho.a * (1.5 + 0.3 * sin(TIME * 1.7 + lugar.x * 0.6 + lugar.z * 0.8));
 	}

@@ -49,6 +49,7 @@ var golpe := Golpe.new(self)  # o de luta
 var rolamento := Rolamento.new(self)
 var escudo := Escudo.new(self)
 var lampiao := Lampiao.new(self)  # o da cintura
+var chama := ChamaViva.new(self)  # o fogo que se leva de um braseiro da geleira
 var arco := Arco.new(self)
 var _perto := 0.0
 var barco: Barco             # o que ele está remando, ou null
@@ -88,7 +89,7 @@ func mao() -> StringName:
 	return &"" if s == null else s["id"]
 
 func segunda() -> StringName:
-	return inventario.no(Inventario.SEGUNDA)
+	return ChamaViva.ITEM if chama.acesa() else inventario.no(Inventario.SEGUNDA)
 
 func vestido() -> bool:
 	return inventario.no(Inventario.CASACO) == &"casaco"
@@ -136,6 +137,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(dt: float) -> void:
 	if dt <= 0:
 		return
+	if not Jogo.pausado:
+		chama.passar(dt)
 	if dormindo and not Jogo.pausado and Input.is_action_just_pressed("interagir"):
 		Jogo.sono.levantar(self)
 	if dormindo and Jogo.sono.apagou():  # some o botão da cama

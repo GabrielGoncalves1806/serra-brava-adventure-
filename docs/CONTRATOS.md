@@ -296,6 +296,11 @@ Derrubados de fora, pela porta, valem do mesmo jeito. Os inimigos nascem quando 
 Enigma novo = um `MovelDeMasmorra` que chama `SalasVivas.fazer(sala)` quando se resolve, uma linha em `Recheio.DE_LETRA` e outra em `Recheio._novo`. `Trilhos` (`mundo/trilhos.gd`) desenha a linha de uma sala e diz o `caminho` do carrinho; `Vagonete` corre ele e volta sozinho se não parou na placa, e não passa por cima de ninguém; `ChaveDoTrilho` vira o desvio, que nasce sempre pro lado errado; `LanternaApagada` dura `DURA_S`. Sala da entrada com placa fica de grade fechada até a placa afundar (`Recheio.fecha`).
 `tests/test_mina.gd` segura, com o mesmo robô, que resolve por tentativa.
 
+## A geleira por dentro: RecheioDaGeleira, GeloDoVao (`sistemas/`) e ChamaViva (`jogador/chama_viva.gd`, em `Jogador.chama`); `tests/test_fogo_de_dragao.gd` segura
+    ChamaViva: pegar(); apagar(); acesa() -> bool; resta   # o fogo que se leva de um braseiro da geleira, por `DURA_S`
+Enquanto dura, `Jogador.segunda()` devolve `ChamaViva.ITEM`: a chama e a luz aparecem como se fosse um item, em toda visão, e o escudo sai da mão. Na mochila não muda nada: quem quer saber o que está guardado lê `inventario.no(Inventario.SEGUNDA)`.
+- `GeloDoVao`: em toda porta com `tapa: "gelo"`. Derrete quando alguém chega a `PERTO` com o fogo. Fica em `estado.ligadas`, e devolve as células à grade como a `TeiaDoVao`.
+
 ## A árvore oca por dentro: RecheioDaMata, TeiaDoVao, CogumeloDaOrdem, PonteDeCasulo, NoDoFio, FioQueSobe e EntradaDaArvore (`sistemas/`); `tests/test_arvore_oca.gd` segura, com o mesmo robô
 Letras da mata: `T` cogumelo que ilumina, `g` cogumelo do enigma, `j` casulo pendurado (no fundo do buraco), `n` o nó que o prende, na beira de cá, `s` o fio que sobe (um no salão, outro na sala da mestra).
 - `TeiaDoVao`: em toda porta com `tapa: "teia"`. Lâmina em três golpes, tocha de uma vez (e o fogo corre pra teia do lado), o resto em seis. Fica em `estado.ligadas`. **Móvel que tapa um vão divide as células com a grade:** quando ele some, chame `fincar` na `PortaDeMasmorra`, senão a sala não tranca mais.

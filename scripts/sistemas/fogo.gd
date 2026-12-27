@@ -2,7 +2,7 @@ extends Node3D
 class_name Fogo
 # Luz que treme e fumaça. A fogueira tem também chama e faísca.
 
-const ALCANCE := {&"tocha": 11.0, &"lampiao": 15.0, &"lanterna_do_rei": 18.0}  # m, na mão
+const ALCANCE := {&"tocha": 11.0, &"lampiao": 15.0, &"lanterna_do_rei": 18.0, &"fogo_de_dragao": 13.0}  # m, na mão
 const NA_CINTURA := 10.0  # m: mais baixo, e com o corpo na frente
 const DO_REI := 15.0      # m, na cintura
 const MAO := Vector3(0, 1.75, 0)
@@ -119,6 +119,10 @@ func na_mao(id: StringName) -> void:
 	_luz.omni_attenuation = 1.0
 	_forca = FORCA
 	_treme = 0.0 if fria else 1.0
+
+# Quase apagando: vale até o próximo na_mao.
+func fraquejar(quanto: float) -> void:
+	_forca *= quanto
 
 # A do lampião pendurado, com as mãos ocupadas ou vazias. `balanco`: Cinto.balanco().
 func na_cintura(balanco: Vector2, qual := &"lampiao") -> void:

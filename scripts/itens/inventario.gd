@@ -30,7 +30,7 @@ static func limite(i: int, id: StringName) -> int:
 		return int(id in Lampiao.DA_CINTURA)
 	if i == ARMADURA:
 		return int(_e(id, "armor"))
-	if i == SEGUNDA and not Dados.item(id).has("light") and not _e(id, "shield"):  # tocha, lampião ou escudo
+	if i == SEGUNDA and (id == ChamaViva.ITEM or not Dados.item(id).has("light") and not _e(id, "shield")):  # tocha, lampião ou escudo; o fogo da geleira não se guarda
 		return 0
 	return pilha(id)
 
