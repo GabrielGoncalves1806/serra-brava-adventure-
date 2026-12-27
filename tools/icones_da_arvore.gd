@@ -24,6 +24,8 @@ func _ready() -> void:
 	await _gravar("ui_arvore", Copa.arvore(true), DE_LADO)
 	await _gravar("ui_rainha", _pele("aranha_rainha"), Vector3(0.55, 0.42, 1.0))
 	await _gravar("ui_fechos", Ferragem.de_fechos(3), Vector3(0.25, 0.1, 1.0))
+	await _gravar("ui_gelada", Modelos.malha("boca_da_geleira"), Vector3(0.45, 0.3, 1.0))
+	await _gravar("ui_dragao", _dragao(), Vector3(0.85, 0.2, 1.0))
 	print("Ícones da árvore gravados")
 	get_tree().quit()
 
@@ -62,6 +64,25 @@ func _golem() -> ArrayMesh:
 			junta.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 			junta.surface_set_material(junta.get_surface_count() - 1, malha.surface_get_material(s))
 	return junta
+
+# A cabeça dele, tirada da pele inteira: as faces que são dos ossos dela.
+func _dragao() -> ArrayMesh:
+	var pele := Esqueleto._pronto("dragao")
+	var da_cabeca := range(pele["nomes"].size()).filter(func(k: int) -> bool: return ["cabeca", "mandibula", "olho", "palpebra", "orelha"].any((pele["nomes"][k] as String).begins_with))
+	var a: Array = pele["malha"].surface_get_arrays(0)
+	var de: PackedFloat32Array = a[Mesh.ARRAY_CUSTOM0]
+	var faces := PackedInt32Array()
+	var todas: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	for t in range(0, todas.size(), 3):
+		if range(3).all(func(k: int) -> bool: return floori(de[todas[t + k] * 4]) in da_cabeca):
+			faces.append_array(todas.slice(t, t + 3))
+	a[Mesh.ARRAY_INDEX] = faces
+	a[Mesh.ARRAY_CUSTOM0] = null
+	a[Mesh.ARRAY_TEX_UV] = null
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	m.surface_set_material(0, Malha.material())
+	return m
 
 func _farol() -> ArrayMesh:
 	var m := Malha.new()

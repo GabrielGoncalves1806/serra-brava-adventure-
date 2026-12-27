@@ -148,6 +148,15 @@ static func de_motor(onde: Vector3) -> Fogo:
 	(f.get_child(0) as CPUParticles3D).preprocess = 0.0
 	return f
 
+# A da boca da geleira: a mesma coluna da fumaça de longe, branca.
+static func de_vapor() -> Fogo:
+	var f := Fogo.new()
+	f.fumaca_de_longe()
+	var p: CPUParticles3D = f.get_child(0)
+	p.position = Vector3.ZERO
+	p.color_ramp.colors = PackedColorArray([Color(0.93, 0.96, 1.0, 0.0), Color(0.93, 0.96, 1.0, 0.5), Color(0.96, 0.98, 1.0, 0.32), Color(1, 1, 1, 0)])
+	return f
+
 func soltar_fumaca(sim: bool) -> void:
 	(get_child(0) as CPUParticles3D).emitting = sim
 

@@ -84,7 +84,8 @@
   },
   "gelada": {
     "nome": "Geleira do dragão",
-    "fora_do_jogo": true,
+    "nasce": {"ilha": "grande", "alvo": "pico", "raio": 110, "bioma": "serra", "degraus": [0, 32], "basta": -70},
+    "frio": true,
     "tema": "gelada",
     "planta": "gelada",
     "trancam": ["luta", "chefe", "centro"],

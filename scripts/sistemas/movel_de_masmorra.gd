@@ -17,6 +17,7 @@ const MOVEIS := {
 	"placa": {"nome": "placa", "caixa": Vector3(.1, .1, .1)},
 	"painel": {"nome": "painel de pedra", "altura": 3, "caixa": Vector3(1, 2.7, 1)},
 	"tralha": {"nome": "tralha de mina", "altura": 1, "caixa": Vector3(.9, .9, .9)},
+	"boca": {"nome": "boca da geleira", "altura": 1, "caixa": Vector3(9, 9, 9)},
 	"torre": {"nome": "torre da mina", "altura": 1, "caixa": Vector3(6, 8, 6)},
 	"coluna_de_gelo": {"nome": "coluna de gelo", "altura": 5, "caixa": Vector3(2, 5, 2)},
 	"porta": {"nome": "porta", "altura": 1, "caixa": Vector3.ONE},
