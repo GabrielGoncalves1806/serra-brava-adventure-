@@ -56,6 +56,9 @@ func test_todos_ficam_dourados_e_so_na_cor() -> bool:
 		if ouro is Golem:
 			(ouro as Golem).sono = Golem.Sono.DE_PE
 			(comum as Golem).sono = Golem.Sono.DE_PE
+		if ouro is Mimico:
+			(ouro as Mimico).fechado = false
+			(comum as Mimico).fechado = false
 		ouro.dourar()
 		var depois := _peles(ouro)
 		var trocou := 0

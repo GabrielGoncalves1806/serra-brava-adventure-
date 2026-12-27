@@ -128,6 +128,19 @@ func test_perdeu_a_pessoa_volta_pro_canto_e_fecha() -> bool:
 	_limpar()
 	return _deu(certo)
 
+# Dourado, fechado ele continua sendo um baú qualquer: só brilha depois que abre.
+func test_fingindo_nao_brilha() -> bool:
+	var m := _montar(9.0)
+	m.dourar()
+	var certo := [m.dourado != null, not m.dourado.visible]
+	m.dourado._process(DT)
+	certo.append(not m.dourado.visible)
+	m.acordar(j)
+	m.dourado._process(DT)
+	certo.append(m.dourado.visible)
+	_limpar()
+	return _deu(certo)
+
 # Toda ilha tem algum, nunca em sala de goblin, de golem ou de morcego, e sempre nos mesmos lugares; e nasce de costas pra uma parede.
 func test_onde_ficam() -> bool:
 	var certo := []
