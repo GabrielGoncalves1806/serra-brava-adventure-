@@ -46,6 +46,10 @@ const MATERIAL := {
 	"gerador": "metal", "bomba": "metal", "esteira": "metal",
 	"veio_cobre": "metal", "veio_estanho": "metal", "veio_ferro": "metal", "veio_carvao": "pedra",
 	"tocha": "madeira", "escada_corda": "madeira", "lampiao": "metal", "pote_vagalume": "metal", "pote_borboleta": "metal", "cristal_luz": "metal",
+	"trofeu_ogro": "madeira", "trofeu_rei_da_mina": "madeira", "trofeu_aranha_rainha": "madeira", "trofeu_dragao": "madeira", "trofeu_coelho": "madeira", "trofeu_cervo": "madeira",
+	"trofeu_javali": "madeira", "trofeu_lobo": "madeira", "trofeu_goblin": "madeira", "trofeu_golem": "madeira", "trofeu_aranha": "madeira", "trofeu_sapo": "madeira",
+	"trofeu_morcego": "madeira", "trofeu_slime_rei": "madeira", "trofeu_raposa": "madeira", "trofeu_cabra": "madeira", "trofeu_mimico": "madeira", "trofeu_slime": "madeira",
+	"peixe_lua": "madeira", "peixe_dourado": "madeira", "peixe_pirarucu": "madeira", "peixe_lanterna": "madeira",
 	"veio_cobre_pobre": "metal", "veio_cobre_rico": "metal", "veio_estanho_pobre": "metal", "veio_estanho_rico": "metal", "veio_ferro_pobre": "metal", "veio_ferro_rico": "metal",
 	"coelho": "bicho", "cervo": "bicho", "javali": "bicho", "lobo": "bicho", "ogro": "bicho", "goblin": "bicho", "aranha": "bicho", "sapo": "bicho", "slime": "bicho", "mimico": "bicho", "raposa": "bicho", "cabra": "bicho", "slime_rei": "bicho", "cavaleiro": "bicho", "trampolim": "madeira", "morcego": "bicho", "golem": "pedra", "rei_da_mina": "bicho", "dragao": "bicho", "aranha_rainha": "bicho",
 }
