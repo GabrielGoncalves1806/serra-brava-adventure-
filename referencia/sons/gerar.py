@@ -1072,6 +1072,27 @@ def canion(v):
     return x
 
 
+def outono(v):
+    """Vento manso na copa, em ondas compridas; folha seca que corre no chão; e um passarinho longe, três vezes."""
+    s = 20
+    t = tempo(s)
+    onda = lambda n, fase: np.maximum(0, .5 + .5 * np.sin(2 * np.pi * n * t / s + fase)) ** 1.8
+    x = ruido(s, 160, 900) * (.10 + .20 * onda(2, 0) + .10 * onda(3, 2.0)) + ruido(s, 1800, 6200) * (.05 + .20 * onda(2, -.5) + .10 * onda(5, 1.1))
+    for em in np.sort(sorte.uniform(0, s, 9)):  # um punhado de folha que o vento arrasta
+        por(x, graos(1.1, int(sorte.integers(9, 18)), 2600, 7600, .006) * np.hanning(int(1.1 * TAXA)), em, sorte.uniform(.10, .20), True)
+    for em, f in [(3.1, 2350), (9.4, 2050), (15.8, 2500)]:
+        for k, (alto, dura) in enumerate([(1.0, .13), (1.16, .10), (.88, .22)]):
+            canto = desliza(dura, [(0, f * alto), (dura * .4, f * alto * 1.05), (dura, f * alto * .94)], (1, .12)) * np.hanning(int(dura * TAXA))
+            por(x, canto, em + k * .19, .045, True)
+    return x
+
+
+def passo_folha(v):
+    """Pé em folha seca: um amasso macio e uma porção de estalinhos."""
+    s = .24
+    return .55 * ruido(s, 700 + 150 * v, 4200) * np.hanning(int(s * TAXA)) ** .8 * cai(s, .06) + .9 * graos(s, 24, 2200, 8000, .005)
+
+
 def range_corda(v):
     """Corda velha esticando e a tábua batendo de leve."""
     s = .42
@@ -1087,7 +1108,7 @@ def passo_areia(v):
     return ruido(s, 500 + 120 * v, 3000) * np.hanning(int(s * TAXA)) ** .7 * cai(s, .07) + .5 * graos(s, 14, 1800, 6500, .004)
 
 
-EFEITOS = {cavaleiro: 2, cavaleiro_chama: 1, cavaleiro_ergue: 1, cavaleiro_ombro: 1, cavaleiro_rende: 1, joga_linha: 2, boia_cai: 2, belisca: 3, fisga: 1, peixe_sai: 2, mimico: 2, mimico_abre: 1, mimico_fecha: 1, mimico_range: 1, raposa: 2, berra: 2, cabra: 2, cabra_raspa: 1, slime_rei: 2, slime_rei_ronca: 1, slime_rei_aperta: 1, slime_rei_urra: 1, slime_rei_cai: 1, trampolim: 1, slime: 2, ploft: 2, borbulha: 2, gosma_aperta: 1, range_corda: 3, passo_areia: 3, golem: 2, raspa: 2, ressona: 2, pedra_acorda: 1, morcego: 2, guincha: 2, asas: 2, mola: 1, aranha: 2, chia: 2, farfalha: 2, coaxa: 2, incha: 1, estala: 1, sapo: 2, estica: 1, solta_corda: 2, crava: 2, racha: 2, resvala: 2, segura_madeira: 2, segura_ferro: 2, apara: 1, abre_guarda: 1, goblin: 2, risada: 2, atica: 2, pavor: 1, ogro: 2, resmunga: 2, ergue: 1, gira: 1, dispara: 1, urro: 1, porretada: 1, passo_ogro: 2, ronco: 1,
+EFEITOS = {cavaleiro: 2, cavaleiro_chama: 1, cavaleiro_ergue: 1, cavaleiro_ombro: 1, cavaleiro_rende: 1, joga_linha: 2, boia_cai: 2, belisca: 3, fisga: 1, peixe_sai: 2, mimico: 2, mimico_abre: 1, mimico_fecha: 1, mimico_range: 1, raposa: 2, berra: 2, cabra: 2, cabra_raspa: 1, slime_rei: 2, slime_rei_ronca: 1, slime_rei_aperta: 1, slime_rei_urra: 1, slime_rei_cai: 1, trampolim: 1, slime: 2, ploft: 2, borbulha: 2, gosma_aperta: 1, range_corda: 3, passo_areia: 3, passo_folha: 3, golem: 2, raspa: 2, ressona: 2, pedra_acorda: 1, morcego: 2, guincha: 2, asas: 2, mola: 1, aranha: 2, chia: 2, farfalha: 2, coaxa: 2, incha: 1, estala: 1, sapo: 2, estica: 1, solta_corda: 2, crava: 2, racha: 2, resvala: 2, segura_madeira: 2, segura_ferro: 2, apara: 1, abre_guarda: 1, goblin: 2, risada: 2, atica: 2, pavor: 1, ogro: 2, resmunga: 2, ergue: 1, gira: 1, dispara: 1, urro: 1, porretada: 1, passo_ogro: 2, ronco: 1,
     passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2, golpe_folha: 2, vento: 3, lamina: 2, rolar: 2,
     quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, quebra_folha: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, rosna: 2, ameaca: 2, ronca: 1, bufa: 2, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
     pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1,
@@ -1096,7 +1117,7 @@ EFEITOS = {cavaleiro: 2, cavaleiro_chama: 1, cavaleiro_ergue: 1, cavaleiro_ombro
     vagonete: 1, batida_de_ferro: 1, acende_lanterna: 1, apaga_lanterna: 1, rei_ri: 1, rei_da_mina: 2, rei_apita: 1, pavio: 1, estouro: 1,
     dragao: 2, dragao_rosna: 1, dragao_puxa: 1, dragao_fogo: 1, dragao_ruge: 1, dragao_asas: 1, gelo_racha: 1, gelo_cai: 1, vento_chega: 1,
     aranha_rainha: 2, rainha_chia: 1, rainha_cospe: 1, rainha_cai: 1, rainha_passo: 1, rainha_morre: 1, teia_arrebenta: 1, teia_gruda: 1}
-LACOS = [fogo, agua, noite, roda, serra, motor, caverna, canion]
+LACOS = [fogo, agua, noite, roda, serra, motor, caverna, canion, outono]
 
 
 def gravar(x, destino, qualidade="4"):

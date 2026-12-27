@@ -4,7 +4,7 @@ class_name Sons
 
 # quantas variações, volume (dB), quanto o tom varia, até onde se ouve (m)
 const LISTA := {
-	"passo_grama": [3, -8, 0.12, 20], "passo_pedra": [3, -9, 0.10, 20], "passo_agua": [3, -6, 0.12, 20], "passo_areia": [3, -9, 0.12, 20], "range_corda": [3, -10, 0.10, 18],
+	"passo_grama": [3, -8, 0.12, 20], "passo_pedra": [3, -9, 0.10, 20], "passo_agua": [3, -6, 0.12, 20], "passo_areia": [3, -9, 0.12, 20], "passo_folha": [3, -10, 0.14, 20], "range_corda": [3, -10, 0.10, 18],
 	"golpe_madeira": [3, 0, 0.07, 40], "golpe_pedra": [3, -2, 0.07, 40], "golpe_metal": [2, -2, 0.06, 40],
 	"golpe_terra": [2, -1, 0.09, 30], "golpe_folha": [2, -2, 0.09, 30], "racha": [2, -3, 0.06, 35], "resvala": [2, -4, 0.06, 35], "golpe_bicho": [2, -1, 0.09, 30],
 	"quebra_madeira": [1, 2, 0.08, 45], "quebra_pedra": [1, 1, 0.08, 45], "quebra_terra": [1, -1, 0.10, 30], "quebra_folha": [1, 0, 0.09, 30],
@@ -64,6 +64,7 @@ const NOITE_DB := -13.0
 const CAVERNA_DB := -7.0
 const CANION_DB := -15.0  # em cima da mesa; lá embaixo, entre os paredões, o vento assobia mais
 const NO_FUNDO_DB := -9.0
+const OUTONO_DB := -17.0  # vento manso na copa e folha seca
 const MUDO := -70.0
 
 static var _vivo: Sons
@@ -77,6 +78,7 @@ var _agua := laco("agua", MUDO, MARGEM * 2.0)
 var _noite := AudioStreamPlayer.new()
 var _caverna := AudioStreamPlayer.new()
 var _canion := AudioStreamPlayer.new()
+var _outono := AudioStreamPlayer.new()
 var _fundo := 0.0  # metros de rocha acima de quem ouve
 var _tem_agua := false
 var _procura_em := 0.0
@@ -102,7 +104,7 @@ func _ready() -> void:
 		_planas[i].bus = &"Efeitos"
 		_planas[i].process_mode = Node.PROCESS_MODE_ALWAYS
 		add_child(_planas[i])
-	for par: Array in [[_noite, "noite"], [_caverna, "caverna"], [_canion, "canion"]]:
+	for par: Array in [[_noite, "noite"], [_caverna, "caverna"], [_canion, "canion"], [_outono, "outono"]]:
 		par[0].stream = _continuo(par[1])
 		par[0].bus = &"Efeitos"
 		par[0].volume_db = MUDO
@@ -204,6 +206,7 @@ func _process(dt: float) -> void:
 	_continuar(_noite, NOITE_DB if Relogio.e_noite() and _fundo < 3.0 else MUDO, dt * (12.0 if _fundo < 3.0 else 40.0))
 	var sopra := Ilhas.ar(j.corpo.position) == Terreno.Bioma.CANION and _fundo < 3.0
 	_continuar(_canion, (NO_FUNDO_DB if j.corpo.position.y < Mundo.NIVEL_AGUA + 7.0 else CANION_DB) if sopra else MUDO, dt * 14.0)
+	_continuar(_outono, OUTONO_DB if Ilhas.ar(j.corpo.position) == Terreno.Bioma.OUTONO and _fundo < 3.0 else MUDO, dt * 14.0)
 	_continuar(_caverna, CAVERNA_DB if _fundo > 4.0 else MUDO, dt * 30.0)
 
 func _continuar(p: AudioStreamPlayer, volume: float, passo: float) -> void:
@@ -235,6 +238,8 @@ func _som_do_pe(j: Jogador) -> void:
 	var chao := "pedra" if Formas.de_obra(Jogo.mundo.bloco(pe)) or Jogo.mundo.bloco(pe + Vector3i.DOWN) in [Mundo.Bloco.PEDRA, Mundo.Bloco.TABUA, Mundo.Bloco.LISA, Mundo.Bloco.TRONCO, Mundo.Bloco.TIJOLO, Mundo.Bloco.BARRO, Mundo.Bloco.GELO, Mundo.Bloco.BRASA, Mundo.Bloco.QUEIMADA] or Jogo.mundo.ocupados.get(pe + Vector3i.DOWN) is Peca else "grama"
 	if Jogo.mundo.bloco(pe + Vector3i.DOWN) == Mundo.Bloco.AREIA and Jogo.mundo.bloco(pe) == Mundo.Bloco.AR:
 		chao = "areia"
+	elif chao == "grama" and Jogo.mundo.bioma(j.corpo.position) == Terreno.Bioma.OUTONO:
+		chao = "folha"
 	tocar("passo_" + ("agua" if Jogo.mundo.bloco(pe) == Mundo.Bloco.AGUA else chao), j.corpo.position)
 
 # O barulho da água vem do pedaço de rio, mar ou corrente mais perto. O rio não se ouve de dentro da terra; a corrente, sim.
