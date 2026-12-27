@@ -16,6 +16,7 @@ var estado: EstadoDaMasmorra
 var vivas: SalasVivas       # o que tem dentro; null enquanto a ilha dela não chega
 var _mundo: Mundo
 var _miolos: Array[AABB] = []
+var _furo := 0             # 0 = falta olhar, 1 = inteira, 2 = furada: ver furada
 var _faixas: Array = []     # na planta livre, o ar de cada sala em caixas: ver ChaoDaSala
 
 func montar(mundo: Mundo, da: Planta, lugar: Dictionary) -> void:
@@ -90,7 +91,14 @@ func assentar(pronta: Array[Dictionary] = []) -> void:
 		pecas = feita["pecas"]
 	vivas = SalasVivas.new()
 	vivas.montar(self, _mundo)
+	if not Eventos.bloco_mudou.is_connected(_ao_mudar):
+		Eventos.bloco_mudou.connect(_ao_mudar)
+		_mundo.recarregado.connect(func() -> void: _furo = 0)
 	add_child(vivas)
+
+func _ao_mudar(p: Vector3i) -> void:
+	if dela(p):
+		_furo = 0 if _mundo.solido(p) else 2   # tapou de volta: olha tudo de novo
 
 # Lá em cima ela não tapa nada: a casca só existe embaixo do chão, e a escada sai a céu aberto.
 static func _na_saida(blocos: Dictionary, terra: Object) -> void:
@@ -180,6 +188,21 @@ func em_volta(p: Vector3) -> Array:
 		if Lote.no_mundo(Alvenaria.vao(v), canto, giro).grow(0.05).has_point(p):
 			return [v.de, v.ate]
 	return [Planta.ENTRADA] if dela(Vector3i(p.floor())) else []
+
+# Este ponto está nas salas de baixo, ou no vão entre duas delas? No tronco não: de lá, até do fundo, se vê pela porta a copa da árvore vizinha.
+func no_fundo(p: Vector3) -> bool:
+	var salas := em_volta(p)
+	return not salas.is_empty() and not salas.has(Planta.ENTRADA)
+
+# Alguém já abriu buraco nela? Antes da vitória não dá: a pedra é selada.
+func furada() -> bool:
+	if estado.vitorias > 0 and _furo == 0:
+		_furo = 1
+		for i: int in _mundo.diferencas:
+			if _mundo.diferencas[i] == Mundo.Bloco.AR and dela(Mundo.lugar(i)):
+				_furo = 2
+				break
+	return estado.vitorias > 0 and _furo == 2
 
 func miolo(sala: int) -> AABB:
 	return _miolos[sala]

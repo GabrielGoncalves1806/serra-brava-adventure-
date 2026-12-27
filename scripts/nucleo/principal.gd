@@ -29,6 +29,7 @@ var _ambiente: Environment
 var _ceu := ShaderMaterial.new()
 var _clima := Clima.new()
 var _vista := INF  # a neblina fecha no máximo aqui
+var _no_fundo := false  # ver _esconder_a_mata
 var _opengl := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 
 func _ready() -> void:
@@ -244,7 +245,16 @@ func _luz() -> void:
 	no.environment = _ambiente
 	add_child(no)
 
+# Lá no fundo da árvore, a mata, o mato e o horizonte não se veem: ver Masmorras.no_fundo.
+func _esconder_a_mata() -> void:
+	var fundo := Jogo.masmorras.no_fundo()
+	if fundo != _no_fundo:
+		_no_fundo = fundo
+		for no: Node3D in [objetos, relva, ao_longe]:
+			no.visible = not fundo
+
 func _process(_dt: float) -> void:
+	_esconder_a_mata()
 	var dia: float = Dados.const_("dia_segundos")
 	var f := fmod(Jogo.tempo, dia) / dia  # 0 = manhã, 0.65 = anoitece, 1 = manhã de novo
 	var claro := 1.0 - smoothstep(0.60, 0.68, f) + smoothstep(0.94, 0.99, f)

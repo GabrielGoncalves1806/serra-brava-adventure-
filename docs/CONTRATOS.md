@@ -334,6 +334,8 @@ A sorte do raro sai da ilha e do número da vitória: salvar e abrir não muda. 
     static func PlantaNaTela.de(quem: Jogador) -> Masmorra   # a dungeon em que a pessoa está, contando os vãos e a escada; null = lá fora
 Dentro dela, o `Minimapa` troca a folha pela planta: as salas em `estado.vistas`, com porta, grade, chave à vista, baú por abrir, chefe e altar pronto. As chaves ficam do lado da vida, e somem na rua.
 Na visão de cima, dentro dela, `Masmorras.teto_de_cima()` diz de que altura pra cima a pedra some da tela: a `VisaoMundo` corta tudo (e não só a obra) em volta, `Mundo.corte` deixa a câmera e a mira passarem, e a câmera sobe até `CAMERA_ATE`. O mundo não muda. `tests/test_dungeon_de_cima.gd` segura.
+
+`Masmorras.no_fundo()` = todo mundo está nas salas de baixo de uma dungeon `caracol` inteira: a `Principal` esconde `objetos`, `relva` e o horizonte, que têm rocha no meio. O chão de cima nunca se esconde, porque o teto das salas é da mesma malha e segura a sombra do sol. `Masmorra.furada()` = depois da vitória, alguém abriu buraco na casca: aí se desenha tudo.
 Quem desmaia dentro de uma dungeon acorda na sala da entrada (`Masmorras.onde_acordar`), e não na cama.
 
 ## MalhaChunk (`mundo/malha_chunk.gd`)

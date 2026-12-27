@@ -56,7 +56,7 @@ static func _soltar(vivas: SalasVivas, m: Node3D) -> void:
 	vivas._mundo.sombrear(m, m.position + Vector3.UP * 0.5)
 
 # O forro da sala k.
-static func forrar(vivas: SalasVivas, k: int) -> void:
+static func forrar(vivas: SalasVivas, k: int) -> ForroDaSala:
 	var d := vivas.masmorra
 	var celulas := {}
 	for f: AABB in d.faixas(k):
@@ -77,3 +77,4 @@ static func forrar(vivas: SalasVivas, k: int) -> void:
 	m.position = canto
 	_soltar(vivas, m)
 	m.forrar(celulas, vaos, alto)
+	return m

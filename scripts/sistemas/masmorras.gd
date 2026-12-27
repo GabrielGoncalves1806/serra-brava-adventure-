@@ -123,6 +123,14 @@ func teto_de_cima() -> float:
 			return y
 	return INF
 
+# Todo mundo nas salas de baixo de uma árvore ainda inteira? A mata, o mato e o horizonte têm rocha no meio, e não se desenham: eram mais da metade do quadro.
+# O chão de cima fica: o teto das salas é do mesmo desenho, e é ele que não deixa o sol entrar.
+func no_fundo() -> bool:
+	var j := Jogo.jogador
+	return j != null and j.camera_rig != null and lista.any(func(m: Masmorra) -> bool:
+		return m.vivas != null and m.planta.caracol and Jogo.pessoas.all(func(p: Pessoa) -> bool: return is_instance_valid(p) and m.no_fundo(p.corpo.position + Vector3.UP * 0.5)) \
+				and m.sala_em(j.camera_rig.camera.global_position) != Planta.ENTRADA and not m.furada())
+
 # A ilha dela já foi levantada?
 func _tem_terra(m: Masmorra) -> bool:
 	var id: String = Ilhas.em(Vector3(m.canto)).get("id", "")
