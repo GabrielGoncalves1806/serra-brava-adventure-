@@ -208,3 +208,11 @@ Pode mexer: `scripts/mundo/mapa_da_luz.gd`, `tests/test_mapa_da_luz.gd.uid`, `do
 Fazer: cada lugar do mapa sabe de que pedaço é. Quem sai só apaga o que ainda é dele; quem foi e voltou antes de soltar recupera o seu; cavar num pedaço que já não manda ali não suja o do outro.
 Pronto quando: os testes passam, e nenhum dos 19 pontos deixa pedaço errado.
 Não fazer: aumentar o mapa, ou montar e soltar noutra ordem (J25, J27).
+
+## O19 A linha de pesca prende na boca
+Achado filmando o trailer: no peixe-lua a linha vinha amarrada na nadadeira de baixo. Era com os 12 peixes e os 3 lixos: a origem dos modelos fica embaixo da barriga, e a linha prendia nela.
+Teste: `tests/test_linha_de_pesca.gd`
+Pode mexer: `scripts/jogador/linha_de_pesca.gd`
+Fazer: voltando, a linha prende no focinho do peixe, tirado do próprio modelo; no peixe-lanterna, na boca, e não na luz; no lixo, no alto: cano da bota, cabeça do patinho, rolha da garrafa.
+Pronto quando: o teste passa com os quinze nas duas visões, e na foto a linha encosta neles.
+Não fazer: mexer nos modelos.

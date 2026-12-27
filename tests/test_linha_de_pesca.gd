@@ -114,3 +114,30 @@ func test_a_vara_verga_sem_se_desmanchar() -> bool:
 		antes = caixa.end.x
 	certo.append(antes > 0.35)
 	return _certo(certo, antes)
+
+# O19: voltando, a linha prende no focinho do peixe, e no alto do lixo, e não embaixo da barriga. Nas duas visões, com todos.
+func test_a_linha_prende_na_boca() -> bool:
+	var certo := []
+	var medidas := []
+	for modo: CameraRig.Modo in [CameraRig.Modo.PRIMEIRA, CameraRig.Modo.TERCEIRA]:
+		_abrir(modo)
+		for id: StringName in Peixes.PEIXES.keys() + Peixes.DIZ.keys():
+			_apertar()
+			_ate(Pesca.Fase.FISGOU)
+			j.pesca.presa = id
+			_apertar()
+			_andar(0.25)
+			var l := j.pesca._linha
+			var caixa := l.peixe.mesh.get_aabb()
+			var fim := (l.traco[-1] - l.peixe.position) * l.peixe.basis / l.peixe.scale.x / l.peixe.scale.x  # no espaço do modelo
+			var u := (fim - caixa.position) / caixa.size
+			var na_boca := u.x > 0.8 and u.x <= 1.01 and u.y > 0.2 and u.y < 0.75 and absf(u.z - 0.5) < 0.15
+			if not Peixes.PEIXES.has(id):
+				na_boca = u.y > 0.9 and u.y <= 1.01
+			certo.append(l.peixe.visible and na_boca)
+			if not certo[-1]:
+				medidas.append([id, u.snappedf(0.01)])
+			_andar(2.0)
+		_fechar()
+	return _certo(certo, medidas)
+
