@@ -14,10 +14,10 @@ r = Pele("aranha_rainha", 5)
 # ---------- ossos
 PEITO = V(0, 1.34, .10)
 r.osso("peito", None, PEITO)
-r.osso("bunda", "peito", (0, 1.37, -.42)); r.osso("folego", "bunda", (0, 1.62, -1.35)); r.osso("rabicho", "bunda", (0, 1.60, -1.95))
+r.osso("bunda", "peito", (0, 1.37, -.42)); r.osso("folego", "bunda", (0, 1.69, -1.46)); r.osso("rabicho", "bunda", (0, 1.67, -2.14))
 r.osso("cabeca", "peito", (0, 1.40, .66)); CAB = r.casa("cabeca")
 LADOS = (("_e", 1), ("_d", -1))
-PARES = [(52, .74, 1.10), (18, .46, .98), (-20, .14, .94), (-54, -.18, 1.12)]   # graus, onde nasce (z), quanto é comprida
+PARES = [(52, .74, 1.10), (18, .46, .98), (-20, .14, .94), (-47, -.20, 1.14)]   # graus, onde nasce (z), quanto é comprida
 COXA, JOELHO, TORNOZELO, PE = (.40, 1.27), (1.28, 2.16), (2.10, .80), (2.44, 0.0)   # (longe do meio do corpo, altura)
 def da_perna(par, k, p):  # um ponto da perna, dela pro mundo
     g, z, t = PARES[par]; g = math.radians(g); return V(k * (.40 + (p[0] - .40) * t * math.cos(g)), p[1], z + (p[0] - .40) * t * math.sin(g))
@@ -53,9 +53,10 @@ r.tampa(A[-1], {"cabeca": 1.0}, V(0, 1.375, 1.385), {"cabeca": 1.0}, ESCURO, M[-
 
 # a barriga
 B = [(1.37, -.40, .14, .13, .13), (1.42, -.52, .36, .36, .28), (1.50, -.72, .64, .63, .48), (1.60, -1.02, .87, .85, .65), (1.665, -1.36, .98, .94, .74), (1.67, -1.70, .97, .90, .75), (1.62, -2.02, .84, .77, .69), (1.54, -2.30, .62, .55, .53), (1.45, -2.52, .37, .33, .34), (1.39, -2.66, .17, .15, .16)]
+GORDA = 1.17; B = [(y + (GORDA - 1) * .42, z if k < 2 else -.52 + (z + .52) * 1.13, w * (GORDA if k > 1 else 1), u * (GORDA if k > 1 else 1), d * (GORDA if k > 1 else 1)) if k else (y, z, w, u, d) for k, (y, z, w, u, d) in enumerate(B)]
 N_B = 16; B = curva(B, 2)[:-1]; ULTIMO = len(B) - 1
 def do_lado(k): return min(k, N_B - 1 - k)                       # 0 = as duas faces do alto das costas, 7 = as duas do meio da barriga
-DIVISAS = {3: 4, 6: 4, 9: 3, 12: 2}; PINTAS = ((5, 5), (8, 5), (11, 4))
+DIVISAS = {3: 4, 6: 5, 9: 5, 12: 4, 14: 3, 16: 2}; PINTAS = ((5, 6), (8, 6), (11, 6), (13, 5))
 def ampulheta(i, k): return do_lado(k) == 7 and 4 <= i < 10
 def cintura(i): return .13 + .52 * abs(i - 7) / 3                # a marca é larga nas pontas e fina no meio: quem faz isso é o lugar dos pontos
 def giro(i, k):
@@ -69,14 +70,14 @@ def cor_da_barriga(i, k, m):
     if (i, l) in PINTAS: return lerp(MEIA, MEIA_E, .25)
     c = lerp(PELO, ESCURO, float(macio((l - 1.5) / 4.5))); return lerp(c, FUNDO, .5) if l > 5 else lerp(c, PELO_E, .5 * i / ULTIMO)
 def peso_da_barriga(p):
-    s = -p[2]; w = mistura("bunda", "rabicho", macio((s - 1.55) / .75)); f = .8 * float(macio((s - .5) / .7) * macio((2.45 - s) / .7)); w = {o: q * (1 - f) for o, q in w.items()}; w["folego"] = w.get("folego", 0) + f; return {o: q for o, q in w.items() if q > .001}
+    s = .52 + (-p[2] - .52) / 1.13; w = mistura("bunda", "rabicho", macio((s - 1.55) / .75)); f = .8 * float(macio((s - .5) / .7) * macio((2.45 - s) / .7)); w = {o: q * (1 - f) for o, q in w.items()}; w["folego"] = w.get("folego", 0) + f; return {o: q for o, q in w.items() if q > .001}
 AB, MB = [], []
 for i, (y, z, w, u, d) in enumerate(B):  # em cima os anéis fazem um V: as divisas claras acompanham as faces
     g = [giro(i, k) for k in range(N_B)]; v = .34 * math.sin(math.pi * min(1, i / ULTIMO * 1.05))
     AB.append(np.array([V(math.cos(a) * w, y + (u if math.sin(a) > 0 else d) * math.sin(a), z + v * (1 - max(math.sin(a), 0)) * max(0, math.sin(a) + .35) - v * .12) for a in g])); MB.append(V(0, y, z))
 r.rede(AB, [[peso_da_barriga(p) for p in a] for a in AB], MB, cor_da_barriga, lambda i, k: (0, .5) if ampulheta(i, k) else (0, 0), .06)
-r.tampa(AB[-1], {"rabicho": 1.0}, V(0, 1.38, -2.72), {"rabicho": 1.0}, ESCURO, MB[-2])
-for x, y, c in ((.075, 1.41, .17), (-.075, 1.41, .17), (0, 1.31, .13)): r.tubo([V(x, y, -2.60), V(x * 1.25, y - .02, -2.74)], [.06, .045], {"rabicho": 1.0}, CREME_E, 5, bico=V(x * 1.4, y - .03, -2.72 - c))   # por onde sai o fio
+r.tampa(AB[-1], {"rabicho": 1.0}, V(0, 1.45, -3.0), {"rabicho": 1.0}, ESCURO, MB[-2])
+for x, y, c in ((.075, 1.48, .17), (-.075, 1.48, .17), (0, 1.38, .13)): r.tubo([V(x, y, -2.87), V(x * 1.25, y - .02, -3.02)], [.06, .045], {"rabicho": 1.0}, CREME_E, 5, bico=V(x * 1.4, y - .03, -3.0 - c))   # por onde sai o fio
 
 # ---------- pelo: a gola de rainha, em volta do pescoço, feita de três voltas e meia de tufo
 for fila, (z, n, comp, abre, w, u) in enumerate(((.60, 17, .34, 1.25, .46, .33), (.50, 19, .44, 1.05, .52, .37), (.36, 17, .50, .80, .59, .42), (.20, 15, .46, .55, .645, .455))):
@@ -87,8 +88,8 @@ for fila, (z, n, comp, abre, w, u) in enumerate(((.60, 17, .34, 1.25, .46, .33),
 # ---------- cabeça
 c1 = {"cabeca": 1.0}; cab = lambda x, y, z: CAB + V(x, y, z)
 # a coroa: cinco pontas de âmbar saindo de tufos claros
-for x, z, alto, abre in ((0, .33, .44, 0), (.17, .30, .36, .30), (-.17, .30, .36, -.30), (.31, .20, .25, .62), (-.31, .20, .25, -.62)):
-    b = cab(x, .415 - abs(x) * .42, z); f = reto(V(abre, 1, -.22)); r.tubo([b - f * .06, b + f * alto * .30, b + f * alto * .68 + V(abre * .05, 0, -.02)], [.074, .062, .040], c1, lambda i, k, m: lerp(MEIA, AMBAR, .5 * i), 5, V(0, 0, 1), b + f * alto + V(abre * .10, .03, -.05), lambda i, k: (.18, 0))
+for x, z, alto, abre in ((0, .30, .80, 0), (.19, .27, .64, .30), (-.19, .27, .64, -.30), (.34, .16, .46, .66), (-.34, .16, .46, -.66)):
+    b = cab(x, .415 - abs(x) * .42, z); f = reto(V(abre, 1, -.22)); r.tubo([b - f * .06, b + f * alto * .30, b + f * alto * .68 + V(abre * .05, 0, -.02)], [.098, .088, .056], c1, lambda i, k, m: lerp(MEIA, AMBAR, .5 * i), 5, V(0, 0, 1), b + f * alto + V(abre * .10, .03, -.05), lambda i, k: (.30, 0))
     for a in range(3): t = a * math.tau / 3 + x; r.tufo(b + V(math.cos(t) * .06, -.02, math.sin(t) * .06), V(math.cos(t) * .8 + abre * .5, .55, math.sin(t) * .8), .13, .045, c1, CREME, n=3)
 for l, k in LADOS:
     m = lambda x, y, z: cab(x * k, y, z)
@@ -113,24 +114,25 @@ for l, k in LADOS:
 for l, k in LADOS:
     for par in range(4):
         n = "%d%s" % (par + 1, l); nomes = ["coxa_" + n, "canela_" + n, "pe_" + n]; ponto = lambda p: da_perna(par, k, p); grosso = 1.12 if par in (0, 3) else 1.0
-        eixo = [(.30, 1.24), COXA, (.74, 1.70), (1.08, 2.05), JOELHO, (1.44, 2.02), (1.72, 1.52), (1.98, 1.02), TORNOZELO, (2.22, .52), (2.36, .18), (2.42, .05)]
-        raio = [.10, .155, .195, .150, .125, .150, .150, .110, .090, .112, .100, .070]
-        P = curva([ponto(p) for p in eixo], 2); R = np.interp(np.arange(len(P)) / 2, np.arange(len(raio)), raio) * grosso; W, d, J = r.pesos_do_membro(P, nomes, .10)
+        # cada gomo com a sua curva e a sua barriga: [longe, altura, raio, cor]
+        gomos = [(.28, 1.22, .11, ESCURO), (*COXA, .165, ESCURO), (.60, 1.65, .235, PELO_E), (.84, 1.95, .235, PELO), (1.08, 2.13, .155, PELO), (1.19, 2.17, .105, ESCURO), (*JOELHO, .150, CREME_E), (1.38, 2.13, .100, ESCURO),
+                 (1.60, 1.96, .150, PELO), (1.84, 1.60, .140, PELO), (2.01, 1.20, .098, PELO_E), (2.08, .96, .080, FUNDO), (*TORNOZELO, .112, MEIA), (2.21, .56, .094, MEIA), (2.33, .28, .066, MEIA), (2.42, .05, .036, MEIA_E)]
+        P = curva([ponto(q[:2]) for q in gomos], 2); u = np.arange(len(P)) / 2; R = np.interp(u, np.arange(len(gomos)), [q[2] for q in gomos]) * grosso; W, d, J = r.pesos_do_membro(P, nomes, .09)
         W[0] = {"peito": 1.0}; W[1] = mistura("peito", nomes[0], .5)
         def tinta(i, q, z):
-            s = i / 2
-            if s < 3.5: return lerp(ESCURO, PELO, macio((z[1] - 1.1) / .9)) if q % 6 else PELO_E
-            if s < 4.5: return CREME_E if s < 4 else ESCURO                             # o joelho
-            if s < 6.5: return lerp(PELO, PELO_E, (s - 4.5) / 2)
-            return FUNDO if s < 7 else lerp(MEIA, MEIA_E, .0 if s < 8.5 else .45 * (i % 2))
+            c = gomos[min(int((i + 1) / 2), len(gomos) - 1)][3]; s = i / 2
+            if 1 < s < 5: c = lerp(c, ESCURO, .45 * (1 - macio((z[1] - 1.35) / .6)))                 # embaixo da coxa é mais escuro
+            if s >= 12: c = lerp(c, MEIA_E, .32 * (i % 2))
+            return c
         r.tubo(P, R, W, tinta, 7, V(0, 0, 1))
         w = {nomes[2]: 1.0}; fora = reto(ponto(PE) - ponto((1.0, 0))); de_lado = np.cross(fora, V(0, 1, 0)); p = ponto((2.42, .05))
         for a in (-.6, .6): b = p + de_lado * a * .07; f = reto(fora + de_lado * a); r.tubo([b, b + f * .09 + V(0, .012, 0)], [.038, .028], w, GARRA, 4, bico=(b + f * .19) * V(1, 0, 1) + V(0, .005, 0))   # as duas unhas
         # pelo: no joelho, pra cima; e uma barra dele em cima da meia
         j = ponto(JOELHO)
         for a in range(5): t = lerp(-1.1, 1.1, a / 4); r.tufo(j + V(0, .06, 0), de_lado * math.sin(t) * .8 + V(0, 1, 0) * math.cos(t) - fora * .25, .19, .048, mistura(nomes[0], nomes[1], .5), lerp(CREME, CREME_E, .2 + .3 * (a % 2)), n=3)
-        b = ponto((1.90, 1.17)); e = reto(ponto(TORNOZELO) - ponto((1.72, 1.52))); u, v = lados(e)
-        for a in range(6): t = a * math.tau / 6; f = u * math.cos(t) + v * math.sin(t); r.tufo(b + f * .085 * grosso, f * .55 + e * .8, .17, .05, {nomes[1]: 1.0}, lerp(CREME, CREME_E, .35 * (a % 2)), n=3)
+        for t in (-.8, .8): r.tufo(ponto((.95, 2.06)) + de_lado * math.sin(t) * .13 * grosso, de_lado * math.sin(t) + V(0, .75, 0) + fora * .7, .20, .055, {nomes[0]: 1.0}, PELO, n=3)
+        b = ponto((2.06, 1.02)); e = reto(ponto(TORNOZELO) - ponto((1.96, 1.30))); u, v = lados(e)
+        for a in range(6): t = a * math.tau / 6; f = u * math.cos(t) + v * math.sin(t); r.tufo(b + f * .07 * grosso, f * .62 + e * .8, .19, .052, {nomes[1]: 1.0}, lerp(CREME, CREME_E, .35 * (a % 2)), n=3)
 
 # a cabeça cresce inteira, com tudo que está nela: bicho de cabeça grande é mais bonitinho
 CRESCE = 1.16; dela = lambda o: o.split("_")[0] in ("cabeca", "olho", "palpebra", "presa", "dente", "palpo")

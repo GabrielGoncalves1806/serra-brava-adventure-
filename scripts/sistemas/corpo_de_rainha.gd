@@ -31,6 +31,7 @@ var onde := Transform3D.IDENTITY  # o pé dela no mundo; em cena, é tirado sozi
 var segura := Callable()   # (Vector3) -> Vector3: onde um pé que quer pisar ali encosta de verdade: o chão, o teto ou o fio mais perto. Sem ela, onde quis
 var pendurada := false
 var pisou := 0
+var brava := 0.0           # 0 a 1: na segunda fase a pálpebra não sobe mais
 var _t := 0.0
 var _agora: Dictionary = PoseDeRainha.EM_PE.duplicate()
 var _pernas: Array[Perna] = []
@@ -126,6 +127,8 @@ func _piscar(dt: float) -> void:
 	if _pisca_em < -0.13:
 		_pisca_em = 1.4 + fposmod(_t * 7.31, 3.0)
 	_fecha = move_toward(_fecha, 1.0 if _pisca_em < 0.0 and _agora["vivo"].x > 0.5 else _agora["olho"].x, dt * 13.0)
+	if brava > 0.0 and _agora["olho"].x >= 0.0:
+		_agora["olho"].x = maxf(_agora["olho"].x, 0.42 * brava)
 
 # Quem está em cena diz onde está.
 func _achar() -> void:
@@ -219,7 +222,8 @@ func vestir(inclina: float, treme: float) -> void:
 		var s := 1.0 - 2.0 * l
 		var n: String = ["_e", "_d"][l]
 		c.girar_em("olho" + n, Vector3(clampf(_mira.x * 0.7, -0.5, 0.5), clampf(_mira.y * 0.65, -0.55, 0.55), 0))
-		c.girar_em("palpebra" + n, Vector3(lerpf(-0.72, 1.0, clampf(_fecha, 0.0, 1.0)) + minf(_fecha, 0.0), 0, -s * (0.16 + 0.35 * clampf(_agora["olho"].x, 0.0, 0.7))))
+		var raiva := smoothstep(0.15, 0.45, _agora["olho"].x) if _agora["vivo"].x > 0.5 else 0.0
+		c.girar_em("palpebra" + n, Vector3(lerpf(-0.72, 1.0, clampf(_fecha, 0.0, 1.0)) + minf(_fecha, 0.0), 0, s * lerpf(-0.14, 0.62, raiva)))  # parada, cai pra fora; brava, desce em V
 		var masca := sin(_t * 2.6 + l * 0.9) * 0.03 * vivo
 		c.girar_em("presa" + n, Vector3(-presas.y - masca, 0, presas.x * s + masca * s))
 		c.girar_em("dente" + n, Vector3(-presas.z, 0, presas.x * 0.5 * s))

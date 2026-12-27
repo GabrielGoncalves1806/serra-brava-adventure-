@@ -102,7 +102,7 @@ func _mais_baixo(e: Esqueleto) -> float:
 	var pontos: PackedVector3Array = tudo[Mesh.ARRAY_VERTEX]
 	var dela: PackedFloat32Array = tudo[Mesh.ARRAY_CUSTOM0]
 	var pior := INF
-	for v in range(0, pontos.size(), 3):
+	for v in pontos.size():
 		var y := 0.0
 		var p := Vector4(pontos[v].x, pontos[v].y, pontos[v].z, 1.0)
 		for k in 4:

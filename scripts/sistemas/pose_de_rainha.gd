@@ -48,7 +48,7 @@ static func _pendurada(t: float) -> Dictionary:
 static func _ameaca(t: float) -> Dictionary:
 	var abana := sin(t * 5.0)
 	return {"corpo": Vector3(-0.42, abana * 0.05, abana * 0.03), "sobe": Vector3(0, 0.16, -0.22), "bunda": Vector3(-0.1, 0, 0), "rabicho": Vector3(-0.15, 0, 0), "cabeca": Vector3(0.24, 0, 0), "presas": Vector3(0.42, 0.45 + _treme(t, 0.04), 0.7), "palpos": Vector3(0.9, 0.4, 0),
-		"par_1": Vector3(1, 1.15, 1.75 + abana * 0.12), "par_2": Vector3(1, 1.75, 1.05 - abana * 0.12), "unha": Vector3(2.0, 0, 0), "olho": Vector3(0.24, 0, 0), "folego": Vector3(0.08, 0, 0), "rema": Vector3(0.04, 2.0, 0)}
+		"par_1": Vector3(1, 1.15, 1.75 + abana * 0.12), "par_2": Vector3(1, 1.75, 1.05 - abana * 0.12), "unha": Vector3(2.0, 0, 0), "olho": Vector3(0.46, 0, 0), "folego": Vector3(0.08, 0, 0), "rema": Vector3(0.04, 2.0, 0)}
 
 # Pendurada, puxa fio de si mesma com as duas de trás, uma de cada vez.
 static func _tece(t: float) -> Dictionary:
@@ -76,8 +76,8 @@ static func _queda(p: float, t: float) -> Dictionary:
 	var vira := smoothstep(0.86, 0.98, p)
 	var rola := sin(t * 3.4) * (0.07 + 0.3 * embala) * (1.0 - vira)
 	var d := _todas(1.0 - smoothstep(0.93, 0.97, p), lerpf(lerpf(1.25, 0.42, fecha), 2.8, baque), lerpf(lerpf(-1.75, -1.15, fecha), -0.8, baque))
-	d.merge({"corpo": Vector3(0.16 * (1.0 - vira) + sin(t * 2.3) * 0.04, 0, PI + rola + PI * vira), "sobe": Vector3(-rola * 0.5, lerpf(-0.22 + 0.05 * baque, 0.0, vira) + sin(PI * vira) * 0.75, 0), "bunda": Vector3(-0.42 * (1.0 - vira), 0, 0), "rabicho": Vector3(-0.2 + sin(t * 5.0) * 0.1, 0, 0) * (1.0 - vira),
-		"cabeca": Vector3(-0.35 + sin(t * 4.0) * 0.1, sin(t * 3.0) * 0.3 * cansa, 0) * (1.0 - vira), "folego": Vector3(0.05 * sin(t * 7.0) - 0.1 * baque, 0, 0), "rema": Vector3(0.34 * cansa * (1.0 - 0.7 * fecha), 2.0, 0), "unha": Vector3(lerpf(lerpf(0.45, -1.5, fecha), 1.2, baque), 0, 0),
+	d.merge({"corpo": Vector3((sin(t * 2.3) * 0.03 - 0.1) * (1.0 - vira), 0, PI + rola + PI * vira), "sobe": Vector3(-rola * 0.5, lerpf(-0.06, 0.0, vira) + sin(PI * vira) * 0.75, 0), "bunda": Vector3(-0.3 * (1.0 - vira), 0, 0), "rabicho": Vector3(-0.2 + sin(t * 5.0) * 0.1, 0, 0) * (1.0 - vira),
+		"cabeca": Vector3(0.42 + sin(t * 4.0) * 0.1, sin(t * 3.0) * 0.3 * cansa, 0) * (1.0 - vira), "folego": Vector3(0.05 * sin(t * 7.0) - 0.1 * baque, 0, 0), "rema": Vector3(0.34 * cansa * (1.0 - 0.7 * fecha), 2.0, 0), "unha": Vector3(lerpf(lerpf(0.45, -1.5, fecha), 1.2, baque), 0, 0),
 		"presas": Vector3(0.25, 0.3, 0.5), "palpos": Vector3(0.7 + sin(t * 9.0) * 0.4, 0.3, 0), "olho": Vector3(-0.2 + 0.5 * fecha, 0, 0), "brilho": Vector3(1.0 - vira, 0, 0)}, true)
 	return d
 
@@ -87,7 +87,7 @@ static func _bote(fase: int, p: float, t: float) -> Dictionary:
 		var s := smoothstep(0.0, 0.5, p)
 		var fim := smoothstep(0.7, 1.0, p)
 		return {"corpo": Vector3(-0.2 * s, 0, _treme(t, 0.02 * fim)), "sobe": Vector3(_treme(t + 0.4, 0.015 * fim), -0.62 * s - 0.08 * fim, -0.62 * s - 0.1 * fim), "bunda": Vector3(0.38 * s, 0, 0), "rabicho": Vector3(0.2 * s, 0, 0), "cabeca": Vector3(0.12 * s, 0, 0), "presas": Vector3(0.4 * s, 0.5 * s, 0.8 * s),
-			"palpos": Vector3(1.0 * s, 0.4 * s, 0), "olho": Vector3(0.12 + 0.45 * s, 0, 0), "folego": Vector3(0.1 * s, 0, 0)}
+			"palpos": Vector3(1.0 * s, 0.4 * s, 0), "olho": Vector3(0.12 + 0.36 * s, 0, 0), "folego": Vector3(0.1 * s, 0, 0)}
 	if fase == Ataque.Fase.BATE:
 		var d := _todas(1.0, 1.75, lerpf(-0.9, -1.25, p))
 		d.merge({"corpo": Vector3(lerpf(-0.45, 0.3, p), 0, 0), "par_1": Vector3(1, 1.7, lerpf(0.9, -0.6, p)), "par_2": Vector3(1, 1.9, lerpf(0.3, -0.9, p)), "leque": Vector3(0.18, 0, 0), "unha": Vector3(0.9, 0, 0), "bunda": Vector3(-0.15, 0, 0), "presas": Vector3(0.5, 0.6, 0.9), "palpos": Vector3(0.9, 0.5, 0), "olho": Vector3(0.4, 0, 0)}, true)
@@ -117,5 +117,5 @@ static func _varrida(fase: int, p: float, t: float) -> Dictionary:
 # Vencida: de costas, as oito fechadas em cima da barriga.
 static func _morta() -> Dictionary:
 	var d := _todas(1.0, 0.3, -0.85)
-	d.merge({"corpo": Vector3(0.18, 0, PI + 0.12), "sobe": Vector3(0, -0.15, 0), "bunda": Vector3(-0.42, 0, 0), "rabicho": Vector3(-0.2, 0, 0), "cabeca": Vector3(-0.1, 0.25, 0), "unha": Vector3(-1.7, 0, 0), "olho": Vector3(1, 0, 0), "vivo": Vector3.ZERO, "palpos": Vector3(-0.3, -0.2, 0)}, true)
+	d.merge({"corpo": Vector3(-0.1, 0, PI + 0.12), "sobe": Vector3(0, -0.06, 0), "bunda": Vector3(-0.3, 0, 0), "rabicho": Vector3(-0.2, 0, 0), "cabeca": Vector3(0.4, 0.25, 0), "unha": Vector3(-1.7, 0, 0), "olho": Vector3(1, 0, 0), "vivo": Vector3.ZERO, "palpos": Vector3(-0.3, -0.2, 0)}, true)
 	return d
