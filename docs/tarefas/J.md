@@ -154,3 +154,11 @@ Teste: `tests/test_vigamento.gd`
 Pode mexer: `scripts/mundo/vigamento.gd`, `docs/CONTRATOS.md`
 Fazer: a quina olha a coluna, e não só os vizinhos daquela altura. Mureta, ponta de muro solto e batente de vão seguem com a borda fina.
 Pronto quando: os testes passam, a casa não pesa mais do que o teto do teste, e a foto da quina mostra o pilar inteiro.
+
+## J18 O que a visita na partida dele achou
+Cinco coisas vistas jogando, cada uma num commit: o rio parecia vidro quebrado; em 3ª pessoa, três copas viravam tela de mosquito; a encosta de neve ainda parecia tabuleiro de longe; a copa era quase preta por baixo; e o sol tinha dois quadros duros em volta.
+Ler: CONTRATOS §MalhaAgua, §O que se monta em volta de quem joga.
+Teste: `tests/test_beira_da_agua.gd`, `tests/test_mata.gd`, `tests/test_cobertura.gd`
+Pode mexer: `scripts/mundo/agua.gdshader`, `scripts/mundo/agua_leve.gdshader`, `scripts/mundo/modelo_furado.gdshader`, `scripts/mundo/modelo_furado_leve.gdshader`, `scripts/mundo/objetos.gd`, `scripts/mundo/chao.gdshader`, `scripts/mundo/chao_leve.gdshader`, `scripts/mundo/folhagem.gd`, `scripts/nucleo/ceu.gdshader`
+Fazer: no rio e no poço, água lisa com um fio de espuma; um furo só, pequeno e de beira macia, e a copa em que a câmera entrou sai inteira; a lateral da neve pega a luz quase como o topo; a barriga da copa um tom mais clara; em volta do sol, um brilho redondo que some aos poucos (o sol continua quadrado, que é o jeito do jogo).
+Pronto quando: os testes passam, e as mesmas fotos da visita saem limpas, no PC e no celular.

@@ -27,3 +27,11 @@ func test_so_o_pantano_e_brejo() -> bool:
 func test_no_celular_a_agua_le_o_mesmo_tanto() -> bool:
 	var ponto := _fonte("agua_leve").get_slice("void fragment()", 1)
 	return ponto.count("texture(") == 2 and ponto.count("textureLod(") == 0 and ponto.count("terra(") == 4
+
+# Shader que não compila não tem parâmetro nenhum, e sem janela ninguém vê.
+func test_as_duas_aguas_compilam() -> bool:
+	var certo := true
+	for nome: String in ["agua", "agua_leve"]:
+		var campos: Array = (load("res://scripts/mundo/%s.gdshader" % nome) as Shader).get_shader_uniform_list().map(func(d: Dictionary) -> String: return d["name"])
+		certo = certo and campos.has("tintas") and _fonte(nome).contains("estreita")  # no rio, sem a faixa rasa
+	return certo
