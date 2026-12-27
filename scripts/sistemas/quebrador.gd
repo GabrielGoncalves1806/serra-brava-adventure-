@@ -68,7 +68,10 @@ func _agir() -> void:
 		(o as Estrutura).colher()
 	elif o is ObjetoMundo:
 		(o as ObjetoMundo).rumo = Vector3(dir)
+		var arvore: bool = o.dados().has("copa")
 		(o as ObjetoMundo).golpear(ferramenta)
+		if arvore and o.vida <= 0:
+			Eventos.automatizou.emit("derrubou_sozinho")
 	else:
 		_no_bloco(frente())
 

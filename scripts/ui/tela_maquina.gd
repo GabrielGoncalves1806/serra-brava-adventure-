@@ -8,6 +8,7 @@ var jogador: Jogador
 var mochila: Array[Slot] = []
 var dentro: Array[Slot] = []  # primeiro o que entra, depois o que sai
 var painel: PainelFornalha    # só com uma fornalha aberta
+var braco: PainelDentro       # só com uma máquina de braço
 var virar := Button.new()     # o kit elétrico, quando ele já existe pra essa pessoa
 var _estrutura: Estrutura
 var _ids: Array[StringName] = []  # item de cada slot de `dentro`
@@ -92,12 +93,18 @@ func abrir(e: Estrutura) -> void:
 	dentro.clear()
 	_ids.clear()
 	painel = null
+	braco = null
 	if Jogo.fabrica.peca(e) is Bau:
 		_montar_bau()
 	elif e.tipo in Maquina.FORNALHAS:
 		painel = PainelFornalha.new(Jogo.fabrica.peca(e))
 		painel.mexeu.connect(_na_fornalha)
 		_miolo.add_child(painel)
+	elif Jogo.fabrica.peca(e) is Braco:
+		braco = PainelDentro.new(e.tipo, Jogo.fabrica.peca(e))
+		braco.mexeu.connect(_no_braco)
+		dentro.assign(braco.slots)
+		_miolo.add_child(braco)
 	else:
 		_montar_lado("Entra", Maquina.lista(e.tipo, "entra"))
 		var sai := Maquina.lista(e.tipo, "sai")
@@ -146,7 +153,7 @@ func _montar_bau() -> void:
 
 # O mundo fica parado, mas a fábrica anda: dá pra esperar o lingote olhando.
 func _process(dt: float) -> void:
-	if not visible or not Jogo.fabrica.peca(_estrutura) is Maquina:
+	if not visible or Jogo.fabrica.peca(_estrutura) is Bau:
 		return
 	if get_tree().paused:
 		Jogo.fabrica.passo(minf(dt, 0.1))
@@ -156,6 +163,8 @@ func _process(dt: float) -> void:
 		_atualizar()
 
 func _o_que_ha() -> Array:
+	if braco != null:
+		return [Jogo.fabrica.peca(_estrutura).conteudo(), _recado()]
 	var m: Maquina = Jogo.fabrica.peca(_estrutura)
 	return [m.entrada.duplicate(), m.combustivel.duplicate(), m.saida.duplicate(), _recado()]
 
@@ -209,6 +218,13 @@ func _na_fornalha(onde: StringName, id: StringName, direito: bool, com_shift: bo
 	elif tem > 0:
 		_avisar(jogador.interacao.retirar(_estrutura, id, ceili(tem / 2.0) if direito else tem, true, onde))
 
+func _no_braco(id: StringName, direito: bool, com_shift: bool) -> void:
+	var preso: Variant = jogador.inventario.preso
+	if preso != null:
+		_avisar(jogador.interacao.guardar(_estrutura, preso["id"], 1 if direito else preso["n"], true))
+	elif id != &"":
+		_avisar(jogador.interacao.retirar(_estrutura, id, Inventario.PILHA, not com_shift))
+
 # Com item no mouse, põe (direito, um só). De mão vazia, pega (direito, metade).
 func _na_maquina(direito: bool, com_shift: bool, id: StringName, entra: bool) -> void:
 	var preso: Variant = jogador.inventario.preso
@@ -241,8 +257,12 @@ func _atualizar() -> void:
 			dentro[i].mostrar(bau.slots.slots[i], false)
 		_dizer("Toque pega e larga" if Toque.usando else "Shift+clique manda direto pro outro lado", Color(1, 1, 1, 0.65))
 		return
-	var m: Maquina = Jogo.fabrica.peca(_estrutura)
 	_visto = _o_que_ha()
+	if braco != null:
+		braco.atualizar()
+		_dizer(_recado(), Estilo.OURO if Jogo.fabrica.motivo(_estrutura) != "" else VERDE)
+		return
+	var m: Maquina = Jogo.fabrica.peca(_estrutura)
 	if painel != null:
 		painel.atualizar()
 	var entram := Maquina.lista(m.tipo, "entra").size()

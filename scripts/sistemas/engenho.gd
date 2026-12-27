@@ -36,7 +36,7 @@ func _init(dona: Estrutura) -> void:
 		isolador.position = dona.dados()["fio"] - Vector3(0, ALTURA_DO_ISOLADOR, 0)
 		if dona.dados().has("mastro"):
 			_mastro = MeshInstance3D.new()
-			_mastro.mesh = Obras.mastro(dona.tipo != "esteira")
+			_mastro.mesh = Obras.mastro(dona.tipo in Maquina.FORNALHAS)  # só ela tem onde a escora encostar
 			_mastro.position = Vector3(isolador.position.x, 0, isolador.position.z)
 			_mastro.rotation.y = -PI / 4.0
 			isolador.position = Vector3(0, isolador.position.y, 0)

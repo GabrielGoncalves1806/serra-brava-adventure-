@@ -1054,6 +1054,7 @@ Quebrador: `ferramenta`, uma só, que não gasta e que a esteira não leva. Um g
 Funil: junta do chão a até `LONGE`, no máximo `CABE`, e só entrega ao que está atrás; `aceita` é sempre false. Não pede energia.
 Filtro (extends Esteira): `escolhido` segue em frente, o resto sai pro lado que receber (`Esteira.saidas()`); sem saída, espera.
 Quem passa as coisas de uma peça pra outra é `Transporte` (`sistemas/transporte.gd`), por ordem da `Fabrica`.
+No mundo, quem mexe o braço, as engrenagens e a luz é `QuebradorVivo` (`sistemas/quebrador_vivo.gd`): só lê a conta, e `angulo(parte, bate)` cai em `bate` no instante do golpe. Peça viva de um GLB se separa pelo começo do nome: `Obras.VIVAS` e `Obras.viva(id, comeco, pivo)`. A tela é o `PainelDentro` (`ui/painel_dentro.gd`): máquina nova de braço = uma linha em `TITULO`, `APAGADO` e `QUANTOS`.
 Colocador: até `TIPOS` coisas, `CABE` de cada; põe a primeira que couber na frente. O que passa de `GUARDA` é o que `proximo()` dá à esteira que sai dele.
 
 ## Aquecimento (`nucleo/aquecimento.gd`); `tests/test_aquecimento.gd` segura

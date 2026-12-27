@@ -40,6 +40,7 @@ const DE_OBJETO := {
 	"pote_vagalume": ["#cfeef2", "#d8ff5a", "#a8713f"],
 	"pote_borboleta": ["#cfeef2", "#ff9a3c", "#5aa9ff"],
 	"lampiao": ["#58626a", "#8f7bff"],
+	"quebrador": ["#b07a45", "#b98232", "#6a4227"],
 	"gerador": ["#5f8a78", "#e07a34", "#454d54"],
 	"bomba": ["#5f8a78", "#e07a34", "#454d54"],
 	"esteira": ["#66717a", "#2f3438", "#ffcb3d"],

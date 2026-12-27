@@ -797,6 +797,20 @@
     "desc": "Leva itens de uma máquina ou baú pra outro. A seta mostra o sentido"
   },
   {
+    "id": "quebrador",
+    "saida": "quebrador",
+    "qtd": 1,
+    "custo": {
+      "tabua": 6,
+      "engrenagem": 2,
+      "bronze": 1,
+      "pedra": 4
+    },
+    "estacao": "workshop",
+    "exige": null,
+    "desc": "Com energia e uma ferramenta dentro, derruba árvore, minera ou colhe o que está na frente dele"
+  },
+  {
     "id": "bomba",
     "saida": "bomba",
     "qtd": 1,

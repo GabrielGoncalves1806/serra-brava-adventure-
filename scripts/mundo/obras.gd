@@ -22,6 +22,8 @@ const GIRAM := {
 
 # Peças do primeiro GLB que só aparecem com ela trabalhando (o começo do nome).
 const ACENDEM := {"gerador": ["lampada"], "fornalha": ["brasas", "lingua"], "fornalha_eletrica": ["resistencia", "lampada"]}
+# As que têm mais de uma peça viva: o começo do nome de cada uma. Quem mexe nelas é o nó da própria máquina.
+const VIVAS := {"quebrador": ["braco_", "roda1_", "roda2_", "roda3_", "luz_"]}
 const TERRA_MOLHADA := {"terra_escura": "#33200f", "terra_solta": "#472c1a", "terra_clara": "#593a24"}
 
 static var _prontas: Dictionary = {}
@@ -47,6 +49,12 @@ static func _partes_da_obra(id: StringName) -> Array:
 
 # A obra sem a peça que gira, e só ela: {malha, pivo, eixo, voltas}.
 static func fixa(id: StringName) -> ArrayMesh:
+	if VIVAS.has(String(id)):
+		var parada := "parada " + id
+		if not _prontas.has(parada):
+			_prontas[parada] = Modelos._juntar([[String(id), Transform3D(), {}, func(peca: String) -> bool:
+				return not VIVAS[String(id)].any(func(comeco: String) -> bool: return peca.begins_with(comeco))]])
+		return _prontas[parada]
 	if not GIRAM.has(String(id)) and not ACENDEM.has(String(id)):
 		return obra(id)
 	var chave := "fixa " + id
@@ -58,6 +66,13 @@ static func fixa(id: StringName) -> ArrayMesh:
 		else:
 			pecas[0].append(func(peca: String) -> bool: return not solta.has(peca) and not _acende(id, peca))
 		_prontas[chave] = Modelos._juntar(pecas)
+	return _prontas[chave]
+
+# Uma das peças vivas, contada a partir do ponto em que ela gira.
+static func viva(id: StringName, comeco: String, pivo: Vector3) -> ArrayMesh:
+	var chave := "viva %s %s" % [id, comeco]
+	if not _prontas.has(chave):
+		_prontas[chave] = Modelos._juntar([[String(id), Transform3D(Basis(), -pivo), {}, func(peca: String) -> bool: return peca.begins_with(comeco)]])
 	return _prontas[chave]
 
 # Sem escora quando não tem nada do lado pra ela apoiar.
