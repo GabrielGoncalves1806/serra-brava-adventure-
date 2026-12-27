@@ -83,3 +83,15 @@ Fazer:
 - Pegar, ímã, correnteza, save e flecha fincada continuam iguais.
 Pronto quando: o teste passa, e nas fotos do PC e do celular nada entra no chão.
 Não fazer: juntar pilhas, som.
+
+## O7 O minério nasce de uma fenda na pedra
+Hoje os cristais parecem adesivo: pedaços grandes, de cor chapada, espalhados na face.
+Ler: CONTRATOS §Cristais.
+Teste: `tests/test_cristais.gd`
+Pode mexer: `scripts/mundo/cristais.gd`, `scripts/mundo/lascas.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Cada face ganha uma fenda escura, e os cristais saem dela em fila, uns 20% menores, mais fundos na pedra e escuros na base.
+- Cobre menos neon, com uma face de zinabre. Ferro com menos quina clara. As lascas acompanham a cor.
+- Nenhum bloco muda. O golem usa as mesmas peças.
+Pronto quando: o teste passa, uma face não passa de 100 triângulos, e a 7 m cada minério ainda se conhece.
+Não fazer: os veios do chão e os ícones.

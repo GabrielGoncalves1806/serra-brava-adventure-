@@ -131,6 +131,29 @@ func test_todas_as_pecas_e_todas_viradas_pra_fora() -> bool:
 							return false
 	return true
 
+# O7: a fenda escura fica rente à pedra, dentro da face e virada pra fora, e toda peça de dentro sai dela ou encostada nela.
+func test_a_fenda_fica_na_face_e_as_pecas_saem_dela() -> bool:
+	for id: int in METAIS:
+		for a: Dictionary in Cristais._arranjos[id]:
+			var fenda: Molde = a["fenda"]
+			var certo := fenda.pontos.size() == 18
+			for i in fenda.pontos.size():
+				var q := fenda.pontos[i]
+				certo = certo and fenda.normais[i].z > 0.99 and q.z > 0.002 and q.z < 0.02 and absf(q.x) < 0.48 and absf(q.y) < 0.48
+				certo = certo and fenda.cores[i].get_luminance() < 0.2 and fenda.cores[i].a8 == id
+			var pecas: int = Cristais.JEITOS[id]["pecas"].size()
+			var cada: int = a["dentro"].pontos.size() / pecas
+			for n in pecas:
+				var perto := INF
+				for i in range(n * cada, (n + 1) * cada):
+					for q in fenda.pontos:
+						perto = minf(perto, Vector2(q.x - a["dentro"].pontos[i].x, q.y - a["dentro"].pontos[i].y).length())
+				certo = certo and perto < 0.14
+			if not certo:
+				print("fenda fora do lugar no minério ", id)
+				return false
+	return true
+
 func test_vizinhos_diferentes_e_sempre_iguais_a_si() -> bool:
 	for id: int in METAIS:
 		var vistos := {}
@@ -150,7 +173,7 @@ func test_vizinhos_diferentes_e_sempre_iguais_a_si() -> bool:
 func test_uma_face_custa_pouco() -> bool:
 	for id: int in METAIS:
 		for a: Dictionary in Cristais._arranjos[id]:
-			var quantos: int = (a["dentro"].pontos.size() + a["quina"].pontos.size()) / 3
+			var quantos: int = (a["dentro"].pontos.size() + a["quina"].pontos.size() + a["fenda"].pontos.size()) / 3
 			if quantos > 100:
 				print("o minério ", id, " tem ", quantos, " triângulos numa face")
 				return false
