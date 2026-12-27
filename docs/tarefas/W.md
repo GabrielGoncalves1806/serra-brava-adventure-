@@ -533,3 +533,15 @@ Fazer:
 - Achar e descer, abrir a porta grande, vencer a rainha, e vencer de novo pelo altar. A primeira pede `entrada`; cada uma das outras, a anterior.
 Pronto quando: os testes passam, com a aba inteira na tela sem arrastar, no PC e no celular.
 Não fazer: mexer em abas nem nas quests da mina e da geleira.
+
+## W45 A câmera de trás não fica atrás da raiz, nem dentro do teto
+Medido com a câmera do jogo, na borda de cada sala da árvore: a raiz da parede tapava mais de um quarto da tela em 47% dos olhares. E em lugar de teto baixo, em qualquer caverna, a lente entrava na pedra e se via céu.
+Ler: CONTRATOS §Raizame, §Alvenaria, Lote, Masmorra e Masmorras.
+Teste: `tests/test_camera.gd`
+Pode mexer: `scripts/jogador/camera_rig.gd`, `scripts/mundo/malha.gd`, `scripts/mundo/molde.gd`, `scripts/mundo/mata.gd`, `scripts/mundo/mapa_da_luz.gd`, `scripts/mundo/modelo.gdshader`, `scripts/mundo/modelo_leve.gdshader`, `scripts/nucleo/pintura.gd`, `scripts/sistemas/forro_da_sala.gd`, `scripts/sistemas/recheio_da_mata.gd`, `scripts/sistemas/teia_da_rainha.gd`, `scripts/sistemas/selo.gd`, `scripts/sistemas/salas_vivas.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Em 3ª pessoa, raiz de parede, moldura de porta e cabo da teia não se desenham entre a lente e quem joga. Nas outras visões, nada muda.
+- O recuo da câmera confere também o ponto em que a lente está, que fica acima do que ela segue.
+- Os avisos do selo falam o nome da dungeon, e não "ruína" nem "pedra".
+Pronto quando: os testes passam, a raiz tapa mais de um quarto da tela em menos de 5% dos olhares, e em 1ª pessoa a foto de cada sala é a mesma.
+Não fazer: mudar o recuo de quem está longe de parede e de teto.

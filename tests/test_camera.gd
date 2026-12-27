@@ -91,3 +91,52 @@ func test_mira_da_terceira_nao_pega_o_que_esta_atras() -> bool:
 	var certo: bool = (raio["origem"] as Vector3).distance_to(olhos) < 1.0 and (raio["dir"] as Vector3).is_equal_approx(Vector3.FORWARD)
 	rig.free()
 	return certo
+
+# Em corredor baixo a lente, que fica acima do ponto que ela segue, não entra no teto (tarefa W45): de dentro da pedra se enxergava o céu.
+func test_a_lente_nao_entra_no_teto() -> bool:
+	const Prova := preload("res://tests/dungeon_de_teste.gd")
+	var m := Prova.chato()
+	for z in range(20, 60):
+		for x in range(40, 43):
+			for y in range(10, 13):
+				m.definir_bloco(Vector3i(x, y, z), Mundo.Bloco.AR)
+	var r := CameraRig.new()
+	r.mundo = m
+	r.usar(CameraRig.Modo.TERCEIRA)
+	var certo := []
+	for distancia: float in [3.0, 5.0, 8.0, 12.0]:
+		for olha: float in [-0.6, -0.25, 0.0, 0.3]:
+			r.distancia = distancia
+			r._pitch = olha
+			r._yaw = 0.0
+			r.seguir(Vector3(41.5, 10, 30.5) + Jogador.OLHOS, 1.0)
+			var lente := r.position + Basis.from_euler(r.rotation) * Vector3(0, r.camera.v_offset, r.camera.position.z)
+			certo.append(not m.solido(Vector3i(lente.floor())))
+	certo.append(r.camera.position.z > 2.0)   # e não fica grudada na nuca à toa
+	r.free()
+	if certo.has(false):
+		push_error("%s" % [certo])
+	return not certo.has(false)
+
+# A raiz da parede, a moldura e o cabo da teia não tapam a pessoa: em 3ª pessoa, o material deles sabe a que distância da lente ela está; nas outras visões, nada some.
+func test_a_raiz_some_so_na_terceira_pessoa() -> bool:
+	const Prova := preload("res://tests/dungeon_de_teste.gd")
+	var r := CameraRig.new()
+	r.mundo = Prova.chato()
+	var certo := []
+	for modo: int in [CameraRig.Modo.TERCEIRA, CameraRig.Modo.PRIMEIRA, CameraRig.Modo.CIMA]:
+		r.usar(modo)
+		r.seguir(Vector3(60.5, Prova.CHAO, 60.5) + Jogador.OLHOS, 1.0)
+		var ate: float = Malha.material_que_some().get_shader_parameter("ate_ela")
+		certo.append(is_equal_approx(ate, r.camera.position.z) and ate > 2.0 if modo == CameraRig.Modo.TERCEIRA else ate == 0.0)
+	r.free()
+	# e quem usa este material leva o meio de cada triângulo
+	for malha: ArrayMesh in [Mata.arco(3, 3), TeiaDaRainha._malha_do_cabo()]:
+		var a := malha.surface_get_arrays(0)
+		var pontos: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var meio := (pontos[0] + pontos[1] + pontos[2]) / 3.0
+		certo.append(malha.surface_get_material(0) == Malha.material_que_some() and Vector3(a[Mesh.ARRAY_TEX_UV][1].x, a[Mesh.ARRAY_TEX_UV][1].y, a[Mesh.ARRAY_TEX_UV2][1].x).distance_to(meio) < 0.01)
+	certo.append(Malha.material().get_shader_parameter("ate_ela") == null)   # o resto do jogo não muda
+	if certo.has(false):
+		push_error("%s" % [certo])
+	return not certo.has(false)
