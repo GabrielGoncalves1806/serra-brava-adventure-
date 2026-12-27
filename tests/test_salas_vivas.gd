@@ -133,6 +133,42 @@ func test_a_grade_nao_desce_em_cima_de_ninguem() -> bool:
 	t.limpar()
 	return _deu(certo)
 
+# Nem em cima do ombro (tarefa L144): o centro já saiu do vão, mas o corpo ainda encosta nele. Descendo assim, a pessoa subia por dentro da rocha até a rua. Vale pra todo vão com grade das três dungeons, dos dois lados, e pra bicho.
+func test_a_grade_nao_desce_em_cima_do_ombro() -> bool:
+	for qual: String in ["mina", "arvore_oca", "gelada"]:
+		var d := t.montar(3, 1, {}, qual)
+		var certo := []
+		var goblin := Jogo.fauna.criar("goblin", Trilha.meio(d.no_mundo(d.planta.acorda())))
+		for porta: PortaDeMasmorra in d.vivas.portas.values():
+			if porta._grade == null:
+				continue
+			d.estado.abertas[porta.numero] = true
+			porta.prender(false)   # a da entrada da mina já começa descida
+			var pra := Vector3(Lote.girar(Vector3i(porta.vao.lado.x, 0, porta.vao.lado.y), d.giro))
+			for lado: Vector3 in [pra, -pra]:
+				for quem: Node3D in [t.j, goblin]:
+					var de_casa: Vector3 = quem.corpo.position
+					var meio: float = 0.5 + quem.corpo.largura / 2.0
+					quem.corpo.position = Trilha.meio(porta.celula) + lado * (meio - 0.003)
+					var alto: float = quem.corpo.position.y
+					if quem.corpo._colide_em(quem.corpo.position):   # degrau ou teia colada no vão: ali ninguém para
+						quem.corpo.position = de_casa
+						continue
+					certo.append(not porta.prender(true) and not porta.presa)
+					quem.corpo._desprender()
+					certo.append(quem.corpo.position.y == alto)
+					quem.corpo.position = Trilha.meio(porta.celula) + lado * (meio + 0.01)
+					certo.append(porta.prender(true))
+					quem.corpo._desprender()
+					certo.append(quem.corpo.position.y == alto)
+					porta.prender(false)
+					quem.corpo.position = de_casa
+		var quantas := certo.size()
+		t.limpar()
+		if quantas < 8 or certo.has(false):
+			return _deu([quantas >= 8, not certo.has(false)], "%s: %d de %d erradas" % [qual, certo.count(false), quantas])
+	return true
+
 # Com a grade erguida e a pessoa do lado de fora, eles vêm até a porta e param. Nem empurrados saem.
 func test_ninguem_sai_da_sala_dele() -> bool:
 	var d := t.montar(3)

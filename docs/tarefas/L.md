@@ -1912,3 +1912,13 @@ Fazer:
 - Depois da vitória, com um buraco na casca, volta tudo.
 Pronto quando: o teste passa, a foto de cada sala é a mesma de antes, e a pior vista cai.
 Não fazer: mexer na mina, na forma das salas ou no desenho de coisa nenhuma.
+
+## L144 A grade não desce em cima do ombro de ninguém
+Achado jogando a geleira na ilha 777: quem entrava no salão no instante em que a grade descia ia parar na neve, 16 m acima, por dentro da rocha. A grade olhava só o centro da pessoa; o ombro ficava no vão, e o corpo, preso numa coisa sólida, sobe até achar ar. Na mina o recuo do vão protege; na geleira a sala começa colada na porta.
+Ler: CONTRATOS §SalasVivas.
+Teste: `tests/test_salas_vivas.gd`
+Pode mexer: `scripts/sistemas/porta_de_masmorra.gd`, `scripts/jogador/corpo_voxel.gd`, `scripts/jogador/pessoa.gd`, `docs/CONTRATOS.md`
+Fazer:
+- A grade só desce se o corpo inteiro de cada pessoa e de cada bicho está fora das células dela. Senão, espera, como já espera hoje.
+Pronto quando: o teste passa nas três dungeons, e a visita inteira na ilha 777 vai até o fim.
+Não fazer: mudar a planta, a hora de trancar, ou como um corpo se solta de um bloco.
