@@ -116,12 +116,12 @@ def _tom(m, ny, acaso):
 # ---------- o .glb
 def grava(nome, semente=1):
     acaso = random.Random(semente); T = triangulos(); num = {o: i for i, o in enumerate(OSSOS)}; assert len(num) <= 64
-    pos, nor, cor, uv, juntas, pesos = [], [], [], [], [], []
+    pos, cor, uv, juntas, pesos = [], [], [], [], []   # a normal não vai: é a da face, e o Esqueleto conta
     for t, m in T:
         n = _cruz(t); tam = math.hypot(*n) or 1; n = [q / tam for q in n]; c = _tom(m, n[1], acaso)
         for i in t:
             w = sorted(((q, num[o]) for o, q in W[i].items() if q > 0), reverse=True)[:4]; w += [(0, 0)] * (4 - len(w)); b = [int(q * 255 + .5) for q, _ in w]; b[0] += 255 - sum(b)
-            pos += V[i]; nor += n; cor += c; uv += [ACESOS.get(m, 0), 0]; juntas += [o for _, o in w]; pesos += b
+            pos += V[i]; cor += c; uv += [ACESOS.get(m, 0), 0]; juntas += [o for _, o in w]; pesos += b
     buf, vistas, acc = b"", [], []
     def poe(v, letra, quantos, tipo, comp, alvo=34962, **mais):
         nonlocal buf
@@ -129,7 +129,7 @@ def grava(nome, semente=1):
         vistas.append({"buffer": 0, "byteOffset": len(buf), "byteLength": len(d), **({"target": alvo} if alvo else {})}); buf += d
         acc.append({"bufferView": len(vistas) - 1, "componentType": comp, "count": len(v) // quantos, "type": tipo, **mais}); return len(acc) - 1
     f32 = lambda v: list(struct.unpack("<%df" % len(v), struct.pack("<%df" % len(v), *v)))
-    at = {"POSITION": poe(pos, "f", 3, "VEC3", 5126, min=f32([min(pos[k::3]) for k in range(3)]), max=f32([max(pos[k::3]) for k in range(3)])), "NORMAL": poe(nor, "f", 3, "VEC3", 5126),
+    at = {"POSITION": poe(pos, "f", 3, "VEC3", 5126, min=f32([min(pos[k::3]) for k in range(3)]), max=f32([max(pos[k::3]) for k in range(3)])),
           "COLOR_0": poe(cor, "B", 4, "VEC4", 5121, normalized=True), "TEXCOORD_0": poe(uv, "f", 2, "VEC2", 5126), "JOINTS_0": poe(juntas, "B", 4, "VEC4", 5121), "WEIGHTS_0": poe(pesos, "B", 4, "VEC4", 5121, normalized=True)}
     ibm = poe([q for _, p in OSSOS.values() for q in (1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -p[0], -p[1], -p[2], 1)], "f", 16, "MAT4", 5126, None)
     raizes = [2 + num[o] for o, (pai, _) in OSSOS.items() if pai is None]; nos = [{"name": nome, "children": [1] + raizes}, {"name": "pele", "mesh": 0, "skin": 0}]
