@@ -19,6 +19,7 @@ const POSES := {
 	"soco": [[84, 96, 58, 86, 97, 58, 88, 97, 58, 90, 96, 56], [Vector3(-.85, .30, -.60), Vector3(-.50, -.35, -.80), Vector3(-.15, -.90, -.35)], Vector3(-14, 0, 0), Vector3(0, .01, .03)],
 	"solta": [[40, 50, 28, 46, 54, 30, 53, 57, 32, 60, 58, 32], [Vector3(-.62, .40, -.75), Vector3(-.55, -.05, -.85), Vector3(-.40, -.25, -.88)], Vector3(-12, 0, 28), Vector3(0, .01, .03)],
 	"aberta": [[14, 24, 16, 10, 22, 14, 12, 24, 14, 20, 28, 16], [Vector3(-.55, .62, -.55), Vector3(-.50, .35, -.79), Vector3(-.60, .05, -.80)], Vector3.INF, Vector3(.002, .013, -.101)],
+	"beirada": [[8, 16, 12, 6, 14, 10, 8, 16, 12, 14, 20, 14], [Vector3(-.80, .52, -.28), Vector3(-.86, .06, -.50), Vector3(-.62, -.22, -.75)], Vector3.INF, Vector3(.002, .013, -.101)],
 	"puxa": [[34, 84, 48, 36, 86, 48, 40, 84, 46, 78, 88, 50], [Vector3(-.62, .30, -.72), Vector3(-.30, -.40, -.86), Vector3(.05, -.60, -.80)], Vector3(-10, 0, 0), Vector3(0, .01, .03)],
 	"parede": [[26, 44, 34, 24, 46, 34, 26, 46, 34, 32, 44, 32], [Vector3(-.45, .70, -.55), Vector3(-.50, .25, -.83), Vector3(-.50, -.15, -.85)], Vector3(0, 0, 140), Vector3(0, 0, .02)],
 }
@@ -29,6 +30,7 @@ static var _contas: Dictionary = {}
 var _osso: Esqueleto
 var _camada := 1
 var _qual := "mao"
+var desvio := Vector3.ZERO              # o que se segura pela beirada: pra onde a mão sai do meio dele
 var calca: StringName = &""             # o acessório da mão: &"" = nenhum
 var _nomes: Array[String] = ["manga"]   # as mangas à vista
 var _agora := PackedFloat32Array()      # a pose, em 28 números: 12 juntas, 9 do polegar, 4 do giro e 3 do lugar
@@ -93,11 +95,11 @@ func saltar(pose: String, vira := Quaternion.IDENTITY) -> void:
 
 func _vestir() -> void:
 	var a := _agora
-	if not _feito.is_empty() and _feito[0] == a and (_feito[1] as Quaternion).is_equal_approx(_vira):
+	if not _feito.is_empty() and _feito[0] == a and (_feito[1] as Quaternion).is_equal_approx(_vira) and _feito[2] == desvio:
 		return
-	_feito = [a.duplicate(), _vira]
+	_feito = [a.duplicate(), _vira, desvio]
 	var mao := _vira * Quaternion(a[21], a[22], a[23], a[24]).normalized()
-	var onde := _vira * Vector3(a[25], a[26], a[27])
+	var onde := _vira * Vector3(a[25], a[26], a[27]) + desvio
 	_osso.girar("palma", mao)
 	_osso.deslocar("palma", onde)
 	for d in 4:

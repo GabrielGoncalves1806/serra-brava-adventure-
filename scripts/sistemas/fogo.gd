@@ -80,6 +80,12 @@ func _sumir_de_longe() -> void:
 	_luz.distance_fade_begin = 30.0
 	_luz.distance_fade_length = 10.0
 
+# Quanto este fogo clareia quem está em p, de 0 a 1. O da mão não conta: esse já tem a luz dele.
+func clareia(p: Vector3) -> float:
+	if not _luz.is_visible_in_tree() or _luz.light_cull_mask & MaoDePerto.CAMADA == 0:
+		return 0.0
+	return clampf(1.0 - _luz.global_position.distance_to(p) / _luz.omni_range, 0.0, 1.0)
+
 func ajustar_sombra() -> void:
 	_luz.shadow_enabled = sombra
 
@@ -186,6 +192,7 @@ func _acender(onde: Vector3, forca: float, alcance: float) -> void:
 	_luz.light_color = Color("#ffb060")
 	_luz.omni_range = alcance
 	add_child(_luz)
+	add_to_group("clareia")
 
 func acender(sim: bool) -> void:
 	if _aceso != sim:

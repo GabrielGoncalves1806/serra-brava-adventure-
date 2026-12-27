@@ -33,6 +33,7 @@ const ARCO_DEITA := -0.28  # rad: o arco um pouco deitado. O resto do giro é o 
 const NO_PUNHO := 0.05  # a flecha passa por cima do punho do arco, e não por dentro
 const NO_RABO := Vector3(0.028, -0.07, 0.042)  # a mão pega a corda por baixo: a flecha fica à vista
 const DE_BAIXO := [Vector3(0.1, -0.9, 0.12), Vector3(-0.2, -0.75, 0.35)]  # pra onde vai o antebraço do arco, e o da corda: nenhum passa em cima da flecha
+const PALMA := 0.075     # meia palma: o que é mais largo que ela se segura pela beirada
 const NA_PALMA := 0.27  # a maior medida do que não tem cabo
 const MOSTRA := 0.45     # rad: o prato vira pra quem come, senão só se vê a cumbuca
 
@@ -44,6 +45,9 @@ var _pulso := Node3D.new()  # o que ela segura gira mais que o braço
 var _luz := OmniLight3D.new()
 var _na_leve := 0.55 if RenderingServer.get_current_rendering_method() == "gl_compatibility" else 1.0  # na pintura do celular a mesma luz clareia mais
 var _item := MeshInstance3D.new()
+var _olha_em := 0.0
+var _perto_do_fogo := 0.0  # 0 a 1, o fogo que clareia a mão sem ela segurar luz
+var _clareou := 0.0
 var _mao := MaoViva.new(CAMADA)
 var _chapa := MeshInstance3D.new()  # a braçadeira da armadura
 var _sobe_parede := 0.0
@@ -170,6 +174,7 @@ func _trocar() -> void:
 	_troca = 1.0
 	_pegou = true
 	_grosso = 0.0
+	_mao.desvio = Vector3.ZERO
 	var dados := Dados.item(_id)
 	_tipo = dados.get("tool", "")
 	_da_luz = dados.has("light")
@@ -185,6 +190,10 @@ func _trocar() -> void:
 		var base := (Basis(Vector3.RIGHT, MOSTRA if Pratos.e_prato(_id) else 0.0) * Basis(Vector3.UP, 0.6)).scaled(Vector3.ONE * NA_PALMA / caixa.get_longest_axis_size())
 		var meio := caixa.get_center()
 		_item.transform = Transform3D(base, Vector3(-0.03, 0.06, -0.05) - base * Vector3(meio.x, caixa.position.y, meio.z))
+		var em_volta: Vector3 = (_item.transform * caixa).size
+		var sobra := minf(em_volta.x, em_volta.z) / 2.0 - PALMA
+		if sobra > 0.0:  # peça larga: pelo meio, ela esconderia a mão; pega na beirada de cá
+			_mao.desvio = _deitado.inverse() * Vector3(0.85, 0.0, 0.75) * sobra
 		return
 	var giro: Vector3 = jeito["giro"] * PI / 180.0
 	var pose := (Basis(Vector3.BACK, giro.z) * Basis(Vector3.RIGHT, giro.x) * Basis(Vector3.UP, giro.y)).scaled(Vector3.ONE * jeito["tam"])
@@ -203,7 +212,9 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, olhar: Vecto
 	if _quer != _id and _comendo <= 0 and _pondo <= 0:
 		_trocar()
 	_luz.visible = _da_luz or na_cintura
-	if _luz.visible:
+	if not _luz.visible:
+		_do_fogo_de_perto(dt)
+	else:
 		var fria := _tipo == "lampiao" or not _da_luz
 		_luz.light_color = LUZ_FRIA if fria else LUZ_QUENTE
 		_luz.light_energy = (0.3 if fria else 0.45) * _na_leve
@@ -246,10 +257,24 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, olhar: Vecto
 	_rastro.passar(dt, _item, luta != null and luta.riscando())
 	_fechar(dt)
 
+# No escuro, com as mãos sem luz: a tocha da parede está atrás do que se segura, e sem isto a mão e a ferramenta viram um vulto preto.
+func _do_fogo_de_perto(dt: float) -> void:
+	_olha_em -= dt
+	if _olha_em <= 0.0 and is_inside_tree():
+		_olha_em = 0.2
+		_perto_do_fogo = 0.0
+		if Jogo.mundo != null and (Relogio.e_noite() or Jogo.mundo.camada(global_position) == Mundo.SEM_SOL):
+			for f: Fogo in get_tree().get_nodes_in_group("clareia"):
+				_perto_do_fogo = maxf(_perto_do_fogo, f.clareia(global_position))
+	_clareou = move_toward(_clareou, _perto_do_fogo, dt * 2.0)
+	_luz.visible = _clareou > 0.02
+	_luz.light_color = LUZ_QUENTE
+	_luz.light_energy = 0.32 * _clareou * _na_leve
+
 # A mão se fecha no que segura, e vira com ele.
 func _fechar(dt: float) -> void:
 	var com_cabo := _grosso > 0.0
-	var pose := "solta" if _id == &"" else ("fechada" if com_cabo else "aberta")
+	var pose := "solta" if _id == &"" else ("fechada" if com_cabo else ("aberta" if _mao.desvio == Vector3.ZERO else "beirada"))
 	if com_cabo and _troca > 0.5:  # vindo de baixo, ainda abrindo a mão
 		pose = "abre"
 	if _sobe_parede > 0.0:

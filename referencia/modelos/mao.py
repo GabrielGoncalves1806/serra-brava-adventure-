@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 from pele_de_tubos import Pele, V, cor, macio, mistura
 
-PELE, UNHA, CAMISA, PUNHO, PELO, PELO_E, GOLA = map(cor, ("#d9a57c", "#e4b791", "#4f6f96", "#3b5573", "#8a5a38", "#6f4529", "#e8d3ae"))
+PELE, UNHA, CAMISA, PUNHO, PELO, PELO_E, GOLA = map(cor, ("#d9a57c", "#e4b791", "#4f6f96", "#3b5573", "#8a5a38", "#6f4529", "#d2b68a"))
 COURO, COURO_E, FIVELA, ACO, PONTA, TAN = map(cor, ("#7d5433", "#4a3221", "#d9b45a", "#8d98a3", "#dfe7ec", "#b98a55"))
 # nome: onde o dedo nasce, o comprimento de cada osso, a grossura (meia, na raiz)
 DEDOS = {"ind": ((.047, .054, -.022), (.065, .047, .037), .0215), "med": ((.051, .018, -.030), (.069, .051, .038), .0220),
@@ -71,11 +71,11 @@ def mao(nome, calca=None):
         avesso(b, R[1], R[1] * V(.62, .62, 1) + V(voltas[0][1] * .38, 0, .06), osso, pinta(0, 1, None) * .62)
     manga("manga", [(.190, .022, .064, .069, 0), (.186, .022, .068, .073, 0), (.192, .021, .076, .081, 0), (.262, .020, .080, .085, 0), (.272, .020, .072, .077, 0), (.42, .020, .074, .079, .1), (.52, .020, .082, .087, .2), (.62, .02, .078, .083, .1), (.98, .020, .094, .100, 0)],
           lambda i, k, m: PUNHO if i < 4 else CAMISA)
-    manga("casaco", [(.19, .022, .060, .064, 0), (.20, .021, .082, .088, 0), (.34, .020, .088, .094, .15), (.50, .02, .094, .100, 0), (.98, .020, .104, .110, 0)], lambda i, k, m: PELO_E if k % 5 == 2 else PELO)
-    n = 14; G = [anel(z, .022, 0, rx, ry, n, .9) for z, rx, ry in ((.215, .050, .054), (.166, .066, .071), (.160, .080, .086), (.205, .093, .099), (.246, .082, .088))]
+    manga("casaco", [(.205, .022, .058, .062, 0), (.215, .021, .073, .078, 0), (.34, .020, .082, .088, .15), (.50, .02, .094, .100, 0), (.98, .020, .104, .110, 0)], lambda i, k, m: PELO_E if k % 5 == 2 else PELO)
+    n = 14; G = [anel(z, .022, 0, rx, ry, n, .9) for z, rx, ry in ((.232, .048, .052), (.190, .060, .065), (.186, .071, .076), (.215, .080, .085), (.244, .074, .079))]
     for i, r in enumerate(G): r[:, 2] += np.where(np.arange(n) % 2, .008, -.006) * (0, 1, 1, .9, 0)[i]
-    b.rede(G[1:], [{"gola": 1.}] * 4, [V(.022, 0, z) for z in (.20, .19, .205, .22)], lambda i, k, m: GOLA, varia=.05)
-    avesso(b, G[1], G[0], "gola", GOLA * .66)
+    b.rede(G[1:], [{"gola": 1.}] * 4, [V(.022, 0, z) for z in (.212, .205, .215, .222)], lambda i, k, m: GOLA, varia=.05)
+    avesso(b, G[1], G[0], "gola", GOLA * .6)
     # ---------- a borda da luva, e as garras de aço por cima dos dedos
     if calca:
         b.tubo([(.028, 0, z) for z in (.146, .150, .180, .184)], [(.040, .046), (.054, .060), (.058, .064), (.044, .050)], mistura("palma", "ante", .9), COURO_E, 10, varia=.02)
