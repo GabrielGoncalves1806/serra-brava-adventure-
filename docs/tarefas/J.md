@@ -181,3 +181,12 @@ Fazer: assim que a partida abre, ainda atrás do "Montando a ilha...", cada efei
 Pronto quando: os testes passam, e no Mac, no OpenGL, nenhum efeito da lista custa mais de 25 ms na primeira vez que aparece (eram de 90 a 150).
 Na mão: a primeira abertura depois de instalar demora mais; as seguintes, não.
 Não fazer: mudar a cara de efeito nenhum; preparar o que já aparece sozinho na abertura.
+
+## J21 O quadro parado custa menos conta
+No celular a lógica de cada quadro subiu de 5,3 pra 8,6 ms num campo vazio. No Mac, versão contra versão: o slime rei e o cavaleiro pensando longe e fora da tela, e 85 arbustos conferindo a fruta todo quadro. E, com frio, a fogueira do cavaleiro era procurada de novo a cada quadro, sozinha um terço da conta.
+Ler: CONTRATOS §Redutos, §Fauna.
+Teste: `tests/test_quadro_parado.gd`
+Pode mexer: `scripts/sistemas/animal.gd`, `scripts/sistemas/redutos.gd`, `scripts/sistemas/covil.gd`, `scripts/mundo/objeto_mundo.gd`, `docs/CONTRATOS.md`
+Fazer: mini chefe e ogro calmos, inteiros, a mais de 30 m de todo mundo e fora da tela ficam parados até alguém chegar, olhar ou acertar; arbusto só roda depois de colhido, até a fruta voltar; e a fogueira do cavaleiro só se procura com alguém perto dela.
+Pronto quando: os testes passam, e o campo vazio gasta no Mac pelo menos 60 us a menos por quadro.
+Não fazer: mexer em bicho que anda solto, no lobo, em pose ou em luta.
