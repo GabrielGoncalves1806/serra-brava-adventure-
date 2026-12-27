@@ -114,6 +114,10 @@ const ESPECIES := {
 	"cabra": {"raros": {"garra_de_escalada": .04, "lingote_ferro": .05, "cristal": .02}, "arisco": false, "passeio": 1.2, "corrida": 4.0, "carne": 2, "pele": 1, "caixa": Vector3(.75, 1.25, 1.3), "pulo": .05, "firme": true,
 		"olho": {"ve": 9.0, "abre": 260.0, "ouve": 4.0, "tolera": 4.2, "pavio": 1.7, "larga": 12.0, "persegue": 13.0, "cansa": 12.0, "procura": 2.0, "insiste": 0.0, "som": "cabra"},
 		"golpe": {"dano": 8.0, "de": 4.4, "avisa": 1.1, "trava": .25, "bate": .40, "descansa": 1.1, "folga": 1.1, "alcance": 4.6, "largura": 1.1, "avanca": 3.8, "jeito": "marrada", "som": "cabra_raspa", "dor": "golpe_bicho"}},
+	# o baú que não é baú: ver Mimico. Solta o que um baú teria
+	"mimico": {"nome": "Mímico", "raros": {"ima_de_cobre": .10, "cristal": .10}, "arisco": false, "passeio": 1.2, "corrida": 3.1, "carne": 0, "pele": 0, "solta": {"lingote_cobre": 2, "tocha": 3}, "sorteia": ["bronze", "lingote_ferro", "remedio", "flecha_cobre"], "caixa": Vector3(.95, .8, .8), "corpo": Vector2(.8, .75), "pulo": 0.0, "firme": true,
+		"olho": {"ve": 9.0, "abre": 300.0, "ouve": 5.0, "alto": .6, "tolera": 6.0, "pavio": .8, "larga": 11.0, "persegue": 11.0, "cansa": 14.0, "procura": 3.0, "insiste": 2.0, "som": "mimico_range"},
+		"golpe": {"dano": 10.0, "de": 2.4, "avisa": .85, "trava": .22, "bate": .30, "descansa": 1.0, "folga": .6, "alcance": 2.6, "largura": 1.1, "avanca": 1.7, "jeito": "dentada", "som": "mimico_abre", "dor": "mordida"}},
 	# vira = em quantos de quem ele se divide: ver Slime. sorteia = o que ele tinha engolido
 	"slime": {"raros": {"bota_de_mola": .04, "lingote_cobre": .08, "cristal": .02}, "vira": {"slimezinho": 2}, "arisco": false, "passeio": .95, "corrida": 2.3, "carne": 0, "pele": 0, "sorteia": ["graveto", "graveto", "pedra", "cipo", "carvao_pedra"], "caixa": Vector3(1.05, .85, 1.05), "corpo": Vector2(.8, .8), "pulo": 0.0,
 		"olho": {"ve": 8.0, "abre": 200.0, "ouve": 4.0, "alto": .5, "tolera": 3.8, "pavio": 1.5, "larga": 11.0, "persegue": 12.0, "cansa": 14.0, "procura": 2.0, "insiste": 0.0, "som": "borbulha"},
@@ -742,6 +746,7 @@ static func _corpo_de(qual: String) -> CorpoVivo:
 		"coelho": return CorpoDeCoelho.new()
 		"slime": return CorpoDeSlime.new()
 		"raposa": return CorpoDeRaposa.new()
+		"mimico": return CorpoDeMimico.new()
 		"cabra": return CorpoDeCabra.new()
 		"slime_rei": return CorpoDoSlimeRei.new()
 	return CorpoDeLobo.new()

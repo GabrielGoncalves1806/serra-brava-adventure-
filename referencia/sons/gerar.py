@@ -518,6 +518,29 @@ def cabra_raspa(v):
     for i in range(3): por(x, ruido(.17, 700, 4200) * np.hanning(int(.17 * TAXA)), .04 + i * .24, .7 + .12 * i); por(x, golpe_pedra(i), .16 + i * .24, .28)
     por(x, ruido(.3, 260, 1700) * np.interp(tempo(.3), [0, .05, .3], [0, 1, 0]), .76, 1); return x
 
+# ---------- o mímico ----------
+def range_porta(s, de, ate, forca=1.0):
+    """Dobradiça seca: estalinhos que se apertam até virar gemido."""
+    t = tempo(s); f = np.interp(t, [0, s], [de, ate]); fase = np.cumsum(f) / TAXA
+    pulso = np.exp(-((fase % 1.0) / .10) ** 2); corpo = ressoa(s, [(1, 9, 0)]) + np.sin(2 * np.pi * 610 * t) * .5 + np.sin(2 * np.pi * 1130 * t + 3 * np.sin(2 * np.pi * 7 * t)) * .35 + np.sin(2 * np.pi * 1720 * t) * .2
+    return borda(pulso * corpo * np.sin(np.pi * t / s) ** .5, .01, .05) * forca
+
+def mimico(v):
+    """Levou uma: madeira oca, e um 'ugh' lá de dentro."""
+    k = [1, .9][v]
+    return soma(.4, (golpe_madeira(v), 0, .9), (borda(gutural(.26, [170 * k, 240 * k, 130 * k], [(480, 130, 1), (1000, 220, .5)], .2) * cai(.26, .1), .006, .06), .03, .8))
+
+def mimico_abre(v):
+    """A tampa salta: rangido que dispara, e o rosnado molhado que sai de dentro."""
+    return soma(.85, (range_porta(.26, 38, 130), 0, .8), (golpe_madeira(0), .17, .7), (borda(gutural(.60, [90, 150, 110, 80], [(380, 120, 1), (820, 200, .8), (2000, 400, .3)], .3), .03, .12), .20, 1), (gota(.09, 260, 560), .34, .3), (gota(.09, 300, 620), .48, .3))
+
+def mimico_fecha(v):
+    """Tac: a tampa batendo na caixa."""
+    return soma(.3, (golpe_madeira(1), 0, 1), (ressoa(.2, [(118, .05, 1)]), 0, .8), (ruido(.03, 2500, 8000) * cai(.03, .004), 0, .5))
+
+def mimico_range(v):
+    return range_porta(.9, 16, 34)
+
 # ---------- o morcego ----------
 def morcego(v):
     """Levou uma: 'quic!'."""
@@ -979,7 +1002,7 @@ def passo_areia(v):
     return ruido(s, 500 + 120 * v, 3000) * np.hanning(int(s * TAXA)) ** .7 * cai(s, .07) + .5 * graos(s, 14, 1800, 6500, .004)
 
 
-EFEITOS = {raposa: 2, berra: 2, cabra: 2, cabra_raspa: 1, slime_rei: 2, slime_rei_ronca: 1, slime_rei_aperta: 1, slime_rei_urra: 1, slime_rei_cai: 1, trampolim: 1, slime: 2, ploft: 2, borbulha: 2, gosma_aperta: 1, range_corda: 3, passo_areia: 3, golem: 2, raspa: 2, ressona: 2, pedra_acorda: 1, morcego: 2, guincha: 2, asas: 2, mola: 1, aranha: 2, chia: 2, farfalha: 2, coaxa: 2, incha: 1, estala: 1, sapo: 2, estica: 1, solta_corda: 2, crava: 2, racha: 2, resvala: 2, segura_madeira: 2, segura_ferro: 2, apara: 1, abre_guarda: 1, goblin: 2, risada: 2, atica: 2, pavor: 1, ogro: 2, resmunga: 2, ergue: 1, gira: 1, dispara: 1, urro: 1, porretada: 1, passo_ogro: 2, ronco: 1,
+EFEITOS = {mimico: 2, mimico_abre: 1, mimico_fecha: 1, mimico_range: 1, raposa: 2, berra: 2, cabra: 2, cabra_raspa: 1, slime_rei: 2, slime_rei_ronca: 1, slime_rei_aperta: 1, slime_rei_urra: 1, slime_rei_cai: 1, trampolim: 1, slime: 2, ploft: 2, borbulha: 2, gosma_aperta: 1, range_corda: 3, passo_areia: 3, golem: 2, raspa: 2, ressona: 2, pedra_acorda: 1, morcego: 2, guincha: 2, asas: 2, mola: 1, aranha: 2, chia: 2, farfalha: 2, coaxa: 2, incha: 1, estala: 1, sapo: 2, estica: 1, solta_corda: 2, crava: 2, racha: 2, resvala: 2, segura_madeira: 2, segura_ferro: 2, apara: 1, abre_guarda: 1, goblin: 2, risada: 2, atica: 2, pavor: 1, ogro: 2, resmunga: 2, ergue: 1, gira: 1, dispara: 1, urro: 1, porretada: 1, passo_ogro: 2, ronco: 1,
     passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2, golpe_folha: 2, vento: 3, lamina: 2, rolar: 2,
     quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, quebra_folha: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, rosna: 2, ameaca: 2, ronca: 1, bufa: 2, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
     pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1,

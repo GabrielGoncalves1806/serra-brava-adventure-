@@ -60,6 +60,7 @@ const DE_OBJETO := {
 	"aranha_rainha": ["#7f4c73", "#f0dcc0", "#ffb14a"],
 	"casulo": ["#f3efe4", "#cfc9bb"],
 	"sapo": ["#5d8f3f", "#e6dc9c", "#9fd65a"],
+	"mimico": ["#96623c", "#be8b53", "#f4ecd6", "#d9566e"],
 	"raposa": ["#dd7430", "#f8ead4", "#3b2722"],
 	"cabra": ["#cdbfa8", "#f4eee0"],
 	"slime": ["#35a9c0", "#5fcfd6", "#96ece4"],

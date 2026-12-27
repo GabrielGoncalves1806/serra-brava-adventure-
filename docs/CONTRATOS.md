@@ -708,6 +708,9 @@ Borboleta de dia e vagalume de noite: só desenho, um MultiMesh por espécie, fo
     func perto(quem: Jogador) -> NaMao      # o que a mão alcança, ou null; a Interacao pergunta por último. Com bicho bravo por perto, sempre null
 Pegar emite `pegou:borboleta` ou `pegou:vagalume`. Modelo parado feito à mão sai de `referencia/modelos/solto.py`.
 
+## Mimico (`sistemas/mimico.gd`, extends Animal), CorpoDeMimico e BausFalsos (`sistemas/baus_falsos.gd`, em `Tocas.falsos`); `tests/test_mimico.gd` segura
+Fechado, é `disfarcado()`, não repara em ninguém e não sai do lugar; a `Interacao` recebe a `isca` dele no lugar do bicho. `acordar(quem)` abre ele e já começa a dentada. `virar_pra(giro)` encosta ele na parede, como baú. O modelo sai do GLB do baú (`referencia/modelos/mimico.py`): mudou o baú, rode de novo.
+
 ## Morcego (`sistemas/morcego.gd`, extends Animal) e PoseDeMorcego; `tests/test_morcego.gd` segura
 O da caverna, que voa. Os números estão na linha `morcego` de `Animal.ESPECIES`; a vida, em `constantes.json`.
     func pendurar_em(teto: Vector3) -> void     # o ponto da pedra em que se agarra. Sem chamar, no primeiro passo ele acha o teto em cima de onde nasceu

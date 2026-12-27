@@ -37,15 +37,18 @@ var _mundo: Mundo
 var _objetos: Objetos
 var _olha_em := 0.0
 var breu: Breu                     # quem mora nas salas que sobraram
+var falsos: BausFalsos             # e o baú que não é baú, no que sobrou delas
 
 func montar(mundo: Mundo, objetos: Objetos) -> void:
 	_mundo = mundo
 	_objetos = objetos
 	breu = Breu.new(self, mundo)
+	falsos = BausFalsos.new(self, mundo)
 	add_to_group("persistente")
 	Esqueleto._pronto("goblin")  # monta o corpo agora, e não na hora em que aparecem
 	var c := Terreno.da(Jogo.semente).cavernas
 	_das_cavernas(c.salas, c.bocas, Jogo.semente, Vector2i.ZERO)
+	falsos.das_ruinas(Terreno.da(Jogo.semente).ruinas.lista, Jogo.semente)
 
 # As de uma ilha nova.
 func somar(ilha: Ilha) -> void:
@@ -79,6 +82,7 @@ func _das_cavernas(salas: Array, bocas: Array, semente: int, de: Vector2i) -> vo
 			else:
 				vazias.append({"pos": aqui, "raio": s["raio"], "andar": andar, "longe": bocas.reduce(func(m: float, b: Dictionary) -> float: return minf(m, Fauna._distancia(Vector3(b["pos"]), s["pos"])), INF)})
 	breu.das_salas(vazias, semente)
+	falsos.das_salas(vazias, semente)
 
 func _physics_process(dt: float) -> void:
 	_olha_em -= dt
@@ -98,6 +102,7 @@ func _physics_process(dt: float) -> void:
 		elif t.vivos > 0 and da_pra_nascer(t, gente):
 			_encher(t)
 	breu.passo(gente)
+	falsos.passo(gente)
 
 # Quem caiu volta depois de uns dias, e quem ficou longe de todo mundo some. true = tem gente dela viva por aí.
 func cuidar(t: Toca, gente: Array[Pessoa]) -> bool:
@@ -223,13 +228,13 @@ func id_save() -> StringName:
 # Só as que não estão cheias, contadas do meio da ilha, que pode mudar de número quando o mapa crescer.
 func salvar() -> Dictionary:
 	var faltando := []
-	for t: Toca in lista + breu.lista:
+	for t: Toca in lista + breu.lista + falsos.lista:
 		if t.vivos < t.quantos:
 			faltando.append([floori(t.lugar.x) - Mundo.MEIO, floori(t.lugar.y), floori(t.lugar.z) - Mundo.MEIO, t.vivos, t.volta_em])
 	return {"faltando": faltando}
 
 func carregar(d: Dictionary) -> void:
-	for t: Toca in lista + breu.lista:
+	for t: Toca in lista + breu.lista + falsos.lista:
 		for g in t.bichos:
 			Jogo.fauna.sumir(g)
 		t.bichos.clear()

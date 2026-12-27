@@ -28,6 +28,9 @@ func alvo(quem: Jogador = null) -> Node:
 		return caido
 	if serve:
 		return no
+	var falso := autor.alvo.get("bicho") as Mimico   # a mão acha que é baú
+	if falso != null and falso.disfarcado() and falso.corpo.position.distance_to(autor.corpo.position) < ALCANCE:
+		return falso.isca
 	return Jogo.bichinhos.perto(autor) if Jogo.bichinhos != null else null  # por último: nunca na frente de porta nem de baú
 
 func interagir(quem: Jogador = null) -> void:
@@ -35,7 +38,7 @@ func interagir(quem: Jogador = null) -> void:
 	var no := alvo(autor)
 	if no == null and autor.barco != null:  # ele diz por que não dá pra descer
 		no = autor.barco
-	if no is Barco or no is Caido or no is Bichinhos.NaMao:  # não estão presos numa célula: a mira não acha
+	if no is Barco or no is Caido or no is Bichinhos.NaMao or no is Mimico.Isca:  # não estão presos numa célula: a mira não acha
 		Pedidos.aplicar({"tipo": &"interagir", "alvo": {"objeto": no}, "item": autor.mao(), "quem": autor}, _aplicar_pedido)
 	else:
 		_pedir(&"interagir", autor)
