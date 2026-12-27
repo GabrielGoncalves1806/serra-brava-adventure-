@@ -55,16 +55,19 @@ func _process(dt: float) -> void:
 		_poeira.restart()
 		Sons.tocar("sopro", position + Vector3.UP)
 
-# Um punhado de pó claro, empurrado pra fora e caindo devagar.
-func _montar_poeira() -> void:
-	var grao := BoxMesh.new()
-	grao.size = Vector3.ONE * 0.05
+static func tinta_do_po() -> StandardMaterial3D:
 	var tinta := StandardMaterial3D.new()
 	tinta.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	tinta.vertex_color_use_as_albedo = true
 	tinta.vertex_color_is_srgb = true
 	tinta.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	grao.material = tinta
+	return tinta
+
+# Um punhado de pó claro, empurrado pra fora e caindo devagar.
+func _montar_poeira() -> void:
+	var grao := BoxMesh.new()
+	grao.size = Vector3.ONE * 0.05
+	grao.material = tinta_do_po()
 	_poeira.mesh = grao
 	_poeira.emitting = false
 	_poeira.one_shot = true

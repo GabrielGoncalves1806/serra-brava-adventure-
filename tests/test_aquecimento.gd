@@ -26,7 +26,7 @@ func test_todo_efeito_de_luta_esta_na_lista() -> bool:
 	var escama := PontoDeEscama.new(null)
 	certo.append(tem.has(_jeito(escama._luz_de_dentro)))
 	escama.free()
-	for tinta: Material in [MarcaDeGolpe.tintas()[0], MarcaDeGolpe.tintas()[1], Sapo.tinta_da_lingua(), Rastro.tinta(), Animal.branco(), PontoFraco.tinta_do_clarao(), Lascas.fofo(), Malha.material(), Malha.material_vivo()]:
+	for tinta: Material in [MarcaDeGolpe.tintas()[0], MarcaDeGolpe.tintas()[1], Sapo.tinta_da_lingua(), Rastro.tinta(), Animal.branco(), PontoFraco.tinta_do_clarao(), Lascas.fofo(), ParedeQueSopra.tinta_do_po(), Malha.material(), Malha.material_vivo()]:
 		certo.append(tem.has(_jeito(tinta)))
 	for shader: String in ["marca_no_chao.gdshader", "sopro_de_fogo.gdshader", "bolota.gdshader"]:
 		certo.append(tem.has(shader))
