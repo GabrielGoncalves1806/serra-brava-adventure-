@@ -158,11 +158,11 @@ Não fazer: mudar quem já nasce hoje, ou o sorteio da Fauna.
 ## H14 A borboleta e o vagalume
 Vida no campo: borboleta de dia, vagalume de noite, em volta de quem joga. Dá pra pegar com a mão e guardar num pote.
 Ler: CONTRATOS §Interagivel, §ObjetoMundo e Estrutura, §Caminhos e Progressao.
-Teste: `tests/test_bichinhos.gd`, `tests/test_caminhos.gd`
+Teste: `tests/test_bichinhos.gd`, `tests/test_caminhos.gd`, `tests/test_paridade.gd`, `tests/test_arvore_na_tela.gd`
 Pode mexer: `assets/icones/borboleta.png`, `assets/icones/borboleta.png.import`, `assets/icones/vagalume.png`, `assets/icones/vagalume.png.import`, `assets/icones/pote_borboleta.png`, `assets/icones/pote_borboleta.png.import`, `assets/icones/pote_vagalume.png`, `assets/icones/pote_vagalume.png.import`, `assets/modelos/borboleta.glb`, `assets/modelos/borboleta.glb.import`, `assets/modelos/vagalume.glb`, `assets/modelos/vagalume.glb.import`, `assets/modelos/pote_borboleta.glb`, `assets/modelos/pote_borboleta.glb.import`, `assets/modelos/pote_vagalume.glb`, `assets/modelos/pote_vagalume.glb.import`, `data/itens.json`, `data/objetivos.json`, `data/receitas.json`, `docs/CONTRATOS.md`, `referencia/modelos/solto.py`, `referencia/modelos/bichinhos.py`, `scripts/jogador/interacao.gd`, `scripts/mundo/bichinho.gdshader`, `scripts/mundo/vagalume.gdshader`, `scripts/mundo/lascas.gd`, `scripts/nucleo/Jogo.gd`, `scripts/nucleo/principal.gd`, `scripts/sistemas/bichinhos.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/fogo.gd`, `scripts/sistemas/sons.gd`
 Fazer:
 - Cada espécie é um desenho só, sem luz de verdade. Aparecem crescendo e somem encolhendo, nunca de estalo; embaixo da terra não tem.
 - A mão só vai neles se não tiver mais nada pra usar, nem briga por perto. Quem chega correndo espanta a borboleta.
-- Dois potes, no chão ou na parede: o de vagalumes alumia fraco e não gasta. A quest "Luz de vagalume", na aba Terra.
+- Dois potes, no chão ou na parede: o de vagalumes alumia fraco e não gasta. A quest "Luz de vagalume", na aba Casa.
 Pronto quando: os testes passam, e na partida antiga eles aparecem em volta da casa.
 Não fazer: pôr na conta dos bichos da Fauna, ou no save.
