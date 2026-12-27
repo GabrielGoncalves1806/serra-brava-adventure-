@@ -179,3 +179,57 @@ func test_vai_pro_save() -> bool:
 	var certo := postos.keys().all(func(p: Vector3i) -> bool: return m.bloco(p) == postos[p])
 	m.free()
 	return certo
+
+# A malha dos blocos postos em volta de (7, 20, 7): tem tira da borda na frente do ponto p, virada pra n?
+func _tira(postos: Dictionary, p: Vector3, n: Vector3) -> bool:
+	var m := Mundo.new()
+	for c: Vector3i in postos:
+		m.definir_bloco(Vector3i(7, 20, 7) + c, postos[c])
+	var arr := MalhaChunk.construir(m, Vector3i.ZERO).surface_get_arrays(0)
+	m.free()
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	p += Vector3(7, 20, 7)
+	for i in range(0, idx.size(), 3):
+		if (arr[Mesh.ARRAY_COLOR] as PackedColorArray)[idx[i]].a8 == Vigamento.PELE and (arr[Mesh.ARRAY_NORMAL] as PackedVector3Array)[idx[i]].dot(n) > 0.99 \
+				and Geometry3D.segment_intersects_triangle(p + n * 0.1, p + n * 0.005, v[idx[i]], v[idx[i + 1]], v[idx[i + 2]]) != null:
+			return true
+	return false
+
+# J8: o corte tem a mesma borda fina do bloco inteiro, e em fila ela também só corre no contorno.
+func test_o_corte_tem_a_borda_do_bloco() -> bool:
+	var certo := true
+	var meio := Formas.CORTE
+	var escada := Formas.CORTE + Cortes.ESCADA + 3  # sobe pro -z
+	var frente := Vector3.BACK
+	for caso: Array in [
+			["meio: em cima, na beira", {Vector3i.ZERO: meio}, Vector3(0.5, 0.5, 0.97), Vector3.UP, true],
+			["meio: em cima, no centro", {Vector3i.ZERO: meio}, Vector3(0.5, 0.5, 0.5), Vector3.UP, false],
+			["meio: de frente, no alto", {Vector3i.ZERO: meio}, Vector3(0.5, 0.47, 1.0), frente, true],
+			["dois meios: na emenda", {Vector3i.ZERO: meio, Vector3i.RIGHT: meio}, Vector3(0.97, 0.25, 1.0), frente, false],
+			["dois meios: na ponta", {Vector3i.ZERO: meio, Vector3i.RIGHT: meio}, Vector3(1.97, 0.25, 1.0), frente, true],
+			["escada: na beira do degrau", {Vector3i.ZERO: escada}, Vector3(0.5, 0.5, 0.97), Vector3.UP, true],
+			["escada: no pé do segundo", {Vector3i.ZERO: escada}, Vector3(0.5, 0.53, 0.5), frente, true],
+			["escada: de lado, onde as duas partes se juntam", {Vector3i.ZERO: escada}, Vector3(1.0, 0.5, 0.25), Vector3.RIGHT, false],
+			["duas escadas: na emenda", {Vector3i.ZERO: escada, Vector3i.RIGHT: escada}, Vector3(0.97, 0.25, 1.0), frente, false]]:
+		if _tira(caso[1], caso[2], caso[3]) != caso[4]:
+			print("   ", caso[0], ": ", "falta a borda" if caso[4] else "sobra borda")
+			certo = false
+	return certo
+
+# J8: a tora sozinha mostra o corte dos dois lados do x, e a casca dos outros dois; em fila, só nas pontas.
+func test_a_tora_sozinha_mostra_o_corte() -> bool:
+	var claro := func(postos: Dictionary, onde: Vector3i, k: int) -> bool:
+		var blocos := MalhaChunk.vazia()
+		for c: Vector3i in postos:
+			blocos[MalhaChunk.MEIO + Vigamento._anda(c)] = Mundo.Bloco.TRONCO
+		var malha := Malha.new()
+		Toras.por(malha, blocos, MalhaChunk.MEIO + Vigamento._anda(onde), Vector3i.ZERO, k)
+		return Array(malha._cores).any(func(c: Color) -> bool: return c.is_equal_approx(Toras._tinta(Color(Toras.ANEL), 1.0)))
+	var so := {Vector3i.ZERO: true}
+	var tres := {Vector3i.LEFT: true, Vector3i.ZERO: true, Vector3i.RIGHT: true}
+	var certo: bool = claro.call(so, Vector3i.ZERO, 2) and claro.call(so, Vector3i.ZERO, 3) and not claro.call(so, Vector3i.ZERO, 4) and not claro.call(so, Vector3i.ZERO, 5)
+	certo = certo and claro.call(tres, Vector3i.RIGHT, 2) and not claro.call(tres, Vector3i.ZERO, 4)
+	if not certo:
+		print("   o corte da tora está no lado errado")
+	return certo

@@ -66,3 +66,14 @@ Fazer:
 - A tábua na mão, no chão e no ícone é o mesmo bloco do mundo, com a borda.
 Pronto quando: os testes passam, a casa pesa igual ou menos, e a folha mostra a tábua sozinha, em fila, em parede e na casa, antes e depois, no PC e no celular.
 Não fazer: mudar número de bloco, save, receita ou caixa de colisão.
+
+## J8 Todos os outros blocos de construir, com a mesma cara
+Ler: CONTRATOS §Formas, §Vigamento.
+Teste: `tests/test_cortes.gd`, `tests/test_bloquinho.gd`
+Pode mexer: `scripts/mundo/cortes.gd`, `scripts/mundo/toras.gd`, `scripts/mundo/esteios.gd`, `scripts/mundo/bloquinho.gd`, `scripts/mundo/bloquinho.gdshader`, `scripts/mundo/bloquinho_leve.gdshader`, `scripts/mundo/amostra.gd`, `scripts/mundo/carpintaria.gd`, `docs/CONTRATOS.md`, `assets/icones/bloco_tronco.png`, `assets/icones/tijolo_pedra.png`, `assets/icones/tijolo_barro.png`, `assets/icones/tabua_lisa.png`, `assets/icones/meio_tabua.png`, `assets/icones/meio_pedra.png`, `assets/icones/meio_tijolo.png`, `assets/icones/meio_barro.png`, `assets/icones/escada_tabua.png`, `assets/icones/escada_pedra.png`, `assets/icones/escada_tijolo.png`, `assets/icones/escada_barro.png`, `assets/icones/pilar_madeira.png`, `assets/icones/pilar_pedra.png`, `assets/icones/viga.png`, `assets/icones/arco_tijolo.png`, `assets/icones/arco_barro.png`, `assets/icones/areia.png`, `assets/icones/terra_vermelha.png`
+Fazer:
+- Meio bloco e escada com a borda fina do bloco inteiro, que em fila também só corre no contorno.
+- O corte da tora com anel e coração; sozinha, ela mostra o corte. O pilar de madeira com corpo claro, e a viga com o corte na ponta que se vê.
+- Na mão, no chão e no ícone, cada um é o mesmo bloco do mundo. Porta, telha, vidro e janela seguem com o desenho próprio.
+Pronto quando: os testes passam, e a folha mostra cada bloco sozinho, em fila e em parede, antes e depois, no PC e no celular.
+Não fazer: mudar número de bloco, save, receita ou caixa de colisão.

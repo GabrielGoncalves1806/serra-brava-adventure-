@@ -32,10 +32,12 @@ func test_terra_barro_e_pedra_tem_o_desenho_do_mundo() -> bool:
 				break
 	return certo
 
-# O bloco de construir é o do mundo, com a borda: a mesma conta de triângulos, as mesmas cores, e o meio dele no meio do cubo.
+# O bloco de construir é o do mundo, com a borda: a mesma conta de triângulos, as mesmas cores, e em pé no meio.
 func test_o_de_construir_e_o_do_mundo() -> bool:
 	var certo := true
-	for id: StringName in Bloquinho.DE_OBRA:
+	for id: StringName in Acoes.SOLTOS:
+		if Bloquinho.DE.has(id) or id in Bloquinho.SO_DE_AMOSTRA:
+			continue
 		var m := Mundo.new()
 		m.definir_bloco(Vector3i(8, 20, 8), Acoes.SOLTOS[id])
 		var de_la := MalhaChunk.construir(m, Vector3i.ZERO).surface_get_arrays(0)
@@ -49,8 +51,8 @@ func test_o_de_construir_e_o_do_mundo() -> bool:
 		certo = _certo(String(id) + " triângulos", daqui[Mesh.ARRAY_INDEX].size() == de_la[Mesh.ARRAY_INDEX].size(), [daqui[Mesh.ARRAY_INDEX].size(), de_la[Mesh.ARRAY_INDEX].size()]) and certo
 		certo = _certo(String(id) + " camadas", camadas.call(daqui[Mesh.ARRAY_COLOR]) == camadas.call(de_la[Mesh.ARRAY_COLOR]), camadas.call(daqui[Mesh.ARRAY_COLOR])) and certo
 		var meio := Modelos.item(id).get_aabb().get_center()
-		certo = _certo(String(id) + " no meio", meio.is_equal_approx(Vector3(0, 0.5, 0)), meio) and certo
-	return certo and Bloquinho.DE_OBRA.has(&"bloco_tabua")
+		certo = _certo(String(id) + " no meio", is_zero_approx(meio.x) and is_zero_approx(meio.z) and meio.y > 0.2, meio) and certo
+	return certo
 
 # O celular troca a pintura, e o bloco solto vai junto.
 func test_a_pintura_do_celular_pega_o_bloco_solto() -> bool:
