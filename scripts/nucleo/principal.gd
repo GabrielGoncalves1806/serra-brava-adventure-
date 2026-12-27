@@ -9,6 +9,7 @@ const CEU_NOITE := Color("#17223c")
 const CEU_NOITE_ALTO := Color("#070b18")
 const BRASA := Color("#ff9550")
 const RESPIRA_MS := 30  # montando em passos, o mais que se segue sem deixar a tela se desenhar, se der pra parar
+const JA_PREPARADAS := 4  # o aparelho já guardou o preparo destes desenhos: vão várias por quadro
 const SOL_BAIXO := 0.1  # altura do sol, em radianos, ao nascer e ao se pôr
 
 var visao: VisaoMundo
@@ -36,6 +37,7 @@ var _no_fundo := false  # ver _esconder_a_mata
 var _aos_poucos := false  # tem alguém olhando a tela de carregar: ver _parte
 var _conta_dela := -1     # a tarefa que está rodando fora da linha principal
 var _desenhou := 0        # ms
+var _cabe := 1.0          # quanto da barra é de montar: na primeira vez, o preparo dos efeitos leva a outra metade
 var _calados: Array[Node] = []
 var _opengl := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 
@@ -50,6 +52,7 @@ func _ready() -> void:
 	if Jogo.semente == 0:
 		Jogo.semente = 12345 if DisplayServer.get_name() == "headless" else randi_range(1, 99999)
 	if _aos_poucos:
+		_cabe = 0.55 if Carregando.primeira_vez() else 1.0
 		Jogo.pausar(true)
 		get_viewport().disable_3d = true
 	await _parte("terreno", 0.0, 0.3)
@@ -202,18 +205,17 @@ func _ready() -> void:
 	visao.terminar_perto()  # a partida pode ter sido salva longe do começo
 	await _parte("chao", 0.88, 0.9)
 	objetos.terminar_perto()
-	await _parte("efeitos", 0.9, 1.0)
-	if Aquecimento.precisa():
-		jogador.camera_rig.camera.add_child(Aquecimento.new())
 	if _aos_poucos:
 		await _abrir_a_cortina()
+	elif Aquecimento.precisa():
+		jogador.camera_rig.camera.add_child(Aquecimento.new())
 	Salvar.automatico = DisplayServer.get_name() != "headless"
 
 # Começou esta parte: diz à tela e deixa ela se desenhar. Se acabou de se desenhar, segue: no PC a maioria dos passos leva menos que um quadro.
 func _parte(qual: String, de: float, ate: float) -> void:
 	if not _aos_poucos:
 		return
-	Carregando.atual.parte(qual, de, ate)
+	Carregando.atual.parte(qual, de * _cabe, ate * _cabe)
 	if Time.get_ticks_msec() - _desenhou >= RESPIRA_MS:
 		await _quadro()
 
@@ -243,11 +245,16 @@ func _fora(conta: Callable) -> Variant:
 	_conta_dela = -1
 	return deu[0]
 
-# Está tudo de pé: o mundo se desenha a primeira vez ainda atrás da tela, e aí começa tudo junto.
+# Está tudo de pé. No OpenGL o motor prepara cada desenho na primeira vez que ele aparece, e o quadro espera: então, ainda atrás da tela, o mundo aparece por partes, e depois os efeitos, um por quadro. Aí começa tudo junto.
 func _abrir_a_cortina() -> void:
+	jogador.camera_rig.seguir(jogador.corpo.position + Jogador.OLHOS, 1.0)
 	_process(0.0)
-	get_viewport().disable_3d = false
-	for k in 2:
+	Carregando.atual.parte("efeitos", 0.9 * _cabe, 1.0)
+	if Aquecimento.precisa():
+		await _preparar_os_desenhos()
+	else:
+		get_viewport().disable_3d = false
+		await _quadro()
 		await _quadro()
 	for no in _calados:
 		if is_instance_valid(no):
@@ -255,8 +262,26 @@ func _abrir_a_cortina() -> void:
 	_calados.clear()
 	_aos_poucos = false
 	Jogo.pausar(false)
-	Carregando.preparou()
 	Carregando.atual.fechar()
+
+func _preparar_os_desenhos() -> void:
+	var partes := get_children().filter(func(n: Node) -> bool: return n is Node3D and n.visible and (n is GeometryInstance3D or not n.find_children("*", "GeometryInstance3D", true, false).is_empty()))
+	for no: Node3D in partes:
+		no.visible = false
+	get_viewport().disable_3d = false
+	var preparo := Aquecimento.new()
+	preparo.aos_poucos = true
+	jogador.camera_rig.camera.add_child(preparo)
+	var de_cada_vez := 1 if Carregando.primeira_vez() else JA_PREPARADAS
+	var mostrar := partes.map(func(no: Node3D) -> Callable: return no.set_visible.bind(true))
+	mostrar.append_array(range(preparo.quantas()).map(func(k: int) -> Callable: return preparo.mostrar.bind(k)))
+	for k in mostrar.size():
+		mostrar[k].call()
+		if k % de_cada_vez == 0 or k == mostrar.size() - 1:
+			await _quadro()
+			Carregando.atual.parte("efeitos", lerpf(0.9 * _cabe, 1.0, (k + 1.0) / mostrar.size()), lerpf(0.9 * _cabe, 1.0, (k + 2.0) / mostrar.size()))
+	preparo.queue_free()
+	Carregando.preparou()
 
 # Os baús das ruínas, só quando a ilha é nova: depois disso eles estão no save, como o jogador deixou.
 func _encher_baus() -> void:
