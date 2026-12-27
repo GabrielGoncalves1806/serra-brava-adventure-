@@ -215,3 +215,15 @@ Fazer:
 - O escudo dele segura como o de ferro e dá mais tempo de aparar. Só na primeira vitória, e só ele tem.
 Pronto quando: os testes passam, e na partida antiga ele tem um lugar.
 Não fazer: homem que ataca sem ser provocado de longe, ou bloco mudado na ruína.
+
+## H19 A aranha de corpo inteiro
+A da mata vira uma pele só, filha da rainha: a cara, a meia laranja e o topete continuam os dela, e as pernas ganham joelho.
+Ler: CONTRATOS §Aranha, §Esqueleto, §CorpoVivo e Bipede.
+Teste: `tests/test_corpo_de_aranha.gd`, `tests/test_aranha.gd`, `tests/test_tocaias.gd`, `tests/test_teia_nos_corpos.gd`, `tests/test_dourado.gd`, `tests/test_arvore_viva.gd`
+Pode mexer: `assets/modelos/aranha.glb`, `assets/modelos/aranha.glb.import`, `referencia/modelos/aranha.json`, `referencia/modelos/aranha.py`, `scripts/sistemas/corpo_de_aranha.gd`, `scripts/sistemas/pose_de_aranha.gd`, `scripts/sistemas/aranha.gd`, `scripts/sistemas/animal.gd`, `tools/icones_da_arvore.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Oito pés que plantam e não escorregam, em duas turmas de quatro; a barriga atrasa e balança; os palpos tateiam; ela pisca, e à toa lava a cara.
+- Pendurada, o fio sai da barriga; subindo, ela puxa o fio com as da frente. No aviso, as da frente lá em cima e os dentes abertos. Vencida, vira de costas e fecha as pernas.
+- Vale também pra `aranhinha` e pra que espera no teto da dungeon.
+Pronto quando: os testes passam, com os da luta e da tocaia sem mudança.
+Não fazer: mudar caixa, alcance, dano, tempo de aviso, marca no chão, som ou comportamento.
