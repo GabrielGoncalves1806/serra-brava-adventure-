@@ -160,7 +160,7 @@ No APK, `Ilha.trazer(versão)` guarda a ilha pronta em `user://ilhas/` e da segu
     func garantir(id: String) -> void        # agora, na hora (teste e foto)
     func rascunho(x: int, z: int) -> int     # a coluna de uma ilha que ainda não foi levantada, como em Ilha.ponto; 0 = não é. É o que o mapa mostra de quem só viu de longe
 Save: ilhas visitadas e as que já ganharam os baús. O baú é posto uma vez só, quando alguém pisa lá, também em partida antiga: antes disso não há nada fora de casa, e a partida abre leve.
-`Horizonte`: a silhueta de cada ilha além de onde a neblina fecha, uma malha por ilha, sem sombra. A de casa só aparece pra quem saiu dela.
+`Horizonte`: a silhueta de cada ilha além de onde a neblina fecha, uma malha por ilha, sem sombra. A de casa só aparece pra quem saiu dela. `Horizonte.fecha(de, vista, ate)` = quanto a neblina fecha (`fog_density`): 1 em casa e onde a vista não encurta, 0,55 no mar com a vista curta, que é o tom em que a silhueta começa.
 `Nuvens` (`mundo/nuvens.gd`, filha do `ao_longe`): um desenho só, sem transparência, desenhado atrás das ilhas de longe. `Bolota` (`sistemas/bolota.gd`): a bola facetada de toda fumaça e das nuvens; `Bolota.material(perto, encolhe)` diz de que distância ela some e quanto encolhe perto da câmera. Fumaça nova usa as duas.
 
 ## Barco (`sistemas/barco.gd`, Node3D) e Barcos (`sistemas/barcos.gd`, em `Jogo.barcos`)

@@ -297,6 +297,7 @@ func _process(_dt: float) -> void:
 	_ambiente.fog_light_color = _clima.neblina(da_hora, claro)
 	_ambiente.fog_depth_begin = minf(_clima.nevoa_de, _vista * 0.45)
 	_ambiente.fog_depth_end = minf(_clima.nevoa_ate, _vista)
+	_ambiente.fog_density = Horizonte.fecha(jogador.camera_rig.camera.global_position, _vista, _clima.nevoa_ate)
 	_ceu.set_shader_parameter("horizonte", _clima.neblina(horizonte, claro))
 	_ceu.set_shader_parameter("neblina", _ambiente.fog_light_color)
 	_ceu.set_shader_parameter("alto", CEU_NOITE_ALTO.lerp(CEU_ALTO, claro))
@@ -306,5 +307,5 @@ func _process(_dt: float) -> void:
 	_ceu.set_shader_parameter("noite", 1.0 - claro)
 	MalhaChunk.material_chao().set_shader_parameter("dia", claro * _clima.sol)
 	var camera := jogador.camera_rig.camera
-	ao_longe.mostrar(_ambiente.fog_light_color, claro, _ambiente.fog_depth_end, camera.far, camera.global_position)
+	ao_longe.mostrar(_ambiente.fog_light_color, claro, _ambiente.fog_depth_end, camera.far, camera.global_position, _ambiente.fog_density)
 	nuvens.mostrar(_ambiente.fog_light_color, claro, poente, _sol.basis.z, _clima.nevoa_ate, camera.far, camera.global_position)

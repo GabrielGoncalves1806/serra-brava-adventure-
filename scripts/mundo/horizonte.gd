@@ -10,6 +10,7 @@ const NEVE := Color("#e6eef6")
 const PEDRA := Color("#83868d")
 const LUZ := Color(0.80, 0.93, 1.0, 0.0)  # sem alfa = brilha
 const TAMANHO_DA_LUZ := 1.4  # m: maior que o cristal, pra ser um ponto na tela do celular
+const AR := 0.55           # ver fecha()
 const ESTICA := 1.4       # a serra de longe é mais alta que a de verdade: senão a neve se perde no céu
 const COPA := {Terreno.Bioma.MATA: 3.5, Terreno.Bioma.CAMPO: 0.6}  # m: as árvores também fazem a silhueta
 
@@ -171,8 +172,13 @@ func _por(id: String, malha: Malha, info: Dictionary) -> void:
 	add_child(no)
 	_nos[id] = no
 
+# Quanto a neblina fecha onde a vista (da qualidade) é mais curta que o ar do lugar (ate). Em casa, toda: atrás não tem silhueta. Fora dela, só até o tom da silhueta que está logo atrás: fechando toda, a ilha de perto vira um fantasma branco na frente da de longe.
+static func fecha(de: Vector3, vista: float, ate: float) -> float:
+	var fora := smoothstep(SAI_DE_CASA[0], SAI_DE_CASA[1], Vector2(de.x, de.z).distance_to(Vector2(Ilhas.CASA["centro"])))
+	return lerpf(1.0, AR, fora * smoothstep(vista, vista * 1.2, ate))
+
 # A cada quadro. vista = onde a neblina fecha; fim = até onde a câmera desenha.
-func mostrar(neblina: Color, claro: float, vista: float, fim: float, de: Vector3) -> void:
+func mostrar(neblina: Color, claro: float, vista: float, fim: float, de: Vector3, fecha_em := 1.0) -> void:
 	if _tarefa != -1 and WorkerThreadPool.is_task_completed(_tarefa):
 		WorkerThreadPool.wait_for_task_completion(_tarefa)
 		_tarefa = -1
@@ -191,4 +197,5 @@ func mostrar(neblina: Color, claro: float, vista: float, fim: float, de: Vector3
 		m.set_shader_parameter("claro", claro)
 		m.set_shader_parameter("vista", vista)
 		m.set_shader_parameter("fim", fim)
+		m.set_shader_parameter("fecha", fecha_em)
 		m.set_shader_parameter("aparece", aparece)
