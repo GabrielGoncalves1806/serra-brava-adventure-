@@ -1,5 +1,5 @@
 extends RefCounted
-# Tudo que lia a grade lê também a sala de forma livre (tarefa W32): o robô joga a toca inteira, o bicho não sai da sala dele, o minimapa desenha o contorno, a visão de cima abre o andar certo, e a luz passa da ponte pro poço.
+# Tudo que lia a grade lê também a sala de forma livre (tarefa W32): o robô joga a toca inteira, o bicho não sai da sala dele, o minimapa desenha o contorno, e a luz passa da ponte pro poço.
 
 const Dungeon := preload("res://tests/dungeon_de_teste.gd")
 const Robo := preload("res://tests/robo_de_dungeon.gd")
