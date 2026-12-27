@@ -59,6 +59,7 @@ func _andar(especie: String, onde: Vector3, dura: float, rumo: Callable, dt := D
 	var presa := {}
 	var t := 0.0
 	a._modelo.rotation.y = atan2(rumo.call(0.0).x, rumo.call(0.0).z)
+	a.estado = Animal.Estado.ANDA
 	while t < dura:
 		t += dt
 		var quer: Vector3 = rumo.call(t)

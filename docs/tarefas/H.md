@@ -25,3 +25,16 @@ Fazer:
 - `Quadrupede` serve pros outros da família: as medidas saem dos ossos, e cada bicho traz só o jeito e as poses.
 Pronto quando: os testes passam, com os de luta, atenção, matilha, flecha e desmaio sem mudança; a partida dele abre igual.
 Não fazer: mudar caixa, alcance, dano, tempo de aviso, ícone ou som.
+
+## H3 O javali, o cervo e o coelho, no mesmo jeito
+Da mesma família do lobo: o andar é o mesmo, com as medidas de cada um.
+Ler: CONTRATOS §Quadrupede, §Esqueleto.
+Teste: `tests/test_familia.gd`, `tests/test_quadrupede.gd`
+Pode mexer: `assets/modelos/javali.glb`, `assets/modelos/cervo.glb`, `assets/modelos/coelho.glb`, `referencia/modelos/javali.json`, `referencia/modelos/cervo.json`, `referencia/modelos/coelho.json`, `referencia/modelos/javali.py`, `referencia/modelos/cervo.py`, `referencia/modelos/coelho.py`, `referencia/modelos/pele.py`, `scripts/sistemas/quadrupede.gd`, `scripts/sistemas/corpo_de_javali.gd`, `scripts/sistemas/corpo_de_cervo.gd`, `scripts/sistemas/corpo_de_coelho.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/pose_de_bicho.gd`, `scripts/sistemas/pose_de_bicho.gd.uid`, `scripts/sistemas/ataque.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Javali: corcova, cunha de cabeça, presa. Fuça a terra; na ameaça ergue a cabeça e bate o queixo; no aviso da chifrada enfia o focinho no chão e raspa a pata.
+- Cervo: perna fina, galhada, garganta clara. Pasta com o focinho na grama, ergue a cabeça e escuta, e foge aos saltos de rabo branco em pé.
+- Coelho: anda aos pulos, as duas de trás juntas; parado, senta de mão no peito.
+- Quem não usa mais a pose de peças sai do código, se não sobrar ninguém nela.
+Pronto quando: os testes passam, com os de luta, caça, atenção e flecha sem mudança.
+Não fazer: mudar caixa, alcance, dano, tempo, carne, pele ou som.
