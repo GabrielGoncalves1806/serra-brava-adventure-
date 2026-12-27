@@ -130,3 +130,11 @@ Pode mexer: `scripts/nucleo/principal.gd`, `scripts/mundo/relva.gd`, `docs/CONTR
 Fazer: a `Relva` de toda ilha que chega; e fora de casa ela acha o chão pela altura em que a coluna nasceu, em vez de descer o céu inteiro.
 Pronto quando: os testes passam, e a folha mostra a Terra Grande e a do farol antes e depois, com a conta do celular.
 Não fazer: mais mato por bloco do que em casa.
+
+## J15 O mapa pinta a serra como ela aparece
+A neve e a pedra trocadas bloco a bloco sumiram do mundo (J10), mas o mapa ainda as pintava.
+Ler: CONTRATOS §MalhaChunk.
+Teste: `tests/test_mapa.gd`
+Pode mexer: `scripts/mundo/cobertura.gd`, `scripts/mundo/folhas_do_mapa.gd`
+Fazer: a pedra que nasceu no topo e se veste de neve ou de grama sai no mapa com a cor do que veste. Onde alguém mexeu, segue pedra.
+Pronto quando: os testes passam, e o mapa da ilha não tem pontinho de pedra na divisa da neve.

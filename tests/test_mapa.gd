@@ -117,6 +117,33 @@ func test_cor_do_terreno() -> bool:
 	_fechar()
 	return _certo(certo)
 
+# A pedra que se veste de neve ou de grama (Cobertura) sai no mapa vestida; tirando o bloco de cima, é pedra.
+func test_a_pedra_da_serra_sai_vestida() -> bool:
+	await _abrir()
+	var t := Terreno.da(Jogo.semente)
+	var vistos := {Cobertura.NEVE: 0, Cobertura.GRAMA: 0}
+	var errados := 0
+	for i in t.topo.size():
+		var y := t.topo[i]
+		var x := i % Mundo.TAM.x
+		var z := i / Mundo.TAM.x
+		if t.bioma[i] != Terreno.Bioma.SERRA or vistos.get(y, 99) >= 6 or Jogo.mundo.bloco(Vector3i(x, y, z)) != Mundo.Bloco.PEDRA or Jogo.mundo.bloco(Vector3i(x, y + 1, z)) != Mundo.Bloco.AR or p.objetos.copa_perto(x, z):
+			continue
+		vistos[y] += 1
+		mapa.revelar(Vector2(x, z), 4.0)
+		mapa.terminar()
+		var c := _cor(x, z)
+		errados += int(c.a < 1.0 or not (minf(c.r, c.g) > 0.6 and c.b > c.r if y == Cobertura.NEVE else c.g > c.r + 0.03))
+		if vistos[y] == 6:
+			Jogo.mundo.definir_bloco(Vector3i(x, y, z), Mundo.Bloco.AR)
+			mapa.terminar()
+			c = _cor(x, z)
+			errados += int(c.a < 1.0 or absf(c.r - c.g) > 0.06 or c.g > 0.72)
+	if errados > 0:
+		print("errados: ", errados, "  vistos: ", vistos)
+	_fechar()
+	return errados == 0 and vistos.values() == [6, 6]
+
 # Mexeu no mundo, o desenho acompanha.
 func test_refaz_onde_mudou() -> bool:
 	await _abrir()
