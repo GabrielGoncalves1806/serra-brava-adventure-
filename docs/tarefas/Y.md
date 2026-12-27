@@ -40,3 +40,13 @@ Fazer:
 - Duas quests na Exploração, depois da do Farol: chegar e atravessar a ponte; achar turquesa e fazer azulejo. Na partida em que a ilha não coube, elas não aparecem.
 Pronto quando: os testes passam, a aba da Exploração continua cabendo na tela, e a partida do dono abre com tudo que tinha.
 Não fazer: bicho novo (é o M24), acessório (é o M23).
+
+## Y4 Areia, terra vermelha e azulejo são cubo na mochila
+O dono pediu que o bloco de terra tivesse a textura de bloco no inventário, e o J3 fez isso com terra, barro e pedra. Os três blocos do cânion nasceram antes dele, com desenho próprio, e do lado dos outros pareciam de outro jogo.
+Ler: CONTRATOS §Formas (o parágrafo do `Bloquinho`).
+Teste: `tests/test_bloquinho.gd`
+Pode mexer: `scripts/mundo/bloquinho.gd`, `scripts/mundo/amostra.gd`, `assets/icones/areia.png`, `assets/icones/terra_vermelha.png`, `assets/icones/azulejo.png`, `docs/CONTRATOS.md`
+Fazer:
+- Os três são um `Bloquinho`: na mão, no chão, na mochila e no ícone, com o desenho do mundo. A terra vermelha mostra quatro das faixas dela.
+Pronto quando: o teste passa, e os seis ícones parecem da mesma família.
+Não fazer: mexer nos cubos de terra, barro e pedra.

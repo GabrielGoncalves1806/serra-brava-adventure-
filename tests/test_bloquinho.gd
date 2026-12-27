@@ -19,7 +19,7 @@ func test_quem_vira_bloco_inteiro_e_um_cubo() -> bool:
 # A cor e a camada de cada face são as que o pedaço do mundo usa.
 func test_terra_barro_e_pedra_tem_o_desenho_do_mundo() -> bool:
 	var certo := true
-	for caso: Array in [[&"terra", Mundo.Bloco.TERRA, [0, 1, 2]], [&"barro", Mundo.Bloco.LAMA, [6, 6, 6]], [&"pedra", Mundo.Bloco.PEDRA, [3, 3, 3]]]:
+	for caso: Array in [[&"terra", Mundo.Bloco.TERRA, [0, 1, 2]], [&"barro", Mundo.Bloco.LAMA, [6, 6, 6]], [&"pedra", Mundo.Bloco.PEDRA, [3, 3, 3]], [&"areia", Mundo.Bloco.AREIA, [21, 21, 21]], [&"azulejo", Mundo.Bloco.AZULEJO, [23, 23, 23]]]:
 		var arr := Modelos.item(caso[0]).surface_get_arrays(0)
 		var normais: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
 		var cores: PackedColorArray = arr[Mesh.ARRAY_COLOR]
@@ -53,6 +53,15 @@ func test_o_de_construir_e_o_do_mundo() -> bool:
 		var meio := Modelos.item(id).get_aabb().get_center()
 		certo = _certo(String(id) + " no meio", is_zero_approx(meio.x) and is_zero_approx(meio.z) and meio.y > 0.2, meio) and certo
 	return certo
+
+# A terra vermelha, que no mundo muda de cor com a altura, tem faixas também no cubo: quatro cores de lado, de ponta a ponta.
+func test_a_terra_vermelha_tem_faixas() -> bool:
+	var arr := Modelos.item(&"terra_vermelha").surface_get_arrays(0)
+	var cores := {}
+	for i in arr[Mesh.ARRAY_VERTEX].size():
+		if absf(arr[Mesh.ARRAY_NORMAL][i].y) < 0.5:
+			cores[Color(arr[Mesh.ARRAY_COLOR][i], 1.0).to_html(false)] = true
+	return _certo("faixas", cores.size() == 4 and arr[Mesh.ARRAY_INDEX].size() == 36 + 4 * 3 * 6, [cores.keys(), arr[Mesh.ARRAY_INDEX].size()]) and _certo("de pé", absf(Modelos.item(&"terra_vermelha").get_aabb().size.y - 1.0) < 0.01)
 
 # O celular troca a pintura, e o bloco solto vai junto.
 func test_a_pintura_do_celular_pega_o_bloco_solto() -> bool:
