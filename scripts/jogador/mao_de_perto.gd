@@ -25,8 +25,9 @@ const JEITO := {
 }
 const ERGUIDO := Vector3(0.36, -0.25, -0.72)  # o escudo
 const NO_TIRO := Vector3(0.23, -0.17, -1.1)  # o arco, puxando: do lado da cruz, com a flecha embaixo dela
-const ARCO_NO_TIRO := Vector3(15, 107, -16)  # a flecha vem de baixo e da direita, apontando pra cruz
-const NO_RABO := Vector3(0.025, -0.06, 0.035)  # a mão pega a corda por baixo: a flecha fica à vista
+const ARCO_DEITA := -0.28  # rad: o arco um pouco deitado. O resto do giro é o que põe a flecha apontando pra onde se olha
+const NO_PUNHO := 0.05  # a flecha passa por cima do punho do arco, e não por dentro
+const NO_RABO := Vector3(0.028, -0.07, 0.042)  # a mão pega a corda por baixo: a flecha fica à vista
 const DE_BAIXO := [Vector3(0.1, -0.9, 0.12), Vector3(-0.2, -0.75, 0.35)]  # pra onde vai o antebraço do arco, e o da corda: nenhum passa em cima da flecha
 const NA_PALMA := 0.27  # a maior medida do que não tem cabo
 
@@ -215,13 +216,20 @@ func _atirar(quanto: float) -> void:
 	elif _tipo == "bow":
 		var tranco := sin(tiro.solta * PI) * float(tiro.flecha == &"")
 		_braco.position = _braco.position.lerp(NO_TIRO + Vector3(0, 0.02, 0.06) * tranco, quanto)
-		var giro := ARCO_NO_TIRO * PI / 180.0
+		var giro := Basis(Vector3.BACK, ARCO_DEITA) * Basis(Vector3.UP, PI / 2.0)
+		giro = Basis(Quaternion(giro * Corda.rumo(tiro.puxada if tiro.flecha != &"" else tiro.puxou), Vector3.FORWARD)) * giro
 		var braco := Quaternion(BRACO.normalized(), DE_BAIXO[0].normalized())
 		_braco.quaternion = _braco.quaternion.slerp(braco, quanto)
-		_pulso.quaternion = _pulso.quaternion.slerp(braco.inverse() * Quaternion(Basis(Vector3.BACK, giro.z) * Basis(Vector3.RIGHT, giro.x) * Basis(Vector3.UP, giro.y)) * _em_pe.inverse(), quanto)
+		_pulso.quaternion = _pulso.quaternion.slerp(braco.inverse() * Quaternion(giro) * _em_pe.inverse(), quanto)
 		_item.visible = false
 		_corda.transform = _item.transform
+		_corda.position += (_braco.quaternion * _pulso.quaternion).inverse() * Vector3.UP * NO_PUNHO
 		_corda.mostrar(tiro.puxada, tiro.flecha, tiro.qual)
+
+# Onde a flecha no ar tem que aparecer pra sair do arco, e não do meio da tela: na linha do olho com a ponta que estava na mão, a `longe` m dele.
+func de_onde_sai(longe: float) -> Vector3:
+	var olho := global_position
+	return olho + (_corda.ponta() - olho).normalized() * longe
 
 # Onde a mão da corda está, no espaço da câmera.
 func no_da_corda() -> Vector3:

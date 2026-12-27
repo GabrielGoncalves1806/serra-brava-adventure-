@@ -53,7 +53,15 @@ func mostrar(puxada: float, flecha: StringName, arco: StringName = &"arco") -> v
 	if flecha != &"" and flecha != _qual:
 		_qual = flecha
 		_flecha.mesh = Modelos.item(flecha)
-	_flecha.transform = Transform3D(Flecha.virada((Vector3(0, MEIO + APOIO, 0) - mao).normalized()), mao)
+	_flecha.transform = Transform3D(Flecha.virada(rumo(puxada)), mao)
+
+# Onde a ponta da flecha está, no mundo.
+func ponta() -> Vector3:
+	return _flecha.global_transform * Vector3(0, Flecha.TAMANHO, 0)
+
+# Pra onde a flecha aponta com esta puxada, no espaço do arco.
+static func rumo(puxada: float) -> Vector3:
+	return (Vector3(0, MEIO + APOIO, 0) - no(puxada)).normalized()
 
 # Onde a mão da corda está com esta puxada, no espaço do arco.
 static func no(puxada := 0.0) -> Vector3:

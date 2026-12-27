@@ -115,7 +115,10 @@ func _soltar() -> void:
 func _aplicar(pedido: Dictionary) -> String:
 	if not _quem.inventario.remover(pedido["flecha"], 1):
 		return "Sem flecha: faça na mochila"
-	Jogo.flechas.atirar(_quem, pedido["flecha"], pedido["de"], pedido["dir"], pedido["forca"])
+	var f := Jogo.flechas.atirar(_quem, pedido["flecha"], pedido["de"], pedido["dir"], pedido["forca"])
+	if _quem.camera_rig.modo == CameraRig.Modo.PRIMEIRA and not Toque.direto():  # no dedo ela sai pra onde ele aponta
+		f.do_arco = _quem.de_perto.de_onde_sai(_quem.camera_rig.position.distance_to(f.position)) - f.position
+		f.apontar()
 	return ""
 
 # Um palmo na frente do olho, a não ser que tenha parede ali.
