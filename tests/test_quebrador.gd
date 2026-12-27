@@ -192,3 +192,27 @@ func test_passo_grande_da_no_mesmo() -> bool:
 	var certo := [not campo.m.ocupados.has(Campo.Q + FRENTE)]
 	campo.fechar()
 	return Campo.certo(certo)
+
+func test_a_maquina_sempre_salva_uma_muda() -> bool:
+	campo = Campo.new()
+	await campo.abrir()
+	seed(3)
+	var q := _novo(&"machado4")
+	var antes := 0
+	var certo := []
+	for i in 30:
+		campo.objeto("arvore", FRENTE)
+		campo.andar(q, 8.0)
+		var agora := campo.no_chao(&"muda_arvore")
+		certo.append(agora - antes in [1, 2])
+		antes = agora
+	var zeros := 0
+	for i in 30:  # na mão, continua podendo não vir nenhuma
+		var a := campo.objeto("arvore", FRENTE)
+		while not a.is_queued_for_deletion():
+			a.golpear(&"machado4")
+		zeros += int(campo.no_chao(&"muda_arvore") == antes)
+		antes = campo.no_chao(&"muda_arvore")
+	certo.append(zeros > 0)
+	campo.fechar()
+	return Campo.certo(certo)

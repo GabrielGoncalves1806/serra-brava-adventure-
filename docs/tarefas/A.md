@@ -132,3 +132,9 @@ Fazer:
 - A `Fabrica` anda o quebrador, o colocador e o funil junto com o resto. O que leva as coisas de um lugar pro outro sai dela pra `Transporte`, porque ela passou de 200 linhas.
 - A farm de árvores e a horta se sustentam por 12 dias, sem ninguém por perto, no passo do quadro e no passo grande de quem dorme.
 Não fazer: funil que puxa de baú, filtro com lista.
+
+## A15 A farm não morre por azar
+A árvore solta 0, 1 ou 2 mudas. Uma farm pequena, cedo ou tarde, tira zeros demais seguidos e para pra sempre, sem ninguém ter errado nada.
+Teste: `tests/test_quebrador.gd`
+Pode mexer: `scripts/mundo/objeto_mundo.gd`
+Fazer: árvore derrubada por máquina solta pelo menos uma muda. Na mão, o sorteio é o de sempre.
