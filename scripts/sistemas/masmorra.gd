@@ -28,14 +28,15 @@ func montar(mundo: Mundo, da: Planta, lugar: Dictionary) -> void:
 		_miolos.append(Lote.no_mundo(Alvenaria.miolo(planta, k), canto, giro))
 		if planta.livre:
 			_faixas.append(Alvenaria.faixas(planta, k).map(func(c: AABB) -> AABB: return Lote.no_mundo(c, canto, giro)))
-	caixa = _escada()
-	for m in _miolos:
-		caixa = caixa.merge(m.grow(Alvenaria.CASCA))
+	caixa = caixa_de(planta, lugar)
 
-func _escada() -> AABB:
-	var pe := Alvenaria.pe_da_escada(planta)
-	var c := AABB(pe + Vector3i(-1, 0, -3), Vector3(3, desce + Alvenaria.ESCADA, desce + 3))
-	return Lote.no_mundo(c, canto, giro).grow(Alvenaria.CASCA)
+# Tudo que ela ocupa, com a casca e a escada.
+static func caixa_de(da: Planta, lugar: Dictionary) -> AABB:
+	var pe := Alvenaria.pe_da_escada(da)
+	var tudo := AABB(pe + Vector3i(-1, 0, -3), Vector3(3, lugar["desce"] + Alvenaria.ESCADA, lugar["desce"] + 3))
+	for k in da.salas.size():
+		tudo = tudo.merge(Alvenaria.miolo(da, k))
+	return Lote.no_mundo(tudo, lugar["canto"], lugar["giro"]).grow(Alvenaria.CASCA)
 
 func dados() -> Dictionary:
 	return Dados.masmorra(planta.id)
@@ -49,26 +50,34 @@ func no_mundo(local: Vector3i) -> Vector3i:
 func daqui(p: Vector3i) -> Vector3i:
 	return Lote.girar(p - canto, posmod(-giro, 4))
 
-# Põe a pedra dela no mundo, como se a ilha tivesse nascido assim.
-func assentar() -> void:
-	var obra := Alvenaria.new(planta, desce)
+# A pedra dela e o que tem dentro, em células do mundo: {blocos, pecas}. terra = o Mundo ou a TerraDeIlha. Só conta: serve fora da linha principal.
+static func obra(da: Planta, lugar: Dictionary, terra: Object) -> Dictionary:
+	var feita := Alvenaria.new(da, lugar["desce"])
 	var blocos := {}
-	for p: Vector3i in obra.blocos:
-		blocos[no_mundo(p)] = Alvenaria.virado(obra.blocos[p], giro)
-	_na_saida(blocos)
-	_mundo.assentar(blocos)
-	pecas.clear()
-	for peca in obra.pecas:
-		pecas.append({"o_que": peca["o_que"], "onde": no_mundo(peca["onde"]), "sala": peca["sala"]})
+	for p: Vector3i in feita.blocos:
+		blocos[Lote.girar(p, lugar["giro"]) + (lugar["canto"] as Vector3i)] = Alvenaria.virado(feita.blocos[p], lugar["giro"])
+	_na_saida(blocos, terra)
+	var lista: Array[Dictionary] = []
+	for peca in feita.pecas:
+		lista.append({"o_que": peca["o_que"], "onde": Lote.girar(peca["onde"], lugar["giro"]) + (lugar["canto"] as Vector3i), "sala": peca["sala"]})
+	return {"blocos": blocos, "pecas": lista}
+
+# Põe a pedra dela no mundo, como se a ilha tivesse nascido assim. pronta = as peças de quem já veio com a pedra posta: ver Berco.construir.
+func assentar(pronta: Array[Dictionary] = []) -> void:
+	pecas = pronta
+	if pecas.is_empty():
+		var feita := obra(planta, {"canto": canto, "giro": giro, "desce": desce}, _mundo)
+		_mundo.assentar(feita["blocos"])
+		pecas = feita["pecas"]
 	vivas = SalasVivas.new()
 	vivas.montar(self, _mundo)
 	add_child(vivas)
 
 # Lá em cima ela não tapa nada: a casca só existe embaixo do chão, e a escada sai a céu aberto.
-func _na_saida(blocos: Dictionary) -> void:
+static func _na_saida(blocos: Dictionary, terra: Object) -> void:
 	for p: Vector3i in blocos.keys():
 		if blocos[p] != Mundo.Bloco.AR:
-			var chao := _mundo.nasceu(p.x, p.z)
+			var chao: int = terra.nasceu(p.x, p.z)
 			if p.y > (chao if chao > 0 else Mundo.NIVEL_AGUA - 1):  # 0 = passa embaixo de rio ou de mar, e lá é tudo casca
 				blocos.erase(p)
 

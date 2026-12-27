@@ -153,6 +153,7 @@ func _ready() -> void:
 	if not Salvar.carregar():
 		_encher_baus()
 	Berco.nascer()
+	Jogo.arquipelago.aberta = true
 	visao.terminar_perto()  # a partida pode ter sido salva longe do começo
 	objetos.terminar_perto()
 	Salvar.automatico = DisplayServer.get_name() != "headless"

@@ -88,6 +88,12 @@ func assentar(novos: Dictionary) -> void:
 			_abertas[Vector2i(p.x, p.z)] = true
 	mexidas.merge(_abertas)
 
+# Colunas em que a ilha já chegou com o chão aberto por uma dungeon: a luz desce ali, e nada do mapa nasce em cima.
+func abrir_colunas(quais: Array[Vector2i]) -> void:
+	for c in quais:
+		_abertas[c] = true
+	mexidas.merge(_abertas)
+
 # Uma dungeon abriu o chão desta coluna? O que nascia em cima dela (graveto, flor) não nasce mais.
 func aberta(p: Vector3i) -> bool:
 	return _abertas.has(Vector2i(p.x, p.z))

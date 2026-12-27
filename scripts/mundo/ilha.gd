@@ -32,6 +32,7 @@ const RIOS := [[[40, 58], [42, 84], [36, 118], [45, 154], [40, 190], [45, 228], 
 const CAVERNA_A := 112.0  # m do meio da ilha, uma na mata e outra no campo
 const RUINAS := [["casa", "torre", "acampamento"], ["templo", "acampamento"]]
 const TERREIRO := 13.0
+const PICO := 54.0        # m do meio até o mais alto, pra frente da crista
 
 # pronta, fica guardada no aparelho: da segunda vez em diante é só ler
 const PASTA := "user://ilhas"
@@ -51,6 +52,8 @@ var rio: Dictionary = {}                 # Vector2i do mundo -> Vector2i da corr
 var janelas: Array[Dictionary] = []      # as cavernas: {salas, bocas, de: onde o plano dela começa no mundo, semente, enfeites}
 var cavernas: Array[Cavernas] = []       # os planos inteiros, só em quem acabou de ser levantada
 var terreiros: Array[Dictionary] = []    # lugar guardado pra uma ruína grande: {pos: Vector3i, onde se pisa no meio, raio (chão plano), rocha (raio sem caverna embaixo), bioma}
+var dungeons: Array[Dictionary] = []     # as que já vieram de pé, ver Berco.construir: {planta, lugar, pecas, abertas}. São da partida: não vão pro arquivo da ilha
+var sem_lugar: Array[String] = []        # as que não couberam nela
 var mirante := Vector3.INF               # quem chega aqui vê o mundo em volta
 var _topo := PackedByteArray()
 var _bioma := PackedByteArray()
@@ -158,7 +161,7 @@ func _grande(dx: float, dz: float, a: float, b: float, c: float, d: float, e: fl
 			bioma = Terreno.Bioma.PANTANO
 	var peso_da_serra := smoothstep(0.08, 0.24, sobe)
 	if peso_da_serra > 0.0:
-		var pico := 1.0 - smoothstep(0.0, 36.0, sqrt((ao_longo - 54.0) * (ao_longo - 54.0) + torto * torto))
+		var pico := 1.0 - smoothstep(0.0, 36.0, sqrt((ao_longo - PICO) * (ao_longo - PICO) + torto * torto))
 		var outro := 1.0 - smoothstep(0.0, 27.0, sqrt((ao_longo + 50.0) * (ao_longo + 50.0) + torto * torto))
 		alto = lerpf(alto, minf(4.0 + 19.0 * sobe * (0.36 + 0.64 * f) + 9.0 * pico + 6.0 * outro, ALTO), peso_da_serra)
 		if peso_da_serra > 0.5:

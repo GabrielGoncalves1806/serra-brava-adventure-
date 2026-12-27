@@ -8,14 +8,19 @@ signal chegou(ilha: Ilha)
 const COMECA_A := 270.0     # m da praia dela, pra quem está no barco ou saiu nadando
 const NAO_PODE_FALTAR := 45.0  # se ainda não está pronta, espera
 const OLHA_A_CADA := 0.5
+const RECONHECE_EM := 20.0  # s depois de abrir: antes disso o jogo ainda está montando o que está em volta
 const NO_ALTO := 4.5        # m do mirante
 const DO_ALTO_SE_VE := 300.0
 
+var aberta := false             # a partida já abriu: a ilha que chegar daqui em diante vem com as dungeons dela de pé
 var prontas: Dictionary = {}    # id -> Ilha
 var visitadas: Dictionary = {}  # id -> true: alguém já pisou
 var _achados: Dictionary = {}   # id -> true: os baús dela já foram postos, e daí em diante são do save
 var _rascunhos: Dictionary = {} # id -> Ilha que ninguém levantou: só diz a forma, pro mapa
 var _fazendo: Dictionary = {}   # id -> {tarefa, ilha}
+var _reconhecendo: Dictionary = {}  # o mesmo, da que ninguém pediu ainda: só pra saber onde vão as dungeons dela. Um por vez
+var _reconhecidas: Dictionary = {}  # id -> true: uma vez por partida aberta
+var _aberta_ha := 0.0
 var _semente := 0
 var _visao: VisaoMundo
 var _objetos: Objetos
@@ -40,6 +45,7 @@ func _physics_process(dt: float) -> void:
 	if _olha_em > 0.0:
 		return
 	_olha_em = OLHA_A_CADA
+	_reconhecer()
 	for id: String in _fazendo.keys():
 		if WorkerThreadPool.is_task_completed(_fazendo[id]["tarefa"]):
 			_colher(id)
@@ -58,17 +64,50 @@ func _comecar(info: Dictionary) -> void:
 	var id: String = info["id"]
 	if prontas.has(id) or _fazendo.has(id):
 		return
-	var ilha := Ilha.new(info, _semente)
-	if not _paralelo:
-		_por(ilha.trazer(Salvar.do_jogo))
+	if _reconhecendo.has(id):  # já está quase: é a mesma
+		_fazendo[id] = _reconhecendo[id]
+		_reconhecendo.erase(id)
 		return
-	_fazendo[id] = {"ilha": ilha, "tarefa": WorkerThreadPool.add_task(ilha.trazer.bind(Salvar.do_jogo))}
+	var ilha := Ilha.new(info, _semente)
+	var pedido := Berco.pedido(info) if aberta else {}
+	if not _paralelo:
+		_levantar(ilha, Salvar.do_jogo, pedido)
+		_por(ilha)
+		return
+	_fazendo[id] = {"ilha": ilha, "tarefa": WorkerThreadPool.add_task(_levantar.bind(ilha, Salvar.do_jogo, pedido))}
+
+# Fora da linha principal: a ilha, e as dungeons que ela tem que ter.
+static func _levantar(ilha: Ilha, versao: String, pedido: Dictionary) -> void:
+	ilha.trazer(versao)
+	if not pedido.is_empty():
+		Berco.construir(ilha, pedido)
 
 func _colher(id: String) -> void:
 	var ilha: Ilha = _fazendo[id]["ilha"]
 	WorkerThreadPool.wait_for_task_completion(_fazendo[id]["tarefa"])
 	_fazendo.erase(id)
 	_por(ilha)
+
+# Achar o lugar de uma dungeon numa ilha grande demora mais que a viagem de barco, num celular. Então isto se faz antes, com calma, enquanto se joga em casa: na partida em que falta alguma.
+# O lugar vai pro save, e a ilha, pro disco: quando alguém for lá, só falta pôr a pedra.
+func _reconhecer() -> void:
+	if not aberta or not _paralelo:
+		return
+	_aberta_ha += OLHA_A_CADA
+	for id: String in _reconhecendo.keys():
+		if WorkerThreadPool.is_task_completed(_reconhecendo[id]["tarefa"]):
+			WorkerThreadPool.wait_for_task_completion(_reconhecendo[id]["tarefa"])
+			Jogo.masmorras.marcar(_reconhecendo[id]["ilha"])
+			_reconhecendo.erase(id)
+	if _aberta_ha < RECONHECE_EM or not _reconhecendo.is_empty() or not _fazendo.is_empty():
+		return
+	for info in Ilhas.lista(_semente):
+		var pedido := Berco.pedido(info) if not prontas.has(info["id"]) and not _reconhecidas.has(info["id"]) else {}
+		if not pedido.get("novas", []).is_empty():
+			var ilha := Ilha.new(info, _semente)
+			_reconhecidas[info["id"]] = true
+			_reconhecendo[info["id"]] = {"ilha": ilha, "tarefa": WorkerThreadPool.add_task(_levantar.bind(ilha, Salvar.do_jogo, pedido))}
+			return
 
 # Agora, custe o que custar.
 func garantir(id: String) -> void:
@@ -85,9 +124,10 @@ func garantir_em(p: Vector3) -> void:
 	garantir(Ilhas.em(p).get("id", ""))
 
 func _exit_tree() -> void:
-	for id: String in _fazendo:
-		WorkerThreadPool.wait_for_task_completion(_fazendo[id]["tarefa"])
+	for tarefa: Dictionary in _fazendo.values() + _reconhecendo.values():
+		WorkerThreadPool.wait_for_task_completion(tarefa["tarefa"])
 	_fazendo.clear()
+	_reconhecendo.clear()
 
 func _por(ilha: Ilha) -> void:
 	prontas[ilha.info["id"]] = ilha

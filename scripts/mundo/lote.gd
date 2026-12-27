@@ -13,13 +13,13 @@ const BOCA_JUSTA := 2
 
 var janela: Rect2i        # x e z
 var boca := 3             # até quantos blocos pros lados da escada não pode ter árvore nem pedra
-var _mundo: Mundo
+var _terra: Object         # o Mundo, ou a TerraDeIlha: o que tiver `linha`, `nasceu` e `barra_mesmo_longe`
 var _livre := PackedInt64Array()   # por coluna, um bit por altura: 1 = rocha de que ninguém é dono
 var _chao := PackedInt32Array()    # onde se pisa em cima de cada coluna; 0 = água, ou alguém mexeu
 var _somas: Dictionary = {}        # [de, ate] -> quantas colunas não servem, somadas desde o canto
 
-func _init(mundo: Mundo, onde: Rect2i) -> void:
-	_mundo = mundo
+func _init(terra: Object, onde: Rect2i) -> void:
+	_terra = terra
 	janela = onde
 	var area := onde.size.x * onde.size.y
 	_livre.resize(area)
@@ -27,13 +27,13 @@ func _init(mundo: Mundo, onde: Rect2i) -> void:
 	for y in Mundo.TAM.y - 1:
 		var bit := 1 << y
 		for z in onde.size.y:
-			var l := mundo.linha(onde.position.x, y, onde.position.y + z, onde.size.x)
+			var l: PackedByteArray = terra.linha(onde.position.x, y, onde.position.y + z, onde.size.x)
 			for x in onde.size.x:
 				if l[x] != Mundo.Bloco.AR and l[x] != Mundo.Bloco.AGUA:
 					_livre[x + z * onde.size.x] |= bit
 	for z in onde.size.y:
 		for x in onde.size.x:
-			var y := mundo.nasceu(onde.position.x + x, onde.position.y + z)
+			var y: int = terra.nasceu(onde.position.x + x, onde.position.y + z)
 			_chao[x + z * onde.size.x] = y + 1 if y > Mundo.NIVEL_AGUA else 0
 
 # O que é de alguém não se cobre, não se cava e não se sela: nem a célula, nem FOLGA em volta dela. E a escada não sai perto.
@@ -108,12 +108,12 @@ func _boca_livre(p: Vector3i, giro: int) -> bool:
 		for z in range(-8, 6):
 			var q := p + girar(Vector3i(x, 0, z), giro)
 			q.y = chao(q.x, q.z)
-			if absi(q.y - p.y) > (4 if z < 0 else 2) or absi(x) < boca and z > -7 and z < 4 and _mundo.barra_mesmo_longe(q):
+			if absi(q.y - p.y) > (4 if z < 0 else 2) or absi(x) < boca and z > -7 and z < 4 and _terra.barra_mesmo_longe(q):
 				return false
 	return true
 
-# Todos os lugares, de `PASSO` em `PASSO`, do mais raso pro mais fundo. nota: {canto, giro, desce, porta} -> float; ganha o maior.
-func achar(planta: Planta, nota: Callable) -> Dictionary:
+# Todos os lugares, de `PASSO` em `PASSO`, do mais raso pro mais fundo. nota: {canto, giro, desce, porta} -> float; ganha o maior. chega = para no primeiro que tirar isto.
+func achar(planta: Planta, nota: Callable, chega := INF) -> Dictionary:
 	var caixas: Array[AABB] = []
 	for k in planta.salas.size():
 		for f in Alvenaria.faixas(planta, k):
@@ -129,7 +129,10 @@ func achar(planta: Planta, nota: Callable) -> Dictionary:
 		var lista: Array[AABB] = []
 		lista.assign(caixas.map(func(c: AABB) -> AABB: return no_mundo(c, Vector3i.ZERO, giro)))
 		giradas.append(lista)
-	for y in range(26, MAIS_FUNDO - 1, -PASSO):
+	var mais_raso := 26
+	if planta.livre:  # na serra o chão é alto, e a sala mais funda pode ficar bem embaixo do chão 0
+		mais_raso = maxi(26, Array(_chao).max() - 8)
+	for y in range(mais_raso, MAIS_FUNDO - 1, -PASSO):
 		for giro in 4:
 			for x in range(janela.position.x, janela.end.x, PASSO):
 				for z in range(janela.position.y, janela.end.y, PASSO):
@@ -140,6 +143,8 @@ func achar(planta: Planta, nota: Callable) -> Dictionary:
 					if vale > maior:
 						maior = vale
 						melhor = deu
+						if vale >= chega:
+							return melhor
 	return melhor
 
 # Quartos de volta em torno do canto da planta. Vale pra célula.

@@ -22,15 +22,18 @@ func nova(id: String, janela: Rect2i, nota: Callable, basta := -INF) -> Masmorra
 
 # [planta, lugar], sem pôr nada; [] = não coube. basta = a nota com que já se dá por contente: abaixo dela olha as outras plantas também, e fica com a melhor.
 func procurar(id: String, janela: Rect2i, nota: Callable, basta := -INF) -> Array:
-	var terreno := lote(janela)
+	return achar_em(lote(janela), id, Jogo.semente, nota, basta)
+
+# O mesmo, num terreno já olhado. Não toca no jogo: serve fora da linha principal. pressa = fica com o primeiro lugar que tirar `basta`, sem olhar se tem melhor.
+static func achar_em(terreno: Lote, id: String, semente: int, nota: Callable, basta := -INF, pressa := false) -> Array:
 	var melhor := []
 	for vez in OUTRAS_PLANTAS * 2:
 		if vez == OUTRAS_PLANTAS:  # não coube nenhuma: aceita árvore do lado da boca
 			if not melhor.is_empty():
 				break
 			terreno.boca = Lote.BOCA_JUSTA
-		var planta := Planta.gerar(id, Jogo.semente, vez)
-		var lugar := terreno.achar(planta, nota)
+		var planta := Planta.gerar(id, semente, vez)
+		var lugar := terreno.achar(planta, nota, basta if pressa else INF)
 		if not lugar.is_empty() and (melhor.is_empty() or nota.call(lugar) > nota.call(melhor[1])):
 			melhor = [planta, lugar]
 		if not melhor.is_empty() and nota.call(melhor[1]) >= basta:
@@ -43,11 +46,11 @@ func por(planta: Planta, lugar: Dictionary) -> Masmorra:
 	_mundo.recarregado.emit()
 	return m
 
-func _acrescentar(planta: Planta, lugar: Dictionary) -> Masmorra:
+func _acrescentar(planta: Planta, lugar: Dictionary, pronta: Array[Dictionary] = []) -> Masmorra:
 	var m := Masmorra.new()
 	m.montar(_mundo, planta, lugar)
-	if _tem_terra(m):
-		m.assentar()
+	if not pronta.is_empty() or _tem_terra(m):
+		m.assentar(pronta)
 	lista.append(m)
 	add_child(m)
 	add_to_group("persistente")
@@ -56,11 +59,17 @@ func _acrescentar(planta: Planta, lugar: Dictionary) -> Masmorra:
 # Este pedaço do mundo, sem o que é de alguém: bloco mexido, construção, planta, corpo, coisa no chão, barco, gente. Nem as outras dungeons e o covil.
 func lote(janela: Rect2i) -> Lote:
 	var l := Lote.new(_mundo, janela)
+	for p in de_alguem(janela):
+		l.proibir(p)
+	return l
+
+# As células que não se pode cobrir nem cavar, deste pedaço do mundo e da beirada dele.
+func de_alguem(janela: Rect2i) -> Array[Vector3i]:
+	var tudo: Array[Vector3i] = []
 	for i: int in _mundo.diferencas:
-		l.proibir(Mundo.lugar(i))
+		tudo.append(Mundo.lugar(i))
 	for e: Estrutura in Jogo.construcao.todas() if Jogo.construcao != null else []:
-		for c in e.celulas():
-			l.proibir(c)
+		tudo.append_array(e.celulas())
 	var pontos: Array[Vector3] = []
 	for quem: Pessoa in Jogo.pessoas:
 		pontos.append(quem.corpo.position)
@@ -69,16 +78,23 @@ func lote(janela: Rect2i) -> Lote:
 	if Jogo.covil != null and Jogo.covil.lugar != Vector3.INF:
 		pontos.append(Jogo.covil.lugar)
 	for p in pontos:
-		l.proibir(Vector3i(p.floor()))
+		tudo.append(Vector3i(p.floor()))
 	for pe: Array in Jogo.pomar.salvar().get("lista", []) if Jogo.pomar != null else []:
-		l.proibir(Vector3i(int(pe[1]) + Mundo.MEIO, int(pe[2]), int(pe[3]) + Mundo.MEIO))
+		tudo.append(Vector3i(int(pe[1]) + Mundo.MEIO, int(pe[2]), int(pe[3]) + Mundo.MEIO))
 	for m in lista:
-		var c := m.caixa.grow(Lote.FOLGA)
-		for x in range(int(c.position.x), int(c.end.x), Lote.FOLGA):
-			for z in range(int(c.position.z), int(c.end.z), Lote.FOLGA):
-				for y in range(int(c.position.y), int(c.end.y), Lote.FOLGA):
-					l.proibir(Vector3i(x, y, z))
-	return l
+		tudo.append_array(enchendo(m.caixa))
+	var perto := janela.grow(Lote.LONGE_DA_BOCA)
+	return tudo.filter(func(p: Vector3i) -> bool: return perto.has_point(Vector2i(p.x, p.z)))
+
+# Pontos que, proibidos, guardam a caixa inteira de uma dungeon.
+static func enchendo(caixa: AABB) -> Array[Vector3i]:
+	var pontos: Array[Vector3i] = []
+	var c := caixa.grow(Lote.FOLGA)
+	for x in range(int(c.position.x), int(c.end.x), Lote.FOLGA):
+		for z in range(int(c.position.z), int(c.end.z), Lote.FOLGA):
+			for y in range(int(c.position.y), int(c.end.y), Lote.FOLGA):
+				pontos.append(Vector3i(x, y, z))
+	return pontos
 
 # A que é dona desta célula, ou null.
 func em(p: Vector3i) -> Masmorra:
@@ -110,8 +126,25 @@ func _tem_terra(m: Masmorra) -> bool:
 	var id: String = Ilhas.em(Vector3(m.canto)).get("id", "")
 	return id in ["", "casa"] or Jogo.arquipelago == null or Jogo.arquipelago.prontas.has(id)
 
-# Chegou uma ilha: as dungeons de lá vão junto.
-func somar(_ilha: Ilha) -> void:
+# Já se sabe onde vão as que faltam numa ilha que ainda não chegou: elas entram no save, e esperam por ela.
+func marcar(ilha: Ilha) -> void:
+	for feita in ilha.dungeons:
+		if not lista.any(func(m: Masmorra) -> bool: return m.canto == feita["lugar"]["canto"]):
+			_acrescentar(feita["planta"], feita["lugar"])
+	for id: String in ilha.sem_lugar:
+		nao_coube(id)
+
+# Chegou uma ilha: as dungeons de lá vão junto. As que o Berco.construir já deixou de pé só ganham o que têm dentro.
+func somar(ilha: Ilha) -> void:
+	for feita in ilha.dungeons:
+		_mundo.abrir_colunas(feita["abertas"])
+		var k := lista.find_custom(func(m: Masmorra) -> bool: return m.canto == feita["lugar"]["canto"])
+		if k >= 0:
+			lista[k].assentar(feita["pecas"])
+		else:
+			_acrescentar(feita["planta"], feita["lugar"], feita["pecas"])
+	for id: String in ilha.sem_lugar:
+		nao_coube(id)
 	for m in lista:
 		if m.pecas.is_empty() and _tem_terra(m):
 			m.assentar()

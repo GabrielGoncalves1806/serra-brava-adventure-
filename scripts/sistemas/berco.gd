@@ -1,7 +1,9 @@
 extends RefCounted
 class_name Berco
-# As dungeons que nascem sozinhas na ilha de casa, uma vez por partida: na ilha nova e na antiga, ao abrir. O lugar se escolhe olhando o que já existe,
-# e nunca encosta no que é de alguém (Lote). Custa um segundo e pouco no computador, então é atrás da tela de "Montando a ilha".
+# As dungeons que nascem sozinhas, uma vez por partida: na ilha nova e na antiga. O lugar se escolhe olhando o que já existe, e nunca encosta no que é de alguém (Lote).
+# As de casa, ao abrir: custa um segundo e pouco no computador, então é atrás da tela de "Montando a ilha".
+# As de outra ilha dizem onde em data/masmorras.json (`nasce`) e vêm com ela: quem levanta a ilha, fora da linha principal, procura o lugar e já põe a pedra.
+# Se a ilha já estava lá quando a partida abriu, porque alguém tem coisa nela, é ao abrir também.
 
 const QUAIS := {"mina": Rect2i(12, 12, 232, 232)}  # id -> que pedaço do mundo olhar
 const LONGE := [42.0, 82.0]   # m do meio da ilha até a porta: dá pra achar cedo
@@ -10,6 +12,7 @@ const DO_COVIL := 34.0
 const DEGRAUS := 30           # mais que isto cansa
 const BASTA := -14.0         # nota de lugar bom: abaixo dela, olha outras plantas
 const TENTA := 2              # partidas abertas: sem lugar em nenhuma, desiste
+const FORA_DO_BIOMA := 60.0  # m a mais que a dungeon aceita andar pra não sair do bioma dela
 
 static var ligado := DisplayServer.get_name() != "headless"  # sem janela é teste: quem quer a mina liga
 
@@ -18,11 +21,81 @@ static func nascer() -> void:
 	if not ligado or Jogo.masmorras == null:
 		return
 	for id: String in QUAIS:
-		var tentou: int = Jogo.masmorras.tentou.get(id, 0)
-		if Jogo.masmorras.lista.any(func(m: Masmorra) -> bool: return m.planta.id == id) or tentou >= TENTA:
-			continue
-		if Jogo.masmorras.nova(id, QUAIS[id], nota(_obras()), BASTA) == null:
+		if _falta(id) and Jogo.masmorras.nova(id, QUAIS[id], nota(_obras()), BASTA) == null:
 			Jogo.masmorras.nao_coube(id)
+	for ilha: Ilha in Jogo.arquipelago.prontas.values() if Jogo.arquipelago != null else []:
+		for id in _de(ilha.info["id"]):
+			var nasce: Dictionary = Dados.masmorra(id)["nasce"]
+			if Jogo.masmorras.nova(id, _janela(ilha, nasce), nota_na_ilha(nasce, alvo(ilha, nasce), _obras(), ilha.trecho), float(nasce.get("basta", BASTA))) == null:
+				Jogo.masmorras.nao_coube(id)
+
+static func _falta(id: String) -> bool:
+	return Jogo.masmorras.tentou.get(id, 0) < TENTA and not Jogo.masmorras.lista.any(func(m: Masmorra) -> bool: return m.planta.id == id)
+
+# As que ainda têm que nascer nesta ilha.
+static func _de(ilha: String) -> Array:
+	return Dados.masmorras().filter(func(id: String) -> bool:
+		var d := Dados.masmorra(id)
+		return d.get("nasce", {}).get("ilha", "") == ilha and not d.get("fora_do_jogo", false) and _falta(id))
+
+# O que quem vai levantar esta ilha precisa saber do jogo pra pôr as dungeons dela. {} = nada a pôr.
+static func pedido(info: Dictionary) -> Dictionary:
+	if Jogo.masmorras == null:
+		return {}
+	var area := Rect2i(info["origem"], Vector2i.ONE * int(info["lado"]))
+	var de_pe := []
+	for m in Jogo.masmorras.lista:
+		if m.vivas == null and area.has_point(Vector2i(m.canto.x, m.canto.z)):
+			de_pe.append({"planta": m.planta, "lugar": {"canto": m.canto, "giro": m.giro, "desce": m.desce}})
+	var novas := _de(info["id"]) if ligado else []
+	return {"semente": Jogo.semente, "de_pe": de_pe, "novas": novas, "de_alguem": Jogo.masmorras.de_alguem(area)} if not (de_pe + novas).is_empty() else {}
+
+# Fora da linha principal, com a ilha ainda fora do mundo: a pedra das que o save já tinha, e o lugar e a pedra das que faltam. Quem recebe é o Masmorras.somar.
+static func construir(ilha: Ilha, p: Dictionary) -> void:
+	var terra := TerraDeIlha.new(ilha)
+	var de_alguem: Array[Vector3i] = p["de_alguem"]
+	for d: Dictionary in p["de_pe"]:
+		_erguer(ilha, terra, d["planta"], d["lugar"])
+	for id: String in p["novas"]:
+		var nasce: Dictionary = Dados.masmorra(id)["nasce"]
+		var lote := Lote.new(terra, _janela(ilha, nasce))
+		for c in de_alguem:
+			lote.proibir(c)
+		var achou := Masmorras.achar_em(lote, id, p["semente"], nota_na_ilha(nasce, alvo(ilha, nasce), [] as Array[Vector2], ilha.trecho), float(nasce.get("basta", BASTA)), true)
+		if achou.is_empty():
+			ilha.sem_lugar.append(id)
+			continue
+		_erguer(ilha, terra, achou[0], achou[1])
+		de_alguem.append_array(Masmorras.enchendo(Masmorra.caixa_de(achou[0], achou[1])))  # a próxima não encosta nela
+
+static func _erguer(ilha: Ilha, terra: TerraDeIlha, planta: Planta, lugar: Dictionary) -> void:
+	var feita := Masmorra.obra(planta, lugar, terra)
+	ilha.dungeons.append({"planta": planta, "lugar": lugar, "pecas": feita["pecas"], "abertas": terra.assentar(feita["blocos"])})
+
+# Perto de que ponto da ilha ela quer sair: "terreiro da mata", "terreiro do campo" (os guardados, planos e com rocha embaixo) ou "pico".
+static func alvo(ilha: Ilha, nasce: Dictionary) -> Vector2:
+	match nasce["alvo"]:
+		"terreiro da mata", "terreiro do campo":
+			var t: Vector3i = ilha.terreiros[0 if nasce["alvo"] == "terreiro da mata" else 1]["pos"]
+			return Vector2(t.x, t.z)
+	return Vector2(ilha.info["centro"]) + Vector2.from_angle(ilha.info["giro"]) * Ilha.PICO
+
+static func _janela(ilha: Ilha, nasce: Dictionary) -> Rect2i:
+	var raio := int(nasce["raio"])
+	return Rect2i(Vector2i(alvo(ilha, nasce)) - Vector2i.ONE * raio, Vector2i.ONE * raio * 2).intersection(Rect2i(ilha.origem, Vector2i.ONE * ilha.lado))
+
+# Quanto um lugar serve, em metros da porta até o alvo. nasce: `bioma` da porta, `degraus` [de, até] que a escada pode ter sem perder ponto.
+static func nota_na_ilha(nasce: Dictionary, ponto: Vector2, obras: Array[Vector2], trecho: Trecho) -> Callable:
+	var bioma: int = Terreno.Bioma[String(nasce["bioma"]).to_upper()]
+	var degraus: Array = nasce.get("degraus", [0, DEGRAUS])
+	return func(lugar: Dictionary) -> float:
+		var porta := Vector2(lugar["porta"].x, lugar["porta"].z)
+		var vale := -porta.distance_to(ponto) - maxf(0.0, degraus[0] - lugar["desce"]) * 2.0 - maxf(0.0, lugar["desce"] - degraus[1]) * 2.0
+		if trecho.bioma[trecho.coluna(lugar["porta"].x, lugar["porta"].z)] != bioma:
+			vale -= FORA_DO_BIOMA
+		for o in obras:
+			vale -= maxf(0.0, DE_CASA - porta.distance_to(o)) * 0.5
+		return vale
 
 # Um ponto pra cada pedaço de 4 m em que tem coisa que alguém pôs.
 static func _obras() -> Array[Vector2]:
