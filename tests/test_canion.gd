@@ -26,6 +26,11 @@ static func _pe(ilha: Ilha, u: float, v: float) -> Vector3i:
 		y -= 1
 	return Vector3i(c.x, y + 1, c.y)
 
+# O mesmo, sem contar o que alguém ergueu em cima: o círculo de pedra fica numa das mesas.
+static func _terra(ilha: Ilha, u: float, v: float) -> int:
+	var c := ilha.pra_local(u, v)
+	return ilha.trecho.topo[c.x + c.y * ilha.lado] + 1
+
 func test_as_de_antes_ficam_onde_estavam() -> bool:
 	var tudo := ""
 	for s in range(1, 60):
@@ -45,12 +50,12 @@ func test_tres_mesas_e_um_arco() -> bool:
 	var certo := []
 	for semente: int in SEMENTES:
 		var ilha := _ilha(semente)
-		var altas: Array = [Canion.ALTA + Vector2(4, 4), Canion.OUTRA, Canion.ARCO].map(func(c: Vector2) -> int: return _pe(ilha, c.x, c.y).y - Mundo.NIVEL_AGUA - 1)
+		var altas: Array = [_terra(ilha, Canion.ALTA.x, Canion.ALTA.y), _terra(ilha, Canion.OUTRA.x, Canion.OUTRA.y), _pe(ilha, Canion.ARCO.x, Canion.ARCO.y).y].map(func(y: int) -> int: return y - Mundo.NIVEL_AGUA - 1)
 		certo.append(altas == [int(Canion.ALTA_H), int(Canion.PONTE_H), int(Canion.ARCO_H)])
-		for c: Vector2 in [Canion.ALTA + Vector2(4, 4), Canion.OUTRA]:  # reto: 9 pontos em volta do meio, todos iguais
+		for c: Vector2 in [Canion.ALTA, Canion.OUTRA]:  # reto: 9 pontos em volta do meio, todos iguais
 			for g in 8:
 				var d := Vector2.from_angle(g * PI / 4.0) * 9.0
-				certo.append(_pe(ilha, c.x + d.x, c.y + d.y).y == _pe(ilha, c.x, c.y).y)
+				certo.append(_terra(ilha, c.x + d.x, c.y + d.y) == _terra(ilha, c.x, c.y))
 		for alto: int in [5, 9, 12]:  # pelo furo, quem vem de casa vê o outro lado
 			var livre := true
 			for u in range(-60, 100):

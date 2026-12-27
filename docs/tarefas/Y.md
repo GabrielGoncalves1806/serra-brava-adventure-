@@ -27,3 +27,16 @@ Fazer:
 - O chão embaixo do arco recebe a luz do dia.
 Pronto quando: os testes passam, e a travessia é bonita e dá um friozinho, no PC e na pintura do celular.
 Não fazer: calor que machuca, baú, bicho e quest (são a próxima).
+
+## Y3 O que se acha lá: a aldeia no paredão, a turquesa e as quests
+Ler: CONTRATOS §Blocos, §Ilhas, §Caminhos e Progressao.
+Teste: `tests/test_aldeia.gd`, `tests/test_c1_blocos.gd`, `tests/test_paridade.gd`
+Pode mexer: `scripts/mundo/aldeia_do_paredao.gd`, `scripts/mundo/canion.gd`, `scripts/mundo/ilha.gd`, `scripts/mundo/ilhas.gd`, `scripts/mundo/arquipelago.gd`, `scripts/mundo/ponte_de_corda.gd`, `scripts/mundo/mundo.gd`, `scripts/mundo/malha_chunk.gd`, `scripts/mundo/amostra.gd`, `scripts/mundo/formas.gd`, `scripts/mundo/lascas.gd`, `scripts/mundo/objeto_mundo.gd`, `scripts/mundo/folhas_do_mapa.gd`, `scripts/jogador/acoes.gd`, `scripts/sistemas/sons.gd`, `scripts/sistemas/caminhos.gd`, `scripts/sistemas/berco.gd`, `data/itens.json`, `data/receitas.json`, `data/objetivos.json`, `tools/icones_da_arvore.gd`, `referencia/chao_leve.py`, `referencia/chao/lascas.png`, `referencia/chao/placas.png`, `referencia/chao/suave.png`, `referencia/chao/antigo.png`, `assets/chao_leve.png`, `assets/chao_leve.png.import`, `referencia/modelos/turquesa.json`, `referencia/modelos/veio_turquesa.json`, `referencia/modelos/pote.json`, `assets/modelos/turquesa.glb`, `assets/modelos/turquesa.glb.import`, `assets/modelos/veio_turquesa.glb`, `assets/modelos/veio_turquesa.glb.import`, `assets/modelos/pote.glb`, `assets/modelos/pote.glb.import`, `assets/icones/turquesa.png`, `assets/icones/turquesa.png.import`, `assets/icones/azulejo.png`, `assets/icones/azulejo.png.import`, `assets/icones/ui_canion.png`, `assets/icones/ui_canion.png.import`, `docs/CONTRATOS.md`
+Fazer:
+- Uma gruta grande no paredão do leito seco, com três casas de barro claro, potes e uma fogueira apagada. Pote se quebra e dá semente.
+- Três baús: na casa do meio, na mesa do outro lado da ponte (no círculo de pedra) e no alto do arco, onde só chega quem der um jeito de subir.
+- Turquesa: uns 15 veios por ilha, no pé dos paredões, só lá. Pede picareta de pedra. Com areia, na mesa de pedreiro, vira azulejo: um bloco de parede e de chão em que o desenho se completa com os vizinhos.
+- De cima da mesa alta o mapa se abre em volta, como no Farol. De noite tem lobo, poucos.
+- Duas quests na Exploração, depois da do Farol: chegar e atravessar a ponte; achar turquesa e fazer azulejo. Na partida em que a ilha não coube, elas não aparecem.
+Pronto quando: os testes passam, a aba da Exploração continua cabendo na tela, e a partida do dono abre com tudo que tinha.
+Não fazer: bicho novo (é o M24), acessório (é o M23).

@@ -1,7 +1,7 @@
 extends RefCounted
 # A árvore de caminhos (tarefa L81): todo nó se alcança, nenhum ramo tranca outro, e sempre tem um próximo.
 
-const VERBOS := ["fabricou", "construiu", "ergueu", "extraiu", "matou", "chegou", "entrou", "viu", "vestiu", "pagina", "flechou", "masmorra", "porta_grande", "revanche", "achou"]
+const VERBOS := ["atravessou", "fabricou", "construiu", "ergueu", "extraiu", "matou", "chegou", "entrou", "viu", "vestiu", "pagina", "flechou", "masmorra", "porta_grande", "revanche", "achou"]
 const SOLTAS := ["plantou", "colheu", "plantou_muda", "cresceu_muda", "ergueu", "marcou", "navegou", "descobriu", "defendeu", "aparou", "dormiu", "venceu",
 	"serrou", "serrou_sozinha", "transportou", "fundiu_sozinha", "revanche"]  # cada uma provada em test_acontecimentos.gd ou test_automacao_na_jornada.gd
 
@@ -45,6 +45,8 @@ func test_todo_no_esta_inteiro() -> bool:
 						existe = Animal.ESPECIES.has(coisa) or coisa.begins_with("chefe_") and Dados.masmorras().has(coisa.trim_prefix("chefe_"))
 					"masmorra", "porta_grande", "revanche":
 						existe = Dados.masmorras().has(coisa) or oque in SOLTAS
+					"atravessou":  # a PonteDeCorda, de uma ponta à outra
+						existe = coisa == "ponte"
 					"achou":
 						existe = coisa == "dungeon"
 					"chegou":

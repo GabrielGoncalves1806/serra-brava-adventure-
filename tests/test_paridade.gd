@@ -2,7 +2,7 @@ extends RefCounted
 # Joga a árvore de receitas do zero, no papel: cada receita só com o que já foi liberado e já dá pra conseguir.
 
 # minério -> picareta mínima (os mesmos números da Regua)
-const MINERIOS := {"cobre": "picareta2", "estanho": "picareta2", "ferro": "picareta3"}
+const MINERIOS := {"turquesa": "picareta2", "cobre": "picareta2", "estanho": "picareta2", "ferro": "picareta3"}
 const DE_GRACA := ["cristal_mina", "seda_da_rainha", "escama_dragao", "gelo_antigo", "carvao_pedra", "graveto", "cipo", "pedra", "madeira", "terra", "barro", "areia", "terra_vermelha", "figo_cacto", "fruta", "carne", "semente_cenoura", "semente_batata", "semente_milho", "cogumelo", "flor_brejo", "pele", "couro_ogro", "cristal", "teia", "gosma"]
 const ESTACAO_DE := {"fire": "fogueira", "furn": "fornalha", "workshop": "oficina", "mason": "mesa_pedreiro"}
 
