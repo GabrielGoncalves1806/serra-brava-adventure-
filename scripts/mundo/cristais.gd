@@ -1,30 +1,32 @@
 extends RefCounted
 class_name Cristais
-# Os cristais do minério: peças low poly cravadas na pedra, que entram na malha do pedaço, sem nó nem material próprio.
+# Os cristais do minério: uma fenda escura na pedra, e peças low poly que saem de dentro dela. Entram na malha do pedaço, sem nó nem material próprio.
 # Os arranjos se fazem uma vez só, ao carregar. Montar um pedaço é copiar o da vez, girado pra face.
 
 const ARRANJOS := 8
-const ALTO := 0.25   # m pra fora da face, no máximo
+const ALTO := 0.2   # m pra fora da face, no máximo
 const PASSA := 0.2   # e quanto um deles passa da quina, se do lado estiver aberto
 const FUNDO := 0.03  # a raiz fica pelo menos isto dentro da pedra
+const FENDA := Color("#241d1c")
+const NA_RAIZ := 0.12  # quanto da cor sobra onde a peça entra na pedra
 const LUZ := Vector3(-0.45, 0.6, 0.66)  # de onde as faces pegam mais claro, no plano da face do bloco
 
 # cores: escura, média, clara, quina. pecas = [grossura, quanto deita em graus (de, até)], da maior pra menor.
-# lados = faces em volta; chato = 1 é redondo; quina = quanto da ponta é chanfro; ponta = afina até fechar; corte = o topo sai torto; feixe = m entre eles, saindo juntos
+# lados = faces em volta; chato = 1 é redondo; quina = quanto da ponta é chanfro; ponta = afina até fechar; corte = o topo sai torto; feixe = m entre eles, saindo juntos; zinabre = uma face de outra cor
 const JEITOS := {
 	Mundo.Bloco.CARVAO: {"cores": ["#0e1020", "#1f2440", "#39427a", "#a9bcff"], "lados": 5, "chato": 0.62, "quina": 0.2, "corte": 0.35,
-		"pecas": [[0.27, 25, 60], [0.2, 25, 65], [0.14, 20, 60]]},
-	Mundo.Bloco.COBRE: {"cores": ["#a84412", "#ee7a22", "#ffa238", "#ffe08c"], "lados": 4, "chato": 0.8, "quina": 0.14, "corte": 0.5,
-		"pecas": [[0.21, 30, 60], [0.17, 30, 60], [0.13, 20, 55]]},
+		"pecas": [[0.21, 20, 52], [0.165, 25, 58], [0.12, 20, 55]]},
+	Mundo.Bloco.COBRE: {"cores": ["#8a3a16", "#cc6428", "#ee9440", "#ffcf8a"], "zinabre": "#5e9c86", "lados": 4, "chato": 0.8, "quina": 0.14, "corte": 0.5,
+		"pecas": [[0.165, 22, 52], [0.135, 25, 55], [0.105, 20, 50]]},
 	Mundo.Bloco.ESTANHO: {"cores": ["#3f8fb0", "#8fe0fa", "#dcfbff", "#ffffff"], "lados": 4, "chato": 0.9, "ponta": 0.3, "corte": 0.0, "feixe": 0.17,
-		"pecas": [[0.13, 20, 50], [0.11, 45, 66], [0.1, 45, 66], [0.09, 45, 66]]},
-	Mundo.Bloco.FERRO: {"cores": ["#4a2220", "#7a3a30", "#97503f", "#ffe9dc"], "lados": 4, "chato": 1.0, "quina": 0.3, "corte": 0.15,
-		"pecas": [[0.24, 12, 45], [0.19, 15, 50], [0.14, 15, 45]]},
+		"pecas": [[0.105, 15, 45], [0.09, 38, 62], [0.08, 38, 62], [0.072, 38, 62]]},
+	Mundo.Bloco.FERRO: {"cores": ["#43201f", "#78392f", "#97503f", "#e2ab92"], "lados": 4, "chato": 1.0, "quina": 0.22, "corte": 0.15,
+		"pecas": [[0.185, 10, 40], [0.15, 15, 46], [0.115, 15, 42]]},
 }
 
 const RISCO := 0.024  # m, a largura da rachadura neles
 
-static var _arranjos := _fazer()  # bloco -> [{dentro, quina: Molde; e a rachadura de cada um, em racha_dentro e racha_quina}]
+static var _arranjos := _fazer()  # bloco -> [{dentro, quina, fenda: Molde; e a rachadura de cada um, em racha_dentro e racha_quina}]
 static var _giros := _girar()     # face * 4 + giro -> [Basis, quanto o índice da janela anda pro lado da quina]
 
 static func tem(id: int) -> bool:
@@ -44,6 +46,8 @@ static func por(malha: Malha, blocos: PackedByteArray, i: int, p: Vector3i, k: i
 			passa = true
 			break
 	var onde := Transform3D(giro, Vector3(p) + Vector3.ONE * 0.5 + giro.z * 0.5)
+	if qual == "":
+		malha.somar(a["fenda"], onde)
 	malha.somar(a[qual + "dentro"], onde)
 	if passa:
 		malha.somar(a[qual + "quina"], onde)
@@ -81,29 +85,49 @@ static func _fazer() -> Dictionary:
 		sorte.seed = 40 + id
 		feitos[id] = []
 		for v in ARRANJOS:
-			var a := {"dentro": Molde.new(), "quina": Molde.new(), "racha_dentro": Molde.new(), "racha_quina": Molde.new()}
+			var a := {"dentro": Molde.new(), "quina": Molde.new(), "racha_dentro": Molde.new(), "racha_quina": Molde.new(), "fenda": Molde.new()}
 			var j: Dictionary = JEITOS[id]
 			var postos: Array[Vector2] = []
 			var pecas: Array = j["pecas"]
+			var corre := Vector2.from_angle(sorte.randf_range(-0.5, 0.5) + PI * 0.25 * (1 + v % 4))
+			_abrir(a["fenda"], corre, sorte, id)
 			for n in pecas.size():
-				_cravar([a["dentro"], a["racha_dentro"]], j, pecas[n], postos, sorte, id, false)
+				_cravar([a["dentro"], a["racha_dentro"]], j, pecas[n], postos, corre, sorte, id, false)
 			if v % 4 != 3:
-				_cravar([a["quina"], a["racha_quina"]], j, pecas[v % 2], postos, sorte, id, true)
+				_cravar([a["quina"], a["racha_quina"]], j, pecas[v % 2], postos, corre, sorte, id, true)
 			feitos[id].append(a)
 	return feitos
 
+# A fenda: um risco largo no meio e fechado nas duas pontas, rente à face.
+static func _abrir(molde: Molde, corre: Vector2, sorte: RandomNumberGenerator, id: int) -> void:
+	var de_lado := -corre.orthogonal()
+	var volta: Array[Vector3] = []
+	var baixo: Array[Vector3] = []
+	for k in 5:
+		var meio := corre * (k - 2) * 0.225 + de_lado * sorte.randf_range(-0.03, 0.03)
+		var largo: float = [0.0, 0.085, 0.13, 0.095, 0.0][k] * sorte.randf_range(0.8, 1.2)
+		for lista: Array in [[volta, 1.0], [baixo, -1.0]]:
+			var q: Vector2 = meio + de_lado * largo * lista[1]
+			lista[0].append(Vector3(clampf(q.x, -0.47, 0.47), clampf(q.y, -0.47, 0.47), 0.006))
+	var cor := Color(FENDA, id / 255.0)
+	for k in 4:
+		if k > 0:
+			molde.triangulo(baixo[k], volta[k], volta[k + 1], cor)
+		if k < 3:
+			molde.triangulo(baixo[k], volta[k + 1], baixo[k + 1], cor)
+
 # Procura um jeito que caiba: raiz na pedra, ponta a até ALTO, sem passar da beirada, ou passando só de um lado.
-static func _cravar(moldes: Array, j: Dictionary, peca: Array, postos: Array[Vector2], sorte: RandomNumberGenerator, id: int, passa: bool) -> void:
+static func _cravar(moldes: Array, j: Dictionary, peca: Array, postos: Array[Vector2], corre: Vector2, sorte: RandomNumberGenerator, id: int, passa: bool) -> void:
 	var feixe: float = 0.0 if passa or postos.is_empty() else j.get("feixe", 0.0)  # saem todos do canto do primeiro, abrindo
-	var meio := 0.36 if not j.has("feixe") else 0.22
+	var meio := 0.36 if not j.has("feixe") else 0.1
 	for vez in 400:
 		var rumo := sorte.randf_range(-0.6, 0.6) if passa else sorte.randf() * TAU
-		var onde := Vector2(sorte.randf_range(-meio, meio), sorte.randf_range(-meio, meio))
+		var onde := corre * sorte.randf_range(-meio, meio) + corre.orthogonal() * sorte.randf_range(-0.07, 0.07)  # na fenda
 		if passa:
 			onde = Vector2(sorte.randf_range(0.28, 0.44), sorte.randf_range(-0.3, 0.3))
 		elif feixe > 0.0:
 			onde = postos[0] + Vector2.from_angle(rumo) * feixe
-		var perto := feixe * 0.8 if feixe > 0.0 else 0.3 - vez * 0.0004
+		var perto := feixe * 0.8 if feixe > 0.0 else 0.24 - vez * 0.0004
 		if postos.any(func(q: Vector2) -> bool: return q.distance_to(onde) < perto):
 			continue
 		var deita := deg_to_rad(sorte.randf_range(peca[1], peca[2]))
@@ -111,7 +135,7 @@ static func _cravar(moldes: Array, j: Dictionary, peca: Array, postos: Array[Vec
 		var aneis := _aneis(j, onde, eixo, peca[0] * sorte.randf_range(0.88, 1.12), sorte)
 		if _cabe(aneis, passa):
 			postos.append(onde)
-			_vestir(moldes[0], j, aneis, id)
+			_vestir(moldes[0], j, aneis, id, postos.size() == 2)
 			_rachar(moldes[1], aneis, sorte)
 			return
 
@@ -154,7 +178,7 @@ static func _cabe(aneis: Array, passa: bool) -> bool:
 			longe = maxf(longe, q.x)
 	return longe > 0.56 and longe < 0.5 + PASSA if passa else longe < 0.48
 
-static func _vestir(molde: Molde, j: Dictionary, aneis: Array, id: int) -> void:
+static func _vestir(molde: Molde, j: Dictionary, aneis: Array, id: int, com_zinabre: bool) -> void:
 	var cores: Array = j["cores"].map(func(c: String) -> Color: return Color(Color(c), id / 255.0))
 	var luz := LUZ.normalized()
 	var lados: int = j["lados"]
@@ -166,9 +190,16 @@ static func _vestir(molde: Molde, j: Dictionary, aneis: Array, id: int) -> void:
 			var cor: Color = cores[tom]
 			if n == 1:
 				cor = cores[3] if tom > 0 else cores[2]
+			elif com_zinabre and a == 1 and j.has("zinabre"):
+				cor = Color(Color(j["zinabre"]), id / 255.0)
 			molde.triangulo(q[0], q[2], q[3], cor)
 			if q[1] != q[2]:  # a ponta fecha num ponto só
 				molde.triangulo(q[0], q[1], q[2], cor)
+			if n == 0:  # escurece pra dentro da pedra
+				var funda := Color(cor.r * NA_RAIZ, cor.g * NA_RAIZ, cor.b * NA_RAIZ, cor.a)
+				for i in range(molde.cores.size() - 6, molde.cores.size()):
+					if molde.pontos[i] == q[0] or molde.pontos[i] == q[3]:
+						molde.cores[i] = funda
 	if not j.has("ponta"):
 		var t: PackedVector3Array = aneis[-1]
 		var tom := _tom((t[1] - t[0]).cross(t[2] - t[0]).normalized().dot(luz))

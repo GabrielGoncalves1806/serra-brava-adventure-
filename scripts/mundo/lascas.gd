@@ -92,9 +92,9 @@ const DE_BLOCO := {
 	Mundo.Bloco.LISA: ["#b98a55", "#8a6238", "#d2ab76"],
 	Mundo.Bloco.TIJOLO: PEDRA,
 	Mundo.Bloco.BARRO: ["#a5573f", "#96492f", "#cfc4ae"],
-	Mundo.Bloco.COBRE: DE_OBJETO["veio_cobre"],
+	Mundo.Bloco.COBRE: ["#cc6428", "#ee9440", "#8a3a16", "#86888c"],
 	Mundo.Bloco.ESTANHO: DE_OBJETO["veio_estanho"],
-	Mundo.Bloco.FERRO: DE_OBJETO["veio_ferro"],
+	Mundo.Bloco.FERRO: ["#78392f", "#97503f", "#43201f", "#86888c"],
 	Mundo.Bloco.CARVAO: DE_OBJETO["veio_carvao"],
 }
 
