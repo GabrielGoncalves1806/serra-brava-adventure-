@@ -1796,3 +1796,14 @@ Fazer:
 - Nem nadando nem correndo e pulando se chega à ilha sem o gelo. Cair não machuca: custa tempo.
 Pronto quando: os testes passam, com um corpo que tenta a nado e no pulo: quem sai andando logo que puxa chega, quem demora cai.
 Não fazer: mexer na água do mundo.
+
+## L134 A sala dos espelhos
+Ler: CONTRATOS §A geleira por dentro, §PlantaDesenhada, §SalasVivas.
+Teste: `tests/test_espelhos.gd`
+Pode mexer: `scripts/sistemas/espelho_de_gelo.gd`, `scripts/sistemas/espelho_de_gelo.gd.uid`, `scripts/sistemas/farol_da_geleira.gd`, `scripts/sistemas/farol_da_geleira.gd.uid`, `scripts/sistemas/gelo_da_chave.gd`, `scripts/sistemas/gelo_da_chave.gd.uid`, `scripts/sistemas/recheio.gd`, `scripts/sistemas/recheio_da_geleira.gd`, `scripts/sistemas/movel_de_masmorra.gd`, `data/plantas.json`, `data/salas.json`, `tests/test_espelhos.gd.uid`, `docs/CONTRATOS.md`
+Fazer:
+- Um farol manda um fio de luz reto. Cada toque num espelho gira ele um quarto de volta: a face lisa dobra a luz, as costas seguram.
+- A chave está presa num punhado de pontas de gelo. Três segundos de luz em cima derretem; sem luz, ele fecha de novo. Bater não adianta, e a fala diz do que ele precisa.
+- Dois traçados, um por ilha, e cada espelho nasce virado de um jeito. Nunca nasce resolvido, e sempre tem jeito.
+Pronto quando: os testes passam, em 16 ilhas, virada pra todo lado.
+Não fazer: luz de verdade no fio.
