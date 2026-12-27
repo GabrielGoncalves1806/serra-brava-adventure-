@@ -112,3 +112,21 @@ Pode mexer: `scripts/mundo/nuvens.gd`, `scripts/mundo/nuvens.gd.uid`, `scripts/m
 Fazer: fumaça em bolotas de poucas faces, claras em cima, que de perto encolhem e somem; nuvens de faces, num desenho só, que mudam de cor com a hora e somem na névoa da mata e da nevasca. A poça do pântano um pouco mais clara que a lama.
 Pronto quando: os testes passam, e a folha mostra o céu de dia, no poente e de noite, e a fumaça de perto e de longe, no PC e no celular.
 Não fazer: nuvem que faz sombra ou chuva; transparência na nuvem.
+
+## J13 A mata mais clara, e a árvore da frente com um furo em vez de vidro
+As copas eram quase pretas e iguais, e a árvore entre a câmera e o boneco virava um vidro gigante.
+Ler: CONTRATOS §Objetos.
+Teste: `tests/test_mata.gd`
+Pode mexer: `scripts/mundo/folhagem.gd`, `scripts/mundo/folhagem.gd.uid`, `scripts/mundo/modelo_furado.gdshader`, `scripts/mundo/modelo_furado.gdshader.uid`, `scripts/mundo/modelo_furado_leve.gdshader`, `scripts/mundo/modelo_furado_leve.gdshader.uid`, `scripts/mundo/malha.gd`, `scripts/mundo/modelos.gd`, `scripts/mundo/mapa_da_luz.gd`, `scripts/mundo/objeto_mundo.gd`, `scripts/mundo/objetos.gd`, `scripts/mundo/bosque.gd`, `scripts/mundo/lascas.gd`, `scripts/nucleo/pintura.gd`, `docs/CONTRATOS.md`
+Fazer: copa de topo claro e barriga escura, em três formatos; e em 3ª pessoa, um furo de beira pontilhada em volta do boneco, sem transparência, com a sombra inteira.
+Pronto quando: os testes passam, e a folha mostra a mata e o furo antes e depois, no PC e no celular.
+Não fazer: mudar onde nasce árvore, o tamanho dela pra quem anda, ou o que ela solta.
+
+## J14 O capim nas outras ilhas
+Só a ilha de casa e a do cânion tinham mato: nas outras o chão era um tapete liso.
+Ler: CONTRATOS §O que se monta em volta de quem joga.
+Teste: `tests/test_capim_nas_ilhas.gd`
+Pode mexer: `scripts/nucleo/principal.gd`, `scripts/mundo/relva.gd`, `docs/CONTRATOS.md`
+Fazer: a `Relva` de toda ilha que chega; e fora de casa ela acha o chão pela altura em que a coluna nasceu, em vez de descer o céu inteiro.
+Pronto quando: os testes passam, e a folha mostra a Terra Grande e a do farol antes e depois, com a conta do celular.
+Não fazer: mais mato por bloco do que em casa.

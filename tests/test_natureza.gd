@@ -48,7 +48,7 @@ func test_todo_tipo_tem_modelo() -> bool:
 	var certo := true
 	for tipo: String in ObjetoMundo.TIPOS:
 		for nome: String in ObjetoMundo.VARIANTES.get(tipo, [tipo]):
-			if not ResourceLoader.exists("res://assets/modelos/%s.glb" % nome):
+			if not ResourceLoader.exists("res://assets/modelos/%s.glb" % Folhagem.DE_ONDE.get(nome, nome)):
 				print("sem modelo: ", nome)
 				certo = false
 	for id: StringName in [&"cogumelo", &"flor_brejo", &"remedio"]:
