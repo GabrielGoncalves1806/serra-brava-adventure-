@@ -22,7 +22,6 @@ var _presas: Dictionary = {}  # bicho -> ids das que ele leva
 
 func montar(mundo: Mundo) -> void:
 	_mira.mundo = mundo
-	_mira.inteiro = true
 	sorte.randomize()
 
 static func velocidade(forca: float) -> float:

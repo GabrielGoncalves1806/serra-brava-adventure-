@@ -83,8 +83,3 @@ func golpear(_item: StringName, _quem: Jogador = null) -> String:
 
 func _tem_vida() -> bool:
 	return true
-
-# De cima, com a sala aberta, ela não pode tapar.
-func _process(_dt: float) -> void:
-	_corpo.visible = _mundo == null or _mundo.corte == INF
-	_ao_longe.visible = _corpo.visible

@@ -64,7 +64,7 @@ func montar(barra: Barra) -> void:
 	barra.acao.add_theme_font_size_override("font_size", 24)
 	barra.acao.add_theme_stylebox_override("normal", Estilo.caixa(Color("#2a1c12e6"), Estilo.OURO, 3, 34))
 	if "--toque" in OS.get_cmdline_user_args():
-		for acao: String in ["usar", "quebrar", "colocar", "girar"]:  # o mouse é dedo, não clique
+		for acao: String in ["usar", "quebrar", "colocar"]:  # o mouse é dedo, não clique
 			InputMap.action_erase_events(acao)
 		Input.emulate_touch_from_mouse = true
 

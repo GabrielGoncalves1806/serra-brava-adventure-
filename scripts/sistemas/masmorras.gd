@@ -4,8 +4,6 @@ class_name Masmorras
 # Sem nenhuma, não entra no save: a partida grava igual a antes de elas existirem.
 
 const OUTRAS_PLANTAS := 6
-const PAREDE := 4           # blocos de parede que se vê, de cima
-const CAMERA_ATE := 7.0     # m acima do corte: mais que isto já pode ter caverna, rio ou chão, e nada deles some
 
 var lista: Array[Masmorra] = []
 var tentou := {}            # id -> em quantas partidas abertas ela não achou lugar: ver Berco

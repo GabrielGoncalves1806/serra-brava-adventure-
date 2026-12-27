@@ -3,7 +3,6 @@ class_name Masmorra
 # Uma dungeon no mundo: onde ela fica, que pedra ela tem e em que sala está cada ponto.
 # Por dentro tudo é contado como na Alvenaria; `no_mundo` e `daqui` fazem a volta.
 
-const DEGRAU := 3.0         # ver corte_em
 const RAMPA := 8             # blocos depois da porta do tronco em que ainda se corta o morro: ver _soleira
 
 var planta: Planta
@@ -142,27 +141,6 @@ func na_sala(p: Vector3, folga: float, k: int) -> bool:
 # O ar da sala em caixas, no mundo. O pé de cada uma é onde se pisa.
 func faixas(k: int) -> Array:
 	return _faixas[k] if planta.livre else [_miolos[k]]
-
-# Na visão de cima, y daqui pra cima se abre pra quem está em p; INF = não é lá dentro. Na sala de chão muito desigual sobe com a pessoa, de DEGRAU em DEGRAU: refazer o desenho custa.
-func corte_em(p: Vector3) -> float:
-	var onde := em_volta(p + Vector3.UP * 0.5)
-	if onde.is_empty():
-		return INF
-	var pe := canto.y + planta.pe.y
-	if planta.caracol and sala_em(p + Vector3.UP * 0.5) < 0 and onde.size() == 1:  # dentro do tronco o corte sobe com a pessoa
-		return pe + ceilf((p.y - pe) / DEGRAU) * DEGRAU + Masmorras.PAREDE
-	if not planta.livre or sala_em(p + Vector3.UP * 0.5) < 0 and onde.size() == 1:  # na grade, tudo no mesmo chão; na escada, só no pé dela
-		return pe + Masmorras.PAREDE if p.y < pe + Masmorras.PAREDE - 1 else INF
-	var de := INF
-	var ate := -INF
-	for k: int in onde:
-		for f: AABB in _faixas[k]:
-			if onde.size() == 1 or f.grow(3.0).has_point(p):
-				de = minf(de, f.position.y)
-				ate = maxf(ate, f.position.y)
-	if ate - de > DEGRAU:
-		ate = minf(ate, de + ceilf((p.y - de) / DEGRAU) * DEGRAU)
-	return ate + Masmorras.PAREDE
 
 # Onde se pisa mais perto do meio da sala.
 func meio_da_sala(k: int) -> Vector3:
