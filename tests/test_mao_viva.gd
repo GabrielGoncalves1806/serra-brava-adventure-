@@ -123,6 +123,37 @@ func test_a_tocha_da_parede_clareia_a_mao_no_escuro() -> bool:
 	p.free()
 	return _certo(certo)
 
+# O13: cristal e cogumelo também, com luz fria; a luz de cristal apagada, não.
+func test_o_cristal_clareia_a_mao_no_escuro() -> bool:
+	var p: Principal = load("res://scenes/principal.tscn").instantiate()
+	Engine.get_main_loop().root.add_child(p)
+	await Engine.get_main_loop().process_frame
+	var j := Jogo.jogador
+	for k: int in [0, Inventario.SEGUNDA, Inventario.CINTURA]:
+		j.inventario.slots[k] = null
+	j.selecionar(0)
+	j.set_process(false)
+	j.de_perto.na_cintura = false
+	Jogo.tempo = 190.0
+	var certo := []
+	var cristal := ObjetoMundo.new()
+	cristal.configurar("cristal_luz", Vector3i(j.camera_rig.camera.global_position.floor()) + Vector3i(2, -1, 0))
+	p.add_child(cristal)
+	var gruta := Grutas.new()
+	var cogumelo := gruta._luz(Vector3.ZERO)
+	certo.append(cogumelo.is_in_group("clareia"))
+	cogumelo.free()
+	gruta.free()
+	for acesa: bool in [true, false]:
+		cristal.visible = acesa
+		j.de_perto._clareou = 0.0
+		j.de_perto._olha_em = 0.0
+		for k in 60:
+			j.de_perto.animar(DT, false, false, 0.0, Vector2.ZERO, 60.0)
+		certo.append(j.de_perto._luz.visible == acesa and (not acesa or j.de_perto._luz.light_color == MaoDePerto.LUZ_FRIA))
+	p.free()
+	return _certo(certo)
+
 # Em todo golpe, a ponta de trás do braço fica fora da tela: braço cortado aparecendo é o pior que pode acontecer.
 func test_o_cotovelo_nunca_aparece() -> bool:
 	var certo := []

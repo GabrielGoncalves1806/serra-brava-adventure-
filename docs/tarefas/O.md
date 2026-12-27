@@ -143,3 +143,12 @@ Fazer:
 - Em casa ela fecha toda: atrás não tem silhueta. Na caverna, na mata e na qualidade Alta, nada muda. De um pro outro, aos poucos.
 Pronto quando: os testes passam, e nas fotos do celular, chegando de barco nas três ilhas, a de perto tem cor e emenda na de longe, de dia e de noite.
 Não fazer: aumentar a vista da qualidade Leve.
+
+## O13 O cristal também clareia a mão
+Na gruta e nas salas da ravina, sem luz na mão, ela é um vulto preto do lado de um cristal aceso: só o fogo contava (O9).
+Ler: CONTRATOS §MaoViva.
+Teste: `tests/test_mao_viva.gd`
+Pode mexer: `scripts/jogador/mao_de_perto.gd`, `scripts/sistemas/fogo.gd`, `scripts/mundo/objeto_mundo.gd`, `scripts/mundo/grutas.gd`, `scripts/sistemas/ravinas.gd`, `docs/CONTRATOS.md`
+Fazer: a luz do cristal, da flor do brejo, do cogumelo e das salas da ravina entra no grupo `clareia`, e a mão pega a mais perto, fria ou quente.
+Pronto quando: o teste passa, e na foto da gruta sem luz na mão se veem os dedos.
+Não fazer: luz mais forte em volta, nem luz nova.
