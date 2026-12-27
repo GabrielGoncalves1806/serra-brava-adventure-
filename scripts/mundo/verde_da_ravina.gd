@@ -4,7 +4,7 @@ class_name VerdeDaRavina
 # Uma malha por pedaço de 16 x 16, com tudo junto: cada pedaço são dois desenhos, as peças e o musgo pintado. O que perdeu o apoio, ou ficou dentro de um bloco, não aparece.
 
 enum { CIPO, RAIZ, MUSGO, FRANJA, SAMAMBAIA }
-const JEITOS := [3, 3, 3, 2, 2]     # variantes de cada um
+const JEITOS := {CIPO: 3, RAIZ: 3, SAMAMBAIA: 2}   # variantes de cada peça; o musgo e a franja são pintados
 const VE_ATE := 60.0
 const VERDES := [Color("#4f7f35"), Color("#6a9a42"), Color("#3f6b34")]
 const NA_PEDRA := 0.012   # m entre o musgo e a pedra
@@ -65,6 +65,8 @@ func _refazer(c: Vector2i) -> void:
 static func por(e: Array, pe: Vector3, m: Malha, musgo: Malha, solido: Callable) -> void:
 	if e[0] == MUSGO:
 		_na_parede(musgo, e[1], e[2], pe, solido)
+	elif e[0] == FRANJA:
+		_na_beira(musgo, e[1], Vector3((e[3] as Transform3D).basis.z.round()), pe)
 	else:
 		m.somar(molde(e[0], posmod(hash(e[1]), JEITOS[e[0]])), (e[3] as Transform3D).translated(-pe))
 
@@ -85,6 +87,20 @@ static func _na_parede(musgo: Malha, celula: Vector3i, pedra: Vector3i, pe: Vect
 	var cantos := [Vector2(de.x, de.y), Vector2(ate.x, de.y), Vector2(ate.x, ate.y), Vector2(de.x, ate.y)]
 	_quadro(musgo, cantos.map(func(k: Vector2) -> Vector3: return meio + Vector3(eixo) * k.x + Vector3.UP * k.y), pra, cantos.map(func(k: Vector2) -> Vector2: return (k + Vector2.ONE * 0.75) / 1.5), 0, posmod(hash(celula), 256))
 
+# O tapete na beira de uma saliência, 75 cm pra trás dela, e o que escorre pela frente. pra = pra que lado o chão cai.
+static func _na_beira(musgo: Malha, celula: Vector3i, pra: Vector3, pe: Vector3) -> void:
+	var beira := Vector3(celula) + Vector3(0.5, NA_PEDRA, 0.5) + pra * 0.5 - pe
+	var eixo := Vector3(0, 0, 0.5) if pra.x != 0.0 else Vector3(0.5, 0, 0)
+	var rumo := (0 if pra.x > 0.0 else 1) if pra.x != 0.0 else (2 if pra.z > 0.0 else 3)
+	var tras := 0.0 if rumo % 2 == 0 else 1.0   # o canto de trás, na conta do quadro, que cresce com x e com z
+	var semente := posmod(hash(celula), 256)
+	var fundo := beira - pra * 0.75
+	var onde := [Vector2(tras, 0), Vector2(tras, 1), Vector2(1.0 - tras, 1), Vector2(1.0 - tras, 0)]
+	var frente := beira + pra * NA_PEDRA   # o tapete vai até ela, senão a quina abre uma fresta
+	_quadro(musgo, [fundo - eixo, fundo + eixo, frente + eixo, frente - eixo], Vector3.UP, onde if rumo < 2 else onde.map(func(k: Vector2) -> Vector2: return Vector2(k.y, k.x)), 4 + rumo, semente)
+	var cai := Vector3.DOWN * 0.625
+	_quadro(musgo, [frente + cai - eixo, frente + cai + eixo, frente + eixo, frente - eixo], pra, [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)], 8, semente)
+
 # marca = o tipo * 4 + o rumo, como o musgo.gdshaderinc lê
 static func _quadro(musgo: Malha, pontos: Array, normal: Vector3, onde: Array, marca: int, semente: int) -> void:
 	var cores := onde.map(func(k: Vector2) -> Color: return Color(k.x, k.y, marca / 255.0, semente / 255.0))
@@ -104,8 +120,6 @@ static func molde(qual: int, jeito: int) -> Molde:
 				_cipo(m, sorte)
 			RAIZ:
 				_raiz(m, sorte)
-			FRANJA:
-				_franja(m, sorte)
 			SAMAMBAIA:
 				_samambaia(m, sorte)
 		return m)
@@ -142,18 +156,6 @@ static func _raiz(m: Molde, sorte: RandomNumberGenerator) -> void:
 		var no := Vector3(x + vai * 0.5, -fim * 0.5, 0.16)
 		Torno.tubo(m, PackedVector3Array([Vector3(x, 0.10, -0.12), Vector3(x + vai * 0.15, -0.04, 0.13), no, Vector3(x + vai, -fim, 0.10)]), [0.07, 0.062, 0.042, 0.0], 4, [MADEIRA, MADEIRA.lightened(0.08), MADEIRA.darkened(0.1)])
 		Torno.tubo(m, PackedVector3Array([no, no + Vector3(-vai * 0.7, -fim * 0.24, 0.07), no + Vector3(-vai * 1.1 + 0.08, -fim * 0.44, 0.02)]), [0.036, 0.024, 0.0], 3, [MADEIRA])
-
-# Tapete em cima da beira de uma saliência, que passa dela e escorre em pontas. A beira é z = 0; o chão, y = 0.
-static func _franja(m: Molde, sorte: RandomNumberGenerator) -> void:
-	var n := 4
-	for k in n:
-		var a := -0.5 + float(k) / n
-		var b := a + 1.0 / n
-		var fundo := -sorte.randf_range(0.35, 0.75)
-		var cai := -sorte.randf_range(0.12, 0.62)
-		var tom: Color = VERDES[k % 3]
-		m.quadro(Vector3(a, 0.03, fundo), Vector3(b, 0.03, fundo * 0.9), Vector3(b, 0.045, 0.03), Vector3(a, 0.045, 0.03), VERDES[1].lerp(tom, 0.3))
-		m.triangulo(Vector3(a, 0.045, 0.03), Vector3(b, 0.045, 0.03), Vector3((a + b) / 2.0, cai, 0.035), tom)
 
 static func _samambaia(m: Molde, sorte: RandomNumberGenerator) -> void:
 	for k in 6:
