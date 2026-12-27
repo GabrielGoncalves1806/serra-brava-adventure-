@@ -237,3 +237,12 @@ Pode mexer: `scripts/sistemas/lisa.gdshader`, `scripts/sistemas/lisa.gdshader.ui
 Fazer: um shader só, com chaves pro que muda de um pro outro.
 Pronto quando: os testes passam, a mesma cena sai igual ponto por ponto com a tinta de antes no "!", no rastro, no clarão e no pó, e no emulador as quatro juntas custam menos da metade.
 Não fazer: mudar cor, forma ou tempo de efeito nenhum; mexer no `aquecimento.gd`.
+
+## J27 O mar não some quando a ilha aparece
+De barco, no instante em que a ilha nova fica de pé, a placa de mar liso some de todo o quadrado dela, e a água própria só entra pedaço por pedaço: por meio segundo ou mais a linha do mar fica torta, com céu aparecendo embaixo da ilha.
+Ler: CONTRATOS §O que se monta em volta de quem joga.
+Teste: `tests/test_mar_da_ilha_nova.gd`
+Pode mexer: `scripts/mundo/mar_liso.gd`, `scripts/mundo/visao_mundo.gd`, `scripts/mundo/mundo.gd`, `docs/CONTRATOS.md`
+Fazer: no pedaço que é só mar, a placa fica até a água própria dele aparecer, e sai no mesmo quadro.
+Pronto quando: os testes passam, e na foto quadro a quadro a linha do mar não se mexe quando a ilha chega.
+Não fazer: placa em pedaço que tem terra; mudar a cor ou a onda da água.
