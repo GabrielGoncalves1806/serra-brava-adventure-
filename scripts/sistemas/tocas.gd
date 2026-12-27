@@ -135,7 +135,7 @@ func _encher(t: Toca) -> void:
 	_acampar(t)
 	Jogo.fauna._bandos += 1
 	for i in t.vivos:
-		var g: Goblin = Jogo.fauna.criar("goblin", onde[i])
+		var g: Goblin = Jogo.fauna.talvez_dourado(Jogo.fauna.criar("goblin", onde[i]))
 		g.bando = Jogo.fauna._bandos
 		g.lider = i == 0
 		g.casa = t.casa

@@ -42,6 +42,12 @@ func criar(especie: String, onde: Vector3) -> Animal:
 	add_child(a)
 	return a
 
+# Quem nasce sozinho no mundo passa por aqui: um em cada Dourado.UM_EM sai dourado.
+func talvez_dourado(a: Animal) -> Animal:
+	if sorte.randi() % Dourado.UM_EM == 0:
+		a.dourar()
+	return a
+
 func _physics_process(dt: float) -> void:
 	if Jogo.mais_perto(Vector3.ZERO) == null:
 		return
@@ -78,7 +84,7 @@ func _lobo_da_noite(dt: float) -> void:
 	var onde: Variant = _canto_de_lobo(pessoa)
 	if onde == null:
 		return
-	var l := criar("lobo", onde)
+	var l := talvez_dourado(criar("lobo", onde))
 	var ultimos := bichos.filter(func(a: Animal) -> bool: return a is Lobo and a.bando == _bandos and a != l)
 	if ultimos.is_empty() or ultimos.size() >= MATILHA:
 		_bandos += 1
@@ -177,7 +183,7 @@ func _nascer_bando(especie: String, primeiro: Variant = null) -> void:
 	for i in 2 if especie == "javali" or especie == "lobo" and Relogio.dia() == 1 else sorte.randi_range(2, maxi(3, Ilhas.mora("lobo", primeiro)) if especie == "lobo" else 3):
 		var onde: Variant = primeiro if i == 0 else lugar(primeiro, 1.4, 3.6, 5.0, 10.0, 4.0, terra_de_lobo if especie == "lobo" else Callable())
 		if onde != null and soltos() < MAXIMO:
-			var a := criar(especie, onde)
+			var a := talvez_dourado(criar(especie, onde))
 			a.bando = _bandos
 			a.lider = i == 0
 			if a is Lobo:

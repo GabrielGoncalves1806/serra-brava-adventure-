@@ -100,6 +100,7 @@ func _por_golem(n: Ninho, chao: Array) -> void:
 				break
 			var g: Golem = Jogo.fauna.criar("golem", Trilha.meio(c))
 			g.fingir(n.minerio, atan2(-d.x, -d.z))
+			Jogo.fauna.talvez_dourado(g)
 			n.bichos.append(g)
 			return
 
@@ -118,6 +119,6 @@ func _por_morcegos(n: Ninho, chao: Array) -> void:
 	if pontos.size() < n.vivos:
 		return
 	for p in pontos:
-		var b: Morcego = Jogo.fauna.criar("morcego", p + Vector3.DOWN)
+		var b: Morcego = Jogo.fauna.talvez_dourado(Jogo.fauna.criar("morcego", p + Vector3.DOWN))
 		b.pendurar_em(p)
 		n.bichos.append(b)

@@ -15,6 +15,7 @@ func _init() -> void:
 	_grade.add_theme_constant_override("h_separation", 10)
 	_grade.add_theme_constant_override("v_separation", 10)
 	add_child(_conta)
+	add_child(Jornada.texto("Um em cada %d nasce dourado, e esse solta o raro na certa." % Dourado.UM_EM, Tamanhos.letra(14), Color("#ffd75a")))
 	add_child(_grade)
 
 static func especies() -> Array:

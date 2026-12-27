@@ -439,6 +439,7 @@ O que o bicho solta de vez em quando: `"raros": {"item": chance}` na linha dele 
     static func sortear(especie: String, sorte: RandomNumberGenerator, vezes := 1.0, certo := false) -> Array[StringName]   # cada item é um sorteio à parte; vezes = quem tem mais sorte; certo = sai pelo menos um
     static func soltar(a: Animal) -> void                                          # quem chama é `Animal.apanhar`, só no que a pessoa derrubou
 `Drop.realcar(raridade)` põe o facho da cor de `Saque.COR` no item caído, e vai no save. A cor é a `raridade` do item em data/itens.json, ou a de raro. `Eventos.fez` conta `raro:<bicho>:<item>`.
+`Dourado` (`sistemas/dourado.gd`, em `Animal.dourado`; `tests/test_dourado.gd` segura): um em cada `UM_EM`. Quem faz nascer bicho no mundo passa ele por `Fauna.talvez_dourado(a)`. `Animal.dourar()` troca as cores da malha, seja de peças ou de pele inteira; chefe e quem não tem raro não douram.
 `CadernoDeBichos` (`ui/caderno_de_bichos.gd`, no Diário; `tests/test_caderno.gd` segura) mostra todo bicho que tem `raros`: precisa do ícone `ui_<bicho>.png` (`tools/icones_da_arvore.gd`), e do campo `nome` em `ESPECIES` quando o da tela não é o próprio id.
 
 O lobo não caça outro bicho: só briga com gente. Lobo mora: de dia, em matilha, onde `Fauna.terra_de_lobo(p)` (mata e serra); de noite, em todo lugar. Nasce a 26 m ou mais. Vivos ao mesmo tempo: até 10 bichos e 6 lobos (3 de dia).

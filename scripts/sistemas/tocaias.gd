@@ -127,7 +127,7 @@ func _tem_obra(p: Vector3) -> bool:
 	return false
 
 func _nascer(especie: String, p: Vector3, q: Vector2i) -> void:
-	var a := _fauna.criar(especie, p)
+	var a := _fauna.talvez_dourado(_fauna.criar(especie, p))
 	var c := Vector3i(p.floor())
 	if a is Aranha:
 		(a as Aranha).morar(p, GALHO, func() -> bool: return _objetos.copa_em(c) != "")

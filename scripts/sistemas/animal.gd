@@ -152,6 +152,7 @@ var _barrado := false    # neste passo, alguma coisa além da parede segurou ele
 var enrolado := 0.0      # s que ainda fica preso na teia do Arco da rainha
 var _sem_teia := 0.0
 var _enrola: MeshInstance3D
+var dourado: Dourado     # null em quem é da cor de sempre
 var _empurrao := 0.0
 var _empurra_de := Vector3.ZERO
 var _desvio := 0.0       # segundos contornando o que está na frente
@@ -472,6 +473,12 @@ func sofre(_com: StringName) -> float:
 
 func so_arranhou(_de: Vector3) -> void:
 	pass
+
+# Fica dourado: ver Dourado. Chefe não, nem quem não tem raro.
+func dourar() -> void:
+	if dourado == null and not dados().has("chefe") and not Raros.de(especie).is_empty():
+		dourado = Dourado.new(self)
+		add_child(dourado)
 
 # Fingindo ser outra coisa: a tela não pode dizer que é bicho.
 func disfarcado() -> bool:

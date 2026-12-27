@@ -16,19 +16,25 @@ func _init(cor: Color) -> void:
 	_cor = cor
 	if _facho == null:
 		_fazer()
-	add_child(_peca(_facho, 0.42))
+	add_child(_peca(_facho, _cor, 0.42))
 	add_child(_em_volta)
 	for i in FAISCAS:
-		_em_volta.add_child(_peca(_lasca, 1.0))
+		_em_volta.add_child(faisca(cor))
 	_process(0.0)
 
-func _peca(malha: ArrayMesh, forca: float) -> MeshInstance3D:
+# Uma lasquinha que brilha, da cor dada.
+static func faisca(cor: Color) -> MeshInstance3D:
+	if _lasca == null:
+		_fazer()
+	return _peca(_lasca, cor, 1.0)
+
+static func _peca(malha: ArrayMesh, cor: Color, forca: float) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	var tinta := StandardMaterial3D.new()
 	tinta.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	tinta.vertex_color_use_as_albedo = true
 	tinta.cull_mode = BaseMaterial3D.CULL_DISABLED
-	tinta.albedo_color = Color(_cor, forca)
+	tinta.albedo_color = Color(cor, forca)
 	if forca < 1.0:
 		tinta.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.mesh = malha
