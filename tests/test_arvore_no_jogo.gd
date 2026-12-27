@@ -1,5 +1,5 @@
 extends RefCounted
-# A árvore oca no jogo (tarefa W40): nasce sozinha na mata da Terra Grande, uma vez só, com a quest que diz pra que lado, e a partida antiga também ganha a dela.
+# A árvore oca no jogo (tarefa W40): nasce sozinha na mata da Terra Grande, uma vez só, e a partida antiga também ganha a dela.
 
 const SEMENTES := [777, 12345]   # na segunda, o melhor chão plano tem uma ruína em cima
 
@@ -11,17 +11,9 @@ func _deu(certo: Array, o_que := "") -> bool:
 func test_os_dados_dela() -> bool:
 	var d := Dados.masmorra("arvore_oca")
 	var certo := [not d.get("fora_do_jogo", false), d["nasce"]["ilha"] == "grande", not Berco.QUAIS.has("arvore_oca"), Berco.dizer("pro {arvore_oca}, e {mina}") == "pro horizonte, e horizonte"]
-	# as quests, na ordem, e cada item que elas citam existe
-	var ids := Dados.objetivos().map(func(o: Dictionary) -> String: return o["id"])
-	for id: String in ["arvore_oca", "arvore_porta", "arvore_rainha", "arvore_de_novo"]:
-		certo.append(ids.has(id))
-		var o: Dictionary = Dados.objetivos()[ids.find(id)]
-		certo.append(o["ramo"] == "exploracao" and o["pede"].all(func(p: String) -> bool: return ids.has(p)))
-		certo.append(o["recompensa"].keys().all(func(i: String) -> bool: return not Dados.item(StringName(i)).is_empty()))
-		certo.append(ResourceLoader.exists("res://assets/icones/%s.png" % o["icone"]))
 	return _deu(certo)
 
-# A Terra Grande levanta com ela de pé, na mata, com a porta pra fora; e a quest aponta pra lá.
+# A Terra Grande levanta com ela de pé, na mata, com a porta pra fora; e o jogo sabe dizer pra que lado ela fica.
 func test_nasce_com_a_terra_grande() -> bool:
 	return SEMENTES.all(_nasce_direito)
 

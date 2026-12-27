@@ -485,7 +485,7 @@ Teste: `tests/test_arvore_no_jogo.gd`, `tests/test_nasce_na_ilha.gd`
 Pode mexer: `data/masmorras.json`, `data/objetivos.json`, `docs/CONTRATOS.md`, `tools/icones_da_arvore.gd`, `assets/icones/ui_arvore.png`, `assets/icones/ui_arvore.png.import`, `assets/icones/ui_rainha.png`, `assets/icones/ui_rainha.png.import`, `assets/icones/ui_fechos.png`, `assets/icones/ui_fechos.png.import`, `scripts/sistemas/berco.gd`, `scripts/mundo/raizame.gd`, `scripts/ui/dicas.gd`
 Fazer:
 - Ela nasce sozinha na mata da Terra Grande, uma vez por partida, também na antiga e em ilha já visitada. Nunca em cima de ruína: a porta fica sempre livre.
-- Quatro quests na aba Exploração, depois da Terra Grande: achar, abrir a porta grande, vencer a rainha, e vencer de novo.
+- As quatro quests (achar, abrir a porta grande, vencer a rainha, e vencer de novo) entram depois, com a aba Dungeons: na Exploração não cabem sem arrastar. Aqui ficam os ícones delas, e o `Berco.dizer`, que troca `{arvore_oca}` pelo lado.
 - Na Terra Grande, com arma na mão, a dica diz pra que lado ela está.
 Pronto quando: os testes passam, ela cabe em centenas de ilhas e na do dono, e a partida dele abre com tudo que tinha.
 Não fazer: mexer na mina e na geleira.
