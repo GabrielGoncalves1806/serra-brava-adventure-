@@ -1877,3 +1877,15 @@ Fazer:
 - Quem mora nas salas de briga volta em 3 dias e deixa um gelo antigo.
 Pronto quando: os testes passam: a presa nunca sai fora do baú dele, e o que ele deixa paga a próxima chamada.
 Não fazer: quest (L141).
+
+## L141 A geleira no jogo
+Ler: CONTRATOS §Alvenaria (`Berco`, nascer em outra ilha), §Caminhos.
+Teste: `tests/test_entrada_da_geleira.gd`
+Pode mexer: `scripts/sistemas/entrada_da_geleira.gd`, `scripts/sistemas/recheio_da_geleira.gd`, `scripts/sistemas/movel_de_masmorra.gd`, `scripts/sistemas/frio.gd`, `scripts/sistemas/fogo.gd`, `scripts/sistemas/berco.gd`, `tools/icones_da_arvore.gd`, `data/masmorras.json`, `data/objetivos.json`, `scripts/sistemas/entrada_da_geleira.gd.uid`, `assets/modelos/boca_da_geleira.glb`, `assets/modelos/boca_da_geleira.glb.import`, `referencia/modelos/boca_da_geleira.json`, `assets/icones/ui_dragao.png`, `assets/icones/ui_dragao.png.import`, `assets/icones/ui_gelada.png`, `assets/icones/ui_gelada.png.import`, `tests/test_entrada_da_geleira.gd.uid`, `docs/CONTRATOS.md`
+Fazer:
+- Ela nasce sozinha na serra da Terra Grande, uma vez por partida, também em partida antiga, sem encostar no que é de alguém.
+- Em cima da escada, uma boca de gelo: garras que se fecham em arco, brasa no fundo e uma coluna de vapor que se vê de longe. Não se quebra, e o meio fica livre pra passar.
+- Nas salas de gelo faz frio como na neve: casaco segura, e braseiro e o fogo na mão esquentam. Nas de brasa, não.
+- Três quests na aba Dungeons: descer nela, vencer o dragão, e a armadura de escama. O texto diz pra que lado ela fica.
+Pronto quando: os testes passam, e nas fotos em mais de uma ilha a boca assenta no chão e se vê de longe.
+Não fazer: mexer na planta, no dragão ou nos enigmas.
