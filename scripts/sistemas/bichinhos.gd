@@ -6,9 +6,12 @@ class_name Bichinhos
 enum { BORBOLETA, VAGALUME }
 const ITEM: Array[StringName] = [&"borboleta", &"vagalume"]
 const NOME := ["borboleta", "vagalume"]
-const QUANTOS := [7, 24]
-const NASCE := [4.0, 17.0]      # m de quem joga
-const SOME_A := 24.0
+const QUANTOS := [7, 34]
+const NASCE := [[4.0, 17.0], [2.5, 12.0]]   # m de quem joga: o vagalume é pequeno, e de longe ninguém vê
+const SOME_A := [24.0, 16.0]
+const NA_VISTA := 0.6           # rad pros dois lados do olhar
+const RASO := 3                 # blocos de água
+const CHEGAM := [1, 3]          # de cada vez que se olha: quem anda à noite não sai de perto deles
 const BIOMAS := [[Terreno.Bioma.CAMPO, Terreno.Bioma.MATA], [Terreno.Bioma.CAMPO, Terreno.Bioma.MATA, Terreno.Bioma.PANTANO]]
 const HORA := [Vector2(0.03, 0.60), Vector2(0.62, 0.97)]   # do dia, de Relogio.fracao(): em que cada uma aparece
 const ALTURA := [Vector2(0.5, 1.7), Vector2(0.4, 2.0)]     # m do chão
@@ -102,27 +105,42 @@ func _process(dt: float) -> void:
 # De meio em meio segundo: quem ficou longe ou perdeu a hora vai embora, e chega um novo.
 func _chamar(eu: Vector3) -> void:
 	var dentro := _mundo.fundo(eu + Vector3.UP) > FUNDO
+	var frente := Jogo.jogador.camera_rig.direcao(Vector2(0, -1))
 	for qual in 2:
 		var hora: Vector2 = HORA[qual]
 		var e_hora := Relogio.fracao() >= hora.x and Relogio.fracao() < hora.y and not dentro
 		for u: Um in _todos[qual]:
-			u.vai = u.vai or not e_hora or Fauna._distancia(u.p, eu) > SOME_A
-		if e_hora and _todos[qual].size() < QUANTOS[qual]:
-			var p: Variant = _canto(qual, eu, NASCE[0], NASCE[1])
+			u.vai = u.vai or not e_hora or Fauna._distancia(u.p, eu) > SOME_A[qual]
+		for vez in CHEGAM[qual]:
+			if not e_hora or _todos[qual].size() >= QUANTOS[qual]:
+				break
+			# de cada três vagalumes, um chega na frente de quem olha
+			var pra: float = atan2(frente.z, frente.x) + sorte.randf_range(-NA_VISTA, NA_VISTA) if qual == VAGALUME and vez == 0 else INF
+			var p: Variant = _canto(qual, eu, NASCE[qual][0], NASCE[qual][1], pra)
 			if p != null:
 				var u := Um.new()
 				u.p = p
 				u.pra = p
-				u.chao = _mundo.altura(floori(p.x), floori(p.z))
+				u.chao = _chao(floori(p.x), floori(p.z))
 				u.fase = sorte.randf() * TAU
 				u.giro = sorte.randf() * TAU
 				u.cor = CORES[sorte.randi() % CORES.size()] if qual == BORBOLETA else DO_VAGALUME
 				_todos[qual].append(u)
 
-# Um ponto no ar, em cima de grama, fora de casa e de pedra; null se não achou desta vez.
-func _canto(qual: int, meio: Vector3, de: float, ate: float) -> Variant:
+# Onde se pisa, ou a flor da água.
+func _chao(x: int, z: int) -> int:
+	var y := _mundo.altura(x, z)
+	for sobe in RASO + 1:
+		if _mundo.agua(Vector3i(x, y, z)) == 0:
+			break
+		y += 1
+	return y
+
+# Um ponto no ar, em cima de grama, fora de casa e de pedra; o vagalume também voa em cima de água rasa. null se não achou desta vez.
+# pra = o rumo dele, em rad; INF = qualquer um.
+func _canto(qual: int, meio: Vector3, de: float, ate: float, pra := INF) -> Variant:
 	for vez in 4:
-		var a := sorte.randf() * TAU
+		var a := sorte.randf() * TAU if pra == INF else pra
 		var r := sorte.randf_range(de, ate)
 		var x := meio.x + cos(a) * r
 		var z := meio.z + sin(a) * r
@@ -130,7 +148,13 @@ func _canto(qual: int, meio: Vector3, de: float, ate: float) -> Variant:
 		if not Mundo.dentro(c):
 			continue
 		c.y = _mundo.altura(c.x, c.z)
-		if absf(c.y - meio.y) > 8.0 or not _mundo.bloco(c + Vector3i.DOWN) in Relva.COM_MATO or not _mundo.bioma(Vector3(c)) in BIOMAS[qual] or _mundo.agua(c) > 0:
+		var molhado := _mundo.agua(c) > 0
+		if qual == VAGALUME and molhado:
+			c.y = _chao(c.x, c.z)
+			molhado = _mundo.agua(c) > 0   # fundo demais: é mar
+		elif not _mundo.bloco(c + Vector3i.DOWN) in Relva.COM_MATO:
+			continue
+		if molhado or absf(c.y - meio.y) > 8.0 or not _mundo.bioma(Vector3(c)) in BIOMAS[qual]:
 			continue
 		var p := Vector3(x, c.y + sorte.randf_range(ALTURA[qual].x, ALTURA[qual].y), z)
 		if not _mundo.barra(Vector3i(p.floor())):
@@ -155,7 +179,7 @@ func _voar(u: Um, qual: int, eu: Vector3, correndo: bool, dt: float) -> void:
 		var novo: Variant = _canto(qual, u.p, 1.0, 4.5)
 		if novo != null and Atencao.ve_daqui(_mundo, u.p, novo):
 			u.pra = novo
-			u.chao = _mundo.altura(floori(u.pra.x), floori(u.pra.z))
+			u.chao = _chao(floori(u.pra.x), floori(u.pra.z))
 			if qual == BORBOLETA and sorte.randf() < 0.3:
 				u.pra.y = u.chao + 0.12
 		u.pensa = sorte.randf_range(1.5, 4.0)
@@ -176,7 +200,7 @@ static func asa(t: float, fase: float, pousada: bool) -> float:
 
 # Acende e apaga devagar, cada um no seu tempo, e nunca todos de uma vez.
 static func luz(t: float, fase: float) -> float:
-	return smoothstep(-0.25, 0.75, sin(t * (1.1 + 0.25 * sin(fase * 7.0)) + fase * 4.0))
+	return smoothstep(-0.55, 0.45, sin(t * (1.1 + 0.25 * sin(fase * 7.0)) + fase * 4.0))
 
 func _desenhar(qual: int) -> void:
 	var mm := _desenho[qual].multimesh
@@ -251,7 +275,7 @@ static func _asas() -> ArrayMesh:
 
 static func _ponto() -> QuadMesh:
 	var q := QuadMesh.new()
-	q.size = Vector2.ONE * 0.34
+	q.size = Vector2.ONE * 0.46
 	var tinta := ShaderMaterial.new()
 	tinta.shader = load("res://scripts/mundo/vagalume.gdshader")
 	q.material = tinta

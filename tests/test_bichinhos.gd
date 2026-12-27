@@ -43,13 +43,30 @@ func test_borboleta_de_dia_e_vagalume_de_noite() -> bool:
 		_passar(20.0)
 		certo.append_array([b.quantos(caso[1]) >= 4, b.quantos(caso[1]) <= Bichinhos.QUANTOS[caso[1]], b.quantos(caso[2]) == 0])
 		for u: Bichinhos.Um in b._todos[caso[1]]:
-			var chao := Jogo.mundo.altura(floori(u.p.x), floori(u.p.z))
-			certo.append(u.p.is_finite() and u.p.y > chao - 0.6 and u.p.y < chao + 6.0 and not Jogo.mundo.barra(Vector3i(u.p.floor())) and Fauna._distancia(u.p, j.corpo.position) < Bichinhos.SOME_A + 4.0)
+			var chao := b._chao(floori(u.p.x), floori(u.p.z))
+			certo.append(u.p.is_finite() and u.p.y > chao - 0.6 and u.p.y < chao + 6.0 and not Jogo.mundo.barra(Vector3i(u.p.floor())) and Fauna._distancia(u.p, j.corpo.position) < Bichinhos.SOME_A[caso[1]] + 4.0)
 		Jogo.tempo += 0.45 * float(Dados.const_("dia_segundos"))   # virou a hora: vão embora
 		_passar(4.0)
 		certo.append(b.quantos(caso[1]) == 0)
 		_limpar()
 	return _deu(certo)
+
+# De noite, parado, olhando pra frente: sempre tem uns poucos acesos à vista, perto o bastante pra notar, e nunca uma chuva deles.
+func test_o_vagalume_se_nota() -> bool:
+	_montar(0.8)
+	_passar(6.0)
+	var frente := j.camera_rig.direcao(Vector2(0, -1))
+	var soma := 0.0
+	var mais := 0
+	for vez in 30:
+		_passar(0.4)
+		var a_vista: int = b._todos[Bichinhos.VAGALUME].filter(func(u: Bichinhos.Um) -> bool:
+			var falta := (u.p - j.corpo.position) * Vector3(1, 0, 1)
+			return falta.length() < 12.0 and falta.normalized().dot(frente) > 0.75 and Bichinhos.luz(b._t, u.fase) * u.tam > 0.4).size()
+		soma += a_vista / 30.0
+		mais = maxi(mais, a_vista)
+	_limpar()
+	return _deu([soma >= 4.0, mais <= 16], "na média %.1f, no máximo %d" % [soma, mais])
 
 func test_embaixo_da_terra_nao_tem() -> bool:
 	_montar(0.8)
