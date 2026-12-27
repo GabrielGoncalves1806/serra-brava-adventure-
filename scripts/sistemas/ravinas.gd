@@ -1,4 +1,4 @@
-extends Node
+extends Node3D
 class_name Ravinas
 # As ravinas do mundo. Uma na Terra Grande, que nasce sozinha uma vez por partida, na nova e na antiga; e mais uma na ilha de casa, só em mundo novo.
 # Entra como as dungeons entram: o lugar vai pro save, e a pedra vale como se a ilha tivesse nascido assim (Mundo.assentar). Procura depois delas, pra nenhuma mudar de lugar.
@@ -13,7 +13,10 @@ const PRAIA_ATE := 75.0     # m de onde se desembarca, vindo de casa: dá pra ac
 const CASA_LONGE := 62.0    # m do começo, em mundo novo
 const PLANO := 5            # quanto o chão pode subir de uma ponta à outra
 const PASSO := 5
-const TENTA := 14           # lugares em que se experimenta abrir, até um servir
+const TENTA := 24           # lugares em que se experimenta abrir, atrás de um em que caibam todas as salas; o primeiro com mais delas ganha
+const TENTA_NA_HORA := 5    # o mesmo, com a tela de montar a ilha na frente
+const NA_BEIRA := 6.0        # m
+const BAU_A := 26.0          # m
 const PARTIDAS := 2         # abertas sem achar lugar: desiste
 
 var lista: Array[Ravina] = []
@@ -22,10 +25,36 @@ var tentou := 0
 var _bocas: Dictionary = {}       # id da ilha -> [coluna, m] das bocas de caverna dela: depois de posta no mundo, a ilha esquece
 var _mundo: Mundo
 var _objetos: Objetos
+var _grutas: Grutas
+var _baus: Dictionary = {}       # célula -> {pos, giro, tem}: os das salas
+var _postos: Dictionary = {}     # célula -> true: daí em diante são do save, como a pessoa deixou
+var _olha_em := 0.0
 
-func montar(mundo: Mundo, objetos: Objetos) -> void:
+func montar(mundo: Mundo, objetos: Objetos, grutas: Grutas = null) -> void:
 	_mundo = mundo
 	_objetos = objetos
+	_grutas = grutas
+
+# O baú só entra quando alguém chega perto: ele é construção, e com ele lá a ilha teria que ser levantada toda vez que a partida abre.
+func _physics_process(dt: float) -> void:
+	_olha_em -= dt
+	if _olha_em > 0.0 or _baus.size() == _postos.size() or Jogo.construcao == null:
+		return
+	_olha_em = 0.5
+	for quem: Pessoa in Jogo.pessoas:
+		for p: Vector3i in _baus.keys():
+			if not _postos.has(p) and is_instance_valid(quem) and quem.corpo.position.distance_to(Vector3(p)) < BAU_A:
+				_por_bau(p)
+
+func _por_bau(p: Vector3i) -> void:
+	var b: Dictionary = _baus[p]
+	_postos[p] = true
+	if _mundo.barra(p) or not _mundo.solido(p + Vector3i.DOWN):  # cavaram ou construíram bem ali
+		return
+	Jogo.construcao.achado(&"bau", p, b["giro"])
+	var bau: Bau = Jogo.fabrica.peca(Jogo.construcao.em(p))
+	for id: String in b["tem"]:
+		bau.inserir(StringName(id), b["tem"][id])
 
 # Falta a da Terra Grande?
 func falta() -> bool:
@@ -42,21 +71,53 @@ func abrir(r: Ravina, pronta := {}) -> void:
 	feitas.append(r)
 	var o := pronta
 	if o.is_empty():
+		completar(r, _mundo)
 		o = r.obra(_mundo)
 		_mundo.assentar(o["blocos"])
 	_mundo.abrir_rasgo(o["abertas"])
 	_objetos.juntar(o["objetos"])
+	if _grutas != null:
+		_grutas.juntar(o["enfeites"])
+	for b: Dictionary in o["baus"]:
+		_baus[b["pos"]] = b
+	for l: Dictionary in o["luzes"]:
+		_acender(l)
+	if o.has("lago"):
+		var lago := LagoDaRavina.new()
+		add_child(lago)
+		lago.montar(_mundo, o["lago"])
+	if o.has("sopro"):
+		var parede := ParedeQueSopra.new()
+		add_child(parede)
+		parede.montar(_mundo, o["sopro"])
 
 # Antes de o mundo abrir a partida: as que já existem fazem parte da ilha, e o que alguém mudou nelas vem por cima.
 func preparar(sistemas: Dictionary) -> void:
 	var d: Dictionary = sistemas.get("ravinas", {})
 	tentou = int(d.get("tentou", 0))
+	_postos.clear()
+	for p: Array in d.get("baus", []):
+		_postos[Vector3i(int(p[0]) + Mundo.MEIO, int(p[1]), int(p[2]) + Mundo.MEIO)] = true
 	for salva: Array in d.get("lista", []):
-		if not lista.any(func(r: Ravina) -> bool: return r.salvar() == Ravina.ler(salva).salvar()):
-			acrescentar(Ravina.ler(salva))
+		var r := Ravina.ler(salva)
+		if not lista.any(func(q: Ravina) -> bool: return q.meio == r.meio):
+			r.sem_escolher = r.sem_escolher and not Mundo.em_casa(r.meio.x, r.meio.y) and not Salvar.fora_de_casa(sistemas).any(func(p: Array) -> bool: return _perto(r, p))
+			acrescentar(r)
 	for r in lista:
 		if _tem_terra(r):
 			abrir(r)
+
+# Alguém tem alguma coisa neste [x, y, z], na ravina ou na rocha em volta dela?
+static func _perto(r: Ravina, p: Array) -> bool:
+	var l := r.daqui(floori(p[0]), floori(p[2]))
+	return absf(l.x) < r.metade() + 10.0 and absf(l.y) < 28.0
+
+# A ravina de antes de as salas existirem ganha as dela, se ninguém mexeu por ali.
+static func completar(r: Ravina, terra: Object) -> void:
+	if r.sem_escolher:
+		r.sem_escolher = false
+		r.salas = SalasDaRavina.escolher(r, terra, func(_c: Vector2i) -> bool: return true)
+		r.esquecer()
 
 func _tem_terra(r: Ravina) -> bool:
 	var id: String = Ilhas.em(Vector3(r.meio.x, 0, r.meio.y)).get("id", "")
@@ -71,7 +132,7 @@ func nascer(nova: bool) -> void:
 	for ilha: Ilha in Jogo.arquipelago.prontas.values():
 		if ilha.info["id"] == "grande" and falta():
 			var area := Rect2i(ilha.origem, Vector2i.ONE * ilha.lado)
-			_por(achar(_mundo, area, NA_GRANDE, _semente("grande"), _evitar(ilha, Jogo.masmorras.de_alguem(area)) + _bocas.get("grande", []), _nota(ilha.info)))
+			_por(achar(_mundo, area, NA_GRANDE, _semente("grande"), _evitar(ilha, Jogo.masmorras.de_alguem(area)) + _bocas.get("grande", []), _nota(ilha.info), TENTA_NA_HORA))
 
 func _por(r: Ravina) -> void:
 	if r == null:
@@ -90,7 +151,7 @@ func _na_casa() -> void:
 		evitar.append([Vector2i(i % Mundo.TAM.x, i / Mundo.TAM.x % Mundo.TAM.z), DO_QUE_NASCEU])
 	evitar.append([Vector2i.ONE * Mundo.MEIO, 24])
 	var perto := func(p: Vector2) -> float: return -absf(p.distance_to(Vector2.ONE * Mundo.MEIO) - CASA_LONGE)
-	var r := achar(_mundo, Rect2i(0, 0, Mundo.TAM.x, Mundo.TAM.z), EM_CASA, _semente("casa"), evitar, perto)
+	var r := achar(_mundo, Rect2i(0, 0, Mundo.TAM.x, Mundo.TAM.z), EM_CASA, _semente("casa"), evitar, perto, TENTA_NA_HORA)
 	if r != null:
 		_por(r)
 
@@ -151,9 +212,12 @@ static func construir(ilha: Ilha, terra: TerraDeIlha, p: Dictionary) -> void:
 	if r == null:
 		ilha.ravina = {"ravina": null}
 		return
+	completar(r, terra)
 	var o := r.obra(terra)
 	terra.assentar(o["blocos"])
-	ilha.ravina = {"ravina": r, "abertas": o["abertas"], "objetos": o["objetos"]}
+	o.erase("blocos")
+	o["ravina"] = r
+	ilha.ravina = o
 
 # Já se sabe onde ela vai, numa ilha que ainda não chegou.
 func marcar(ilha: Ilha) -> void:
@@ -175,6 +239,50 @@ func somar(ilha: Ilha) -> void:
 		elif not feitas.has(r) and _tem_terra(r):
 			abrir(r)
 
+# A mais perto de p, ou null.
+func mais_perto(p: Vector3) -> Ravina:
+	var melhor: Ravina = null
+	for r in lista:
+		if melhor == null or Vector2(p.x, p.z).distance_to(r.meio) < Vector2(p.x, p.z).distance_to(melhor.meio):
+			melhor = r
+	return melhor
+
+# Pra quem joga, de onde está: "na sua ilha, pro norte".
+func onde_fica() -> String:
+	var j := Jogo.jogador
+	var r := mais_perto(j.corpo.position) if j != null else null
+	if r == null:
+		return "na Terra Grande"
+	var onde := Vector3(r.meio.x, 0, r.meio.y)
+	return "na %s, pro %s" % ["sua ilha" if Mundo.em_casa(r.meio.x, r.meio.y) else String(Ilhas.em(onde).get("nome", "Terra Grande")), Ilhas.pra_que_lado(j.corpo.position, onde)]
+
+# O que alguém em p já achou: "" , "achou:ravina" (na beira), "desceu:ravina" (no fundo) ou "achou:geodo".
+func o_que_viu(p: Vector3) -> Array[String]:
+	var viu: Array[String] = []
+	for r in feitas:
+		var l := r.daqui(floori(p.x), floori(p.z))
+		if absf(l.x) > r.metade() + NA_BEIRA or absf(l.y) > Ravina.LARGO + 20.0:
+			continue
+		if absf(l.y) < Ravina.LARGO + NA_BEIRA:
+			viu.append("achou:ravina")
+		if p.y < Ravina.FUNDO + 3.5:
+			viu.append("desceu:ravina")
+		for s: Array in r.salas:
+			if s[0] == "geodo" and p.distance_to(SalasDaRavina.meio_do_geodo(r, s)) < SalasDaRavina.GEODO.x:
+				viu.append("achou:geodo")
+	return viu
+
+func _acender(l: Dictionary) -> void:
+	var luz := OmniLight3D.new()
+	luz.position = l["pos"]
+	luz.light_color = l["cor"]
+	luz.light_energy = l["forca"]
+	luz.omni_range = l["alcance"]
+	luz.distance_fade_enabled = true
+	luz.distance_fade_begin = 34.0
+	luz.distance_fade_length = 10.0
+	add_child(luz)
+
 # As células que as dungeons e o resto não podem cobrir: a ravina inteira.
 func ocupadas() -> Array[Vector3i]:
 	var tudo: Array[Vector3i] = []
@@ -188,15 +296,15 @@ func ocupadas() -> Array[Vector3i]:
 
 # O melhor lugar pra uma, ou null. Só conta: serve fora da linha principal. nota: Vector2 do meio -> float, ganha a maior.
 # tamanhos: [comprimento, lado livre], do melhor pro que se aceita.
-static func achar(terra: Object, janela: Rect2i, tamanhos: Array, semente: int, evitar: Array, nota: Callable) -> Ravina:
+static func achar(terra: Object, janela: Rect2i, tamanhos: Array, semente: int, evitar: Array, nota: Callable, tentativas := TENTA) -> Ravina:
 	var soma := _onde_nao(terra, janela, evitar)
 	for t: Array in tamanhos:
-		var r := _achar_de(terra, janela, soma, t[0], t[1], semente, nota)
+		var r := _achar_de(terra, janela, soma, t[0], t[1], semente, nota, tentativas)
 		if r != null:
 			return r
 	return null
 
-static func _achar_de(terra: Object, janela: Rect2i, soma: PackedInt32Array, longo: int, largura: int, semente: int, nota: Callable) -> Ravina:
+static func _achar_de(terra: Object, janela: Rect2i, soma: PackedInt32Array, longo: int, largura: int, semente: int, nota: Callable, tentativas: int) -> Ravina:
 	var pontos: Array[Vector3] = []   # x, z, nota
 	for x in range(janela.position.x + largura, janela.end.x - largura, PASSO):
 		for z in range(janela.position.y + largura, janela.end.y - largura, PASSO):
@@ -204,6 +312,7 @@ static func _achar_de(terra: Object, janela: Rect2i, soma: PackedInt32Array, lon
 				pontos.append(Vector3(x, z, nota.call(Vector2(x, z))))
 	pontos.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.z > b.z)
 	var tentadas := 0
+	var melhor: Ravina = null
 	for p in pontos:
 		for k in 8:
 			var r := Ravina.new(Vector2i(int(p.x), int(p.y)), (k + Gerador._hash(semente, int(p.x), int(p.y))) * PI / 4.0, longo, semente)
@@ -211,10 +320,15 @@ static func _achar_de(terra: Object, janela: Rect2i, soma: PackedInt32Array, lon
 				continue
 			tentadas += 1
 			if r.da_pra_subir(terra):
-				return r
-			if tentadas == TENTA:
-				return null
-	return null
+				r.salas = SalasDaRavina.escolher(r, terra, func(c: Vector2i) -> bool: return _livre(soma, janela, c, 1))
+				if r.salas.size() == SalasDaRavina.LUGARES.size():
+					return r
+				if melhor == null or r.salas.size() > melhor.salas.size():
+					melhor = r
+			r.esquecer()
+			if tentadas == tentativas:
+				return melhor
+	return melhor
 
 # Somas das colunas que não servem: água, serra, pântano, e em volta do que já tem dono ou já nasceu ali. evitar: [Vector2i, m].
 static func _onde_nao(terra: Object, janela: Rect2i, evitar: Array) -> PackedInt32Array:
@@ -272,6 +386,8 @@ func salvar() -> Dictionary:
 	var d := {"lista": lista.map(func(r: Ravina) -> Array: return r.salvar())}
 	if tentou > 0:
 		d["tentou"] = tentou
+	if not _postos.is_empty():
+		d["baus"] = _postos.keys().map(func(p: Vector3i) -> Array: return [p.x - Mundo.MEIO, p.y, p.z - Mundo.MEIO])
 	return d
 
 func carregar(_d: Dictionary) -> void:

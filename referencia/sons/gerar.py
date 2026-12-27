@@ -684,6 +684,22 @@ def vento_chega(v):
     chiado = ruido(s, 2600, 8000) * np.interp(t, [0, 1.1, 1.6, 2.3, s], [0, .05, 1, .4, 0])
     return borda(soma(s, (fino, 0, .3), (sopro, 0, 1.0), (chiado, 0, .32)), .05, .3)
 
+def sopro(v):
+    """Ar passando numa fresta de pedra: um assobio rouco, que sobe, treme e morre."""
+    s = 2.1
+    t = tempo(s)
+    alto = [610, 540][v]
+    forca = np.interp(t, [0, .3, .75, 1.25, s], [0, .5, 1, .55, 0])
+    fino = desliza(s, [(0, alto * .82), (.75, alto * 1.18), (1.25, alto * 1.02), (s, alto * .74)], (1, .16, .05), (6.5, .012)) * forca * (.72 + .28 * np.sin(2 * np.pi * 3.1 * t))
+    ar = ruido(s, alto * .7, alto * 3.2) * forca
+    return borda(soma(s, (fino, 0, .42), (ar, 0, 1.0), (ruido(s, 90, 420) * forca, 0, .45)), .05, .35)
+
+def degrau(v):
+    """Mão e pé no pau da escada de corda: toque surdo de madeira e a corda rangendo."""
+    toque = ressoa(.12, [(300 + 40 * v, .03, 1), (690 + 60 * v, .016, .5)])
+    range_ = desliza(.22, [(0, 190 + 25 * v), (.1, 240 + 30 * v), (.22, 170)], (1, .6, .5, .35), (43, .05)) * np.interp(tempo(.22), [0, .05, .16, .22], [0, .5, .3, 0])
+    return borda(soma(.3, (toque, 0, 1.0), (range_, .03, .28), (ruido(.08, 500, 3500) * cai(.08, .012), 0, .4)), .001, .05)
+
 def gelo_cai(v):
     """O teto no chão: tranco grave e vidro grosso se espalhando."""
     caco = np.zeros(int(1.6 * TAXA))
@@ -1076,6 +1092,7 @@ EFEITOS = {cavaleiro: 2, cavaleiro_chama: 1, cavaleiro_ergue: 1, cavaleiro_ombro
     quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, quebra_folha: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, rosna: 2, ameaca: 2, ronca: 1, bufa: 2, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
     pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1,
     alavanca: 1, arca: 1, trancada: 1, destranca: 1, porta_sobe: 1, porta_grande: 1, grade_desce: 1, grade_sobe: 1, sala_feita: 1, chave: 1, raro: 1, dourado: 1, selo: 2, selo_cai: 1, olho_abre: 1, olho_fecha: 1, altar_chama: 1,
+    sopro: 2, degrau: 3,
     vagonete: 1, batida_de_ferro: 1, acende_lanterna: 1, apaga_lanterna: 1, rei_ri: 1, rei_da_mina: 2, rei_apita: 1, pavio: 1, estouro: 1,
     dragao: 2, dragao_rosna: 1, dragao_puxa: 1, dragao_fogo: 1, dragao_ruge: 1, dragao_asas: 1, gelo_racha: 1, gelo_cai: 1, vento_chega: 1,
     aranha_rainha: 2, rainha_chia: 1, rainha_cospe: 1, rainha_cai: 1, rainha_passo: 1, rainha_morre: 1, teia_arrebenta: 1, teia_gruda: 1}

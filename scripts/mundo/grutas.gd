@@ -3,7 +3,7 @@ class_name Grutas
 # O enfeite das cavernas: estalactite, estalagmite, cogumelo que brilha e o arco de pedra em cada boca. Não ocupa célula nem colide.
 
 const MALHAS := ["estalactite", "estalactite_2", "estalagmite", "estalagmite_2", "cogumelo_luz"]
-enum { TETO, TETO_BAIXO, CHAO, CHAO_BAIXO, COGUMELO }
+enum { TETO, TETO_BAIXO, CHAO, CHAO_BAIXO, COGUMELO, GEODO }  # do GEODO em diante, os punhados de SalasDaRavina
 const VE_ATE := 58.0
 const VAO := 2.9  # do meio do arco até o pé dele
 
@@ -35,6 +35,15 @@ func somar(ilha: Ilha) -> void:
 		_fila.encher(j["enfeites"].keys())
 		for b: Dictionary in j["bocas"]:
 			_por_arco(b, j["de"])
+
+# O que uma ravina tem nas salas dela: [[malha, célula, apoio, Transform3D]].
+func juntar(novos: Array) -> void:
+	var pedacos := {}
+	for e: Array in novos:
+		var c := Mundo.pedaco(e[1].x, e[1].z)
+		_por_chunk.get_or_add(c, []).append(e)
+		pedacos[c] = true
+	_fila.encher(pedacos.keys())
 
 # O que vai em cada pedaço: Vector2i -> [[malha, célula, apoio, Transform3D]]. Só faz conta. de = onde o plano da caverna começa no mundo.
 static func achar(c: Cavernas, semente: int, ocupadas: Dictionary, de: Vector2i) -> Dictionary:
@@ -103,7 +112,7 @@ func _encher(c: Vector2i) -> bool:
 		var g := MultiMeshInstance3D.new()
 		g.multimesh = MultiMesh.new()
 		g.multimesh.transform_format = MultiMesh.TRANSFORM_3D
-		g.multimesh.mesh = Modelos.malha(MALHAS[k[0]])
+		g.multimesh.mesh = Modelos.malha(MALHAS[k[0]]) if k[0] < GEODO else SalasDaRavina.punhado(k[0] - GEODO)
 		g.multimesh.instance_count = lugares[k].size()
 		for n in lugares[k].size():
 			g.multimesh.set_instance_transform(n, lugares[k][n])

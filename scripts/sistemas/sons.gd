@@ -12,6 +12,7 @@ const LISTA := {
 	"rolar": [2, -5, 0.07, 20], "vento": [3, -9, 0.08, 20], "lamina": [2, -4, 0.07, 35],
 	"segura_madeira": [2, 1, 0.08, 35], "segura_ferro": [2, 0, 0.06, 40], "apara": [1, 1, 0.04, 45], "abre_guarda": [1, 1, 0.05, 40],
 	"joga_linha": [2, -4, 0.06, 25], "boia_cai": [2, -3, 0.06, 30], "belisca": [3, -3, 0.06, 30], "fisga": [1, 3, 0.03, 40], "peixe_sai": [2, 0, 0.05, 40],
+	"sopro": [2, -5, 0.05, 24], "degrau": [3, -9, 0.10, 18],
 	"estica": [1, -9, 0.06, 15], "solta_corda": [2, -3, 0.06, 35], "crava": [2, -2, 0.07, 35],
 	"mordida": [1, 0, 0.10, 30], "rosna": [2, 1, 0.07, 40], "bufa": [2, 1, 0.07, 40], "ameaca": [2, -2, 0.06, 40], "ronca": [1, -3, 0.09, 30], "uivo": [1, -6, 0.08, 120], "lobo": [1, -4, 0.10, 40], "javali": [1, -1, 0.10, 40],
 	"coelho": [1, -10, 0.12, 30], "cervo": [1, -3, 0.08, 40],
@@ -75,6 +76,7 @@ var _canion := AudioStreamPlayer.new()
 var _fundo := 0.0  # metros de rocha acima de quem ouve
 var _tem_agua := false
 var _procura_em := 0.0
+var _degrau := 0
 var _passadas := 0
 var _no_ar := 0.0  # segundos sem pisar
 var _ultimo: Dictionary = {}
@@ -207,6 +209,13 @@ func _continuar(p: AudioStreamPlayer, volume: float, passo: float) -> void:
 
 # O pé encosta no chão quando a perna está mais aberta (ver Boneco.animar).
 func _pisar(j: Jogador) -> void:
+	if j.corpo.escada != null:
+		var degrau := floori(j.corpo.position.y / PoseDeEscada.VAO)
+		if degrau != _degrau:
+			_degrau = degrau
+			tocar("degrau", j.corpo.position + Vector3.UP)
+		_no_ar = 0.0
+		return
 	if _no_ar > 0.25 and j.corpo.no_chao:
 		_som_do_pe(j)  # caiu
 	_no_ar = 0.0 if j.corpo.no_chao else _no_ar + get_process_delta_time()

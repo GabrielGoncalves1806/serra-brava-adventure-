@@ -102,9 +102,9 @@ func passo(desejo: Vector3, pode_pular: bool, dt: float) -> void:
 			molas += 1
 			Sons.tocar("mola", c.position)
 		c.pular()
-	if inv.usa(&"garra_de_escalada"):
+	if inv.usa(&"garra_de_escalada") and c.escada == null:  # na escada de corda quem segura são os degraus
 		_escalar(desejo, aperta, dt)
-	if aperta and not _agarrado and inv.usa(&"capa_de_morcego"):
+	if aperta and not _agarrado and c.escada == null and inv.usa(&"capa_de_morcego"):
 		_planar(vinha, dt)
 	c.mover(desejo * (VAI_LONGE if _planando else 1.0), dt)
 

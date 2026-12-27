@@ -23,8 +23,11 @@ var meio: Vector2i          # em blocos do mundo
 var rumo := 0.0             # rad
 var longo := 76             # m de ponta a ponta
 var semente := 0            # a dela
+var salas: Array = []       # ver SalasDaRavina: [qual, u, lado]
+var sem_escolher := false   # gravada antes de as salas existirem: ver Ravinas.completar
 var _frente := Vector2.RIGHT
 var _lado := Vector2.DOWN
+var _rasgo := {}
 var _alto := 0              # y em que se pisa na ponta em que a trilha começa
 
 func _init(onde: Vector2i, pra: float, tamanho: int, sua: int) -> void:
@@ -103,7 +106,7 @@ func _na_ponte(l: Vector2, y: int, g: int) -> bool:
 	var pisa := trilha_em(ponte_do_meio())
 	return absf(l.x - ponte_do_meio()) < fino and y < pisa and y > pisa - 3 - arco
 
-# O que muda nesta terra: {blocos: célula -> Bloco, abertas: coluna -> y do chão mais fundo dela, e ali nada do mapa nasce, objetos: [{tipo, pos, giro}]}. terra = o Mundo ou a TerraDeIlha.
+# O que muda nesta terra, contando as salas: {blocos: célula -> Bloco, abertas: coluna -> y do chão mais fundo dela, e ali nada do mapa nasce, objetos: [{tipo, pos, giro}], enfeites: [como em Grutas], luzes: [{pos, cor, forca, alcance}], baus: [{pos, giro, tem}]}. terra = o Mundo ou a TerraDeIlha.
 func obra(terra: Object) -> Dictionary:
 	var ponta := coluna(_comeco_da_trilha() - 1.0, 0.0)
 	_alto = int(terra.nasceu(ponta.x, ponta.y)) + 1
@@ -123,7 +126,10 @@ func obra(terra: Object) -> Dictionary:
 			abertas[Vector2i(p.x, p.z)] = mini(abertas.get(Vector2i(p.x, p.z), Mundo.TAM.y), p.y - 1)
 	_forrar(blocos, abertas, terra)
 	_por_minerio(blocos, terra)
-	return {"blocos": blocos, "abertas": abertas, "objetos": _plantar(blocos, terra)}
+	var o := {"blocos": blocos, "abertas": abertas, "objetos": _plantar(blocos, terra), "enfeites": [], "luzes": [], "baus": []}
+	for s: Array in salas:
+		SalasDaRavina.abrir(self, s, o)
+	return o
 
 func _abrir(blocos: Dictionary, l: Vector2, alto: Vector3i) -> void:
 	var g := alto.y
@@ -223,6 +229,18 @@ func _plantar(blocos: Dictionary, terra: Object) -> Array[Dictionary]:
 			lista.append({"tipo": "pedra", "pos": p})
 	return lista
 
+# Os blocos dela sem sala nenhuma. Quem procura lugar pergunta duas vezes seguidas: a segunda sai de graça.
+func rasgo(terra: Object) -> Dictionary:
+	if _rasgo.is_empty():
+		var com := salas
+		salas = []
+		_rasgo = obra(terra)["blocos"]
+		salas = com
+	return _rasgo
+
+func esquecer() -> void:
+	_rasgo = {}
+
 func _fora(p: Vector3i) -> bool:
 	var l := daqui(p.x, p.z)
 	return absf(l.x) > metade() + 3.0 or absf(l.y) > LARGO + 3.0
@@ -234,7 +252,7 @@ func na_trilha(p: Vector3i) -> bool:
 
 # Do fundo dá pra voltar pra superfície a pé, por dentro dela, sem cavar nem pôr bloco? Saída por caverna não conta.
 func da_pra_subir(terra: Object) -> bool:
-	var blocos: Dictionary = obra(terra)["blocos"]
+	var blocos := rasgo(terra)
 	var livre := func(p: Vector3i) -> bool:
 		var id: int = blocos[p] if blocos.has(p) else terra.linha(p.x, p.y, p.z, 1)[0]
 		return id == Mundo.Bloco.AR
@@ -261,7 +279,11 @@ func da_pra_subir(terra: Object) -> bool:
 	return false
 
 func salvar() -> Array:
-	return [FORMA, meio.x - Mundo.MEIO, meio.y - Mundo.MEIO, roundi(rumo * 1000.0), longo, semente]
+	return [FORMA, meio.x - Mundo.MEIO, meio.y - Mundo.MEIO, roundi(rumo * 1000.0), longo, semente, salas]
 
 static func ler(d: Array) -> Ravina:
-	return Ravina.new(Vector2i(int(d[1]) + Mundo.MEIO, int(d[2]) + Mundo.MEIO), float(d[3]) / 1000.0, int(d[4]), int(d[5]))
+	var r := Ravina.new(Vector2i(int(d[1]) + Mundo.MEIO, int(d[2]) + Mundo.MEIO), float(d[3]) / 1000.0, int(d[4]), int(d[5]))
+	r.sem_escolher = d.size() <= 6
+	if d.size() > 6:
+		r.salas = (d[6] as Array).map(func(s: Array) -> Array: return [String(s[0]), int(s[1]), int(s[2])])
+	return r
