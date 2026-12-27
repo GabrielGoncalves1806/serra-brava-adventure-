@@ -6,7 +6,7 @@ const DUREZAS := {"pick": {"pedra": &"pedra", "carvao": &"carvao_pedra", "cobre"
 const NOME_DA_DUREZA := {"arvore": "Árvore"}  # as outras se chamam como o que soltam
 const ARMAS := ["sword", "spear"]
 
-# O que se compara com o quê: "arma", "pick", "axe", "shield", "armor", "casaco", "luz", "arco", "flecha", ou "" pra quem não tem número.
+# O que se compara com o quê: "arma", "pick", "axe", "shield", "armor", "casaco", "luz", "arco", "flecha", "gancho", ou "" pra quem não tem número.
 static func tipo(id: StringName) -> String:
 	var tool: String = Dados.item(id).get("tool", "")
 	if tool in ARMAS:
@@ -15,7 +15,7 @@ static func tipo(id: StringName) -> String:
 		return "luz"
 	if tool == "bow" or Dados.item(id).has("flecha"):
 		return "arco" if tool == "bow" else "flecha"
-	return "casaco" if id == &"casaco" else (tool if tool in ["pick", "axe", "shield", "armor"] else "")
+	return "casaco" if id == &"casaco" else (tool if tool in ["pick", "axe", "shield", "armor", "gancho"] else "")
 
 # O degrau dela entre as do mesmo tipo; 0 = não tem degrau (lança, enxada, material).
 static func nivel(id: StringName) -> int:
@@ -37,6 +37,11 @@ static func numeros(id: StringName) -> Array[Dictionary]:
 			lista.append(_um("Ritmo", snappedf(1.0 / (Arco.PUXA_S + Arco.ENTRE_S), 0.1), " tiros/s"))
 			lista.append(_um("Voa reto", roundf(Flechas.reto(1.0)), " m"))
 			lista.append(_um("Meio puxado", roundf(Flechas.reto(0.5)), " m"))
+			if item.has("enrola"):
+				lista.append(_um("Prende o bicho", item["enrola"], " s"))
+		"gancho":
+			lista.append(_um("Alcance", Puxao.ALCANCE, " m"))
+			lista.append(_um("Fôlego", Puxao.CUSTO))
 		"flecha":
 			lista.append(_um("Dano", Flechas.dano(id, 1.0)))
 			lista.append(_um("Volta", roundf((1.0 - Flechas.QUEBRA) * 10.0), " em 10"))

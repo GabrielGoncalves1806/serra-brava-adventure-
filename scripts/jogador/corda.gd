@@ -15,6 +15,7 @@ var _vara := MeshInstance3D.new()
 var _fios: Array[MeshInstance3D] = []
 var _flecha := MeshInstance3D.new()
 var _qual: StringName = &""
+var _arco: StringName = &""
 
 func _init(camada := 1) -> void:
 	var material := StandardMaterial3D.new()
@@ -35,10 +36,11 @@ func _init(camada := 1) -> void:
 	visible = false
 
 # puxada de 0 a 1; flecha &"" = já saiu.
-func mostrar(puxada: float, flecha: StringName) -> void:
+func mostrar(puxada: float, flecha: StringName, arco: StringName = &"arco") -> void:
 	visible = true
-	if _vara.mesh == null:
-		_vara.mesh = Modelos.malha("arco_puxado")
+	if arco != _arco:
+		_arco = arco
+		_vara.mesh = Modelos.malha(String(arco) + "_puxado")
 	var verga := SOLTO.lerp(Vector2.ONE, smoothstep(0.0, 1.0, puxada))
 	_vara.transform = Transform3D(Basis().scaled(Vector3(verga.x, verga.y, 1)), Vector3(0, MEIO * (1.0 - verga.y), 0))
 	var mao := no()

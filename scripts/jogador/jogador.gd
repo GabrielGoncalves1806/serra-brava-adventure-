@@ -47,6 +47,7 @@ var _espera_bloco := 0.0
 var _pos_uma := false  # segurar o botão põe uma peça da casa só, ou uma muda
 var golpe := Golpe.new(self)  # o de luta
 var rolamento := Rolamento.new(self)
+var puxao := Puxao.new(self)    # o Fio da rainha
 var teia := TeiaNoPe.new(self)   # presa no pé, depois do cuspe da Aranha-rainha
 var escudo := Escudo.new(self)
 var lampiao := Lampiao.new(self)  # o da cintura
@@ -150,6 +151,7 @@ func _physics_process(dt: float) -> void:
 		_dir = Vector3.ZERO
 		golpe.parar()
 		arco.parar()
+		puxao.parar()
 		rolamento.parar()
 		escudo.largar()
 		_folego(false, dt)
@@ -174,7 +176,9 @@ func _physics_process(dt: float) -> void:
 		velocidade *= Arco.LENTO
 	velocidade = Nado.passar(self, velocidade, dt) * teia.passar(dt)
 	_de = corpo.position
-	if rolamento.ativo():
+	if puxao.passo(dt):
+		pass
+	elif rolamento.ativo():
 		corpo.mover(rolamento.passo(dt), dt)
 	else:
 		if Input.is_action_pressed("pular") and not teia.preso():
@@ -202,6 +206,7 @@ func _navegar(dt: float) -> void:
 func embarcar(em: Barco) -> void:
 	golpe.parar()
 	arco.parar()
+	puxao.parar()
 	rolamento.parar()
 	escudo.largar()
 	_golpe = 0.0
@@ -316,7 +321,7 @@ func _agir(dt: float) -> void:
 	# de cima o mouse é livre: clique na barra não é golpe
 	if na_barra:
 		return
-	if Arco.e_arco(mao()):  # com ele na mão, os dois botões são dele e do escudo
+	if Arco.e_arco(mao()) or Puxao.e_gancho(mao()):  # com ele na mão, os dois botões são dele e do escudo
 		pass
 	elif _espera_golpe <= 0 and Input.is_action_pressed("quebrar") and Dados.item(mao()).has("food"):
 		_espera_golpe = 0.9
@@ -407,6 +412,7 @@ func _mover_boneco(onde: Vector3, dt: float) -> void:
 		boneco.rotation.y = barco.giro
 	elif olha.x != 0 or olha.z != 0:
 		boneco.rotation.y = lerp_angle(boneco.rotation.y, atan2(olha.x, olha.z), minf(1.0, dt * (24.0 if golpe.ativo() or arco.mirando() or rolamento.ativo() or escudo.erguido else 12.0)))
+	puxao.desenhar()
 	boneco.animar(dt, _dir != Vector3.ZERO and barco == null, _correndo, _golpe, not corpo.no_chao and barco == null)
 
 func alumia() -> bool:
@@ -472,6 +478,7 @@ func _separar_metade() -> Array:
 func renascer() -> void:
 	golpe.parar()
 	arco.parar()
+	puxao.parar()
 	rolamento.parar()
 	escudo.largar()
 	dormindo = false

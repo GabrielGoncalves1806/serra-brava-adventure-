@@ -7,6 +7,6 @@
   "arvore_oca": {
     "comum": [["tocha", 3, 5, 3], ["assada", 2, 3, 3], ["flecha", 6, 10, 3], ["teia", 2, 4, 3], ["curativo", 1, 2, 2], ["adubo", 1, 2, 1]],
     "raro": [["lingote_ferro", 4, 6, 4], ["flecha_cobre", 8, 14, 3], ["bronze", 4, 6, 2], ["remedio", 2, 3, 2], ["cristal", 2, 3, 2]],
-    "unico": [["malho_da_mina", 1, 1, 1], ["ferrao_de_cristal", 1, 1, 1]]
+    "unico": [["arco_da_rainha", 1, 1, 1]]
   }
 }

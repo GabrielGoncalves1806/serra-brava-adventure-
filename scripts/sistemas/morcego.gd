@@ -96,6 +96,11 @@ func _golpe_da_vez() -> Dictionary:
 
 func _physics_process(dt: float) -> void:
 	_dt = dt
+	if enrolado > 0:
+		pendurado = false
+		velocidade = Vector3.ZERO
+	if _na_teia(dt):
+		return
 	if not _procurou:
 		_procurar_teto()
 	if _trava > 0:

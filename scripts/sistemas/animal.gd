@@ -24,6 +24,7 @@ const ALVEJADO_S := 12.0 # depois de uma flecha, quanto ele repara se dá pra ch
 const DESISTE_S := 2.0   # e quanto tenta, sem conseguir
 const SOME_S := 7.0      # aí corre pra longe por este tempo
 const LEMBRA_S := 20.0   # e, se levar outra de lá, nem tenta
+const SOLTO_S := 4.0     # saiu da teia: por este tempo ela não pega de novo
 const EMBAIXO := 7.5     # m: já está no pé de quem subiu, ou rodeando
 const JEITOS := {Atencao.Fase.DESCONFIA: "alerta", Atencao.Fase.ENCARA: "ameaca", Atencao.Fase.BRAVO: "", Atencao.Fase.PROCURA: "procura"}
 const PARTES := ["corpo", "cabeca", "perna_1", "perna_2", "perna_3", "perna_4"]
@@ -149,6 +150,9 @@ var _tentando := 0.0     # s sem conseguir chegar em quem atira nele
 var _some := 0.0         # s que ainda corre pra longe
 var _nao_chega := 0.0    # s que ainda lembra que lá não dá pra ir
 var _barrado := false    # neste passo, alguma coisa além da parede segurou ele (o fogo, no lobo)
+var enrolado := 0.0      # s que ainda fica preso na teia do Arco da rainha
+var _sem_teia := 0.0
+var _enrola: MeshInstance3D
 var _empurrao := 0.0
 var _empurra_de := Vector3.ZERO
 var _desvio := 0.0       # segundos contornando o que está na frente
@@ -272,7 +276,44 @@ func caixa() -> AABB:
 	var lado := maxf(t.x, t.z * 0.75)  # ele gira; a caixa não
 	return AABB(corpo.position - Vector3(lado / 2, 0, lado / 2), Vector3(lado, t.y, lado))
 
+# Enrolado em teia por tantos s: não anda, não bate, e quem voava cai. Chefe rasga na hora. false = não pegou.
+func enrolar(s: float) -> bool:
+	if vida <= 0 or dados().has("chefe") or enrolado > 0 or _sem_teia > 0:
+		return false
+	enrolado = s
+	if ataque.ativo():
+		ataque.largar()
+	_avanca = false
+	Sons.tocar("teia_gruda", corpo.position)
+	if is_inside_tree():
+		_enrola = MeshInstance3D.new()
+		_enrola.mesh = Mata.enrolado()
+		var t: Vector3 = dados()["caixa"]
+		_enrola.scale = Vector3(t.x * 0.62, t.y * 0.5, t.z * 0.62)
+		_enrola.position.y = t.y * 0.5
+		_modelo.add_child(_enrola)
+	return true
+
+# Chamar antes de tudo, em quem tem o seu passo. true = está preso, e o passo acabou.
+func _na_teia(dt: float) -> bool:
+	_sem_teia -= dt
+	if enrolado <= 0:
+		return false
+	enrolado -= dt
+	_ritmo = 0.0
+	_de = corpo.position
+	corpo.mover(Vector3.ZERO, dt)
+	if enrolado <= 0:
+		_sem_teia = SOLTO_S
+		if _enrola != null:
+			_enrola.queue_free()
+			_enrola = null
+			Lascas.do_objeto(get_parent(), "casulo", corpo.position + Vector3.UP * dados()["caixa"].y * 0.6, Vector3.UP, true)
+	return true
+
 func _physics_process(dt: float) -> void:
+	if _na_teia(dt):
+		return
 	if _trava > 0:
 		_trava -= dt
 		_de = corpo.position

@@ -275,6 +275,20 @@ static func teia_no_chao() -> ArrayMesh:
 				Torno.fio(m, PackedVector3Array([a + Vector3.UP * 0.05, (a + b) * 0.46 + Vector3.UP * 0.05, b + Vector3.UP * 0.05]), 0.026, SEDA)
 		return m.malha())
 
+# Fio dando voltas num bicho, no tamanho de uma bola de 1 m de raio: quem usa estica pro tamanho dele.
+static func enrolado() -> ArrayMesh:
+	return _guardada("enrolado", func() -> ArrayMesh:
+		var m := Molde.new()
+		for q in 2:
+			var volta := PackedVector3Array()
+			for k in 46:
+				var y := lerpf(-0.92, 0.9, k / 45.0)
+				var r := sqrt(maxf(0.04, 1.0 - y * y)) * 1.04
+				var a := k * 0.95 * (1.0 if q == 0 else -1.0) + q
+				volta.append(Vector3(cos(a) * r, y + 0.12 * sin(a * 2.0 + q), sin(a) * r))
+			Torno.fio(m, volta, 0.045, SEDA)
+		return m.malha())
+
 # A bola que ela cospe.
 static func novelo() -> ArrayMesh:
 	return _guardada("novelo", func() -> ArrayMesh:

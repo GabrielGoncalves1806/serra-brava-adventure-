@@ -523,6 +523,28 @@
     "n": "Sineta do rei",
     "raridade": "raro"
   },
+  "arco_da_rainha": {
+    "n": "Arco da rainha",
+    "tool": "bow",
+    "tier": 2,
+    "enrola": 2.6,
+    "serve": "A flecha enrola o bicho em teia. Chefe rasga",
+    "raridade": "unico"
+  },
+  "fio_da_rainha": {
+    "n": "Fio da rainha",
+    "tool": "gancho",
+    "serve": "Prende onde você mira e te puxa até lá. Segure pra ficar pendurado",
+    "raridade": "unico"
+  },
+  "seda_da_rainha": {
+    "n": "Seda da rainha",
+    "raridade": "raro"
+  },
+  "isca_da_rainha": {
+    "n": "Isca da rainha",
+    "raridade": "raro"
+  },
   "lanterna_do_rei": {
     "n": "Lanterna do rei",
     "light": 1,

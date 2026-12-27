@@ -21,6 +21,7 @@ var solta := 0.0        # 1 = acabou de atirar
 var puxou := 0.0        # onde está a mão da corda: depois do tiro ela fica pra trás
 var sobe := 0.0         # rad acima do horizonte
 var flecha: StringName = &""
+var qual: StringName = &"arco"
 var _numero := 0
 
 func passar(dt: float, arco: Arco) -> void:
@@ -37,6 +38,7 @@ func passar(dt: float, arco: Arco) -> void:
 		puxada = arco.puxada
 		puxou = move_toward(puxou, puxada, dt * 7.0)
 		flecha = arco.flecha
+		qual = arco.qual()
 	else:
 		puxada = move_toward(puxada, 0.0, dt * VOLTA)
 		flecha = &""

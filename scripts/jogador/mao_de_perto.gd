@@ -218,7 +218,7 @@ func _atirar(quanto: float) -> void:
 		_pulso.quaternion = _pulso.quaternion.slerp(braco.inverse() * Quaternion(Basis(Vector3.BACK, giro.z) * Basis(Vector3.RIGHT, giro.x) * Basis(Vector3.UP, giro.y)) * _em_pe.inverse(), quanto)
 		_item.visible = false
 		_corda.transform = _item.transform
-		_corda.mostrar(tiro.puxada, tiro.flecha)
+		_corda.mostrar(tiro.puxada, tiro.flecha, tiro.qual)
 
 # Onde a mão da corda está, no espaço da câmera.
 func no_da_corda() -> Vector3:

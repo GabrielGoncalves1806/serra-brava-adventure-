@@ -143,6 +143,8 @@ func _soltar_po(muito := false) -> void:
 
 func _physics_process(dt: float) -> void:
 	_dt = dt
+	if sono != Sono.DE_PE and _na_teia(dt):
+		return
 	if sono == Sono.DE_PE:
 		super(dt)
 		return

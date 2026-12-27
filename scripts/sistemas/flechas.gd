@@ -11,6 +11,7 @@ const NO_BICHO := 4    # quantas aparecem em cada um
 const ASSUSTA := 4.0   # m de onde ela bateu
 const LEVE := 0.3      # empurrão, perto do da espada: com mais que isto o javali nunca chegava
 const DURA_S := 8.0
+const MEIA := 0.5      # da força, pra teia do Arco da rainha pegar
 const OLHA := 0.25     # m entre uma olhada e outra se tem água
 
 var quebra := QUEBRA
@@ -129,6 +130,9 @@ func _no_bicho(f: Flecha, a: Animal, dir: Vector3) -> void:
 	if not _quebrou(f, dir):
 		_prender(f, a, dir)
 	Acoes.acertar(a, dano(f.id, f.forca) * (0.5 if f.cansado else 1.0), f.saiu, f.forca * LEVE, f.cansado, f.autor, f.id, true)
+	var enrola: float = Dados.item(f.arco).get("enrola", 0.0)
+	if enrola > 0.0 and a.vida > 0 and f.forca >= MEIA:
+		a.enrolar(enrola * f.forca)
 	if f.autor == Jogo.jogador and Jogo.progressao != null:
 		Jogo.progressao.marcar("dica:arco")
 		if a.vida <= 0:

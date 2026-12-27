@@ -7,6 +7,7 @@ const CRAVA := 0.13   # m que a ponta entra
 
 var id: StringName
 var autor: Jogador
+var arco: StringName      # de qual saiu: o da rainha enrola
 var forca := 1.0
 var cansado := false
 var velocidade := Vector3.ZERO
@@ -17,6 +18,7 @@ var andou := 0.0          # m
 func configurar(novo: StringName, quem: Jogador, com_forca: float) -> void:
 	id = novo
 	autor = quem
+	arco = quem.mao()
 	forca = com_forca
 	cansado = quem.estamina < Acoes.SEM_FOLEGO
 	saiu = quem.corpo.position

@@ -326,6 +326,7 @@ O olho abre quando o golpe acaba (`BATE` -> `DESCANSA`), e o bicho fica parado e
 ## AltarDoChefe (`sistemas/altar_do_chefe.gd`, em `SalasVivas.altar`); `tests/test_altar.gd` segura
 Dorme até a primeira vitória. Depois aceita o `invocador` e chama o chefe de novo. Em `data/masmorras.json`, `altar`: `{invocador (id do item), dias (de espera, contados da última vitória), raro ({id: n}), chance (na primeira vitória), sobe (quanto a chance ganha a cada vitória sem ele)}`.
     EstadoDaMasmorra: chamado; pronto_em (Jogo.tempo); falta() -> float; motivo_do_altar(mochila) -> String; cai_o_raro(vitoria, semente) -> bool
+`bandos` ({peça: [bando, ...]}) diz quem mora em cada peça da planta livre, no lugar de `inimigos`; `do_teto` ([espécie]) faz uma sim, outra não, esperar pendurada. Porta com `custa` maior que 1 tem um fecho por chave, que acende (`PortaDeMasmorra.fechos_acesos()`).
 `voltam_em` (dias) e `de_volta` ({id: n}), na dungeon: quando os inimigos das salas de luta voltam (`Moradores.voltaram`), e o que o bando que voltou deixa. A hora está em `EstadoDaMasmorra.limpas`; sala em que se construiu não os recebe, e a grade não desce pra eles.
 A sorte do raro sai da ilha e do número da vitória: salvar e abrir não muda. Quem desmaia na revanche perde o invocador, e a espera não recomeça. Salvo no meio, o chefe volta inteiro e o invocador continua gasto.
 
@@ -486,6 +487,12 @@ A chefe da árvore oca. `modo`: ALTO (na teia), MERGULHA, CHAO, SOBE, CAI. Só a
     OvoDaRainha: letra `u`, o casulo; quebrar(); refazer(); inteiro
     TeiaNoPe (`jogador/teia_no_pe.gd`), em `Jogador.teia`: grudar(s); preso() -> bool   # mal anda, não pula nem rola; golpe e tocha soltam antes
 Os tocos do ninho são seis, em dois triângulos em volta do meio: a cada vez ela usa os outros. Sala nova dela pede pelo menos quatro `w`, longe da escada. `aranhinha` é a `aranha` com `tamanho` (a escala do modelo) e `vida` na própria linha.
+
+## O que a Aranha-rainha deixa: Arco da rainha e Fio da rainha (`jogador/puxao.gd`, RefCounted, em `Jogador.puxao`); `tests/test_premios_da_rainha.gd` segura
+    Animal: enrolar(s) -> bool; enrolado: float   # preso na teia: não anda nem bate, e quem voa cai. Chefe não; quem saiu espera SOLTO_S. Bicho com `_physics_process` próprio chama `_na_teia(dt)` primeiro
+Arco com `enrola` (s) em data/itens.json prende quem a flecha acerta, da força MEIA em diante (`Flecha.arco` diz de qual saiu). O modelo vergado é `<id>_puxado`, com as medidas de `Corda`.
+    Puxao: `tool` "gancho"; fase; ponto; parar(); passo(dt) -> bool   # true = foi ele que mexeu no corpo neste passo
+Ele só anda pelo `CorpoVoxel._colide_em`: o que barra quem anda barra o puxão. Quem para o arco (barco, sono, desmaio) para ele também.
 
 ## Golpe (`jogador/golpe.gd`, RefCounted), em `Jogador.golpe`
 O golpe de luta: bicho na mira, espada na mão ou lança no vazio. Quebrar e cortar não passam por aqui.

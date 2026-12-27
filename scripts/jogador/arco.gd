@@ -28,6 +28,10 @@ func _init(quem: Jogador) -> void:
 static func e_arco(id: StringName) -> bool:
 	return Dados.item(id).get("tool", "") == "bow"
 
+# O que está na mão.
+func qual() -> StringName:
+	return _quem.mao() if _quem != null and e_arco(_quem.mao()) else &"arco"
+
 func puxando() -> bool:
 	return puxada > 0.0
 

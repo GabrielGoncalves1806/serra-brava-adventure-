@@ -236,7 +236,7 @@ func _vergar() -> void:
 	corda.visible = false
 	if _tipo == "bow" and tiro.peso > 0 and ferramenta.visible:
 		corda.transform = ferramenta.transform
-		corda.mostrar(tiro.puxada, tiro.flecha)
+		corda.mostrar(tiro.puxada, tiro.flecha, tiro.qual)
 		ferramenta.visible = false
 		na_esquerda.visible = na_esquerda.visible and (_segunda_e_escudo or tiro.peso < 0.3)
 
