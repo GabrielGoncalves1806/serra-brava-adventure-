@@ -16,6 +16,8 @@ const AR := {
 }
 const NEVANDO := {"sol": 0.85, "ambiente": 1.05, "de": 14.0, "ate": 105.0, "tom": Color("#dfe9f3"), "puxa": 0.85}
 const EMBAIXO := {"de": 3.0, "ate": 42.0, "tom": Color("#040509")}
+const NO_RASGO := {"de": 26.0, "ate": 150.0, "tom": Color("#4a565a"), "puxa": 0.9}   # no fundo da ravina a pedra está na sombra: neblina clara, ali, é um bloco de vidro no caminho
+const PERTO_DELA: Array[Vector2i] = [Vector2i.ZERO, Vector2i(4, 0), Vector2i(-4, 0), Vector2i(0, 4), Vector2i(0, -4), Vector2i(3, 3), Vector2i(-3, 3), Vector2i(3, -3), Vector2i(-3, -3)]
 const AVISOS := {
 	Terreno.Bioma.MATA: ["mata", "Mata fechada. Aqui tem lobo até de dia"],
 	Terreno.Bioma.SERRA: ["serra", "Serra. Lá em cima faz frio"],
@@ -32,6 +34,8 @@ var tom := Color("#9fc9d8")
 var puxa := 0.0
 var neve := 0.0            # 0..1
 var embaixo := 0.0         # 0..1, da boca até o fundo da caverna
+var na_ravina := 0.0       # 0 ou 1, devagar: na beirada dela ou lá dentro. A neblina recua
+var no_rasgo := 0.0        # 0..1, da beirada pra baixo. A cor dela escurece
 var _chegou := false
 var _bioma := -1
 var _ha := 0.0             # segundos neste bioma
@@ -113,11 +117,14 @@ func passar(dt: float) -> void:
 	_chegou = true
 	neve = lerpf(neve, frio, k)
 	embaixo = lerpf(embaixo, smoothstep(1.5, 7.0, Jogo.mundo.fundo(onde + Vector3.UP)), k)
+	var c := Vector2i(floori(onde.x), floori(onde.z))
+	na_ravina = lerpf(na_ravina, float(PERTO_DELA.any(func(d: Vector2i) -> bool: return Jogo.mundo.no_rasgo(c.x + d.x, c.y + d.y))), k)
+	no_rasgo = lerpf(no_rasgo, smoothstep(0.0, 7.0, Jogo.mundo.nasceu(c.x, c.y) - onde.y) if Jogo.mundo.no_rasgo(c.x, c.y) else 0.0, k)
 	# embaixo da terra o sol e o ambiente ficam: quem apaga é a rocha, ponto a ponto, no shader
 	sol = lerpf(sol, lerpf(alvo["sol"], NEVANDO["sol"], frio), k)
 	ambiente = lerpf(ambiente, lerpf(alvo["ambiente"], NEVANDO["ambiente"], frio), k)
-	nevoa_de = lerpf(nevoa_de, lerpf(lerpf(alvo["de"], NEVANDO["de"], frio), EMBAIXO["de"], embaixo), k)
-	nevoa_ate = lerpf(nevoa_ate, lerpf(lerpf(alvo["ate"], NEVANDO["ate"], frio), EMBAIXO["ate"], embaixo), k)
+	nevoa_de = lerpf(nevoa_de, lerpf(lerpf(lerpf(alvo["de"], NEVANDO["de"], frio), NO_RASGO["de"], na_ravina), EMBAIXO["de"], embaixo), k)
+	nevoa_ate = lerpf(nevoa_ate, lerpf(lerpf(lerpf(alvo["ate"], NEVANDO["ate"], frio), NO_RASGO["ate"], na_ravina), EMBAIXO["ate"], embaixo), k)
 	tom = tom.lerp((alvo["tom"] as Color).lerp(NEVANDO["tom"], frio), k)
 	puxa = lerpf(puxa, lerpf(alvo["puxa"], NEVANDO["puxa"], frio), k)
 	_ha = _ha + dt if aqui == _bioma else 0.0
@@ -127,6 +134,7 @@ func passar(dt: float) -> void:
 		Jogo.progressao.marcar("viu:" + AVISOS[aqui][0])
 		Eventos.aviso.emit(AVISOS[aqui][1])
 
-# A neblina da hora, puxada pro tom do lugar. De noite o tom escurece junto.
-func neblina(da_hora: Color, claro: float) -> Color:
-	return da_hora.lerp(tom * lerpf(0.13, 1.0, claro), puxa).lerp(EMBAIXO["tom"], embaixo)
+# A neblina da hora, puxada pro tom do lugar. De noite o tom escurece junto. no_ceu = pro alto do céu, que de dentro da ravina é o mesmo de fora.
+func neblina(da_hora: Color, claro: float, no_ceu := false) -> Color:
+	var noite := lerpf(0.13, 1.0, claro)
+	return da_hora.lerp(tom * noite, puxa).lerp(NO_RASGO["tom"] * noite, 0.0 if no_ceu else NO_RASGO["puxa"] * no_rasgo).lerp(EMBAIXO["tom"], embaixo)
