@@ -1,19 +1,27 @@
 extends Node3D
 class_name VerdeDaRavina
 # O que cresce na parede da ravina: cipó pendurado na borda, raiz saindo da terra, musgo na pedra e escorrendo da beira das saliências, samambaia. Só enfeite: não ocupa célula nem colide.
-# Uma malha por pedaço de 16 x 16, com tudo junto: cada pedaço é um desenho só. O que perdeu o apoio, ou ficou dentro de um bloco, não aparece.
+# Uma malha por pedaço de 16 x 16, com tudo junto: cada pedaço são dois desenhos, as peças e o musgo pintado. O que perdeu o apoio, ou ficou dentro de um bloco, não aparece.
 
 enum { CIPO, RAIZ, MUSGO, FRANJA, SAMAMBAIA }
 const JEITOS := [3, 3, 3, 2, 2]     # variantes de cada um
 const VE_ATE := 60.0
 const VERDES := [Color("#4f7f35"), Color("#6a9a42"), Color("#3f6b34")]
-const MUSGOS := [Color("#5d7a48"), Color("#73924f")]   # o da parede é mais queimado que o mato
+const NA_PEDRA := 0.012   # m entre o musgo e a pedra
 const MADEIRA := Color("#6b4a30")
 
 var _mundo: Mundo
 var _tudo: Dictionary = {}   # Vector2i do pedaço -> [[o que, célula, apoio, Transform3D]]
 var _nos: Dictionary = {}
 var _sujos: Dictionary = {}
+static var _musgo: ShaderMaterial
+
+static func material_do_musgo() -> ShaderMaterial:
+	if _musgo == null:
+		_musgo = ShaderMaterial.new()
+	_musgo.shader = load("res://scripts/mundo/musgo%s.gdshader" % ("_leve" if Qualidade.agora()["pintura_leve"] else ""))
+	_musgo.set_shader_parameter("tintas", Relva.material().get_shader_parameter("tintas"))
+	return _musgo
 
 func montar(mundo: Mundo, lista: Array) -> void:
 	_mundo = mundo
@@ -25,6 +33,7 @@ func montar(mundo: Mundo, lista: Array) -> void:
 		for q: Vector3i in [p, p + Vector3i.LEFT, p + Vector3i.RIGHT, p + Vector3i.BACK, p + Vector3i.FORWARD]:
 			if _tudo.has(Mundo.pedaco(q.x, q.z)):
 				_sujos[Mundo.pedaco(q.x, q.z)] = true)
+	Eventos.qualidade_mudou.connect(func() -> void: material_do_musgo())
 	mundo.recarregado.connect(func() -> void:
 		for c: Vector2i in _tudo:
 			_sujos[c] = true)
@@ -38,10 +47,11 @@ func _process(_dt: float) -> void:
 
 func _refazer(c: Vector2i) -> void:
 	var m := Malha.new()
+	var musgo := Malha.new()
 	var pe := Vector3(_tudo[c][0][1]) + Vector3.ONE * 0.5   # na pintura do celular cada objeto tem um claro só, medido no pé dele: tem que ser aqui dentro, e não na origem do mundo
 	for e: Array in _tudo[c]:
 		if _mundo.solido(e[2]) and not _mundo.solido(e[1]):
-			m.somar(molde(e[0], posmod(hash(e[1]), JEITOS[e[0]])), (e[3] as Transform3D).translated(-pe))
+			por(e, pe, m, musgo, _mundo.solido)
 	if not _nos.has(c):
 		var no := MeshInstance3D.new()
 		no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -49,7 +59,39 @@ func _refazer(c: Vector2i) -> void:
 		no.position = pe
 		add_child(no)
 		_nos[c] = no
-	_nos[c].mesh = m.fechar()
+	_nos[c].mesh = musgo.fechar(m.fechar(), material_do_musgo())
+
+# Um deles, contado a partir de pe: as peças vão pra m, e o que é pintado (ver musgo.gdshaderinc), pra musgo. solido: Vector3i -> bool.
+static func por(e: Array, pe: Vector3, m: Malha, musgo: Malha, solido: Callable) -> void:
+	if e[0] == MUSGO:
+		_na_parede(musgo, e[1], e[2], pe, solido)
+	else:
+		m.somar(molde(e[0], posmod(hash(e[1]), JEITOS[e[0]])), (e[3] as Transform3D).translated(-pe))
+
+# Uma mancha de 1,5 m no meio da face, que para onde a pedra para: do lado em que a parede não continua no mesmo plano, ela acaba no fim do bloco.
+static func _na_parede(musgo: Malha, celula: Vector3i, pedra: Vector3i, pe: Vector3, solido: Callable) -> void:
+	var pra := Vector3(celula - pedra)
+	var eixo := Vector3i(0, 0, 1) if pra.x != 0.0 else Vector3i(1, 0, 0)
+	var segue := func(d: Vector3i) -> bool: return solido.call(pedra + d) and not solido.call(celula + d)
+	var de := Vector2(-0.75 if segue.call(-eixo) else -0.5, -0.75 if segue.call(Vector3i.DOWN) else -0.5)
+	var ate := Vector2(0.75 if segue.call(eixo) else 0.5, 0.75 if segue.call(Vector3i.UP) else 0.5)
+	for canto: Vector2i in [Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]:
+		if not segue.call(eixo * canto.x + Vector3i.UP * canto.y):   # o do canto falta: na altura, não passa
+			if canto.y < 0:
+				de.y = -0.5
+			else:
+				ate.y = 0.5
+	var meio := Vector3(pedra) + Vector3.ONE * 0.5 + pra * (0.5 + NA_PEDRA) - pe
+	var cantos := [Vector2(de.x, de.y), Vector2(ate.x, de.y), Vector2(ate.x, ate.y), Vector2(de.x, ate.y)]
+	_quadro(musgo, cantos.map(func(k: Vector2) -> Vector3: return meio + Vector3(eixo) * k.x + Vector3.UP * k.y), pra, cantos.map(func(k: Vector2) -> Vector2: return (k + Vector2.ONE * 0.75) / 1.5), 0, posmod(hash(celula), 256))
+
+# marca = o tipo * 4 + o rumo, como o musgo.gdshaderinc lê
+static func _quadro(musgo: Malha, pontos: Array, normal: Vector3, onde: Array, marca: int, semente: int) -> void:
+	var cores := onde.map(func(k: Vector2) -> Color: return Color(k.x, k.y, marca / 255.0, semente / 255.0))
+	if (pontos[1] - pontos[0]).cross(pontos[2] - pontos[0]).dot(normal) > 0.0:   # a frente é a que gira como o relógio
+		pontos.reverse()
+		cores.reverse()
+	musgo.quadro(pontos, normal, cores)
 
 # Cada um nasce no plano da parede (z = 0, olhando pra +z) ou em cima do chão, com o apoio atrás ou embaixo.
 static func molde(qual: int, jeito: int) -> Molde:
@@ -62,8 +104,6 @@ static func molde(qual: int, jeito: int) -> Molde:
 				_cipo(m, sorte)
 			RAIZ:
 				_raiz(m, sorte)
-			MUSGO:
-				_musgo(m, sorte)
 			FRANJA:
 				_franja(m, sorte)
 			SAMAMBAIA:
@@ -102,23 +142,6 @@ static func _raiz(m: Molde, sorte: RandomNumberGenerator) -> void:
 		var no := Vector3(x + vai * 0.5, -fim * 0.5, 0.16)
 		Torno.tubo(m, PackedVector3Array([Vector3(x, 0.10, -0.12), Vector3(x + vai * 0.15, -0.04, 0.13), no, Vector3(x + vai, -fim, 0.10)]), [0.07, 0.062, 0.042, 0.0], 4, [MADEIRA, MADEIRA.lightened(0.08), MADEIRA.darkened(0.1)])
 		Torno.tubo(m, PackedVector3Array([no, no + Vector3(-vai * 0.7, -fim * 0.24, 0.07), no + Vector3(-vai * 1.1 + 0.08, -fim * 0.44, 0.02)]), [0.036, 0.024, 0.0], 3, [MADEIRA])
-
-# Mancha chapada na pedra, que escorre pra baixo: a volta escura, o miolo claro, e um pingo solto. Quase sem altura, pra pegar a mesma luz da parede.
-static func _musgo(m: Molde, sorte: RandomNumberGenerator) -> void:
-	_mancha(m, Vector3(0, 0.02, 0.008), sorte.randf_range(0.42, 0.56), MUSGOS[0], sorte)
-	_mancha(m, Vector3(sorte.randf_range(-0.07, 0.07), 0.08, 0.014), sorte.randf_range(0.24, 0.33), MUSGOS[1], sorte, 5)
-	_mancha(m, Vector3(sorte.randf_range(-0.6, 0.6), sorte.randf_range(-0.62, 0.5), 0.010), sorte.randf_range(0.10, 0.19), MUSGOS[0], sorte, 4)
-
-static func _mancha(m: Molde, meio: Vector3, raio: float, cor: Color, sorte: RandomNumberGenerator, lados := 7) -> void:
-	var fora: Array[Vector3] = []
-	for k in lados:
-		var a := TAU * k / lados
-		var r := raio * sorte.randf_range(0.62, 1.12)
-		if sin(a) < -0.6:  # o lado de baixo escorre
-			r *= sorte.randf_range(1.1, 1.75)
-		fora.append(meio + Vector3(cos(a) * r, sin(a) * r, 0))
-	for k in lados:
-		m.triangulo(meio, fora[(k + 1) % lados], fora[k], cor)
 
 # Tapete em cima da beira de uma saliência, que passa dela e escorre em pontas. A beira é z = 0; o chão, y = 0.
 static func _franja(m: Molde, sorte: RandomNumberGenerator) -> void:
@@ -176,7 +199,7 @@ static func plantar(r: Ravina, blocos: Dictionary, abertas: Dictionary, terra: O
 			elif falta in [1, 2] and dado < 0.13:
 				lista.append([RAIZ, p, pedra, Transform3D(_pra(-d).scaled_local(Vector3.ONE * (0.9 + dado * 5.0)), na_face)])
 			elif falta > 3 and not tem_chao and blocos.get(pedra, Mundo.Bloco.PEDRA) == Mundo.Bloco.PEDRA and dado < 0.45 * clampf((_umida(r, pedra) - 0.54) * 6.0, 0.0, 1.0):
-				lista.append([MUSGO, p, pedra, Transform3D(_pra(-d).scaled_local(Vector3((1.0 + dado * 1.2) * (1.0 if hash(p) % 2 == 0 else -1.0), 1.0 + dado * 1.6, 1.0)), na_face)])
+				lista.append([MUSGO, p, pedra, Transform3D(_pra(-d), na_face)])
 	return lista
 
 # Manchas de umidade: o musgo vem em lugares, e não espalhado por igual.
