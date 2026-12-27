@@ -203,6 +203,40 @@ func test_avancado_abre_a_parte_e_volta() -> bool:
 	_fechar()
 	return _certo(certo)
 
+func _dedo(no: Control) -> void:
+	var tela: Transform2D = _raiz().get_final_transform()
+	for encosta: bool in [true, false]:
+		var e := InputEventScreenTouch.new()
+		e.position = tela * no.get_global_rect().get_center()
+		e.pressed = encosta
+		Input.parse_input_event(e)
+		await _quadros(2)
+
+func test_avancado_vai_e_volta_no_dedo_e_no_controle() -> bool:
+	_limpar()
+	Qualidade.escolher(Qualidade.ALTA)
+	Input.emulate_touch_from_mouse = true
+	await _abrir(true)
+	var o := p.pausa.opcoes
+	await _dedo(_botao(o, "Avançado"))
+	var certo := [_visto(o, "Resolução")]
+	await _dedo(_botao(o, "Longe"))
+	certo.append(Qualidade.distancia() == Qualidade.LEVE)
+	await _dedo(_botao(o, "Voltar"))
+	certo.append_array([o.visible, _visto(o, "Qualidade"), not _visto(o, "Resolução")])
+	_botao(o, "Avançado").pressed.emit()
+	await _quadros(2)
+	for apertou: bool in [true, false]:  # o B do controle volta um passo
+		var e := InputEventJoypadButton.new()
+		e.button_index = JOY_BUTTON_B
+		e.pressed = apertou
+		Input.parse_input_event(e)
+		await _quadros(2)
+	certo.append_array([o.visible, _visto(o, "Qualidade"), p.pausa.visible])
+	_fechar()
+	Input.emulate_touch_from_mouse = false
+	return _certo(certo)
+
 # No celular, na pausa e no menu, a parte avançada cabe inteira na tela.
 func test_cabe_no_celular() -> bool:
 	var certo := []
