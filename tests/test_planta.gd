@@ -7,7 +7,7 @@ const SEMENTES := 700
 func _todas(quantas := SEMENTES) -> Array:
 	var lista := []
 	for id: String in Dados.masmorras():
-		if Dados.masmorra(id).has("planta"):
+		if not Dados.masmorra(id).has("largo"):  # a escrita à mão e a que cresce têm os testes delas
 			continue
 		for s in quantas:
 			lista.append([id, s * 37 + 1, Planta.gerar(id, s * 37 + 1)])
