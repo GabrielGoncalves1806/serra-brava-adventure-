@@ -23,7 +23,10 @@ func _guardadas(o_que: String) -> int:
 
 # As pequenas que estão com a pessoa agora.
 func chaves() -> int:
-	return _guardadas("chave") - abertas.keys().filter(func(p: int) -> bool: return planta.portas[p].liga == Planta.Liga.CHAVE).size()
+	var gastou := 0
+	for p: int in abertas:
+		gastou += planta.portas[p].custa if planta.portas[p].liga == Planta.Liga.CHAVE else 0
+	return _guardadas("chave") - gastou
 
 func tem_mestra() -> bool:
 	return _guardadas("mestra") > 0
@@ -36,7 +39,8 @@ func aberta(porta: int) -> bool:
 func motivo(porta: int, sala: int) -> String:
 	match planta.portas[porta].liga:
 		Planta.Liga.CHAVE:
-			return "" if chaves() > 0 else "Trancada. Falta uma chave"
+			var faltam := planta.portas[porta].custa - chaves()
+			return "" if faltam <= 0 else "Trancada. Falta uma chave" if faltam == 1 else "Trancada. Faltam %d chaves" % faltam
 		Planta.Liga.MESTRA:
 			return "" if tem_mestra() else "Trancada. Falta a chave mestra"
 		Planta.Liga.ATALHO:

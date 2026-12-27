@@ -235,6 +235,23 @@ Só conta. Uma grade de casas de 14 × 14 blocos; a sala tem 1 casa, a central e
 **Sala publicada não se edita nem se apaga:** a dungeon salva guarda o nome do desenho. Mudou, nome novo. **Sala nova** = um desenho em `data/salas.json`, 11 × 11 ou 25 × 25, com o meio de cada lado livre: `.` chão, `#` parede até o teto, `o` bloco baixo, `T` tocha (até 2), `C` onde a chave aparece, `B` baú, `A` alavanca, `i` inimigo, `L` altar, `X` chefe. Sala com `fixa` não gira. Até 4 tochas na de 25 × 25.
 Da mina: `E` escora (e a viga até a outra `E` da mesma fileira), `=` trilho, `F` fim da linha, `V` vagonete parado no trilho, `v` no chão, `*` cristal, `b` tralha, `H` painel vazio, `K` vagonete que se empurra, `P` placa, `D` desvio, `Y` a alavanca do desvio mais perto, `a` lanterna de acender. Nas duas células de cada lado do meio da parede (três, na porta grande) vai a escora do vão: deixe `.`.
 
+## PlantaDesenhada (`mundo/planta_desenhada.gd`) e ChaoDaSala (`mundo/chao_da_sala.gd`): a planta escrita à mão; `tests/test_planta_desenhada.gd` e `tests/confere_planta.gd` seguram
+Pra dungeon com forma própria. A entrada em `data/masmorras.json` leva `planta` (o nome dela em `data/plantas.json`) no lugar de `chaves`, `galho`, `largo`, `longe`, `tipos` e `guarda`; o resto é igual. Tudo em blocos: x pra direita, z pra baixo na folha (a frente), y pra cima. Exemplo inteiro: a `toca`. O menor que funciona:
+    "toquinha": {"escada": [3, 0, 10],
+      "salas": [{"nome": "salão", "tipo": "centro", "onde": [0, 0, -14], "desenho": "gruta"}, {"nome": "ninho", "tipo": "chefe", ...}, {"nome": "entrada", "tipo": "entrada", "onde": [0, 0, 0], "desenho": "boca"}, ...],
+      "portas": [{"de": "salão", "ate": "ninho", "onde": [3, 0, -16], "lado": "norte", "liga": "mestra"}, {"de": "salão", "ate": "fundo", "onde": [-2, 0, -9], "lado": "oeste", "liga": "chave", "custa": 3}]}
+- **As três primeiras salas são, nesta ordem, o centro, o chefe e a entrada.** `onde` = o bloco do canto do desenho (menor x e z) no chão 0 dela. Também: `galho` (qual bando de `inimigos` sai), `guarda` ("chave", "mestra"), `inimigos` (no lugar do sorteio), `giro`. `desenho` pode ser uma lista: sai um, sorteado, e só repete depois que saíram todos.
+- **O desenho,** em `data/salas.json`, com `"solta": true` e do tamanho que for: as letras de sempre e **espaço em branco = a pedra do morro**. `alto` = m do chão 0 ao teto. `chao`, opcional: as mesmas linhas com a altura de cada célula, de `0` a `9` e de `a` (10) a `z` (35). `rampa` = o teto acompanha o chão. Sobe-se um bloco por célula. `@`, na entrada = onde se acorda depois de desmaiar.
+- **A porta:** `onde` = o bloco do meio do vão, no chão, e `lado` = pra onde se vai de `de` pra `ate` (norte = -z). O vão tem 3 de fundo: a sala de cada lado começa a 2 blocos do meio, no mesmo chão, com 3 de largura livre (5 na mestra). `liga`: aberta, chave, mestra ou atalho (`de` = o lado de dentro). `custa` = quantas chaves pequenas a porta pede. Só pros quatro lados: porta inclinada não existe.
+- **A escada** começa a 4 blocos da última linha da entrada e sobe pro sul.
+- **Uma sala por cima da outra:** entre os dois ares ficam 2 blocos de pedra, pelo menos. À vista, como ponte e poço, é só deixar o ar de uma entrar no da outra: o chão da de cima continua lá, e cada ponto é da sala que tem o chão logo embaixo dele.
+- `Planta.gerar(id, semente, vez)`: `vez` ímpar sai espelhada. Virar pros quatro lados é com o `Lote`. Vai inteira no save.
+- **Escreveu uma, confira:** `tests/confere_planta.gd` diz o que não fecha e em que bloco (porta que dá na parede, sala encostada em outra), e já roda sozinho em toda planta de `data/plantas.json`.
+    static func ChaoDaSala.de(nome, giro) -> ChaoDaSala   # linhas, tam, faixas (o ar em caixas), chao(x, z) -> int (FORA = não é da sala). Não toca em nada: serve fora da linha principal
+    static func Alvenaria.faixas(planta, sala) -> Array[AABB]   # o ar de verdade; `miolo` é só a caixa em volta, e na sala solta sobra pedra dentro dela
+    Masmorra: meio_da_sala(k) -> Vector3   # onde se pisa mais perto do meio
+Planta.Sala e Planta.Vao têm `onde`, em blocos, também nas da grade.
+
 ## Alvenaria (`mundo/alvenaria.gd`), Lote (`mundo/lote.gd`), Masmorra (`sistemas/masmorra.gd`) e Masmorras (`sistemas/masmorras.gd`, em `Jogo.masmorras`); `tests/test_alvenaria.gd` e `tests/test_lote.gd` seguram
     Alvenaria.new(planta, degraus)    # blocos: célula -> Bloco e pecas: [{o_que (a letra), onde, sala}], contando do canto da casa (0, 0); y 0 = onde se pisa. Só conta
     static func miolo(planta, sala) -> AABB; static func vao(porta) -> AABB; static func pe_da_escada(planta) -> Vector3i

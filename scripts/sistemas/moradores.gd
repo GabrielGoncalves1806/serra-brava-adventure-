@@ -36,7 +36,7 @@ static func povoar(vivas: SalasVivas, k: int) -> void:
 			var a := Jogo.fauna.criar(especie, Trilha.meio(vagas[v.bichos.size() % vagas.size()]))
 			a.bando = Jogo.fauna._bandos
 			a.lider = v.bichos.is_empty()
-			a.casa = m.get_center() * Vector3(1, 0, 1) + Vector3(0, m.position.y, 0)
+			a.casa = vivas.masmorra.meio_da_sala(k)
 			a.quintal = m.size.x / 2.0 - 1.0
 			a.cerca = m
 			a.morreu.connect(func(quem: Animal) -> void: v.bichos.erase(quem))

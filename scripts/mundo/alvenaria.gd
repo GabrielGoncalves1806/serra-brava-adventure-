@@ -27,20 +27,23 @@ func _init(da: Planta, degraus: int) -> void:
 	tema = TEMAS[Dados.masmorra(da.id).get("tema", "")]
 	var vazios: Array[AABB] = []
 	for k in planta.salas.size():
-		vazios.append(miolo(planta, k))
+		vazios.append_array(faixas(planta, k))
 	for p in planta.portas:
 		vazios.append(vao(p))
+	var com_chao := vazios.size() + 1  # as salas, os vãos e o pé da escada; os degraus são da pedra da parede
 	var degraus_dela := _escada()
 	vazios.append_array(degraus_dela)
 	for c in vazios:
 		_encher(c, CASCA, Mundo.Bloco.PEDRA)
 	for c in vazios:
 		_encher(c, 1, tema["parede"])
-	for c in vazios:
-		if c.position.y == 0:  # os degraus são da pedra da parede
-			_encher(AABB(c.position + Vector3.DOWN, Vector3(c.size.x, 1, c.size.z)), 0, tema["chao"])
+	for k in com_chao:
+		_encher(_piso(vazios[k]), 0, tema["chao"])
 	for c in vazios:
 		_encher(c, 0, Mundo.Bloco.AR)
+	if planta.livre:  # a ponte: o ar da sala de baixo passou por cima do chão dela
+		for k in com_chao:
+			_encher(_piso(vazios[k]), 0, tema["chao"], Mundo.Bloco.AR)
 	if tema.has("veios"):
 		_por_veios(vazios)
 	for k in planta.salas.size():
@@ -52,11 +55,22 @@ func _init(da: Planta, degraus: int) -> void:
 static func alto(tipo: String) -> int:
 	return ALTO.get(tipo, BAIXA)
 
-# O ar de dentro da sala.
+# A caixa da sala, do chão mais baixo ao teto. Na de forma livre sobra pedra dentro: o ar mesmo são as `faixas`.
 static func miolo(da: Planta, k: int) -> AABB:
 	var s := da.salas[k]
+	if da.livre:
+		return AABB(s.onde, ChaoDaSala.de(s.desenho, s.giro).tam)
 	var lado := s.lado * PASSO - 3
-	return AABB(Vector3(s.casa.x * PASSO + 1, 0, s.casa.y * PASSO + 1), Vector3(lado, alto(s.tipo), lado))
+	return AABB(s.onde, Vector3(lado, alto(s.tipo), lado))
+
+# O ar de dentro da sala, em caixas. O pé de cada uma é onde se pisa.
+static func faixas(da: Planta, k: int) -> Array[AABB]:
+	if not da.livre:
+		return [miolo(da, k)]
+	var lista: Array[AABB] = []
+	for f in ChaoDaSala.de(da.salas[k].desenho, da.salas[k].giro).faixas:
+		lista.append(AABB(f.position + Vector3(da.salas[k].onde), f.size))
+	return lista
 
 # O ar do vão entre duas salas: três células de fundo, com a porta na do meio.
 static func vao(p: Planta.Vao) -> AABB:
@@ -66,11 +80,11 @@ static func vao(p: Planta.Vao) -> AABB:
 	return AABB(meio - meia, meia * 2 + Vector3i(1, tem.y, 1))
 
 static func centro_do_vao(p: Planta.Vao) -> Vector3i:
-	return Vector3i(p.meio.x * 7 - 1, 0, p.meio.y * 7 - 1)
+	return p.onde
 
 # O primeiro degrau, no chão, encostado na sala da entrada.
 static func pe_da_escada(da: Planta) -> Vector3i:
-	return Vector3i(da.escada.x * PASSO + 6, 0, da.escada.y * PASSO + 1)
+	return da.pe
 
 func _escada() -> Array[AABB]:
 	var pe := pe_da_escada(planta)
@@ -79,35 +93,41 @@ func _escada() -> Array[AABB]:
 		lista.append(AABB(pe + Vector3i(-1, k, k - 1), Vector3(3, ESCADA, 1)))
 	return lista
 
-func _encher(c: AABB, folga: int, id: int) -> void:
+static func _piso(c: AABB) -> AABB:
+	return AABB(c.position + Vector3.DOWN, Vector3(c.size.x, 1, c.size.z))
+
+# so_no_lugar_de = só troca as células que têm este bloco.
+func _encher(c: AABB, folga: int, id: int, so_no_lugar_de := -1) -> void:
 	c = c.grow(folga)
 	for x in range(int(c.position.x), int(c.end.x)):
 		for y in range(int(c.position.y), int(c.end.y)):
 			for z in range(int(c.position.z), int(c.end.z)):
-				blocos[Vector3i(x, y, z)] = id
+				if so_no_lugar_de < 0 or blocos[Vector3i(x, y, z)] == so_no_lugar_de:
+					blocos[Vector3i(x, y, z)] = id
 
 func _rechear(k: int) -> void:
 	var s := planta.salas[k]
-	var linhas := girado(s.desenho, s.giro)
-	var canto := Vector3i(miolo(planta, k).position)
+	var forma := ChaoDaSala.de(s.desenho, s.giro) if planta.livre else null
+	var linhas := girado(s.desenho, s.giro) if forma == null else forma.linhas
+	var topo := alto(s.tipo) if forma == null else forma.tam.y
 	var postes: Array[Vector3i] = []
 	for z in linhas.size():
 		for x: int in linhas[z].length():
 			var letra: String = linhas[z][x]
-			var onde := canto + Vector3i(x, 0, z)
+			var onde := s.onde + Vector3i(x, 0 if forma == null else maxi(forma.chao(x, z), 0), z)
 			match letra:
-				".":
+				".", " ":
 					pass
 				"#":
-					for y in alto(s.tipo):
-						blocos[onde + Vector3i(0, y, 0)] = tema["parede"]
+					for y in range(onde.y, s.onde.y + topo):
+						blocos[Vector3i(onde.x, y, onde.z)] = tema["parede"]
 				"o":
 					blocos[onde] = tema["parede"]
 				"E":
 					postes.append(onde)
 				_:
 					pecas.append({"o_que": letra, "onde": onde, "sala": k})
-	_escorar(postes, alto(s.tipo) - 1)
+	_escorar(postes, topo - 1)
 
 # Minério na parede, até onde a mão alcança. A sorte sai do lugar: a mesma planta dá sempre os mesmos.
 func _por_veios(vazios: Array[AABB]) -> void:

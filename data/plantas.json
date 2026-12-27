@@ -1,0 +1,24 @@
+{
+  "toca": {
+    "escada": [6, 0, 26],
+    "salas": [
+      {"nome": "salão", "tipo": "centro", "onde": [0, 0, 0], "desenho": "roda de prova"},
+      {"nome": "cova", "tipo": "chefe", "onde": [-2, 0, -20], "desenho": "cova de prova", "galho": 2},
+      {"nome": "entrada", "tipo": "entrada", "onde": [3, 0, 16], "desenho": "pé da escada de prova"},
+      {"nome": "leque", "tipo": "enigma", "onde": [16, 0, 0], "desenho": "leque de prova", "guarda": "chave"},
+      {"nome": "covil", "tipo": "luta", "onde": [21, 0, 12], "desenho": "covil de prova", "guarda": "chave"},
+      {"nome": "cofre", "tipo": "tesouro", "onde": [13, 0, 14], "desenho": "cofre de prova"},
+      {"nome": "rampa", "tipo": "passagem", "onde": [-15, -6, 5], "desenho": "rampa de prova", "galho": 1},
+      {"nome": "porão", "tipo": "luta", "onde": [-4, -6, 9], "desenho": "porão de prova", "galho": 1, "guarda": "mestra"}
+    ],
+    "portas": [
+      {"de": "entrada", "ate": "salão", "onde": [6, 0, 14], "lado": "norte"},
+      {"de": "salão", "ate": "cova", "onde": [6, 0, -2], "lado": "norte", "liga": "mestra"},
+      {"de": "salão", "ate": "leque", "onde": [14, 0, 4], "lado": "leste"},
+      {"de": "leque", "ate": "covil", "onde": [25, 0, 10], "lado": "sul"},
+      {"de": "covil", "ate": "cofre", "onde": [19, 0, 16], "lado": "oeste"},
+      {"de": "salão", "ate": "rampa", "onde": [-2, 0, 6], "lado": "oeste", "liga": "chave", "custa": 2},
+      {"de": "rampa", "ate": "porão", "onde": [-6, -6, 15], "lado": "leste"}
+    ]
+  }
+}

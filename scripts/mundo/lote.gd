@@ -116,9 +116,10 @@ func _boca_livre(p: Vector3i, giro: int) -> bool:
 func achar(planta: Planta, nota: Callable) -> Dictionary:
 	var caixas: Array[AABB] = []
 	for k in planta.salas.size():
-		var c := Alvenaria.miolo(planta, k).grow(Alvenaria.CASCA)
-		c.size.y += POR_CIMA
-		caixas.append(c)
+		for f in Alvenaria.faixas(planta, k):
+			var c := f.grow(Alvenaria.CASCA)
+			c.size.y += POR_CIMA
+			caixas.append(c)
 	caixas.sort_custom(func(a: AABB, b: AABB) -> bool: return a.size.x > b.size.x)  # as grandes primeiro: são as que não cabem
 	var pe := Alvenaria.pe_da_escada(planta)
 	var melhor := {}

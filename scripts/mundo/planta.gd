@@ -1,6 +1,7 @@
 extends RefCounted
 class_name Planta
 # O plano de uma dungeon: que salas tem, onde fica cada uma, o que liga uma na outra e onde está cada chave. Só conta: quem vira isso em bloco é a Alvenaria.
+# A receita com `planta` é escrita à mão, com sala de qualquer forma: ver PlantaDesenhada. O resto deste arquivo é a sorteada.
 # Mora numa grade de casas. No fundo (-z) fica o chefe; na frente (+z), a escada por onde se entra. As receitas estão em data/masmorras.json (os campos, em docs/CONTRATOS.md §Planta), e o recheio das salas em data/salas.json.
 # Os galhos: o 0 está aberto e guarda uma chave; cada um dos outros começa numa porta trancada e guarda a chave de mais um. O último guarda a mestra.
 # Uma chave pequena serve em qualquer porta trancada, então a pessoa abre na ordem que quiser: como todo galho devolve uma chave, menos o que tem a mestra, ela nunca fica presa.
@@ -17,21 +18,24 @@ const TENTA := 600
 
 class Sala:
 	var tipo := ""
-	var casa: Vector2i      # a de menor x e z
-	var lado := 1           # casas de lado
+	var casa: Vector2i      # na grade: a de menor x e z
+	var lado := 1           # na grade: casas de lado
+	var onde: Vector3i      # o canto do chão dela, em blocos
 	var galho := 0
 	var guarda := ""        # "chave", "mestra" ou nada
 	var desenho := ""       # o nome em data/salas.json
-	var giro := 0           # quartos de volta do desenho
+	var giro := 0           # quartos de volta do desenho; na livre, mais 4 = espelhado
 	var inimigos := {}      # espécie -> quantos
 	var bau := -1           # qual dos baús da dungeon é o dela; -1 = não tem
 
 class Vao:
 	var de: int             # número da sala; no atalho, a de dentro, de onde se abre
 	var ate: int
-	var meio: Vector2i      # em meias casas: o meio da casa (x, z) é (2x + 1, 2z + 1)
+	var meio: Vector2i      # na grade, em meias casas: o meio da casa (x, z) é (2x + 1, 2z + 1)
+	var onde: Vector3i      # o bloco do meio dela, no chão
 	var lado: Vector2i      # de `de` pra `ate`
 	var liga: Liga
+	var custa := 1          # chaves pequenas que ela pede
 
 	func outra(sala: int) -> int:
 		return ate if sala == de else de
@@ -39,7 +43,12 @@ class Vao:
 var id := ""
 var salas: Array[Sala] = []
 var portas: Array[Vao] = []
-var escada: Vector2i        # a casa em que ela começa, na frente da entrada
+var livre := false          # escrita à mão: sem grade, vale o `onde` de cada sala e porta
+var pe: Vector3i            # o primeiro degrau da escada
+var escada: Vector2i:       # na grade: a casa em que ela começa, na frente da entrada
+	set(casa):
+		escada = casa
+		pe = Vector3i(casa.x * Alvenaria.PASSO + 6, 0, casa.y * Alvenaria.PASSO + 1)
 var _casas: Dictionary = {} # Vector2i -> número da sala
 var _de := 0                # as colunas da grade
 var _ate := 0
@@ -48,6 +57,12 @@ var _sacolas: Dictionary = {}
 # vez = outra planta pra mesma semente, se a primeira não couber no lugar. null = a receita não tem jeito.
 static func gerar(qual: String, semente: int, vez := 0) -> Planta:
 	var sorte := RandomNumberGenerator.new()
+	if Dados.masmorra(qual).has("planta"):
+		sorte.seed = hash("%s %d %d" % [qual, semente, vez / 2])
+		var desenhada := Planta.new()
+		desenhada.id = qual
+		PlantaDesenhada.montar(desenhada, Dados.masmorra(qual), sorte, vez)
+		return desenhada
 	for tentativa in TENTA:
 		sorte.seed = hash("%s %d %d %d" % [qual, semente, vez, tentativa])
 		var p := Planta.new()
@@ -80,6 +95,7 @@ func _por(tipo: String, casa: Vector2i, galho: int, lado := 1) -> int:
 	s.tipo = tipo
 	s.casa = casa
 	s.lado = lado
+	s.onde = Vector3i(casa.x * Alvenaria.PASSO + 1, 0, casa.y * Alvenaria.PASSO + 1)
 	s.galho = galho
 	salas.append(s)
 	for x in lado:
@@ -92,6 +108,7 @@ func _ligar(de: int, ate: int, meio: Vector2i, lado: Vector2i, liga: Liga) -> vo
 	p.de = de
 	p.ate = ate
 	p.meio = meio
+	p.onde = Vector3i(meio.x * 7 - 1, 0, meio.y * 7 - 1)
 	p.lado = lado
 	p.liga = liga
 	portas.append(p)
@@ -150,7 +167,7 @@ func _rechear(receita: Dictionary, sorte: RandomNumberGenerator) -> void:
 	for s in salas:
 		if s.tipo == "":
 			s.tipo = _da_sacola("guarda " + s.guarda, receita["guarda"][s.guarda], sorte) if s.guarda != "" else _da_sacola("tipos", _repetir(receita["tipos"]), sorte)
-		var deste := Dados.salas().filter(func(d: Dictionary) -> bool: return d["tipo"] == s.tipo and d["desenho"].size() == s.lado * 14 - 3 and d.get("tema", "") == receita.get("tema", ""))
+		var deste := Dados.salas().filter(func(d: Dictionary) -> bool: return d["tipo"] == s.tipo and not d.has("solta") and d["desenho"].size() == s.lado * 14 - 3 and d.get("tema", "") == receita.get("tema", ""))
 		s.desenho = _da_sacola("desenho " + s.tipo, deste.map(func(d: Dictionary) -> String: return d["nome"]), sorte)
 		s.giro = sorte.randi() % 4 if s.lado == 1 and not _de_nome(s.desenho).has("fixa") else 0
 		if s.tipo == "luta":
@@ -203,13 +220,27 @@ func passos(a: int, b: int) -> int:
 				fila.append(la)
 	return -1
 
+# Onde se acorda depois de desmaiar: o `@` da sala da entrada; sem ele, na frente da escada.
+func acorda() -> Vector3i:
+	if livre:
+		var c := ChaoDaSala.de(salas[ENTRADA].desenho, salas[ENTRADA].giro)
+		for z in c.tam.z:
+			var x := c.linhas[z].find("@")
+			if x >= 0:
+				return salas[ENTRADA].onde + Vector3i(x, c.chao(x, z), z)
+	return pe + Vector3i(0, 0, -6)
+
 # Vai inteira no save: mexer no gerador ou nas receitas não muda a dungeon de quem já tem uma.
 func salvar() -> Dictionary:
+	if livre:
+		return PlantaDesenhada.salvar(self)
 	return {"id": id, "escada": [escada.x, escada.y],
 		"salas": salas.map(func(s: Sala) -> Array: return [s.tipo, s.casa.x, s.casa.y, s.lado, s.galho, s.guarda, s.desenho, s.giro, s.inimigos, s.bau]),
 		"portas": portas.map(func(p: Vao) -> Array: return [p.de, p.ate, p.meio.x, p.meio.y, p.lado.x, p.lado.y, p.liga])}
 
 static func ler(d: Dictionary) -> Planta:
+	if d.has("livre"):
+		return PlantaDesenhada.ler(d)
 	var p := Planta.new()
 	p.id = d["id"]
 	p.escada = Vector2i(int(d["escada"][0]), int(d["escada"][1]))

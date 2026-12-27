@@ -91,7 +91,7 @@ func em(p: Vector3i) -> Masmorra:
 func onde_acordar(quem: Pessoa) -> Dictionary:
 	for m in lista:
 		if m.vivas != null and not m.em_volta(quem.corpo.position + Vector3.UP * 0.5).is_empty():
-			return {"onde": Trilha.meio(m.no_mundo(Alvenaria.pe_da_escada(m.planta) + Vector3i(0, 0, -6))), "aviso": "Você desmaiou e acordou na entrada: " + String(m.dados()["nome"])}
+			return {"onde": Trilha.meio(m.no_mundo(m.planta.acorda())), "aviso": "Você desmaiou e acordou na entrada: " + String(m.dados()["nome"])}
 	return {}
 
 # Na visão de cima, dentro de uma sala: y daqui pra cima a pedra some da tela, e a câmera sobe livre até CAMERA_ATE. INF = não corta.

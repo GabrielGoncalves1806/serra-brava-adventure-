@@ -13,6 +13,7 @@ var estado: EstadoDaMasmorra
 var vivas: SalasVivas       # o que tem dentro; null enquanto a ilha dela não chega
 var _mundo: Mundo
 var _miolos: Array[AABB] = []
+var _faixas: Array = []     # na planta livre, o ar de cada sala em caixas: ver ChaoDaSala
 
 func montar(mundo: Mundo, da: Planta, lugar: Dictionary) -> void:
 	_mundo = mundo
@@ -23,6 +24,8 @@ func montar(mundo: Mundo, da: Planta, lugar: Dictionary) -> void:
 	desce = lugar["desce"]
 	for k in planta.salas.size():
 		_miolos.append(Lote.no_mundo(Alvenaria.miolo(planta, k), canto, giro))
+		if planta.livre:
+			_faixas.append(Alvenaria.faixas(planta, k).map(func(c: AABB) -> AABB: return Lote.no_mundo(c, canto, giro)))
 	caixa = _escada()
 	for m in _miolos:
 		caixa = caixa.merge(m.grow(Alvenaria.CASCA))
@@ -67,13 +70,39 @@ func _na_saida(blocos: Dictionary) -> void:
 			if p.y > (chao if chao > 0 else Mundo.NIVEL_AGUA - 1):  # 0 = passa embaixo de rio ou de mar, e lá é tudo casca
 				blocos.erase(p)
 
-# O número da sala em que o ponto está; -1 = em nenhuma.
+# O número da sala em que o ponto está; -1 = em nenhuma. Onde uma passa à vista por cima da outra, é a de quem tem o chão logo embaixo dele.
 func sala_em(p: Vector3) -> int:
-	if caixa.has_point(p):
-		for k in _miolos.size():
-			if _miolos[k].has_point(p):
-				return k
-	return -1
+	if not caixa.has_point(p):
+		return -1
+	var melhor := -1
+	var chao := -INF
+	for k in _miolos.size():
+		if not _miolos[k].has_point(p):
+			continue
+		if not planta.livre:
+			return k
+		for f: AABB in _faixas[k]:
+			if f.position.y > chao and f.has_point(p):
+				melhor = k
+				chao = f.position.y
+	return melhor
+
+# A pedra em volta também conta? folga = quantos blocos.
+func _na_sala(k: int, p: Vector3, folga: float) -> bool:
+	return _miolos[k].grow(folga).has_point(p) and (not planta.livre or _faixas[k].any(func(f: AABB) -> bool: return f.grow(folga).has_point(p)))
+
+# Onde se pisa mais perto do meio da sala.
+func meio_da_sala(k: int) -> Vector3:
+	var meio := _miolos[k].get_center()
+	var melhor := Vector3(meio.x, _miolos[k].position.y, meio.z)
+	if planta.livre:
+		var perto := INF
+		for f: AABB in _faixas[k]:
+			var q := Vector3(clampf(meio.x, f.position.x + 0.5, f.end.x - 0.5), f.position.y, clampf(meio.z, f.position.z + 0.5, f.end.z - 0.5))
+			if Fauna._distancia(q, meio) < perto:
+				perto = Fauna._distancia(q, meio)
+				melhor = q
+	return melhor
 
 # As salas de um ponto: a dele ou, no vão de uma porta, as duas; na escada, a da entrada. [] = lá fora.
 func em_volta(p: Vector3) -> Array:
@@ -95,7 +124,7 @@ func dela(p: Vector3i) -> bool:
 	var meio := Vector3(p) + Vector3.ONE * 0.5
 	if not caixa.has_point(meio):
 		return false
-	if _miolos.any(func(m: AABB) -> bool: return m.grow(Alvenaria.CASCA).has_point(meio)):
+	if range(_miolos.size()).any(func(k: int) -> bool: return _na_sala(k, meio, Alvenaria.CASCA)):
 		return true
 	# a escada: cada degrau com a casca dele, que passa por cima e por baixo dos vizinhos
 	var c := daqui(p) - Alvenaria.pe_da_escada(planta)
@@ -105,7 +134,7 @@ func dela(p: Vector3i) -> bool:
 
 # Ninguém quebra, põe nem molha aqui? Tudo dela, até o chefe cair; depois, só a sala dele, que é onde se luta de novo.
 func selada(p: Vector3i) -> bool:
-	return estado.selada() or _miolos[Planta.CHEFE].grow(Alvenaria.CASCA).has_point(Vector3(p) + Vector3.ONE * 0.5)
+	return estado.selada() or _na_sala(Planta.CHEFE, Vector3(p) + Vector3.ONE * 0.5, Alvenaria.CASCA)
 
 # Onde se fica de pé do lado de fora, olhando pra escada.
 func porta_de_fora() -> Vector3i:

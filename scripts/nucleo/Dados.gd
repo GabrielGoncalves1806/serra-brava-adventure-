@@ -7,6 +7,7 @@ var constantes_arr: Dictionary = {}
 var diario_arr: Array = []
 var masmorras_arr: Dictionary = {}
 var salas_arr: Array = []
+var plantas_arr: Dictionary = {}
 var saque_arr: Dictionary = {}
 
 func _ready() -> void:
@@ -36,6 +37,10 @@ func _ready() -> void:
 
 	f = FileAccess.open("res://data/salas.json", FileAccess.READ)
 	salas_arr = JSON.parse_string(f.get_as_text())
+	f.close()
+
+	f = FileAccess.open("res://data/plantas.json", FileAccess.READ)
+	plantas_arr = JSON.parse_string(f.get_as_text())
 	f.close()
 
 	f = FileAccess.open("res://data/saque.json", FileAccess.READ)
@@ -79,3 +84,7 @@ func saque(id: String) -> Dictionary:
 # Os recheios de sala: {nome, tipo, desenho: linhas de letras}. O que cada letra é está na Alvenaria.
 func salas() -> Array:
 	return salas_arr
+
+# Uma planta de dungeon escrita à mão: {escada, salas, portas}. Quem lê é a PlantaDesenhada.
+func planta(nome_dela: String) -> Dictionary:
+	return plantas_arr[nome_dela]
