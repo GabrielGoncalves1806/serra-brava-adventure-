@@ -1828,3 +1828,16 @@ Fazer:
 - No salão, três morcegos, e ele tranca na briga. Nas costelas, goblins, às vezes com morcegos. Na descida quente, um golem, que não tranca: ele só sente picareta.
 Pronto quando: os testes passam, em oito ilhas, virada pros quatro lados e espelhada.
 Não fazer: prêmio, entrada.
+
+## L137 A aba Dungeons na Jornada
+Ler: CONTRATOS §Caminhos.
+Teste: `tests/test_aba_dungeons.gd`, `tests/test_caminhos.gd`, `tests/test_arvore_na_tela.gd`
+Pode mexer: `data/objetivos.json`, `scripts/sistemas/caminhos.gd`, `scripts/sistemas/pegadas.gd`, `scripts/sistemas/salas_vivas.gd`, `scripts/ui/abas_da_jornada.gd`, `scripts/ui/jornada.gd`, `tests/test_aba_dungeons.gd.uid`, `docs/CONTRATOS.md`
+Fazer:
+- Uma aba nova, a sétima, com as quatro quests da mina. As de 1 a 6 ficam no mesmo lugar e na mesma tecla; a nova é a tecla 7. LB e RB passam por ela.
+- Ela fica fechada até a pessoa chegar perto da boca de uma dungeon. Quem abre é uma quest nova da Exploração, "Um buraco no chão", que diz pra que lado fica a mais perto.
+- Quest feita continua feita, e partida antiga em que já se entrou na mina abre com a aba aberta. Nenhum prêmio cai de novo.
+- A última da aba não acaba: vencer chefes chamados pelo altar.
+- O nome das abas cabe inteiro com oito, no PC e a 1600 x 720: a História ainda vem.
+Pronto quando: os testes passam, e nas fotos no teclado e no dedo nenhum nome sai cortado.
+Não fazer: quest da mata ou da geleira.

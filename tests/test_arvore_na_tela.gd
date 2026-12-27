@@ -140,14 +140,14 @@ func test_tecla_e_controle_trocam_de_aba() -> bool:
 	await _abrir()
 	await _jornada()
 	var certo := []
-	for i in 6:
+	for i in 7:  # a sétima não tem lugar na barra: é o 7 mesmo
 		var e := InputEventKey.new()
-		e.physical_keycode = Teclas.da("barra_%d" % (i + 1)) as Key
+		e.physical_keycode = (Teclas.da("barra_%d" % (i + 1)) if i < 6 else KEY_7) as Key
 		e.pressed = true
 		Input.parse_input_event(e)
 		await _quadros(2)
 		certo.append(j.abas.atual == Caminhos.abas()[i])
-	for par: Array in [["item_depois", "tronco"], ["item_antes", "automacao"], ["item_antes", "terra"]]:  # da última volta pra primeira
+	for par: Array in [["item_depois", "tronco"], ["item_antes", "dungeons"], ["item_antes", "automacao"]]:  # da última volta pra primeira
 		var e := InputEventJoypadButton.new()
 		for apertado: bool in [true, false]:
 			e = e.duplicate()

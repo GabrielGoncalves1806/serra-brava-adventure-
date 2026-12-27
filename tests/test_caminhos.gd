@@ -1,9 +1,9 @@
 extends RefCounted
 # A árvore de caminhos (tarefa L81): todo nó se alcança, nenhum ramo tranca outro, e sempre tem um próximo.
 
-const VERBOS := ["fabricou", "construiu", "ergueu", "extraiu", "matou", "chegou", "entrou", "viu", "vestiu", "pagina", "flechou", "masmorra", "porta_grande", "revanche"]
+const VERBOS := ["fabricou", "construiu", "ergueu", "extraiu", "matou", "chegou", "entrou", "viu", "vestiu", "pagina", "flechou", "masmorra", "porta_grande", "revanche", "achou"]
 const SOLTAS := ["plantou", "colheu", "plantou_muda", "cresceu_muda", "ergueu", "marcou", "navegou", "descobriu", "defendeu", "aparou", "dormiu", "venceu",
-	"serrou", "serrou_sozinha", "transportou", "fundiu_sozinha"]  # cada uma provada em test_acontecimentos.gd ou test_automacao_na_jornada.gd
+	"serrou", "serrou_sozinha", "transportou", "fundiu_sozinha", "revanche"]  # cada uma provada em test_acontecimentos.gd ou test_automacao_na_jornada.gd
 
 func _certo(lista: Array, extra: Variant = "") -> bool:
 	if lista.has(false):
@@ -44,7 +44,9 @@ func test_todo_no_esta_inteiro() -> bool:
 					"matou", "flechou":
 						existe = Animal.ESPECIES.has(coisa) or coisa.begins_with("chefe_") and Dados.masmorras().has(coisa.trim_prefix("chefe_"))
 					"masmorra", "porta_grande", "revanche":
-						existe = Dados.masmorras().has(coisa)
+						existe = Dados.masmorras().has(coisa) or oque in SOLTAS
+					"achou":
+						existe = coisa == "dungeon"
 					"chegou":
 						existe = Ilhas.FORMAS.has(coisa) or coisa == "baia"
 				if not existe:
@@ -55,7 +57,7 @@ func test_todo_no_esta_inteiro() -> bool:
 				ruins.append(n["id"] + " pede " + pede + ", que não existe")
 	return _certo([ruins.is_empty(), _nos().size() >= 40], ruins)
 
-# Cada ramo é uma aba da Jornada: toda quest numa só, nenhuma aba vazia, e cada uma diz de que nó do tronco nasce (tarefa L97).
+# Cada ramo é uma aba da Jornada: toda quest numa só, nenhuma aba vazia, e cada uma diz de que nó nasce: do tronco, ou, só as Dungeons, da Exploração (tarefas L97 e L137).
 func test_cada_ramo_e_uma_aba() -> bool:
 	var ruins := []
 	var abas := Caminhos.abas()
@@ -67,12 +69,12 @@ func test_cada_ramo_e_uma_aba() -> bool:
 		vistos.append_array(Caminhos.do_ramo(ramo).map(func(n: Dictionary) -> String: return n["id"]))
 		if ramo != Caminhos.TRONCO:
 			var abre := Caminhos.abre_com(ramo)
-			if abre.get("ramo", "") != Caminhos.TRONCO or not Caminhos.ramo_a_vista(ramo, Caminhos.com_o_tronco([abre["id"]])):
+			if abre.get("ramo", "") != ("exploracao" if ramo == "dungeons" else Caminhos.TRONCO) or not Caminhos.ramo_a_vista(ramo, Caminhos.com_o_tronco([abre["id"]])):
 				ruins.append(ramo + " não diz o que a abre")
 	for n: Dictionary in _nos():
 		if vistos.count(n["id"]) != 1:
 			ruins.append(n["id"] + " em %d abas" % vistos.count(n["id"]))
-	var certo := [ruins.is_empty(), nomes == ["Principal", "Luta", "Exploração", "Casa", "Terra", "Tecnologia"], Caminhos.abre_com("casa")["id"] == "pedra", Caminhos.abre_com(Caminhos.TRONCO).is_empty()]
+	var certo := [ruins.is_empty(), nomes == ["Principal", "Luta", "Exploração", "Casa", "Terra", "Tecnologia", "Dungeons"], Caminhos.abre_com("casa")["id"] == "pedra", Caminhos.abre_com(Caminhos.TRONCO).is_empty()]
 	# quanto já foi não conta o que não acaba: senão a aba nunca fecharia a conta
 	certo.append(Caminhos.quantos("casa", []) == Vector2i(0, 5) and Caminhos.quantos("casa", ["mesa", "obra", "pedra"]) == Vector2i(1, 5))
 	return _certo(certo, [ruins, nomes])
@@ -81,7 +83,7 @@ func test_nenhum_ramo_tranca_outro() -> bool:
 	var ruins := []
 	for n: Dictionary in _nos():
 		for id: String in n["pede"]:
-			if not Caminhos.no(id)["ramo"] in [Caminhos.TRONCO, n["ramo"]]:
+			if not Caminhos.no(id)["ramo"] in [Caminhos.TRONCO, n["ramo"]] and not (n["ramo"] == "dungeons" and id == "entrada"):
 				ruins.append("%s pede %s" % [n["id"], id])
 	for n: Dictionary in Caminhos.do_ramo(Caminhos.TRONCO):
 		for id: String in n["pede"]:
@@ -93,7 +95,7 @@ func test_nenhum_ramo_tranca_outro() -> bool:
 		var andou := true
 		while andou:
 			andou = false
-			for n: Dictionary in Caminhos.do_ramo(Caminhos.TRONCO) + Caminhos.do_ramo(ramo):
+			for n: Dictionary in Caminhos.do_ramo(Caminhos.TRONCO) + Caminhos.do_ramo(ramo) + (["marcador", "entrada"].map(Caminhos.no) if ramo == "dungeons" else []):
 				if not Caminhos.repete(n) and Caminhos.estado(n, feitos) == Caminhos.Estado.ABERTO:
 					feitos.append(n["id"])
 					andou = true
@@ -146,7 +148,7 @@ func test_sempre_tem_um_proximo() -> bool:
 		if not Caminhos.repete(n):
 			_cumprir(pr, n)
 	var abertos: Array = _nos().filter(func(n: Dictionary) -> bool: return not Caminhos.repete(n) and not Jogo.concluidos.has(n["id"]))
-	for ramo: String in ["luta", "exploracao", "casa", "terra", "automacao"]:
+	for ramo: String in ["luta", "exploracao", "casa", "terra", "automacao", "dungeons"]:
 		var sem_fim: Array = Caminhos.do_ramo(ramo).filter(Caminhos.repete)
 		if sem_fim.size() != 1:
 			ruins.append(ramo + " acaba")
