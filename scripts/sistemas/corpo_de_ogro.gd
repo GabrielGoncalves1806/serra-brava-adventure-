@@ -76,7 +76,7 @@ func _dorme(_r: float) -> void:
 func _coca(_r: float) -> void:
 	var r := sin(_t * 11.0)
 	pega_em[1] = "barriga"
-	_pose({"corpo": Vector3(-0.06, 0, 0), "cabeca": Vector3(-0.15, -0.3, 0.12), "pega": Vector3(0, 1, 0), "alvo_e": Vector3(0.46, 1.36 + r * 0.055, 1.08), "braco_e": Vector3(-0.5, 0, 0.75), "punho_e": Vector3(0.0, -0.5, -0.6), "braco_d": Vector3(0.1, 0, -0.25), "cotovelo": Vector3(-0.2, -1.2, 0),
+	_pose({"corpo": Vector3(-0.06, 0, 0), "cabeca": Vector3(-0.15, -0.3, 0.12), "pega": Vector3(0, 1, 0), "alvo_e": Vector3(0.52, 1.34 + r * 0.055, 1.14), "braco_e": Vector3(-0.5, 0, 0.75), "punho_e": Vector3(0.0, -0.5, -0.6), "braco_d": Vector3(0.1, 0, -0.25), "cotovelo": Vector3(-0.2, -1.2, 0),
 		"arma": Vector3(2.45, 0, 0), "rosto": Vector3(0.10, 0.45, -0.3)})
 	pressa = 9.0
 
@@ -168,7 +168,7 @@ func _cai() -> void:
 	var deita := clampf((_caiu - TOMBA_S) / (CHAO_S - TOMBA_S), 0.0, 1.0)
 	deita *= deita
 	var zonzo := sin(_caiu * 13.0) * 0.14 * (1.0 - joelho)
-	alvo = DE_PE.merged({"quadril": Vector3(zonzo * 0.4, -0.42 * joelho - 0.06 * deita, 0.10 * joelho + 0.30 * deita), "corpo": Vector3(lerpf(-0.35, 0.22, joelho) - 0.12 * deita, zonzo, zonzo * 0.5), "cabeca": Vector3(lerpf(-0.5, 0.30, joelho) - 0.45 * deita, 0.5 * deita, 0.12),
+	alvo = DE_PE.merged({"quadril": Vector3(zonzo * 0.4, -0.42 * joelho + 0.16 * deita, 0.10 * joelho + 0.30 * deita), "corpo": Vector3(lerpf(-0.35, 0.22, joelho) - 0.12 * deita, zonzo, zonzo * 0.5), "cabeca": Vector3(lerpf(-0.5, 0.30, joelho) - 0.45 * deita, 0.5 * deita, 0.12),
 		"braco_d": Vector3(0.1 - 2.4 * deita, 0, -0.55), "braco_e": Vector3(0.1 - 2.2 * deita, 0, 0.45), "cotovelo": Vector3(-0.3, -0.35, 0), "arma": Vector3(3.0, 0, 0), "pes": Vector3(0.05, 0, -0.50 * joelho), "tomba": Vector3(1.34 * deita, 0, 0),
 		"rosto": Vector3(0.30, lerpf(0.7, 0.06, joelho), -0.8)}, true)
 	pressa = 9.0 if _caiu < TOMBA_S else 26.0

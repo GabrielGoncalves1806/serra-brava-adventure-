@@ -24,23 +24,34 @@ def volta(y, z, w, tras, frente, peso, n=10, cai=None, x=0):
     return r
 def anelao(rs, mats):
     for a, b, m in zip(rs, rs[1:] + rs[:1], mats): liga(a, b, m)
-def frente(tras, na_frente, meio): return [na_frente if k in (4, 5, 6) else meio if k in (3, 7) else tras for k in range(10)]
 def altura(y):  # de quem é a pele do tronco nesta altura
     for a, b, de, ate in (("quadril", "cintura", 1.0, 1.35), ("cintura", "peito", 1.35, 1.80)):
         if y < ate: return mix(a, b, min(max((y - de) / (ate - de), 0), 1))
     return "peito"
-# ---------- tronco: um barril que pende pra frente
-qb, cb, pb = mix("quadril", "barriga", .5), mix("cintura", "barriga", .85), mix("peito", "barriga", .45)
-T = [volta(.80, 0, .30, .26, .28, "quadril"), volta(.95, .02, .62, .50, .56, "quadril"),
-    volta(1.12, .05, .81, .58, .80, frente(mix("quadril", "cintura", .4), qb, mix("quadril", "cintura", .4))),
-    volta(1.33, .08, .90, .63, .90, frente("cintura", cb, mix("cintura", "barriga", .5))),
-    volta(1.56, .06, .91, .66, .82, frente(mix("cintura", "peito", .5), mix("cintura", "barriga", .7), mix("cintura", "peito", .5))),
-    volta(1.80, .0, .95, .70, .73, frente("peito", pb, "peito")),
-    volta(2.03, -.08, .97, .72, .64, "peito"), volta(2.24, -.14, .80, .63, .56, "peito"), volta(2.40, -.13, .52, .46, .44, mix("peito", "pescoco", .15)), volta(2.48, -.08, .26, .26, .26, mix("peito", "pescoco", .25))]
-pinta = [P_, P_, P_, P_, C_, C_, P_, P_, P_, P_]; larga = [P_, P_, P_, C_, C_, C_, C_, P_, P_, P_]
-for a, b, m in zip(T, T[1:], [E_, P_, larga, larga, larga, pinta, P_, P_, P_]): liga(a, b, m)
+# ---------- tronco: um barril que pende pra frente, todo de pele escura
+T = [volta(.80, 0, .30, .26, .28, "quadril"), volta(.95, .02, .64, .50, .58, "quadril"), volta(1.12, .04, .82, .58, .74, mix("quadril", "cintura", .4)), volta(1.33, .05, .90, .63, .74, "cintura"),
+    volta(1.56, .03, .91, .66, .70, mix("cintura", "peito", .5)), volta(1.80, -.02, .93, .70, .64, "peito"), volta(2.03, -.08, .95, .72, .60, "peito"), volta(2.24, -.14, .80, .63, .56, "peito"), volta(2.40, -.13, .52, .46, .44, mix("peito", "pescoco", .15)), volta(2.48, -.08, .26, .26, .26, mix("peito", "pescoco", .25))]
+for a, b, m in zip(T, T[1:], [E_] + [P_] * 8): liga(a, b, m)
 tampa(T[0], E_, False); tampa(T[-1], P_)
-i = [ponto(x, y, z, "barriga") for x, y, z in ((-.06, 1.41, .985), (0, 1.455, .965), (.06, 1.41, .985), (0, 1.35, .995))]; face(E_, *i[::-1])
+# ---------- a pança: uma bola que pula pra frente e cai por cima do cinto. A beira é da pele escura, e a mancha clara é redonda. Vai no osso que balança atrasado
+PANCA = [(1.44, .40, .80, .52, .46), (1.40, .66, .775, .52, .50), (1.345, .88, .66, .455, .455), (1.295, 1.03, .47, .335, .335), (1.265, 1.115, .23, .165, .165)]  # y do meio, z, meia largura, pra cima, pra baixo
+def fatia(y, z, w, up, dn, peso, n=12): return [ponto(w * sin(tau * k / n), y + cos(tau * k / n) * (up if cos(tau * k / n) > 0 else dn), z, peso) for k in range(n)]
+rs = [fatia(*q, mix("cintura", "barriga", .45) if i == 0 else mix("cintura", "barriga", .85) if i == 1 else "barriga") for i, q in enumerate(PANCA)]
+for a, b, m in zip(rs, rs[1:], [P_, C_, C_, C_]): liga(a, b, m)
+tampa(rs[-1], C_); tampa(rs[0], P_, False)
+i = [ponto(x, y, 1.128, "barriga") for x, y in ((-.055, 1.262), (0, 1.300), (.055, 1.262), (0, 1.205))]; face(E_, *i[::-1])
+def z_pele(x, y):  # onde a pele da frente está nesta altura e neste lado: (z, é da pança?)
+    z = -9; pan = False
+    for (y0, z0, w0, u0, d0), (y1, z1, w1, u1, d1) in zip(PANCA, PANCA[1:]):
+        for k in range(21):
+            q = k / 20; yc, zz, w, u, d = [m0 + (m1 - m0) * q for m0, m1 in ((y0, y1), (z0, z1), (w0, w1), (u0, u1), (d0, d1))]
+            if (x / w) ** 2 + ((y - yc) / (u if y > yc else d)) ** 2 <= 1 and zz > z: z = zz; pan = True
+    for (y0, zc, w, f), (y1, zd, v, g) in zip(BARRIL, BARRIL[1:]):
+        if y0 <= y <= y1:
+            q = (y - y0) / (y1 - y0); w = w + (v - w) * q; zt = zc + (zd - zc) * q + (f + (g - f) * q) * max(1 - (x / w) ** 2, 0) ** .5 * .97
+            if zt > z: z = zt; pan = False
+    return z, pan
+BARRIL = [(.95, .02, .64, .58), (1.12, .04, .82, .74), (1.33, .05, .90, .74), (1.56, .03, .91, .70), (1.80, -.02, .93, .64), (2.03, -.08, .95, .60), (2.24, -.14, .80, .56)]
 # ---------- tanga de couro: a barra vai com as coxas, menos atrás
 def coxas(q0):
     r = []
@@ -52,16 +63,18 @@ cq = mix("quadril", "cintura", .25)
 anelao([volta(1.10, .05, .74, .52, .72, cq), volta(1.13, .06, .86, .63, .85, cq), volta(1.02, .06, .85, .62, .84, "quadril"), volta(.80, .04, .86, .66, .84, coxas(.5)), volta(.54, .03, .88, .70, .84, coxas(.85), cai=[0, .13, -.03, .15, .02]), volta(.64, .03, .74, .58, .70, coxas(.85))],
     ["corda", "corda", ["couro", "couro", "couro_escuro", "couro", "couro", "couro", "couro", "couro_escuro", "couro", "couro"], ["couro", "couro_escuro", "couro", "couro", "couro", "couro", "couro", "couro", "couro_escuro", "couro"], "couro_escuro", "couro_escuro"])
 # caveira no cinto
-cv = mix("quadril", "barriga", .25); a = [ponto(x, 1.03 + y, .90 + z, cv) for x, y, z in ((-.17, .08, 0), (-.12, .21, 0), (.12, .21, 0), (.17, .08, 0), (.08, -.17, 0), (-.08, -.17, 0))]; b = [ponto(x, 1.03 + y, .90 + z, cv) for x, y, z in ((-.13, .06, .13), (-.08, .17, .12), (.08, .17, .12), (.13, .06, .13), (.07, -.15, .10), (-.07, -.15, .10))]
+cv = "quadril"; a = [ponto(x, .79 + y, .87 + z, cv) for x, y, z in ((-.17, .08, 0), (-.12, .21, 0), (.12, .21, 0), (.17, .08, 0), (.08, -.17, 0), (-.08, -.17, 0))]; b = [ponto(x, .79 + y, .87 + z, cv) for x, y, z in ((-.13, .06, .13), (-.08, .17, .12), (.08, .17, .12), (.13, .06, .13), (.07, -.15, .10), (-.07, -.15, .10))]
 liga(a, b, "osso"); tampa(b, "osso"); tampa(a, "osso", False)
-for s in (1, -1): face(N_, *[ponto(s * x, 1.03 + y, z, cv) for x, y, z in ((.022, .045, 1.036), (.060, .015, 1.036), (.105, .055, 1.036), (.062, .105, 1.032))][::s])
-face(N_, *[ponto(x, 1.03 + y, z, cv) for x, y, z in ((-.022, -.055, 1.023), (.022, -.055, 1.023), (0, -.005, 1.036))])
+for s in (1, -1): face(N_, *[ponto(s * x, .79 + y, z, cv) for x, y, z in ((.022, .045, 1.006), (.060, .015, 1.006), (.105, .055, 1.006), (.062, .105, 1.002))][::s])
+face(N_, *[ponto(x, .79 + y, z, cv) for x, y, z in ((-.022, -.055, .993), (.022, -.055, .993), (0, -.005, 1.006))])
 # alça de couro atravessada no peito
-cs = [(-.74, 2.10, .20), (-.52, 1.99, .535), (-.22, 1.80, .745), (.10, 1.62, .875), (.42, 1.42, .905), (.72, 1.26, .63), (.89, 1.16, .20)]; rr = []
+cs = [(-.74, 2.10, .20)]; sobre = [False]
+for x, y in ((-.56, 2.00), (-.34, 1.87), (-.12, 1.73), (.10, 1.59), (.30, 1.46), (.50, 1.34), (.68, 1.24)): z, pan = z_pele(x, y); cs.append((x, y, z + .015)); sobre.append(pan)
+cs.append((.90, 1.16, .15)); sobre.append(False); rr = []
 for k, (x, y, z) in enumerate(cs):
     p0, p1 = cs[max(k - 1, 0)], cs[min(k + 1, len(cs) - 1)]; d = [p1[j] - p0[j] for j in range(3)]; t = math.hypot(*d); d = [q / t for q in d]; f = [x * .8, 0, z]; t = math.hypot(*f); f = [q / t for q in f]
     l = [d[1] * f[2] - d[2] * f[1], d[2] * f[0] - d[0] * f[2], d[0] * f[1] - d[1] * f[0]]; w = altura(y)
-    if 2 <= k <= 4: w = {**{o: q * .6 for o, q in (w if isinstance(w, dict) else {w: 1}).items()}, "barriga": .4}
+    if sobre[k]: w = "barriga" if abs(x) < .45 and y < 1.70 else mix("cintura", "barriga", .8)
     rr.append([ponto(*[(x, y, z)[j] + l[j] * u + f[j] * v for j in range(3)], w) for u, v in ((-.085, -.06), (.085, -.06), (.080, .035), (-.080, .035))])
 for a, b in zip(rr, rr[1:]):
     for k in range(4): face("couro", a[k], b[k], b[(k + 1) % 4], a[(k + 1) % 4])

@@ -9,7 +9,8 @@ const FURIA_S := 1.6
 const PERTO_DE_CASA := 5.0
 const SUBIDO := 3.0        # m: mais alto que isto o porrete não chega
 const FLECHADO := 1.55     # levando flecha ele vem correndo, e investe com o dobro da pressa
-const BARRIGA := 0.13       # m: a de agora é mais cheia que a do modelo de peças, de onde vem o lugar do ponto
+const BARRIGA := 0.29       # m: a pança de agora sai mais pra frente que a do modelo de peças, de onde vem o lugar do ponto
+const PONTO_VIRA := -0.55   # rad: e ali em cima ela é uma ladeira
 const TREME_ATE := 18.0    # m em que a câmera sente o peso dele
 
 var golpe_atual := ""
@@ -33,12 +34,17 @@ func _montar_modelo() -> void:
 	_chao = MarcaNoChao.new()
 	add_child(_chao)
 
-# O ponto fraco do guarda da ruína é no "corpo": aqui, o peito.
+# O ponto fraco do guarda da ruína é no "corpo": aqui, a pança.
 func _junta(parte: String) -> Node3D:
-	return super("peito" if parte == "corpo" else parte)
+	return super("barriga" if parte == "corpo" else parte)
 
 func _pivo(parte: String) -> Vector3:
-	return super(parte) if parte != "corpo" else super("peito") - Vector3(0, 0, BARRIGA)
+	return super(parte) if parte != "corpo" else super("barriga") - Vector3(0, 0, BARRIGA)
+
+func configurar(nova: String, onde: Vector3, da_fauna: Fauna, mundo: Mundo) -> void:
+	super(nova, onde, da_fauna, mundo)
+	if ponto != null:
+		ponto.rotation.x = PONTO_VIRA
 
 func urrando() -> bool:
 	return _urro > 0
