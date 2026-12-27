@@ -96,6 +96,9 @@ func _ready() -> void:
 	Jogo.masmorras = Masmorras.new()
 	Jogo.masmorras.montar(visao.mundo)
 	add_child(Jogo.masmorras)
+	Jogo.redutos = Redutos.new()  # depois das dungeons e do covil: fica longe deles
+	Jogo.redutos.montar(visao.mundo, objetos)
+	add_child(Jogo.redutos)
 	Jogo.barcos = Barcos.new()  # depois do jogador: o save dele diz quem está dentro
 	Jogo.barcos.montar(visao.mundo)
 	add_child(Jogo.barcos)
@@ -208,6 +211,7 @@ func _exit_tree() -> void:
 	Jogo.bichinhos = null
 	Jogo.flechas = null
 	Jogo.covil = null
+	Jogo.redutos = null
 	Jogo.tocas = null
 	Jogo.masmorras = null
 	Jogo.barcos = null

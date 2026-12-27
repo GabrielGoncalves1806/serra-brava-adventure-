@@ -26,7 +26,7 @@ static func familia(a: Animal) -> String:
 	return Animal.linha(a.especie).get("de", a.especie)
 
 static func de_visita(a: Animal) -> bool:
-	return QUEM.has(familia(a)) and not a.cerca.has_volume()
+	return (QUEM.has(familia(a)) or Redutos.QUEM.has(a.especie)) and not a.cerca.has_volume()
 
 func passo(dt: float) -> void:
 	for especie: String in QUEM:

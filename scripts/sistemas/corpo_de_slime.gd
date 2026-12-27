@@ -32,6 +32,10 @@ var _larguras := [1.0, 1.0, 1.0, 1.0]
 func modelo() -> String:
 	return "slime"
 
+# Os que o modelo dele tem.
+func enfeites() -> Array:
+	return ENFEITES
+
 func montar(pai: Node3D) -> void:
 	corpo = Esqueleto.new(modelo(), pai)
 	corpo.pele.custom_aabb = corpo.pele.mesh.get_aabb().grow(FOLGA)
@@ -141,9 +145,9 @@ func _moldar() -> void:
 	var boca: float = c["boca"]
 	_na_cara("boca", giro, olha, pousa, Vector3(lerpf(0.62, 1.25, boca), lerpf(0.24, 1.3, boca) * chato, 1.0), Vector3.ZERO, 0.0)
 	# o enfeite vai no alto, e verga mais que o corpo
-	var topo: Vector3 = pousa.call(_no_corpo(_piv[osso[enfeite]]))
+	var topo: Vector3 = pousa.call(_no_corpo(_piv[osso[enfeites()[0]]]))
 	var verga := Basis.from_euler(Vector3(_pende.y * 1.6 - _v_pende.y * 0.09, sin(_t * 1.1) * 0.12, -_pende.x * 1.6 + _v_pende.x * 0.09))
-	for nome: String in ENFEITES:
+	for nome: String in enfeites():
 		_g[osso[nome]] = Transform3D(giro * verga * Basis.from_scale(Vector3.ONE * (1.0 if nome == enfeite else 0.001)), topo)
 
 func _na_cara(nome: String, giro: Basis, olha: Basis, pousa: Callable, tamanho: Vector3, sai: Vector3, torce: float) -> void:

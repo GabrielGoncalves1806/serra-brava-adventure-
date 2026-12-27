@@ -26,6 +26,7 @@ func _ready() -> void:
 	await _gravar("ui_gelada", Modelos.malha("boca_da_geleira"), Vector3(0.45, 0.3, 1.0))
 	await _gravar("ui_dragao", _dragao(), Vector3(0.85, 0.2, 1.0))
 	await _gravar("ui_slime", _sem("slime", ["flor", "cogumelo", "sobr_e", "sobr_d"]), Vector3(0.35, 0.28, 1.0))
+	await _gravar("ui_slime_rei", _sem("slime_rei", ["sobr_e", "sobr_d"]), Vector3(0.35, 0.28, 1.0))
 	print("Ícones da árvore gravados")
 	get_tree().quit()
 

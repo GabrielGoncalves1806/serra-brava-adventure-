@@ -55,6 +55,7 @@ const NOITE := "Os lobos têm medo de fogo. Fique perto de uma fogueira"
 const CAVERNA := "Minério só tem em caverna. Procure um arco de pedra e leve uma tocha"
 const FORNALHA := "Abra a fornalha: minério em Fundir, madeira ou carvão no Fogo. Ela trabalha sozinha"
 const FUMACA := "Tem fumaça subindo na serra, pro %s. Alguma coisa enorme mora lá"
+const POCAS := "Tem poças de gosma roxa pro %s. É coisa de slime, e dos grandes"
 const MINA := "Tem uma torre de madeira pro %s. Embaixo dela tem uma mina"
 const ARVORE := "Tem uma árvore enorme pro %s, oca por dentro. Dá pra descer nela"
 const MAR := "Tem terra do outro lado do mar. Dá pra fazer um barco"
@@ -72,6 +73,7 @@ var _me_encaram := false
 var _aparar_por := APAROU_BASTA
 var _fumaca_por := 25.0  # s que ainda fala da fumaça
 var _mina_por := 25.0
+var _pocas_por := 20.0   # e das poças do slime rei
 var _arvore_por := 25.0
 var _mar_por := 20.0     # e do outro lado do mar
 var _cama_por := 20.0    # e da cama
@@ -136,6 +138,8 @@ func _qual() -> String:
 		return FORNALHA
 	if _falta_ver_o_ogro():
 		return FUMACA % Jogo.covil.pra_que_lado(jogador.corpo.position)
+	if _falta_ver_o_slime_rei():
+		return POCAS % Jogo.redutos.pra_que_lado("slime_rei", jogador.corpo.position)
 	if _falta_achar_a_mina():
 		return MINA % Berco.pra_que_lado("mina")
 	if _falta_achar_a_arvore():
@@ -260,6 +264,16 @@ func _falta_ver_o_ogro() -> bool:
 		return false
 	_fumaca_por -= OLHA_A_CADA
 	return _fumaca_por > 0
+
+# Quem já derrubou um slime grande, na ilha de casa e com arma na mão, até chegar perto do rei. Também só um tempo por partida aberta.
+func _falta_ver_o_slime_rei() -> bool:
+	if _pocas_por <= 0 or Jogo.redutos == null or not Jogo.progressao.feito("matou:slime") or not (Acoes.so_luta(jogador.mao()) or jogador.mao() == &"lanca"):
+		return false
+	var u: Redutos.Um = Jogo.redutos.todos["slime_rei"]
+	if u.visto or u.lugar == Vector3.INF or not Jogo.redutos.em_casa("slime_rei") or Ilhas.em(jogador.corpo.position).get("id", "") != "casa" or Jogo.mundo.fundo(jogador.corpo.position + Vector3.UP) >= DENTRO:
+		return false
+	_pocas_por -= OLHA_A_CADA
+	return true
 
 # Com arma pra descer, até pisar na primeira sala. Também só um tempo por partida aberta.
 func _falta_achar_a_mina() -> bool:

@@ -34,6 +34,7 @@ const ESTRUTURAS := {
 	"calha": {"nome": "calha", "vida": 3, "ferramenta": "axe", "solta": {"calha": 1}, "caixa": Vector3(1, .32, 1)},
 	"tocha": {"nome": "tocha", "vida": 1, "ferramenta": "axe", "solta": {"tocha": 1}, "caixa": Vector3(.35, .75, .35), "parede": true},
 	"lampiao": {"nome": "lampião", "vida": 1, "ferramenta": "axe", "solta": {"lampiao": 1}, "caixa": Vector3(.4, .6, .4), "parede": true},
+	"trampolim": {"nome": "trampolim de gosma", "vida": 4, "ferramenta": "axe", "solta": {"trampolim": 1}, "caixa": Vector3(.95, .4, .95)},
 	"pote_vagalume": {"nome": "pote de vagalumes", "vida": 1, "ferramenta": "axe", "solta": {"pote_vagalume": 1}, "caixa": Vector3(.4, .6, .4), "parede": true},
 	"pote_borboleta": {"nome": "pote de borboletas", "vida": 1, "ferramenta": "axe", "solta": {"pote_borboleta": 1}, "caixa": Vector3(.4, .6, .4), "parede": true},
 	# as da casa (Peca): casa = "modulo", um quadrado inteiro, ou "parede", a divisa entre dois. Já não se fabricam (a casa é de bloco): quem tem continua com elas, e quebradas devolvem o material
@@ -119,6 +120,8 @@ func _visual() -> void:
 		add_child(Fogo.da_fogueira())
 	elif tipo in ["tocha", "lampiao", "pote_vagalume"]:
 		_malha.add_child(Fogo.de_parede(tipo))
+	elif tipo == "trampolim":
+		add_child(Mola.new(self))
 	elif tipo in Maquina.FORNALHAS:
 		fogo = Fogo.da_fornalha(tipo == "fornalha_eletrica")
 		_malha.add_child(fogo)  # gira junto, com a boca

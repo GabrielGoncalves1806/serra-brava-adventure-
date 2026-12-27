@@ -16,6 +16,7 @@ var progressao: Progressao
 var mapa: Mapa
 var pomar: Pomar
 var covil: Covil
+var redutos: Redutos
 var tocas: Tocas
 var masmorras: Masmorras
 var barcos: Barcos

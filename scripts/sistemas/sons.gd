@@ -23,6 +23,7 @@ const LISTA := {
 	"sapo": [2, -1, 0.10, 40], "coaxa": [2, -1, 0.08, 60], "incha": [1, 2, 0.06, 45], "estala": [1, 1, 0.07, 35],
 	"mola": [1, -3, 0.06, 30],
 	"slime": [2, -1, 0.10, 40], "ploft": [2, -7, 0.12, 22], "borbulha": [2, -2, 0.08, 35], "gosma_aperta": [1, 1, 0.07, 40],
+	"slime_rei": [2, 0, 0.08, 45], "slime_rei_ronca": [1, 0, 0.06, 50], "slime_rei_aperta": [1, 3, 0.05, 60], "slime_rei_urra": [1, 3, 0.04, 90], "slime_rei_cai": [1, 4, 0.05, 80], "trampolim": [1, 0, 0.05, 40],
 	"pegar": [1, -9, 0.10, 20], "colocar": [1, -2, 0.08, 25], "comer": [1, -4, 0.08, 20], "ferido": [1, -4, 0.06, 20],
 	"fabricar": [1, -4, 0.04, 20], "fio": [1, -4, 0.08, 25], "objetivo": [1, -4, 0.0, 20], "raro": [1, -2, 0.0, 30], "dourado": [1, -3, 0.05, 32],
 	"alavanca": [1, 0, 0.05, 35], "arca": [1, -2, 0.03, 30], "trancada": [1, -2, 0.05, 30], "destranca": [1, -1, 0.03, 35], "porta_sobe": [1, 0, 0.04, 40], "porta_grande": [1, 2, 0.0, 70],
@@ -43,7 +44,7 @@ const MATERIAL := {
 	"veio_cobre": "metal", "veio_estanho": "metal", "veio_ferro": "metal", "veio_carvao": "pedra",
 	"tocha": "madeira", "lampiao": "metal", "pote_vagalume": "metal", "pote_borboleta": "metal", "cristal_luz": "metal",
 	"veio_cobre_pobre": "metal", "veio_cobre_rico": "metal", "veio_estanho_pobre": "metal", "veio_estanho_rico": "metal", "veio_ferro_pobre": "metal", "veio_ferro_rico": "metal",
-	"coelho": "bicho", "cervo": "bicho", "javali": "bicho", "lobo": "bicho", "ogro": "bicho", "goblin": "bicho", "aranha": "bicho", "sapo": "bicho", "slime": "bicho", "morcego": "bicho", "golem": "pedra", "rei_da_mina": "bicho", "dragao": "bicho", "aranha_rainha": "bicho",
+	"coelho": "bicho", "cervo": "bicho", "javali": "bicho", "lobo": "bicho", "ogro": "bicho", "goblin": "bicho", "aranha": "bicho", "sapo": "bicho", "slime": "bicho", "slime_rei": "bicho", "trampolim": "madeira", "morcego": "bicho", "golem": "pedra", "rei_da_mina": "bicho", "dragao": "bicho", "aranha_rainha": "bicho",
 }
 const PESADO := 0.78      # o tom do golpe em coisa que aguenta muito; a que cai em dois tem o tom normal
 const MUITO := 12.0       # e quantos golpes é muito

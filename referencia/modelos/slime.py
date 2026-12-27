@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-# O slime (M24): uma gota de gosma numa pele só. Anéis em pé, presos a quatro ossos empilhados, que achatam, esticam e balançam; a cara vai na frente, cada olho no seu osso; e em cima, um dos três enfeites. Escreve assets/modelos/slime.glb: python3 referencia/modelos/slime.py
-import math
+# O slime (M24): uma gota de gosma numa pele só. Anéis em pé, presos a quatro ossos empilhados, que achatam, esticam e balançam; a cara vai na frente, cada olho no seu osso; e em cima, um dos três enfeites. Escreve assets/modelos/slime.glb, ou, com `rei`, o slime_rei.glb: python3 referencia/modelos/slime.py [rei]
+import math, sys
 from math import cos, sin, radians as rad
 import pele
 from pele import ponto, face, mix, grava, OSSOS as O, CORES, ACESOS
 
+REI = "rei" in sys.argv[1:]
 pele.VARIA = .20   # gosma é lisa: os tons quase não variam de uma face pra outra
 CORES.update(fundo="#1f7f9c", gel="#35a9c0", claro="#5fcfd6", topo="#96ece4", luz="#ecfffb", bolha="#8ae6e2", olho="#14283a", brilho="#ffffff", boca="#174a63", lingua="#f08a94", rosa="#f2a2a0", sobr="#1c6480",
     caule="#4f8f34", folha="#86c83e", folha_e="#5fa53a", petala="#fff6e6", miolo="#ffc93f", chapeu="#d9583f", pinta="#fff0d8", pe="#f3e3c4")
 ACESOS.update(fundo=.10, gel=.14, claro=.18, topo=.22, luz=.45, bolha=.24, brilho=.6)   # a luz passa por dentro dele
+if REI: CORES.update(fundo="#4a2f8f", gel="#6b46bd", claro="#9068dc", topo="#b995f2", luz="#f6ecff", bolha="#ac84ec", olho="#1c1230", boca="#2c1a5c", sobr="#3a2378", rosa="#e88bb0",
+    ouro="#f2b632", ouro_c="#ffe07a", ouro_e="#b9791c", rubi="#e2384f", aco="#c3ccd4", aco_e="#8d98a3", cabo="#6b4428", osso="#efe4c8")
 ALTO = [0, .20, .42, .64]
 for k, y in enumerate(ALTO): O["gel_%d" % k] = ("gel_%d" % (k - 1) if k else None, (0, y, 0))
 LADOS = 12
@@ -94,20 +97,40 @@ def haste(osso, alto, r, m, x=0):
     b = [ponto(r * cos(k * math.tau / 5), .69, r * sin(k * math.tau / 5), osso) for k in range(5)]; t = [ponto(x + r * .7 * cos(k * math.tau / 5), .715 + alto, r * .7 * sin(k * math.tau / 5), osso) for k in range(5)]
     for k in range(5): face(m, b[k], b[(k + 1) % 5], t[(k + 1) % 5], t[k])
     face(m, *t)
-for o in ("broto", "flor", "cogumelo"): O[o] = ("gel_3", (0, .700, 0))
-haste("broto", .10, .018, "caule"); folha("broto", 1.25, .25, .075, .16, "folha", "folha_e"); folha("broto", -1.75, .20, .062, .20, "folha", "folha_e")
-haste("flor", .15, .015, "caule"); folha("flor", 2.2, .15, .045, .10, "folha", "folha_e")
-TOMBA = rad(48)   # a flor olha pra frente e pra cima: deitada, de lado ela some
-def petala(r, a, y): u, v = r * sin(a), r * cos(a); return ponto(u, .872 + y * cos(TOMBA) - v * -sin(TOMBA) * -1, .012 + v * cos(TOMBA) + y * sin(TOMBA), "flor")
-for k in range(6):
-    a = k * math.tau / 6; p, q, r, s_ = petala(.035, a - .4, 0), petala(.125, a - .36, .02), petala(.125, a + .36, .02), petala(.035, a + .4, 0); face("petala", p, q, r, s_); face("petala", s_, r, q, p)
-m = [petala(.047, -k * math.tau / 6, .004) for k in range(6)]; t = petala(0, 0, .036)
-for k in range(6): face("miolo", m[k], m[(k + 1) % 6], t); face("miolo", m[(k + 1) % 6], m[k], t)
-haste("cogumelo", .09, .040, "pe")
-volta = [[ponto(r * cos(k * math.tau / 8), .715 + y, r * sin(k * math.tau / 8), "cogumelo") for k in range(8)] for r, y in ((.045, .075), (.135, .070), (.115, .125), (.055, .165))]
-for i, (a, b) in enumerate(zip(volta, volta[1:])):
-    for k in range(8): face("pe" if i == 0 else "pinta" if (i, k) in ((1, 1), (1, 4), (2, 6)) else "chapeu", a[k], a[(k + 1) % 8], b[(k + 1) % 8], b[k])
-face("chapeu", *volta[-1])
+if not REI:
+    for o in ("broto", "flor", "cogumelo"): O[o] = ("gel_3", (0, .700, 0))
+    haste("broto", .10, .018, "caule"); folha("broto", 1.25, .25, .075, .16, "folha", "folha_e"); folha("broto", -1.75, .20, .062, .20, "folha", "folha_e")
+    haste("flor", .15, .015, "caule"); folha("flor", 2.2, .15, .045, .10, "folha", "folha_e")
+    TOMBA = rad(48)   # a flor olha pra frente e pra cima: deitada, de lado ela some
+    def petala(r, a, y): u, v = r * sin(a), r * cos(a); return ponto(u, .872 + y * cos(TOMBA) - v * -sin(TOMBA) * -1, .012 + v * cos(TOMBA) + y * sin(TOMBA), "flor")
+    for k in range(6):
+        a = k * math.tau / 6; p, q, r, s_ = petala(.035, a - .4, 0), petala(.125, a - .36, .02), petala(.125, a + .36, .02), petala(.035, a + .4, 0); face("petala", p, q, r, s_); face("petala", s_, r, q, p)
+    m = [petala(.047, -k * math.tau / 6, .004) for k in range(6)]; t = petala(0, 0, .036)
+    for k in range(6): face("miolo", m[k], m[(k + 1) % 6], t); face("miolo", m[(k + 1) % 6], m[k], t)
+    haste("cogumelo", .09, .040, "pe")
+    volta = [[ponto(r * cos(k * math.tau / 8), .715 + y, r * sin(k * math.tau / 8), "cogumelo") for k in range(8)] for r, y in ((.045, .075), (.135, .070), (.115, .125), (.055, .165))]
+    for i, (a, b) in enumerate(zip(volta, volta[1:])):
+        for k in range(8): face("pe" if i == 0 else "pinta" if (i, k) in ((1, 1), (1, 4), (2, 6)) else "chapeu", a[k], a[(k + 1) % 8], b[(k + 1) % 8], b[k])
+    face("chapeu", *volta[-1])
+else:
+    O["coroa"] = ("gel_3", (0, .655, 0))
+    N = 10; T = rad(9)   # torta pra um lado
+    def c_(r, k, y): x, z = r * cos(k * math.tau / N), r * sin(k * math.tau / N); return ponto(x * cos(T) - y * sin(T), .655 + x * sin(T) + y * cos(T), z, "coroa")
+    fora0, fora1, dentro1, dentro0 = [[c_(r, k, y) for k in range(N)] for r, y in ((.205, -.02), (.222, .075), (.200, .075), (.186, -.02))]
+    aro0, aro1 = [[c_(r, k, y) for k in range(N)] for r, y in ((.214, -.028), (.219, .012))]
+    for k in range(N):
+        q = (k + 1) % N; face("ouro_e", aro0[k], aro0[q], aro1[q], aro1[k]); face("ouro", fora0[k], fora0[q], fora1[q], fora1[k]); face("ouro_e", dentro0[q], dentro0[k], dentro1[k], dentro1[q])
+        if k % 2 == 0:   # cinco pontas, com uma bolinha em cada, e a pedra embaixo
+            p, d = [c_(r, k + .5, .185) for r in (.236, .206)]; face("ouro_c", fora1[k], fora1[q], p); face("ouro_e", dentro1[q], dentro1[k], d); face("ouro", fora1[q], dentro1[q], d, p); face("ouro", dentro1[k], fora1[k], p, d)
+            bola = [c_(.221 + .022 * u, k + .5 + v, .195 + h) for u, v, h in ((1, 0, 0), (0, .16, 0), (-1, 0, 0), (0, -.16, 0))]; cima, baixo = c_(.221, k + .5, .222), c_(.221, k + .5, .170)
+            for i in range(4): face("ouro_c", bola[i], bola[(i + 1) % 4], cima); face("ouro_c", bola[(i + 1) % 4], bola[i], baixo)
+            gema = [c_(.224, k + .5 + v, .028 + h) for v, h in ((-.24, 0), (0, -.026), (.24, 0), (0, .026))]; t = c_(.243, k + .5, .028)
+            for i in range(4): face("rubi", gema[i], gema[(i + 1) % 4], t); face("rubi", gema[(i + 1) % 4], gema[i], t)
+        else: face("ouro", fora1[k], fora1[q], dentro1[q], dentro1[k])
+    # a espada que ele engoliu: entrou nas costas e ficou, com o cabo pra fora
+    def e_(u, v, w): (bx, by, bz), a = na_pele(2.55, .44)[0], rad(52); f = v * cos(a) ; return ponto(bx + u * .8 + f * .55, by + v * sin(a), bz - f * .84 + w - u * .5, "gel_2")
+    def barra(m, u, v0, v1, w): x = [[e_(su * u, v, sw * w) for su, sw in ((1, 1), (-1, 1), (-1, -1), (1, -1))] for v in (v0, v1)]; [face(m, x[0][i], x[0][(i + 1) % 4], x[1][(i + 1) % 4], x[1][i]) for i in range(4)]; face(m, *x[0][::-1]); face(m, *x[1])
+    barra("aco", .030, -.06, .13, .010); barra("ouro_e", .090, .13, .160, .022); barra("cabo", .017, .160, .270, .017); barra("ouro", .028, .270, .305, .028)
 
 if __name__ == "__main__":
-    grava("slime")
+    grava("slime_rei" if REI else "slime")

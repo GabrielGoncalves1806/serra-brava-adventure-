@@ -13,7 +13,8 @@ var _salto := 0.0          # 0 a 1, de um pulo
 
 func _montar_modelo() -> void:
 	super()
-	_modelo.scale = Vector3.ONE * float(dados().get("tamanho", 1.0))
+	if not dados().get("tamanho", 1.0) is Array:  # o rei muda de tamanho sozinho
+		_modelo.scale = Vector3.ONE * float(dados().get("tamanho", 1.0))
 
 func _gosma() -> CorpoDeSlime:
 	return _vivo as CorpoDeSlime
@@ -61,17 +62,21 @@ func _dividir(de: Vector3) -> void:
 	for especie_dele: String in dados().get("vira", {}):
 		var quantos: int = dados()["vira"][especie_dele]
 		for i in quantos:
-			var pra := foge.rotated(Vector3.UP, lerpf(-1.25, 1.25, i / maxf(1.0, quantos - 1.0)))
-			var onde := corpo.position + pra * 0.3
-			var filho := fauna.criar(especie_dele, onde if not corpo.mundo.barra(Vector3i((onde + pra * corpo.largura * 0.5).floor())) else corpo.position) as Slime
-			filho._gosma().enfeite = _gosma().enfeite
-			filho.bando = bando if bando != 0 else -int(get_instance_id() % 100000)
-			filho.casa = casa
-			filho.quintal = quintal
-			filho._empurrao = NASCE_S
-			filho._empurra_de = onde - pra
-			filho._salto = JUNTA + 0.01
-			filho._modelo.rotation.y = atan2(-pra.x, -pra.z)
-			filho.atencao.ultimo = de
-			filho.atencao.enfurecer(false)
-			filho.ataque._folga = RESPIRA + i * 0.5
+			_parir(especie_dele, foge.rotated(Vector3.UP, lerpf(-1.25, 1.25, i / maxf(1.0, quantos - 1.0))), de, 0.3, i)
+
+# Um pequeno que sai dele pra este lado. fora = m do meio dele; vez = qual é, pra não virem todos juntos.
+func _parir(qual: String, pra: Vector3, de: Vector3, fora: float, vez: int) -> void:
+	var onde := corpo.position + pra * fora
+	var filho := fauna.criar(qual, onde if not corpo.mundo.barra(Vector3i((onde + pra * 0.4).floor())) else corpo.position) as Slime
+	if _gosma().enfeite in CorpoDeSlime.ENFEITES:
+		filho._gosma().enfeite = _gosma().enfeite
+	filho.bando = bando if bando != 0 else -int(get_instance_id() % 100000)
+	filho.casa = casa
+	filho.quintal = quintal
+	filho._empurrao = NASCE_S
+	filho._empurra_de = onde - pra
+	filho._salto = JUNTA + 0.01
+	filho._modelo.rotation.y = atan2(-pra.x, -pra.z)
+	filho.atencao.ultimo = de
+	filho.atencao.enfurecer(false)
+	filho.ataque._folga = RESPIRA + vez * 0.5

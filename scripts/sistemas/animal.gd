@@ -115,6 +115,15 @@ const ESPECIES := {
 	"slimezinho": {"de": "slime", "tamanho": .58, "vida": 5.0, "arisco": false, "passeio": 1.0, "corrida": 2.6, "carne": 0, "pele": 0, "sorteia": ["gosma", "gosma", "graveto"], "caixa": Vector3(.65, .55, .65), "corpo": Vector2(.5, .48), "pulo": 0.0,
 		"olho": {"ve": 8.0, "abre": 200.0, "ouve": 4.0, "alto": .3, "tolera": 3.0, "pavio": 1.5, "larga": 9.0, "persegue": 10.0, "cansa": 12.0, "procura": 2.0, "insiste": 0.0, "som": "borbulha"},
 		"golpe": {"dano": 4.0, "de": 2.0, "avisa": .75, "trava": .2, "bate": .3, "descansa": .8, "folga": 1.0, "alcance": 2.1, "largura": .8, "altura": 1.3, "avanca": 1.5, "jeito": "esborracha", "som": "gosma_aperta", "dor": "ploft"}},
+	# mini chefe: ver SlimeRei. pula = [menos, mais] m que o pulão alcança; so_dele = sai na primeira vitória, e `depois` é a chance nas outras
+	"slime_rei": {"chefe": "Slime rei", "nome": "Slime rei", "raros": {"espada_ferro": .08}, "tamanho": [1.75, 3.0], "perde": .2, "so_dele": "trampolim", "depois": .35, "arisco": false, "passeio": 1.1, "corrida": 3.0, "carne": 0, "pele": 0, "solta": {"gosma": 5, "lingote_cobre": 3}, "caixa": Vector3(3.0, 2.3, 3.0), "corpo": Vector2(1.9, 1.9), "pulo": 0.0, "firme": true, "pesado": true,
+		"olho": {"ve": 13.0, "abre": 220.0, "ouve": 5.0, "alto": 1.4, "tolera": 7.5, "pavio": 2.0, "larga": 22.0, "persegue": 26.0, "cansa": 30.0, "procura": 4.0, "insiste": 0.0, "som": "slime_rei_ronca"},
+		"golpes": {
+			"pulao": {"esmaga": true, "dano": 24.0, "de": 9.5, "pula": [2.2, 9.0], "avisa": 1.2, "trava": .38, "bate": .72, "descansa": 1.9, "folga": .35, "raio": 1.9, "longe": 9.0, "altura": 3.0, "vem": .8, "jeito": "pulao", "som": "slime_rei_aperta", "dor": "golpe_bicho"},
+			"empurrao": {"dano": 16.0, "de": 4.4, "avisa": .95, "trava": .25, "bate": .42, "descansa": 1.2, "folga": .4, "alcance": 5.2, "largura": 2.0, "altura": 2.0, "vem": .8, "avanca": 3.4, "jeito": "esborracha", "som": "slime_rei_aperta", "dor": "golpe_bicho"}},
+		"sequencia": ["pulao", "pulao", "empurrao"],
+		"furia": {"abaixo": .45, "avisa": .8, "descansa": .85, "sequencia": ["pulao", "empurrao", "pulao"]},
+		"coleira": 24.0, "cura_s": 22.0},
 	# voa: ver Morcego
 	"morcego": {"raros": {"cristal": .04, "capa_de_morcego": .04}, "arisco": false, "passeio": 2.2, "corrida": 5.2, "carne": 0, "pele": 0, "solta": {"adubo": 1}, "caixa": Vector3(.95, .8, .95), "corpo": Vector2(.6, .55), "pulo": 0.0,
 		"olho": {"ve": 13.0, "abre": 360.0, "ouve": 3.0, "alto": .3, "tolera": 7.0, "pavio": 1.2, "larga": 17.0, "persegue": 26.0, "cansa": 18.0, "procura": 4.0, "insiste": 2.4, "som": "guincha"},
@@ -726,6 +735,7 @@ static func _corpo_de(qual: String) -> CorpoVivo:
 		"cervo": return CorpoDeCervo.new()
 		"coelho": return CorpoDeCoelho.new()
 		"slime": return CorpoDeSlime.new()
+		"slime_rei": return CorpoDoSlimeRei.new()
 	return CorpoDeLobo.new()
 
 func _hora_da_pose() -> bool:

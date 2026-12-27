@@ -581,6 +581,7 @@ Vida da pessoa: 100. Golpes que pegam, com a sequência da espada. Arma ou bicho
 - Fraco de bando (goblin, 15 de vida), aranha (15), slime (15; os dois pequenos, 5 cada) e lobo (15): 6 com o machado primitivo, 3 com a lança, 4 com cobre, 3 com bronze, 2 com ferro. Javali e sapo (17): 7, 4, 5, 3 e 2.
 - Regra pra bicho comum: 3 a 6 golpes da arma da hora, e cada espada nova leva menos que a anterior em todo bicho que já existia. Um sozinho dura 2 a 5 s; um bando de três, 8 a 20 s com a arma da hora.
 - Morcego (9): fraco e em trio, 3 golpes com cobre, 2 com bronze ou lança, 1 com ferro. Golem (280): fora da régua, porque nele a arma é a picareta (35, 30, 27 e 24 golpes, da primitiva à de ferro); espada e flecha tiram 16% do que tirariam.
+- Mini chefe (slime rei, 260, e os filhotes): uns 45 s com cobre.
 - Chefe (ogro, 580): uns 70 s com bronze, 105 com cobre, 47 com ferro.
 - Pancadas que a pessoa aguenta: comum, 10 ou mais (goblin 6 e 9, aranha 7 e 8, sapo 6 e 10, slime 7 e 4, lobo 9, javali 10); chefe, 3 ou mais (20 a 34). Quem avisa mais dói mais. Parada, ela cai em uns 25 s com um lobo, 12 com três, 10 com o ogro.
 - Armadura (`tool` = `armor`, `defende` em `data/itens.json`): couro 0,2; ferro 0,35; ogro 0,5; escama 0,62, que é o teto. Pancadas que se aguenta sem nada, de couro, ferro, ogro e escama: mordida de lobo 12, 14, 18, 23 e 30; porrete de goblin o mesmo; porretada do ogro 3, 4, 5, 6 e 8. Cada uma ganha ao menos uma pancada da anterior em todo golpe.
@@ -681,6 +682,15 @@ Anda aos pulos: só sai do lugar no ar, entre `JUNTA` e `CAI` do pulo (`_salto`,
 O corpo não tem perna: quatro ossos empilhados (`gel_0` a `gel_3`) e a cara, por cima de duas molas. O que perde de altura ganha de largura. Pose escreve em `alvo`: `alt`, `largo`, `pende`, `inclina`, `boca`, `olho`, `bravo`, `olha`, `sobe`.
     func tranco(quanto: float); func levar(de: Vector3, forca: float)   # um empurrão na mola da altura; e o de uma pancada, contada do corpo dele
     var pulo: float; var enfeite: String                                # o pulo de andar; `broto`, `flor` ou `cogumelo` na cabeça
+
+## SlimeRei (`sistemas/slime_rei.gd`, extends Slime), CorpoDoSlimeRei e QuedaDoSlimeRei; `tests/test_slime_rei.gd` segura
+Os números da luta moram na linha `slime_rei` de `ESPECIES`, como os do ogro. `tamanho` é [vencido, inteiro]: a escala, a `caixa()` e a largura dele seguem a vida. `pula` = [menos, mais] m que o golpe alcança: o `longe` segue quem ele mira até a mira travar. `so_dele` sai na primeira vitória, e com a chance `depois` nas outras.
+`Mola` (`sistemas/mola.gd`) é o que o `trampolim` faz: quem está no chão em cima dele sobe a `SOBE` m/s, ou mais, se veio caindo.
+
+## Redutos (`sistemas/redutos.gd`, Node3D, em `Jogo.redutos`); `tests/test_redutos.gd` segura
+O covil dos mini chefes soltos no mundo, um lugar por espécie na ilha de casa, sempre o mesmo na mesma partida. Mini chefe novo = uma linha em `Redutos.QUEM` e o enfeite do lugar em `_enfeitar` (só desenho: nenhum bloco muda).
+    var todos: Dictionary                      # espécie -> Um: lugar, volta_em (Jogo.tempo), visto, bicho (null = longe, ou vencido)
+    func em_casa(especie: String) -> bool; func pra_que_lado(especie: String, p: Vector3) -> String
 
 ## Visitas (`sistemas/visitas.gd`, RefCounted, em `Fauna.visitas`; null em teste sem ilha); `tests/test_visitas.gd` segura
 Quem aparece em volta de quem joga, sem lugar marcado, também em partida antiga. Fica fora do limite da caça e tem sorteio próprio. Bicho novo = uma linha em `Visitas.QUEM` (biomas, distância, de quanto em quanto tempo, quanto guarda de fogueira e de obra) e quantos ao mesmo tempo em cada ilha, em `Ilhas.MORAM`.

@@ -669,5 +669,11 @@
   "pote_vagalume": {
     "n": "Pote de vagalumes",
     "place": 1
+  },
+  "trampolim": {
+    "n": "Trampolim de gosma",
+    "place": 1,
+    "serve": "Posto no chão, joga quem pisa nele quatro blocos pra cima",
+    "raridade": "unico"
   }
 }

@@ -462,6 +462,38 @@ def gosma_aperta(v):
     aperta = desliza(s, [(0, 340), (.35, 170), (.62, 140), (s, 250)], (1, .5, .3, .16), (27, .06)) * np.interp(tempo(s), [0, .05, .6, s], [0, 1, .8, 0])
     return soma(s, (aperta, 0, .8), (graos(.7, 26, 500, 2600, .006), .05, .35), (gota(.12, 200, 560), .70, .8))
 
+def grosso(x, k):
+    """O mesmo som, k vezes mais lento e mais grave."""
+    n = int(len(x) * k); return np.interp(np.arange(n) / k, np.arange(len(x)), x)
+
+def slime_rei(v):
+    """Levou uma: a pancada afunda numa bacia de gosma."""
+    return grosso(slime(v), 1.75)
+
+def slime_rei_ronca(v):
+    return grosso(borbulha(v), 1.9) + .0
+
+def slime_rei_aperta(v):
+    """O aviso: o corpo todo se espreme, com um grave que sobe até prender."""
+    s = 1.2; grave = desliza(s, [(0, 62), (.7, 48), (s, 96)], (1, .6, .3), (18, .05)) * np.interp(tempo(s), [0, .1, 1.0, s], [0, .8, 1, 0])
+    return soma(s, (grosso(gosma_aperta(v), 1.35), 0, .8), (grave, 0, .9))
+
+def slime_rei_urra(v):
+    """'Blooooorgh': bolha enorme subindo pela garganta."""
+    s = 1.15; x = borda(gutural(s, [70, 118, 92, 60], [(300, 110, 1), (640, 180, .7)], .22) * np.interp(tempo(s), [0, .12, .8, s], [0, 1, .8, 0]), .02, .1)
+    for i in range(9): por(x, gota(.13, 95 + 14 * (i % 4), 190 + 40 * (i % 3)), .06 + i * .105, .35)
+    return x
+
+def slime_rei_cai(v):
+    """Toneladas de gosma no chão, e o que respinga."""
+    s = .95; x = soma(s, (desliza(.4, [(0, 120), (.1, 52), (.4, 38)], (1, .4)) * cai(.4, .13), 0, 1), (ruido(.35, 160, 1300) * cai(.35, .07), 0, .8), (ruido(.6, 700, 3200) * cai(.6, .16), .05, .25))
+    for i in range(8): por(x, gota(.07, 260 + 60 * (i % 4), 520 + 90 * (i % 3)), .16 + i * .085, .22 * (1 - i / 10))
+    return x
+
+def trampolim(v):
+    """'Bóoing': mola mole que solta."""
+    s = .6; return borda(desliza(s, [(0, 120), (.08, 260), (.2, 330), (s, 300)], (1, .35, .12), (13, .10)) * cai(s, .18), .004, .08) + soma(s, (ploft(0), 0, .5))
+
 # ---------- o morcego ----------
 def morcego(v):
     """Levou uma: 'quic!'."""
@@ -923,7 +955,7 @@ def passo_areia(v):
     return ruido(s, 500 + 120 * v, 3000) * np.hanning(int(s * TAXA)) ** .7 * cai(s, .07) + .5 * graos(s, 14, 1800, 6500, .004)
 
 
-EFEITOS = {slime: 2, ploft: 2, borbulha: 2, gosma_aperta: 1, range_corda: 3, passo_areia: 3, golem: 2, raspa: 2, ressona: 2, pedra_acorda: 1, morcego: 2, guincha: 2, asas: 2, mola: 1, aranha: 2, chia: 2, farfalha: 2, coaxa: 2, incha: 1, estala: 1, sapo: 2, estica: 1, solta_corda: 2, crava: 2, racha: 2, resvala: 2, segura_madeira: 2, segura_ferro: 2, apara: 1, abre_guarda: 1, goblin: 2, risada: 2, atica: 2, pavor: 1, ogro: 2, resmunga: 2, ergue: 1, gira: 1, dispara: 1, urro: 1, porretada: 1, passo_ogro: 2, ronco: 1,
+EFEITOS = {slime_rei: 2, slime_rei_ronca: 1, slime_rei_aperta: 1, slime_rei_urra: 1, slime_rei_cai: 1, trampolim: 1, slime: 2, ploft: 2, borbulha: 2, gosma_aperta: 1, range_corda: 3, passo_areia: 3, golem: 2, raspa: 2, ressona: 2, pedra_acorda: 1, morcego: 2, guincha: 2, asas: 2, mola: 1, aranha: 2, chia: 2, farfalha: 2, coaxa: 2, incha: 1, estala: 1, sapo: 2, estica: 1, solta_corda: 2, crava: 2, racha: 2, resvala: 2, segura_madeira: 2, segura_ferro: 2, apara: 1, abre_guarda: 1, goblin: 2, risada: 2, atica: 2, pavor: 1, ogro: 2, resmunga: 2, ergue: 1, gira: 1, dispara: 1, urro: 1, porretada: 1, passo_ogro: 2, ronco: 1,
     passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2, golpe_folha: 2, vento: 3, lamina: 2, rolar: 2,
     quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, quebra_folha: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, rosna: 2, ameaca: 2, ronca: 1, bufa: 2, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
     pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1,
