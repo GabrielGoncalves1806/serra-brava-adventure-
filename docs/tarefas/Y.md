@@ -50,3 +50,13 @@ Fazer:
 - Os três são um `Bloquinho`: na mão, no chão, na mochila e no ícone, com o desenho do mundo. A terra vermelha mostra quatro das faixas dela.
 Pronto quando: o teste passa, e os seis ícones parecem da mesma família.
 Não fazer: mexer nos cubos de terra, barro e pedra.
+
+## Y5 Dois prêmios pra quem procura: a ramada do mirante e a gruta do mar
+Ler: CONTRATOS §Ilhas.
+Teste: `tests/test_aldeia.gd`
+Pode mexer: `scripts/mundo/segredos_do_canion.gd`, `scripts/mundo/ilha.gd`, `docs/CONTRATOS.md`
+Fazer:
+- No alto da mesa mais alta, uma ramada de esteio e viga: sombra pra descansar, um banco, uma mesa velha e um baú. É ali que o mapa se abre em volta.
+- No braço de mar, uma boca no paredão que só se vê de dentro do barco. O barco entra. Lá no fundo, no escuro, uma praia pequena com cristal, turquesa e um baú.
+Pronto quando: o teste passa, e em mais de cem ilhas se chega nos dois.
+Não fazer: quest ou marca no mapa pra gruta: é segredo.

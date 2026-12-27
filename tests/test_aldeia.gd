@@ -11,14 +11,14 @@ func _certo(lista: Array) -> bool:
 func _ilha(semente: int) -> Ilha:
 	return Ilha.new(Ilhas.lista(semente).filter(func(i: Dictionary) -> bool: return i["id"] == "canion")[0], semente).levantar()
 
-# Três baús, cada um no seu canto, em cima de chão firme e com ar em volta. No da aldeia se entra a pé, pela porta.
-func test_os_tres_baus() -> bool:
+# Cinco baús, cada um no seu canto, em cima de chão firme e com ar em volta. No da aldeia se entra a pé, pela porta.
+func test_os_cinco_baus() -> bool:
 	var certo := []
 	for semente: int in SEMENTES:
 		var ilha := _ilha(semente)
 		var m := Mundo.new()
 		m.por_terra(ilha.trecho)
-		certo.append(ilha.baus.size() == 3)
+		certo.append(ilha.baus.size() == 5)
 		for b: Dictionary in ilha.baus:
 			var p: Vector3i = b["pos"]
 			var bom: bool = m.bloco(p) == Mundo.Bloco.AR and m.bloco(p + Vector3i.UP) == Mundo.Bloco.AR and m.solido(p + Vector3i.DOWN) and b["giro"] in [0, 1, 2, 3]
@@ -74,7 +74,7 @@ func test_a_turquesa_so_tem_la() -> bool:
 	for semente: int in SEMENTES:
 		var ilha := _ilha(semente)
 		var veios := ilha.objetos.values().filter(func(o: Dictionary) -> bool: return o["tipo"] == "veio_turquesa")
-		certo.append(veios.size() >= 9 and veios.size() <= Canion.TURQUESAS)
+		certo.append(veios.size() >= 9 and veios.size() <= Canion.TURQUESAS + 2)  # mais as duas da gruta do mar
 		if not certo[-1]:
 			print("   semente ", semente, ": ", veios.size(), " veios")
 	certo.append(Gerador.NATUREZA.values().all(func(n: Array) -> bool: return not str(n).contains("turquesa")))
@@ -95,4 +95,32 @@ func test_as_duas_quests() -> bool:
 	Caminhos.de_novo()
 	certo.append(Caminhos.do_ramo("ilhas").has(turquesa))
 	certo.append(not Berco.dizer(canion["como"]).contains("{"))
+	return _certo(certo)
+
+# A gruta do mar: do barco se vê a boca, nela o barco entra, e lá dentro é escuro, com cristal pra clarear. A ramada fica no alto, em cima de quem chega no mirante.
+func test_os_dois_segredos() -> bool:
+	var certo := []
+	for semente: int in SEMENTES:
+		var ilha := _ilha(semente)
+		var m := Mundo.new()
+		m.por_terra(ilha.trecho)
+		var bau: Vector3i = ilha.baus[4]["pos"]
+		var de := ilha.pra_local(SegredosDoCanion.GRUTA_U, Canion.eixo(SegredosDoCanion.GRUTA_U)) + ilha.origem
+		var visto := {de: true}
+		var fila: Array[Vector2i] = [de]
+		var perto := 99.0
+		while not fila.is_empty():
+			var c: Vector2i = fila.pop_back()
+			perto = minf(perto, Vector2(c).distance_to(Vector2(bau.x, bau.z)))
+			for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				if not visto.has(c + d) and Vector2(c + d - de).length() < 30.0 and Barco.cabe(m, Vector2(c + d) + Vector2.ONE * 0.5):
+					visto[c + d] = true
+					fila.append(c + d)
+		var cristais := ilha.objetos.values().filter(func(o: Dictionary) -> bool: return o["tipo"] == "cristal_luz" and Vector3(o["pos"]).distance_to(Vector3(bau)) < 12.0).size()
+		certo.append_array([perto < 8.0, m.altura(bau.x, bau.z) - bau.y > Mundo.ESCURO, cristais >= 2])
+		var alto := Vector3i(ilha.mirante.floor())
+		certo.append_array([m.bloco(alto) == Mundo.Bloco.AR, m.bloco(alto + Vector3i(2, 0, 2)) == Formas.PILAR, m.bloco(alto + Vector3i(0, SegredosDoCanion.ESTEIO, 0)) == Formas.VIGA + 1, Vector3(ilha.baus[3]["pos"]).distance_to(ilha.mirante) < 4.0])
+		if certo.slice(-7).has(false):
+			print("   semente ", semente, ": o barco chega a ", perto, " m do baú, ", cristais, " cristais; ", certo.slice(-7))
+		m.free()
 	return _certo(certo)
