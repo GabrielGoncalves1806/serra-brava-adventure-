@@ -1900,3 +1900,15 @@ Fazer:
 - O dragão sai sem ela, e o importador não gera versão de longe, malha de sombra nem tangente, que ninguém usa.
 Pronto quando: os testes passam, a foto dele no modo do celular sai igual, e o modelo importado fica abaixo de 170 KB.
 Não fazer: mudar um ponto sequer do corpo dele.
+
+## L143 A serra de cima não se desenha pra quem está no fundo da geleira
+Medido na Leve: a geleira em si pesa menos de 15 mil triângulos, e a pior vista dela dava 202 mil. O resto é a serra lá em cima, com rocha no meio. A W43 já resolveu isso na árvore oca.
+Ler: CONTRATOS §SalasVivas, §Alvenaria, Masmorras.
+Teste: `tests/test_entrada_da_geleira.gd`
+Pode mexer: `scripts/sistemas/masmorras.gd`, `scripts/nucleo/principal.gd`, `docs/CONTRATOS.md`
+Fazer:
+- `Masmorras.no_fundo()` vale também pra geleira: com todo mundo nas salas de baixo, árvore, pedra, mato e horizonte não se desenham, nem a neve que cai lá fora. Na entrada e na rua, sim.
+- O chão de cima fica sempre: o teto das salas é do mesmo desenho, e é ele que não deixa o sol entrar.
+- Depois da vitória, com um buraco na casca, volta tudo.
+Pronto quando: o teste passa, a foto de cada sala é a mesma de antes, e a pior vista cai.
+Não fazer: mexer na mina, na forma das salas ou no desenho de coisa nenhuma.

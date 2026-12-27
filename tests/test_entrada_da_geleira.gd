@@ -30,6 +30,31 @@ func test_nasce_na_neve() -> bool:
 			return false
 	return true
 
+# De dentro dela não se vê a serra, e a serra não se desenha (tarefa L143): a mesma prova da árvore oca, sala por sala, porta por porta, e com buraco na casca. A neve que cai lá fora vai junto.
+func test_do_fundo_nao_se_desenha_a_serra() -> bool:
+	Jogo.semente = 12345
+	Jogo.tempo = 60.0
+	Berco.ligado = false
+	var p := Principal.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(p)
+	Jogo.fauna.set_physics_process(false)
+	Jogo.masmorras.tentou["mina"] = Berco.TENTA
+	Berco.ligado = true
+	Jogo.arquipelago.garantir("grande")
+	Berco.ligado = false
+	var dela := Jogo.masmorras.lista.filter(func(m: Masmorra) -> bool: return m.planta.id == QUAL)
+	var certo := [dela.size() == 1]
+	if dela.size() == 1:
+		var d: Masmorra = dela[0]
+		certo.append(load("res://tests/test_arvore_no_jogo.gd").new()._do_fundo_nao_se_ve_a_mata(p, d))
+		for k: int in [Planta.CENTRO, Planta.ENTRADA]:
+			p.jogador._pular_pra(d.meio_da_sala(k))
+			p._process(0.0)
+			certo.append(p._clima.visible == (k == Planta.ENTRADA))
+	p.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Salvar.caminho))
+	return _deu(certo)
+
 # Virada pra todo lado: a boca está lá, não tapa a escada, e ninguém a quebra.
 func test_a_boca_deixa_entrar() -> bool:
 	for giro in 4:
