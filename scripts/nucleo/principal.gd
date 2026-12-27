@@ -245,12 +245,12 @@ func _luz() -> void:
 	no.environment = _ambiente
 	add_child(no)
 
-# Lá no fundo da árvore, a mata, o mato e o horizonte não se veem: ver Masmorras.no_fundo.
+# Lá no fundo da árvore e da geleira, a mata, o mato, o horizonte e a neve que cai não se veem: ver Masmorras.no_fundo.
 func _esconder_a_mata() -> void:
 	var fundo := Jogo.masmorras.no_fundo()
 	if fundo != _no_fundo:
 		_no_fundo = fundo
-		for no: Node3D in [objetos, relva, ao_longe]:
+		for no: Node3D in [objetos, relva, ao_longe, _clima]:
 			no.visible = not fundo
 
 func _process(_dt: float) -> void:
