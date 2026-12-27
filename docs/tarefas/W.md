@@ -428,3 +428,16 @@ Fazer:
 - O fio que sobe do poço da chave mestra pro salão: o atalho.
 Pronto quando: os testes passam, com o robô jogando a árvore inteira até a porta grande, e nas fotos nada parece caixote.
 Não fazer: a Aranha-rainha, os prêmios, a quest. A dungeon continua fora do jogo.
+
+## W36 O corpo da Aranha-rainha
+O dono pediu modelo mais orgânico e animação mais complexa, e o dragão é a régua. Aqui só o corpo e o movimento: a luta é a W37.
+Ler: CONTRATOS §Esqueleto, §Dragao, §Aranha.
+Teste: `tests/test_corpo_de_rainha.gd`
+Pode mexer: `referencia/modelos/pele_de_tubos.py`, `referencia/modelos/aranha_rainha.py`, `assets/modelos/aranha_rainha.glb`, `assets/modelos/aranha_rainha.glb.import`, `scripts/sistemas/pose_de_rainha.gd`, `scripts/sistemas/corpo_de_rainha.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Uma pele só, dobrada no nosso shader. Mãe das outras: roxa, de meia laranja, com coroa e gola de pelo claro, e uma marca laranja na barriga que só se vê com ela de costas.
+- Oito pernas de três gomos. Cada pé fica onde pisou, no chão ou no fio, e sai em onda, nunca com o vizinho no ar.
+- Pendurada, a barriga vai pros fios: de baixo só se vê o casco. Ela cai de costas, se debate, fecha as pernas, embala e se vira.
+- Barriga que respira e balança, olhos que acompanham, presas e palpos que mexem, o corpo que se recolhe antes do bote.
+Pronto quando: os testes passam, e no vídeo do ninho ela anda, pendura e cai sem pé escorregando nem perna no chão.
+Não fazer: a luta, a teia, o prêmio.
