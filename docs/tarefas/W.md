@@ -501,3 +501,13 @@ Fazer:
 - `Mundo.mar_aberto(p)` só vale se de p até a tona for tudo água.
 Pronto quando: os testes passam, nas 240 ilhas se entra a pé sem degrau no vão, e o robô joga a visita na ilha 12345, que tem raiz embaixo do mar.
 Não fazer: mexer no lugar em que ela nasce, nem no mar de verdade.
+
+## W42 A árvore de cima some pra quem está no fundo
+Medido na Leve: no salão das raízes, a sala mais pesada, a árvore lá de cima custava 50 dos 287 mil triângulos do quadro, com 24 m de rocha no meio.
+Ler: CONTRATOS §SalasVivas, §Raizame.
+Teste: `tests/test_arvore_viva.gd`
+Pode mexer: `scripts/sistemas/salas_vivas.gd`, `scripts/sistemas/entrada_da_arvore.gd`
+Fazer:
+- Com todo mundo nas salas de baixo, a `EntradaDaArvore` não se desenha. No tronco, no caminho entre as salas e lá fora, sim.
+Pronto quando: o teste passa, e a conta de triângulos do salão cai.
+Não fazer: mudar o desenho da árvore.

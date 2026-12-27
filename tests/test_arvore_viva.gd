@@ -96,3 +96,27 @@ func test_o_robo_joga_com_os_bandos_novos() -> bool:
 		if not _deu(certo, "semente %d: %s" % [semente, parou]):
 			return false
 	return true
+
+# A árvore de cima é o que mais pesa nela, e das salas de baixo não se vê (tarefa W42): só se desenha pra quem está lá fora, no tronco ou no caminho entre as salas.
+func test_a_arvore_de_cima_some_pra_quem_esta_no_fundo() -> bool:
+	var d := t.montar(3, 0, {}, "arvore_oca")
+	var e: EntradaDaArvore = d.vivas.moveis.filter(func(m: MovelDeMasmorra) -> bool: return m is EntradaDaArvore)[0]
+	var certo := [e.visible]   # quem acabou de descer está no tronco
+	for k in d.planta.salas.size():
+		t.j._pular_pra(d.meio_da_sala(k))
+		d.vivas.olhar()
+		certo.append(e.visible == (k == Planta.ENTRADA))
+	t.j._pular_pra(Trilha.meio(d.porta_de_fora()))
+	d.vivas.olhar()
+	certo.append(e.visible)
+	# dois jogando: basta um lá fora
+	var outro := Jogador.new()
+	outro.montar(t.mundo)
+	Jogo.pessoas.append(outro)
+	outro._pular_pra(d.meio_da_sala(Planta.CENTRO))
+	d.vivas.olhar()
+	certo.append(e.visible)
+	Jogo.pessoas.erase(outro)
+	outro.free()
+	t.limpar()
+	return _deu(certo)
