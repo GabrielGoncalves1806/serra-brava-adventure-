@@ -13,7 +13,7 @@ const SOME_A := 78.0
 const NASCE_DE := 22.0        # nunca mais perto que isto de quem olha
 const AO_ABRIR := 14.0        # a não ser que a partida tenha sido aberta ali do lado
 const EM_CIMA := 7.0
-const LONGE_DE_LUGAR := 18.0  # m de boca de caverna, de ruína, de dungeon e do covil
+const LONGE_DE_LUGAR := 18.0  # m de boca de caverna, de ruína, de dungeon, do covil e do meio de uma ravina
 const OLHA_A_CADA := 0.5
 const PASSO := 3
 const OLHA_DE_PERTO := 40
@@ -120,6 +120,9 @@ func _candidatos(como: Dictionary) -> Array[Vector2i]:
 			evita.append(Vector2(m.porta_de_fora().x, m.porta_de_fora().z))
 	if Jogo.covil != null and Jogo.covil.lugar != Vector3.INF:
 		evita.append(Vector2(Jogo.covil.lugar.x, Jogo.covil.lugar.z))
+	for r: Ravina in Jogo.ravinas.lista if Jogo.ravinas != null else []:
+		for u in range(-int(r.metade()), int(r.metade()) + 1, 8):
+			evita.append(Vector2(r.coluna(u, 0.0)))
 	var ate: int = int(como["meio"][1])
 	var notas := {}
 	for x in range(Mundo.MEIO - ate, Mundo.MEIO + ate + 1, PASSO):
