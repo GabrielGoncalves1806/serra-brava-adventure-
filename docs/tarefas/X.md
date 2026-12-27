@@ -55,3 +55,16 @@ Fazer:
 - O figo-da-índia, que é comida, passa a dar pra comer.
 Pronto quando: os testes passam, e um robô cozinha e come nos quatro jeitos.
 Não fazer: nada que esquente (só fogo e casaco), que faça minerar mais rápido ou bater mais forte; panela como móvel.
+
+## X5 Troféu: o bicho dourado, o chefe e o peixe raro na parede de casa
+Pedido do dono, em 27/12/2026. A vitória grande vira enfeite.
+Ler: CONTRATOS §Trofeus, §Construcao, §Esqueleto, §Raros.
+Teste: `tests/test_trofeus.gd`
+Pode mexer: `scripts/sistemas/trofeus.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/construcao.gd`, `scripts/sistemas/raros.gd`, `scripts/sistemas/progressao.gd`, `scripts/mundo/obras.gd`, `scripts/mundo/modelos.gd`, `scripts/ui/caderno_de_trofeus.gd`, `scripts/ui/mochila.gd`, `scripts/ui/dicas.gd`, `data/itens.json`, `data/objetivos.json`, `assets/icones/`, `tests/test_caminhos.gd`, `docs/CONTRATOS.md`
+Fazer:
+- A cabeça é a do próprio bicho, tirada do modelo dele, numa tábua: a do chefe na cor dele, a do bicho dourado em ouro. O peixe raro se pendura como é.
+- O dourado sempre deixa o seu. O chefe deixa na primeira vitória, também pra quem já o tinha vencido antes, e uma em quatro nas outras.
+- Vai só em parede, em bloco ou na casa de peças, olhando pra fora. A parede caiu, ele cai junto. Pegar de volta é como a tocha.
+- No Diário, todos, em sombra até ganhar. Uma quest na aba da casa, e uma dica com um na mão.
+Pronto quando: o teste passa, e um robô pendura e pega de volta nos quatro jeitos.
+Não fazer: troféu que dá bônus, receita de troféu, troféu de bicho comum.
