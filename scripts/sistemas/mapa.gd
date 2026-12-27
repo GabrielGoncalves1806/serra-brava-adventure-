@@ -89,6 +89,10 @@ func _process(_dt: float) -> void:
 	if not _fila.is_empty():
 		_pintar(PARADO_US if Jogo.pausado else POR_QUADRO_US)
 
+# O que já se viu está todo pintado?
+func montado() -> bool:
+	return _fila.is_empty()
+
 func terminar() -> void:
 	_olhar()
 	_pintar(INF)

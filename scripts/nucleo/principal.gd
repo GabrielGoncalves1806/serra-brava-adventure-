@@ -205,8 +205,9 @@ func _ready() -> void:
 	Jogo.arquipelago.aberta = true
 	await _parte("chao", 0.85, 0.9)
 	visao.terminar_perto()  # a partida pode ter sido salva longe do começo
-	await _parte("chao", 0.88, 0.9)
 	objetos.terminar_perto()
+	if _aos_poucos:
+		await encher_em_volta()
 	if _aos_poucos:
 		await _abrir_a_cortina()
 	elif Aquecimento.precisa():
@@ -247,9 +248,21 @@ func _fora(conta: Callable) -> Variant:
 	_conta_dela = -1
 	return deu[0]
 
+# Chão, árvore, mato, enfeite de caverna e mapa até onde a vista alcança: sem isto o morro da frente brotava com a pessoa já jogando.
+func encher_em_volta() -> void:
+	var quem: Array[Node] = [visao, objetos, relva, Jogo.mapa]
+	quem.append_array(get_children().filter(func(n: Node) -> bool: return n is Grutas))
+	for no in quem:
+		no._process(0.0)
+	while not quem.all(func(no: Node) -> bool: return no.montado()):
+		for no in quem:
+			no._process(0.0)
+		await _parte("chao", 0.85, 0.9)
+
 # Está tudo de pé. No OpenGL o motor prepara cada desenho na primeira vez que ele aparece, e o quadro espera: então, ainda atrás da tela, o mundo aparece por partes, e depois os efeitos, um por quadro. Aí começa tudo junto.
 func _abrir_a_cortina() -> void:
 	jogador.camera_rig.seguir(jogador.corpo.position + Jogador.OLHOS, 1.0)
+	_clima.passar(0.0)  # a primeira vez já põe o ar do lugar
 	_process(0.0)
 	Carregando.atual.parte("efeitos", 0.9 * _cabe, 1.0)
 	if Aquecimento.precisa():

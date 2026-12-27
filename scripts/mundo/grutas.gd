@@ -63,6 +63,10 @@ static func achar(c: Cavernas, semente: int, ocupadas: Dictionary, de: Vector2i)
 		_no_teto(onde, p, c, semente, de)
 	return onde
 
+# Já estão no lugar os enfeites das cavernas em volta?
+func montado() -> bool:
+	return _enchendo == PertoPrimeiro.NENHUM and _fila.nada_a_menos_de(VE_ATE + Mundo.CHUNK)
+
 func _process(_dt: float) -> void:
 	if _enchendo == PertoPrimeiro.NENHUM:
 		_comecar(_fila.proximo(VE_ATE + Mundo.CHUNK))

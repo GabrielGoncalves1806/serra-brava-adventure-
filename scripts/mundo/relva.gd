@@ -83,11 +83,18 @@ func _ao_molhar(p: Vector3i) -> void:
 		_alagados.erase(p)
 	_fila.pedir(Mundo.pedaco(p.x, p.z))
 
+# Já nasceu todo o mato que dá pra ver daqui?
+func montado() -> bool:
+	return _plantando == PertoPrimeiro.NENHUM and _sujos.is_empty() and _fila.nada_a_menos_de(_longe())
+
+func _longe() -> float:
+	return _ate + SOBRA + LADO  # mais longe que isto não se vê
+
 func _process(_dt: float) -> void:
 	for c: Vector2i in _sujos:
 		_refazer(c)
 	_sujos.clear()
-	var longe := _ate + SOBRA + LADO  # mais longe que isto não se vê
+	var longe := _longe()
 	if _plantando == PertoPrimeiro.NENHUM:
 		_plantando = _fila.proximo(longe)
 		_ate_x = 0
