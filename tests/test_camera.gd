@@ -237,3 +237,65 @@ func test_partida_gravada_na_visao_de_cima_abre_em_terceira() -> bool:
 	if certo.has(false):
 		push_error("%s" % [certo])
 	return not certo.has(false)
+
+# ---------- o boneco não tapa a tela (tarefa W48) ----------
+
+const PE := Vector3(128.5, 51, 127.5)
+
+func _malhas(j: Jogador) -> Array:
+	return j.boneco.find_children("*", "GeometryInstance3D", true, false)
+
+# Todas as peças do boneco só fazem sombra? E nenhuma?
+func _todas(j: Jogador, so_sombra: bool) -> bool:
+	return _malhas(j).all(func(g: GeometryInstance3D) -> bool: return (g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY) == so_sombra)
+
+func _a(j: Jogador, distancia: float) -> void:
+	j.camera_rig.distancia = distancia
+	await _quadros(90)   # perto ela chega na hora; pra longe, volta com calma
+
+func test_com_a_lente_colada_o_boneco_vira_so_sombra() -> bool:
+	var p := await _abrir(false)
+	var j := p.jogador
+	Jogo.fauna.set_physics_process(false)
+	for x in range(118, 140):
+		for z in range(112, 144):
+			for y in range(50, 58):
+				Jogo.mundo.definir_bloco(Vector3i(x, y, z), Mundo.Bloco.TERRA if y == 50 else Mundo.Bloco.AR)
+	j.inventario.slots[0] = {"id": &"espada_ferro", "n": 1}
+	j.inventario.slots[1] = {"id": &"machado3", "n": 1}
+	j.inventario.slots[Inventario.CINTURA] = {"id": &"lampiao", "n": 1}
+	j.inventario.slots[Inventario.ARMADURA] = {"id": &"armadura_ferro", "n": 1}
+	j.selecionar(0)
+	Eventos.inventario_mudou.emit()
+	j._pular_pra(PE)
+	j.camera_rig.usar(CameraRig.Modo.TERCEIRA)
+	j.camera_rig._yaw = 0.0
+	j.camera_rig._pitch = 0.0
+	var certo := []
+	await _a(j, 5.0)
+	var antes := _malhas(j).map(func(g: GeometryInstance3D) -> int: return g.cast_shadow)
+	certo.append(j.boneco.visible and _todas(j, false))
+	await _a(j, 0.7)
+	certo.append(j.boneco.visible and _todas(j, true))   # visível pra luz, e não pra lente
+	j.selecionar(1)   # o que ele pega agora também não tapa
+	Eventos.inventario_mudou.emit()
+	await _quadros(4)
+	certo.append(_todas(j, true))
+	await _a(j, 1.6)   # na folga: fica como estava
+	certo.append(_todas(j, true))
+	await _a(j, 5.0)
+	certo.append(_todas(j, false))
+	await _a(j, 1.6)
+	certo.append(_todas(j, false))
+	j.selecionar(0)
+	Eventos.inventario_mudou.emit()
+	await _a(j, 5.0)
+	certo.append(_malhas(j).map(func(g: GeometryInstance3D) -> int: return g.cast_shadow) == antes)  # cada peça volta ao que era
+	await _a(j, 0.7)
+	j.camera_rig.usar(CameraRig.Modo.PRIMEIRA)
+	await _quadros(4)
+	certo.append(not j.boneco.visible and _todas(j, false))   # na 1ª nada muda
+	_fechar(p)
+	if certo.has(false):
+		push_error("%s" % [certo])
+	return not certo.has(false)

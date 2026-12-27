@@ -569,3 +569,14 @@ Fazer:
 - Sai o corte: `VisaoMundo.cortar`, `Mundo.corte`, `Mira.teto` e `Mira.inteiro`, `Masmorra.corte_em`, e as constantes que só eles usavam.
 Pronto quando: os testes passam, e a mira e a flecha batem nos mesmos lugares que antes, em casa, na mina, na árvore e na geleira.
 Não fazer: mudar o que a mira acerta, a câmera ou o desenho do chão.
+
+## W48 O boneco não tapa a tela
+Em 3ª pessoa, com a câmera encostada numa parede, a cabeça e as costas do boneco viravam um bloco enorme e escuro na frente de tudo.
+Ler: CONTRATOS §CameraRig.
+Teste: `tests/test_camera.gd`
+Pode mexer: `scripts/jogador/jogador.gd`, `scripts/jogador/boneco.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Com a lente perto demais do corpo, o boneco some da câmera e a sombra fica. Arma, escudo, elmo, mochila e lampião somem junto; a luz do lampião continua.
+- Volta sem piscar: a distância de voltar é maior que a de sumir.
+Pronto quando: o teste passa, e na borda do ninho da rainha e do ninho do dragão nenhum olhar tem o boneco tapando um quarto da tela.
+Não fazer: mudar o recuo, a 1ª pessoa, o retrato da mochila nem o desenho do boneco.
