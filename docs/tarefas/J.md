@@ -162,3 +162,12 @@ Teste: `tests/test_beira_da_agua.gd`, `tests/test_mata.gd`, `tests/test_cobertur
 Pode mexer: `scripts/mundo/agua.gdshader`, `scripts/mundo/agua_leve.gdshader`, `scripts/mundo/modelo_furado.gdshader`, `scripts/mundo/modelo_furado_leve.gdshader`, `scripts/mundo/objetos.gd`, `scripts/mundo/chao.gdshader`, `scripts/mundo/chao_leve.gdshader`, `scripts/mundo/folhagem.gd`, `scripts/nucleo/ceu.gdshader`, `scripts/nucleo/principal.gd`, `scripts/mundo/malha.gd`, `scripts/mundo/objeto_mundo.gd`, `scripts/mundo/mapa_da_luz.gd`, `scripts/nucleo/pintura.gd`, `docs/CONTRATOS.md`
 Fazer: no rio e no poço, água lisa com um fio de espuma; um furo só, pequeno e de beira macia, e a copa em que a câmera entrou sai inteira; a lateral da neve pega a luz quase como o topo; a barriga da copa um tom mais clara; em volta do sol, um brilho redondo que some aos poucos (o sol continua quadrado, que é o jeito do jogo).
 Pronto quando: os testes passam, e as mesmas fotos da visita saem limpas, no PC e no celular.
+
+## J19 As dungeons da Terra Grande ficam de pé aos poucos
+Medido no celular: a ilha chegando dava um quadro de 629 ms, contra 74 antes de haver dungeon lá. Metade era a conta do tronco da árvore oca; o resto, os móveis das duas dungeons no mesmo quadro.
+Ler: CONTRATOS §Alvenaria, §SalasVivas.
+Teste: `tests/test_dungeon_aos_poucos.gd`
+Pode mexer: `scripts/sistemas/masmorras.gd`, `scripts/sistemas/masmorra.gd`, `scripts/sistemas/salas_vivas.gd`, `scripts/sistemas/recheio.gd`, `scripts/sistemas/recheio_da_mata.gd`, `scripts/sistemas/recheio_da_geleira.gd`, `scripts/sistemas/berco.gd`, `scripts/mundo/copa.gd`, `scripts/mundo/arquipelago.gd`, `docs/CONTRATOS.md`
+Fazer: a conta do tronco sai junto com a ilha, fora da linha principal; e o que tem dentro de cada dungeon entra peça por peça, uns poucos ms por quadro. `Arquipelago.garantir` continua sendo na hora: quem chama encontra as dungeons daquela ilha inteiras.
+Pronto quando: os testes passam, e nenhum quadro da ilha chegando passa de 25 ms no Mac, com janela, no OpenGL.
+Não fazer: mudar o que tem na dungeon, o lugar dela ou o save; mandar malha pra placa fora da linha principal.
