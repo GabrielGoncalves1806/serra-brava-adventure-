@@ -123,7 +123,7 @@ A caixa de mira em volta da árvore inteira passa da tela: de perto, são só ri
 Teste: `tests/test_contorno.gd`
 Pode mexer: `scripts/jogador/contorno.gd`
 Fazer:
-- Coisa da natureza mais alta que a pessoa ganha uma caixa de um bloco de altura, na altura da mira, sem sair do tamanho dela.
+- Coisa da natureza mais alta que a pessoa ganha uma cinta de meio bloco de altura, na altura da mira, sem sair do tamanho dela. Com a lente encostada, nada.
 - Bloco, coisa baixa, construção, bicho e chefe continuam iguais.
 Pronto quando: o teste passa, e na foto de perto se vê uma cinta fechada no tronco.
 
