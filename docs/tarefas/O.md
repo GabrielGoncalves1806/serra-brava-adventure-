@@ -189,3 +189,12 @@ Fazer:
 - Em `PERTO`, andando de uma pra outra, a sombra de uma some enquanto a da outra aparece, e a dona só troca com 1,5 m de folga. Conta do corpo de quem joga: girar a câmera não troca.
 Pronto quando: os testes passam, e no filme andando entre duas tochas a sombra não pula.
 Não fazer: a tela de opções, a sombra do sol.
+
+## O17 O corte reto na água em volta do barco
+Visto na visita à partida do dono, na boca da gruta do cânion, no PC: de barco, a cor da água muda numa linha reta dos dois lados. A água rasa é transparente, e o lado submerso da areia aparecia por ela, de raspão, até acabar na quina do bloco. No celular a água é opaca, e não tem isso.
+Teste: `tests/test_agua_de_raspao.gd`, `tests/test_beira_da_agua.gd`
+Pode mexer: `scripts/mundo/agua.gdshader`, `tests/test_agua_de_raspao.gd.uid`
+Fazer: de raspão a água não deixa ver o que tem embaixo, como a de verdade; olhando pra baixo, o fundo do raso aparece como antes.
+Pronto quando: os testes passam, e na mesma foto da boca da gruta o corte some, com praia, rio e pântano sem mudança.
+Não fazer: mexer na água do celular, ou ler a profundidade da tela.
+Olhado junto, e não é defeito: os pontinhos claros na quina da margem do cânion são o sol passando rente à sombra do paredão, uns 4 segundos por dia.
