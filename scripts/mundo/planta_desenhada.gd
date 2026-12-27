@@ -51,11 +51,13 @@ static func contar_baus(p: Planta) -> void:
 			s.bau = baus
 			baus += 1
 
-# O bando sorteado do galho dela, em quem tranca e não disse o seu.
+# O bando sorteado da peça dela (`bandos`) ou, sem isso, do galho dela, em quem tranca e não disse o seu.
 static func povoar(s: Planta.Sala, receita: Dictionary, sorte: RandomNumberGenerator) -> void:
 	if s.tipo != "luta" or not s.inimigos.is_empty():
 		return
-	var opcoes: Array = receita["inimigos"][mini(s.galho, receita["inimigos"].size() - 1)]
+	var desenho := Dados.salas().find_custom(func(d: Dictionary) -> bool: return d["nome"] == s.desenho)
+	var da_peca: Array = receita.get("bandos", {}).get(Dados.salas()[desenho].get("peca", ""), []) if desenho >= 0 else []
+	var opcoes: Array = da_peca if not da_peca.is_empty() else receita["inimigos"][mini(s.galho, receita["inimigos"].size() - 1)]
 	var bando: Dictionary = opcoes[sorte.randi() % opcoes.size()]
 	for especie: String in bando:
 		s.inimigos[especie] = int(bando[especie])

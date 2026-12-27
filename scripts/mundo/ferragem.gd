@@ -53,6 +53,37 @@ static func _de_chave() -> ArrayMesh:
 	_c(m, 0, 1.3, 0, 0.08, 0.2, 0.48, BREU)
 	return m.malha()
 
+# A que pede mais de uma chave: tábua de raiz, cintas, e um cadeado por chave, em pé um do lado do outro.
+static func de_fechos(quantos: int) -> ArrayMesh:
+	return _guardada("fechos %d" % quantos, func() -> ArrayMesh:
+		var m := Molde.new()
+		for k in 5:
+			_c(m, -1.2 + k * 0.6, 1.5, 0, 0.58, 3.0, 0.26 if k % 2 == 0 else 0.22, MADEIRA[(k + 1) % 3])
+		for y: float in [0.45, 2.55]:
+			_c(m, 0, y, 0, 3.0, 0.26, 0.34, FERRO)
+			for k in 6:
+				_c(m, -1.25 + k * 0.5, y, 0, 0.1, 0.1, 0.4, FERRO_CLARO)
+		_c(m, 0, 1.45, 0, 2.7, 0.86, 0.32, FERRO)
+		for k in quantos:
+			var x := onde_o_fecho(k, quantos).x
+			_c(m, x, 1.38, 0, 0.56, 0.52, 0.42, OURO)
+			for lado: float in [-0.17, 0.17]:
+				_c(m, x + lado, 1.73, 0, 0.08, 0.28, 0.28, FERRO_CLARO)
+			_c(m, x, 1.85, 0, 0.42, 0.08, 0.28, FERRO_CLARO)
+			_c(m, x, 1.36, 0, 0.13, 0.24, 0.44, BREU)
+		return m.malha())
+
+static func onde_o_fecho(k: int, quantos: int) -> Vector3:
+	return Vector3((k - (quantos - 1) / 2.0) * 0.86, 1.38, 0)
+
+# O fecho cuja chave a pessoa já tem.
+static func fecho_aceso() -> ArrayMesh:
+	return _guardada("fecho aceso", func() -> ArrayMesh:
+		var aceso := Molde.new()
+		_c(aceso, 0, 0, 0, 0.6, 0.56, 0.45, "#a8661c")
+		_c(aceso, 0, 0, 0, 0.4, 0.36, 0.5, "#ffb84d")
+		return _com_brilho(Molde.new(), aceso))
+
 # Duas folhas de pedra escura, moldura de ouro e um olho fechado de pedra vermelha no meio, com o buraco da chave.
 static func _grande() -> ArrayMesh:
 	var m := Molde.new()

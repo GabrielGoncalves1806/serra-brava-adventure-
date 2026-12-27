@@ -9,6 +9,7 @@ const DESCE := 9.0
 var vao: Planta.Vao
 var presa := false        # a grade desceu
 var _folha: MeshInstance3D  # null = vão aberto
+var _fechos: Array[MeshInstance3D] = []   # um por chave que ela pede, se pede mais de uma
 var _grade: MeshInstance3D  # null = nenhuma das duas salas tranca
 var _tam := Vector2i.ZERO # metade da largura, e a altura
 var _no_x := false        # o vão atravessa no x
@@ -24,7 +25,14 @@ func por(da: Masmorra, qual: int, com_grade: bool) -> void:
 	solido = true
 	var frente := atan2(de_lado.x, de_lado.z)
 	if vao.liga != Planta.Liga.ABERTA:
-		_folha = _parte(Ferragem.porta(vao.liga), frente, 0.0 if not aberta() else float(_tam.y))
+		_folha = _parte(Ferragem.porta(vao.liga) if vao.custa < 2 else Ferragem.de_fechos(vao.custa), frente, 0.0 if not aberta() else float(_tam.y))
+		for k in vao.custa if vao.custa > 1 else 0:
+			var f := MeshInstance3D.new()
+			f.mesh = Ferragem.fecho_aceso()
+			f.position = Ferragem.onde_o_fecho(k, vao.custa)
+			f.visible = false
+			_folha.add_child(f)
+			_fechos.append(f)
 	if com_grade:
 		_grade = _parte(Ferragem.grade(_tam), frente, float(_tam.y))
 		_grade.position += Vector3(de_lado) * (0.0 if _folha == null else 0.42)
@@ -61,6 +69,10 @@ func caixa() -> AABB:
 		return AABB(position + Vector3.UP * 60.0, Vector3.ZERO)
 	var t := Vector3(_tam.x * 2 + 1, _tam.y, 0.4) if _no_x else Vector3(0.4, _tam.y, _tam.x * 2 + 1)
 	return AABB(position - Vector3(t.x / 2.0, 0, t.z / 2.0), t)
+
+# Quantos fechos já têm a chave na mão de alguém.
+func fechos_acesos() -> int:
+	return vao.custa if aberta() else mini(masmorra.estado.chaves(), vao.custa)
 
 # De que sala se está olhando pra ela.
 func _do_lado(p: Vector3) -> int:
@@ -119,6 +131,8 @@ func _process(dt: float) -> void:
 	if _folha != null:
 		_folha.position.y = move_toward(_folha.position.y, float(_tam.y) if aberta() else 0.0, dt * SOBE)
 		_folha.visible = _folha.position.y < _tam.y - 0.01
+		for k in _fechos.size():
+			_fechos[k].visible = k < fechos_acesos()
 	if _grade != null:
 		_grade.position.y = move_toward(_grade.position.y, 0.0 if presa else float(_tam.y), dt * (DESCE if presa else SOBE))
 		_grade.visible = _grade.position.y < _tam.y - 0.01

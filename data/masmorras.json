@@ -65,14 +65,22 @@
       ]
     },
     "inimigos": [[{"aranha": 2}, {"aranha": 3}], [{"aranha": 3}], [{"aranha": 4}]],
+    "bandos": {
+      "morcegos": [{"morcego": 3}, {"morcego": 2, "aranha": 1}],
+      "berçário": [{"aranhinha": 4, "aranha": 1}, {"aranhinha": 3, "aranha": 2}],
+      "poço": [{"golem": 1, "aranha": 2}, {"golem": 1, "aranhinha": 3}]
+    },
+    "do_teto": ["aranha"],
     "bau": [{"certo": {"assada": 2}, "comum": 2, "raro": 0.5, "unico": 0.04}],
     "chefe": {
-      "de": "aranha_rainha", "chefe": "Aranha-rainha", "vida": 340, "solta": {},
+      "de": "aranha_rainha", "chefe": "Aranha-rainha", "vida": 340, "solta": {"seda_da_rainha": 3},
       "ponto": {"forma": "barriga", "parte": "folego", "onde": [0, 0.84, -1.5], "raio": 0.6, "dura": 5.0, "depois_de": ["queda"], "furia": 0.9, "cor": "#ffa040",
         "aviso": "O casco dela não racha: corte os cabos que seguram a teia"}
     },
     "bau_do_chefe": {"comum": 2, "raro": 2, "unico": 1},
-    "altar": {"invocador": "couro_ogro", "dias": 3, "raro": {"lingote_ferro": 5}, "chance": 0.2, "sobe": 0.1}
+    "altar": {"invocador": "isca_da_rainha", "dias": 3, "raro": {"fio_da_rainha": 1}, "chance": 0.25, "sobe": 0.1},
+    "voltam_em": 3,
+    "de_volta": {"seda_da_rainha": 1}
   },
   "gelada": {
     "nome": "Geleira do dragão",

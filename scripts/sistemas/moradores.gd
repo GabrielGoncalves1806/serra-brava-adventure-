@@ -2,6 +2,8 @@ extends RefCounted
 class_name Moradores
 # Quem mora em cada sala de uma dungeon: quantos, onde nascem, e a sala de onde não saem.
 
+const PENDURA := 6   # m
+
 # Espécie -> quantos. O chefe só acorda com a porta grande aberta.
 static func de(vivas: SalasVivas, k: int) -> Dictionary:
 	var planta := vivas.masmorra.planta
@@ -40,8 +42,19 @@ static func povoar(vivas: SalasVivas, k: int) -> void:
 			a.cerca = m
 			if vivas.masmorra.planta.livre:
 				a.curral = vivas.masmorra.na_sala.bind(k)
+			if a is Aranha and especie in vivas.masmorra.dados().get("do_teto", []) and n % 2 == 1:   # uma sim, outra não, espera em cima
+				_pendurar(a, vivas._mundo)
 			a.morreu.connect(func(quem: Animal) -> void: v.bichos.erase(quem))
 			v.bichos.append(a)
+
+# No teto da sala, até PENDURA m do chão. Quem passa embaixo dela a vê, e ela desce.
+static func _pendurar(a: Aranha, mundo: Mundo) -> void:
+	var pe := a.corpo.position
+	var alto := 0
+	while alto < PENDURA and not mundo.barra(Vector3i(pe.floor()) + Vector3i.UP * (alto + 1)):
+		alto += 1
+	if alto >= 3:
+		a.morar(pe, alto - 0.4)
 
 static func esvaziar(v: SalasVivas.Viva) -> void:
 	for a in v.bichos:

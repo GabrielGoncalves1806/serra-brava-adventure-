@@ -1015,5 +1015,18 @@
     "estacao": "",
     "exige": null,
     "desc": "Posta no altar da mina, chama o rei de novo"
+  },
+  {
+    "id": "isca_da_rainha",
+    "saida": "isca_da_rainha",
+    "qtd": 1,
+    "custo": {
+      "seda_da_rainha": 3,
+      "teia": 4,
+      "carne": 1
+    },
+    "estacao": "",
+    "exige": null,
+    "desc": "Posta no altar do ninho, chama a Aranha-rainha de novo"
   }
 ]

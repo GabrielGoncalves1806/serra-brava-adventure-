@@ -125,7 +125,7 @@ func _espreitar(dt: float) -> void:
 	if _farfalha_em <= 0:
 		_farfalhar()
 	_perto = _perto + 0.1 if longe < PULA else 0.0
-	if _perto >= ESPERA and ataque.pronto() and not fauna.tem_atras(pessoa.corpo.position, JA_BRIGA):
+	if _perto >= ESPERA and ataque.pronto() and not fauna.tem_atras(pessoa.corpo.position, JA_BRIGA, self):
 		_comecar_a_descer(pessoa)
 
 func _farfalhar() -> void:

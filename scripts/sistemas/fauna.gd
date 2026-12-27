@@ -151,9 +151,9 @@ func amanhecer() -> void:
 			sumir(a)
 
 # Algum bicho encarando, brigando ou procurando gente por aqui?
-func tem_atras(p: Vector3, metros: float) -> bool:
+func tem_atras(p: Vector3, metros: float, menos: Animal = null) -> bool:
 	return bichos.any(func(a: Animal) -> bool:
-		return a.atencao != null and a.atencao.fase >= Atencao.Fase.ENCARA and _distancia(a.corpo.position, p) < metros)
+		return a != menos and a.atencao != null and a.atencao.fase >= Atencao.Fase.ENCARA and _distancia(a.corpo.position, p) < metros)
 
 # Larga a briga quem está por aqui: a pessoa acabou de acordar.
 func sossegar(p: Vector3, metros: float) -> void:
