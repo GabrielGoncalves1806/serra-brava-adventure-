@@ -6,7 +6,7 @@ const COR := Color("#ff7a1f")
 const DE_PERTO := 3.2    # m da câmera em que tem o tamanho certo; mais longe, cresce pra não sumir no celular
 const PRESA := Color("#fff6df")  # a mira travou: é agora
 
-static var _tintas: Array[StandardMaterial3D] = []
+static var _tintas: Array[TintaLisa] = []
 var maximo := INF        # até quantas vezes cresce de longe
 var _pecas: Array[MeshInstance3D] = []
 
@@ -28,14 +28,11 @@ func _init(altura: float) -> void:
 		add_child(m)
 
 # [enquanto mira, com a mira travada]
-static func tintas() -> Array[StandardMaterial3D]:
+static func tintas() -> Array[TintaLisa]:
 	if _tintas.is_empty():
 		for cor: Color in [COR, PRESA]:
-			var t := StandardMaterial3D.new()
-			t.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			t.no_depth_test = true
+			var t := TintaLisa.new(cor, {"por_cima": true})
 			t.render_priority = 10
-			t.albedo_color = cor
 			_tintas.append(t)
 	return _tintas
 

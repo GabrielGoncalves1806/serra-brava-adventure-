@@ -55,13 +55,8 @@ func _process(dt: float) -> void:
 		_poeira.restart()
 		Sons.tocar("sopro", position + Vector3.UP)
 
-static func tinta_do_po() -> StandardMaterial3D:
-	var tinta := StandardMaterial3D.new()
-	tinta.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	tinta.vertex_color_use_as_albedo = true
-	tinta.vertex_color_is_srgb = true
-	tinta.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	return tinta
+static func tinta_do_po() -> TintaLisa:
+	return TintaLisa.new(Color.WHITE, {"do_vertice": true, "vertice_srgb": true})
 
 # Um punhado de pó claro, empurrado pra fora e caindo devagar.
 func _montar_poeira() -> void:

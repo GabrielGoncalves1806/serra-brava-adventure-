@@ -220,7 +220,7 @@ var _pisca := 0.0
 var _inclina := 0.0      # 1 = acabou de apanhar
 var _forca := 1.0
 var _calado := false     # flechado, sem chamar o bando
-static var _branco: StandardMaterial3D
+static var _branco: TintaLisa
 static var _chefes: Dictionary = {}
 
 func dados() -> Dictionary:
@@ -893,12 +893,9 @@ func _chao_em(x: float, z: float, y: float) -> float:
 			return c.y + topo
 	return y
 
-static func branco() -> StandardMaterial3D:
+static func branco() -> TintaLisa:
 	if _branco == null:
-		_branco = StandardMaterial3D.new()
-		_branco.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		_branco.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_branco.albedo_color = Color(1, 0.92, 0.75, 0.05)
+		_branco = TintaLisa.new(Color(1, 0.92, 0.75, 0.05))
 	return _branco
 
 func _piscar(dt: float) -> void:

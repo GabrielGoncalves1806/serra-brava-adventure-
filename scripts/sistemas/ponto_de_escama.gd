@@ -5,7 +5,7 @@ class_name PontoDeEscama
 
 var _metades: Array[Node3D] = []
 var _brasa := MeshInstance3D.new()
-var _luz_de_dentro := StandardMaterial3D.new()  # a brasa da garganta, vista pela placa
+var _luz_de_dentro := TintaLisa.new()  # a brasa da garganta, vista pela placa
 
 func montar(pai: Node3D, pivo: Vector3) -> void:
 	super(pai, pivo)
@@ -23,8 +23,6 @@ func montar(pai: Node3D, pivo: Vector3) -> void:
 	_brasa.mesh.surface_set_material(0, Malha.material_aceso())
 	_brasa.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_brasa)
-	_luz_de_dentro.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_luz_de_dentro.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	for lado: float in [-1.0, 1.0]:
 		var dobra := Node3D.new()
 		dobra.position = Vector3(lado * r * 1.05, 0, r * 0.08)

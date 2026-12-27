@@ -16,13 +16,8 @@ func _init(camada := 1) -> void:
 	extra_cull_margin = 8.0
 	material_override = tinta()
 
-static func tinta() -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.vertex_color_use_as_albedo = true
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	return m
+static func tinta() -> TintaLisa:
+	return TintaLisa.new(Color.WHITE, {"do_vertice": true, "so_a_frente": false})
 
 func passar(dt: float, arma: MeshInstance3D, riscando: bool) -> void:
 	for q: Array in _pontos:

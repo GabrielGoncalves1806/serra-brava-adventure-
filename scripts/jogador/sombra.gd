@@ -5,14 +5,10 @@ class_name Sombra
 const CABE := Color(0.55, 1.25, 0.6, 0.55)
 const NAO_CABE := Color(1.3, 0.4, 0.35, 0.5)
 
-var _tinta := StandardMaterial3D.new()
+var _tinta := TintaLisa.new(CABE, {"do_vertice": true, "vertice_srgb": true})
 var _ver := []  # o que está desenhado: onde e que bloco
 
 func _init() -> void:
-	_tinta.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_tinta.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_tinta.vertex_color_use_as_albedo = true
-	_tinta.vertex_color_is_srgb = true
 	material_override = _tinta
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	visible = false

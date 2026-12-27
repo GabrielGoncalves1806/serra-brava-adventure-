@@ -16,15 +16,13 @@ var casario := Casario.new(self)
 var _vivas: Dictionary = {}  # Vector3i -> Estrutura
 var _fogueiras: Array[Vector3] = []
 var _fantasma := MeshInstance3D.new()
-var _tinta := StandardMaterial3D.new()
+var _tinta := TintaLisa.new()
 var _ver: Array = []       # a peça que o fantasma mostra agora
 var _espera_vaga := 0.0
 
 func montar(mundo: Mundo) -> void:
 	_mundo = mundo
 	add_to_group("persistente")
-	_tinta.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_tinta.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_fantasma.material_override = _tinta
 	_fantasma.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_fantasma.visible = false

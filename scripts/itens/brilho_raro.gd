@@ -30,15 +30,16 @@ static func faisca(cor: Color) -> MeshInstance3D:
 
 static func _peca(malha: ArrayMesh, cor: Color, forca: float) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
-	var tinta := StandardMaterial3D.new()
-	tinta.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	tinta.vertex_color_use_as_albedo = true
-	tinta.cull_mode = BaseMaterial3D.CULL_DISABLED
-	tinta.albedo_color = Color(cor, forca)
-	if forca < 1.0:
-		tinta.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.mesh = malha
-	m.material_override = tinta
+	if forca < 1.0:
+		m.material_override = TintaLisa.new(Color(cor, forca), {"do_vertice": true, "so_a_frente": false})
+	else:
+		var tinta := StandardMaterial3D.new()
+		tinta.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		tinta.vertex_color_use_as_albedo = true
+		tinta.cull_mode = BaseMaterial3D.CULL_DISABLED
+		tinta.albedo_color = Color(cor, forca)
+		m.material_override = tinta
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return m
 
