@@ -16,6 +16,8 @@ var _poca := MeshInstance3D.new()
 var _respingo := CPUParticles3D.new()
 var _som: AudioStreamPlayer3D
 var _cai := 0
+var _agua: Material        # a do jogo
+var _leve := ShaderMaterial.new()   # a queda no celular
 
 # bica = {boca, pra}
 func montar(mundo: Mundo, bica: Dictionary, agua: Material) -> void:
@@ -23,8 +25,13 @@ func montar(mundo: Mundo, bica: Dictionary, agua: Material) -> void:
 	_boca = bica["boca"]
 	_pra = bica["pra"]
 	position = Vector3(_boca) + Vector3(0.5, 0, 0.5)
-	_fio.material_override = agua
+	_agua = agua
+	_leve.shader = load("res://scripts/mundo/bica_leve.gdshader")
+	_leve.set_shader_parameter("boca", position)
+	_leve.set_shader_parameter("de_lado", Vector3(_pra.z, 0, -_pra.x))
 	_poca.material_override = agua
+	_pintar()
+	Eventos.qualidade_mudou.connect(_pintar)
 	for no: MeshInstance3D in [_fio, _poca]:
 		no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		no.visibility_range_end = VE_ATE
@@ -32,12 +39,15 @@ func montar(mundo: Mundo, bica: Dictionary, agua: Material) -> void:
 	_montar_respingo()
 	_medir()
 	Eventos.bloco_mudou.connect(func(p: Vector3i) -> void:
-		if p.x == _boca.x and p.z == _boca.z and p.y <= _boca.y + 1:
+		if absi(p.x - _boca.x) < 3 and absi(p.z - _boca.z) < 3 and p.y <= _boca.y + 1:
 			_medir())
 	mundo.recarregado.connect(_medir)
 	_som = Sons.laco("agua", -13.0, OUVE_A) if is_inside_tree() else null
 	if _som != null:
 		add_child(_som)
+
+func _pintar() -> void:
+	_fio.material_override = _leve if Qualidade.agora()["pintura_leve"] else _agua
 
 func _medir() -> void:
 	_cai = 0
@@ -45,6 +55,7 @@ func _medir() -> void:
 		_cai += 1
 	visible = _cai > 1
 	var pe := 1.0 - _cai
+	_leve.set_shader_parameter("pe", position.y + pe)
 	_fio.mesh = _queda(pe)
 	_poca.mesh = _roda(pe + 0.045)
 	_respingo.position = Vector3(0, pe + 0.08, 0) + Vector3(_pra) * (SAI - 0.5)
@@ -73,16 +84,25 @@ func _queda(pe: float) -> ArrayMesh:
 			antes = agora
 	return m.fechar()
 
+# A poça: só onde tem chão embaixo e nada em cima, senão ela passava da beira do degrau e ficava no ar.
 func _roda(y: float) -> ArrayMesh:
 	var m := Malha.new()
 	var meio := Vector3(_pra) * (SAI - 0.35) + Vector3(0, y, 0)
-	for k in 9:
-		var a := TAU * k / 9.0
-		var b := TAU * (k + 1) / 9.0
-		var ra := 0.85 + 0.22 * sin(k * 2.1)
-		var rb := 0.85 + 0.22 * sin((k + 1) % 9 * 2.1)
-		m.quadro([meio, meio + Vector3(cos(a) * ra, 0, sin(a) * ra), meio + Vector3(cos(b) * rb, 0, sin(b) * rb), meio], Vector3.UP, [CORRENTE, CORRENTE, CORRENTE, CORRENTE])
+	var volta: Array[Vector3] = []
+	for k in 16:
+		var a := TAU * k / 16.0
+		var vai := Vector3(cos(a), 0, sin(a))
+		var r := 0.0
+		while r < 0.85 + 0.22 * sin(k * 1.18) and _tem_chao(meio + vai * (r + 0.05)):
+			r += 0.05
+		volta.append(meio + vai * r)
+	for k in 16:
+		m.quadro([meio, volta[k], volta[(k + 1) % 16], meio], Vector3.UP, [CORRENTE, CORRENTE, CORRENTE, CORRENTE])
 	return m.fechar()
+
+func _tem_chao(p: Vector3) -> bool:
+	var c := Vector3i((position + p).floor())
+	return _mundo.solido(c + Vector3i.DOWN) and not _mundo.solido(c)
 
 func _montar_respingo() -> void:
 	var gota := BoxMesh.new()
