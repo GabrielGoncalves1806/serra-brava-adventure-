@@ -8,8 +8,9 @@ const PAPEL := Color("#ecd9ac")
 
 func _ready() -> void:
 	_montar()
-	for bicho: String in ["morcego", "aranha", "sapo"]:  # os dos bichos de pele inteira ficaram os de antes, da cabeça de peças
+	for bicho: String in ["morcego", "sapo"]:  # os dos bichos de pele inteira ficaram os de antes, da cabeça de peças
 		await _gravar("ui_" + bicho, Modelos.partes(bicho)["cabeca"]["malha"], Vector3(0.55, 0.22, 1.0))
+	await _gravar("ui_aranha", _so("aranha", ["cabeca", "palpebra_e", "palpebra_d", "presa_e", "presa_d", "palpo_e", "palpo_d"]), Vector3(0.45, 0.22, 1.0))
 	await _gravar("ui_ruina", Modelos.malha("coluna_quebrada"), DE_LADO)
 	await _gravar("ui_farol", _farol(), DE_LADO)
 	await _gravar("ui_ilha", _anel(), DE_CIMA)

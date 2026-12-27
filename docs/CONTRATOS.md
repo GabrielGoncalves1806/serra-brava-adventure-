@@ -723,11 +723,12 @@ As da caverna saem de `Cavernas.salas`: nas rasas, só a `LONGE_DA_BOCA`. Nascem
 `Trilha.chao` custa uns milissegundos no celular a cada centena de células: chame uma vez e guarde.
 Embaixo da terra: `Atencao` não ouve quem está a 4 m ou mais de altura, e bicho abaixo do nível do rio não toma ele por água.
 
-## Aranha (`sistemas/aranha.gd`, extends Animal) e PoseDeAranha; `tests/test_aranha.gd` segura
+## Aranha (`sistemas/aranha.gd`, extends Animal) e CorpoDeAranha (`sistemas/corpo_de_aranha.gd`, extends CorpoVivo); `tests/test_aranha.gd` e `tests/test_corpo_de_aranha.gd` seguram
 A de tocaia: mora no alto, avisa, desce no fio e cai. Os números estão na linha `aranha` de `Animal.ESPECIES`; a vida, em `constantes.json`.
     func morar(base: Vector3, alto: float, firme := Callable()) -> void   # base = o chão embaixo; alto = m até onde se esconde; firme() = a árvore está de pé?
     func escondida() -> bool; func despencar() -> void                     # cai na hora, sem golpe: apanhou pendurada, flecha na copa, árvore no chão
     func onde_cai() -> Vector3                                             # o meio da mancha
+`CorpoDeAranha`: oito `patas` que plantam, em duas turmas de quatro. `no_fio` solta os pés, `sobe_fio` puxa o fio com as da frente, e `ponta_do_fio()` diz, no mundo, de onde ele sai. O modelo sai de `referencia/modelos/aranha.py`.
 Sem `morar`, briga no chão. Sem `firme` (o teto de uma sala), aparece pendurada lá em cima em vez de sumir na copa. Respeita a `cerca`.
 A queda é um golpe de círculo (`raio`, `longe`) em que `longe` acompanha a pessoa até a mira travar; `MarcaNoChao.cair_a(longe)` leva a mancha junto. Quem reage em 0,4 s sai andando. Escondida, `caixa()` não se mira.
 `Tocaias` (`sistemas/tocaias.gd`, em `Fauna.tocaias`; `tests/test_tocaias.gd` segura) diz onde cada uma mora: no máximo um lugar por quadra de `QUADRA` metros, sorteado pela semente, sempre o mesmo. Quantas vivem ao mesmo tempo sai de `Ilhas.mora`. Quem caiu volta em `Tocaias.DIAS`; isso não vai no save. Perto de construção ou fogo não nasce. Fora do limite dos bichos soltos (`Fauna.soltos`). Bicho de tocaia novo = uma linha em `PARTE`, um caso em `_escolher` e outro em `_nascer`.

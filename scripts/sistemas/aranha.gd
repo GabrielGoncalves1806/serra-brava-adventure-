@@ -37,7 +37,6 @@ var _recua := 0.0
 var _voltando := -1.0       # Jogo.tempo em que saiu pra casa; -1 = não saiu
 var _agita := 0.0           # o casulo balançando
 var _t := 0.0
-var _corpo_da_aranha := PoseDeAranha.new()
 var _chao: MarcaNoChao
 var _fio: MeshInstance3D
 var _casulo: Node3D
@@ -45,11 +44,7 @@ var _casulo: Node3D
 static var _linha: CylinderMesh
 
 func _montar_modelo() -> void:
-	for nome: String in ["corpo", "cabeca"]:
-		_por_parte(nome, _modelo)
-	for i in 8:
-		_por_parte("perna_%d" % (i + 1), _modelo)
-	_corpo_da_aranha.montar(_partes)
+	super()
 	_modelo.scale = Vector3.ONE * dados().get("tamanho", 1.0)
 	_chao = MarcaNoChao.new()
 	add_child(_chao)
@@ -318,16 +313,20 @@ func _process(dt: float) -> void:
 	_modelo.visible = not escondida() or not _firme.is_valid()
 	_fio.visible = _alto == Alto.SOBE or _alto == Alto.DESCE and ataque.fase == Ataque.Fase.AVISA or escondida() and _modelo.visible
 	if _fio.visible:
-		_esticar(_fio, galho + Vector3.UP * 0.9, position + Vector3.UP * 0.75)
+		_esticar(_fio, galho + Vector3.UP * 0.9, (_vivo as CorpoDeAranha).ponta_do_fio())
 	if _casulo != null:
 		_agita = maxf(0.0, _agita - dt * 0.5)
 		_casulo.rotation = Vector3(sin(_t * 1.1) * 0.05 + sin(_t * 13.0) * 0.3 * _agita, 0, cos(_t * 0.9) * 0.05)
 		corpo.mundo.sombrear(_casulo, _casulo.position)
 
+func _animar_vivo(dt: float) -> void:
+	var ela := _vivo as CorpoDeAranha
+	ela.no_fio = _alto != Alto.NAO
+	ela.sobe_fio = _alto == Alto.SOBE
+	super(dt)
+
 func _animar(dt: float) -> void:
-	_passo += dt * lerpf(6.0, 24.0, _ritmo)
-	_corpo_da_aranha.passar(ataque, _jeito_de_agora(), atencao.raiva, _ritmo, _passo, _alto != Alto.NAO, dt)
-	_corpo_da_aranha.vestir(_modelo, _inclina * _forca, _treme)
+	super(dt)
 	_chao.passar(ataque)
 
 static func _novo_fio() -> MeshInstance3D:
