@@ -302,6 +302,7 @@ Enquanto dura, `Jogador.segunda()` devolve `ChamaViva.ITEM`: a chama e a luz apa
 - `GeloDoVao`: em toda porta com `tapa: "gelo"`. Derrete quando alguém chega a `PERTO` com o fogo. Fica em `estado.ligadas`, e devolve as células à grade como a `TeiaDoVao`.
 - `Ventania` (letra `r`, a fresta, encostada na parede; `tests/test_ventania.gd` segura): a onda corre pela distância a pé até a fresta, célula a célula, e apaga o fogo de quem pega. `abrigado(onde)`: há bloco até `ABRIGO` contra o vento, na altura do peito. Pilar é `#`.
 - `LagoQueCongela` (`tests/test_lago_que_congela.gd` segura): `m` a alavanca de cá, `M` a de lá, `x` onde o gelo sobe, `w` água. A `Alvenaria` enche `w` e `x` de água até 2 do fundo da sala. **Água de dungeon não se desenha sozinha** (a `MalhaAgua` só cobre o nível do mar e as correntes): a sala desenha a dela, opaca.
+- `FarolDaGeleira` (`l`), `EspelhoDeGelo` (`e`) e `GeloDaChave` (`t`), com `tests/test_espelhos.gd`: `caminho()` diz por onde a luz passa e se `chega`; `reflete(d)` dobra, ou devolve ZERO nas costas. O farol olha pro espelho mais perto alinhado com ele. Os pontos dos dois traçados estão no planta.py.
 
 ## A árvore oca por dentro: RecheioDaMata, TeiaDoVao, CogumeloDaOrdem, PonteDeCasulo, NoDoFio, FioQueSobe e EntradaDaArvore (`sistemas/`); `tests/test_arvore_oca.gd` segura, com o mesmo robô
 Letras da mata: `T` cogumelo que ilumina, `g` cogumelo do enigma, `j` casulo pendurado (no fundo do buraco), `n` o nó que o prende, na beira de cá, `s` o fio que sobe (um no salão, outro na sala da mestra).

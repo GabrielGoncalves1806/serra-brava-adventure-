@@ -3,7 +3,7 @@ class_name Recheio
 # Põe no mundo o que as salas de uma dungeon têm: as portas dos vãos e um móvel pra cada letra do desenho, como o estado diz que estão.
 
 const TRILHO := &"trilho_da_mina"
-const DE_LETRA := {"T": "braseiro", "A": "alavanca", "B": "arca", "L": "altar", "V": "vagonete", "v": "vagonete", "*": "cristais", "b": "tralha", "H": "painel", "K": "carrinho", "Y": "manivela", "P": "placa", "a": "lanterna", "g": "cogumelo", "j": "casulo", "n": "no", "s": "fio", "G": "coluna_de_gelo", "r": "ventania", "m": "alavanca_do_frio", "M": "alavanca_de_la"}
+const DE_LETRA := {"T": "braseiro", "A": "alavanca", "B": "arca", "L": "altar", "V": "vagonete", "v": "vagonete", "*": "cristais", "b": "tralha", "H": "painel", "K": "carrinho", "Y": "manivela", "P": "placa", "a": "lanterna", "g": "cogumelo", "j": "casulo", "n": "no", "s": "fio", "G": "coluna_de_gelo", "r": "ventania", "m": "alavanca_do_frio", "M": "alavanca_de_la", "e": "espelho", "l": "farol", "t": "gelo_da_chave"}
 
 const CONTADOS := ["alavanca", "cogumelo"]
 const DE_PERTO := 10.0      # m da casca, embaixo da terra
@@ -57,6 +57,12 @@ static func _novo(tipo: String) -> MovelDeMasmorra:
 			return ColunaDeGelo.new()
 		"ventania":
 			return Ventania.new()
+		"espelho":
+			return EspelhoDeGelo.new()
+		"farol":
+			return FarolDaGeleira.new()
+		"gelo_da_chave":
+			return GeloDaChave.new()
 		"alavanca_do_frio", "alavanca_de_la":
 			return LagoQueCongela.new()
 		"cogumelo":

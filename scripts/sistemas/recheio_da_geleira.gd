@@ -10,3 +10,10 @@ static func ligar(vivas: SalasVivas) -> void:
 			g.por(d, k)
 			Recheio.fincar(vivas, g)
 			vivas.moveis.append(g)
+	for m in vivas.moveis.duplicate():
+		if m is GeloDaChave and d.estado.feitas.has(m.sala):
+			vivas.moveis.erase(m)
+			m.arrancar()
+	for m in vivas.moveis:
+		if m is FarolDaGeleira:
+			(m as FarolDaGeleira).ligar()
