@@ -1,5 +1,5 @@
 extends RefCounted
-# A geleira do dragão (tarefas L129 e L130): a planta com a forma do mapa aprovado, as chaves na ordem, e a ponte por cima do poço, de onde se vê a chave mestra e não se cai.
+# A geleira do dragão (tarefas L129, L130 e L136): a planta com a forma do mapa aprovado, as chaves na ordem, e a ponte por cima do poço, de onde se vê a chave mestra e não se cai.
 
 const Dungeon := preload("res://tests/dungeon_de_teste.gd")
 const QUAL := "gelada"
@@ -163,4 +163,14 @@ func test_o_que_sai_dos_blocos_novos() -> bool:
 	for id: int in [Mundo.Bloco.GELO, Mundo.Bloco.BRASA, Mundo.Bloco.QUEIMADA, Formas.PARAPEITO]:
 		var sai := Acoes.quebra(id)
 		certo.append_array([sai.size() == 3, (sai[1] == &"") == (id in [Mundo.Bloco.GELO, Formas.PARAPEITO]), Formas.de_obra(id) == (id == Formas.PARAPEITO)])
+	return _deu(certo)
+
+# A mestra está lá embaixo desde a primeira vez que se passa na ponte, e só se pega descendo.
+func test_a_mestra_se_ve_desde_o_comeco() -> bool:
+	var d := t.montar(5, 0, {}, QUAL)
+	var poco := _nomes().find("poço")
+	var certo := [d.vivas.salas[poco].chave != null, d.vivas.salas[poco].chave.tipo == "mestra", not d.estado.tem_mestra(), not d.estado.feitas.has(poco)]
+	t.ir(t.dentro(_nomes().find("corredor")))
+	certo.append(not d.estado.tem_mestra())
+	t.limpar()
 	return _deu(certo)

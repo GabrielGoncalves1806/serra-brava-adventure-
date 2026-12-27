@@ -1817,3 +1817,14 @@ Fazer:
 - A pintura usa a mesma conta do golpe.
 Pronto quando: os testes passam.
 Não fazer: mudar tempo, dano ou alcance.
+
+## L136 A geleira do começo ao fim
+Ler: CONTRATOS §A geleira por dentro, §SalasVivas, §Golem, §Morcego.
+Teste: `tests/test_jogar_a_geleira.gd`, `tests/test_geleira.gd` (com `tests/robo_de_dungeon.gd` e `tests/dungeon_de_teste.gd`)
+Pode mexer: `scripts/sistemas/salas_vivas.gd`, `data/masmorras.json`, `data/plantas.json`, `data/salas.json`, `tests/test_jogar_a_geleira.gd.uid`, `docs/CONTRATOS.md`
+Fazer:
+- Um robô joga a geleira inteira, da rua ao ninho: derrete, congela, gira espelho, briga trancado, acha as três chaves. Salvar no meio e abrir não muda nada.
+- A chave mestra está no fundo do poço desde a primeira vez que se passa na ponte.
+- No salão, três morcegos, e ele tranca na briga. Nas costelas, goblins, às vezes com morcegos. Na descida quente, um golem, que não tranca: ele só sente picareta.
+Pronto quando: os testes passam, em oito ilhas, virada pros quatro lados e espelhada.
+Não fazer: prêmio, entrada.

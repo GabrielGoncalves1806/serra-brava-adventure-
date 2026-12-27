@@ -104,6 +104,16 @@ func olhar() -> void:
 func chao() -> Dictionary:
 	return Trilha.chao(mundo, Vector3i((j.corpo.position + Vector3.UP * 0.1).floor()), 400, 12000)  # a escada dá na rua, e a rua também conta
 
+# Uma mureta em volta da boca da escada: na dungeon comprida, andar pela rua inteira come o limite de `chao`, e o tempo do teste.
+func fechar_a_rua() -> void:
+	var boca := d.porta_de_fora()
+	var novos := {}
+	for x in range(-5, 6):
+		for z in range(-5, 6):
+			for y in 3 if maxi(absi(x), absi(z)) == 5 else 0:
+				novos[boca + Vector3i(x, y, z)] = Mundo.Bloco.PEDRA
+	mundo.assentar(novos)
+
 func salas_de(ate: Dictionary) -> Dictionary:
 	var lista := {}
 	for c: Vector3i in ate:

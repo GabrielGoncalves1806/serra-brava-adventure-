@@ -40,7 +40,7 @@ func _cuidar_das_salas(chao: Dictionary, salas: Dictionary) -> bool:
 		var enigma := resolver(k, chao)
 		if enigma != 0:
 			return enigma == 1
-		if s.tipo == "luta":
+		if d.vivas.tranca(k) and not s.inimigos.is_empty():
 			t.ir(salas[k])
 			if viva.bichos.is_empty():
 				t.olhar()
@@ -89,6 +89,44 @@ func _derreter_gelo(chao: Dictionary) -> bool:
 						return d.estado.ligadas.has(GeloDoVao.chave(m.porta)) if is_instance_valid(m) else true
 	return false
 
+# O lago, andando por cima do gelo enquanto ele dura, e os espelhos, um por um: 1 = resolveu, -1 = não tem jeito, 0 = não é um destes.
+func _da_geleira(k: int, chao: Dictionary) -> int:
+	for m: MovelDeMasmorra in d.vivas.moveis.duplicate():
+		if m.sala != k:
+			continue
+		if m is FarolDaGeleira:
+			for c: Vector3i in m._espelhos:
+				if t.do_lado(chao, c) == null:
+					return -1
+			t.ir(t.do_lado(chao, m._espelhos.keys()[0]))
+			if load("res://tests/test_espelhos.gd").resolver(m) < 0:
+				return -1
+			for passo in 200:
+				m.passar(t.DT)
+			return 1 if d.estado.feitas.has(k) else -1
+		if m is LagoQueCongela and m.tipo == "alavanca_do_frio":
+			var onde: Variant = t.do_lado(chao, m.celula)
+			if onde == null:
+				return -1
+			t.ir(onde)
+			m.interagir(t.j)
+			var pedra := -1
+			for passo in 60 * 12:
+				m.passar(t.DT)
+				if pedra + 1 < m._celulas.size() and m._t > 0.4 + m._longe[pedra + 1] / 4.2:
+					pedra += 1
+					if not t.mundo.barra(m._celulas[pedra]):
+						return -1  # caiu na água
+			t.ir(m._celulas[-1] + Vector3i.UP)
+			m._t = m.nasce(m._celulas.size() - 1) + 1.0  # chegou enquanto o último ainda estava lá
+			for la: MovelDeMasmorra in d.vivas.moveis:
+				if la is LagoQueCongela and la.sala == k and la.tipo == "alavanca_de_la":
+					if t.do_lado(t.chao(), la.celula) == null:
+						return -1
+					la.interagir(t.j)
+			return 1 if d.estado.feitas.has(k) else -1
+	return 0
+
 # Os cogumelos na ordem que eles piscam, e o nó do casulo até ele virar ponte.
 func _da_mata(k: int, chao: Dictionary) -> int:
 	var daqui: Array = d.vivas.moveis.filter(func(m: MovelDeMasmorra) -> bool: return m.sala == k)
@@ -118,6 +156,9 @@ func _da_mata(k: int, chao: Dictionary) -> int:
 
 # O vagonete e as lanternas, por tentativa: 1 = resolveu, -1 = não tem jeito, 0 = não é um destes. Quem anda com o carrinho é este robô, passo a passo.
 func resolver(k: int, chao: Dictionary) -> int:
+	var da_geleira := _da_geleira(k, chao)
+	if da_geleira != 0:
+		return da_geleira
 	var da_mata := _da_mata(k, chao)
 	if da_mata != 0:
 		return da_mata
