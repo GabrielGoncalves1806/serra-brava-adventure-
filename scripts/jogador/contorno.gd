@@ -2,7 +2,9 @@ extends MeshInstance3D
 class_name Contorno
 # Arestas em volta do que está na mira.
 
-const ALTA := 2.0  # m
+const ALTA := 2.0      # m
+const CINTA := 0.5
+const COLADO := 0.75   # m da lente até a cinta: mais perto, só se veriam riscos soltos
 
 func _ready() -> void:
 	var linhas := ImmediateMesh.new()
@@ -30,8 +32,16 @@ func mostrar(alvo: Dictionary) -> void:
 	elif alvo["objeto"] != null:
 		caixa = (alvo["objeto"] as ObjetoMundo).caixa()
 		if caixa.size.y > ALTA and not alvo["objeto"] is Estrutura:  # a árvore inteira não cabe na tela: uma cinta no tronco, onde se mira
-			caixa.position.y = clampf(float(alvo["bloco"].y), caixa.position.y, caixa.end.y - 1.0)
-			caixa.size.y = 1.0
+			caixa.position.y = clampf(alvo["bloco"].y + (1.0 - CINTA) / 2.0, caixa.position.y, caixa.end.y - CINTA)
+			caixa.size.y = CINTA
+			visible = not _colado(caixa)
 	caixa = caixa.grow(0.004)
 	position = caixa.position
 	scale = caixa.size
+
+func _colado(caixa: AABB) -> bool:
+	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if camera == null:
+		return false
+	var lente := camera.global_position
+	return lente.distance_to(lente.clamp(caixa.position, caixa.end)) < COLADO
