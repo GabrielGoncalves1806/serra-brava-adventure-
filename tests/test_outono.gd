@@ -1,5 +1,5 @@
 extends RefCounted
-# O bosque de outono (Y6): a ilha entra sem tirar nada do lugar, é macia de andar, as copas são douradas, e pelos cogumelos que quicam se chega no chapéu do gigante.
+# O bosque de outono (Y6, Y7): a ilha entra sem tirar nada do lugar, é macia de andar, as copas são douradas, e pelos cogumelos que quicam se chega no chapéu do gigante.
 
 const SEMENTES := [777, 12345, 31, 92848, 4, 58]
 const ANDA := 4.2  # m/s, sem correr
@@ -184,3 +184,6 @@ func test_a_quest() -> bool:
 	Ilhas.tirar([] as Array[String])
 	Caminhos.de_novo()
 	return _certo(certo)
+
+func test_tem_som_proprio() -> bool:
+	return _certo([Sons.LISTA.has("passo_folha"), Sons.OUTONO_DB < Sons.CANION_DB, ResourceLoader.exists("res://assets/sons/outono.ogg"), ResourceLoader.exists("res://assets/sons/passo_folha_1.wav")])

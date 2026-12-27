@@ -75,3 +75,13 @@ Fazer:
 - Uma quest, na aba Ilhas, depois da do Farol: chegar e subir no chapéu.
 Pronto quando: os testes passam, e ela é bonita do barco, de dentro da mata, do alto do chapéu e de cima, no PC e na pintura do celular; o pior lugar dela não pesa mais que o pior do cânion.
 Não fazer: bicho novo, dungeon, bloco novo.
+
+## Y7 O som do bosque de outono
+Ler: CONTRATOS §Sons.
+Teste: `tests/test_outono.gd`, `tests/test_som_de_tudo.gd`
+Pode mexer: `referencia/sons/gerar.py`, `scripts/sistemas/sons.gd`, `assets/sons/outono.ogg`, `assets/sons/outono.ogg.import`, `assets/sons/passo_folha_1.wav`, `assets/sons/passo_folha_1.wav.import`, `assets/sons/passo_folha_2.wav`, `assets/sons/passo_folha_2.wav.import`, `assets/sons/passo_folha_3.wav`, `assets/sons/passo_folha_3.wav.import`
+Fazer:
+- Um vento manso na copa, em ondas, com folha seca correndo e um passarinho longe. Só na ilha e no lago dela, mais baixo que o vento do cânion.
+- O pé na grama de lá estala como folha seca. Em cima do chapéu, na areia e na pedra, continua como era.
+Pronto quando: os testes passam.
+Não fazer: música.
