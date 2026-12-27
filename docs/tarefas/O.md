@@ -41,3 +41,18 @@ Fazer:
 - Os quatro aparecem no boneco: o coração no peito, a luva nas duas mãos (também na 1ª pessoa), o colar no pescoço e o pé pendurado do lado da mochila.
 Pronto quando: os testes passam, e nas fotos nada fura o casaco nem as quatro armaduras.
 Não fazer: de onde eles vêm, e a sorte do pé de coelho (O4).
+
+## O4 De onde cada acessório vem, e a quest que apresenta os três lugares
+Medido com robô no lago da geleira, sem o gelo, em 40 tentativas: mola, garra e capa juntas passam 17; só a garra, de lado pela parede, 12; só a mola, nenhuma; sem nada, nenhuma.
+Ler: CONTRATOS §Raros, §Acessorios, §Caminhos, §SalasVivas (`Saque`).
+Teste: `tests/test_de_onde_vem_acessorio.gd`
+Pode mexer: `scripts/sistemas/animal.gd`, `scripts/sistemas/raros.gd`, `scripts/sistemas/pegadas.gd`, `scripts/jogador/acessorios.gd`, `scripts/jogador/enfeites.gd`, `scripts/ui/dicas.gd`, `assets/modelos/capa_de_morcego.glb`, `assets/modelos/enfeite_capa_de_morcego.glb`, `assets/modelos/chapeu_de_pena.glb`, `assets/modelos/enfeite_chapeu_de_pena.glb`, `referencia/modelos/capa_de_morcego.json`, `referencia/modelos/enfeite_capa_de_morcego.json`, `referencia/modelos/chapeu_de_pena.json`, `referencia/modelos/enfeite_chapeu_de_pena.json`, `assets/icones/capa_de_morcego.png`, `assets/icones/chapeu_de_pena.png`, `data/itens.json`, `data/receitas.json`, `data/objetivos.json`, `data/saque.json`, `tests/test_de_onde_vem_acessorio.gd.uid`, `docs/CONTRATOS.md`
+Fazer:
+- Fabricados: chapéu de pena (4 peles e 3 cipós, na mão, no primeiro dia), bota de mola e coração de pedra (caros, na oficina), além do ímã.
+- Drop raro: pé de coelho 2%, colar do lobo 4%, luva do goblin 3%, capa do morcego 4%, nadadeira do sapo 8%, garra da aranha 5%. Os seis têm cor de coisa rara, e o Diário mostra a porcentagem.
+- Baú das dungeons: garra na mina, capa na árvore oca, luva na geleira, entre os raros.
+- O pé de coelho dobra a chance do drop raro.
+- Dentro de dungeon a capa não abre (o ar lá embaixo é parado) e a garra não crava (a pedra é dura demais). A mola lá sobe 1,7 m, em vez de 2 blocos: com o pulo inteiro, o robô passou por cima do parapeito da geleira pra sala de baixo. Cada uma avisa uma vez.
+- Duas quests na Exploração: vestir um acessório, e encher os três lugares. Com um na mochila e nenhum no corpo, uma dica diz onde se põe.
+Pronto quando: os testes passam, a aba cabe na tela, e o robô com mola, garra e capa não pula porta, grade, teia nem o lago nas três dungeons.
+Não fazer: juntar dois acessórios num só.
