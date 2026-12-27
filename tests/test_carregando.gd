@@ -140,3 +140,37 @@ func test_quadro_comprido_conta_inteiro() -> bool:
 	var certo := c._ha - antes >= 0.5
 	_fechar(c)
 	return certo
+
+# Uma tela de menu embaixo dela: com a de carregar na frente, nenhum clique chega; assim que ela começa a sumir, todos chegam, também na faixa do logo, da frase e da barra.
+func test_sumindo_nao_engole_o_clique() -> bool:
+	var certo := []
+	for dedo: bool in [false, true]:
+		var c := _abrir(dedo, true)
+		var tela := c.get_parent() as SubViewport
+		var menu := Control.new()
+		menu.size = tela.size
+		var chegou := [0]
+		menu.gui_input.connect(func(e: InputEvent) -> void: chegou[0] += int(e is InputEventMouseButton and e.pressed))
+		tela.add_child(menu)
+		await _quadros(3)
+		var pontos: Array[Vector2] = [Vector2(tela.size) / 2.0]
+		for no: Control in c._barra.get_parent().get_children():
+			pontos.append(no.get_global_rect().get_center())
+		for fechou: bool in [false, true]:
+			if fechou:
+				c.fechar()
+				await _quadros(1)
+			chegou[0] = 0
+			for onde in pontos:
+				for aperta: bool in [true, false]:
+					var clique := InputEventMouseButton.new()
+					clique.button_index = MOUSE_BUTTON_LEFT
+					clique.pressed = aperta
+					clique.position = onde
+					clique.global_position = onde
+					tela.push_input(clique)
+			certo.append(is_instance_valid(c) and chegou[0] == (pontos.size() if fechou else 0))
+			if not certo.back():
+				print("    dedo ", dedo, " fechou ", fechou, ": chegaram ", chegou[0], " de ", pontos.size())
+		_fechar(c)
+	return not certo.has(false)
