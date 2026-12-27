@@ -218,3 +218,13 @@ Fazer: a fonte se desenha sempre num tamanho só, e quem cresce e encolhe é o d
 Pronto quando: os testes passam, e a mesma luta não aumenta a memória de textura em mais de 15 MB.
 Na mão: o número pula e some como antes, e o do golpe forte continua maior.
 Não fazer: mudar cor, tamanho na tela, tempo ou lugar do número; mexer na barra de vida.
+
+## J25 O chão novo não segura o quadro
+Medido no celular: chegando na Terra Grande a lógica do quadro fica em 70 ms enquanto o chão monta, e andando nela 14 quadros em 4 s passam de 50. Nos núcleos lentos do Mac, cada pedaço custa uns 16 ms na linha principal, 10 só copiando os blocos da janela, linha por linha; o capim dele, mais uns 6, com pior de 11; e os enfeites de caverna, quando tem, de 6 a 30.
+Ler: CONTRATOS §Mundo, §O que se monta em volta de quem joga.
+Teste: `tests/test_chao_aos_poucos.gd`
+Pode mexer: `scripts/mundo/mundo.gd`, `scripts/mundo/arredores.gd`, `scripts/mundo/malha_chunk.gd`, `scripts/mundo/visao_mundo.gd`, `scripts/mundo/relva.gd`, `scripts/mundo/grutas.gd`, `docs/CONTRATOS.md`
+Fazer: a janela do pedaço que cai inteira numa terra só se copia direto; a luz e os blocos dele se leem em quadros separados; e o capim e os enfeites de caverna de um pedaço entram um pouco por vez, até onde o quadro deixa.
+Pronto quando: os testes passam, e nos núcleos lentos o quadro chegando na Terra Grande gasta perto de metade da lógica de antes, sem o chão levar mais tempo pra ficar pronto nem faltar chão mais perto.
+Na mão: de barco até a Terra Grande, na Leve, não se vê buraco no chão.
+Não fazer: mudar o que se vê, a ordem em que os pedaços aparecem ou até onde se monta.
