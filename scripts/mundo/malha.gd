@@ -8,6 +8,7 @@ static var _contagem := PackedInt32Array(range(CONTAGEM))  # 0, 1, 2...: o índi
 static var _material: ShaderMaterial
 static var _polido: ShaderMaterial
 static var _que_some: ShaderMaterial
+static var _furado: ShaderMaterial
 static var _aceso: StandardMaterial3D
 static var _vivo: ShaderMaterial
 
@@ -35,6 +36,13 @@ static func material_que_some() -> ShaderMaterial:
 	if _que_some == null:
 		_que_some = material().duplicate()
 	return _que_some
+
+# Árvore na frente de quem joga: o mesmo desenho, com um furo em volta dele.
+static func material_furado() -> ShaderMaterial:
+	if _furado == null:
+		_furado = ShaderMaterial.new()
+		_furado.shader = load("res://scripts/mundo/modelo_furado.gdshader")
+	return _furado
 
 # Bicho de pele inteira (Esqueleto): o que acende nele é o mesmo desenho.
 static func material_vivo() -> ShaderMaterial:

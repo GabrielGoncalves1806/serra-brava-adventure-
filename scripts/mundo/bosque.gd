@@ -1,6 +1,6 @@
 extends Node3D
 class_name Bosque
-# Longe do jogador, as árvores e pedras iguais de um chunk são desenhadas de uma vez só. Perto, cada uma é a dela: treme, tomba e fica transparente.
+# Longe do jogador, as árvores e pedras iguais de um chunk são desenhadas de uma vez só. Perto, cada uma é a dela: treme, tomba e ganha o furo.
 # O nó de cada uma continua lá; só o desenho dele é que se esconde.
 
 const SOLTOS := 1      # chunks em volta do jogador que ficam soltos

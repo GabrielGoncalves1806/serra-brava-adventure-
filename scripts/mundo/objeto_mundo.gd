@@ -8,9 +8,8 @@ const DANO := [1, 2, 4, 6, 10]  # por nível, no que a pessoa construiu; no rest
 const FRUTA_VOLTA_S := 80.0
 const FRUTA_AO_QUEBRAR := 2  # colhendo são 3, e volta
 const TREME_S := 0.3
-const TRANSPARENTE := 0.72
 # muda = o que ela solta pra plantar; escala = tamanho do desenho
-# copa = árvore: tomba, fica transparente na frente do jogador e volta a nascer; renasce = volta também
+# copa = árvore: tomba, ganha um furo na frente do jogador e volta a nascer; renasce = volta também
 # dureza = ver Regua, com `vida` dizendo o tamanho (24 = normal); ferramenta = a que rende; pega = item que E recolhe; mole = espada também corta
 const PAGINA := {"nome": "página", "ler": true, "caixa": Vector3(.6, .35, .6)}
 const TIPOS := {
@@ -69,7 +68,7 @@ const TIPOS := {
 	"meia_brejo": {"nome": "árvore nova", "escala": 0.5, "dureza": "arvore", "vida": 6, "ferramenta": "axe", "solta": {"muda_brejo": 1}, "caixa": Vector3(.8, 1.8, .8)},
 	"meia_arbusto": {"nome": "arbusto novo", "escala": 0.65, "vida": 2, "ferramenta": "axe", "mole": true, "solta": {"muda_arbusto": 1}, "caixa": Vector3(.7, .6, .7)},
 }
-const VARIANTES := {"cacto": ["cacto", "cacto_2"], "pedra_vermelha": ["pedra_vermelha", "pedra_vermelha_2"], "arvore": ["arvore", "arvore_2"], "pedra": ["pedra", "pedra_2"], "arvore_mata": ["arvore_mata", "arvore_mata_2"],
+const VARIANTES := {"cacto": ["cacto", "cacto_2"], "pedra_vermelha": ["pedra_vermelha", "pedra_vermelha_2"], "arvore": ["arvore", "arvore_2"], "pedra": ["pedra", "pedra_2"], "arvore_mata": ["arvore_mata", "arvore_mata_2", "arvore_mata_3"],
 	"pinheiro_neve": ["pinheiro_neve", "pinheiro_neve_2"], "arvore_brejo": ["arvore_brejo", "arvore_brejo_2"], "tronco": ["tronco_caido"],
 	"meia_arvore": ["arvore", "arvore_2"], "meia_mata": ["arvore_mata", "arvore_mata_2"], "meia_pinheiro": ["pinheiro_neve", "pinheiro_neve_2"],
 	"meia_brejo": ["arvore_brejo", "arvore_brejo_2"], "meia_arbusto": ["arbusto"],
@@ -197,11 +196,9 @@ func _process(_dt: float) -> void:
 		var balanco := sin(passou * TAU * 1.75) * (1.0 - passou)
 		rotation = Vector3(_pancada.z, 0, -_pancada.x) * balanco
 
-# Devolve false quando já voltou a ser opaca de todo.
-func clarear(tapa: bool, dt: float) -> bool:
-	var m: GeometryInstance3D = get_child(0)
-	m.transparency = move_toward(m.transparency, TRANSPARENTE if tapa else 0.0, dt * 4.0)
-	return m.transparency > 0.0
+# Entre a câmera e quem joga: abre um furo em volta dele.
+func furar(sim: bool) -> void:
+	(get_child(0) as GeometryInstance3D).material_override = Malha.material_furado() if sim else null
 
 func texto_acao() -> String:
 	if tipo == "arbusto":

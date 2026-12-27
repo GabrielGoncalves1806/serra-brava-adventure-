@@ -9,6 +9,7 @@ const LONGE_DE_CONSTRUCAO := 12.0
 const POR_QUADRO := 10  # objetos
 const ALTO := 4  # células do objeto mais alto
 const COPA := AABB(Vector3(-1.2, 0.4, -1.2), Vector3(2.4, 5.4, 2.4))  # o que a árvore tapa, a partir do pé
+const FURO := 1.3  # m: quanto o furo é mais largo que a linha da câmera até ele
 
 var _mundo: Mundo
 var _originais: Dictionary = {}  # índice da célula -> {tipo, pos}
@@ -29,7 +30,7 @@ var _checar_em := 0.0
 var _modelos: Array = []         # nomes que faltam carregar
 var bosque := Bosque.new(_vivos_de)
 var pomar := Pomar.new(self)     # as que alguém plantou
-var _na_frente: Dictionary = {}  # árvores transparentes agora, ou voltando ao normal
+var _na_frente: Dictionary = {}  # árvores com furo agora
 
 func montar(mundo: Mundo, semente: int, tudo := true) -> void:
 	_mundo = mundo
@@ -227,7 +228,7 @@ func _process(dt: float) -> void:
 	if is_instance_valid(Jogo.jogador):
 		bosque.atualizar(_chunk(Vector3i(Jogo.jogador.corpo.position.floor())))
 	_soltar_longe()
-	_abrir_visao(dt)
+	_abrir_visao()
 	if Jogo.tempo >= _checar_em:
 		_checar_em = Jogo.tempo + 2.0
 		renascer()
@@ -242,25 +243,28 @@ func _soltar_longe() -> void:
 	if not _de_sobra.is_empty():
 		_soltar(_de_sobra.pop_back())
 
-# Árvore entre a câmera e o jogador fica transparente. Na 1ª pessoa não tem o que tapar.
-func _abrir_visao(dt: float) -> void:
+# Árvore entre a câmera e o jogador ganha um furo em volta dele. Na 1ª pessoa não tem o que tapar.
+func _abrir_visao() -> void:
 	var j := Jogo.jogador
 	if j == null:
 		return
-	var camera := j.camera_rig.camera.global_position
-	var peito := j.corpo.position + Vector3.UP
+	var tapam := {}
 	if j.camera_rig.modo != CameraRig.Modo.PRIMEIRA:
+		var camera := j.camera_rig.camera.global_position
+		var peito := j.corpo.position + Vector3.UP
+		Malha.material_furado().set_shader_parameter("peito", peito)
 		var perto := _chunk(Vector3i(peito))
 		for x in range(-1, 2):
 			for z in range(-1, 2):
 				for o: ObjetoMundo in _arvores.get(perto + Vector2i(x, z), []):
-					if AABB(COPA.position + o.position, COPA.size).intersects_segment(camera, peito) != null:
-						_na_frente[o] = true
-	for o: Variant in _na_frente.keys():
-		if not is_instance_valid(o) or o.is_queued_for_deletion() or not o.clarear(_na_frente[o], dt):
-			_na_frente.erase(o)
-		else:
-			_na_frente[o] = false  # quem ainda tapa se anota de novo no próximo quadro
+					if AABB(COPA.position + o.position, COPA.size).grow(FURO).intersects_segment(camera, peito) != null:
+						tapam[o] = true
+						if not _na_frente.has(o):
+							o.furar(true)
+	for o: Variant in _na_frente:
+		if not tapam.has(o) and is_instance_valid(o):
+			o.furar(false)
+	_na_frente = tapam
 
 # Árvore, cogumelo e flor voltam depois de 3 dias, se o lugar ainda serve e não tem construção por perto.
 func renascer() -> void:

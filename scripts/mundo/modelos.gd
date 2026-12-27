@@ -23,7 +23,7 @@ static var _prontos: Dictionary = {}
 
 static func malha(nome: String) -> ArrayMesh:
 	if not _prontos.has(nome):
-		_prontos[nome] = _juntar([[nome, Transform3D()]])
+		_prontos[nome] = Folhagem.malha(nome) if Folhagem.tem(nome) else _juntar([[nome, Transform3D()]])
 	return _prontos[nome]
 
 # O mesmo modelo com outras cores: {material do GLB: cor}.

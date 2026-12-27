@@ -6,7 +6,7 @@ const MADEIRA := ["#8f5a34", "#c39561", "#6f472a"]
 const PEDRA := ["#9aa0a6", "#767b83", "#b1b5b9"]
 const DE_OBJETO := {
 	"arvore": ["#8f5a34", "#d8ae78", "#37854c", "#489a55"],
-	"arvore_mata": ["#5b3a26", "#a9794c", "#1f5a34", "#2f6e3c"],
+	"arvore_mata": ["#5b3a26", "#a9794c", "#3a7440", "#5a9447"],
 	"pinheiro_neve": ["#5b3a26", "#ffffff", "#dbe8f5", "#2a5a58"],
 	"palmeira": ["#a9764a", "#5f9a45", "#86b552"],
 	"cacto": ["#5b9367", "#71a774", "#ef7fa6"],

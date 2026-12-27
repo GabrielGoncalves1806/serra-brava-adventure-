@@ -30,7 +30,7 @@ func montar(mundo: Mundo, agua: ShaderMaterial) -> void:
 	_corre.fill(Color(0, 0, 0))
 	for i: Image in [alturas, _perto, _agua, _tintas, _corre]:
 		_texturas[i] = ImageTexture.create_from_image(i)
-	for m: ShaderMaterial in [MalhaChunk.material_chao(), Malha.material(), Malha.material_polido(), Malha.material_que_some(), Malha.material_vivo(), agua]:
+	for m: ShaderMaterial in [MalhaChunk.material_chao(), Malha.material(), Malha.material_polido(), Malha.material_que_some(), Malha.material_vivo(), Malha.material_furado(), agua]:
 		m.set_shader_parameter("alturas", _texturas[alturas])
 		m.set_shader_parameter("alturas_perto", _texturas[_perto])
 	for m: ShaderMaterial in [MalhaChunk.material_chao(), Bloquinho.material(), Relva.material(), agua]:
