@@ -12,6 +12,10 @@ var lider := false
 var _mira := 0.0
 var _mira_em := 0.0
 
+func _init() -> void:
+	super()
+	c.merge(DE_PE, true)  # nasce já com a arma na mão, e não chegando nela
+
 func modelo() -> String:
 	return "goblin"
 

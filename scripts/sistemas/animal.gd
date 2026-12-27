@@ -700,6 +700,7 @@ func _tombo() -> Vector3:
 static func _corpo_de(qual: String) -> CorpoVivo:
 	match qual:
 		"goblin": return CorpoDeGoblin.new()
+		"ogro": return CorpoDeOgro.new()
 		"javali": return CorpoDeJavali.new()
 		"cervo": return CorpoDeCervo.new()
 		"coelho": return CorpoDeCoelho.new()
@@ -711,8 +712,9 @@ func _hora_da_pose() -> bool:
 		return true
 	var meio := global_position + Vector3.UP * 0.6
 	var a_vista := true
+	var beira := maxf(POSE_BEIRA, dados()["caixa"].y * 1.5)  # o grandão aparece de mais longe da beirada
 	for plano in camera.get_frustum():
-		a_vista = a_vista and plano.distance_to(meio) < POSE_BEIRA
+		a_vista = a_vista and plano.distance_to(meio) < beira
 	return hora_da_pose(camera.global_position.distance_to(meio), a_vista, Engine.get_process_frames(), get_index(), _em_paz())
 
 # Nada nele mudou desde a última pose: nem o lugar, nem apanhou, nem vai bater. Quem começa a se mexer tem a pose no mesmo quadro, senão a pata presa vai com o corpo.

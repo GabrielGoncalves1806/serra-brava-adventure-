@@ -18,7 +18,8 @@ const CALMO := {
 	"ponta": Vector3.ZERO,     # x: fica na ponta dos pés (0 a 1)
 	"balanca": Vector3(1, 1, 0),  # quanto o braço direito e o esquerdo balançam andando
 	"pega": Vector3.ZERO,      # 0 a 1: x a mão direita vai a `alvo_d`, y a esquerda a `alvo_e`, z a esquerda segura a arma também
-	"alvo_d": Vector3.ZERO, "alvo_e": Vector3.ZERO,   # pontos na cabeça, no lugar em que ela foi modelada
+	"alvo_d": Vector3.ZERO, "alvo_e": Vector3.ZERO,   # pontos na junta de `pega_em`, no lugar em que ela foi modelada
+	"chuta": Vector3.ZERO,     # m: x o pé direito sai do chão, y vai pra frente (-, pra trás)
 	"tomba": Vector3.ZERO,     # x de cara (+) ou de costas (-), z de lado
 }
 const LIGEIROS := {"cabeca": true, "orelha": true, "rosto": true}  # a cabeça chega antes do corpo
@@ -29,6 +30,7 @@ var _cv := {}
 var pula := 0.0                    # m do chão, com os dois pés: a pose diz a cada quadro
 var joelho_abre := 0.25            # quanto o joelho aponta pra fora
 var segura := Vector3(0, 0.12, 0)  # onde a outra mão pega na arma, contado da empunhadura
+var pega_em := ["cabeca", "cabeca"]   # de que junta são os pontos da mão direita e da esquerda
 var _bracos: Array[Dictionary] = []
 var _rumo_do_pe := PackedFloat32Array([0, 0])
 # as juntas que toda pose usa, por número; -1 em quem não tem
@@ -235,6 +237,9 @@ func _perna(q: Perna) -> void:
 			pe.y += clampf(q.dz * 0.9 / _k2, 0.0, 0.30) * absf(q.meta.z)
 			q.ponta = -clampf(q.dz * 0.9 / _k2, 0.0, 0.30)
 		dobra += 0.55 * c["ponta"].x
+		if lado < 0.0 and c["chuta"] != Vector3.ZERO:
+			pe += Vector3(0, absf(c["chuta"].x), c["chuta"].y)
+			dobra += absf(c["chuta"].y) * 1.6
 		if pula > 0.0:
 			pe.y += pula * 0.80
 			dobra += minf(0.8, pula * 5.0)
@@ -297,7 +302,8 @@ func _braco(k: int) -> void:
 	var pega: Vector3 = c["pega"]
 	var quer := mao
 	if pega[k] > 0.01:
-		quer = mao.lerp(_g[_o_cabeca] * (c["alvo_" + l] - _piv[_o_cabeca]), clampf(pega[k], 0.0, 1.0))
+		var junta: int = osso[pega_em[k]]
+		quer = mao.lerp(_g[junta] * (c["alvo_" + l] - _piv[junta]), clampf(pega[k], 0.0, 1.0))
 	if k == 1 and pega.z > 0.01:
 		quer = quer.lerp(_na_arma() * segura, clampf(pega.z, 0.0, 1.0))
 	if quer != mao:

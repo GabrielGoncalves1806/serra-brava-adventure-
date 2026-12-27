@@ -9,8 +9,8 @@ const FURIA_S := 1.6
 const PERTO_DE_CASA := 5.0
 const SUBIDO := 3.0        # m: mais alto que isto o porrete não chega
 const FLECHADO := 1.55     # levando flecha ele vem correndo, e investe com o dobro da pressa
+const BARRIGA := 0.13       # m: a de agora é mais cheia que a do modelo de peças, de onde vem o lugar do ponto
 const TREME_ATE := 18.0    # m em que a câmera sente o peso dele
-const BRACOS := ["cabeca", "braco_d", "braco_e"]
 
 var golpe_atual := ""
 var furia := false
@@ -21,23 +21,24 @@ var _urro := 0.0
 var _investe_em := 0.0
 var _era := Atencao.Fase.CALMO
 var _passada := 0
-var _corpo_do_ogro := PoseDeOgro.new()
+var _corpo_do_ogro: CorpoDeOgro
+var _toques := 0
 var _chao: MarcaNoChao
 var _z: Label3D            # o "z" de quem dorme
 var _ronca := 0.0
 
 func _montar_modelo() -> void:
-	var pivo := func(nome: String) -> Vector3: return Modelos.partes(modelo())[nome]["pivo"]
-	var tronco := _por_parte("corpo", _modelo)
-	for nome: String in BRACOS:
-		_por_parte(nome, tronco, pivo.call("corpo"))
-	for lado: String in ["_d", "_e"]:
-		_por_parte("ante" + lado, _partes["braco" + lado], pivo.call("braco" + lado))
-		_por_parte("canela" + lado, _por_parte("coxa" + lado, _modelo), pivo.call("coxa" + lado))
-	_por_parte("porrete", _partes["ante_d"], pivo.call("ante_d"))
-	_corpo_do_ogro.montar(_partes)
+	super()
+	_corpo_do_ogro = _vivo
 	_chao = MarcaNoChao.new()
 	add_child(_chao)
+
+# O ponto fraco do guarda da ruína é no "corpo": aqui, o peito.
+func _junta(parte: String) -> Node3D:
+	return super("peito" if parte == "corpo" else parte)
+
+func _pivo(parte: String) -> Vector3:
+	return super(parte) if parte != "corpo" else super("peito") - Vector3(0, 0, BARRIGA)
 
 func urrando() -> bool:
 	return _urro > 0
@@ -223,15 +224,17 @@ func _cair(_pra: Vector3) -> void:
 func _jeito_de_agora() -> String:
 	return "urro" if urrando() and vida > 0 else super()
 
+# O barulho é o do pé que bateu. Fora da vista a pose não é feita, e vale o relógio de sempre.
 func _animar(dt: float) -> void:
 	_passo += dt * lerpf(2.6, 8.5, _ritmo)
-	if _ritmo > 0.12 and floori(_passo / PI) != _passada and is_inside_tree():
+	super(dt)
+	var desenhado := _deve < POSE_SUMIU_S
+	if _ritmo > 0.12 and is_inside_tree() and (_corpo_do_ogro.toques != _toques if desenhado else floori(_passo / PI) != _passada):
 		Sons.tocar("passo_ogro", corpo.position)
 		tremer(corpo.position, 0.5)
+	_toques = _corpo_do_ogro.toques
 	_passada = floori(_passo / PI)
 	_roncar(dt)
-	_corpo_do_ogro.passar(ataque, _jeito_de_agora(), atencao.raiva, _ritmo, _passo, dt)
-	_corpo_do_ogro.vestir(_modelo, _inclina * _forca, _treme)
 	_chao.passar(ataque)
 
 # O ronco, e o "z" que sobe, cresce e some.

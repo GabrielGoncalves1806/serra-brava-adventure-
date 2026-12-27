@@ -2,19 +2,17 @@ extends Node3D
 class_name QuedaDoOgro
 # Só o desenho do ogro derrotado: cambaleia, cai de joelhos, cai de cara, fica um pouco e afunda. Não ocupa lugar.
 
-const JOELHO_S := 0.95
-const DEITA_S := 1.5      # começa a tombar; bate no chão em BATE_S
-const BATE_S := 2.05
+# quando cai de joelhos e quando bate de cara: ver CorpoDeOgro
 const FICA_S := 4.6
 const ACABA_S := 6.0
 
-var _pose: PoseDeOgro
+var _corpo: CorpoDeOgro
 var _modelo: Node3D
 var _mundo: Mundo
 var _ha := 0.0
 var _y := 0.0
 
-static func cair(ogro: Ogro, modelo: Node3D, pose: PoseDeOgro) -> void:
+static func cair(ogro: Ogro, modelo: Node3D, vivo: CorpoDeOgro) -> void:
 	var pai := ogro.get_parent()
 	if pai == null or not ogro.is_inside_tree():  # teste sem cena
 		return
@@ -22,26 +20,25 @@ static func cair(ogro: Ogro, modelo: Node3D, pose: PoseDeOgro) -> void:
 	pai.add_child(q)
 	q.position = ogro.corpo.position
 	q._y = q.position.y
-	q._pose = pose
+	q._corpo = vivo
 	q._mundo = ogro.corpo.mundo
 	q._modelo = modelo
 	modelo.reparent(q)
 	modelo.position = Vector3.ZERO
-	for m: MeshInstance3D in modelo.find_children("*", "MeshInstance3D", true, false):
-		m.material_overlay = null
+	modelo.rotation = Vector3(0, modelo.rotation.y, 0)
+	vivo.derrubar(1.0)
 
 func _process(dt: float) -> void:
 	var antes := _ha
 	_ha += dt
-	_pose.morrer(minf(1.0, _ha / DEITA_S), dt)
-	_pose.vestir(_modelo, 0.0, 0.0)
-	# tomba pra frente, girando em volta dos joelhos
-	var tomba := clampf((_ha - DEITA_S) / (BATE_S - DEITA_S), 0.0, 1.0)
-	_modelo.rotation.x = tomba * tomba * 1.2
-	_modelo.position = Basis(Vector3.UP, _modelo.rotation.y) * Vector3(0, -0.1 * tomba, -0.35 * tomba)
-	if antes < JOELHO_S and _ha >= JOELHO_S:
+	if _ha > Animal.PISCA_S:
+		_corpo.corpo.pintar(&"pisca", 0.0)
+	var y := position.y
+	_corpo.posar("", null, 0.0, dt)
+	_corpo.passar(dt, Transform3D(_modelo.basis, position), Vector3.ZERO, func(_x: float, _z: float, _y: float) -> float: return y)
+	if antes < CorpoDeOgro.JOELHO_S and _ha >= CorpoDeOgro.JOELHO_S:
 		_bater(1.8, 0.0)
-	if antes < BATE_S and _ha >= BATE_S:
+	if antes < CorpoDeOgro.CHAO_S and _ha >= CorpoDeOgro.CHAO_S:
 		_bater(5.0, 1.6)
 		Sons.tocar("porretada", position)
 	if _ha > FICA_S:
