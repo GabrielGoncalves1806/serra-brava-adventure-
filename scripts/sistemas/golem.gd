@@ -38,21 +38,16 @@ var _respira := 0.0
 var _voou := false
 var _cristais: Array[MeshInstance3D] = []
 var _passada := 0
-var _corpo_do_golem := PoseDeGolem.new()
+var _corpo_do_golem: CorpoDeGolem
+var _toques := 0
 var _chao: MarcaNoChao
 
 static var _malhas: Dictionary = {}    # bloco -> a malha de cada parte
 static var _ensina_em := 0.0           # Jogo.tempo em que volta a dizer que é de picareta
 
 func _montar_modelo() -> void:
-	var pivo := func(nome: String) -> Vector3: return Modelos.partes(modelo())[nome]["pivo"]
-	var tronco := _por_parte("corpo", _modelo)
-	_por_parte("fresta", tronco, pivo.call("corpo"))
-	_por_parte("olhos", _por_parte("cabeca", tronco, pivo.call("corpo")), pivo.call("cabeca"))
-	for lado: String in ["_d", "_e"]:
-		_por_parte("ante" + lado, _por_parte("braco" + lado, tronco, pivo.call("corpo")), pivo.call("braco" + lado))
-		_por_parte("perna" + lado, _modelo)
-	_corpo_do_golem.montar(_partes)
+	super()
+	_corpo_do_golem = _vivo
 	_chao = MarcaNoChao.new()
 	add_child(_chao)
 
@@ -70,18 +65,18 @@ func fingir(bloco: int, giro: float) -> void:
 	for m in _cristais:
 		m.queue_free()
 	_cristais.clear()
-	for parte: String in ["corpo", "ante_d", "ante_e"]:
+	for parte: String in ["peito", "ante_d", "ante_e"]:
 		var m := MeshInstance3D.new()
 		m.mesh = _malha_dos_cristais(bloco)[parte]
-		_partes[parte].add_child(m)
+		_junta(parte).add_child(m)
 		_cristais.append(m)
 
 # As mesmas peças do minério da parede, cravadas nele: [parte, onde na parte, face, tamanho, qual arranjo].
 static func _malha_dos_cristais(bloco: int) -> Dictionary:
 	if not _malhas.has(bloco):
-		var partes := {"corpo": Malha.new(), "ante_d": Malha.new(), "ante_e": Malha.new()}
-		for c: Array in [["corpo", Vector3(0.05, 0.77, -0.08), Vector3.UP, 0.8, 0], ["corpo", Vector3(0.0, 0.3, -0.46), Vector3.FORWARD, 0.95, 1], ["corpo", Vector3(0.52, 0.36, -0.27), Vector3.RIGHT, 0.45, 2], ["corpo", Vector3(-0.52, 0.36, -0.27), Vector3.LEFT, 0.45, 5],
-				["ante_d", Vector3(-0.01, -0.36, 0.21), Vector3.BACK, 0.5, 4], ["ante_e", Vector3(0.01, -0.3, 0.21), Vector3.BACK, 0.5, 6]]:
+		var partes := {"peito": Malha.new(), "ante_d": Malha.new(), "ante_e": Malha.new()}
+		for c: Array in [["peito", Vector3(-0.06, 0.60, -0.18), Vector3.UP, 0.8, 0], ["peito", Vector3(0.0, 0.14, -0.50), Vector3.FORWARD, 0.95, 1], ["peito", Vector3(0.63, 0.06, -0.17), Vector3.RIGHT, 0.45, 2], ["peito", Vector3(-0.63, 0.06, -0.17), Vector3.LEFT, 0.45, 5],
+				["ante_d", Vector3(-0.01, -0.17, 0.20), Vector3.BACK, 0.5, 4], ["ante_e", Vector3(0.01, -0.17, 0.20), Vector3.BACK, 0.5, 6]]:
 			var n: Vector3 = c[2]
 			var u := Vector3(n.y, n.z, n.x).abs()
 			(partes[c[0]] as Malha).somar(Cristais._arranjos[bloco][c[4]]["dentro"], Transform3D(Basis(u, n.cross(u), n).scaled(Vector3.ONE * c[3]), c[1]))
@@ -312,15 +307,15 @@ func sossegar(de: Vector3) -> void:
 
 func _animar(dt: float) -> void:
 	_passo += dt * lerpf(2.4, 6.5, _ritmo)
-	if _ritmo > 0.15 and floori(_passo / PI) != _passada and is_inside_tree():
-		Sons.tocar("passo_ogro", corpo.position)
-		Ogro.tremer(corpo.position, 0.35)
-	_passada = floori(_passo / PI)
 	var pessoa := Jogo.mais_perto(corpo.position)
 	var olha := clampf(wrapf(atan2(_ate(pessoa.corpo.position).x, _ate(pessoa.corpo.position).z) - _modelo.rotation.y, -PI, PI), -1.0, 1.0) if pessoa != null else 0.0
 	_corpo_do_golem.dormir(sono, clampf(_sono_s / LEVANTA_S, 0.0, 1.0), sin(clampf(_respira * 3.0, 0.0, 1.0) * PI), olha, dt)
-	_corpo_do_golem.passar(ataque, _jeito_de_agora(), atencao.raiva, _ritmo, _passo, dt)
-	_corpo_do_golem.vestir(_modelo, _inclina * _forca, _treme)
+	super(dt)
+	if _ritmo > 0.15 and is_inside_tree() and (_corpo_do_golem.toques != _toques if _deve < POSE_SUMIU_S else floori(_passo / PI) != _passada):
+		Sons.tocar("passo_ogro", corpo.position)
+		Ogro.tremer(corpo.position, 0.35)
+	_toques = _corpo_do_golem.toques
+	_passada = floori(_passo / PI)
 	_chao.passar(ataque)
 
 func _cair(_pra: Vector3) -> void:

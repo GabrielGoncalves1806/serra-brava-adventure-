@@ -10,10 +10,8 @@ const JOELHO_S := 0.95          # a queda: de joelhos aqui
 const TOMBA_S := 1.5            # e começa a tombar de cara
 const CHAO_S := 2.05
 
-var toques := 0                 # quantas vezes um pé bateu no chão, andando
 var _mira := 0.0
 var _mira_em := 0.0
-var _no_ar_antes := [false, false]
 var _pinheiro := Vector2.ZERO
 var _pinheiro_v := Vector2.ZERO
 
@@ -33,13 +31,6 @@ func modelo() -> String:
 func montar(pai: Node3D) -> void:
 	super(pai)
 	corpo.pele.custom_aabb = corpo.pele.mesh.get_aabb().grow(FOLGA_DO_PORRETE)
-
-func passar(dt: float, onde: Transform3D, vel: Vector3, chao: Callable) -> void:
-	super(dt, onde, vel, chao)
-	for i in 2:
-		var ar := not pernas[i].no_chao()
-		toques += int(_anda and _no_ar_antes[i] and not ar)
-		_no_ar_antes[i] = ar
 
 func _pose(d: Dictionary) -> void:
 	alvo = DE_PE.merged(d, true)

@@ -27,6 +27,8 @@ const TORCE := [0.30, 0.36, 0.34]  # quanto da dobra do tronco é do quadril, da
 
 var c := CALMO.duplicate()
 var _cv := {}
+var toques := 0                    # quantas vezes um pé bateu no chão, andando
+var _no_ar_antes := [false, false]
 var pula := 0.0                    # m do chão, com os dois pés: a pose diz a cada quadro
 var joelho_abre := 0.25            # quanto o joelho aponta pra fora
 var segura := Vector3(0, 0.12, 0)  # onde a outra mão pega na arma, contado da empunhadura
@@ -95,6 +97,13 @@ func plantar(onde: Transform3D, chao: Callable) -> void:
 	super(onde, chao)
 	_rumo_do_pe.fill(_rumo)
 	_antes_y = onde.origin.y
+
+func passar(dt: float, onde: Transform3D, vel: Vector3, chao: Callable) -> void:
+	super(dt, onde, vel, chao)
+	for i in 2:
+		var ar := not pernas[i].no_chao()
+		toques += int(_anda and _no_ar_antes[i] and not ar)
+		_no_ar_antes[i] = ar
 
 func quieto() -> bool:
 	return veloz < 0.05 and jeito == "" and _caiu < 0.0 and not no_ar and pula <= 0.0 and pernas.all(func(q: Perna) -> bool: return q.u >= 1.0)

@@ -5,7 +5,7 @@ from math import cos, sin, tau
 from pele import ponto, face, mix, liga, tampa, caixinha, tubo, galho, orelha, grava, V, OSSOS, CORES, ACESOS
 
 CORES.update(pele="#9d5b43", clara="#c8926b", escura="#6f3a2e", nariz="#b85a48", cabelo="#2b2530", osso="#eadfc4", couro="#6a4c34", couro_escuro="#4b3626", pelo="#8f7857", corda="#c2a266", musgo="#6f8a3a", pinho="#2f6a52", neve="#f2f7fb", tora="#6b4a30", miolo="#d8ae78", rocha="#8b929b", olho="#ffc23a", preto="#1c1416", rosa="#a4503f")
-ACESOS["olho"] = .8
+ACESOS["olho"] = 5   # passa do branco: é o que faz o halo
 P_, C_, E_, N_ = "pele", "clara", "escura", "preto"
 O = OSSOS
 O.update({"quadril": (None, (0, 1.02, 0)), "cintura": ("quadril", (0, 1.25, 0)), "peito": ("cintura", (0, 1.65, -.05)), "barriga": ("cintura", (0, 1.36, .20)), "pescoco": ("peito", (0, 2.10, .12)), "cabeca": ("pescoco", (0, 2.23, .40)),

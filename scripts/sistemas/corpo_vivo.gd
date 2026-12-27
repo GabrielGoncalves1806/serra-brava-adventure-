@@ -7,7 +7,6 @@ class_name CorpoVivo
 const QUADRIL := 0.67      # m: a perna de quem serviu de régua (o lobo). Bicho maior dá passada maior e mais lenta
 const FOLGA := 0.9          # m em volta da pele: o quanto a pose sai da de repouso
 const QUADRO := 0.1         # s: o maior passo que a conta aguenta
-const ESTICA := 1.07        # quanto a perna presa passa do tamanho antes de largar o chão
 const PARADO := 0.12       # m/s: abaixo disto não anda, só acerta os pés
 const ERRO := 0.055        # m que o pé aguenta fora do lugar, parado
 # em que ponto da volta cada pata toca o chão (na ordem de `pernas`), quanto da volta ela fica nele, voltas por segundo (fixo + por m/s), quanto a pata sobe,
@@ -40,6 +39,7 @@ class Perna:
 	var mao := false                  # no peito, e não no chão
 	func no_chao() -> bool: return u >= 1.0 and not solta and not mao
 
+var estica := 1.07          # quanto a perna presa passa do tamanho antes de largar o chão
 var corpo: Esqueleto
 var pernas: Array[Perna] = []
 var osso := {}
@@ -81,6 +81,7 @@ var _salto := 0.0
 var alvo := {}                       # o que a pose pede; o que ela não diz volta pro CALMO
 var pressa := 9.0                    # quão rápido o corpo chega na pose
 var treme := 0.0
+var tonto := false                   # apararam o golpe dele
 var no_ar := false
 var jeito := ""                      # a pose de agora
 var _ha := 0.0                       # s nela
@@ -130,6 +131,7 @@ func posar(novo: String, ataque: Ataque, raiva: float, dt: float) -> void:
 	_ha += dt
 	_passo = dt
 	alvo = {}
+	tonto = ataque != null and ataque.tonto > 0
 	treme = 0.0
 	no_ar = false
 	pressa = 7.0
@@ -382,7 +384,7 @@ func _dobrar(q: Perna, pe: Vector3, dobra: float, quadril: Vector3, tronco: Basi
 	var longe := falta.length()
 	if q.no_chao() or q.u > 0.8 and not q.solta:
 		_curta = maxf(_curta, longe - alcance)
-	if q.no_chao() and longe > alcance and longe < alcance * ESTICA:  # um tico além: a pele estica, e a pata fica
+	if q.no_chao() and longe > alcance and longe < alcance * estica:  # um tico além: a pele estica, e a pata fica
 		alcance = longe
 	if longe > alcance:  # perna curta: o pé sai do chão antes da hora
 		var puxa := falta * (1.0 - alcance / longe)

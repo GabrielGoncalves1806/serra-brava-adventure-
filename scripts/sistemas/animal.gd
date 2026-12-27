@@ -701,6 +701,7 @@ static func _corpo_de(qual: String) -> CorpoVivo:
 	match qual:
 		"goblin": return CorpoDeGoblin.new()
 		"ogro": return CorpoDeOgro.new()
+		"golem": return CorpoDeGolem.new()
 		"javali": return CorpoDeJavali.new()
 		"cervo": return CorpoDeCervo.new()
 		"coelho": return CorpoDeCoelho.new()

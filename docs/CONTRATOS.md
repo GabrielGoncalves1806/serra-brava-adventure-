@@ -364,7 +364,7 @@ Uma malha só, que os ossos dobram no shader (`ossos.gdshaderinc`, no `modelo_vi
     encostar(de, dir) -> Array                                 # onde uma reta bate na pele dobrada: [osso, ponto], contados do pé, ou []. Pra uma flecha, não pra todo quadro
     nomes(); pais(); casas()                                   # os ossos do modelo, na mesma ordem
     Esqueleto.Corrente.new(gomos, da_raiz, da_ponta)           # passar(alvo, arrasto, firme, dt); x = o giro de cada gomo: rabo e pescoço que atrasam
-O que acende sozinho está no modelo: `UV.x` = quanto brilha; `UV.y` = altura no caminho do fogo, com `fogo` e `brasa` no material. Cada bicho tem a sua cópia de `Malha.material_vivo()`. No OpenGL do Godot, atributo CUSTOM de um byte só entrega o primeiro número: aqui vai em ponto flutuante.
+O que acende sozinho está no modelo: `UV.x` = quanto brilha (passando de 1 faz halo; na pintura do celular, que não tem halo, para em 1); `UV.y` = altura no caminho do fogo, com `fogo` e `brasa` no material. Cada bicho tem a sua cópia de `Malha.material_vivo()`. No OpenGL do Godot, atributo CUSTOM de um byte só entrega o primeiro número: aqui vai em ponto flutuante.
 
 ## MalhaAgua (`mundo/malha_agua.gd`)
     static func construir(mundo: Mundo, c: Vector3i, tetos := PackedByteArray(), funda: Malha = null) -> ArrayMesh   # null se não tem
@@ -417,6 +417,8 @@ A pata no chão fica presa num ponto do mundo. A pose é feita todo quadro até 
 `CorpoVivo` é o que o `Quadrupede` e o `Bipede` têm em comum: o pé preso no mundo, o tempo dos passos, a perna que dobra, e `posar`, `passar`, `plantar`, `derrubar`, `prender` e `onde_crava`, como acima. É o tipo de `Animal._vivo`. Quem estende com `_init` próprio chama `super()` antes de mexer no `andar`.
 `Bipede`: juntas `quadril`, `cintura`, `peito`, `pescoco`, `cabeca`, e por lado `braco_`, `ante_`, `mao_`, `coxa_`, `canela_`, `pe_`, `dedos_`; `barriga`, `mandibula`, `olhos` e `testa`, se tiver. `_d` é a direita dele, -X. Pose escreve em `alvo`; os canais, cada um um Vector3, estão em `CALMO`.
     var pula: float                               # m do chão com os dois pés, dito pela pose a cada quadro
+    var toques: int                               # quantas vezes um pé bateu no chão, andando: é daí o barulho do passo dos pesados
+    CorpoVivo: var estica: float; var tonto: bool # quanto a perna presa passa do tamanho antes de soltar; apararam o golpe dele
     "pega" + "alvo_d"/"alvo_e"                    # leva a mão a um ponto da cabeça (ou da junta em `pega_em`), e o cotovelo se acerta; pega.z = a esquerda segura a arma também, em `segura`
     func _arma(); func _na_arma(); func _enfeites()   # quem estende: a arma na mão direita, onde ela está, e orelha, cabelo, chapéu
 Preso na teia (`Animal.enrolado`), a pose é `_enrolado(raiva)`, em quem tem; sem ela, a de quem está à toa.
@@ -469,7 +471,7 @@ O grandão da serra: um por ilha. **Todos os números da luta moram na linha `og
     Covil: var lugar: Vector3; var ogro: Ogro; var volta_em: float; func em_casa() -> bool; func perto(p, quanto) -> bool; func aquece(p) -> bool
 Campos novos em `ESPECIES`, pra qualquer bicho: `corpo` (Vector2, largura e altura do que bate em parede; sem ele, no máximo 0,8 × 1,8), `pesado` (não é empurrado nem separado dos outros), `solta` ({id: n}, além de carne e pele), `chefe` (o nome na `BarraDeLuta`, que serve pra qualquer um que tenha).
 Campos novos de golpe, em `Ataque`: `raio` e `longe` (círculo que cai na frente), `miolo` (em volta, menos em quem está colado), `trava`, `altura`, `vem`, `dor`, `esmaga` (nem escudo segura). `MarcaNoChao` desenha a área no chão com a mesma conta: mudou a conta em `Ataque.pega`, mude no `marca_no_chao.gdshader`.
-O corpo é o `CorpoDeOgro` (§Bipede), numa pele só; gerador: `referencia/modelos/ogro.py`. `toques` conta os pés que bateram no chão, e é deles o barulho do passo. A `QuedaDoOgro` faz o barulho, e a pose da queda é a do corpo (`JOELHO_S`, `TOMBA_S`, `CHAO_S`). O `ponto` do guarda da ruína, que é um ogro, tem `parte` `corpo`: aqui, o osso `barriga`.
+O corpo é o `CorpoDeOgro` (§Bipede), numa pele só; gerador: `referencia/modelos/ogro.py`. A `QuedaDoOgro` faz o barulho, e a pose da queda é a do corpo (`JOELHO_S`, `TOMBA_S`, `CHAO_S`). O `ponto` do guarda da ruína, que é um ogro, tem `parte` `corpo`: aqui, o osso `barriga`.
 O `Covil` escolhe o lugar pelo `Terreno`, então a ilha dá sempre o mesmo, a 58 a 96 m do meio, longe de caverna, ruína e obra. Vai no save contado de `Mundo.MEIO`. Derrotado, volta em `Covil.DIAS`. Ele só existe com alguém a menos de 74 m. Lobo não entra a menos de 24 m de lá.
 
 ## ReiDaMina (`sistemas/rei_da_mina.gd`, extends Animal), PoseDoRei e QuedaDoRei; `tests/test_rei_da_mina.gd` segura
@@ -657,7 +659,8 @@ O da caverna, que voa. Os números estão na linha `morcego` de `Animal.ESPECIES
 Não usa `CorpoVoxel.mover`: `_voar` anda um eixo por vez contra `_colide_em`, sem gravidade. Quando não vê a pessoa, segue o chão da caverna por `Trilha`, a `SOBE_NO` m dele. Sem luz não enxerga, e larga a briga. Com goblin ou golem em cima da pessoa, os que dormem não acordam.
 `Estrutura.adubar() -> String` ("" = adubou) adianta `ADUBO` da espera do canteiro; o item é quem tem `aduba` em `data/itens.json`.
 
-## Golem (`sistemas/golem.gd`, extends Animal), PoseDeGolem e QuedaDoGolem; `tests/test_golem.gd` segura
+## Golem (`sistemas/golem.gd`, extends Animal), CorpoDeGolem e QuedaDoGolem; `tests/test_golem.gd` segura
+O corpo é o `CorpoDeGolem` (§Bipede), numa pele só, mas cada pedra é inteira de um osso, e nenhuma dobra. Gerador: `referencia/modelos/golem.py`. Encolhido, cada osso vai pro lugar dele em `CorpoDeGolem.PEDRA`; `dormir(sono, p, respira, olha, dt)` diz quanto. A pedra da pedrada é o osso `pedra`. Na `QuedaDoGolem` cada osso cai sozinho.
 O do fundo, que finge ser pedra com minério. Os números estão na linha `golem` de `Animal.ESPECIES`; a vida, em `constantes.json`.
     enum Sono { DORME, ESPIA, LEVANTA, DE_PE }; var sono: Sono; func encolhido() -> bool
     func fingir(bloco: int, giro: float) -> void   # de que minério (`Golem.MINERIOS`) ele se veste, com as peças de `Cristais`, e pra onde olha. Solta esse minério
