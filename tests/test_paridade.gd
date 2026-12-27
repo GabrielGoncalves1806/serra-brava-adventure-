@@ -3,7 +3,7 @@ extends RefCounted
 
 # minério -> picareta mínima (os mesmos números da Regua)
 const MINERIOS := {"turquesa": "picareta2", "cobre": "picareta2", "estanho": "picareta2", "ferro": "picareta3"}
-const DE_GRACA := ["cristal_mina", "coracao_golem", "seda_da_rainha", "escama_dragao", "gelo_antigo", "carvao_pedra", "graveto", "cipo", "pedra", "madeira", "terra", "barro", "areia", "terra_vermelha", "figo_cacto", "fruta", "carne", "semente_cenoura", "semente_batata", "semente_milho", "cogumelo", "flor_brejo", "pele", "couro_ogro", "cristal", "teia", "gosma", "borboleta", "vagalume"]
+const DE_GRACA := ["peixe", "cristal_mina", "coracao_golem", "seda_da_rainha", "escama_dragao", "gelo_antigo", "carvao_pedra", "graveto", "cipo", "pedra", "madeira", "terra", "barro", "areia", "terra_vermelha", "figo_cacto", "fruta", "carne", "semente_cenoura", "semente_batata", "semente_milho", "cogumelo", "flor_brejo", "pele", "couro_ogro", "cristal", "teia", "gosma", "borboleta", "vagalume"]
 const ESTACAO_DE := {"fire": "fogueira", "furn": "fornalha", "workshop": "oficina", "mason": "mesa_pedreiro"}
 
 func test_picareta_minima_e_a_do_jogo() -> bool:
