@@ -208,3 +208,13 @@ Pode mexer: `scripts/mundo/objeto_mundo.gd`
 Fazer: a fruta tem o mesmo alcance da moita, desde que nasce e quando a qualidade muda.
 Pronto quando: os testes passam, e na foto da Leve não sobra fruta sem moita.
 Não fazer: mudar o alcance da moita; mexer na colheita.
+
+## J24 O número do golpe não enche a placa de vídeo
+Medido no celular: a memória de vídeo foi de 96 pra 177 MB depois de umas lutas. O número do golpe cresce e encolhe, e cada tamanho de letra novo é outra folha de letras, de uns 5 MB, que o motor nunca joga fora: numa luta com duas aranhas entraram 23, uns 120 MB.
+Ler: CONTRATOS §Régua do dano.
+Teste: `tests/test_letra_do_golpe.gd`
+Pode mexer: `scripts/ui/luta_na_tela.gd`
+Fazer: a fonte se desenha sempre num tamanho só, e quem cresce e encolhe é o desenho.
+Pronto quando: os testes passam, e a mesma luta não aumenta a memória de textura em mais de 15 MB.
+Na mão: o número pula e some como antes, e o do golpe forte continua maior.
+Não fazer: mudar cor, tamanho na tela, tempo ou lugar do número; mexer na barra de vida.
