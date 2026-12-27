@@ -560,5 +560,17 @@
   "escama_dragao": {
     "n": "Escama de dragão",
     "raridade": "raro"
+  },
+  "presa_em_brasa": {
+    "n": "Presa em brasa",
+    "tool": "sword",
+    "tier": 4,
+    "dano": 8,
+    "alcance": 2.6,
+    "ritmo": 0.43,
+    "arco": 120,
+    "esquenta": 1.5,
+    "serve": "Golpe atrás de golpe, esquenta: machuca mais e clareia",
+    "raridade": "unico"
   }
 }

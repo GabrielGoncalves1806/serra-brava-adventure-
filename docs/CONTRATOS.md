@@ -549,6 +549,7 @@ Vida da pessoa: 100. Golpes que pegam, com a sequência da espada. Arma ou bicho
 - Pancadas que a pessoa aguenta: comum, 10 ou mais (goblin 6 e 9, aranha 7 e 8, sapo 6 e 10, lobo 9, javali 10); chefe, 3 ou mais (20 a 34). Quem avisa mais dói mais. Parada, ela cai em uns 25 s com um lobo, 12 com três, 10 com o ogro.
 - Armadura (`tool` = `armor`, `defende` em `data/itens.json`): couro 0,2; ferro 0,35; ogro 0,5; escama 0,62, que é o teto. Pancadas que se aguenta sem nada, de couro, ferro, ogro e escama: mordida de lobo 12, 14, 18, 23 e 30; porrete de goblin o mesmo; porretada do ogro 3, 4, 5, 6 e 8. Cada uma ganha ao menos uma pancada da anterior em todo golpe.
 - A armadura desconta em `Jogador.receber`, do que o escudo deixou passar (`Escudo.passou`). Fome, frio, afogamento e `ferir` direto não passam por ela. Não gasta.
+- `esquenta` (`Brasa`, em `Jogador.brasa`; `tests/test_brasa.gd` segura): em brasa, no quarto golpe seguido que pega, o dano da arma se multiplica por ele, ela clareia `Fogo.NA_LAMINA` e troca pelo desenho em `Brasa.QUENTE`. Fria, a presa perde da espada de ferro; em brasa, ganha por uns 40%.
 - Ritmo, alcance, arco e empurrão não são da régua: o dono aprovou a sensação. Acerte dano e vida.
 
 Na tela, quem mostra é `LutaNaTela` (`ui/luta_na_tela.gd`): o número de cada golpe, por `Eventos.acertou(bicho, dano, forca, cansado)`, e a barra de `com_barra(a)`. Arma que não passa por `Acoes.golpear` (flecha) emite `acertou` com o dano que tirou. Chefe não ganha essa barra: usa a `BarraDeLuta`. A opção `numero_do_golpe` desliga o número.

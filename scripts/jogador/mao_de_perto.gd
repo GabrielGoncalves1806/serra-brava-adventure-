@@ -114,6 +114,9 @@ func vestir(armadura: StringName) -> void:
 func equipar(id: StringName) -> void:
 	_quer = id
 
+func pintar(brasa: Brasa) -> void:
+	brasa.pintar(_item)
+
 func por() -> void:
 	if _comendo <= 0:
 		_pondo = 1.0

@@ -31,6 +31,8 @@ static func numeros(id: StringName) -> Array[Dictionary]:
 			lista.append(_um("Dano", Acoes.dano_em_bicho(id) * (Golpe.FORTE if item.get("sequencia", []) == ["CIMA"] else 1.0)))
 			if item.has("guarda_aberta"):
 				lista.append(_um("Guarda aberta", Acoes.dano_em_bicho(id) * item["guarda_aberta"]))
+			if item.has("esquenta"):
+				lista.append(_um("Em brasa", Acoes.dano_em_bicho(id) * item["esquenta"]))
 			lista.append(_um("Ritmo", snappedf(Golpe.por_segundo(id), 0.1), " golpes/s"))
 			lista.append(_um("Alcance", Acoes.alcance_em_bicho(id), " m"))
 		"arco":

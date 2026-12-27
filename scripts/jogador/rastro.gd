@@ -5,6 +5,7 @@ class_name Rastro
 const VIDA := 0.13
 const ENTRE := 4        # pedaços entre dois quadros: em jogo lento a fita continua redonda
 
+var cor := Color.WHITE
 var _pontos: Array = [] # [perto do cabo, ponta, idade], do mais novo pro mais velho
 var _fita := ImmediateMesh.new()
 
@@ -46,6 +47,6 @@ func _desenhar() -> void:
 			var u := float(k) / ENTRE
 			var resta := 1.0 - lerpf(a[2], b[2], u) / VIDA
 			for lado in 2:
-				_fita.surface_set_color(Color(1, 1, 1, clampf(resta, 0.0, 1.0) * (0.0 if lado == 0 else 0.45)))
+				_fita.surface_set_color(Color(cor, clampf(resta, 0.0, 1.0) * (0.0 if lado == 0 else 0.45)))
 				_fita.surface_add_vertex((a[lado] as Vector3).cubic_interpolate(b[lado], antes[lado], depois[lado], u))
 	_fita.surface_end()

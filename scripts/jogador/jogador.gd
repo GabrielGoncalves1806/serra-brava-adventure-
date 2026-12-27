@@ -51,6 +51,7 @@ var puxao := Puxao.new(self)    # o Fio da rainha
 var teia := TeiaNoPe.new(self)   # presa no pé, depois do cuspe da Aranha-rainha
 var escudo := Escudo.new(self)
 var lampiao := Lampiao.new(self)  # o da cintura
+var brasa := Brasa.new(self)  # o calor da presa do dragão
 var chama := ChamaViva.new(self)  # o fogo que se leva de um braseiro da geleira
 var arco := Arco.new(self)
 var _perto := 0.0
@@ -141,6 +142,7 @@ func _physics_process(dt: float) -> void:
 		return
 	if not Jogo.pausado:
 		chama.passar(dt)
+		brasa.passar(dt)
 	if dormindo and not Jogo.pausado and Input.is_action_just_pressed("interagir"):
 		Jogo.sono.levantar(self)
 	if dormindo and Jogo.sono.apagou():  # some o botão da cama
@@ -244,6 +246,9 @@ func _process(dt: float) -> void:
 	de_perto.animar(dt, _dir != Vector3.ZERO, _correndo, _golpe, Vector2(camera_rig.rotation.y, camera_rig.rotation.x), camera_rig.camera.fov)
 	if esquerda.visible:
 		esquerda.animar(dt, _dir != Vector3.ZERO, _correndo, 0.0, Vector2(-camera_rig.rotation.y, camera_rig.rotation.x), camera_rig.camera.fov)
+	brasa.pintar(boneco.ferramenta)
+	de_perto.pintar(brasa)
+	_rastro.cor = Brasa.COR if brasa.viva else Color.WHITE
 	_rastro.passar(dt, boneco.ferramenta, golpe.riscando() and not primeira)
 	golpe.tranco = move_toward(golpe.tranco, 0.0, dt * 9.0)
 	camera_rig.camera.rotation = Vector3(-0.012, 0, 0.014 if golpe.jeito == Golpe.Jeito.DIREITA else -0.014) * golpe.tranco
@@ -416,7 +421,7 @@ func _mover_boneco(onde: Vector3, dt: float) -> void:
 	boneco.animar(dt, _dir != Vector3.ZERO and barco == null, _correndo, _golpe, not corpo.no_chao and barco == null)
 
 func alumia() -> bool:
-	return Dados.item(mao()).has("light") or Dados.item(segunda()).has("light") or lampiao.tem() and lampiao.aceso
+	return Dados.item(mao()).has("light") or Dados.item(segunda()).has("light") or lampiao.tem() and lampiao.aceso or brasa.viva
 
 func barulho() -> float:
 	return 12.0 if _golpe > 0 or golpe.ativo() else 0.0

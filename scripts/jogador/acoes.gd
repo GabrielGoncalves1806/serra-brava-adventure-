@@ -213,6 +213,8 @@ static func acertar(bicho: Animal, dano: float, de: Vector3, forca: float, cansa
 	if flecha:
 		bicho.flechado(dano, de, forca)
 	else:
+		if autor != null:
+			autor.brasa.pegou(com, bicho)
 		bicho.apanhar(dano, de, forca)
 
 func _aplicar_pedido(pedido: Dictionary) -> String:
@@ -223,7 +225,7 @@ func _aplicar_pedido(pedido: Dictionary) -> String:
 		if alvo.has("bicho"):
 			var cansado := autor.estamina < SEM_FOLEGO
 			var forca: float = pedido["forca"]
-			var dano := dano_em_bicho(item) * forca * (0.5 if cansado else 1.0) * guarda_aberta(item, alvo["bicho"])
+			var dano := dano_em_bicho(item) * forca * (0.5 if cansado else 1.0) * guarda_aberta(item, alvo["bicho"]) * autor.brasa.quanto(item)
 			acertar(alvo["bicho"], dano, autor.golpe.de_onde(), forca, cansado, autor, item)
 			return ""
 		var objeto: ObjetoMundo = alvo["objeto"]

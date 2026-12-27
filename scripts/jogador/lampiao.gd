@@ -39,4 +39,6 @@ func alumiar(fogo: Fogo, onde: Vector3, giro: float) -> void:
 	alumia = not fogo.visible and tem() and aceso
 	if alumia:
 		fogo.na_cintura(_quem.boneco.cinto.balanco(), _quem.inventario.no(Inventario.CINTURA))
+	elif not fogo.visible and _quem.brasa.viva:
+		fogo.na_lamina()
 	fogo.position = onde + Basis(Vector3.UP, giro) * Vector3(-0.35 if na_direita else 0.35, 0, 0.35)
