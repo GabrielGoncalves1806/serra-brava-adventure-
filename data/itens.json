@@ -362,6 +362,12 @@
     "tier": 3,
     "defende": 0.5
   },
+  "armadura_escama": {
+    "n": "Armadura de escama",
+    "tool": "armor",
+    "tier": 4,
+    "defende": 0.62
+  },
   "mesa_pedreiro": {
     "n": "Mesa de pedreiro",
     "place": 1
@@ -550,5 +556,9 @@
     "light": 1,
     "serve": "Acesa, faz o minério perto brilhar através da pedra",
     "raridade": "unico"
+  },
+  "escama_dragao": {
+    "n": "Escama de dragão",
+    "raridade": "raro"
   }
 }

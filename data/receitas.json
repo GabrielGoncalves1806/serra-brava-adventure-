@@ -298,6 +298,19 @@
     "desc": "Do couro que só o ogro tem: um ogro dá pra uma. Metade de cada golpe de bicho fica nela"
   },
   {
+    "id": "armadura_escama",
+    "saida": "armadura_escama",
+    "qtd": 1,
+    "custo": {
+      "escama_dragao": 5,
+      "lingote_ferro": 4,
+      "pele": 2
+    },
+    "estacao": "",
+    "exige": null,
+    "desc": "Das escamas que o dragão da geleira às vezes deixa. Mais da metade de cada golpe de bicho fica nela"
+  },
+  {
     "id": "tocha",
     "saida": "tocha",
     "qtd": 2,

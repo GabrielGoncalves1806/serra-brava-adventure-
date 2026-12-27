@@ -547,7 +547,7 @@ Vida da pessoa: 100. Golpes que pegam, com a sequência da espada. Arma ou bicho
 - Morcego (9): fraco e em trio, 3 golpes com cobre, 2 com bronze ou lança, 1 com ferro. Golem (280): fora da régua, porque nele a arma é a picareta (35, 30, 27 e 24 golpes, da primitiva à de ferro); espada e flecha tiram 16% do que tirariam.
 - Chefe (ogro, 580): uns 70 s com bronze, 105 com cobre, 47 com ferro.
 - Pancadas que a pessoa aguenta: comum, 10 ou mais (goblin 6 e 9, aranha 7 e 8, sapo 6 e 10, lobo 9, javali 10); chefe, 3 ou mais (20 a 34). Quem avisa mais dói mais. Parada, ela cai em uns 25 s com um lobo, 12 com três, 10 com o ogro.
-- Armadura (`tool` = `armor`, `defende` em `data/itens.json`): couro 0,2; ferro 0,35; ogro 0,5; a do dragão vai até 0,62. Pancadas que se aguenta sem nada, de couro, ferro e ogro: mordida de lobo 12, 14, 18 e 23; porrete de goblin o mesmo; chifrada 10, 13, 16 e 20; porretada do ogro 3, 4, 5 e 6; varrida 5, 6, 7 e 9. Cada uma ganha ao menos uma pancada da anterior em todo golpe.
+- Armadura (`tool` = `armor`, `defende` em `data/itens.json`): couro 0,2; ferro 0,35; ogro 0,5; escama 0,62, que é o teto. Pancadas que se aguenta sem nada, de couro, ferro, ogro e escama: mordida de lobo 12, 14, 18, 23 e 30; porrete de goblin o mesmo; porretada do ogro 3, 4, 5, 6 e 8. Cada uma ganha ao menos uma pancada da anterior em todo golpe.
 - A armadura desconta em `Jogador.receber`, do que o escudo deixou passar (`Escudo.passou`). Fome, frio, afogamento e `ferir` direto não passam por ela. Não gasta.
 - Ritmo, alcance, arco e empurrão não são da régua: o dono aprovou a sensação. Acerte dano e vida.
 
