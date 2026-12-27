@@ -50,6 +50,7 @@ const APARAR := ["", "Levante o escudo só na hora em que ele bate: não cansa, 
 const APAROU_BASTA := 25.0  # s que a dica de aparar ainda insiste
 const PERIGO := 9.0
 const ENCARADO := "Ele te viu. Recue andando e ele te deixa em paz. Chegar perto ou correr é briga"
+const NA_LUZ := "É a sua luz que chama o morcego. Apague ou guarde, e ele perde a graça"   # com ele, recuar não resolve
 const REPAROU := 24.0  # m
 const NOITE := "Os lobos têm medo de fogo. Fique perto de uma fogueira"
 const CAVERNA := "Minério só tem em caverna. Procure um arco de pedra e leve uma tocha"
@@ -85,7 +86,7 @@ var _texto := Jornada.texto("", 21 if Toque.usando else 17, Color.WHITE)
 var _olhar_em := 0.0
 var _comeco := Vector3.INF
 var lutando := false       # com um grandão: só a dica de rolar
-var _me_encaram := false
+var _me_encaram := ""         # a dica de agora, de quem está encarando; "" = ninguém
 var _aparar_por := APAROU_BASTA
 var _fumaca_por := 25.0  # s que ainda fala da fumaça
 var _mina_por := 25.0
@@ -139,8 +140,9 @@ func _mostrar(dica: String) -> void:
 func _qual() -> String:
 	if _comeco == Vector3.INF:
 		_comeco = jogador.corpo.position
-	if _encarado():
-		return ENCARADO
+	var encarado := _encarado()
+	if encarado != "":
+		return encarado
 	var escudo := _do_escudo()
 	var rola := _nas_palavras_de(ROLAR) if _bicho_vindo() else ""
 	if escudo != "" and rola != "" and not Toque.usando:
@@ -261,16 +263,19 @@ func _aqui(dica: String) -> String:
 	return "dica:" + dica + ("" if Toque.usando else "_controle" if Controle.usando else "_tecla")
 
 # Até escapar de um bicho sem briga.
-func _encarado() -> bool:
-	if Jogo.fauna == null or Jogo.progressao.feito("dica:encarado"):
-		return false
+func _encarado() -> String:
+	if Jogo.fauna == null or Jogo.progressao.feito("dica:encarado") and Jogo.progressao.feito("dica:na_luz"):
+		return ""
 	var perto := Jogo.fauna.bichos.filter(func(a: Animal) -> bool: return a.atencao != null and a.corpo.position.distance_to(jogador.corpo.position) < REPAROU)
 	var brigando := perto.any(func(a: Animal) -> bool: return a.atencao.fase == Atencao.Fase.BRAVO)
-	var agora := not brigando and perto.any(func(a: Animal) -> bool: return a.atencao.fase == Atencao.Fase.ENCARA)
-	if _me_encaram and not agora and not brigando:
-		Jogo.progressao.marcar("dica:encarado")
+	var encaram := perto.filter(func(a: Animal) -> bool: return a.atencao.fase == Atencao.Fase.ENCARA and not (a is Morcego and a.cerca.has_volume()))   # na sala de dungeon a luz não é a de quem joga
+	var agora := ""
+	if not brigando and not encaram.is_empty():
+		agora = "dica:na_luz" if encaram.all(func(a: Animal) -> bool: return a is Morcego) else "dica:encarado"
+	if _me_encaram != "" and agora == "" and not brigando:
+		Jogo.progressao.marcar(_me_encaram)
 	_me_encaram = agora
-	return agora
+	return {"dica:na_luz": NA_LUZ, "dica:encarado": ENCARADO}[agora] if agora != "" and not Jogo.progressao.feito(agora) else ""
 
 # Pôr no braço, segurar uma pancada, aparar uma. Uma de cada vez.
 func _do_escudo() -> String:
