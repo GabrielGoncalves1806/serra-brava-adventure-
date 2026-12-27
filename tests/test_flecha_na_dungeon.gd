@@ -115,10 +115,9 @@ func test_de_fora_da_sala_ninguem_fica_parado_na_porta() -> bool:
 	_sair()
 	return _deu(certo)
 
-# De cima, o teto da sala não se desenha; a flecha continua batendo nele.
-func test_o_teto_escondido_segura_a_flecha() -> bool:
+# A flecha bate no teto da sala, e cai de volta.
+func test_o_teto_segura_a_flecha() -> bool:
 	_entrar()
-	t.mundo.corte = t.j.corpo.position.y + 2.5
 	var de := t.j.corpo.position + Vector3.UP * 1.5
 	Jogo.flechas.atirar(t.j, &"flecha", de, Vector3(0.05, 1, 0).normalized(), 1.0)
 	var alto := de.y
@@ -131,6 +130,5 @@ func test_o_teto_escondido_segura_a_flecha() -> bool:
 	var certo := [Jogo.drops.lista().size() == 1, alto < Dungeon.CHAO]
 	if certo.has(false):
 		print("subiu a ", alto - de.y, " m; no chão ", Jogo.drops.lista().size())
-	t.mundo.corte = INF
 	_sair()
 	return _deu(certo)

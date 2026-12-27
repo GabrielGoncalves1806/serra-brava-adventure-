@@ -142,10 +142,9 @@ func test_de_pe_no_mundo() -> bool:
 		for l: Vector3i in [Vector3i.DOWN, Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.BACK]:
 			for longe in range(0, Alvenaria.CASCA + 1):
 				furos += 1 if not d.dela(c + l * longe) and c.y + l.y * longe < Dungeon.CHAO else 0
-	# no meio da escada é dentro dela, na sala da entrada; e de cima o corte sobe junto
+	# no meio da escada é dentro dela, na sala da entrada
 	var na_escada: Vector3i = chao.keys().filter(func(c: Vector3i) -> bool: return c.y == d.canto.y + 9 and d.sala_em(Vector3(c) + Vector3.ONE * 0.5) == -1)[0]
 	certo.append_array([furos == 0, d.em_volta(Vector3(na_escada) + Vector3.ONE * 0.5) == [Planta.ENTRADA], d.dela(na_escada)])
-	certo.append(d.corte_em(Vector3(na_escada)) >= na_escada.y + Masmorras.PAREDE and d.corte_em(Vector3(na_escada)) <= na_escada.y + Masmorras.PAREDE + Masmorra.DEGRAU)
 	ms.free()
 	m.free()
 	return _deu(certo, "furos %d" % furos)

@@ -109,28 +109,6 @@ func test_o_minimapa_tem_o_contorno() -> bool:
 		t.limpar()
 	return _deu([not certo.has(false)], "%d de %d" % [certo.count(false), certo.size()])
 
-# De cima se abre o andar em que a pessoa está, e na rampa o corte sobe com ela, sem refazer a cada degrau.
-func test_o_corte_de_cima_acompanha_o_andar() -> bool:
-	var d := t.montar(5, 1, {}, "toca")
-	var chao: float = Dungeon.PE + Masmorras.PAREDE
-	var certo := [d.corte_em(Trilha.meio(t.dentro(Planta.CENTRO))) == chao, d.corte_em(Trilha.meio(t.dentro(_sala(d, "porão de prova")))) == chao - 6.0]
-	var cortes := {}
-	var antes := 0.0
-	for x in range(-4, -16, -1):  # descendo a rampa
-		var c := d.no_mundo(Vector3i(x, clampi(x + 12, -6, 0) if x < -6 else 0, 6))
-		c.y = Dungeon.PE + [0, 0, 0, -1, -2, -3, -4, -5, -6, -6, -6, -6][-4 - x]
-		var corte := d.corte_em(Trilha.meio(c))
-		certo.append_array([corte >= c.y + Masmorras.PAREDE, corte <= c.y + Masmorras.PAREDE + Masmorra.DEGRAU, corte <= antes or antes == 0.0])
-		antes = corte
-		cortes[corte] = true
-	certo.append(cortes.size() <= 3)
-	# no vão entre dois andares iguais, na escada e na rua
-	certo.append(d.corte_em(Trilha.meio(d.no_mundo(Alvenaria.centro_do_vao(d.planta.portas[0])))) == chao)
-	certo.append(d.corte_em(Trilha.meio(d.no_mundo(Alvenaria.pe_da_escada(d.planta) + Vector3i(0, 8, 7)))) == INF)
-	certo.append(d.corte_em(Trilha.meio(d.porta_de_fora() + Vector3i(5, 0, 5))) == INF)
-	t.limpar()
-	return _deu(certo)
-
 # Da ponte se vê o fundo: quem mora lá já está acordado, e a luz de lá já está acesa. Sala com pedra no meio, não.
 func test_da_ponte_se_ve_o_poco() -> bool:
 	var salas: Array = Dados.salas_arr

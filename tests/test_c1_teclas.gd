@@ -7,7 +7,7 @@ const TECLAS := {
 }
 const MOUSE := {
 	"quebrar": MOUSE_BUTTON_LEFT, "usar": MOUSE_BUTTON_LEFT,
-	"colocar": MOUSE_BUTTON_RIGHT, "girar": MOUSE_BUTTON_MIDDLE,
+	"colocar": MOUSE_BUTTON_RIGHT,
 }
 
 func _tecla(codigo: Key) -> InputEventKey:
@@ -42,4 +42,4 @@ func test_cada_tecla_dispara_so_a_sua_acao() -> bool:
 func test_botoes_do_mouse() -> bool:
 	var certo := _confere(_botao(MOUSE_BUTTON_LEFT), ["quebrar", "usar"])
 	certo = _confere(_botao(MOUSE_BUTTON_RIGHT), ["colocar"]) and certo
-	return _confere(_botao(MOUSE_BUTTON_MIDDLE), ["girar"]) and certo
+	return _confere(_botao(MOUSE_BUTTON_MIDDLE), []) and certo

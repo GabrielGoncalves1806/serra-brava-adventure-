@@ -558,3 +558,14 @@ Fazer:
 - Textos: a dica da visão, o README (tecla V), CONTRATOS e ROADMAP.
 Pronto quando: os testes passam, e nos quatro jeitos de jogar o botão alterna as duas.
 Não fazer: mudar o recuo, a lente que desce nem a raiz que some da 3ª pessoa (W45).
+
+## W47 Sai o que só existia pra visão de cima
+Segunda passada da W46: o corte da casa e da dungeon e a ação "Girar" ficaram sem ninguém chamar. Em 1ª e 3ª pessoa nada muda.
+Ler: CONTRATOS §Teclas e §Mira.
+Teste: `tests/test_inputmap.gd`
+Pode mexer: `project.godot`, `scripts/nucleo/comandos.gd`, `scripts/ui/toque.gd`, `scripts/mundo/visao_mundo.gd`, `scripts/mundo/mundo.gd`, `scripts/jogador/mira.gd`, `scripts/sistemas/flechas.gd`, `scripts/sistemas/masmorra.gd`, `scripts/sistemas/masmorras.gd`, `scripts/sistemas/entrada_da_arvore.gd`
+Fazer:
+- Sai a ação `girar` ("Girar, na visão de cima"). `girar_peca` e o botão de girar do celular ficam.
+- Sai o corte: `VisaoMundo.cortar`, `Mundo.corte`, `Mira.teto` e `Mira.inteiro`, `Masmorra.corte_em`, e as constantes que só eles usavam.
+Pronto quando: os testes passam, e a mira e a flecha batem nos mesmos lugares que antes, em casa, na mina, na árvore e na geleira.
+Não fazer: mudar o que a mira acerta, a câmera ou o desenho do chão.
