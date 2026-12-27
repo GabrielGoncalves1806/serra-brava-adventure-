@@ -2,7 +2,8 @@ extends VBoxContainer
 class_name GradeItens
 # A mochila do jogador: a grade em cima e a barra rápida separada embaixo. Cuida dos cliques; quem usa diz o que o Shift faz.
 
-const VAZIOS := {Inventario.CASACO: &"casaco", Inventario.SEGUNDA: &"tocha", Inventario.CINTURA: &"lampiao", Inventario.ARMADURA: &"armadura_couro"}  # o desenho apagado de cada um
+const VAZIOS := {Inventario.CASACO: &"casaco", Inventario.SEGUNDA: &"tocha", Inventario.CINTURA: &"lampiao", Inventario.ARMADURA: &"armadura_couro",
+	28: &"ima_de_cobre", 29: &"ima_de_cobre", 30: &"ima_de_cobre"}  # o desenho apagado de cada um
 
 signal rapido(i: int)  # Shift + clique
 
@@ -50,6 +51,8 @@ func _clicar(direito: bool, com_shift: bool, i: int) -> void:
 func atualizar() -> void:
 	for i in slots.size():
 		slots[i].mostrar(_jogador.inventario.slots[i], i == _jogador.selecionado, VAZIOS.get(i, &""))
+		if i in Inventario.ACESSORIOS and _jogador.inventario.slots[i] == null:
+			slots[i].tooltip_text = "Acessório: qualquer um serve aqui"
 
 # A tecla de um lugar da barra com o mouse em cima de um slot: troca os dois.
 func _unhandled_key_input(event: InputEvent) -> void:

@@ -188,6 +188,11 @@
     "n": "Fornalha elétrica",
     "place": 1
   },
+  "ima_de_cobre": {
+    "n": "Ímã de cobre",
+    "acessorio": "cinto",
+    "serve": "Vestido, puxa pra você o que está no chão em volta"
+  },
   "kit_eletrico": {
     "n": "Kit elétrico"
   },

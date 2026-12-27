@@ -9,7 +9,8 @@ const CASACO := 24
 const SEGUNDA := 25  # a segunda mão
 const CINTURA := 26  # o lampião
 const ARMADURA := 27  # por cima do casaco
-const VESTE := {"cintura": CINTURA, "armadura": ARMADURA}  # os que só aparecem no corpo; o nome vai no save de quem desmaiou
+const ACESSORIOS: Array[int] = [28, 29, 30]  # qualquer acessório em qualquer um; dois iguais não somam
+const VESTE := {"cintura": CINTURA, "armadura": ARMADURA, "acessorio1": 28, "acessorio2": 29, "acessorio3": 30}  # os que só aparecem no corpo; o nome vai no save de quem desmaiou
 
 var slots: Array = []  # null ou {id: StringName, n: int}
 var preso: Variant = null  # {id, n} na ponta do mouse, com uma tela aberta
@@ -19,7 +20,7 @@ func _init() -> void:
 
 static func do_jogador() -> Inventario:
 	var inv := Inventario.new()
-	inv.slots.resize(ARMADURA + 1)
+	inv.slots.resize(ACESSORIOS.back() + 1)
 	return inv
 
 # Quantos deste item cabem no slot `i`, se ele estivesse vazio.
@@ -30,6 +31,8 @@ static func limite(i: int, id: StringName) -> int:
 		return int(id in Lampiao.DA_CINTURA)
 	if i == ARMADURA:
 		return int(_e(id, "armor"))
+	if i in ACESSORIOS:
+		return int(Dados.item(id).has("acessorio"))
 	if i == SEGUNDA and (id == ChamaViva.ITEM or not Dados.item(id).has("light") and not _e(id, "shield")):  # tocha, lampião ou escudo; o fogo da geleira não se guarda
 		return 0
 	return pilha(id)
@@ -41,6 +44,8 @@ static func _e(id: StringName, tool: String) -> bool:
 static func lugar_de(id: StringName) -> int:
 	if _e(id, "armor"):
 		return ARMADURA
+	if Dados.item(id).has("acessorio"):
+		return ACESSORIOS[0]
 	return SEGUNDA if _e(id, "shield") else (CINTURA if id in Lampiao.DA_CINTURA else CASACO if id == &"casaco" else -1)
 
 # O que os outros veem pendurado nela: {lugar: id}.
@@ -51,6 +56,10 @@ func veste() -> Dictionary:
 			tem[lugar] = no(VESTE[lugar])
 	return tem
 
+# Este acessório está vestido? Na mochila ele não faz nada.
+func usa(id: StringName) -> bool:
+	return ACESSORIOS.any(func(i: int) -> bool: return slots.size() > i and no(i) == id)
+
 # Quanto de cada golpe de bicho fica na armadura vestida, de 0 a 1.
 func defesa() -> float:
 	return Dados.item(no(ARMADURA)).get("defende", 0.0)
@@ -60,7 +69,7 @@ func no(i: int) -> StringName:
 	return &"" if slots[i] == null else slots[i]["id"]
 
 static func pilha(id: StringName) -> int:
-	return 1 if Dados.item(id).has("tool") else PILHA
+	return 1 if Dados.item(id).has("tool") or Dados.item(id).has("acessorio") else PILHA
 
 # Devolve o que NÃO coube. Completa pilha existente antes de abrir outra.
 func adicionar(id: StringName, n: int) -> int:
@@ -124,6 +133,9 @@ func trocar_de_fileira(i: int) -> void:
 	if slots[i] == null:
 		return
 	var lugar := lugar_de(no(i))
+	if lugar in ACESSORIOS:  # o primeiro livre; se já veste um igual, nenhum
+		var livres := ACESSORIOS.filter(func(k: int) -> bool: return slots.size() > k and slots[k] == null)
+		lugar = -1 if usa(no(i)) or livres.is_empty() else livres[0]
 	if i < TAMANHO and lugar >= 0 and slots.size() > lugar and slots[lugar] == null:
 		mover(i, lugar)
 		return

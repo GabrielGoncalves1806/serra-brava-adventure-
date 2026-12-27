@@ -68,6 +68,8 @@ func mostrar(id: StringName) -> void:
 	_texto(Dados.nome(id), 17, Saque.cor(id, Estilo.OURO), largura)
 	if Dados.item(id).has("raridade"):
 		_texto({"raro": "Raro", "unico": "Único"}[Dados.item(id)["raridade"]], 14, Saque.cor(id, Estilo.CREME), largura)
+	if Ficha.tipo(id) == "acessorio":
+		_texto("Acessório", 14, Estilo.CREME, largura)
 	if Ficha.nivel(id) > 0:
 		_texto("Nível %d" % Ficha.nivel(id), 14, Estilo.CREME, largura)
 	var info := Dados.item(id)
@@ -127,7 +129,7 @@ static func numero(n: Dictionary, usa: StringName, letra: int, lado: int, em_col
 
 # Tudo numa linha só, pro cartão da Oficina, a ficha da jornada e o alto do baú no dedo. null = item sem número.
 static func tira(id: StringName, jogador: Jogador, letra := 15) -> Control:
-	if Ficha.tipo(id) in ["", "casaco", "luz"]:
+	if Ficha.tipo(id) in ["", "casaco", "luz", "acessorio"]:
 		return null
 	var usa := Ficha.em_uso(id, jogador)
 	var linha := HFlowContainer.new()

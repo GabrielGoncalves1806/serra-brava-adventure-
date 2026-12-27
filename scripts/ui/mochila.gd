@@ -122,12 +122,15 @@ func _aba_inventario() -> Control:
 	aba.add_theme_constant_override("separation", 12)
 	var lados := HBoxContainer.new()
 	lados.alignment = BoxContainer.ALIGNMENT_CENTER
-	lados.add_theme_constant_override("separation", 24 if Toque.usando else 34)
+	lados.add_theme_constant_override("separation", 24 if Toque.usando else 28)
 	aba.add_child(lados)
 	_grade = GradeItens.new(jogador, Tamanhos.slot_da_mochila(72))
-	lados.add_child(_coluna_do_corpo())
+	var corpo := _coluna_do_corpo()
+	lados.add_child(corpo[0])
 	ficha.sobre = _coluna_do_boneco()
 	lados.add_child(ficha.sobre)
+	if corpo[1] != null:
+		lados.add_child(corpo[1])
 	_grade.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_grade.rapido.connect(func(i: int) -> void: jogador.inventario.trocar_de_fileira(i))
 	slots = _grade.slots
@@ -139,24 +142,37 @@ func _aba_inventario() -> Control:
 	aba.add_child(_dica)
 	return aba
 
-# Os lugares do corpo, criados na ordem do inventário. No PC, um embaixo do outro; no celular, que é baixo, em duas colunas: o que se veste e o que se carrega.
-func _coluna_do_corpo() -> Control:
+# Os lugares do corpo, criados na ordem do inventário. No PC, o que se veste de um lado do boneco e os acessórios do outro; no celular, que é baixo, tudo em duas colunas do mesmo lado.
+func _coluna_do_corpo() -> Array[Control]:
 	var lugares := {}
 	for nome: String in ["Casaco", "2ª mão", "Cintura", "Armadura"]:
 		lugares[nome] = _grade.novo_slot(Tamanhos.slot_da_mochila(72))
+	var acessorios: Array[Slot] = []
+	for i in Inventario.ACESSORIOS:
+		acessorios.append(_grade.novo_slot(Tamanhos.slot_da_mochila(72)))
 	var coluna := GridContainer.new()
 	coluna.columns = 2 if Toque.usando else 1
 	coluna.add_theme_constant_override("h_separation", 8)
 	if Toque.usando:
 		lugares["Jogar fora"] = _chao()
-	for nome: String in ["Armadura", "2ª mão", "Casaco", "Cintura", "Jogar fora"] if Toque.usando else ["Armadura", "Casaco", "2ª mão", "Cintura"]:
-		var casa := VBoxContainer.new()
-		var rotulo := Estilo.rotulo(nome)
-		rotulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		casa.add_child(rotulo)
-		casa.add_child(lugares[nome])
-		coluna.add_child(casa)
-	return coluna
+		for casa: Control in [_casa("Armadura", lugares["Armadura"]), _casa("Acessório", acessorios[0]), _casa("Casaco", lugares["Casaco"]), _casa("Acessório", acessorios[1]),
+				_casa("2ª mão", lugares["2ª mão"]), _casa("Acessório", acessorios[2]), _casa("Cintura", lugares["Cintura"]), _casa("Jogar fora", lugares["Jogar fora"])]:
+			coluna.add_child(casa)
+		return [coluna, null]
+	for nome: String in ["Armadura", "Casaco", "2ª mão", "Cintura"]:
+		coluna.add_child(_casa(nome, lugares[nome]))
+	var outra := VBoxContainer.new()
+	for s in acessorios:
+		outra.add_child(_casa("Acessório", s))
+	return [coluna, outra]
+
+func _casa(nome: String, slot: Slot) -> Control:
+	var casa := VBoxContainer.new()
+	var rotulo := Estilo.rotulo(nome)
+	rotulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	casa.add_child(rotulo)
+	casa.add_child(slot)
+	return casa
 
 # Com a tela cheia quase não há lugar fora dela: aqui se larga no chão, tocando ou arrastando.
 func _chao() -> Slot:
@@ -292,7 +308,7 @@ static func categoria(r: Dictionary) -> String:
 	var item := Dados.item(StringName(saida))
 	if saida.begins_with("semente_") or saida == "enxada":
 		return "Agricultura"
-	if item.has("tool") or item.has("light"):
+	if item.has("tool") or item.has("light") or item.has("acessorio"):
 		return "Ferramentas"
 	if item.has("place"):
 		return "Construções"

@@ -704,6 +704,11 @@ Armadura nova: a linha em `data/itens.json` (`armor`, `tier`, `defende`), a rece
 - Na 1ª pessoa, `MaoDePerto.vestir(id)` mostra o `ante_d` dela deitado no braço, nas duas mãos.
 - Metal que brilha (rugosidade abaixo de 0,6) é um desenho a mais na junta: só na cabeça, no tronco e na ombreira.
 
+## Enfeites (`jogador/enfeites.gd`, RefCounted), em `Boneco.enfeites`: os acessórios no corpo; `tests/test_acessorios.gd` segura
+    func por(ids: Array, casaco: bool, armadura: StringName) -> void   # quem chama é `Boneco.vestir` e `Boneco.agasalhar`
+    func a_vista() -> Array[StringName]; func tirar(sim: bool) -> void  # na cama somem
+Acessório novo: a linha em `data/itens.json` com `acessorio` = o canto do corpo em que aparece (dois do mesmo canto: só o primeiro) e `serve`; de onde ele vem; o GLB e o ícone; o número em `Ficha._do_acessorio`; o desenho em `Enfeites`, com um lugar pra cada camada (camisa, casaco, armadura); e quem sente o efeito pergunta `inventario.usa(id)`. Slot, save, desmaio, retrato e corpo caído vêm sozinhos.
+
 ## Pessoa (`jogador/pessoa.gd`) e Pedidos (`nucleo/pedidos.gd`)
 `Pessoa` é todo boneco de gente: `nome`, `corpo`, `boneco`, `status`, `ocupa(p)`, `ferir(dano)`, `intocavel()` (rolando, `ferir` não tira nada), `receber(golpe, de)` (§Escudo: é por aqui que golpe de bicho chega). `barulho()`: de quantos metros um bicho ouve o que ela faz com as mãos. `Jogador extends Pessoa`: câmera, tecla, mira e mochila.
     static func aplicar(pedido: Dictionary, executar: Callable) -> String   # "" ou o motivo; recusado não executa
@@ -732,10 +737,12 @@ O corpo de quem desmaiou aparece nos três (minimapa, mapa e facho) por `Caidos.
     const TAMANHO := 24   # 0..5 são a barra rápida
     const PILHA := 99     # ferramenta não empilha
     const CASACO := 24; const SEGUNDA := 25; const CINTURA := 26; const ARMADURA := 27   # casaco; tocha, lampião ou escudo; lampião; armadura. Só em `do_jogador()`; não contam como mochila (contar, cabe, remover, adicionar)
-    static func do_jogador() -> Inventario    # 28 slots; baú usa `new()`, com 24
+    const ACESSORIOS: Array[int] = [28, 29, 30]   # os três dos acessórios (`acessorio` em `data/itens.json`): qualquer um em qualquer lugar
+    func usa(id: StringName) -> bool   # este acessório está vestido? Dois iguais valem um
+    static func do_jogador() -> Inventario    # 31 slots; baú usa `new()`, com 24
     static func limite(i: int, id: StringName) -> int   # quantos deste item cabem no slot `i` vazio; 0 = não é dali
     static func lugar_de(id: StringName) -> int   # o lugar do corpo que é deste item (Shift + clique vai pra ele), ou -1
-    func veste() -> Dictionary         # o que aparece no boneco além do casaco: {"cintura": id, "armadura": id}; é o que vai pro `Boneco.vestir`, o `Retrato` e o `Caidos.deixar`
+    func veste() -> Dictionary         # o que aparece no boneco além do casaco: {"cintura": id, "armadura": id, "acessorio1": id, ...}; é o que vai pro `Boneco.vestir`, o `Retrato` e o `Caidos.deixar`
     func defesa() -> float             # quanto de cada golpe de bicho fica na armadura vestida, de 0 a 1
     func no(i: int) -> StringName      # o id do slot, ou &""
     func salvar_corpo() -> Array; func carregar_corpo(lista: Variant) -> void   # chave `corpo` do jogador; null = save antigo, veste o casaco
@@ -750,7 +757,7 @@ O corpo de quem desmaiou aparece nos três (minimapa, mapa e facho) por `Caidos.
     func trocar_de_fileira(i: int) -> void            # barra <-> mochila
     func passar(i: int, pra: Inventario) -> void      # o slot inteiro pra outro inventário
     func devolver_preso() -> Dictionary               # o que não coube, ou {}
-Lugar novo no corpo: a constante no fim, `do_jogador()`, `limite`, `lugar_de` e `VESTE` aqui; o nome em `Mochila._coluna_do_corpo` (no PC são quatro e está cheia; no celular, em duas colunas, cabe mais um) e o desenho apagado em `GradeItens.VAZIOS`; e o que aparece em `Boneco.vestir`. Save, desmaio, retrato e corpo caído vêm sozinhos: no save velho o lugar abre vazio.
+Lugar novo no corpo: a constante no fim, `do_jogador()`, `limite`, `lugar_de` e `VESTE` aqui; o nome em `Mochila._coluna_do_corpo` (no PC, quatro de um lado do boneco e três do outro; no celular, duas colunas de quatro, e está cheia) e o desenho apagado em `GradeItens.VAZIOS`; e o que aparece em `Boneco.vestir`. Save, desmaio, retrato e corpo caído vêm sozinhos: no save velho o lugar abre vazio.
 
 ## Craft (`itens/craft.gd`)
     static func visiveis(conhecidas: Dictionary, estacao: StringName) -> Array   # de Jogo.receitas, as desta estação; "" = todas
@@ -841,7 +848,7 @@ Colocar peça é o pedido `peca`, com a vaga pronta. Segurar o botão põe uma s
 
 ## Drop (`itens/drop.gd`)
     func configurar(id: StringName, n: int, atraso_coleta: float) -> void
-Ímã só num raio de 1,5 m. Item largado pelo jogador: atraso 2 s. Item em esteira não é puxado. Drops são salvos.
+A mão pega num raio de 1,5 m; com o ímã de cobre vestido, `RAIO_DO_IMA`, só o que está à vista e a pessoa não largou de propósito (`largado`). Item largado pelo jogador: atraso 2 s. Item em esteira não é puxado. Drops são salvos.
 
 ## Caido (`sistemas/caido.gd`, Node3D) e Caidos (`sistemas/caidos.gd`, em `Jogo.caidos`)
 O corpo de quem desmaiou, com metade de cada pilha dentro. Um por desmaio, sem prazo pra sumir.

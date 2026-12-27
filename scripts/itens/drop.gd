@@ -3,6 +3,7 @@ class_name Drop
 
 const RAIO_IMA := 1.5
 const VELOCIDADE_IMA := 7.0
+const RAIO_DO_IMA := 8.0   # com o ímã de cobre vestido
 const ESTRAGA := {&"carne": 300.0}  # segundos no chão até sumir; o resto fica pra sempre
 const TONA := Mundo.NIVEL_AGUA + 0.5  # onde não dá pé fica aqui, à mão de quem nada e de quem está no barco
 const TAMANHO := 0.42  # a maior medida do modelo no chão
@@ -12,6 +13,7 @@ const SOLTA_S := 25.0    # fincada fora do alcance da mão, fica isto e cai
 var id: StringName
 var n := 1
 var atraso := 0.0
+var largado := false      # a pessoa jogou fora: o ímã não traz de volta
 var _queda := 0.0
 var _idade := 0.0
 var _visual := Node3D.new()
@@ -24,6 +26,7 @@ func configurar(novo_id: StringName, quantos: int, atraso_coleta: float) -> void
 	id = novo_id
 	n = quantos
 	atraso = atraso_coleta
+	largado = largado or atraso >= Interacao.ATRASO_LARGADO
 	var m := MeshInstance3D.new()
 	m.mesh = Modelos.item(id)
 	var caixa := m.mesh.get_aabb()
@@ -88,20 +91,20 @@ func _physics_process(dt: float) -> void:
 		if is_instance_valid(Jogo.jogador) and not pessoas.has(Jogo.jogador):
 			pessoas.append(Jogo.jogador)
 		var melhor: Jogador = null
-		var distancia := ALCANCA if fincado else RAIO_IMA
+		var distancia := INF
 		for pessoa: Pessoa in pessoas:
 			if not is_instance_valid(pessoa) or pessoa.is_queued_for_deletion() or not pessoa is Jogador or pessoa.corpo == null:
 				continue
 			var jogador := pessoa as Jogador
 			var falta := jogador.corpo.position + Vector3(0, 0.6, 0) - position
 			var d := falta.length()
-			if d < distancia and jogador.inventario.cabe(id, 1):
+			if d < distancia and _alcanca(jogador, falta) and jogador.inventario.cabe(id, 1):
 				melhor = jogador
 				distancia = d
 		if melhor != null:
 			soltar()
 			var falta := melhor.corpo.position + Vector3(0, 0.6, 0) - position
-			position += falta.normalized() * minf(VELOCIDADE_IMA * dt, falta.length())
+			position += falta.normalized() * minf((VELOCIDADE_IMA + maxf(0.0, falta.length() - RAIO_IMA)) * dt, falta.length())
 			if falta.length() < 0.4:
 				_coletar(melhor.inventario, melhor == Jogo.jogador)
 			return
@@ -111,6 +114,18 @@ func _physics_process(dt: float) -> void:
 		soltar()
 	_boiar(dt)
 	_cair(dt)
+
+# A mão pega o que está perto. O ímã, o que está longe e à vista: através de parede ele não puxa.
+func _alcanca(quem: Jogador, falta: Vector3) -> bool:
+	if falta.length() < (ALCANCA if fincado else RAIO_IMA):
+		return true
+	if largado or falta.length() > RAIO_DO_IMA or not quem.inventario.usa(&"ima_de_cobre"):
+		return false
+	var passos := ceili(falta.length() / 0.4)
+	for k in range(0 if not fincado else 1, passos):
+		if Jogo.mundo.cheio(position + Vector3.UP * 0.25 + (falta - Vector3.UP * 0.25) * k / passos):
+			return false
+	return true
 
 func _coletar(mochila: Inventario, local: bool) -> void:
 	var sobra: int = mochila.adicionar(id, n)

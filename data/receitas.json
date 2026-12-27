@@ -684,6 +684,18 @@
     "desc": "Segura o fio no alto, pra levar a energia longe"
   },
   {
+    "id": "ima_de_cobre",
+    "saida": "ima_de_cobre",
+    "qtd": 1,
+    "custo": {
+      "lingote_ferro": 3,
+      "fio_cobre": 6
+    },
+    "estacao": "workshop",
+    "exige": null,
+    "desc": "Acessório: vista num dos três lugares do lado do boneco. O que está no chão em volta vem até você"
+  },
+  {
     "id": "kit_eletrico",
     "saida": "kit_eletrico",
     "qtd": 1,

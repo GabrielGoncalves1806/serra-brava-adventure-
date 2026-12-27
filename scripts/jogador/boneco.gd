@@ -27,6 +27,7 @@ var _tipo := ""                    # o `tool` do que está na direita
 var _segunda_e_escudo := false
 var _maos: Array[Node3D] = []      # esquerda, direita
 var cinto := Cinto.new()            # o lampião, pendurado
+var enfeites := Enfeites.new(self)  # os acessórios
 var agasalho := Node3D.new()       # o casaco: caixas por cima do tronco; as mangas vão nos braços
 var _mangas: Array[Node3D] = []
 var _so_sombra := false
@@ -47,6 +48,7 @@ var corda := Corda.new()          # o arco enquanto se puxa
 var barco: Barco                  # o em que está sentado, ou null
 var deitado := false              # na cama, com as pernas embaixo da coberta
 var _com_casaco := false
+var _acessorios := []
 var _levanta := false             # estava deitado até o último quadro
 var vestes: Vestuario             # a armadura, e as malhas do corpo com ela e sem ela
 var caixas := {}                  # junta -> o tamanho do corpo ali, sem o que ele veste
@@ -109,6 +111,7 @@ func _peca(partes: Array) -> MeshInstance3D:
 func agasalhar(sim: bool) -> void:
 	_com_casaco = sim
 	cinto.pendurar(sim, vestes.id)
+	enfeites.por(_acessorios, sim, vestes.id)
 	agasalho.visible = sim
 	for m in _mangas:
 		m.visible = sim
@@ -118,6 +121,8 @@ func vestir(veste: Dictionary) -> void:
 	cinto.por(veste.get("cintura", &""))
 	vestes.por(veste.get("armadura", &""))
 	cinto.pendurar(_com_casaco, vestes.id)
+	_acessorios = ["acessorio1", "acessorio2", "acessorio3"].map(func(lugar: String) -> StringName: return StringName(veste.get(lugar, "")))
+	enfeites.por(_acessorios, _com_casaco, vestes.id)
 
 func fechar_olhos(sim: bool) -> void:
 	vestes.fechar_olhos(sim)
@@ -193,7 +198,10 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, no_ar := fal
 		PoseDeRemar.vestir(self, barco)
 	vestes.seguir()
 	if not deitado:
-		cinto.balancar(dt, _passo, _anda, (corpo.basis * tronco.basis).inverse() * Vector3.DOWN, cambalhota.encolhe if cambalhota.ativa() else 0.0, tronco.transform.affine_inverse() * pernas[0].transform)
+		var prumo := (corpo.basis * tronco.basis).inverse() * Vector3.DOWN
+		var bola := cambalhota.encolhe if cambalhota.ativa() else 0.0
+		cinto.balancar(dt, _passo, _anda, prumo, bola, tronco.transform.affine_inverse() * pernas[0].transform)
+		enfeites.animar(dt, _passo, _anda, prumo, bola, tronco.transform.affine_inverse() * pernas[1].transform)
 
 const BRACO := [.3, .33]
 const PERNA := [.43, .45]

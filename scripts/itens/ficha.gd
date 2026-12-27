@@ -11,6 +11,8 @@ static func tipo(id: StringName) -> String:
 	var tool: String = Dados.item(id).get("tool", "")
 	if tool in ARMAS:
 		return "arma"
+	if Dados.item(id).has("acessorio"):
+		return "acessorio"
 	if Fogo.ALCANCE.has(id):
 		return "luz"
 	if tool == "bow" or Dados.item(id).has("flecha"):
@@ -63,11 +65,19 @@ static func numeros(id: StringName) -> Array[Dictionary]:
 		"casaco":
 			lista.append({"nome": "Frio", "valor": 1.0, "texto": "segura todo", "menor": false})
 			lista.append({"nome": "Golpe", "valor": 0.0, "texto": "não segura", "menor": false})
+		"acessorio":
+			lista.append_array(_do_acessorio(id))
 		"luz":
 			lista.append(_um("Luz na mão", Fogo.ALCANCE[id], " m"))
 			if Inventario.lugar_de(id) == Inventario.CINTURA:
 				lista.append(_um("Na cintura", Fogo.na_cintura_vai(id), " m"))
 	return lista
+
+static func _do_acessorio(id: StringName) -> Array[Dictionary]:
+	match id:
+		&"ima_de_cobre":
+			return [_um("Puxa de", Drop.RAIO_DO_IMA, " m")]
+	return []
 
 static func _um(nome: String, valor: float, unidade := "") -> Dictionary:
 	return {"nome": nome, "valor": valor, "texto": por_extenso(valor) + unidade, "menor": false}
@@ -87,7 +97,7 @@ static func aguenta(id: StringName, golpe: Dictionary) -> int:
 # O que a pessoa usa no lugar deste: o da mão (ou do braço, ou do corpo), se for do mesmo tipo; senão, o melhor que ela carrega. &"" = nada, ou é este mesmo.
 static func em_uso(id: StringName, quem: Jogador) -> StringName:
 	var qual := tipo(id)
-	if qual == "" or quem == null:
+	if qual in ["", "acessorio"] or quem == null:  # um não faz o que o outro faz
 		return &""
 	var usa := &""
 	for candidato: StringName in [quem.inventario.no(Inventario.ARMADURA), quem.mao(), quem.segunda()]:

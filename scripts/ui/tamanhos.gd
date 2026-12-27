@@ -18,7 +18,7 @@ static func slot(pc: int) -> int:
 
 # E na mochila, oito: seis dela e dois do corpo, com as abas de um lado e o boneco no meio.
 static func slot_da_mochila(pc: int) -> int:
-	return clampi(floori((_largura() - 490.0) / 8.0), SLOT_MIN, slot(pc)) if Toque.usando else pc
+	return clampi(floori((_largura() - 510.0) / 8.0), SLOT_MIN, slot(pc)) if Toque.usando else pc
 
 # A da tela, sem a folga dos lados.
 static func _largura() -> float:
