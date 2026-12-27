@@ -346,6 +346,9 @@ Uma malha só, que os ossos dobram no shader (`ossos.gdshaderinc`, no `modelo_vi
     agora(osso) -> Transform3D; casa(osso) -> Vector3          # onde está, e onde nasce, contado do pé do bicho. Vale também fora da cena
     por_o_pe(cima, baixo, ponta, alvo, dobra, pisa)            # perna de dois ossos: a ponta vai no alvo, e o meio dobra pra `dobra`
     prender(osso) -> Node3D; pintar(campo, valor); vestir()    # vestir manda tudo pra pele: uma vez por quadro, no fim
+    vestir_pronto(ossos: Array[Transform3D])                   # no lugar do vestir, pra quem já calculou cada osso contado do pé do bicho, na ordem de nomes(). `agora` e `prender` seguem o que veio; girar, virar e por_o_pe só voltam a valer com o vestir()
+    encostar(de, dir) -> Array                                 # onde uma reta bate na pele dobrada: [osso, ponto], contados do pé, ou []. Pra uma flecha, não pra todo quadro
+    nomes(); pais(); casas()                                   # os ossos do modelo, na mesma ordem
     Esqueleto.Corrente.new(gomos, da_raiz, da_ponta)           # passar(alvo, arrasto, firme, dt); x = o giro de cada gomo: rabo e pescoço que atrasam
 O que acende sozinho está no modelo: `UV.x` = quanto brilha; `UV.y` = altura no caminho do fogo, com `fogo` e `brasa` no material. Cada bicho tem a sua cópia de `Malha.material_vivo()`. No OpenGL do Godot, atributo CUSTOM de um byte só entrega o primeiro número: aqui vai em ponto flutuante.
 

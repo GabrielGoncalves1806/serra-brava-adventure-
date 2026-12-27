@@ -19,6 +19,7 @@ var _lugar := PackedVector3Array()     # de cada osso, contado do pai
 var _mundo: Array[Transform3D] = []    # contado do pé do bicho, do último `vestir`
 var _linhas := PackedVector4Array()
 var _presos: Dictionary = {}           # Node3D -> osso
+var _entregue := false                 # os ossos vieram prontos: quem sabe onde eles estão é `_mundo`
 
 func _init(nome: String, em: Node3D) -> void:
 	_feito = _pronto(nome)
@@ -74,6 +75,12 @@ static func _pronto(nome: String) -> Dictionary:
 func nomes() -> Array:
 	return _feito["nomes"]
 
+func pais() -> PackedInt32Array:
+	return _feito["pais"]
+
+func casas() -> PackedVector3Array:
+	return _feito["casas"]
+
 func casa(osso: String) -> Vector3:
 	return _feito["casas"][_id[osso]]
 
@@ -92,7 +99,7 @@ func deslocar(osso: String, quanto: Vector3) -> void:
 
 # Onde o osso está com os giros de agora, contado do pé do bicho.
 func agora(osso: String) -> Transform3D:
-	return _achar(_id[osso])
+	return _mundo[_id[osso]] if _entregue else _achar(_id[osso])
 
 func _achar(k: int) -> Transform3D:
 	var t := Transform3D(_giro[k], _lugar[k])
@@ -115,15 +122,25 @@ func pintar(campo: StringName, valor: Variant) -> void:
 
 # Manda a pose pra pele.
 func vestir() -> void:
-	var pais: PackedInt32Array = _feito["pais"]
-	var casas: PackedVector3Array = _feito["casas"]
-	for k in pais.size():
+	var pais_deles: PackedInt32Array = _feito["pais"]
+	_entregue = false
+	for k in pais_deles.size():
 		var t := Transform3D(_giro[k], _lugar[k])
-		if pais[k] >= 0:
-			t = _mundo[pais[k]] * t
-		_mundo[k] = t
-		var b := t.basis
-		var o := t.origin - b * casas[k]
+		_mundo[k] = t if pais_deles[k] < 0 else _mundo[pais_deles[k]] * t
+	_mandar()
+
+# O mesmo, com cada osso já calculado, contado do pé do bicho, na ordem de `nomes`. Até o próximo `vestir`, girar, virar e pôr o pé não valem.
+func vestir_pronto(ossos: Array[Transform3D]) -> void:
+	_entregue = true
+	for k in ossos.size():
+		_mundo[k] = ossos[k]
+	_mandar()
+
+func _mandar() -> void:
+	var onde: PackedVector3Array = _feito["casas"]
+	for k in onde.size():
+		var b := _mundo[k].basis
+		var o := _mundo[k].origin - b * onde[k]
 		_linhas[k * 3] = Vector4(b.x.x, b.y.x, b.z.x, o.x)
 		_linhas[k * 3 + 1] = Vector4(b.x.y, b.y.y, b.z.y, o.y)
 		_linhas[k * 3 + 2] = Vector4(b.x.z, b.y.z, b.z.z, o.z)
@@ -132,6 +149,56 @@ func vestir() -> void:
 	_tinta.set_shader_parameter(&"ossos", _linhas)
 	for no: Node3D in _presos:
 		no.transform = _mundo[_presos[no]]
+
+# Onde uma reta encosta na pele como ela está dobrada agora: [osso, ponto], contados do pé do bicho, ou [] se passa ao largo.
+# Desfaz a dobra de cada osso na reta, e só vale a face que é mais dele que dos outros. Umas dezenas de contas: pra uma flecha, não pra todo quadro.
+func encostar(de: Vector3, dir: Vector3) -> Array:
+	var onde: PackedVector3Array = _feito["casas"]
+	var donos := _donos()
+	var formas: TriangleMesh = pele.mesh.generate_triangle_mesh()
+	var melhor := []
+	var perto := INF
+	for k in onde.size():
+		if not donos.has(k):
+			continue
+		var volta := (_mundo[k] * Transform3D(Basis.IDENTITY, -onde[k])).affine_inverse()
+		var rumo := (volta.basis * dir).normalized()
+		var ponto := volta * de
+		for tentativa in 8:  # na frente pode ter face de outro osso, que neste repouso não vale
+			var bateu := formas.intersect_ray(ponto, rumo)
+			if bateu.is_empty():
+				break
+			if donos[k].has(bateu["face_index"]):
+				var ali := volta.affine_inverse() * (bateu["position"] as Vector3)
+				if de.distance_to(ali) < perto:
+					perto = de.distance_to(ali)
+					melhor = [_feito["nomes"][k], ali]
+				break
+			ponto = bateu["position"] + rumo * 0.001
+	return melhor
+
+# osso -> {face: true} das que pesam mais nele.
+func _donos() -> Dictionary:
+	if _feito.has("donos"):
+		return _feito["donos"]
+	var tudo := pele.mesh.surface_get_arrays(0)
+	var dela: PackedFloat32Array = tudo[Mesh.ARRAY_CUSTOM0]
+	var em_ordem: Variant = tudo[Mesh.ARRAY_INDEX]
+	var faces: int = (em_ordem.size() if em_ordem != null else tudo[Mesh.ARRAY_VERTEX].size()) / 3
+	var donos := {}
+	for f in faces:
+		var soma := {}
+		for j in 3:
+			var i: int = em_ordem[f * 3 + j] if em_ordem != null else f * 3 + j
+			for k in range(i * 4, i * 4 + 4):
+				soma[int(dela[k])] = soma.get(int(dela[k]), 0.0) + fposmod(dela[k], 1.0)
+		var dono: int = soma.keys()[0]
+		for osso: int in soma:
+			if soma[osso] > soma[dono]:
+				dono = osso
+		donos.get_or_add(dono, {})[f] = true
+	_feito["donos"] = donos
+	return donos
 
 # Gira o osso pra que fique, contado do pé do bicho, com este giro.
 func virar(osso: String, giro: Quaternion) -> void:
