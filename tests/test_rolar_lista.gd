@@ -138,10 +138,11 @@ func test_barra_de_volume_nao_muda_ao_rolar() -> bool:
 	var antes: float = Opcoes.pegar("geral")
 	var o := TelaOpcoes.new()
 	Engine.get_main_loop().root.add_child(o)
+	o.mostrar(TelaOpcoes.SOM)
 	o.set_process(false)  # é ele que estica a lista pra caber tudo
-	o._rolagem.custom_minimum_size.y = 200
+	o._rolagem.custom_minimum_size.y = 100  # três barras: a janela pequena é pra ter o que rolar
 	await _quadros(4)
-	var barra := o._grade.get_children().filter(func(n: Node) -> bool: return n is HSlider)[0] as HSlider
+	var barra := o.grades[TelaOpcoes.SOM].get_children().filter(func(n: Node) -> bool: return n is HSlider)[0] as HSlider
 	barra.value = 0.5
 	var meio := barra.get_global_rect().get_center() + Vector2(30, 0)
 	await _arrasta(meio, Vector2(2, -90))
