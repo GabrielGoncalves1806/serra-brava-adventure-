@@ -290,6 +290,7 @@ func _acender(l: Dictionary) -> void:
 	luz.distance_fade_enabled = true
 	luz.distance_fade_begin = 34.0
 	luz.distance_fade_length = 10.0
+	luz.add_to_group("clareia")
 	add_child(luz)
 
 # As células que as dungeons e o resto não podem cobrir: a ravina inteira.
