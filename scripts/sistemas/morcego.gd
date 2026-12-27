@@ -39,40 +39,10 @@ var _voltando := 0.0
 var _dt := 0.0                # deste passo
 var _querendo := 0.0          # s procurando a frente da pessoa
 var _asa_em := 0.0
-var _corpo_do_morcego := PoseDeMorcego.new()
-var _palpebras: MeshInstance3D
-
-static var _palpebra: ArrayMesh
 
 func _montar_modelo() -> void:
-	var pivo := func(nome: String) -> Vector3: return Modelos.partes(modelo())[nome]["pivo"]
-	var tronco := _por_parte("corpo", _modelo)
-	_por_parte("cabeca", tronco, pivo.call("corpo"))
-	for lado: String in ["_d", "_e"]:
-		_por_parte("ponta" + lado, _por_parte("asa" + lado, tronco, pivo.call("corpo")), pivo.call("asa" + lado))
-	_corpo_do_morcego.montar(_partes)
-	_palpebras = MeshInstance3D.new()
-	_palpebras.mesh = _malha_da_palpebra()
-	_partes["cabeca"].add_child(_palpebras)
+	super()
 	_lado = 1.0 if fauna.sorte.randf() < 0.5 else -1.0
-
-# Uma bolinha da cor do pelo por cima de cada olho: é o que diz que ele dorme.
-static func _malha_da_palpebra() -> ArrayMesh:
-	if _palpebra == null:
-		var bola := SphereMesh.new()
-		bola.radius = 0.066
-		bola.height = 0.132
-		bola.radial_segments = 8
-		bola.rings = 4
-		var a := bola.get_mesh_arrays()
-		var malha := Malha.new()
-		for lado: float in [-1.0, 1.0]:
-			var onde := Vector3(0.09 * lado, 0.095, 0.172)
-			for i in range(0, a[Mesh.ARRAY_INDEX].size(), 3):
-				var q := [0, 1, 2].map(func(k: int) -> Vector3: return a[Mesh.ARRAY_VERTEX][a[Mesh.ARRAY_INDEX][i + k]] + onde)
-				malha.triangulo(q[0], q[1], q[2], Color("#4c5580"))
-		_palpebra = malha.fechar()
-	return _palpebra
 
 # No escuro ele só ouve. Em dungeon a luz é da sala.
 func ve_luz(pessoa: Pessoa) -> bool:
@@ -396,13 +366,13 @@ func _bater_asa(dt: float) -> void:
 		_asa_em = BATE_ASA_S * fauna.sorte.randf_range(0.9, 1.2)
 		Sons.tocar("asas", corpo.position)
 
+func _animar_vivo(dt: float) -> void:
+	var ele := _vivo as CorpoDeMorcego
+	ele.pendurado = pendurado
+	ele.altura = corpo.altura
+	ele.ritmo = _ritmo
+	super(dt)
+
 func _animar(dt: float) -> void:
 	_passo += dt * lerpf(15.0, 24.0, _ritmo)
-	_corpo_do_morcego.passar(ataque, _jeito_de_agora(), atencao.raiva, _ritmo, _passo, pendurado, dt)
-	_palpebras.visible = pendurado and atencao.fase == Atencao.Fase.CALMO or fmod(_passo, 61.0) < 1.6  # e pisca
-	_corpo_do_morcego.vestir(_modelo, corpo.altura, _inclina * _forca, _treme)
-
-func _cair(pra: Vector3) -> void:
-	for m: MeshInstance3D in _partes.values():
-		m.material_overlay = null
-	super(pra)
+	super(dt)

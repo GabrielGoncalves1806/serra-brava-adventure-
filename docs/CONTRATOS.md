@@ -780,8 +780,9 @@ Fechado, é `disfarcado()`, não repara em ninguém e não sai do lugar; a `Inte
 ## Cavaleiro (`sistemas/cavaleiro.gd`, extends Animal), CorpoDeCavaleiro e CavaleiroEmPaz; `tests/test_cavaleiro.gd` segura
 `guardando()` diz se a guarda está fechada; `resvala(de)` segura o que vem de frente enquanto ela está. Vencido, vira `CavaleiroEmPaz` (só desenho), que `Redutos.descansar(q)` guarda até a revanche. Em `Redutos.QUEM`, `ruinas` no lugar do sorteio por bioma: mora do lado de uma. `Redutos.aquece(p)`: a fogueira dele. Escudo com `apara` no item tem o seu próprio tempo de aparar.
 
-## Morcego (`sistemas/morcego.gd`, extends Animal) e PoseDeMorcego; `tests/test_morcego.gd` segura
+## Morcego (`sistemas/morcego.gd`, extends Animal) e CorpoDeMorcego (`sistemas/corpo_de_morcego.gd`, extends CorpoVivo); `tests/test_morcego.gd` e `tests/test_corpo_de_morcego.gd` seguram
 O da caverna, que voa. Os números estão na linha `morcego` de `Animal.ESPECIES`; a vida, em `constantes.json`.
+`CorpoDeMorcego`: recebe do `Morcego` se está `pendurado`, a `altura` do corpo e o `ritmo`. A asa é braço, punho e três dedos, e o pano vai com eles; aberta em repouso ela fica em pé, e é a pose que a deita no voo. O modelo sai de `referencia/modelos/morcego.py`.
     func pendurar_em(teto: Vector3) -> void     # o ponto da pedra em que se agarra. Sem chamar, no primeiro passo ele acha o teto em cima de onde nasceu
     var pendurado: bool; var poleiro: Vector3; var preso: float   # preso = s querendo ir e não saindo do lugar
     func ve_luz(pessoa: Pessoa) -> bool         # `Pessoa.alumia()`: luz acesa na mão ou na cintura. Com `cerca`, sempre
