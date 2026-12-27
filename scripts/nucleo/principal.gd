@@ -112,9 +112,7 @@ func _ready() -> void:
 	Jogo.arquipelago.montar(visao, objetos, Jogo.semente)
 	add_child(Jogo.arquipelago)
 	Jogo.arquipelago.chegou.connect(grutas.somar)
-	Jogo.arquipelago.chegou.connect(func(ilha: Ilha) -> void:
-		if ilha.info["id"] == "canion":
-			relva.somar(ilha.trecho))
+	Jogo.arquipelago.chegou.connect(func(ilha: Ilha) -> void: relva.somar(ilha.trecho))
 	Jogo.arquipelago.chegou.connect(Jogo.tocas.somar)
 	Jogo.arquipelago.chegou.connect(Jogo.masmorras.somar)
 	Jogo.sono = Sono.new()

@@ -52,7 +52,7 @@ func montar(mundo: Mundo, semente: int, tudo := true) -> void:
 		for i: int in mundo.corrente:
 			_ao_molhar(Mundo.lugar(i)))
 
-# O mato de uma ilha que chegou. Por enquanto só a do cânion pede: as outras nascem sem.
+# O mato de uma ilha que chegou.
 func somar(t: Trecho) -> void:
 	var novos := []
 	for x in t.lado.x / LADO:
@@ -172,6 +172,9 @@ func _chao(x: int, z: int) -> int:
 			i -= CAMADA
 		y = i / CAMADA + 1 if i >= 0 else 0
 	else:
+		var nasceu := _mundo.nasceu(x, z)
+		if nasceu > 0 and not _mundo.mexidas.has(Vector2i(x, z)) and _mundo.bloco(Vector3i(x, nasceu + 1, z)) == Mundo.Bloco.AR:
+			y = nasceu + 1  # sem descer o céu inteiro, que no celular engasga
 		while y > 0 and _mundo.bloco(Vector3i(x, y - 1, z)) == Mundo.Bloco.AR:
 			y -= 1
 	var chao := _mundo.bloco(Vector3i(x, y - 1, z)) if y > 0 else Mundo.Bloco.AR
