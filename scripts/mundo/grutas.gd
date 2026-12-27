@@ -6,12 +6,19 @@ const MALHAS := ["estalactite", "estalactite_2", "estalagmite", "estalagmite_2",
 enum { TETO, TETO_BAIXO, CHAO, CHAO_BAIXO, COGUMELO, GEODO }  # do GEODO em diante, os punhados de SalasDaRavina
 const VE_ATE := 58.0
 const VAO := 2.9  # do meio do arco até o pé dele
+const POR_QUADRO_US := 1500  # quanto do quadro se gasta enchendo: caverna cheia inteira de uma vez é um tranco no celular
+const DE_UMA_VEZ := 8        # enfeites olhados num passo
 
 var _mundo: Mundo
 var _por_chunk: Dictionary = {}  # Vector2i -> [[malha, célula, apoio, Transform3D]]
 var _nos: Dictionary = {}        # Vector2i -> Node3D
 var _fila := PertoPrimeiro.new()
 var _aqui := PertoPrimeiro.NENHUM
+var _aos_poucos := DisplayServer.get_name() != "headless"
+var _enchendo := PertoPrimeiro.NENHUM  # o pedaço que está pela metade
+var _olhados := 0                      # quantos enfeites dele já foram
+var _lugares: Dictionary = {}          # [malha, camada] -> Array de Transform3D: os que cabem, e ainda não estão no _novo
+var _novo: Node3D                      # o que vai pra cena quando ficar inteiro
 
 # ocupadas = índices em que já tem veio ou cristal
 func montar(mundo: Mundo, semente: int, ocupadas: Dictionary, tudo := true) -> void:
@@ -24,6 +31,8 @@ func montar(mundo: Mundo, semente: int, ocupadas: Dictionary, tudo := true) -> v
 	while tudo and _encher(_fila.proximo()):
 		pass
 	Eventos.bloco_mudou.connect(func(p: Vector3i) -> void:
+		if Mundo.pedaco(p.x, p.z) == _enchendo:
+			_comecar(_enchendo)
 		if _nos.has(Mundo.pedaco(p.x, p.z)):
 			_fila.pedir(Mundo.pedaco(p.x, p.z)))
 
@@ -55,7 +64,11 @@ static func achar(c: Cavernas, semente: int, ocupadas: Dictionary, de: Vector2i)
 	return onde
 
 func _process(_dt: float) -> void:
-	_encher(_fila.proximo(VE_ATE + Mundo.CHUNK))
+	if _enchendo == PertoPrimeiro.NENHUM:
+		_comecar(_fila.proximo(VE_ATE + Mundo.CHUNK))
+	var comeco := Time.get_ticks_usec()
+	while _enchendo != PertoPrimeiro.NENHUM and not (_aos_poucos and Time.get_ticks_usec() - comeco > POR_QUADRO_US):
+		_passo()
 	var onde := PertoPrimeiro.de_onde()[0]
 	if Mundo.pedaco(floori(onde.x), floori(onde.y)) == _aqui:
 		return
@@ -95,35 +108,62 @@ static func _no_teto(em: Dictionary, p: Vector3i, c: Cavernas, semente: int, de:
 	_anotar(em, de, TETO if c.vazios.has(Mundo.indice(p) - 4 * Cavernas.AREA) else TETO_BAIXO, p, p + Vector3i.UP, sorte)
 
 # O que perdeu o apoio, ou ficou dentro de um bloco, não aparece.
+# O pedaço inteiro, já. Devolve se tinha pedaço.
 func _encher(c: Vector2i) -> bool:
-	if c == PertoPrimeiro.NENHUM:
-		return false
-	if _nos.has(c):
-		_nos[c].queue_free()
-		_nos.erase(c)
-	if not _por_chunk.has(c):
-		return true
-	var no := Node3D.new()
-	var lugares := {}  # [malha, camada] -> Array de Transform3D
-	for e: Array in _por_chunk[c]:
-		if _mundo.solido(e[2]) and not _mundo.solido(e[1]) and not _mundo.ocupados.has(e[1]):
-			lugares.get_or_add([e[0], _mundo.camada(e[1])], []).append(e[3])
-	for k: Array in lugares:
-		var g := MultiMeshInstance3D.new()
-		g.multimesh = MultiMesh.new()
-		g.multimesh.transform_format = MultiMesh.TRANSFORM_3D
-		g.multimesh.mesh = Modelos.malha(MALHAS[k[0]]) if k[0] < GEODO else SalasDaRavina.punhado(k[0] - GEODO)
-		g.multimesh.instance_count = lugares[k].size()
-		for n in lugares[k].size():
-			g.multimesh.set_instance_transform(n, lugares[k][n])
-			if k[0] == COGUMELO and n % 3 == 0:
-				no.add_child(_luz(lugares[k][n].origin))
-		g.layers = k[1]
-		g.visibility_range_end = VE_ATE
-		no.add_child(g)
-	add_child(no)
-	_nos[c] = no
-	return true
+	_comecar(c)
+	while _enchendo != PertoPrimeiro.NENHUM:
+		_passo()
+	return c != PertoPrimeiro.NENHUM
+
+func _comecar(c: Vector2i) -> void:
+	if _novo != null:
+		_novo.free()
+	_novo = null
+	_enchendo = c
+	_olhados = 0
+	_lugares = {}
+
+# Primeiro olha quem cabe, uns por vez; depois põe um monte por passo; e no fim troca o pedaço na cena.
+func _passo() -> void:
+	var todos: Array = _por_chunk.get(_enchendo, [])
+	if _olhados < todos.size():
+		for e: Array in todos.slice(_olhados, _olhados + DE_UMA_VEZ):
+			if _mundo.solido(e[2]) and not _mundo.solido(e[1]) and not _mundo.ocupados.has(e[1]):
+				_lugares.get_or_add([e[0], _mundo.camada(e[1])], []).append(e[3])
+		_olhados += DE_UMA_VEZ
+		return
+	if _novo == null and not todos.is_empty():
+		_novo = Node3D.new()
+	if not _lugares.is_empty():
+		var k: Array = _lugares.keys()[0]
+		_por_monte(k, _lugares[k])
+		_lugares.erase(k)
+		return
+	if _nos.has(_enchendo):
+		_nos[_enchendo].queue_free()
+		_nos.erase(_enchendo)
+	if _novo != null:
+		add_child(_novo)
+		_nos[_enchendo] = _novo
+	_novo = null
+	_enchendo = PertoPrimeiro.NENHUM
+
+func _por_monte(k: Array, lugares: Array) -> void:
+	var g := MultiMeshInstance3D.new()
+	g.multimesh = MultiMesh.new()
+	g.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	g.multimesh.mesh = Modelos.malha(MALHAS[k[0]]) if k[0] < GEODO else SalasDaRavina.punhado(k[0] - GEODO)
+	g.multimesh.instance_count = lugares.size()
+	for n in lugares.size():
+		g.multimesh.set_instance_transform(n, lugares[n])
+		if k[0] == COGUMELO and n % 3 == 0:
+			_novo.add_child(_luz(lugares[n].origin))
+	g.layers = k[1]
+	g.visibility_range_end = VE_ATE
+	_novo.add_child(g)
+
+func _exit_tree() -> void:
+	_comecar(PertoPrimeiro.NENHUM)
 
 func _luz(onde: Vector3) -> OmniLight3D:
 	var luz := OmniLight3D.new()

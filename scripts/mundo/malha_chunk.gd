@@ -109,13 +109,7 @@ static func construir(mundo: Mundo, c: Vector3i, tetos := PackedByteArray(), fun
 
 # Os blocos do pedaço e uma coluna em volta, na ordem x + z * LADO + y * CAMADA.
 static func janela(mundo: Mundo, c: Vector3i) -> PackedByteArray:
-	var blocos := PackedByteArray()
-	var x0 := c.x * CHUNK - 1
-	var z0 := c.z * CHUNK - 1
-	for y in ALTURA:
-		for z in range(z0, z0 + LADO):
-			blocos.append_array(mundo.linha(x0, y, z, LADO))
-	return blocos
+	return mundo.quadrado(c.x * CHUNK - 1, c.z * CHUNK - 1, LADO)
 
 # Só conta, sem tocar no mundo nem na cena: pode rodar fora da linha principal. capas = Cobertura.da()
 static func faces(blocos: PackedByteArray, c: Vector3i, tetos: PackedByteArray, funda: Malha, capas := PackedByteArray()) -> Malha:

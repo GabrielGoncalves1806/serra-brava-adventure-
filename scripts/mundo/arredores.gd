@@ -26,6 +26,15 @@ func tem(c: Vector2i) -> bool:
 func trecho(x: int, z: int) -> Trecho:
 	return _trechos.get(Mundo.pedaco(x, z))
 
+# O dono do quadrado inteiro, de até CHUNK + 2 colunas de lado; null = mar, ou mais de um dono.
+func trecho_de(x0: int, z0: int, lado: int) -> Trecho:
+	var t := trecho(x0, z0)
+	for x: int in [x0, x0 + lado / 2, x0 + lado - 1]:
+		for z: int in [z0, z0 + lado / 2, z0 + lado - 1]:
+			if Mundo.em_casa(x, z) or trecho(x, z) != t:
+				return null
+	return t
+
 static func do_mar(x: int, y: int, z: int) -> int:
 	if y > Mundo.NIVEL_AGUA:
 		return Mundo.Bloco.AR

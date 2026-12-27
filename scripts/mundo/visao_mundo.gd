@@ -25,7 +25,7 @@ var _agua_funda: Dictionary = {}  # a de dentro da caverna; quase nenhum pedaço
 var _tetos: Dictionary = {}      # o que a malha usou, pra água fazer igual
 var _sujos: Dictionary = {}      # mexeram neles: refaz já
 var _molhados: Dictionary = {}   # só a água deles mudou
-var _fazendo: Dictionary = {}    # chunk -> {tarefa, malha, funda, tetos, velha}
+var _fazendo: Dictionary = {}    # chunk -> {tarefa, malha, funda, tetos, velha}; sem tarefa = só a luz dele foi anotada
 var _fila := PertoPrimeiro.new() # ainda não apareceram, ou o save trocou os blocos
 var _mar := ShaderMaterial.new()
 var _liso := MarLiso.new()
@@ -136,24 +136,38 @@ func _process(_dt: float) -> void:
 	_soltar_longe()
 	luz.mostrar()
 
-# Manda mais um pra ser calculado. Devolve se tinha.
+# Um passo pra mandar mais um pra ser calculado: num, a luz dele; noutro, os blocos. Juntos pesam demais num quadro do celular. Devolve se tinha o que fazer.
 func _semear() -> bool:
+	for onde: Vector3i in _fazendo:
+		if not _fazendo[onde].has("tarefa"):
+			_mandar(onde)
+			return true
 	var c := _fila.proximo(_ate) if _fazendo.size() < EM_PARALELO else PertoPrimeiro.NENHUM
 	if c == PertoPrimeiro.NENHUM:
 		return false
-	var onde := Vector3i(c.x, 0, c.y)
-	var blocos := MalhaChunk.janela(mundo, onde)
-	var tetos := luz.por(c)
-	var capas := Cobertura.da(mundo, onde)
-	var conta := {"tetos": tetos, "funda": Malha.new(), "velha": false}
-	conta["tarefa"] = WorkerThreadPool.add_task(func() -> void: conta["malha"] = MalhaChunk.faces(blocos, onde, tetos, conta["funda"], capas))
-	_fazendo[onde] = conta
+	_fazendo[Vector3i(c.x, 0, c.y)] = {"tetos": luz.por(c), "funda": Malha.new(), "velha": false}
 	return true
+
+func _mandar(onde: Vector3i) -> void:
+	var conta: Dictionary = _fazendo[onde]
+	if conta["velha"]:  # mexeram nele, e já se refez
+		_fazendo.erase(onde)
+		return
+	var blocos := MalhaChunk.janela(mundo, onde)
+	var capas := Cobertura.da(mundo, onde)
+	var tetos: PackedByteArray = conta["tetos"]
+	conta["tarefa"] = WorkerThreadPool.add_task(func() -> void: conta["malha"] = MalhaChunk.faces(blocos, onde, tetos, conta["funda"], capas))
 
 # Mostra um que ficou pronto. Se mexeram nele enquanto isso, a conta não vale mais. espera = pega um mesmo que ainda não esteja.
 func _colher(espera := false) -> bool:
 	for c: Vector3i in _fazendo:
 		var conta: Dictionary = _fazendo[c]
+		if not conta.has("tarefa"):
+			if not espera:
+				continue
+			_mandar(c)
+			if conta["velha"]:
+				return true
 		if not espera and not WorkerThreadPool.is_task_completed(conta["tarefa"]):
 			continue
 		WorkerThreadPool.wait_for_task_completion(conta["tarefa"])
@@ -165,7 +179,8 @@ func _colher(espera := false) -> bool:
 
 func _exit_tree() -> void:
 	for c: Vector3i in _fazendo:
-		WorkerThreadPool.wait_for_task_completion(_fazendo[c]["tarefa"])
+		if _fazendo[c].has("tarefa"):
+			WorkerThreadPool.wait_for_task_completion(_fazendo[c]["tarefa"])
 	_fazendo.clear()
 
 # Bloco na borda também muda a face do chunk vizinho. Quem não apareceu ainda nasce certo.

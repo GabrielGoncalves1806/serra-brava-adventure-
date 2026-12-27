@@ -10,6 +10,7 @@ const LADOS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vect
 enum { CAPIM, FLOR, JUNCO = 4, NENUFAR, SAMAMBAIA, FOLHAS }  # posição em _malhas
 const COM_MATO := [Mundo.Bloco.GRAMA, Mundo.Bloco.TERRA, Mundo.Bloco.LAMA]
 const SOBRA := 10.0       # o shader já encolheu tudo antes
+const POR_QUADRO_US := 1500  # e quanto do quadro se gasta plantando: no celular um pedaço inteiro de uma vez é um tranco
 
 var _mundo: Mundo
 var _semente := 0
@@ -21,6 +22,10 @@ var _fila := PertoPrimeiro.new()
 var _aqui := PertoPrimeiro.NENHUM
 var _de_sobra: Array[Vector2i] = []
 var _solta := true
+var _aos_poucos := DisplayServer.get_name() != "headless"
+var _plantando := PertoPrimeiro.NENHUM  # o pedaço que está pela metade
+var _ate_x := 0                         # quantas fileiras dele já foram
+var _mudas: Array[Array] = []           # o que elas deram: lugares, por malha
 static var _vento: ShaderMaterial
 static var _ate := 80.0   # até onde tem mato
 static var _quanto := 1.0 # 1 = todo o mato
@@ -62,6 +67,8 @@ func somar(t: Trecho) -> void:
 	_fila.encher(novos)
 
 func _sujar(p: Vector3i) -> void:
+	if Mundo.pedaco(p.x, p.z) == _plantando:
+		_ate_x = 0
 	if _tufos.has(Mundo.pedaco(p.x, p.z)):  # senão nasce certo quando chegar a vez dele
 		_sujos[Mundo.pedaco(p.x, p.z)] = true
 
@@ -81,9 +88,11 @@ func _process(_dt: float) -> void:
 		_refazer(c)
 	_sujos.clear()
 	var longe := _ate + SOBRA + LADO  # mais longe que isto não se vê
-	var c := _fila.proximo(longe)
-	if c != PertoPrimeiro.NENHUM:
-		_refazer(c)
+	if _plantando == PertoPrimeiro.NENHUM:
+		_plantando = _fila.proximo(longe)
+		_ate_x = 0
+	if _plantando != PertoPrimeiro.NENHUM:
+		_plantar_mais()
 	if not _solta:
 		return
 	var onde := PertoPrimeiro.de_onde()[0]
@@ -126,17 +135,43 @@ func _montar_ate(longe: float) -> void:
 		_refazer(c)
 		c = _fila.proximo(longe)
 
+# Umas fileiras do pedaço da vez, até onde o quadro deixa; pôr na cena é um passo só dele.
+func _plantar_mais() -> void:
+	var comeco := Time.get_ticks_usec()
+	if _ate_x == 0:
+		_mudas = _vazias()
+	while _ate_x < LADO:
+		_fileira(_plantando.x * LADO + _ate_x, _plantando, _mudas)
+		_ate_x += 1
+		if _aos_poucos and Time.get_ticks_usec() - comeco > POR_QUADRO_US:
+			return
+	var c := _plantando
+	_plantando = PertoPrimeiro.NENHUM
+	_por(c, _mudas)
+
 func _refazer(c: Vector2i) -> void:
 	_fila.falta.erase(c)
+	if c == _plantando:
+		_plantando = PertoPrimeiro.NENHUM
+	var lugares := _vazias()
+	for x in range(c.x * LADO, (c.x + 1) * LADO):
+		_fileira(x, c, lugares)
+	_por(c, lugares)
+
+func _vazias() -> Array[Array]:
 	var lugares: Array[Array] = []
 	for m in _malhas:
 		lugares.append([])
-	for x in range(c.x * LADO, (c.x + 1) * LADO):
-		for z in range(c.y * LADO, (c.y + 1) * LADO):
-			var y := _chao(x, z)
-			if y >= 0:
-				_plantar(x, y, z, lugares)
-			_enfeitar_rio(x, y, z, lugares)
+	return lugares
+
+func _fileira(x: int, c: Vector2i, lugares: Array[Array]) -> void:
+	for z in range(c.y * LADO, (c.y + 1) * LADO):
+		var y := _chao(x, z)
+		if y >= 0:
+			_plantar(x, y, z, lugares)
+		_enfeitar_rio(x, y, z, lugares)
+
+func _por(c: Vector2i, lugares: Array[Array]) -> void:
 	if not _tufos.has(c):
 		_tufos[c] = _malhas.map(_novo_grupo)
 	for g: MultiMeshInstance3D in _tufos[c]:

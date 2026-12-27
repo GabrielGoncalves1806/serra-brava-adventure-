@@ -87,6 +87,7 @@ O mundo tem 1280 x 1280, com a ilha de casa no meio. **Ela vai de 0 a 255 em x e
     static func indice(p: Vector3i) -> int  # vai no save; na ilha de casa é x + z * 256 + y * 65536, e fora dela é maior que CASA. Não depende do tamanho do mundo
     static func lugar(i: int) -> Vector3i   # a volta
     func linha(x: int, y: int, z: int, n: int) -> PackedByteArray   # n blocos seguidos em x, atravessando ilha e mar: pra quem percorre muito
+    func quadrado(x0: int, z0: int, lado: int) -> PackedByteArray   # as linhas de um quadrado de até CHUNK + 2 colunas, do chão ao alto: x + z * lado + y * lado * lado
     func nasceu(x: int, z: int) -> int      # y do bloco de cima quando a ilha nasceu; 0 = água
     func topo_da_luz(x: int, z: int) -> int # até onde a luz do dia desce agora
     func por_terra(t: Trecho) -> void       # uma ilha nova
@@ -181,7 +182,7 @@ Cada um tem a sua fila `PertoPrimeiro` (`mundo/perto_primeiro.gd`): monta até o
     montado() -> bool          # já está tudo que dá pra ver daqui?
     terminar()                 # monta tudo e não solta mais nada (teste e foto)
     terminar_perto()           # o que está a menos de `PertoPrimeiro.PERTO`, na hora
-A malha do chão é calculada fora da linha principal (`MalhaChunk.faces`, que só faz conta). Bloco mexido refaz na hora, como antes.
+A malha do chão é calculada fora da linha principal (`MalhaChunk.faces`, que só faz conta). O que ela precisa ler sai em dois quadros, a luz num e os blocos no outro, e o capim e os enfeites de caverna, um pouco por quadro: no celular, junto, era um tranco por pedaço. Bloco mexido refaz na hora, como antes.
 `Objetos` guarda do que saiu da cena a vida e a hora da fruta. Quem precisa saber se tem árvore num lugar longe pergunta `Objetos.copa_em`, `Mundo.tem_coisa` ou `barra_mesmo_longe`, nunca `ocupados`.
 A `Relva` cobre toda ilha que chega (`somar`), com o mesmo mato por bloco que em casa; na Leve, pedaço de mata fora de casa fica sem (`_aparece`). Em 3ª pessoa, a árvore entre a câmera e quem joga usa `Malha.material_furado()` (`ObjetoMundo.furar`): um furo pontilhado em volta dele, sem transparência. Se a câmera entrou na copa (`dentro_da_copa`), a copa sai inteira (`Malha.material_sem_copa()`). `GeometryInstance3D.transparency` não funciona no celular (OpenGL): não usar pra abrir visão. `Folhagem` (`mundo/folhagem.gd`): as cores da copa da mata e o formato oval, tirado do primeiro modelo.
 `MapaDaLuz` (`mundo/mapa_da_luz.gd`, em `VisaoMundo.luz`): as texturas por coluna que os shaders leem (altura, água, cor da grama, correnteza), de 512 x 512, que dão a volta. O 512 está também nos shaders do chão, da água, da relva e da luz; tem que passar do dobro do que se monta. `MarLiso` (`mundo/mar_liso.gd`): o mar sem `Trecho`, num desenho só.

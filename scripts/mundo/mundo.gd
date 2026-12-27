@@ -171,6 +171,36 @@ func linha(x: int, y: int, z: int, n: int) -> PackedByteArray:
 		n -= quantos
 	return saida
 
+# Do chão ao alto, todas as linhas de um quadrado de até CHUNK + 2 colunas: x + z * lado + y * lado * lado. Quando ele cai inteiro numa terra só, que é quase sempre, copia direto dela: são mais de mil linhas por pedaço de chão.
+func quadrado(x0: int, z0: int, lado: int) -> PackedByteArray:
+	var saida := PackedByteArray()
+	var de: PackedByteArray
+	var canto := 0
+	var largo := 0
+	var area := 0
+	if x0 >= 0 and z0 >= 0 and x0 + lado <= TAM.x and z0 + lado <= TAM.z:
+		de = blocos
+		canto = x0 + z0 * TAM.x
+		largo = TAM.x
+		area = AREA
+	else:
+		var t := fora.trecho_de(x0, z0, lado)
+		if t == null:
+			for y in TAM.y:
+				for z in range(z0, z0 + lado):
+					saida.append_array(linha(x0, y, z, lado))
+			return saida
+		de = t.blocos
+		canto = t.coluna(x0, z0)
+		largo = t.lado.x
+		area = t.area()
+	for y in TAM.y:
+		var i := canto + y * area
+		for z in lado:
+			saida.append_array(de.slice(i, i + lado))
+			i += largo
+	return saida
+
 # Quando a ilha nasceu: y do bloco de cima, 0 = água.
 func nasceu(x: int, z: int) -> int:
 	return topo[x + z * TAM.x] if em_casa(x, z) else fora.topo(x, z)
