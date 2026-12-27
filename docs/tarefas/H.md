@@ -62,3 +62,14 @@ Fazer:
 - Uma pele só: as duas armas, a panela e o topete estão nela, e só aparece o que é dele.
 Pronto quando: os testes passam, com os do goblin, das tocas, das dungeons, do escudo e do dano sem mudança.
 Não fazer: mudar caixa, alcance, dano, tempo de aviso, som, ícone ou comportamento.
+
+## H6 A crina do javali acompanha o pescoço
+Na ameaça, de cabeça erguida, o tufo da nuca ficava preso no ombro e boiava, com um vão embaixo.
+Ler: CONTRATOS §Quadrupede.
+Teste: `tests/test_familia.gd`, `tests/test_quadrupede.gd`, `tests/test_bipede.gd`
+Pode mexer: `assets/modelos/javali.glb`, `referencia/modelos/javali.py`, `scripts/sistemas/corpo_de_javali.gd`
+Fazer:
+- Os dois tufos da frente vão com o pescoço, e a ponta deles fica dentro da pele.
+- Na ameaça ele ergue um pouco menos a cabeça, e a orelha deita sem entrar na nuca.
+Pronto quando: os testes passam, e a foto de perto, de lado e de trás, não mostra fresta em pose nenhuma.
+Não fazer: mudar tempo, alcance ou as outras poses.

@@ -209,3 +209,34 @@ func test_a_flecha_crava_na_pele() -> bool:
 		fauna.sumir(g)
 	_limpar()
 	return _deu(certo)
+
+# Vira de costas sem sair do lugar, na pressa do jogo: troca os pés, e nenhum se arrasta. Nas poses paradas também não.
+func test_vira_no_lugar_trocando_os_pes() -> bool:
+	_montar()
+	var g := _goblin()
+	var preso := {}
+	var pior := {}
+	var trocou := 0
+	for k in 60 * 11:
+		var t := k / 60.0
+		g._virar(Vector3(0, 0, 1 if int(t / 1.5) % 2 == 0 else -1), DT)
+		var jeito: String = ["", "", "senta", "encolhe", "procura", "espia", "rebola"][mini(6, int(t / 1.5))]
+		g._vivo.posar(jeito, g.ataque, 0.0, DT)
+		if k == 0:
+			g._vivo.plantar(g.no_mundo(), g._chao_em)
+		g._vivo.passar(DT, g.no_mundo(), Vector3.ZERO, g._chao_em)
+		for i in 2:
+			var q: CorpoVivo.Perna = g._vivo.pernas[i]
+			var bola := _onde(g, g._vivo.corpo.nomes()[q.ossos[3]])
+			if not q.no_chao():
+				trocou += int(preso.has(i))
+				preso.erase(i)
+			elif preso.has(i):
+				pior[jeito] = maxf(pior.get(jeito, 0.0), Vector2(bola.x - preso[i].x, bola.z - preso[i].z).length())
+			else:
+				preso[i] = bola
+	var certo := [pior.values().max() < 0.02, trocou >= 10]
+	if certo.has(false):
+		print("virando ", pior, " trocou ", trocou)
+	_limpar()
+	return _deu(certo)
