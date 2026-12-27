@@ -441,3 +441,17 @@ Fazer:
 - Barriga que respira e balança, olhos que acompanham, presas e palpos que mexem, o corpo que se recolhe antes do bote.
 Pronto quando: os testes passam, e no vídeo do ninho ela anda, pendura e cai sem pé escorregando nem perna no chão.
 Não fazer: a luta, a teia, o prêmio.
+
+## W37 A luta com a Aranha-rainha
+O chefe da árvore oca. O dono pediu ponto fraco que use o lugar (D26, D27); a coordenadora aprovou o desenho da luta. O gesto é o do enigma do casulo: cortar o que segura.
+Ler: CONTRATOS §Selo e PontoFraco, §Ataque, §Dragao, §CorpoDeRainha, §A árvore oca por dentro.
+Teste: `tests/test_rainha.gd`, `tests/ninho_da_rainha.gd`
+Pode mexer: `data/salas.json`, `data/masmorras.json`, `docs/CONTRATOS.md`, `referencia/sons/gerar.py`, `assets/sons/aranha_rainha_1.wav`, `assets/sons/aranha_rainha_1.wav.import`, `assets/sons/aranha_rainha_2.wav`, `assets/sons/aranha_rainha_2.wav.import`, `assets/sons/rainha_chia_1.wav`, `assets/sons/rainha_chia_1.wav.import`, `assets/sons/rainha_cospe_1.wav`, `assets/sons/rainha_cospe_1.wav.import`, `assets/sons/rainha_cai_1.wav`, `assets/sons/rainha_cai_1.wav.import`, `assets/sons/rainha_passo_1.wav`, `assets/sons/rainha_passo_1.wav.import`, `assets/sons/rainha_morre_1.wav`, `assets/sons/rainha_morre_1.wav.import`, `assets/sons/teia_arrebenta_1.wav`, `assets/sons/teia_arrebenta_1.wav.import`, `assets/sons/teia_gruda_1.wav`, `assets/sons/teia_gruda_1.wav.import`, `scripts/mundo/mata.gd`, `scripts/mundo/lascas.gd`, `scripts/sistemas/rainha.gd`, `scripts/sistemas/teia_da_rainha.gd`, `scripts/sistemas/amarra_da_rainha.gd`, `scripts/sistemas/ovo_da_rainha.gd`, `scripts/sistemas/cuspe_de_teia.gd`, `scripts/sistemas/queda_da_rainha.gd`, `scripts/sistemas/ponto_da_barriga.gd`, `scripts/sistemas/ponto_fraco.gd`, `scripts/sistemas/pose_de_rainha.gd`, `scripts/sistemas/corpo_de_rainha.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/aranha.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/recheio.gd`, `scripts/sistemas/movel_de_masmorra.gd`, `scripts/sistemas/sons.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/rolamento.gd`, `scripts/jogador/teia_no_pe.gd`
+Fazer:
+- Ela mora de barriga pra teia, presa por três cabos que descem até tocos de raiz. No casco dela golpe nenhum entra.
+- O cabo se corta no toco (lâmina, tocha, ou a mão no dobro do tempo), com flecha no nó que brilha, ou fazendo ela mergulhar em cima do toco. Sem nenhum, ela cai de costas e a barriga abre uns 5 segundos.
+- Todo golpe avisa: mergulho, cuspe que prende o pé, bote e varrida. Na escada ela não pula, cospe.
+- Da metade da vida em diante são quatro cabos, e cada casulo que ninguém quebrou solta uma aranhinha de um golpe, no máximo três vivas.
+- Depois da queda ela sobe e tece em outros tocos. Nunca falta o que cortar.
+Pronto quando: os testes passam, e um robô vence de espada, de arco, de tocha, e só chamando o mergulho, sem que ficar parado ou longe vença de graça.
+Não fazer: o prêmio, o altar e o invocador dela; pôr a dungeon no jogo.
