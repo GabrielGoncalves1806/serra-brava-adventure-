@@ -171,3 +171,13 @@ Pode mexer: `scripts/sistemas/masmorras.gd`, `scripts/sistemas/masmorra.gd`, `sc
 Fazer: a conta do tronco sai junto com a ilha, fora da linha principal; e o que tem dentro de cada dungeon entra peça por peça, uns poucos ms por quadro. `Arquipelago.garantir` continua sendo na hora: quem chama encontra as dungeons daquela ilha inteiras.
 Pronto quando: os testes passam, e nenhum quadro da ilha chegando passa de 25 ms no Mac, com janela, no OpenGL.
 Não fazer: mudar o que tem na dungeon, o lugar dela ou o save; mandar malha pra placa fora da linha principal.
+
+## J20 A luta não trava na primeira vez de cada efeito
+Medido no celular: um quadro de 1441 ms com dois sapos, 946 no sopro do dragão, 536 no Rei da mina. Não é conta: é o OpenGL preparando o shader de um material na primeira vez que ele aparece, e outra vez quando ele aparece perto de luz ou no escuro da caverna.
+Ler: CONTRATOS §Aquecimento.
+Teste: `tests/test_aquecimento.gd`
+Pode mexer: `scripts/nucleo/aquecimento.gd`, `scripts/nucleo/aquecimento.gd.uid`, `scripts/nucleo/principal.gd`, `scripts/sistemas/marca_de_golpe.gd`, `scripts/sistemas/ponto_fraco.gd`, `scripts/sistemas/sapo.gd`, `scripts/mundo/lascas.gd`, `scripts/jogador/rastro.gd`, `scripts/sistemas/animal.gd`, `docs/CONTRATOS.md`
+Fazer: assim que a partida abre, ainda atrás do "Montando a ilha...", cada efeito de luta aparece uma vez, miúdo demais pra se ver, nos quatro casos de luz. Só no OpenGL.
+Pronto quando: os testes passam, e no Mac, no OpenGL, nenhum efeito da lista custa mais de 25 ms na primeira vez que aparece (eram de 90 a 150).
+Na mão: a primeira abertura depois de instalar demora mais; as seguintes, não.
+Não fazer: mudar a cara de efeito nenhum; preparar o que já aparece sozinho na abertura.
