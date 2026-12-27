@@ -3,7 +3,7 @@ class_name OlhosNoEscuro
 # O brilho dos olhos do lobo, ou do goblin, que está te olhando. De longe cresce, senão some na tela do celular; de noite, mais ainda.
 
 const COR := Color("#ffd257")
-const LUGAR := Vector3(0.07, 0.2, 0.3)  # de um olho, na cabeça
+const LUGAR := Vector3(0.108, 0.036, 0.155)  # de um olho, na cabeça do lobo
 const DE_PERTO := 4.0
 
 static var _malha: SphereMesh

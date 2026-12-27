@@ -387,6 +387,17 @@ Peça da casa conta por célula, como bloco: vem com `objeto` e com `normal`. Os
     Fauna: func criar(especie: String, onde: Vector3) -> Animal   # e a lista `bichos`
 Bicho não fica dentro de bicho (`Animal.ESPACO`). Carne crua no chão some em 5 minutos (`Drop.ESTRAGA`); o resto fica.
 Bicho novo = uma linha em `Animal.ESPECIES` e o GLB com as partes `corpo`, `cabeca` e `perna_1` a `perna_4`.
+
+### Quadrupede (`sistemas/quadrupede.gd`, RefCounted): o bicho de quatro patas de pele inteira; `tests/test_quadrupede.gd` segura
+Quem está em `Animal.VIVOS` usa o GLB de pele inteira (§Esqueleto) no lugar das partes, com o corpo que `Animal._corpo_de(qual)` devolve, em `Animal._vivo` (null em quem é de peças). Só desenho: caixa, golpe e tempo continuam no `Animal` e no `Ataque`.
+    func posar(jeito: String, ataque: Ataque, raiva: float, dt: float)            # escolhe a pose: `_nome(raiva)`, ou no golpe `_jeito(fase, p)`; sem nada, `_calmo()`
+    func passar(dt, onde: Transform3D, vel: Vector3, chao: Callable)              # o andar, a espinha, a cabeça e o rabo; chao(x, z, y) -> a altura do chão ali
+    func plantar(onde, chao)                                                      # já de pé no lugar, sem andar até lá
+    func derrubar(lado: float)                                                    # as pernas cedem e ele tomba
+    func prender(junta: String) -> Node3D; func onde_crava(de, dir) -> Array      # [o que seguir, ponto], contados do pé dele
+    var andar: Dictionary; var troca: Array                                       # o jeito de cada passo, e em que m/s troca de um pro outro
+Bicho novo da família = um GLB com as mesmas juntas (gerador com `referencia/modelos/pele.py`; o lobo é o exemplo), uma classe que estende `Quadrupede` com `modelo()` e as poses, e o nome dela em `VIVOS` e em `_corpo_de`. As medidas saem dos ossos. Pose escreve em `alvo`; os canais estão em `CALMO`.
+A pata no chão fica presa num ponto do mundo. A pose é feita todo quadro até `POSE_PERTO` m da câmera, um em cada dois até `POSE_LONGE`, daí um em cada três, e nunca fora da vista.
     var casa: Vector3; var quintal: float                         # onde mora e até quantos metros passeia; INF = anda por aí
 Lobo mora: de dia, em matilha, onde `Fauna.terra_de_lobo(p)` (mata e serra); de noite, em todo lugar. Nasce a 26 m ou mais. Vivos ao mesmo tempo: até 10 bichos e 6 lobos (3 de dia).
     var jeito: String                                             # o que faz calmo e a pose disso: `fareja`, `deita`, `uiva` ou ""

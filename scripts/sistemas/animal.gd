@@ -11,6 +11,7 @@ const SOSSEGA := 11.0    # e a que distância param de correr
 const BRABEZA_S := 12.0  # quanto dura a raiva do javali
 const EMPURRAO_S := 0.18
 const PISCA_S := 0.07
+const CLARAO := 0.14     # do branco da pancada, na pele inteira: igual ao que as peças mostram
 const ESPACO := 1.2     # m que dois bichos deixam entre si, de meio a meio
 const ABRE := 6.0        # m/s com que se afastam
 const INCLINA_S := 0.32
@@ -26,6 +27,11 @@ const LEMBRA_S := 20.0   # e, se levar outra de lá, nem tenta
 const EMBAIXO := 7.5     # m: já está no pé de quem subiu, ou rodeando
 const JEITOS := {Atencao.Fase.DESCONFIA: "alerta", Atencao.Fase.ENCARA: "ameaca", Atencao.Fase.BRAVO: "", Atencao.Fase.PROCURA: "procura"}
 const PARTES := ["corpo", "cabeca", "perna_1", "perna_2", "perna_3", "perna_4"]
+const VIVOS := ["lobo"]  # os de pele inteira: ver `_corpo_de`. Os outros ainda são de peças
+const POSE_PERTO := 17.0     # m da câmera em que a pose é feita todo quadro; daí em diante, um em cada dois
+const POSE_LONGE := 32.0     # e daqui, um em cada três
+const POSE_BEIRA := 2.5     # m fora da tela em que ainda se faz: a sombra e o rabo entram antes dele
+const POSE_SUMIU_S := 0.3    # sem pose por este tempo, volta já de pé no lugar, sem andar até lá
 # passeio e corrida em m/s; arisco = foge do jogador; carne = quantas solta; olho: ver Atencao; golpe: ver Ataque; firme = golpe forte não interrompe o dele
 const ESPECIES := {
 	"coelho": {"arisco": true, "passeio": 1.45, "corrida": 4.2, "carne": 1, "pele": 1, "caixa": Vector3(.45, .6, .65), "pulo": .14},
@@ -136,6 +142,11 @@ var _encara := Vector3.ZERO  # rodeando, olha pra pessoa e não pra onde anda
 var _de := Vector3.ZERO
 var _modelo := Node3D.new()
 var _partes: Dictionary = {}
+var _vivo: Quadrupede    # null em quem é de peças
+var _deve := 0.0         # s sem fazer a pose
+var _pose_em := Vector3.INF  # onde estava na última
+var _colunas := {}       # célula -> altura do chão, guardada por um instante
+var _colunas_ate := 0.0
 var _passo := 0.0
 var _ritmo := 0.0        # 0 = parado, 1 = correndo
 var _treme := 0.0
@@ -202,7 +213,7 @@ func configurar(nova: String, onde: Vector3, da_fauna: Fauna, mundo: Mundo) -> v
 		add_child(_tontura)
 	if especie == "lobo":
 		_olhos = OlhosNoEscuro.new()
-		_partes["cabeca"].add_child(_olhos)
+		_junta("cabeca").add_child(_olhos)
 	if dados().has("olho"):
 		atencao = Atencao.new(self)
 		atencao._olha_em = fauna.sorte.randf() * Atencao.OLHA_A_CADA  # cada um olha num quadro
@@ -212,15 +223,21 @@ func configurar(nova: String, onde: Vector3, da_fauna: Fauna, mundo: Mundo) -> v
 	_pensa_em = fauna.sorte.randf() * 2.0
 
 func _montar_modelo() -> void:
+	if VIVOS.has(modelo()):
+		_vivo = _corpo_de(modelo())
+		_vivo.montar(_modelo)
+		_vivo.sorte.seed = get_instance_id()  # e não o da fauna: o sorteio dela não pode mudar por causa do desenho
+		_partes = {"pele": _vivo.corpo.pele}
+		return
 	for nome: String in PARTES:
 		_por_parte(nome, _modelo)
 
 # A peça do corpo em que se prende alguma coisa, e onde ela nasce.
 func _junta(parte: String) -> Node3D:
-	return _partes[parte]
+	return _partes[parte] if _vivo == null else _vivo.prender(parte)
 
 func _pivo(parte: String) -> Vector3:
-	return Modelos.partes(modelo())[parte]["pivo"]
+	return Modelos.partes(modelo())[parte]["pivo"] if _vivo == null else _vivo.corpo.casa(parte)
 
 func _por_parte(nome: String, pai: Node3D, pivo_do_pai := Vector3.ZERO) -> MeshInstance3D:
 	var peca: Dictionary = Modelos.partes(modelo())[nome]
@@ -611,6 +628,15 @@ func _process(dt: float) -> void:
 	_piscar(dt)
 
 func _animar(dt: float) -> void:
+	if _vivo != null:
+		var cai := _tombo()
+		_modelo.position = Vector3.ZERO
+		_modelo.rotation.x = cai.z * 0.8
+		_modelo.rotation.z = -cai.x * 0.8 + sin(_treme * 60.0) * _treme * 0.25
+		_deve += dt
+		if _hora_da_pose():
+			_animar_vivo(_deve)
+		return
 	_passo += dt * lerpf(5.0, 17.0, _ritmo)
 	var abre := sin(_passo) * 0.75 * minf(1.0, _ritmo * 2.2)
 	for i in 4:
@@ -618,17 +644,78 @@ func _animar(dt: float) -> void:
 	_modelo.position.y = absf(sin(_passo)) * dados()["pulo"] * _ritmo * 2.0
 	var baixa := 0.75 + 0.1 * sin(_passo * 0.8) if estado == Estado.PASTA else -0.08
 	_partes["cabeca"].rotation.x = lerpf(_partes["cabeca"].rotation.x, baixa, minf(1.0, dt * 4.0))
-	var tomba := _longe_de(_empurra_de).rotated(Vector3.UP, -_modelo.rotation.y) * sin(_inclina * PI) * 0.38 * _forca if _inclina > 0 else Vector3.ZERO
+	var tomba := _tombo()
 	_modelo.rotation.x = tomba.z
 	_modelo.rotation.z = -tomba.x + sin(_treme * 60.0) * _treme * 0.4
 	_modelo.position.y += sin(_inclina * PI) * 0.12 * _forca
 	_pose.passar(ataque, _jeito_de_agora(), atencao.raiva if atencao != null else 0.0, _ritmo, dt)
 	_pose.vestir(_modelo, _partes)
 
+# Pra que lado o corpo balança com a pancada, contado da frente dele (rad).
+func _tombo() -> Vector3:
+	return _longe_de(_empurra_de).rotated(Vector3.UP, -_modelo.rotation.y) * sin(_inclina * PI) * 0.38 * _forca if _inclina > 0 else Vector3.ZERO
+
+# ---------- pele inteira
+static func _corpo_de(_qual: String) -> Quadrupede:
+	return CorpoDeLobo.new()
+
+func _hora_da_pose() -> bool:
+	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if camera == null:
+		return true
+	var meio := global_position + Vector3.UP * 0.6
+	var a_vista := true
+	for plano in camera.get_frustum():
+		a_vista = a_vista and plano.distance_to(meio) < POSE_BEIRA
+	return hora_da_pose(camera.global_position.distance_to(meio), a_vista, Engine.get_process_frames(), get_index())
+
+# vez = quem ele é na fila: os de longe não caem todos no mesmo quadro.
+static func hora_da_pose(longe: float, a_vista: bool, quadro: int, vez: int) -> bool:
+	return a_vista and (quadro + vez) % (1 if longe < POSE_PERTO else 2 if longe < POSE_LONGE else 3) == 0
+
+func _animar_vivo(dt: float) -> void:
+	var onde := Transform3D(Basis.from_euler(_modelo.rotation), position)
+	if _pose_em == Vector3.INF or dt > POSE_SUMIU_S or _pose_em.distance_to(position) > maxf(1.5, dt * 14.0):
+		_vivo.plantar(onde, _chao_em)
+		_pose_em = position
+	var anda := (position - _pose_em) / maxf(dt, 0.001)
+	_pose_em = position
+	_deve = 0.0
+	_vivo.posar(_jeito_de_agora(), ataque, atencao.raiva if atencao != null else 0.0, dt)
+	_vivo.passar(dt, onde, anda, _chao_em)
+
+# O topo do chão perto da altura y, com meio bloco e escada. O que é bloco inteiro fica guardado por um instante: as quatro patas perguntam da mesma coluna.
+func _chao_em(x: float, z: float, y: float) -> float:
+	var celula := Vector3i(floori(x), floori(y + 1.3), floori(z))
+	if Jogo.tempo > _colunas_ate or Jogo.tempo < _colunas_ate - 1.0:
+		_colunas.clear()
+		_colunas_ate = Jogo.tempo + 0.25
+	if _colunas.has(celula):
+		return _colunas[celula]
+	for b in range(celula.y, celula.y - 4, -1):
+		var c := Vector3i(celula.x, b - 1, celula.z)
+		if not corpo.mundo.solido(c):
+			continue
+		if corpo.mundo.bloco(c) < Formas.DE:
+			if corpo.mundo.solido(c + Vector3i.UP) and corpo.mundo.bloco(c + Vector3i.UP) < Formas.DE:
+				continue
+			_colunas[celula] = float(b)
+			return b
+		var topo := -1.0
+		for q in Formas.caixas(corpo.mundo, c):
+			if x - c.x >= q.position.x and x - c.x <= q.end.x and z - c.z >= q.position.z and z - c.z <= q.end.z:
+				topo = maxf(topo, q.end.y)
+		if topo >= 0.0:
+			return c.y + topo
+	return y
+
 func _piscar(dt: float) -> void:
 	if _pisca <= 0:
 		return
 	_pisca -= dt
+	if _vivo != null:
+		_vivo.corpo.pintar(&"pisca", CLARAO if _pisca > 0 else 0.0)
+		return
 	if _branco == null:
 		_branco = StandardMaterial3D.new()
 		_branco.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

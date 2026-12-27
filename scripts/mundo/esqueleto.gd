@@ -132,8 +132,7 @@ func vestir() -> void:
 # O mesmo, com cada osso já calculado, contado do pé do bicho, na ordem de `nomes`. Até o próximo `vestir`, girar, virar e pôr o pé não valem.
 func vestir_pronto(ossos: Array[Transform3D]) -> void:
 	_entregue = true
-	for k in ossos.size():
-		_mundo[k] = ossos[k]
+	_mundo.assign(ossos)
 	_mandar()
 
 func _mandar() -> void:

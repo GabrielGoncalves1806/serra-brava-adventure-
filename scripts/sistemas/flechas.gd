@@ -152,6 +152,10 @@ func _prender(f: Flecha, a: Animal, dir: Vector3) -> void:
 # A caixa dele é maior que o corpo: acha a peça em que a ponta encosta de verdade, e onde. [peça, ponto]
 static func _no_corpo(a: Animal, de: Vector3, dir: Vector3) -> Array:
 	var melhor := [a._modelo, de + dir * 0.2]
+	if a._vivo != null:
+		var volta := Transform3D(Basis.from_euler(a._modelo.rotation), a.position).affine_inverse()
+		var crava := a._vivo.onde_crava(volta * de, volta.basis * dir)
+		return [crava[0], volta.affine_inverse() * (crava[1] as Vector3)] if not crava.is_empty() else melhor
 	var perto := INF
 	for peca: MeshInstance3D in a._partes.values():
 		var ali := peca.global_transform.affine_inverse()
