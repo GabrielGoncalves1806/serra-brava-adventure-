@@ -212,11 +212,9 @@ func _process(_dt: float) -> void:
 # A coluna que sobe uns 25 m e se vê de longe, por cima da neblina: poucas bolas, grandes.
 func fumaca_de_longe() -> void:
 	_sumir_de_longe()
-	var p := _particulas(Vector3(0, 1.6, 0), 20, 10.0, SphereMesh.new(), [[0.0, 0.5], [1.0, 2.0]])
-	p.mesh.radius = 0.95
-	p.mesh.height = 1.5
-	p.mesh.radial_segments = 7
-	p.mesh.rings = 4
+	var p := _particulas(Vector3(0, 1.6, 0), 20, 10.0, Bolota.malha(), [[0.0, 0.48], [1.0, 1.9]])
+	p.material_override = Bolota.material(4.0, 0.3)  # de perto, até uns 60 cm
+	p.angle_max = 360.0
 	p.scale_amount_min = 0.7
 	p.scale_amount_max = 1.2
 	p.spread = 4.0
@@ -226,12 +224,6 @@ func fumaca_de_longe() -> void:
 	p.color_ramp = Gradient.new()
 	p.color_ramp.offsets = PackedFloat32Array([0.0, 0.1, 0.6, 1.0])
 	p.color_ramp.colors = PackedColorArray([Color(0.42, 0.41, 0.42, 0.0), Color(0.42, 0.41, 0.42, 0.55), Color(0.62, 0.62, 0.65, 0.4), Color(0.75, 0.76, 0.8, 0.0)])
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.vertex_color_use_as_albedo = true
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.disable_fog = true
-	p.mesh.material = mat
 
 func _faisca(onde: Vector3) -> void:
 	var p := _particulas(onde, 9, 1.2, BoxMesh.new(), [[0.0, 1.0], [1.0, 0.0]])
@@ -249,11 +241,8 @@ func _faisca(onde: Vector3) -> void:
 
 # Muitas bolinhas bem transparentes, uma por cima da outra: juntas viram uma coluna.
 func _fumaca(onde: Vector3) -> void:
-	var p := _particulas(onde, 22, 3.0, SphereMesh.new(), [[0.0, 0.45], [1.0, 1.9]])
-	p.mesh.radius = 0.10
-	p.mesh.height = 0.17
-	p.mesh.radial_segments = 6
-	p.mesh.rings = 3
+	var p := _particulas(onde, 22, 3.0, Bolota.malha(), [[0.0, 0.045], [1.0, 0.19]])
+	p.material_override = Bolota.material(1.4, 1.0)
 	p.scale_amount_min = 0.6
 	p.scale_amount_max = 1.2
 	p.angle_max = 360.0
@@ -266,14 +255,9 @@ func _fumaca(onde: Vector3) -> void:
 	p.color_ramp = Gradient.new()
 	p.color_ramp.offsets = PackedFloat32Array([0.0, 0.12, 1.0])
 	p.color_ramp.colors = PackedColorArray([Color(0.45, 0.44, 0.44, 0.0), Color(0.45, 0.44, 0.44, 0.13), Color(0.6, 0.6, 0.62, 0.0)])
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.vertex_color_use_as_albedo = true
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	p.mesh.material = mat
 
 # tamanho: pontos [momento da vida, escala]
-func _particulas(onde: Vector3, quantas: int, vida: float, malha: PrimitiveMesh, tamanho: Array) -> CPUParticles3D:
+func _particulas(onde: Vector3, quantas: int, vida: float, malha: Mesh, tamanho: Array) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.position = onde
 	p.amount = quantas

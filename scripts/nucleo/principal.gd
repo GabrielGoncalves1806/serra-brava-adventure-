@@ -22,6 +22,7 @@ var tela_maquina: TelaMaquina
 var tela_diario: TelaDiario
 var tela_mapa: TelaMapa
 var fachos: Fachos
+var nuvens: Nuvens
 var ao_longe: Horizonte
 var pausa: Pausa
 var _sol: DirectionalLight3D
@@ -121,6 +122,8 @@ func _ready() -> void:
 	ao_longe = Horizonte.new()
 	ao_longe.montar(Jogo.semente)
 	add_child(ao_longe)
+	nuvens = Nuvens.new()
+	ao_longe.add_child(nuvens)
 	Jogo.progressao = Progressao.new()  # por último entre quem salva: deduz pelo que os outros carregaram
 	add_child(Jogo.progressao)
 	add_child(Pegadas.new())
@@ -298,3 +301,4 @@ func _process(_dt: float) -> void:
 	_ceu.set_shader_parameter("noite", 1.0 - claro)
 	var camera := jogador.camera_rig.camera
 	ao_longe.mostrar(_ambiente.fog_light_color, claro, _ambiente.fog_depth_end, camera.far, camera.global_position)
+	nuvens.mostrar(_ambiente.fog_light_color, claro, poente, _sol.basis.z, _clima.nevoa_ate, camera.far, camera.global_position)

@@ -15,8 +15,8 @@ const float RASO_ATE = 3.0;
 const float ONDA = 7.0;  // a camada
 const vec3 COR_FUNDO = vec3(0.18, 0.41, 0.68);
 const vec3 COR_RASO = vec3(0.30, 0.64, 0.67);  // mais escura que a do PC, que deixa ver o fundo
-const vec3 BREJO_FUNDO = vec3(0.17, 0.24, 0.17);
-const vec3 BREJO_RASO = vec3(0.27, 0.32, 0.18);
+const vec3 BREJO_FUNDO = vec3(0.20, 0.33, 0.27);
+const vec3 BREJO_RASO = vec3(0.34, 0.47, 0.32);
 
 varying vec2 onde;
 varying vec2 rumo;
