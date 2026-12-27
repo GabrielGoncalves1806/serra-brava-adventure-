@@ -283,26 +283,6 @@ func test_nao_encosta_na_borda_de_baixo() -> bool:
 				certo = false
 	return certo
 
-# De cima não há câmera pra apontar: no mouse é o cursor, no dedo é quem está brigando.
-func test_na_visao_de_cima_aponta_pro_cursor_ou_pro_bicho() -> bool:
-	var certo := []
-	for modo: int in [-1, 0, 1]:
-		await _abrir(&"espada_cobre", &"escudo_madeira", modo)
-		j.camera_rig.usar(CameraRig.Modo.CIMA)
-		await _quadros(20)
-		var a := Jogo.fauna.criar("javali", PE + Vector3(3, 0, 0))
-		a.set_physics_process(false)
-		a.estado = Animal.Estado.ATACA
-		Input.action_press("defender")
-		await _quadros(3)
-		if modo >= 0:
-			certo.append(j.escudo.frente().angle_to(Vector3.RIGHT) < 0.2)
-		else:
-			j.raio = {"origem": PE + Vector3(-3, 20, 0), "dir": Vector3.DOWN, "ate": 9.0}
-			certo.append(j.escudo.frente().angle_to(Vector3.LEFT) < 0.2)
-		_fechar()
-	return _certo(certo)
-
 # Cada dica fala com as palavras de cada jeito de jogar, e some quando a pessoa aprende.
 func test_as_dicas_ensinam_na_ordem_e_somem() -> bool:
 	var certo := []

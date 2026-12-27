@@ -6,7 +6,7 @@ const PESADOS := ["rio", "terreno", "cavernas", "flechado", "nasce_na_ilha", "ra
 	"tocas", "mapa", "paridade", "rolar", "duas_pessoas", "desmaio_na_dungeon", "golpe", "a_terra_grande", "carvao", "partida", "mina", "mudas", "menu_aberto",
 	"mundo_maior", "riqueza", "alvenaria", "arvore_oca", "planta", "planta_livre", "arvore_na_tela", "veios", "tela_mapa", "dungeon_noutra_ilha", "slots_do_corpo", "flecha", "naufragio", "covil", "quadro_e_recompensa",
 	"ficha", "partida_antiga_na_arvore", "arbusto", "toque", "lampiao", "mochila_no_dedo", "barco", "armadura", "berco", "cristais", "ferramentas", "qualidade", "dungeon_no_jogo",
-	"acontecimentos", "dungeon_de_cima", "salvar", "caido", "casa_na_tela", "cama", "ilha_grande", "partida_do_mapa_pequeno", "goblin"]
+	"acontecimentos", "salvar", "caido", "casa_na_tela", "cama", "ilha_grande", "partida_do_mapa_pequeno", "goblin"]
 
 var falhas := 0
 var testes_rodados := 0

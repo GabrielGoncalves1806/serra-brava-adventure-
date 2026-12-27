@@ -54,31 +54,14 @@ func test_parede_atras_aproxima_a_camera() -> bool:
 	rig.free()
 	return certo
 
-func test_v_passa_pelas_tres_e_volta() -> bool:
+func test_v_alterna_entre_primeira_e_terceira() -> bool:
 	var rig := _rig()
 	var vistos := []
 	for i in 4:
 		vistos.append(rig.modo)
 		rig.alternar()
 	rig.free()
-	return vistos == [CameraRig.Modo.PRIMEIRA, CameraRig.Modo.TERCEIRA, CameraRig.Modo.CIMA, CameraRig.Modo.PRIMEIRA]
-
-func test_de_cima_o_angulo_e_fixo_e_o_zoom_e_proprio() -> bool:
-	var rig := _rig()
-	var olhos := Vector3(64, 40, 64)
-	rig.usar(CameraRig.Modo.CIMA)
-	rig.seguir(olhos, 1.0)
-	var antes := rig._pitch
-	rig.girar(Vector2(80, 300))
-	var certo := rig._pitch == antes and rig._yaw != 0.0 and rig.camera.global_position.y > olhos.y + 15.0
-	rig.aproximar(99)
-	certo = certo and rig._longe() == 12.0
-	rig.aproximar(-99)
-	certo = certo and rig._longe() == 44.0
-	rig.usar(CameraRig.Modo.TERCEIRA)
-	certo = certo and rig._longe() == 5.0
-	rig.free()
-	return certo
+	return vistos == [CameraRig.Modo.PRIMEIRA, CameraRig.Modo.TERCEIRA, CameraRig.Modo.PRIMEIRA, CameraRig.Modo.TERCEIRA]
 
 # Na 3ª pessoa a mira sai de junto do jogador: árvore atrás dele não pode virar alvo.
 func test_mira_da_terceira_nao_pega_o_que_esta_atras() -> bool:
@@ -154,7 +137,7 @@ func test_a_raiz_some_so_na_terceira_pessoa() -> bool:
 	var r := CameraRig.new()
 	r.mundo = Prova.chato()
 	var certo := []
-	for modo: int in [CameraRig.Modo.TERCEIRA, CameraRig.Modo.PRIMEIRA, CameraRig.Modo.CIMA]:
+	for modo: int in [CameraRig.Modo.TERCEIRA, CameraRig.Modo.PRIMEIRA]:
 		r.usar(modo)
 		r.seguir(Vector3(60.5, Prova.CHAO, 60.5) + Jogador.OLHOS, 1.0)
 		var ate: float = Malha.material_que_some().get_shader_parameter("ate_ela")
@@ -167,6 +150,90 @@ func test_a_raiz_some_so_na_terceira_pessoa() -> bool:
 		var meio := (pontos[0] + pontos[1] + pontos[2]) / 3.0
 		certo.append(malha.surface_get_material(0) == Malha.material_que_some() and Vector3(a[Mesh.ARRAY_TEX_UV][1].x, a[Mesh.ARRAY_TEX_UV][1].y, a[Mesh.ARRAY_TEX_UV2][1].x).distance_to(meio) < 0.01)
 	certo.append(Malha.material().get_shader_parameter("ate_ela") == null)   # o resto do jogo não muda
+	if certo.has(false):
+		push_error("%s" % [certo])
+	return not certo.has(false)
+
+# ---------- no jogo (tarefa W46) ----------
+
+func _abrir(dedo: bool) -> Principal:
+	Toque.usando = dedo
+	Controle.usando = false
+	Opcoes.mudar("botoes", {})
+	var p: Principal = load("res://scenes/principal.tscn").instantiate()
+	Engine.get_main_loop().root.add_child(p)
+	await _quadros(4)
+	return p
+
+func _fechar(p: Principal) -> void:
+	Opcoes.mudar("modo_toque", 0)
+	Jogo.pausado = false
+	p.free()
+	Toque.usando = false
+	Controle.usando = false
+
+func _quadros(n: int) -> void:
+	for i in n:
+		await Engine.get_main_loop().physics_frame
+		await Engine.get_main_loop().process_frame
+
+func _aperta(e: InputEvent) -> void:
+	for apertou: bool in [true, false]:
+		e = e.duplicate()
+		e.set("pressed", apertou)
+		Input.parse_input_event(e)
+		await _quadros(3)
+
+# Duas apertadas, e em cada uma a visão em que ficou.
+func _duas(p: Principal, e: InputEvent) -> Array:
+	var rig := p.jogador.camera_rig
+	rig.usar(CameraRig.Modo.PRIMEIRA)
+	var vistos := []
+	for i in 2:
+		await _aperta(e)
+		vistos.append(rig.modo)
+	return vistos
+
+func test_o_botao_da_camera_alterna_nos_quatro_jeitos() -> bool:
+	var certo := []
+	var esperado := [CameraRig.Modo.TERCEIRA, CameraRig.Modo.PRIMEIRA]
+	var p := await _abrir(false)
+	var tecla := InputEventKey.new()
+	tecla.keycode = KEY_V
+	tecla.physical_keycode = KEY_V
+	certo.append(await _duas(p, tecla) == esperado)
+	var botao := InputEventJoypadButton.new()
+	botao.button_index = JOY_BUTTON_RIGHT_STICK
+	certo.append(await _duas(p, botao) == esperado)
+	_fechar(p)
+	p = await _abrir(true)
+	for modo in 2:  # botões na tela, e toque direto
+		Opcoes.mudar("modo_toque", modo)
+		await _quadros(3)
+		var dedo := InputEventScreenTouch.new()
+		dedo.position = Engine.get_main_loop().root.get_final_transform() * p.toque.centro("camera")
+		certo.append(await _duas(p, dedo) == esperado)
+	_fechar(p)
+	if certo.has(false):
+		push_error("%s" % [certo])
+	return not certo.has(false)
+
+# Quem gravou na visão de cima (o número 2, que não existe mais) abre em 3ª, com a inclinação de quem acaba de entrar nela. 0 e 1 continuam valendo o mesmo.
+func test_partida_gravada_na_visao_de_cima_abre_em_terceira() -> bool:
+	var p := await _abrir(false)
+	var j := p.jogador
+	var certo := []
+	for gravada: int in [0, 1, 2]:
+		var d := j.salvar()
+		d["camera"] = float(gravada)  # o JSON devolve número quebrado
+		d["olhar"] = [0.7, -1.15 if gravada == 2 else -0.4]
+		j.camera_rig.usar(CameraRig.Modo.PRIMEIRA)
+		j.carregar(d)
+		var rig := j.camera_rig
+		certo.append(rig.modo == mini(gravada, CameraRig.Modo.TERCEIRA))
+		certo.append(is_equal_approx(rig._yaw, 0.7))
+		certo.append(is_equal_approx(rig._pitch, CameraRig.INCLINA[CameraRig.Modo.TERCEIRA] if gravada == 2 else -0.4))
+	_fechar(p)
 	if certo.has(false):
 		push_error("%s" % [certo])
 	return not certo.has(false)

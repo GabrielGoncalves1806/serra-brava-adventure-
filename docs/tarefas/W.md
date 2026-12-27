@@ -546,3 +546,15 @@ Fazer:
 - Os avisos do selo falam o nome da dungeon, e não "ruína" nem "pedra".
 Pronto quando: os testes passam, a raiz tapa mais de um quarto da tela em menos de 5% dos olhares, e em 1ª pessoa a foto de cada sala é a mesma. Andando a céu aberto, no barco, em casa com telhado, na caverna, na mina e na árvore, os solavancos não aumentam em lugar nenhum.
 Não fazer: mudar o recuo de quem está longe de parede e de teto.
+
+## W46 Sai a visão de cima
+Pedido do dono, em 27/12/2026: "Vamos remover a visão de cima". O botão de trocar a visão passa a alternar entre a 1ª e a 3ª pessoa. Primeira de duas passadas: aqui sai o modo e quem pergunta por ele; o que ficar sem ninguém chamar sai na W47.
+Ler: CONTRATOS §CameraRig.
+Teste: `tests/test_camera.gd`
+Pode mexer: `scripts/jogador/camera_rig.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/arco.gd`, `scripts/jogador/escudo.gd`, `scripts/jogador/golpe.gd`, `scripts/nucleo/controle.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/morcego.gd`, `scripts/sistemas/casario.gd`, `scripts/sistemas/masmorras.gd`, `scripts/sistemas/sons.gd`, `scripts/mundo/visao_mundo.gd`, `scripts/ui/barra.gd`, `scripts/ui/desenho_mapa.gd`, `scripts/ui/mira_do_arco.gd`, `scripts/ui/dicas.gd`, `scripts/ui/toque.gd`, `README.md`, `docs/CONTRATOS.md`, `docs/ROADMAP.md`
+Fazer:
+- `CameraRig.Modo` fica com `PRIMEIRA` e `TERCEIRA`. Sai tudo que só perguntava pela terceira opção: o cursor solto jogando, o zoom e a lente próprios, o giro por analógico e direcional, a mira no cursor, o escudo e o golpe sem câmera, o teto da casa e o da dungeon.
+- Partida gravada na visão de cima (`"camera": 2`) abre em 3ª pessoa, com a inclinação de quem acaba de entrar nela. 0 e 1 continuam valendo o mesmo.
+- Textos: a dica da visão, o README (tecla V), CONTRATOS e ROADMAP.
+Pronto quando: os testes passam, e nos quatro jeitos de jogar o botão alterna as duas.
+Não fazer: mudar o recuo, a lente que desce nem a raiz que some da 3ª pessoa (W45).

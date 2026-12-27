@@ -62,14 +62,6 @@ func test_camera_dentro_de_casa() -> bool:
 	cam._pitch = 0.0
 	cam.seguir(p.jogador.corpo.position + Jogador.OLHOS, 1.0)
 	var certo := _ve("parede segura a câmera: %f" % cam.camera.position.z, cam.camera.position.z < 1.7)
-	cam.usar(CameraRig.Modo.CIMA)
-	cam.seguir(p.jogador.corpo.position + Jogador.OLHOS, 1.0)
-	c.casario._process(0.1)
-	certo = _ve("de cima ela fica no alto", cam.camera.position.z > 11.0) and certo
-	certo = _ve("e o telhado some", c.casario.teto <= Q.y + 4 and c.casario.teto > Q.y) and certo
-	p.jogador._pular_pra(Vector3(Q) + Vector3(2.5, 0, 9.5))
-	c.casario._process(0.1)
-	certo = _ve("fora de casa ele volta", c.casario.teto == INF) and certo
 	p.free()
 	return certo
 

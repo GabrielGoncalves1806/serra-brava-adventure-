@@ -111,14 +111,6 @@ func test_controle_abre_e_fecha() -> bool:
 			Input.parse_input_event(e)
 			await _quadros(3)
 		certo.append(t.visible == espera)
-	j.camera_rig.usar(CameraRig.Modo.CIMA)  # lá o direcional gira a câmera
-	for apertou: bool in [true, false]:
-		var e := InputEventJoypadButton.new()
-		e.button_index = JOY_BUTTON_DPAD_LEFT
-		e.pressed = apertou
-		Input.parse_input_event(e)
-		await _quadros(3)
-	certo.append(not t.visible)
 	_fechar()
 	return _certo(certo)
 
