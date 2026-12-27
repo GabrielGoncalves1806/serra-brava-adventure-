@@ -1696,3 +1696,28 @@ Fazer:
 - As dicas do barco e da cama ficam curtas: no celular entravam por baixo do minimapa.
 Pronto quando: a aba cabe inteira na tela, no PC e no celular, e cada uma fecha com o bicho caído.
 Não fazer: mudar outra quest.
+
+## L126 O dragão da geleira: o corpo, a luta inteira, e o teto que racha a escama dele
+Ler: CONTRATOS §Animal, §Atencao, §Ataque, §Selo e PontoFraco, §ReiDaMina, §SalasVivas, §Esqueleto.
+Teste: `tests/test_dragao.gd` (no salão de `tests/salao_do_dragao.gd`), `tests/test_frio.gd`, `tests/test_dano.gd`
+Pode mexer: `scripts/sistemas/dragao.gd`, `scripts/sistemas/dragao.gd.uid`, `scripts/sistemas/corpo_de_dragao.gd`, `scripts/sistemas/corpo_de_dragao.gd.uid`, `scripts/sistemas/pose_de_dragao.gd`, `scripts/sistemas/pose_de_dragao.gd.uid`, `scripts/sistemas/queda_do_dragao.gd`, `scripts/sistemas/queda_do_dragao.gd.uid`, `scripts/sistemas/sopro_de_fogo.gd`, `scripts/sistemas/sopro_de_fogo.gd.uid`, `scripts/sistemas/coluna_de_gelo.gd`, `scripts/sistemas/coluna_de_gelo.gd.uid`, `scripts/sistemas/ponto_de_escama.gd`, `scripts/sistemas/ponto_de_escama.gd.uid`, `scripts/sistemas/ponto_fraco.gd`, `scripts/sistemas/ataque.gd`, `scripts/sistemas/marca_no_chao.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/sons.gd`, `scripts/sistemas/recheio.gd`, `scripts/sistemas/movel_de_masmorra.gd`, `scripts/mundo/mundo.gd`, `scripts/mundo/lascas.gd`, `tests/test_dragao.gd.uid`, `tests/salao_do_dragao.gd.uid`, `referencia/sons/gerar.py`, `referencia/modelos/dragao.py`, `assets/modelos/dragao.glb`, `assets/modelos/dragao.glb.import`, `assets/sons/dragao_1.wav`, `assets/sons/dragao_1.wav.import`, `assets/sons/dragao_2.wav`, `assets/sons/dragao_2.wav.import`, `assets/sons/dragao_rosna_1.wav`, `assets/sons/dragao_rosna_1.wav.import`, `assets/sons/dragao_puxa_1.wav`, `assets/sons/dragao_puxa_1.wav.import`, `assets/sons/dragao_fogo_1.wav`, `assets/sons/dragao_fogo_1.wav.import`, `assets/sons/dragao_ruge_1.wav`, `assets/sons/dragao_ruge_1.wav.import`, `assets/sons/dragao_asas_1.wav`, `assets/sons/dragao_asas_1.wav.import`, `assets/sons/gelo_racha_1.wav`, `assets/sons/gelo_racha_1.wav.import`, `assets/sons/gelo_cai_1.wav`, `assets/sons/gelo_cai_1.wav.import`, `docs/CONTRATOS.md`
+Fazer:
+- Um dragão de quatro patas e duas asas, vermelho-vinho, de barriga cor de brasa e com cristais de gelo nas costas. A pata planta no chão e não escorrega; a espinha acompanha o passo; rabo e pescoço atrasam; respira, pisca e olha em volta; antes do fogo o peito enche, e a brasa sobe pela garganta.
+- Morde, dá a rabada em volta toda e cospe fogo numa faixa no chão. Todo golpe avisa com pose, som e marca.
+- Nenhum golpe da pessoa tira vida dele, a não ser quando ele está soterrado: aí a escama do peito se abre, com a brasa à vista, por uns 5 segundos.
+- As colunas de gelo do salão seguram o fogo dele e derretem; aí o gelo do teto cai. Com ele perto da coluna, cai nele. Quem está atrás dela não se queima. Outra coluna cresce no lugar depois de um tempo, nunca em cima de alguém.
+- Da metade da vida em diante, ele também voa: dá a volta por cima, cospe três vezes onde a pessoa está, num círculo marcado, e pousa de baque. Se o fogo de cima pega numa coluna, o teto o derruba do céu, e a escama fica aberta por mais tempo.
+- Ele ainda não existe no jogo: só no salão dos testes.
+Pronto quando: os testes passam.
+Não fazer: as salas da dungeon, o prêmio.
+
+## L127 O esqueleto: bicho de pele inteira, desenhado de uma vez
+Ler: CONTRATOS §Malha, §Qualidade.
+Teste: `tests/test_esqueleto.gd`
+Pode mexer: `scripts/mundo/esqueleto.gd`, `scripts/mundo/esqueleto.gd.uid`, `scripts/mundo/ossos.gdshaderinc`, `scripts/mundo/ossos.gdshaderinc.uid`, `scripts/mundo/modelo_vivo.gdshader`, `scripts/mundo/modelo_vivo.gdshader.uid`, `scripts/mundo/modelo_vivo_leve.gdshader`, `scripts/mundo/modelo_vivo_leve.gdshader.uid`, `scripts/mundo/malha.gd`, `scripts/mundo/mapa_da_luz.gd`, `scripts/nucleo/pintura.gd`, `referencia/modelos/dragao.py`, `assets/modelos/dragao.glb`, `assets/modelos/dragao.glb.import`, `tests/test_esqueleto.gd.uid`, `docs/CONTRATOS.md`
+Fazer:
+- Um GLB com esqueleto comum vira uma malha só, que os ossos dobram no próprio shader: um desenho por bicho, seja qual for o número de juntas, nas duas pinturas.
+- O que serve pra qualquer bicho: girar um osso, pôr um pé num lugar, a corrente que atrasa e balança, e prender alguma coisa num osso.
+- O modelo do dragão, com o gerador dele, que é quem prova isso. Ele ainda não aparece no jogo.
+Pronto quando: os testes passam, e a pele sai igual no PC, no OpenGL e no OpenGL ES.
+Não fazer: a luta dele (L126), mudar outro bicho.
