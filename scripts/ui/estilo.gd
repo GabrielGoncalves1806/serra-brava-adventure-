@@ -34,6 +34,7 @@ static func aplicar() -> void:
 	t.set_color("font_disabled_color", "Button", Color(FRACO, 0.45))
 	t.set_color("font_color", "Label", CREME)
 	_abas(t)
+	_chavinhas(t)
 	var campo := caixa(BURACO, BORDA_FRACA, 2, 7)
 	campo.set_content_margin_all(9)
 	t.set_stylebox("normal", "LineEdit", campo)
@@ -77,6 +78,26 @@ static func _abas(t: Theme) -> void:
 			t.set_color("font_unselected_color", tipo, FRACO)
 			t.set_color("font_hovered_color", tipo, CREME)
 	t.set_constant("side_margin", "TabContainer", 0)
+
+# Desligada: trilho escuro com borda, pino claro à esquerda. Ligada: trilho aceso e o pino do outro lado. Apagada é a mesma, fraca.
+static func _chavinhas(t: Theme) -> void:
+	for ligada: bool in [false, true]:
+		var nome := "checked" if ligada else "unchecked"
+		t.set_icon(nome, "CheckButton", _chavinha(ligada, 1.0))
+		t.set_icon(nome + "_disabled", "CheckButton", _chavinha(ligada, 0.45))
+
+static func _chavinha(ligada: bool, forca: float) -> ImageTexture:
+	var cores := [OURO, Color("#ffeab0"), Color("#fffdf6"), BORDA_FRACA] if ligada else [Color(BURACO, 1.0), FRACO, CREME, Color(BURACO, 1.0)]
+	var svg := """<svg xmlns="http://www.w3.org/2000/svg" width="44" height="24"><g opacity="%s">
+		<rect x="1" y="1" width="42" height="22" rx="11" fill="#%s" stroke="#%s" stroke-width="2"/>
+		<circle cx="%d" cy="12" r="7.5" fill="#%s" stroke="#%s" stroke-width="1.5"/></g></svg>""" % [forca,
+		cores[0].to_html(false), cores[1].to_html(false), 32 if ligada else 12, cores[2].to_html(false), cores[3].to_html(false)]
+	var lado := 1.5 if Toque.usando else 1.0  # no celular, maior
+	var img := Image.new()
+	img.load_svg_from_string(svg, lado * 2.0)  # o dobro dos pontos, pra não borrar na tela densa
+	var textura := ImageTexture.create_from_image(img)
+	textura.set_size_override(Vector2i(Vector2(44, 24) * lado))
+	return textura
 
 static func _fininha(cor: Color) -> StyleBoxFlat:
 	var c := caixa(cor, cor, 0, 4)
