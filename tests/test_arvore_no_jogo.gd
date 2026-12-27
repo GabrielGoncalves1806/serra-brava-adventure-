@@ -34,6 +34,8 @@ func _nasce_direito(semente: int) -> bool:
 		var porta := Vector3(d.porta_de_fora())
 		certo.append_array([Jogo.mundo.bioma(porta) == Terreno.Bioma.MATA, not Jogo.mundo.barra(d.porta_de_fora()), Berco.dizer("{arvore_oca}") != "horizonte", d.planta.salas.size() >= 11])
 		certo.append(_entrada_livre(d))
+		if semente == SEMENTES[0]:
+			certo.append(_do_fundo_nao_se_ve_a_mata(p, d))
 	Berco.ligado = false
 	p.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Salvar.caminho))
@@ -72,6 +74,38 @@ func _da_pra_sair(semente: int, alto_que_tem: int) -> bool:
 				tapado.append("não passa em %s" % c)
 			pisa = c.y
 	return _deu([ilha.dungeons.size() == 1, alto == alto_que_tem, tapado.is_empty()], "ilha %d, alto %d, tapado %s" % [semente, alto, tapado])
+
+# Nas salas de baixo, a mata, o mato e o horizonte não se desenham (tarefa W43). O chão de cima sim: o teto das salas é dele. Abriu buraco nela, depois da vitória, volta tudo.
+func _do_fundo_nao_se_ve_a_mata(p: Principal, d: Masmorra) -> bool:
+	var se_ve := func() -> bool:
+		p._process(0.0)
+		return p.objetos.visible and p.relva.visible and p.ao_longe.visible
+	var certo := []
+	for k in d.planta.salas.size():
+		p.jogador._pular_pra(d.meio_da_sala(k))
+		certo.append(se_ve.call() == (k == Planta.ENTRADA))
+		certo.append(p.visao.visible and p.visao._chao.values().all(func(no: MeshInstance3D) -> bool: return no.visible))
+	for n in d.planta.portas.size():   # no vão de uma porta também: só o do tronco deixa ver
+		p.jogador._pular_pra(Vector3(d.no_mundo(d.planta.portas[n].onde)) + Vector3(0.5, 0, 0.5))
+		certo.append(se_ve.call() == (Planta.ENTRADA in [d.planta.portas[n].de, d.planta.portas[n].ate]))
+	p.jogador._pular_pra(Trilha.meio(d.porta_de_fora()))
+	certo.append(se_ve.call())
+	# venceu, e a pedra se soltou: enquanto está inteira, nada muda; com um buraco na casca, dá pra ver lá fora
+	p.jogador._pular_pra(d.meio_da_sala(Planta.CENTRO))
+	d.estado.vitorias = 1
+	certo.append(not se_ve.call())
+	var c := Vector3i(d.meio_da_sala(Planta.CENTRO).floor())
+	while not Jogo.mundo.solido(c):
+		c.y += 1
+	var era := Jogo.mundo.bloco(c)
+	Jogo.mundo.definir_bloco(c, Mundo.Bloco.AR)
+	certo.append(se_ve.call())
+	d._furo = 0   # como quem abre a partida com o buraco já feito
+	certo.append(se_ve.call())
+	Jogo.mundo.definir_bloco(c, era)
+	certo.append(not se_ve.call())
+	d.estado.vitorias = 0
+	return _deu(certo)
 
 # Da porta até o meio do tronco não tem bloco nenhum, nem baú de ruína dentro dele.
 func _entrada_livre(d: Masmorra) -> bool:

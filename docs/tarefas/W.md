@@ -511,3 +511,16 @@ Fazer:
 - Com todo mundo nas salas de baixo, a `EntradaDaArvore` não se desenha. No tronco, no caminho entre as salas e lá fora, sim.
 Pronto quando: o teste passa, e a conta de triângulos do salão cai.
 Não fazer: mudar o desenho da árvore.
+
+## W43 A mata de cima não se desenha pra quem está no fundo
+Contado na Leve, sala por sala: nas salas de baixo, mais da metade dos triângulos era a mata da superfície e a sombra dela, com 20 m de rocha no meio. A pior dava 263 mil; as da mina ficam entre 58 e 99.
+Ler: CONTRATOS §SalasVivas, §Raizame, §Alvenaria, Lote, Masmorra e Masmorras.
+Teste: `tests/test_arvore_no_jogo.gd`, `tests/test_arvore_viva.gd`
+Pode mexer: `scripts/nucleo/principal.gd`, `scripts/sistemas/masmorras.gd`, `scripts/sistemas/masmorra.gd`, `scripts/sistemas/salas_vivas.gd`, `scripts/sistemas/entrada_da_arvore.gd`, `scripts/sistemas/recheio_da_mata.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Com todo mundo nas salas de baixo (ou no vão entre duas delas), árvore, pedra, mato e horizonte não se desenham, nem a árvore oca de cima. No tronco, sim: pela porta se vê a copa vizinha.
+- O chão de cima fica sempre: o teto das salas é do mesmo desenho, e é ele que não deixa o sol entrar.
+- Depois da vitória a pedra se solta: com um buraco na casca, volta tudo.
+- A raiz que forra uma sala só se desenha pra quem está nela ou numa vizinha.
+Pronto quando: os testes passam, a pior sala de baixo fica perto de 150 mil ou menos, e a foto de cada sala é a mesma de antes.
+Não fazer: simplificar modelo, mexer na forma das salas ou na luta.

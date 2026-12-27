@@ -97,6 +97,21 @@ func test_o_robo_joga_com_os_bandos_novos() -> bool:
 			return false
 	return true
 
+# A raiz que forra a sala só se desenha pra quem está nela ou numa vizinha (tarefa W43), e volta quando se volta.
+func test_o_forro_de_longe_nao_se_desenha() -> bool:
+	var d := t.montar(3, 0, {}, "arvore_oca")
+	var certo := []
+	for volta in 2:
+		for k in d.planta.salas.size():
+			t.j._pular_pra(d.meio_da_sala(k))
+			for v in 6:
+				d.vivas.olhar()
+			var perto := [k] + d.planta.a_vista(k) + d.planta.portas_de(k).map(func(n: int) -> int: return d.planta.portas[n].outra(k))
+			certo.append(perto.all(func(q: int) -> bool: return d.vivas._forradas[q].visible))
+			certo.append(d.vivas._forradas.keys().all(func(q: int) -> bool: return d.vivas._forradas[q].visible == perto.has(q)))
+	t.limpar()
+	return _deu(certo)
+
 # A árvore de cima é o que mais pesa nela, e das salas de baixo não se vê (tarefa W42): só se desenha pra quem está lá fora, no tronco ou no caminho entre as salas.
 func test_a_arvore_de_cima_some_pra_quem_esta_no_fundo() -> bool:
 	var d := t.montar(3, 0, {}, "arvore_oca")
