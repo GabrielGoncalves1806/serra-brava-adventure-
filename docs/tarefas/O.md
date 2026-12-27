@@ -106,3 +106,14 @@ Fazer:
 - Na pintura do celular, a mão que segura a tocha não fica mais branca que a outra.
 Pronto quando: o teste passa, e na foto da casa de noite não sobra triângulo. No celular, tocha presa segue sem sombra.
 Não fazer: a luz da mão, da fogueira e das dungeons.
+
+## O9 O que a visita à partida do dono mostrou na mão
+Ler: CONTRATOS §MaoViva.
+Teste: `tests/test_mao_viva.gd`
+Pode mexer: `scripts/jogador/mao_viva.gd`, `scripts/jogador/mao_de_perto.gd`, `scripts/sistemas/fogo.gd`, `referencia/modelos/mao.py`, `assets/modelos/mao.glb`, `assets/modelos/mao_luva.glb`, `assets/modelos/mao_garra.glb`, `docs/CONTRATOS.md`
+Fazer:
+- No escuro, só com a tocha presa na parede, a mão e a ferramenta não viram mais um vulto preto.
+- Peça larga (fundação, bloco, baú) se segura pela beirada, com o polegar à vista: antes a mão sumia embaixo dela.
+- A barra de pelo do casaco menor e menos branca.
+Pronto quando: os testes passam, e a foto da caverna e a da primeira tela da partida dele mostram a mão.
+Não fazer: mudar onde o item fica.

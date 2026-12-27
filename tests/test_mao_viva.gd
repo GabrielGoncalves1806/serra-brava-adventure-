@@ -79,8 +79,48 @@ func test_o_que_nao_tem_cabo_vai_na_palma_aberta() -> bool:
 		var palma := (m._braco.transform.basis * m._mao.transform.basis * m._mao._osso.agora("palma").basis * Vector3.LEFT).normalized()
 		var caixa := m._braco.transform * m._pulso.transform * m._item.transform * m._item.mesh.get_aabb()
 		var na_palma := _onde(m, "palma", Vector3(.02, 0, .02))
-		certo.append_array([palma.y > 0.9, absf(caixa.position.y - na_palma.y) < 0.05, Vector2(caixa.get_center().x - na_palma.x, caixa.get_center().z - na_palma.z).length() < 0.12])
+		certo.append_array([palma.y > 0.9, absf(caixa.position.y - na_palma.y) < 0.05, caixa.grow(0.07).has_point(Vector3(na_palma.x, caixa.position.y, na_palma.z))])
 		m.free()
+	return _certo(certo)
+
+# O9: peça larga se pega pela beirada: o polegar sobe por fora dela, à vista de quem joga.
+func test_peca_larga_se_segura_pela_beirada() -> bool:
+	var certo := []
+	for id: StringName in [&"fundacao", &"piso", &"terra", &"bau"]:
+		var m := _mao(id)
+		var caixa := m._braco.transform * m._pulso.transform * m._item.transform * m._item.mesh.get_aabb()
+		var ponta := _onde(m, "pol2", Vector3(-.01, .006, -.03))
+		certo.append_array([m._mao.desvio != Vector3.ZERO, ponta.y > caixa.position.y + 0.01, ponta.x > caixa.get_center().x + 0.04])
+		m.equipar(&"espada_ferro")
+		_passa(m, 60)
+		certo.append(m._mao.desvio == Vector3.ZERO)
+		m.free()
+	return _certo(certo)
+
+# O9: no escuro, sem luz na mão, a tocha da parede clareia a mão; de dia, e longe dela, não.
+func test_a_tocha_da_parede_clareia_a_mao_no_escuro() -> bool:
+	var p: Principal = load("res://scenes/principal.tscn").instantiate()
+	Engine.get_main_loop().root.add_child(p)
+	await Engine.get_main_loop().process_frame
+	var j := Jogo.jogador
+	for k: int in [0, Inventario.SEGUNDA, Inventario.CINTURA]:
+		j.inventario.slots[k] = null
+	j.selecionar(0)
+	j.set_process(false)
+	j.de_perto.na_cintura = false
+	var certo := []
+	var c := Vector3i(j.camera_rig.camera.global_position.floor())
+	for caso: Array in [[190.0, false, false], [190.0, true, true], [60.0, true, false]]:
+		Jogo.tempo = caso[0]
+		if caso[1] and Jogo.construcao.em(c + Vector3i(2, 0, 0)) == null:
+			Jogo.mundo.definir_bloco(c + Vector3i(2, -1, 0), Mundo.Bloco.PEDRA)
+			Jogo.construcao.colocar(&"tocha", c + Vector3i(2, 0, 0), 0)
+		j.de_perto._clareou = 0.0
+		j.de_perto._olha_em = 0.0
+		for k in 60:
+			j.de_perto.animar(DT, false, false, 0.0, Vector2.ZERO, 60.0)
+		certo.append(j.de_perto._luz.visible == caso[2])
+	p.free()
 	return _certo(certo)
 
 # Em todo golpe, a ponta de trás do braço fica fora da tela: braço cortado aparecendo é o pior que pode acontecer.
