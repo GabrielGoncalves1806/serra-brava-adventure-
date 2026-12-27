@@ -336,6 +336,8 @@ Dentro dela, o `Minimapa` troca a folha pela planta: as salas em `estado.vistas`
 
 `Masmorras.no_fundo()` = todo mundo está nas salas de baixo de uma dungeon `livre` (a árvore, a geleira) inteira: a `Principal` esconde `objetos`, `relva`, o horizonte e o que flutua no ar (`Clima`), que têm rocha no meio. O chão de cima nunca se esconde, porque o teto das salas é da mesma malha e segura a sombra do sol. `Masmorra.furada()` = depois da vitória, alguém abriu buraco na casca: aí se desenha tudo.
 
+Em 3ª pessoa, com a lente a menos de `Jogador.COLADA` do corpo, o boneco some da câmera e continua fazendo sombra (`Boneco.so_sombra`), com tudo que carrega; só volta depois de `Jogador.DESCOLADA`, pra não piscar. `tests/test_camera.gd` segura.
+
 Enfeite de parede que sai pra dentro da sala (raiz, moldura, cabo) usa `Molde.malha_que_some()` no lugar de `malha()`: em 3ª pessoa, o que fica entre a lente e quem joga não se desenha. O `CameraRig` diz ao material a que distância ela está (`Malha.material_que_some()`), e a conta é por triângulo, no vértice.
 
 Quem desmaia dentro de uma dungeon acorda na sala da entrada (`Masmorras.onde_acordar`), e não na cama.

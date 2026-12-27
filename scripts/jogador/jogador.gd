@@ -10,6 +10,8 @@ const ABAIXA := 0.8          # m que a câmera da 1ª pessoa desce rolando
 const INCLINA := Vector2(0.2, 0.32)  # rad, pra frente e pro lado
 const APROXIMA := 0.1        # da lente, com o arco todo puxado
 const SENTADO := 0.52        # m que o olho desce no barco
+const COLADA := 1.5          # m da lente ao corpo, na 3ª: mais perto que isto o boneco some da câmera
+const DESCOLADA := 2.0       # e só volta daqui pra fora, senão pisca
 
 @export var velocidade_andar := 4.2
 @export var velocidade_correr := 7.0
@@ -54,6 +56,7 @@ var brasa := Brasa.new(self)  # o calor da presa do dragão
 var chama := ChamaViva.new(self)  # o fogo que se leva de um braseiro da geleira
 var arco := Arco.new(self)
 var _perto := 0.0
+var _colada := false
 var barco: Barco             # o que ele está remando, ou null
 var _golpe := 0.0         # o de quebrar e cortar: 1 no começo, 0 no fim
 var _dir := Vector3.ZERO
@@ -236,6 +239,10 @@ func _process(dt: float) -> void:
 	camera_rig.seguir(leito * PoseDeDormir.OLHOS if dormindo else onde + OLHOS + Vector3.DOWN * (embaixo * (ABAIXA if inclina else 0.3) + (SENTADO if barco != null else 0.0)), dt)
 	lampiao.alumiar(_tocha, onde, camera_rig.rotation.y + PI if primeira else boneco.rotation.y)
 	boneco.visible = not primeira
+	var lente := camera_rig.camera.get_camera_transform().origin
+	var corpo_dele := Geometry3D.get_closest_point_to_segment(lente, boneco.global_position, boneco.cabeca.global_position)
+	_colada = not primeira and lente.distance_to(corpo_dele) < (DESCOLADA if _colada else COLADA)
+	boneco.so_sombra(_colada)
 	de_perto.visible = primeira and barco == null and not dormindo
 	de_perto.na_cintura = lampiao.alumia
 	de_perto.embaixo = embaixo
@@ -248,7 +255,7 @@ func _process(dt: float) -> void:
 	brasa.pintar(boneco.ferramenta)
 	de_perto.pintar(brasa)
 	_rastro.cor = Brasa.COR if brasa.viva else Color.WHITE
-	_rastro.passar(dt, boneco.ferramenta, golpe.riscando() and not primeira)
+	_rastro.passar(dt, boneco.ferramenta, golpe.riscando() and not primeira and not _colada)
 	golpe.tranco = move_toward(golpe.tranco, 0.0, dt * 9.0)
 	camera_rig.camera.rotation = Vector3(-0.012, 0, 0.014 if golpe.jeito == Golpe.Jeito.DIREITA else -0.014) * golpe.tranco
 	if inclina and embaixo > 0:

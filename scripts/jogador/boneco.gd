@@ -29,6 +29,7 @@ var _maos: Array[Node3D] = []      # esquerda, direita
 var cinto := Cinto.new()            # o lampião, pendurado
 var agasalho := Node3D.new()       # o casaco: caixas por cima do tronco; as mangas vão nos braços
 var _mangas: Array[Node3D] = []
+var _so_sombra := false
 var _relogio := 0.0
 var _passo := 0.0
 var _anda := 0.0
@@ -259,6 +260,20 @@ func _defender(quanto: float) -> void:
 
 # No braço, a frente dele aponta pra fora.
 const NO_BRACO := Basis(Vector3(0, 0, -1), Vector3(0, 1, 0), Vector3(1, 0, 0))
+
+# Some da câmera e continua fazendo sombra (a lente está colada nele), ou volta ao que era. Roda todo quadro enquanto some: o que ele veste ou pega no meio também some.
+func so_sombra(sim: bool) -> void:
+	if not sim and not _so_sombra:
+		return
+	_so_sombra = sim
+	for g: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
+		if sim:
+			if not g.has_meta("sombra"):
+				g.set_meta("sombra", g.cast_shadow)
+			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		elif g.has_meta("sombra"):
+			g.cast_shadow = g.get_meta("sombra")
+			g.remove_meta("sombra")
 
 func equipar(id: StringName, segunda: StringName = &"") -> void:
 	_tipo = _tipo_na_mao(id)
