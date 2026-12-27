@@ -138,3 +138,9 @@ A árvore solta 0, 1 ou 2 mudas. Uma farm pequena, cedo ou tarde, tira zeros dem
 Teste: `tests/test_quebrador.gd`
 Pode mexer: `scripts/mundo/objeto_mundo.gd`
 Fazer: árvore derrubada por máquina solta pelo menos uma muda. Na mão, o sorteio é o de sempre.
+
+## A16 Um colocador alimenta o outro
+A A13 prometeu que o que passa de 4 segue adiante, e só a conta solta estava provada.
+Teste: `tests/test_farm_sozinha.gd`
+Pode mexer: `tests/test_farm_sozinha.gd`
+Fazer: dois colocadores em fila, ligados por esteira, com as mudas chegando só no primeiro: os dois plantam, e nenhuma muda some nem dobra.

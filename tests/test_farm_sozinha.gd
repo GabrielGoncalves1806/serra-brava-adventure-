@@ -81,3 +81,27 @@ func test_horta_por_doze_dias() -> bool:
 	var no_chao := campo.no_chao(&"semente_batata")
 	campo.fechar()
 	return Campo.certo([batatas >= 60, sementes + plantada + no_chao == 1])
+
+# baú de mudas -> colocador -> esteira -> colocador, cada um com a sua terra na frente
+func test_um_colocador_alimenta_o_outro() -> bool:
+	await _abrir()
+	var mudas := campo.construir(&"bau", Vector3i(2, 0, 12))
+	f.peca(mudas).inserir(&"muda_arvore", 9)
+	for x: int in [3, 5]:
+		campo.construir(&"esteira", Vector3i(x, 0, 12), X)
+	for x: int in [4, 6]:
+		_por(Colocador.new(Campo.Q + Vector3i(x, 0, 12), MENOS_Z if x == 4 else 0), x, 12)
+	campo.ligar_tudo()
+	var certo := []
+	for i in 30:
+		_passar(1.0 / DIA, 0.05)
+		var n := campo.no_chao(&"muda_arvore")
+		for c: Vector3i in f._pecas:
+			n += int(f._pecas[c].conteudo().get(&"muda_arvore", 0))
+		for c: Vector3i in [Vector3i(4, 0, 11), Vector3i(6, 0, 13)]:
+			n += int(Jogo.pomar.em(Campo.Q + c) != null)
+		certo.append(n == 9)
+	certo.append(Jogo.pomar.em(Campo.Q + Vector3i(4, 0, 11)) != null and Jogo.pomar.em(Campo.Q + Vector3i(6, 0, 13)) != null)
+	certo.append((f._pecas[Campo.Q + Vector3i(4, 0, 12)] as Colocador).conteudo() == {&"muda_arvore": Colocador.GUARDA})
+	campo.fechar()
+	return Campo.certo(certo)
