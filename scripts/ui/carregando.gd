@@ -168,6 +168,8 @@ func _montar(primeira: bool, capa: Capa) -> void:
 	aviso.add_theme_color_override("font_color", Estilo.FRACO)
 	Estilo.contorno(aviso)
 	pe.add_child(aviso)
+	for no: Control in [pe, logo, _frase, _barra, aviso]:  # quem segura o toque é só o fundo, que solta tudo ao fechar
+		no.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_falar()
 
 func _desenhar() -> void:
