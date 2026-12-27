@@ -97,9 +97,9 @@ static func por(malha: Malha, blocos: PackedByteArray, i: int, p: Vector3i, k: i
 	if k > 1:
 		if falta & (CIMA | BAIXO) == 0 and _andar(blocos, i, frente, x):
 			falta = falta & 15 | CIMA | BAIXO
-		# quina é onde só um lado acaba e a outra parede vem de trás: na ponta de um muro solto acabam os dois
-		if aberto & 3 in [DIREITA, ESQUERDA] and MalhaChunk._tapa(_em(blocos, i - frente)) and _altura(blocos, i, id) >= ALTA:
-			pilar = aberto & 3
+		for s: int in [DIREITA, ESQUERDA]:
+			if aberto & s and _quina(blocos, i, frente, x if s == DIREITA else -x, id):
+				pilar |= s
 	if falta != 0:
 		var fiada := posmod(p.y, 2) if pilar else 0
 		# só ali faltam três lados ou os quatro
@@ -114,15 +114,20 @@ static func _iguais(blocos: PackedByteArray, i: int, id: int) -> int:
 		n += int(_em(blocos, i + pra) == id)
 	return n
 
-# Quantos em pé, contando até ALTA pra cada lado: a sombra de colocar não vê mais longe que isso.
-static func _altura(blocos: PackedByteArray, i: int, id: int) -> int:
-	var n := 1
-	for pra: int in [MalhaChunk.CAMADA, -MalhaChunk.CAMADA]:
-		for k in range(1, ALTA):
-			if _em(blocos, i + pra * k) != id:
+# O lado `pra` desta face é a quina da casa? Olha a coluna, e não só este bloco: a janela e a porta do lado deixam a quina com os dois lados abertos.
+# Tem que estar aberta ali por ALTA blocos em pé, e em algum deles só esse lado acaba e a outra parede vem de trás. Na ponta de um muro solto acabam os dois.
+# Vê dois pra cima e dois pra baixo: a sombra de colocar não enxerga mais longe que isso.
+static func _quina(blocos: PackedByteArray, i: int, frente: int, pra: int, id: int) -> bool:
+	var em_pe := 0
+	var vem_de_tras := false
+	for sobe: int in [1, -1]:
+		for n in range(0 if sobe == 1 else 1, ALTA):
+			var c := i + sobe * n * MalhaChunk.CAMADA
+			if _em(blocos, c) != id or MalhaChunk._tapa(_em(blocos, c + pra)):
 				break
-			n += 1
-	return n
+			em_pe += 1
+			vem_de_tras = vem_de_tras or MalhaChunk._tapa(_em(blocos, c - pra)) and MalhaChunk._tapa(_em(blocos, c - frente)) and not MalhaChunk._tapa(_em(blocos, c + frente))
+	return em_pe >= ALTA and vem_de_tras
 
 # Atrás desta parede tem piso? Aí passa uma viga embaixo e outra em cima dele. Na quina, atrás fica a outra parede, e o piso está do lado dela.
 static func _andar(blocos: PackedByteArray, i: int, frente: int, dir: int) -> bool:
@@ -202,8 +207,9 @@ static func _fazer(id: int, k: int, falta: int, aberto: int, pilar: int, fiada: 
 			if (v[2] - v[0]).cross(v[1] - v[0]).dot(frente) < 0.0:
 				v.reverse()
 			m.triangulo(v[0], v[1], v[2], cor)
-	if pilar:
-		_pilar(m, k, 1.0 if pilar == DIREITA else 0.0, j["pilar"][fiada], aberto, j["pilar"][0] != j["pilar"][1], cor, rampa)
+	for b: int in [DIREITA, ESQUERDA]:
+		if pilar & b:
+			_pilar(m, k, 1.0 if b == DIREITA else 0.0, j["pilar"][fiada], aberto, j["pilar"][0] != j["pilar"][1], cor, rampa)
 	return m
 
 # O da quina: na beirada x da face, com o lado de dentro, e a tampa onde a parede acaba ou a fiada muda de largura.
