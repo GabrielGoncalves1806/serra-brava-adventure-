@@ -86,6 +86,14 @@ static func _do_acessorio(id: StringName) -> Array[Dictionary]:
 			return [_um("Sobe", roundf(folego / Acessorios.CANSA_SUBINDO * Acessorios.SOBE), " m por fôlego")]
 		&"nadadeira":
 			return [_um("Nado", Acessorios.NADA, " vezes"), _um("Cansa", roundf((1.0 - Acessorios.CANSA_NADANDO) * 100.0), "% menos")]
+		&"coracao_de_pedra":
+			return [_um("Segura", Acessorios.CORACAO_SEGURA * 100.0, "%"), {"nome": "Andar", "valor": -1.0, "texto": "%d%% mais lento" % roundi((1.0 - Acessorios.CORACAO_PESA) * 100.0), "menor": false}]
+		&"luva_de_arqueiro":
+			return [_um("Puxa em", snappedf(Arco.PUXA_S * Acessorios.LUVA, 0.01), " s")]
+		&"colar_de_presas":
+			return [_um("No ferido", roundf((Acessorios.PRESAS - 1.0) * 100.0), "% de dano a mais")]
+		&"pe_de_coelho":
+			return [_um("Drop raro", Acessorios.SORTE, " vezes mais")]
 		&"chapeu_de_pena":
 			return [_um("Corre", roundf((Acessorios.CORRE - 1.0) * 100.0), "% mais"), _um("Cansa", roundf((1.0 - Acessorios.CANSA_CORRENDO) * 100.0), "% menos")]
 	return []

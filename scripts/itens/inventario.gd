@@ -67,9 +67,9 @@ func na_mao() -> StringName:
 			return no(i)
 	return &""
 
-# Quanto de cada golpe de bicho fica na armadura vestida, de 0 a 1.
+# Quanto de cada golpe de bicho fica na armadura vestida, e do que passa, no coração de pedra. De 0 a 1.
 func defesa() -> float:
-	return Dados.item(no(ARMADURA)).get("defende", 0.0)
+	return 1.0 - (1.0 - Dados.item(no(ARMADURA)).get("defende", 0.0)) * (1.0 - (Acessorios.CORACAO_SEGURA if usa(&"coracao_de_pedra") else 0.0))
 
 # O id do que está no slot, ou &"".
 func no(i: int) -> StringName:

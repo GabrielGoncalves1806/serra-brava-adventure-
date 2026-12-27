@@ -176,6 +176,7 @@ func _physics_process(dt: float) -> void:
 	var nadando := Nado.nadando(self)
 	_correndo = not nadando and _folego(Input.is_action_pressed("correr") and entrada != Vector2.ZERO and not rolamento.ativo() and not escudo.erguido and not arco.puxando(), dt)
 	var velocidade := velocidade_correr * acessorios.corrida() if _correndo else velocidade_andar
+	velocidade *= acessorios.peso()
 	if status.fome <= 0:
 		velocidade *= 0.7
 	if escudo.erguido:

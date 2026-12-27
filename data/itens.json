@@ -218,6 +218,26 @@
     "acessorio": "cabeca",
     "serve": "Vestido, você corre mais e cansa menos"
   },
+  "coracao_de_pedra": {
+    "n": "Coração de pedra",
+    "acessorio": "peito",
+    "serve": "Vestido, um quinto de cada golpe de bicho fica nele. Pesa um pouco"
+  },
+  "luva_de_arqueiro": {
+    "n": "Luva de arqueiro",
+    "acessorio": "mao",
+    "serve": "Vestida, o arco puxa bem mais depressa"
+  },
+  "colar_de_presas": {
+    "n": "Colar de presas",
+    "acessorio": "pescoco",
+    "serve": "Vestido, você bate mais forte em bicho com menos da metade da vida"
+  },
+  "pe_de_coelho": {
+    "n": "Pé de coelho",
+    "acessorio": "mochila",
+    "serve": "Pendurado em você, o drop raro sai o dobro das vezes"
+  },
   "kit_eletrico": {
     "n": "Kit elétrico"
   },

@@ -578,6 +578,7 @@ Vida da pessoa: 100. Golpes que pegam, com a sequência da espada. Arma ou bicho
 - Armadura (`tool` = `armor`, `defende` em `data/itens.json`): couro 0,2; ferro 0,35; ogro 0,5; escama 0,62, que é o teto. Pancadas que se aguenta sem nada, de couro, ferro, ogro e escama: mordida de lobo 12, 14, 18, 23 e 30; porrete de goblin o mesmo; porretada do ogro 3, 4, 5, 6 e 8. Cada uma ganha ao menos uma pancada da anterior em todo golpe.
 - A armadura desconta em `Jogador.receber`, do que o escudo deixou passar (`Escudo.passou`). Fome, frio, afogamento e `ferir` direto não passam por ela. Não gasta.
 - `esquenta` (`Brasa`, em `Jogador.brasa`; `tests/test_brasa.gd` segura): em brasa, no quarto golpe seguido que pega, o dano da arma se multiplica por ele, ela clareia `Fogo.NA_LAMINA` e troca pelo desenho em `Brasa.QUENTE`. Fria, a presa perde da espada de ferro; em brasa, ganha por uns 40%.
+- Acessório: o coração de pedra segura 20% do que passou pela armadura (com a de escama, 69,6%), e o colar de presas dá 30% a mais em quem está com menos da metade da vida.
 - Ritmo, alcance, arco e empurrão não são da régua: o dono aprovou a sensação. Acerte dano e vida.
 
 Na tela, quem mostra é `LutaNaTela` (`ui/luta_na_tela.gd`): o número de cada golpe, por `Eventos.acertou(bicho, dano, forca, cansado)`, e a barra de `com_barra(a)`. Arma que não passa por `Acoes.golpear` (flecha) emite `acertou` com o dano que tirou. Chefe não ganha essa barra: usa a `BarraDeLuta`. A opção `numero_do_golpe` desliga o número.
@@ -715,7 +716,8 @@ O da mão (`acessorio` = `mao`, `Inventario.na_mao()`) aparece também na 1ª pe
     func passo(desejo: Vector3, pode_pular: bool, dt: float) -> void   # um passo a pé: pula, sobe parede, plana e chama `corpo.mover`
     func soltar() -> void                    # quem leva o corpo de outro jeito (rolar, fio, barco, cama) chama antes
     func planando() -> bool; func agarrado() -> bool; func pendurado() -> bool   # pendurado: subiu parede e ainda não pisou; o fôlego não volta
-    func corrida() -> float; func cansa_correndo() -> float; func nado() -> float; func cansa_nadando() -> float
+    func corrida() -> float; func cansa_correndo() -> float; func nado() -> float; func cansa_nadando() -> float; func peso() -> float; func puxada() -> float
+    func presas(bicho: Animal) -> float      # quanto o golpe dele machuca mais neste bicho, agora: quem multiplica é `Acoes.acertar`; `tests/test_lutar_com_acessorio.gd` segura os de luta
 `CorpoVoxel.pulo` e `CorpoVoxel.queda_max` são dele. Subir e planar pedem o pulo apertado, e a queda nunca muda de uma vez: a câmera anda com o corpo. As poses são de `PoseDeAcessorio`. Quem plana e chega no chão só pula de novo soltando a tecla. As dungeons aguentam os três juntos: nenhuma porta, grade ou teia se passa por cima.
 
 ## Pessoa (`jogador/pessoa.gd`) e Pedidos (`nucleo/pedidos.gd`)
@@ -752,7 +754,7 @@ O corpo de quem desmaiou aparece nos três (minimapa, mapa e facho) por `Caidos.
     static func limite(i: int, id: StringName) -> int   # quantos deste item cabem no slot `i` vazio; 0 = não é dali
     static func lugar_de(id: StringName) -> int   # o lugar do corpo que é deste item (Shift + clique vai pra ele), ou -1
     func veste() -> Dictionary         # o que aparece no boneco além do casaco: {"cintura": id, "armadura": id, "acessorio1": id, ...}; é o que vai pro `Boneco.vestir`, o `Retrato` e o `Caidos.deixar`
-    func defesa() -> float             # quanto de cada golpe de bicho fica na armadura vestida, de 0 a 1
+    func defesa() -> float             # quanto de cada golpe de bicho fica na armadura vestida e no coração de pedra, de 0 a 1
     func no(i: int) -> StringName      # o id do slot, ou &""
     func salvar_corpo() -> Array; func carregar_corpo(lista: Variant) -> void   # chave `corpo` do jogador; null = save antigo, veste o casaco
     var slots: Array      # null ou {id: StringName, n: int}

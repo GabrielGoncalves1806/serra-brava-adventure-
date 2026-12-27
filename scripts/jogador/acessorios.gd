@@ -15,6 +15,12 @@ const CANSA_CORRENDO := 0.6
 const NADA := 2.4            # com a nadadeira, vezes o nado no mar
 const NADA_NO_RIO := 1.5
 const CANSA_NADANDO := 0.35
+const CORACAO_SEGURA := 0.2  # do golpe que passou pela armadura
+const CORACAO_PESA := 0.94   # do andar
+const LUVA := 0.65           # do tempo de puxar o arco
+const PRESAS := 1.3          # vezes o dano, em quem está ferido
+const FERIDO := 0.5          # da vida cheia
+const SORTE := 2.0           # vezes a chance do drop raro, com o pé de coelho
 const MAO_A_CADA := 0.62     # m de parede entre uma mão e a outra
 
 var fase := 0.0              # da subida: 1 = uma mão
@@ -54,6 +60,16 @@ func nado() -> float:
 
 func cansa_nadando() -> float:
 	return CANSA_NADANDO if _quem.inventario.usa(&"nadadeira") else 1.0
+
+func peso() -> float:
+	return CORACAO_PESA if _quem.inventario.usa(&"coracao_de_pedra") else 1.0
+
+func puxada() -> float:
+	return LUVA if _quem.inventario.usa(&"luva_de_arqueiro") else 1.0
+
+# Quanto o golpe dele machuca mais neste bicho, agora.
+func presas(bicho: Animal) -> float:
+	return PRESAS if _quem.inventario.usa(&"colar_de_presas") and bicho.vida < bicho.vida_cheia() * FERIDO else 1.0
 
 # Rolando, no barco, na cama, pendurado no fio: nada disto vale.
 func soltar() -> void:

@@ -85,14 +85,14 @@ func passo(dt: float) -> void:
 		puxada = 0.0
 		_travado = false
 	elif puxando():
-		puxada = minf(1.0, puxada + dt / PUXA_S)
+		puxada = minf(1.0, puxada + dt / (PUXA_S * _quem.acessorios.puxada()))
 	elif not _travado and _espera <= 0:
 		flecha = proxima()
 		if flecha == &"":
 			_travado = true
 			Eventos.aviso.emit("Sem flecha: faça na mochila")
 			return
-		puxada = minf(1.0, dt / PUXA_S)
+		puxada = minf(1.0, dt / (PUXA_S * _quem.acessorios.puxada()))
 		Sons.tocar("estica", _quem.corpo.position + Vector3.UP)
 	if puxando():
 		_raio = _quem.raio.duplicate()

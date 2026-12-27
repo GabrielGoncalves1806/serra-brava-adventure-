@@ -210,8 +210,10 @@ static func acertar(bicho: Animal, dano: float, de: Vector3, forca: float, cansa
 	dano *= bicho.sofre(com)
 	if bicho.sofre(com) < 1.0:
 		bicho.so_arranhou(de)
+	var morde := autor.acessorios.presas(bicho) if autor != null else 1.0
+	dano *= morde
 	if autor == Jogo.jogador:
-		Eventos.acertou.emit(bicho, dano, forca, cansado)
+		Eventos.acertou.emit(bicho, dano, maxf(forca, morde), cansado)  # o número sai dourado
 	if flecha:
 		bicho.flechado(dano, de, forca)
 	else:
