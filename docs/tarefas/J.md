@@ -37,3 +37,11 @@ Pode mexer: `scripts/sistemas/raros.gd`, `scripts/sistemas/animal.gd`, `scripts/
 Fazer: cada bicho de hoje com pelo menos um raro, de item que já existe; ao cair, aviso com o nome e a porcentagem, som e um facho da cor da raridade.
 Pronto quando: em mil bichos a conta bate com a porcentagem escrita.
 Não fazer: raro em chefe de dungeon, que já tem o baú dele, nem na aranhinha que a rainha chama sem parar.
+
+## J5 O caderno de bichos no Diário
+Ler: CONTRATOS §Raros.
+Teste: `tests/test_caderno.gd`
+Pode mexer: `scripts/ui/caderno_de_bichos.gd`, `scripts/ui/mochila.gd`, `scripts/sistemas/raros.gd`, `scripts/sistemas/animal.gd`, `tools/icones_da_arvore.gd`, `assets/icones/ui_aranha.png`, `assets/icones/ui_aranha.png.import`, `assets/icones/ui_cervo.png`, `assets/icones/ui_cervo.png.import`, `assets/icones/ui_coelho.png`, `assets/icones/ui_coelho.png.import`, `assets/icones/ui_javali.png`, `assets/icones/ui_javali.png.import`, `assets/icones/ui_sapo.png`, `assets/icones/ui_sapo.png.import`, `docs/CONTRATOS.md`
+Fazer: na aba do Diário, um cartão por bicho. Antes de vencer o primeiro, só a sombra; depois, o que ele solta sempre e os raros com a porcentagem. O raro fica em sombra até cair. Ao vencer o primeiro, um aviso leva até lá.
+Pronto quando: os testes passam, e as fotos mostram a aba no PC e no celular.
+Não fazer: caderno de item, nem de chefe de dungeon.
