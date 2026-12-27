@@ -85,3 +85,12 @@ Teste: `tests/test_vigamento.gd`
 Pode mexer: `scripts/mundo/vigamento.gd`, `scripts/mundo/malha_chunk.gd`, `docs/CONTRATOS.md`, `assets/icones/bloco_tabua.png`, `assets/icones/meio_tabua.png`, `assets/icones/escada_tabua.png`
 Fazer: o lado da tábua no mesmo tom quente do topo, e o canto da moldura reforçado só no bloco sozinho e na ponta da fila.
 Pronto quando: os testes passam, e a casa não fica laranja.
+
+## J10 A serra sem xadrez
+A neve e a pedra (e, mais embaixo, a grama e a pedra) se sorteiam bloco a bloco num andar só, e a encosta vira tabuleiro.
+Ler: CONTRATOS §MalhaChunk.
+Teste: `tests/test_cobertura.gd`
+Pode mexer: `scripts/mundo/cobertura.gd`, `scripts/mundo/cobertura.gd.uid`, `scripts/mundo/malha_chunk.gd`, `scripts/mundo/visao_mundo.gd`, `scripts/mundo/chao.gdshader`, `scripts/mundo/chao_leve.gdshader`, `referencia/chao_leve.py`, `referencia/chao/lascas.png`, `referencia/chao/placas.png`, `referencia/chao/suave.png`, `assets/chao_leve.png`, `docs/CONTRATOS.md`, `tests/test_cobertura.gd.uid`
+Fazer: a pedra que nasceu no topo ganha neve ou grama por cima, como a que está do lado. Um andar abaixo da neve, e um acima da grama, a cobertura vem em manchas; e no barranco ela escorre um pouco.
+Pronto quando: os testes passam, e a folha mostra a serra antes e depois, no PC e no celular.
+Não fazer: mudar bloco, save, o que se quebra ou o que cai. Pedra posta ou descoberta por alguém fica limpa.
