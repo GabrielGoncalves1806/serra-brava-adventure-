@@ -70,3 +70,16 @@ Fazer:
 - Um desenho por mão, no lugar de dois ou três. Parada, não custa conta nenhuma.
 Pronto quando: os testes passam, e nas fotos do PC e do celular nada fura e nada fica solto da mão.
 Não fazer: o boneco da 3ª pessoa (D24), as poses dos golpes.
+
+## O6 O item no chão, que cai, quica e reluz
+Hoje tudo flutua em pé a um palmo do chão: a espada some de tão pequena, o bloco é enorme, e nada parece ter caído.
+Ler: CONTRATOS §Drop.
+Teste: `tests/test_no_chao.gd`
+Pode mexer: `scripts/itens/no_chao.gd`, `scripts/itens/no_chao.gd.uid`, `scripts/itens/drop.gd`, `tests/test_no_chao.gd.uid`, `docs/CONTRATOS.md`
+Fazer:
+- O tamanho sai do formato: cubo menor, coisa comprida maior. Espada, ferramenta, tocha e flecha ficam deitadas, com a ponta um pouco pra cima.
+- Cai aos tombos, quica, e fica girando devagar, rente ao chão, onde o capim não esconde.
+- O que tem metal reluz de vez em quando, só se tem luz. Sem facho: esse é do drop raro.
+- Pegar, ímã, correnteza, save e flecha fincada continuam iguais.
+Pronto quando: o teste passa, e nas fotos do PC e do celular nada entra no chão.
+Não fazer: juntar pilhas, som.
