@@ -779,7 +779,7 @@ Acessório novo: a linha em `data/itens.json` com `acessorio` = o canto do corpo
 O da mão (`acessorio` = `mao`, `Inventario.na_mao()`) aparece também na 1ª pessoa: `MaoDePerto.calcar`, que troca a pele da mão (`MaoViva.PELES`); acessório de mão novo pede a dele em `referencia/modelos/mao.py`. Os modelos nascem de um gerador só, com os números lá em cima.
 
 ## MaoViva (`jogador/mao_viva.gd`, Node3D), em `MaoDePerto._mao`: a mão da 1ª pessoa, de pele inteira; `tests/test_mao_viva.gd` segura
-    func passar(dt: float, pose: String, vira: Quaternion) -> void   # corre atrás da pose; vira = quanto o pulso acompanha o cabo. Sem mudança, não faz conta
+    func passar(dt: float, pose: String, vira: Quaternion, grosso := FINO) -> void   # corre atrás da pose; vira = quanto o pulso acompanha o cabo; grosso = o raio dele, que abre os dedos. Sem mudança, não faz conta
     func saltar(pose: String, vira := Quaternion.IDENTITY) -> void
     func calcar(id: StringName) -> void; func mangas(quais: Array[String]) -> void   # "manga", "casaco", "gola"
     var ante: Node3D   # no antebraço: a braçadeira se pendura aqui

@@ -6,12 +6,16 @@ class_name MaoViva
 const DEDOS: Array[String] = ["ind", "med", "ane", "min"]
 const CABO := Vector3(0, .546, -.838)   # pra onde o cabo sai da mão FECHADA
 const COTOVELO := Vector3(.02, 0, .98)
+const FINO := 0.027                     # o raio do cabo em que a FECHADA encosta, e o da GROSSA
+const GROSSO := 0.042
 const DOBRA_ATE := 0.85                 # rad: o pulso não vira mais que isto; o resto do giro o cabo faz dentro da mão
 const DEPRESSA := 16.0                  # quanto a mão corre atrás da pose, por s
 const PELES := {&"": "mao", &"luva_de_arqueiro": "mao_luva", &"garra_de_escalada": "mao_garra"}
 # Cada pose: as três juntas de cada dedo (graus, do indicador ao mínimo), pra onde aponta cada osso do polegar, o giro da mão (graus) e o lugar dela.
 const POSES := {
-	"fechada": [[46, 88, 52, 60, 82, 58, 72, 74, 62, 80, 70, 58], [Vector3(-.70, .60, -.62), Vector3(-.62, -.10, -.78), Vector3(-.10, -.62, -.72)], Vector3(-32, 0, 0), Vector3.ZERO],
+	"fechada": [[26, 82, 40, 58, 76, 48, 72, 64, 52, 72, 55, 48], [Vector3(-.70, .60, -.62), Vector3(-.62, -.10, -.78), Vector3(-.10, -.62, -.72)], Vector3(-32, 0, 0), Vector3(.002, 0, 0)],
+	"grossa": [[24, 55, 40, 48, 55, 44, 60, 43, 52, 56, 43, 36], [Vector3(-.76, .58, -.55), Vector3(-.72, 0, -.72), Vector3(-.25, -.50, -.82)], Vector3(-32, 0, 0), Vector3(.018, 0, .002)],
+	"abre": [[14, 26, 16, 18, 28, 18, 24, 32, 20, 32, 36, 22], [Vector3(-.62, .72, -.48), Vector3(-.62, .40, -.70), Vector3(-.50, .15, -.85)], Vector3(-32, 0, 0), Vector3(.006, 0, 0)],
 	"soco": [[84, 96, 58, 86, 97, 58, 88, 97, 58, 90, 96, 56], [Vector3(-.85, .30, -.60), Vector3(-.50, -.35, -.80), Vector3(-.15, -.90, -.35)], Vector3(-14, 0, 0), Vector3(0, .01, .03)],
 	"solta": [[40, 50, 28, 46, 54, 30, 53, 57, 32, 60, 58, 32], [Vector3(-.62, .40, -.75), Vector3(-.55, -.05, -.85), Vector3(-.40, -.25, -.88)], Vector3(-12, 0, 28), Vector3(0, .01, .03)],
 	"aberta": [[14, 24, 16, 10, 22, 14, 12, 24, 14, 20, 28, 16], [Vector3(-.55, .62, -.55), Vector3(-.50, .35, -.79), Vector3(-.60, .05, -.80)], Vector3.INF, Vector3(.002, .013, -.101)],
@@ -68,9 +72,13 @@ func mangas(quais: Array[String]) -> void:
 func a_vista(manga: String) -> bool:
 	return manga in _nomes
 
-# Um quadro: corre atrás da pose, com o pulso virado de `vira`. O que não mudou não se refaz.
-func passar(dt: float, pose: String, vira: Quaternion) -> void:
+# Um quadro: corre atrás da pose, com o pulso virado de `vira`. O que não mudou não se refaz. `grosso` = o raio do cabo, pra pose fechada.
+func passar(dt: float, pose: String, vira: Quaternion, grosso := FINO) -> void:
 	var alvo := _conta(pose)
+	if pose == "fechada" and grosso > FINO:
+		var gorda := _conta("grossa")
+		for k in alvo.size():
+			alvo[k] = lerpf(alvo[k], gorda[k], minf(1.0, (grosso - FINO) / (GROSSO - FINO)))
 	var quanto := 1.0 - exp(-DEPRESSA * dt)
 	for k in alvo.size():
 		_agora[k] = alvo[k] if absf(alvo[k] - _agora[k]) < 0.0005 else lerpf(_agora[k], alvo[k], quanto)

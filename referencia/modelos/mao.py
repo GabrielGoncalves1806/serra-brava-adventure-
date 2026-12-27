@@ -10,8 +10,8 @@ from pele_de_tubos import Pele, V, cor, macio, mistura
 PELE, UNHA, CAMISA, PUNHO, PELO, PELO_E, GOLA = map(cor, ("#d9a57c", "#e4b791", "#4f6f96", "#3b5573", "#8a5a38", "#6f4529", "#e8d3ae"))
 COURO, COURO_E, FIVELA, ACO, PONTA, TAN = map(cor, ("#7d5433", "#4a3221", "#d9b45a", "#8d98a3", "#dfe7ec", "#b98a55"))
 # nome: onde o dedo nasce, o comprimento de cada osso, a grossura (meia, na raiz)
-DEDOS = {"ind": ((.047, .054, -.022), (.058, .042, .034), .0215), "med": ((.051, .018, -.030), (.062, .046, .035), .0220),
-         "ane": ((.049, -.018, -.025), (.058, .043, .034), .0210), "min": ((.043, -.052, -.009), (.047, .034, .030), .0190)}
+DEDOS = {"ind": ((.047, .054, -.022), (.065, .047, .037), .0215), "med": ((.051, .018, -.030), (.069, .051, .038), .0220),
+         "ane": ((.049, -.018, -.025), (.065, .048, .037), .0210), "min": ((.043, -.052, -.009), (.054, .039, .033), .0190)}
 POLEGAR = [(.030, .034, .082), (.002, .066, .046), (-.016, .082, .004), (-.026, .088, -.036)]  # as juntas e a ponta, em repouso
 
 def anel(z, x, y, rx, ry, n=10, quina=.8, gira=0.):  # volta em torno do braço; quina < 1 = mais quadrada
@@ -91,12 +91,3 @@ def mao(nome, calca=None):
     b.grava(Path(__file__).resolve().parents[2] / "assets/modelos" / (nome + ".glb"))
 
 for nome, calca in (("mao", None), ("mao_luva", "luva"), ("mao_garra", "garra")): mao(nome, calca)
-
-if __name__ == "__main__":  # quanto cada dedo dobra pra fechar num cabo de raio `cabo`, deitado `deita` graus na palma: os números de MaoViva.FECHADA
-    cabo, deita = .027, 25
-    for d, (p, l, r) in DEDOS.items():
-        c = np.array([0, -math.tan(math.radians(deita)) * p[1]]); k = np.array([p[0], p[2]]); a, s = 0., []
-        for comp in l:
-            melhor = min((abs(min(np.linalg.norm(k + np.array([-math.sin(a + q), -math.cos(a + q)]) * comp * t - c) for t in (.3, .5, .7, .9)) - cabo - r * .9), q) for q in np.radians(np.arange(5, 106, 1)))[1]
-            a += melhor; s.append(round(math.degrees(melhor))); k = k + np.array([-math.sin(a), -math.cos(a)]) * comp
-        print(d, s)

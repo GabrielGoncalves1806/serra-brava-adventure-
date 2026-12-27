@@ -35,6 +35,8 @@ const NO_RABO := Vector3(0.028, -0.07, 0.042)  # a mão pega a corda por baixo: 
 const DE_BAIXO := [Vector3(0.1, -0.9, 0.12), Vector3(-0.2, -0.75, 0.35)]  # pra onde vai o antebraço do arco, e o da corda: nenhum passa em cima da flecha
 const NA_PALMA := 0.27  # a maior medida do que não tem cabo
 
+static var _raios: Dictionary = {}  # item -> _grosso
+
 var _raiz := Node3D.new()
 var _braco := Node3D.new()  # a mão e o braço
 var _pulso := Node3D.new()  # o que ela segura gira mais que o braço
@@ -69,6 +71,8 @@ var defesa: PoseDeEscudo  # a do boneco, na mão do escudo
 var _em_pe := Quaternion()  # como o item fica no pulso parado
 var _deitado := Basis.looking_at(-BRACO).scaled(Vector3.ONE * 0.82)  # o antebraço, na câmera
 var _torce := Quaternion.IDENTITY  # quanto a mão vira pra acompanhar o cabo deste item
+var _grosso := 0.0       # o raio dele onde se segura; 0 = não tem cabo
+var _pegou := false      # acabou de trocar: a mão já sobe em volta do item, com os dedos abertos
 var tiro: PoseDeArco     # a do boneco
 var do_arco: MaoDePerto  # só na segunda mão: a que segura o arco, com a corda que esta puxa
 var _corda := Corda.new(CAMADA)
@@ -163,6 +167,8 @@ func comer() -> void:
 func _trocar() -> void:
 	_id = _quer
 	_troca = 1.0
+	_pegou = true
+	_grosso = 0.0
 	var dados := Dados.item(_id)
 	_tipo = dados.get("tool", "")
 	_da_luz = dados.has("light")
@@ -181,6 +187,9 @@ func _trocar() -> void:
 		return
 	var giro: Vector3 = jeito["giro"] * PI / 180.0
 	var pose := (Basis(Vector3.BACK, giro.z) * Basis(Vector3.RIGHT, giro.x) * Basis(Vector3.UP, giro.y)).scaled(Vector3.ONE * jeito["tam"])
+	if not _raios.has(_id):
+		_raios[_id] = _raio_do_cabo(_item.mesh, PoseDeEscudo.PEGA.get(_id, jeito["segura"])) * jeito["tam"] / 0.82
+	_grosso = _raios[_id]
 	_torce = Quaternion(MaoViva.CABO.normalized(), (_deitado.orthonormalized().inverse() * pose.y).normalized())
 	_item.transform = Transform3D(pose, -(pose * Vector3(0, PoseDeEscudo.PEGA.get(_id, jeito["segura"]), 0)))
 	_em_pe = Quaternion(pose.orthonormalized())
@@ -238,19 +247,34 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, olhar: Vecto
 
 # A mão se fecha no que segura, e vira com ele.
 func _fechar(dt: float) -> void:
-	var com_cabo := JEITO.has(_tipo) or _id in Lampiao.DA_CINTURA
+	var com_cabo := _grosso > 0.0
 	var pose := "solta" if _id == &"" else ("fechada" if com_cabo else "aberta")
+	if com_cabo and _troca > 0.5:  # vindo de baixo, ainda abrindo a mão
+		pose = "abre"
 	if _sobe_parede > 0.0:
 		pose = "parede"
 	elif do_arco != null and tiro != null and tiro.peso > 0.3:
 		pose = "puxa"
 	elif luta != null and luta.ativo() and luta.jeito == Golpe.Jeito.SOCO:
 		pose = "soco"
-	elif _troca > 0.55:  # vindo de baixo, ainda abrindo a mão
-		pose = "solta"
-	var gira := _pulso.quaternion if com_cabo and pose == "fechada" else Quaternion.IDENTITY
-	var deitado := _deitado.orthonormalized().get_rotation_quaternion()
-	_mao.passar(dt, pose, deitado.inverse() * gira * deitado * (_torce if pose == "fechada" else Quaternion.IDENTITY))
+	var vira := Quaternion.IDENTITY
+	if pose in ["fechada", "abre"]:
+		var deitado := _deitado.orthonormalized().get_rotation_quaternion()
+		vira = deitado.inverse() * _pulso.quaternion * deitado * _torce
+	if _pegou and _id != &"":
+		_mao.saltar(pose, vira)
+	_pegou = false
+	_mao.passar(dt, pose, vira, _grosso)
+
+# Meia grossura do modelo, um palmo em volta de onde a mão pega.
+static func _raio_do_cabo(malha: Mesh, altura: float) -> float:
+	var soma := 0.0
+	var n := 0
+	for p in malha.get_faces():
+		if absf(p.y - altura) < 0.09:
+			soma += Vector2(p.x, p.z).length()
+			n += 1
+	return clampf(soma / n, 0.01, 0.06) if n > 0 else 0.03
 
 # Sobe pro lado da mira, sem tapar. A pancada traz ele pra perto; aberto, cai pro canto. (Na segunda mão, x é pra esquerda.)
 func _defender() -> void:
