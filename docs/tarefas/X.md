@@ -40,3 +40,18 @@ Fazer:
 - No dedo: o botão diz Jogar, Recolher ou Puxar!; no modo touch, tocar na água joga, e na hora certa encostar já puxa.
 Pronto quando: os testes passam, e um robô faz a vara, pesca e assa nos quatro jeitos.
 Não fazer: aba nova no Diário.
+
+## X4 Pratos: comida que faz um bem por um tempo
+Pedido do dono, em 27/12/2026: a colheita, a caça e a pesca viram prato de fogueira, com cara de comida, e não de poção.
+Ler: CONTRATOS §Pratos, §Craft, §Ficha, §Caminhos; `Status`, `Barra`, `CadernoDePesca`.
+Teste: `tests/test_pratos.gd`, `tests/test_prato_na_tela.gd`
+Pode mexer: `scripts/sistemas/pratos.gd`, `scripts/sistemas/status.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/rolamento.gd`, `scripts/jogador/escudo.gd`, `scripts/jogador/mao_de_perto.gd`, `scripts/itens/ficha.gd`, `scripts/ui/prato_na_tela.gd`, `scripts/ui/barra.gd`, `scripts/ui/caderno_de_pratos.gd`, `scripts/ui/mochila.gd`, `scripts/ui/dicas.gd`, `data/itens.json`, `data/receitas.json`, `data/objetivos.json`, `assets/`, `referencia/modelos/`, `tests/test_craft.gd`, `tests/test_caminhos.gd`, `tests/test_paridade.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Cinco pratos, na fogueira: espetinho de cogumelo (a vida volta mais depressa), ensopado (mais fôlego), moqueca (a fome não cai), torta de fruta (corre mais) e figo em calda (rolar e defender cansam menos).
+- Um efeito por vez: comer outro prato troca, comer o mesmo recomeça a conta. Dormir gasta o tempo, desmaiar acaba com ele, e ele vai no save.
+- De barriga cheia ainda se come um prato, pelo efeito; o mesmo, só da metade do tempo em diante.
+- Na tela, embaixo das barras, o desenho do prato com o que ele faz e uma barrinha que esvazia. Na ficha, o que faz e por quanto tempo.
+- No Diário, os cinco, em sombra até cozinhar o primeiro de cada. Uma quest na aba da casa e uma dica perto da fogueira.
+- O figo-da-índia, que é comida, passa a dar pra comer.
+Pronto quando: os testes passam, e um robô cozinha e come nos quatro jeitos.
+Não fazer: nada que esquente (só fogo e casaco), que faça minerar mais rápido ou bater mais forte; panela como móvel.

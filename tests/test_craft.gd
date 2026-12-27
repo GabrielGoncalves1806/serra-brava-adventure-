@@ -43,4 +43,4 @@ func test_ferramenta_repetida_e_melhoria() -> bool:
 
 func test_visiveis_sao_as_conhecidas_da_estacao() -> bool:
 	return Craft.visiveis({}, &"").is_empty() and Craft.visiveis({"machado2": true, "assada": true}, &"") == ["machado2", "assada"] \
-		and Craft.visiveis(Descobertas.todas(), &"fire") == ["assada", "remedio", "peixe_assado"]
+		and Craft.visiveis(Descobertas.todas(), &"fire") == ["assada", "remedio", "peixe_assado", "espeto_cogumelo", "ensopado", "moqueca", "torta_fruta", "figo_em_calda"]

@@ -34,6 +34,10 @@ func test_do_zero_ao_fim_sem_travar() -> bool:
 			pr.marcar("construiu:canteiro")
 			pr.marcar("plantou")
 			mudou = true
+		for cultura: String in ["cenoura", "batata", "milho"]:
+			if tem.has("enxada") and tem.has("semente_" + cultura) and not tem.has(cultura):
+				tem[cultura] = true
+				mudou = true
 		sabe._ver(tem.keys(), false)
 		var liberadas := Craft.visiveis(Jogo.receitas, &"")
 		for r: Dictionary in Dados.receitas():
