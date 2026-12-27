@@ -670,6 +670,16 @@
     "n": "Pote de vagalumes",
     "place": 1
   },
+  "escudo_do_cavaleiro": {
+    "n": "Escudo do cavaleiro",
+    "tool": "shield",
+    "tier": 3,
+    "segura": 0.95,
+    "cansa": 0.24,
+    "apara": 0.45,
+    "serve": "Segura como o de ferro, e dá mais tempo de aparar o golpe",
+    "raridade": "unico"
+  },
   "trampolim": {
     "n": "Trampolim de gosma",
     "place": 1,

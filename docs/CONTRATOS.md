@@ -604,7 +604,7 @@ Vida da pessoa: 100. Golpes que pegam, com a sequência da espada. Arma ou bicho
 - Fraco de bando (goblin, 15 de vida), aranha (15), slime (15; os dois pequenos, 5 cada) e lobo (15): 6 com o machado primitivo, 3 com a lança, 4 com cobre, 3 com bronze, 2 com ferro. Javali e sapo (17): 7, 4, 5, 3 e 2.
 - Regra pra bicho comum: 3 a 6 golpes da arma da hora, e cada espada nova leva menos que a anterior em todo bicho que já existia. Um sozinho dura 2 a 5 s; um bando de três, 8 a 20 s com a arma da hora.
 - Morcego (9): fraco e em trio, 3 golpes com cobre, 2 com bronze ou lança, 1 com ferro. Golem (280): fora da régua, porque nele a arma é a picareta (35, 30, 27 e 24 golpes, da primitiva à de ferro); espada e flecha tiram 16% do que tirariam.
-- Mini chefe (slime rei, 260, e os filhotes): uns 45 s com cobre.
+- Mini chefe (slime rei, 260, e os filhotes): uns 45 s com cobre. Cavaleiro (150): uns 42 s com cobre e 27 com bronze, porque metade dos golpes bate no escudo.
 - Chefe (ogro, 580): uns 70 s com bronze, 105 com cobre, 47 com ferro.
 - Pancadas que a pessoa aguenta: comum, 10 ou mais (goblin 6 e 9, aranha 7 e 8, sapo 6 e 10, slime 7 e 4, lobo 9, javali 10); chefe, 3 ou mais (20 a 34). Quem avisa mais dói mais. Parada, ela cai em uns 25 s com um lobo, 12 com três, 10 com o ogro.
 - Armadura (`tool` = `armor`, `defende` em `data/itens.json`): couro 0,2; ferro 0,35; ogro 0,5; escama 0,62, que é o teto. Pancadas que se aguenta sem nada, de couro, ferro, ogro e escama: mordida de lobo 12, 14, 18, 23 e 30; porrete de goblin o mesmo; porretada do ogro 3, 4, 5, 6 e 8. Cada uma ganha ao menos uma pancada da anterior em todo golpe.
@@ -729,6 +729,9 @@ Pegar emite `pegou:borboleta` ou `pegou:vagalume`. Modelo parado feito à mão s
 
 ## Mimico (`sistemas/mimico.gd`, extends Animal), CorpoDeMimico e BausFalsos (`sistemas/baus_falsos.gd`, em `Tocas.falsos`); `tests/test_mimico.gd` segura
 Fechado, é `disfarcado()`, não repara em ninguém e não sai do lugar; a `Interacao` recebe a `isca` dele no lugar do bicho. `acordar(quem)` abre ele e já começa a dentada. `virar_pra(giro)` encosta ele na parede, como baú. O modelo sai do GLB do baú (`referencia/modelos/mimico.py`): mudou o baú, rode de novo.
+
+## Cavaleiro (`sistemas/cavaleiro.gd`, extends Animal), CorpoDeCavaleiro e CavaleiroEmPaz; `tests/test_cavaleiro.gd` segura
+`guardando()` diz se a guarda está fechada; `resvala(de)` segura o que vem de frente enquanto ela está. Vencido, vira `CavaleiroEmPaz` (só desenho), que `Redutos.descansar(q)` guarda até a revanche. Em `Redutos.QUEM`, `ruinas` no lugar do sorteio por bioma: mora do lado de uma. `Redutos.aquece(p)`: a fogueira dele. Escudo com `apara` no item tem o seu próprio tempo de aparar.
 
 ## Morcego (`sistemas/morcego.gd`, extends Animal) e PoseDeMorcego; `tests/test_morcego.gd` segura
 O da caverna, que voa. Os números estão na linha `morcego` de `Animal.ESPECIES`; a vida, em `constantes.json`.

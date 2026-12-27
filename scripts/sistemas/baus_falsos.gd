@@ -6,6 +6,7 @@ class_name BausFalsos
 const NAS_SALAS := 60      # de cada cem salas vazias, quantas têm um
 const NAS_RUINAS := 55
 const JUNTOS := 1          # vivos ao mesmo tempo
+const LONGE_DO_CAVALEIRO := 16.0   # m: na ruína em que ele mora, baú é baú
 const PASSOS := 260        # quanto do chão se olha pra achar um canto
 
 var lista: Array[Tocas.Toca] = []
@@ -42,6 +43,8 @@ func das_ruinas(ruinas: Array[Dictionary], semente: int) -> void:
 
 func passo(gente: Array[Pessoa]) -> void:
 	for t in lista:
+		if Jogo.redutos != null and Fauna._distancia(Jogo.redutos.todos["cavaleiro"].lugar, t.lugar) < LONGE_DO_CAVALEIRO:
+			continue
 		if _tocas.cuidar(t, gente) or t.vivos <= 0 or not _tocas.da_pra_nascer(t, gente):
 			continue
 		if Jogo.fauna.bichos.filter(func(a: Animal) -> bool: return a is Mimico).size() < JUNTOS:

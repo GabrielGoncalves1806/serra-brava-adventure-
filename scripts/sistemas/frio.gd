@@ -26,7 +26,7 @@ static func passar(j: Jogador, dt: float) -> void:
 	var fogo := false
 	if Jogo.construcao != null:
 		fogo = Jogo.construcao.estacoes_perto(j.corpo.position).has(&"fire") or _fornalha_acesa(j.corpo.position)
-	fogo = fogo or Jogo.covil != null and Jogo.covil.aquece(j.corpo.position)
+	fogo = fogo or Jogo.covil != null and Jogo.covil.aquece(j.corpo.position) or Jogo.redutos != null and Jogo.redutos.aquece(j.corpo.position)
 	var gelada := _gelada(j.corpo.position)
 	fogo = fogo or gelada != null and gelada.vivas != null and gelada.vivas.moveis.any(func(m: MovelDeMasmorra) -> bool: return m.tipo == "braseiro" and m.position.distance_to(j.corpo.position) <= FORNALHA)
 	var antes := j.status.calor

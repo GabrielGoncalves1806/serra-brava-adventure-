@@ -29,6 +29,7 @@ func _ready() -> void:
 	await _gravar("ui_slime_rei", _sem("slime_rei", ["sobr_e", "sobr_d"]), Vector3(0.35, 0.28, 1.0))
 	await _gravar("ui_raposa", _so("raposa", ["cabeca", "mandibula", "olhos", "orelha_e", "orelha_d", "nuca"]), Vector3(0.75, 0.25, 1.0))
 	await _gravar("ui_cabra", _so("cabra", ["cabeca", "mandibula", "olhos", "orelha_e", "orelha_d", "nuca"]), Vector3(0.75, 0.25, 1.0))
+	await _gravar("ui_cavaleiro", _so("cavaleiro", ["cabeca", "mandibula", "olhos", "testa", "barba_1", "barba_2", "pluma_1", "pluma_2", "pescoco"]), Vector3(0.55, 0.15, 1.0))
 	await _gravar("ui_mimico", _sem("mimico", ["olho_e", "olho_d"]), Vector3(0.45, 0.35, 1.0))
 	print("Ícones da árvore gravados")
 	get_tree().quit()

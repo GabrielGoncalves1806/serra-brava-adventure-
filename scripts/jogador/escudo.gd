@@ -6,7 +6,7 @@ class_name Escudo
 enum Defesa { PASSOU, SEGUROU, APAROU, ABRIU }
 
 const ARCO := 140.0        # graus na frente que ele cobre
-const APARA_S := 0.3       # levantou há menos que isto quando o golpe chegou: aparou
+const APARA_S := 0.3       # levantou há menos que isto quando o golpe chegou: aparou. O item pode ter o seu, em `apara`
 const DESCANSA_S := 0.35   # quanto tem que ter ficado abaixado pra valer aparar: martelar o botão não serve
 const NOVO_S := 0.12       # e o aperto tem que ser de agora, não de antes do rolamento
 const LENTO := 0.5         # da velocidade de andar
@@ -101,7 +101,7 @@ func receber(golpe: Dictionary, de: Vector3) -> Defesa:
 func _segurar(golpe: Dictionary, dano: float) -> Defesa:
 	if golpe.get("esmaga", false):
 		return _abrir(dano)
-	if _ha <= APARA_S and _fora >= DESCANSA_S and _aperto - _ha <= NOVO_S:
+	if _ha <= Dados.item(_quem.segunda()).get("apara", APARA_S) and _fora >= DESCANSA_S and _aperto - _ha <= NOVO_S:
 		passou = 0.0
 		return Defesa.APAROU
 	var dele := Dados.item(_quem.segunda())
@@ -122,7 +122,7 @@ func _abrir(dano: float) -> Defesa:
 # O barulho, a lasca e o tranco. pra = de onde veio.
 func _mostrar(pra: Vector3, esmagou: bool) -> void:
 	var onde := _quem.corpo.position + Vector3.UP * 1.1 + pra * 0.6
-	var ferro := _quem.segunda() == &"escudo_ferro"
+	var ferro := _quem.segunda() != &"escudo_madeira"
 	Sons.tocar("segura_ferro" if ferro else "segura_madeira", onde)
 	Lascas.do_objeto(_quem.corpo.mundo, "aparo" if defesa == Defesa.APAROU else String(_quem.segunda()), onde, pra, defesa != Defesa.SEGUROU)
 	_quem.golpe.tranco = {Defesa.SEGUROU: 1.0, Defesa.APAROU: 0.7, Defesa.ABRIU: 2.4}[defesa]

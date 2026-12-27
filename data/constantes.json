@@ -32,7 +32,8 @@
     "raposa": 4,
     "cabra": 17,
     "mimico": 36,
-    "slime_rei": 260
+    "slime_rei": 260,
+    "cavaleiro": 150
   },
   "lobo_dano": 9,
   "lobo_intervalo_ataque_s": 1.3,

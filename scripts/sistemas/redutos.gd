@@ -3,9 +3,10 @@ class_name Redutos
 # Onde moram os mini chefes soltos no mundo: um canto só pra cada um, na ilha de casa, sempre o mesmo naquela partida. Quem está perto acha ele lá; vencido, volta dias depois.
 # É o que o Covil faz pelo ogro. Mini chefe novo: uma linha em QUEM, e como se enfeita o lugar dele em _enfeitar.
 
-# biomas; dias = até voltar; meio = [de, ate] m do meio da ilha; obra = m de construção, e o mínimo se não couber; quintal; volta = m de chão liso; aviso = o que a tela diz quando ele cai
+# ruinas = mora do lado de uma destas, e as primeiras valem mais; biomas; dias = até voltar; meio = [de, ate] m do meio da ilha; obra = m de construção, e o mínimo se não couber; quintal; volta = m de chão liso; aviso = o que a tela diz quando ele cai
 const QUEM := {
 	"slime_rei": {"biomas": [Terreno.Bioma.CAMPO, Terreno.Bioma.PANTANO], "dias": 3, "meio": [42.0, 100.0], "obra": [34.0, 18.0], "quintal": 7.0, "volta": 7, "aviso": "O slime rei caiu!"},
+	"cavaleiro": {"ruinas": ["acampamento", "templo", "circulo", "casa", "torre"], "biomas": [Terreno.Bioma.CAMPO, Terreno.Bioma.MATA, Terreno.Bioma.SERRA, Terreno.Bioma.PANTANO], "dias": 3, "meio": [20.0, 118.0], "obra": [24.0, 10.0], "quintal": 1.0, "volta": 5, "aviso": "O cavaleiro se rendeu: \"Boa luta. Volte quando quiser\""},
 }
 const NASCE_ATE := 66.0
 const SOME_A := 78.0
@@ -24,6 +25,7 @@ class Um:
 	var bicho: Animal
 	var procurou := false
 	var enfeite: Node3D
+	var em_paz: CavaleiroEmPaz    # vencido, e sentado na fogueira
 
 var todos := {}               # espécie -> Um
 var _mundo: Mundo
@@ -61,6 +63,8 @@ func _olhar(especie: String, u: Um) -> void:
 			u.bicho = null
 		return
 	if not em_casa(especie):
+		if especie == "cavaleiro" and u.lugar != Vector3.INF:
+			_descansando(u)
 		return
 	if not u.procurou:
 		u.procurou = true
@@ -75,7 +79,12 @@ func _olhar(especie: String, u: Um) -> void:
 		if not _serve(u.lugar, EM_CIMA):
 			u.procurou = false   # construíram aqui: procura outro
 			return
+		if u.em_paz != null:
+			u.em_paz.queue_free()
+			u.em_paz = null
 		u.bicho = Jogo.fauna.criar(especie, u.lugar)
+		if u.bicho is Cavaleiro:
+			(u.bicho as Cavaleiro).fogo = _do_fogo(u.lugar)
 		u.bicho.casa = u.lugar
 		u.bicho.quintal = como["quintal"]
 		u.bicho.morreu.connect(func(_quem: Animal) -> void: _ao_morrer(especie))
@@ -101,6 +110,8 @@ func _escolher(especie: String, como: Dictionary) -> Vector3:
 
 func _candidatos(como: Dictionary) -> Array[Vector2i]:
 	var t := Terreno.da(Jogo.semente)
+	if como.has("ruinas"):
+		return _do_lado_das_ruinas(como, t)
 	var evita: Array[Vector2] = []
 	for b: Dictionary in t.cavernas.bocas + t.ruinas.lista:
 		evita.append(Vector2(b["pos"].x, b["pos"].z))
@@ -132,6 +143,47 @@ func _candidatos(como: Dictionary) -> Array[Vector2i]:
 	lista = lista.slice(0, OLHA_DE_PERTO)
 	for c in lista:
 		notas[c] -= 1.5 * _estorvos(c, t, int(como["volta"]))
+	lista.sort_custom(melhor)
+	return lista
+
+# No terreiro em volta de cada ruína, que é liso. Longe de boca de caverna, de dungeon, do ogro e do slime rei.
+func _do_lado_das_ruinas(como: Dictionary, t: Terreno) -> Array[Vector2i]:
+	var evita: Array[Vector3] = []
+	for b: Dictionary in t.cavernas.bocas:
+		evita.append(Vector3(b["pos"]))
+	if Jogo.masmorras != null:
+		for m: Masmorra in Jogo.masmorras.lista:
+			evita.append(m.porta_de_fora())
+	for l: Vector3 in [Jogo.covil.lugar if Jogo.covil != null else Vector3.INF, todos["slime_rei"].lugar]:
+		if l != Vector3.INF:
+			evita.append(l)
+	var notas := {}
+	for r: Dictionary in t.ruinas.lista:
+		var vez: int = como["ruinas"].find(r["tipo"])
+		if vez < 0:
+			continue
+		var raio: int = r["raio"]
+		for x in range(-raio - 7, raio + 8):
+			for z in range(-raio - 7, raio + 8):
+				var c := Vector2i(r["pos"].x + x, r["pos"].z + z)
+				var i := c.x + c.y * Terreno.TAM
+				var longe := Vector2(x, z).length()
+				var do_meio := Vector2(c.x - Mundo.MEIO, c.y - Mundo.MEIO).length()
+				if longe < raio or longe > raio + 7 or t.topo[i] == 0 or do_meio < como["meio"][0] or do_meio > como["meio"][1]:
+					continue
+				if evita.any(func(b: Vector3) -> bool: return Fauna._distancia(b, Vector3(c.x, 0, c.y)) < LONGE_DE_LUGAR):
+					continue
+				var torto := 0.0
+				for k in 16:
+					var y: int = t.topo[c.x + roundi(cos(k * TAU / 8) * (3 + k / 8 * 3)) + (c.y + roundi(sin(k * TAU / 8) * (3 + k / 8 * 3))) * Terreno.TAM]
+					torto += minf(absf(y - t.topo[i]), 6.0)
+				notas[c] = -torto - longe * 0.3 - vez * 7.0
+	var lista: Array[Vector2i] = []
+	lista.assign(notas.keys())
+	var melhor := func(a: Vector2i, b: Vector2i) -> bool: return notas[a] > notas[b] if notas[a] != notas[b] else a.x * 1000 + a.y < b.x * 1000 + b.y
+	lista.sort_custom(melhor)
+	for c in lista.slice(0, OLHA_DE_PERTO):
+		notas[c] -= 1.5 * _estorvos(c, t, 3)
 	lista.sort_custom(melhor)
 	return lista
 
@@ -174,6 +226,61 @@ func _enfeitar(especie: String, u: Um) -> void:
 	match especie:
 		"slime_rei":
 			_pocas(u)
+		"cavaleiro":
+			_fogueira(u)
+
+# ---------- o cavaleiro
+const FOGO_A := 1.7      # m entre onde ele senta e a fogueira
+const AQUECE := 5.0
+
+# Do lado mais plano dele, pra o fogo não ficar enterrado nem no ar.
+func _do_fogo(lugar: Vector3) -> Vector3:
+	var melhor := lugar + Vector3(0, 0, FOGO_A)
+	var pior := INF
+	for k in 8:
+		var p := lugar + Vector3(sin(k * TAU / 8.0), 0, cos(k * TAU / 8.0)) * FOGO_A
+		var y := float(_mundo.altura(floori(p.x), floori(p.z)))
+		var ocupado := 3.0 if _mundo.barra_mesmo_longe(Vector3i(floori(p.x), int(y), floori(p.z))) else 0.0
+		if absf(y - lugar.y) + ocupado < pior:
+			pior = absf(y - lugar.y) + ocupado
+			melhor = Vector3(p.x, y, p.z)
+	return melhor
+
+func _fogueira(u: Um) -> void:
+	var onde := _do_fogo(u.lugar)
+	var m := MeshInstance3D.new()
+	m.mesh = Modelos.malha("fogueira")
+	m.position = onde
+	u.enfeite.add_child(m)
+	var fogo := Fogo.da_fogueira()
+	fogo.position = onde
+	u.enfeite.add_child(fogo)
+
+# A fogueira dele esquenta igual à de gente, também depois que ele se rende.
+func aquece(p: Vector3) -> bool:
+	var u: Um = todos["cavaleiro"]
+	return u.enfeite != null and u.lugar != Vector3.INF and p.distance_to(_do_fogo(u.lugar)) < AQUECE
+
+# O que se rendeu passa a ser daqui. false = não é o deste lugar.
+func descansar(q: CavaleiroEmPaz) -> bool:
+	var u: Um = todos["cavaleiro"]
+	if u.lugar == Vector3.INF or not q.casa.is_equal_approx(u.lugar):
+		return false
+	u.em_paz = q
+	return true
+
+# Vencido, e a partida abriu agora: ele está sentado lá.
+func _descansando(u: Um) -> void:
+	var pessoa := Jogo.mais_perto(u.lugar)
+	var longe := Fauna._distancia(u.lugar, pessoa.corpo.position) if pessoa != null else INF
+	if longe > SOME_A:
+		if u.em_paz != null:
+			u.em_paz.queue_free()
+			u.em_paz = null
+	elif u.em_paz == null and longe < NASCE_ATE:
+		if u.enfeite == null:
+			_enfeitar("cavaleiro", u)
+		u.em_paz = CavaleiroEmPaz.sentado(self, _mundo, u.lugar, _do_fogo(u.lugar))
 
 # Onde ele mora o chão é melado: poças de gosma em volta, na altura de cada bloco.
 func _pocas(u: Um) -> void:
@@ -231,6 +338,9 @@ func carregar(d: Dictionary) -> void:
 		var dele: Dictionary = d.get(especie, {})
 		var l: Array = dele.get("lugar", [])
 		u.bicho = null
+		if u.em_paz != null:
+			u.em_paz.queue_free()
+			u.em_paz = null
 		u.procurou = false
 		u.volta_em = dele.get("volta_em", 0.0)
 		u.visto = dele.get("visto", false)

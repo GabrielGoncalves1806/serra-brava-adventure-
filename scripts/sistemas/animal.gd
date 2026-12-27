@@ -134,6 +134,15 @@ const ESPECIES := {
 		"sequencia": ["pulao", "pulao", "empurrao"],
 		"furia": {"abaixo": .45, "avisa": .8, "descansa": .85, "sequencia": ["pulao", "empurrao", "pulao"]},
 		"coleira": 24.0, "cura_s": 22.0},
+	# mini chefe que não morre: ver Cavaleiro. De frente, só com a guarda aberta
+	"cavaleiro": {"chefe": "Cavaleiro esquecido", "nome": "Cavaleiro esquecido", "raros": {"espada_ferro": .10}, "so_dele": "escudo_do_cavaleiro", "depois": .0, "arisco": false, "passeio": 1.3, "corrida": 2.7, "carne": 0, "pele": 0, "solta": {"lingote_ferro": 2, "curativo": 1}, "caixa": Vector3(.95, 1.95, .95), "corpo": Vector2(.6, 1.85), "pulo": 0.0, "firme": true, "pesado": true,
+		"olho": {"ve": 11.0, "abre": 230.0, "ouve": 4.0, "alto": 1.6, "tolera": 4.0, "pavio": 2.6, "larga": 20.0, "persegue": 20.0, "cansa": 30.0, "procura": 3.0, "insiste": 0.0, "som": "cavaleiro_chama"},
+		"golpes": {
+			"corte": {"dano": 15.0, "de": 2.7, "avisa": .90, "trava": .24, "bate": .28, "descansa": 1.5, "folga": .55, "alcance": 3.1, "arco": 130.0, "altura": 1.9, "vem": 1.1, "avanca": .8, "jeito": "corte", "som": "cavaleiro_ergue", "dor": "lamina"},
+			"trombada": {"dano": 19.0, "de": 5.6, "avisa": 1.10, "trava": .32, "bate": .50, "descansa": 1.9, "folga": .55, "alcance": 6.0, "largura": 1.2, "altura": 1.9, "vem": 1.1, "avanca": 5.0, "jeito": "trombada", "som": "cavaleiro_ombro", "dor": "segura_ferro"}},
+		"sequencia": ["corte", "trombada", "corte"],
+		"furia": {"abaixo": .4, "avisa": .85, "sequencia": ["trombada", "corte", "corte"]},
+		"coleira": 20.0, "cura_s": 20.0},
 	# voa: ver Morcego
 	"morcego": {"raros": {"cristal": .04, "capa_de_morcego": .04}, "arisco": false, "passeio": 2.2, "corrida": 5.2, "carne": 0, "pele": 0, "solta": {"adubo": 1}, "caixa": Vector3(.95, .8, .95), "corpo": Vector2(.6, .55), "pulo": 0.0,
 		"olho": {"ve": 13.0, "abre": 360.0, "ouve": 3.0, "alto": .3, "tolera": 7.0, "pavio": 1.2, "larga": 17.0, "persegue": 26.0, "cansa": 18.0, "procura": 4.0, "insiste": 2.4, "som": "guincha"},
@@ -747,6 +756,7 @@ static func _corpo_de(qual: String) -> CorpoVivo:
 		"slime": return CorpoDeSlime.new()
 		"raposa": return CorpoDeRaposa.new()
 		"mimico": return CorpoDeMimico.new()
+		"cavaleiro": return CorpoDeCavaleiro.new()
 		"cabra": return CorpoDeCabra.new()
 		"slime_rei": return CorpoDoSlimeRei.new()
 	return CorpoDeLobo.new()

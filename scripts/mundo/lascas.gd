@@ -51,6 +51,8 @@ const DE_OBJETO := {
 	"javali": ["#5d483c", "#352822"],
 	"lobo": ["#5b6270", "#a4abb6"],
 	"escudo_madeira": ["#a8713f", "#c9a86a", "#5b3c25"],
+	"escudo_do_cavaleiro": ["#8c3f3a", "#d9c79f", "#c6ccd1"],
+	"cavaleiro": ["#98a0a8", "#c6ccd1", "#8c3f3a"],
 	"escudo_ferro": ["#ffd166", "#fff1c4", "#aeb6bd"],
 	"faisca": ["#fff1c4", "#ffd166", "#ff9a3c"],
 	"aparo": ["#fff6df", "#ffd257", "#ffffff"],

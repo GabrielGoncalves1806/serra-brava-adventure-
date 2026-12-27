@@ -6,7 +6,7 @@ const SOBE := 16.0        # por segundo: levanta em um piscar
 const DESCE := 7.0
 const TRANCO_S := 0.24    # a pancada empurrando ele
 const EMPURRA_S := 0.32   # e ele empurrando a pancada
-const PEGA := {&"escudo_madeira": 0.32, &"escudo_ferro": 0.495}  # altura da alça em cada modelo
+const PEGA := {&"escudo_madeira": 0.32, &"escudo_ferro": 0.495, &"escudo_do_cavaleiro": 0.42}  # altura da alça em cada modelo
 
 # Lugares na 3ª pessoa: frente +Z, a esquerda dele é +X, chão 0.
 const MAO := Vector3(0.12, 1.12, 0.47)       # erguido
