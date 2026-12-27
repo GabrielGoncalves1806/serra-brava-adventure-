@@ -489,3 +489,14 @@ Fazer:
 - Na Terra Grande, com arma na mão, a dica diz pra que lado ela está.
 Pronto quando: os testes passam, ela cabe em centenas de ilhas e na do dono, e a partida dele abre com tudo que tinha.
 Não fazer: mexer na mina e na geleira.
+
+## W41 A árvore oca em qualquer terreno: a soleira, e a raiz que passa embaixo do mar
+Dois defeitos achados abrindo partida de verdade e com o robô que joga a visita. O chão em volta do tronco pode ser um bloco mais alto que o piso dele, e sobra terra no vão da porta. E numa sala que passa embaixo do mar a pessoa boiava, cansava e se afogava no seco.
+Ler: CONTRATOS §Raizame, §Alvenaria, Lote, Masmorra e Masmorras; o parágrafo do `Nado`.
+Teste: `tests/test_arvore_no_jogo.gd`, `tests/test_cai_no_mar.gd`
+Pode mexer: `scripts/sistemas/masmorra.gd`, `scripts/mundo/mundo.gd`, `docs/CONTRATOS.md`
+Fazer:
+- No vão da porta e até onde se fica de pé lá fora (`Caracol.PORTA`), a terra acima do piso sai junto com a pedra da dungeon.
+- `Mundo.mar_aberto(p)` só vale se de p até a tona for tudo água.
+Pronto quando: os testes passam, nas 240 ilhas se entra a pé sem degrau no vão, e o robô joga a visita na ilha 12345, que tem raiz embaixo do mar.
+Não fazer: mexer no lugar em que ela nasce, nem no mar de verdade.

@@ -67,3 +67,29 @@ func test_entrar_no_barco_para_a_batida() -> bool:
 	var certo := j.barulho() == 0.0
 	_fechar(p)
 	return certo
+
+# Uma sala seca embaixo do mar, como as da raiz da árvore oca que passam da praia (tarefa W42): lá não se boia, não se cansa nem se afoga, e o que cai fica no chão.
+func test_embaixo_do_mar_nao_e_mar() -> bool:
+	var p := _abrir()
+	var j := p.jogador
+	var chao := 8
+	for x in range(326, 335):
+		for z in range(124, 133):
+			for y in range(chao - 1, chao + 5):
+				Jogo.mundo.definir_bloco(Vector3i(x, y, z), Mundo.Bloco.PEDRA if y == chao - 1 or y == chao + 4 else Mundo.Bloco.AR)
+	var la := Vector3(330.5, chao, 128.5)
+	j.corpo.position = la
+	j.estamina = j.estamina_max
+	var vida := j.status.vida
+	Jogo.drops.soltar(&"pedra", 3, la + Vector3(3, 1, 0))
+	for k in 60 * 4:
+		Nado.passar(j, 4.0, 1.0 / 60.0)
+		j.corpo.mover(Vector3.ZERO, 1.0 / 60.0)
+	_passar(4.0)
+	var d := Jogo.drops.lista()[0]
+	var alturas := [j.corpo.position.y, d.position.y]
+	var certo := [Jogo.mundo.mar_aberto(Vector3(330.5, Nado.BOIA, 128.5)), not Jogo.mundo.mar_aberto(la), absf(j.corpo.position.y - chao) < 0.05, j.estamina == j.estamina_max, j.status.vida == vida, absf(d.position.y - chao) < 0.3]
+	_fechar(p)
+	if certo.has(false):
+		print("   ", certo, alturas)
+	return not certo.has(false)

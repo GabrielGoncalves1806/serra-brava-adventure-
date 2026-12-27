@@ -49,6 +49,25 @@ func _nasce_direito(semente: int) -> bool:
 	Jogo.tempo = 0.0
 	return _deu(certo, "semente %d" % semente)
 
+# Onde o chão em volta do tronco é um degrau mais alto que o piso dele, a terra sai do vão da porta (tarefa W41): três de largo, até onde se fica de pé lá fora.
+func test_o_vao_da_porta_sem_terra() -> bool:
+	var info: Dictionary = Ilhas.lista(1000).filter(func(i: Dictionary) -> bool: return i["id"] == "grande")[0]
+	var ilha := Ilha.new(info, 1000).levantar()
+	Berco.construir(ilha, {"semente": 1000, "de_pe": [], "novas": ["arvore_oca"], "de_alguem": [] as Array[Vector3i]})
+	var lugar: Dictionary = ilha.dungeons[0]["lugar"]
+	var pra := Caracol.rumo(lugar["desce"])
+	var piso: Vector3i = (lugar["canto"] as Vector3i) + (ilha.dungeons[0]["planta"] as Planta).pe + Vector3i(0, lugar["desce"], 0)
+	var alto := 0
+	var tapado := []
+	for longe in range(5, Caracol.PORTA + 1):
+		for n in range(-1, 2):
+			var c := piso + Vector3i(pra.x * longe + absi(pra.y) * n, 0, pra.y * longe + absi(pra.x) * n)
+			alto = maxi(alto, ilha.trecho.topo[ilha.trecho.coluna(c.x, c.z)] - piso.y)
+			for y in range(1, 4):
+				if ilha.trecho.blocos[ilha.trecho.indice(c + Vector3i.UP * y)] != Mundo.Bloco.AR:
+					tapado.append(c + Vector3i.UP * y)
+	return _deu([ilha.dungeons.size() == 1, alto == 1, tapado.is_empty()], "tapado %s" % [tapado])
+
 # Da porta até o meio do tronco não tem bloco nenhum, nem baú de ruína dentro dele.
 func _entrada_livre(d: Masmorra) -> bool:
 	var porta := d.porta_de_fora()
