@@ -33,7 +33,7 @@ func _bate(saiu: int, chance: float, de: int) -> bool:
 func test_todo_bicho_do_mundo_tem_raro_que_existe() -> bool:
 	var certo := true
 	for e: String in Animal.ESPECIES:
-		var chefe := e in ["rei_da_mina", "dragao", "aranha_rainha", "aranhinha"]
+		var chefe := e in ["rei_da_mina", "dragao", "aranha_rainha", "aranhinha", "slimezinho"]
 		if Raros.de(e).is_empty() != chefe:
 			print(e, ": ", Raros.de(e))
 			certo = false
