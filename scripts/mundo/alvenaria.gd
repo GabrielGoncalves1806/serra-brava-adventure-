@@ -13,7 +13,8 @@ const VAO_COMUM := Vector2i(1, 3)
 # A cara de cada tema: de que é a parede e o chão, e quantos em mil blocos da parede são minério (some com o selo: depois do chefe é de quem o venceu).
 const TEMAS := {"": {"parede": Mundo.Bloco.RUINA, "chao": Mundo.Bloco.RUINA},
 	"mina": {"parede": Mundo.Bloco.PEDRA, "chao": Mundo.Bloco.LAMA, "veios": 34, "escoras": true},
-	"mata": {"parede": Mundo.Bloco.TERRA, "chao": Mundo.Bloco.LAMA, "degrau": Mundo.Bloco.TRONCO}}
+	"mata": {"parede": Mundo.Bloco.TERRA, "chao": Mundo.Bloco.LAMA, "degrau": Mundo.Bloco.TRONCO},
+	"gelada": {"parede": Mundo.Bloco.NEVE, "chao": Mundo.Bloco.PEDRA}}
 const VEIOS := [Mundo.Bloco.CARVAO, Mundo.Bloco.COBRE, Mundo.Bloco.CARVAO, Mundo.Bloco.ESTANHO, Mundo.Bloco.FERRO]
 
 var planta: Planta
@@ -147,6 +148,11 @@ func _rechear(k: int) -> void:
 					blocos[onde] = tema["parede"]
 				"E":
 					postes.append(onde)
+				"^":
+					for y in 2:
+						blocos[onde + Vector3i.UP * y] = Formas.PARAPEITO
+					if blocos[onde + Vector3i.DOWN * 2] == Mundo.Bloco.AR:  # na ponte ela pende da beirada: laje embaixo taparia a vista do fundo
+						blocos[onde + Vector3i.DOWN] = Mundo.Bloco.AR
 				_:
 					pecas.append({"o_que": letra, "onde": onde, "sala": k})
 	_escorar(postes, topo - 1)

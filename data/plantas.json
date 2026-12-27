@@ -20,5 +20,37 @@
       {"de": "salão", "ate": "rampa", "onde": [-2, 0, 6], "lado": "oeste", "liga": "chave", "custa": 2},
       {"de": "rampa", "ate": "porão", "onde": [-6, -6, 15], "lado": "leste"}
     ]
+  },
+  "gelada": {
+    "escada": [20, 6, 34],
+    "salas": [
+      {"nome": "salão", "tipo": "centro", "onde": [-22, 6, -26], "desenho": "gelada: salão"},
+      {"nome": "ninho", "tipo": "chefe", "onde": [-13, 0, -13], "desenho": "gelada: ninho", "galho": 2},
+      {"nome": "entrada", "tipo": "entrada", "onde": [19, 6, 24], "desenho": "gelada: entrada"},
+      {"nome": "corredor", "tipo": "passagem", "onde": [-35, 6, -16], "desenho": "gelada: corredor"},
+      {"nome": "lago", "tipo": "enigma", "onde": [-8, 5, -44], "desenho": "gelada: lago", "guarda": "chave"},
+      {"nome": "costelas", "tipo": "luta", "onde": [11, 4, -21], "desenho": "gelada: costelas", "galho": 1},
+      {"nome": "espelhos", "tipo": "enigma", "onde": [29, 4, -20], "desenho": "gelada: espelhos", "galho": 1, "guarda": "chave"},
+      {"nome": "descida", "tipo": "passagem", "onde": [-20, 0, 11], "desenho": "gelada: descida", "galho": 2},
+      {"nome": "poço", "tipo": "passagem", "onde": [-5, -6, 30], "desenho": "gelada: poço", "galho": 2, "guarda": "mestra"},
+      {"nome": "antessala", "tipo": "passagem", "onde": [-25, 0, -5], "desenho": "gelada: antessala", "galho": 2},
+      {"nome": "pata do salão", "tipo": "tesouro", "onde": [-19, 6, -34], "desenho": "gelada: pata do salão"},
+      {"nome": "pata da descida", "tipo": "tesouro", "onde": [26, 4, 15], "desenho": "gelada: pata da descida", "galho": 2}
+    ],
+    "portas": [
+      {"de": "entrada", "ate": "corredor", "onde": [17, 6, 29], "lado": "oeste"},
+      {"de": "corredor", "ate": "salão", "onde": [-23, 6, -14], "lado": "leste"},
+      {"de": "salão", "ate": "lago", "onde": [3, 6, -28], "lado": "norte"},
+      {"de": "salão", "ate": "costelas", "onde": [10, 6, -19], "lado": "leste", "liga": "chave"},
+      {"de": "costelas", "ate": "espelhos", "onde": [28, 4, -4], "lado": "leste"},
+      {"de": "costelas", "ate": "descida", "onde": [19, 4, 11], "lado": "sul", "liga": "chave"},
+      {"de": "descida", "ate": "poço", "onde": [2, 0, 28], "lado": "sul"},
+      {"de": "descida", "ate": "antessala", "onde": [-19, 0, 11], "lado": "norte"},
+      {"de": "antessala", "ate": "ninho", "onde": [-15, 0, 4], "lado": "leste", "liga": "mestra"},
+      {"de": "antessala", "ate": "salão", "onde": [-21, 6, -7], "lado": "norte", "liga": "atalho"},
+      {"de": "salão", "ate": "pata do salão", "onde": [-12, 6, -26], "lado": "norte"},
+      {"de": "descida", "ate": "pata da descida", "onde": [24, 4, 16], "lado": "leste"}
+    ],
+    "a_vista": [["corredor", "poço"]]
   }
 }

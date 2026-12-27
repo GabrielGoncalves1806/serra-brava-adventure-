@@ -35,7 +35,8 @@ const SOLTOS := {&"terra": Mundo.Bloco.TERRA, &"barro": Mundo.Bloco.LAMA, &"bloc
 static func quebra(id: int) -> Array:
 	if id < Formas.DE:
 		return BLOCOS.get(id, [])
-	return [_do_que_se_assenta(Formas.material(id)), SOLTOS.find_key(Formas.base(id)), 1]
+	var solta: Variant = SOLTOS.find_key(Formas.base(id))
+	return [_do_que_se_assenta(Formas.material(id)), solta, 1] if solta != null else BLOCOS[Formas.material(id)]  # parapeito de gelo: derrete na mão
 
 # Pedra bruta cortada já não é rocha do morro: sai depressa como o resto da obra.
 static func _do_que_se_assenta(material: int) -> String:
