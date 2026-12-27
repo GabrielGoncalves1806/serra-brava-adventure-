@@ -11,6 +11,7 @@ const int AGUA = 4;
 const int LISO = 255;  // MapaDaLuz.LISO: mar que é uma placa só
 const float LADO = 512.0;  // MapaDaLuz.LADO: as texturas dão a volta
 const float RASO_ATE = 3.0;
+const vec2 DE_RASPAO = vec2(0.22, 0.60);  // seno do ângulo do olhar com a água: até o primeiro ela não deixa ver nada embaixo; do segundo pra cima, o fundo do raso aparece
 const vec3 COR_FUNDO = vec3(0.18, 0.41, 0.68);
 const vec3 COR_RASO = vec3(0.373, 0.753, 0.769);
 const vec3 BREJO_FUNDO = vec3(0.20, 0.33, 0.27);
@@ -171,6 +172,8 @@ void fragment() {
 	espuma *= 1.0 - brejo;
 	cor = mix(cor, vec3(0.93, 0.97, 1.0), espuma * 0.85);
 	opaco = max(opaco, espuma * 0.95);
+	// De raspão a água espelha, e não mostra o fundo: sem isto o lado submerso da margem se via de longe, de barco, e acabava num corte reto.
+	opaco = mix(1.0, opaco, smoothstep(DE_RASPAO.x, DE_RASPAO.y, abs(dot((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz, lado))));
 
 	vec3 inclina = vec3(superficie(p + vec2(0.0625, 0.0), rumo, corre) - o, 0.0, superficie(p + vec2(0.0, 0.0625), rumo, corre) - o) * perto;
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(caindo ? lado : lado + vec3(-inclina.x * 1.2, 0.0, -inclina.z * 1.2)), 0.0)).xyz);
