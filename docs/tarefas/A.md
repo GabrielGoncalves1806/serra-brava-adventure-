@@ -121,3 +121,14 @@ Fazer:
 - As perguntas são as de quem joga (`Pomar.pode_plantar`, `Mundo.selado`), e nunca em cima de gente nem de bicho.
 - Cabe pouco: 20 de cada, e até 4 coisas diferentes. Passou de 4 iguais, o resto está à disposição da esteira que sai dele: um colocador enche e alimenta o próximo.
 Não fazer: telha, janela, viga, porta, construção.
+
+## A14 Funil, filtro e a farm que anda
+Ler: CONTRATOS §Fabrica, §Maquina, §Braco.
+Teste: `tests/test_funil_e_filtro.gd`, `tests/test_farm_sozinha.gd`
+Pode mexer: `scripts/sistemas/funil.gd`, `scripts/sistemas/filtro.gd`, `scripts/sistemas/transporte.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/esteira.gd`
+Fazer:
+- `Funil`: a cada meio segundo junta o que está solto a até 3 blocos dele e entrega, um por um, ao que estiver atrás: esteira (de lado também), baú ou máquina. Cheio ou sem ter pra quem dar, deixa no chão.
+- `Filtro`: esteira em que se escolhe um item. Ele segue em frente, e o resto sai pro lado que tiver quem receba. Sem escolha, é uma esteira comum. O que não tem pra onde ir espera: nunca vai pelo caminho errado.
+- A `Fabrica` anda o quebrador, o colocador e o funil junto com o resto. O que leva as coisas de um lugar pro outro sai dela pra `Transporte`, porque ela passou de 200 linhas.
+- A farm de árvores e a horta se sustentam por 12 dias, sem ninguém por perto, no passo do quadro e no passo grande de quem dorme.
+Não fazer: funil que puxa de baú, filtro com lista.

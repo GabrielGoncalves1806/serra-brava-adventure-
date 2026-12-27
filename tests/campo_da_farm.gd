@@ -43,6 +43,25 @@ func objeto(tipo: String, c: Vector3i) -> ObjetoMundo:
 func bloco(c: Vector3i, id: int) -> void:
 	m.blocos[Mundo.indice(Q + c)] = id
 
+func construir(id: StringName, c: Vector3i, giro := 0) -> Estrutura:
+	Jogo.construcao.colocar(id, Q + c, giro)
+	return Jogo.construcao.em(Q + c)
+
+# Uma peça da fábrica em cima de uma construção qualquer (baú, que não pede energia), ou no lugar da que já está ali.
+func peca(b: RefCounted, c: Vector3i, no_lugar := false) -> void:
+	if not no_lugar:
+		construir(&"bau", c)
+	Jogo.fabrica._pecas[Q + c] = b
+	Jogo.fabrica._refazer = true
+
+# Um gerador com lenha pra semanas, e um fio até uma esteira de cada linha.
+func ligar_tudo() -> void:
+	var g := construir(&"gerador", Vector3i(14, 0, 14))
+	(Jogo.fabrica.peca(g) as Maquina).entrada[&"madeira"] = 100000
+	for e: Estrutura in Jogo.construcao.todas():
+		if e.tipo == "esteira":
+			Jogo.fabrica.ligar(g, e)
+
 func andar(b: Braco, segundos: float) -> void:
 	for i in roundi(segundos * 20):
 		b.processar(0.05, true)
