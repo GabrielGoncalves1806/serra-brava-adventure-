@@ -276,5 +276,8 @@ func _enfeitar_rio(x: int, y: int, z: int, lugares: Array[Array]) -> void:
 
 func _lugar(x: int, y: int, z: int, sorte: RandomNumberGenerator) -> Transform3D:
 	var tamanho := sorte.randf_range(0.75, 1.3)
-	return Transform3D(Basis(Vector3.UP, sorte.randf() * TAU).scaled(Vector3.ONE * tamanho),
+	var onde := Transform3D(Basis(Vector3.UP, sorte.randf() * TAU).scaled(Vector3.ONE * tamanho),
 		Vector3(x + sorte.randf_range(0.2, 0.8), y, z + sorte.randf_range(0.2, 0.8)))
+	if PeleLisa.ligada:
+		onde.origin.y = PeleLisa.altura(onde.origin)
+	return onde

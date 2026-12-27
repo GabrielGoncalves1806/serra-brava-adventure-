@@ -156,7 +156,8 @@ func _mandar(onde: Vector3i) -> void:
 	var blocos := MalhaChunk.janela(mundo, onde)
 	var capas := Cobertura.da(mundo, onde)
 	var tetos: PackedByteArray = conta["tetos"]
-	conta["tarefa"] = WorkerThreadPool.add_task(func() -> void: conta["malha"] = MalhaChunk.faces(blocos, onde, tetos, conta["funda"], capas))
+	var lisa := PeleLisa.de(mundo, onde)
+	conta["tarefa"] = WorkerThreadPool.add_task(func() -> void: conta["malha"] = MalhaChunk.faces(blocos, onde, tetos, conta["funda"], capas, lisa))
 
 # Mostra um que ficou pronto. Se mexeram nele enquanto isso, a conta não vale mais. espera = pega um mesmo que ainda não esteja.
 func _colher(espera := false) -> bool:
@@ -215,7 +216,7 @@ func _ao_molhar(p: Vector3i) -> void:
 func _refazer(c: Vector3i) -> void:
 	var tetos := luz.tetos_de(Vector2i(c.x, c.z)) if _chao.has(c) else luz.por(Vector2i(c.x, c.z))  # depois de montado, luz.mexeu() já cuida
 	var funda := Malha.new()
-	_mostrar(c, MalhaChunk.faces(MalhaChunk.janela(mundo, c), c, tetos, funda, Cobertura.da(mundo, c)), funda, tetos)
+	_mostrar(c, MalhaChunk.faces(MalhaChunk.janela(mundo, c), c, tetos, funda, Cobertura.da(mundo, c), PeleLisa.de(mundo, c)), funda, tetos)
 
 func _mostrar(c: Vector3i, malha: Malha, funda: Malha, tetos: PackedByteArray) -> void:
 	_fila.falta.erase(Vector2i(c.x, c.z))

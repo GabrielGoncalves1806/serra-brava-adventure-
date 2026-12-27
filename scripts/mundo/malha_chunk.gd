@@ -104,7 +104,7 @@ static func _cor_bloco(id: int, normal: Vector3) -> Color:
 
 # Com `tetos` (o topo mais baixo em volta de cada coluna da janela), as faces em que a luz do dia não chega vão pra `funda`.
 static func construir(mundo: Mundo, c: Vector3i, tetos := PackedByteArray(), funda: Malha = null) -> ArrayMesh:
-	var malha := faces(janela(mundo, c), c, tetos, funda, Cobertura.da(mundo, c))
+	var malha := faces(janela(mundo, c), c, tetos, funda, Cobertura.da(mundo, c), PeleLisa.de(mundo, c))
 	return malha.fechar(null, material_chao(malha.raro))
 
 # Os blocos do pedaço e uma coluna em volta, na ordem x + z * LADO + y * CAMADA.
@@ -112,7 +112,7 @@ static func janela(mundo: Mundo, c: Vector3i) -> PackedByteArray:
 	return mundo.quadrado(c.x * CHUNK - 1, c.z * CHUNK - 1, LADO)
 
 # Só conta, sem tocar no mundo nem na cena: pode rodar fora da linha principal. capas = Cobertura.da()
-static func faces(blocos: PackedByteArray, c: Vector3i, tetos: PackedByteArray, funda: Malha, capas := PackedByteArray()) -> Malha:
+static func faces(blocos: PackedByteArray, c: Vector3i, tetos: PackedByteArray, funda: Malha, capas := PackedByteArray(), lisa: PeleLisa = null) -> Malha:
 	var malha := Malha.new()
 	malha.raro = tem_raro(blocos, capas)
 	var x0 := c.x * CHUNK
@@ -170,6 +170,9 @@ static func faces(blocos: PackedByteArray, c: Vector3i, tetos: PackedByteArray, 
 						continue
 					var veste := coberta and (k == 0 or k > 1 and capas[(i + VIZINHO[k]) % CAMADA] != 0)  # do lado de um buraco cavado, a pedra é pedra
 					var de_que := Cobertura.pele(y, topo, k) if veste else pele
+					if lisa != null and lisa.mole(dx, y, z - z0):
+						_lisa(lisa, qual, p, Vector3i(dx, y, z - z0), k, de_que, cor.a8 & ABERTO, id if cristais else 0, veste and de_que == pele and Cobertura.escorre(y, topo, k))
+						continue
 					if de_que != pele:
 						cor = _cor_bloco(de_que, f["normal"])
 						cor.a8 = de_que + (codigo & ABERTO)
@@ -181,6 +184,29 @@ static func faces(blocos: PackedByteArray, c: Vector3i, tetos: PackedByteArray, 
 					elif Vigamento.tem(id):
 						Vigamento.por(qual, blocos, i, p, k, id)
 	return malha
+
+# RASCUNHO: a mesma face, com os cantos da PeleLisa. A cor e o desenho saem da ladeira que ela ficou, e não do lado do bloco.
+static func _lisa(lisa: PeleLisa, malha: Malha, p: Vector3i, aqui: Vector3i, k: int, de_que: int, aberto: int, minerio: int, escorre: bool) -> void:
+	var q := lisa.quadro(Vector3(p), aqui.x, aqui.y, aqui.z, k)
+	var normal := PeleLisa.normal_de(q)
+	if escorre and minf(minf(q[0].y, q[1].y), minf(q[2].y, q[3].y)) > 41.4:  # coberta inteira: é neve, sem mancha pra desenhar
+		de_que = Mundo.Bloco.NEVE
+		escorre = false
+	# só a parede em pé tem a cor de lado: senão um quadro azul ou de terra aparece sozinho no meio da ladeira
+	if normal.y > (0.4 if de_que == Mundo.Bloco.NEVE or escorre else 0.3 if aberto > 0 and de_que <= Mundo.Bloco.TERRA else 0.5):
+		normal = Vector3(normal.x, maxf(normal.y, 0.62), normal.z).normalized()
+	var cor := _cor_bloco(de_que, Vector3.UP if normal.y > 0.5 else Vector3.RIGHT)
+	if de_que == Mundo.Bloco.NEVE and normal.y > 0.5:
+		cor = cor.darkened(0.13 * (1.0 - normal.y) / 0.4)  # de frente pro sol ela estourava
+	cor.a8 = de_que + aberto
+	var cores := PackedColorArray([cor, cor, cor, cor])
+	if escorre:
+		for i in 4:
+			if k == 0 or (FACES[k]["verts"][i] as Vector3).y > 0.5:
+				cores[i].a8 = cor.a8 + Cobertura.CANTO
+	PeleLisa.face(malha, q, cores, normal)
+	if minerio > 0:
+		Cristais.na_ladeira(malha, p, k, minerio, (q[0] + q[1] + q[2] + q[3]) / 4.0, normal)
 
 # Um bloco só, como ele ficaria em p: é o da sombra de quem vai colocar.
 static func um(mundo: Mundo, p: Vector3i, id: int) -> Malha:

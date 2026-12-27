@@ -27,12 +27,26 @@ static func construir(mundo: Mundo, c: Vector3i, tetos := PackedByteArray(), fun
 				_celula(malha, mundo, Vector3i(x, y, z))
 			elif not mundo.solido(Vector3i(x, y + 1, z)):
 				malha.face(Vector3(x, y, z), Vector3(1, CHEIA, 1), MalhaChunk.FACES[0], PARADA)
+	if PeleLisa.ligada:
+		_saia(malha, mundo, c)
 	for i: int in mundo.corrente:
 		var p := Mundo.lugar(i)
 		if p.y != y and Mundo.pedaco(p.x, p.z) == Vector2i(c.x, c.z):
 			var escura := funda != null and tetos[p.x - c.x * CHUNK + 1 + (p.z - c.z * CHUNK + 1) * LADO] - (p.y + 1) >= Mundo.ESCURO
 			_celula(funda if escura else malha, mundo, p)
 	return malha.fechar()
+
+# RASCUNHO: com a PeleLisa a margem recua do bloco, e a água entra mais um por baixo dela.
+static func _saia(malha: Malha, mundo: Mundo, c: Vector3i) -> void:
+	for z in range(c.z * CHUNK, (c.z + 1) * CHUNK):
+		for x in range(c.x * CHUNK, (c.x + 1) * CHUNK):
+			var p := Vector3i(x, Mundo.NIVEL_AGUA, z)
+			if not mundo.bloco(p) in PeleLisa.NATURAL:
+				continue
+			for k in 9:
+				if mundo.agua(p + Vector3i(k % 3 - 1, 0, k / 3 - 1)) == Mundo.FONTE:
+					malha.face(Vector3(p), Vector3(1, CHEIA, 1), MalhaChunk.FACES[0], PARADA)
+					break
 
 # Quase toda a ilha: só fonte cercada de terra ou de mais fonte. Aí é um espelho, sem conta nenhuma.
 static func _tudo_parado(mundo: Mundo, c: Vector3i) -> bool:

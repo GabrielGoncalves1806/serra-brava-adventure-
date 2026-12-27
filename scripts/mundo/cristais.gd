@@ -52,6 +52,12 @@ static func por(malha: Malha, blocos: PackedByteArray, i: int, p: Vector3i, k: i
 	if passa:
 		malha.somar(a[qual + "quina"], onde)
 
+# RASCUNHO: os da face que a PeleLisa entortou.
+static func na_ladeira(malha: Malha, p: Vector3i, k: int, id: int, meio: Vector3, normal: Vector3) -> void:
+	var a: Dictionary = _arranjos[id][posmod(p.x + p.y * 3 + p.z * 5 + k, ARRANJOS)]
+	var giro := Basis(Quaternion(MalhaChunk.FACES[k]["normal"], normal)) * (_giros[k * 4 + hash(Vector4i(p.x, p.y, p.z, k)) % 4][0] as Basis)
+	malha.somar(a["dentro"], Transform3D(giro, meio))
+
 # A rachadura de todos os que se veem num bloco, em coordenada do mundo: 12 pontos por lado de cada peça, dando a volta nela.
 static func rachadura(mundo: Mundo, p: Vector3i) -> Malha:
 	var volta := PackedByteArray()  # ele e os 26 em volta, na ordem da janela

@@ -3,6 +3,7 @@ shader_type spatial;
 // O recado do MalhaAgua vem na cor: rg = pra onde a corrente vai, b = quanto a onda mexe, a = 1 fonte, 0,5 corrente na altura do rio, 0 mais embaixo.
 #include "res://scripts/mundo/luz_do_ceu.gdshaderinc"
 
+uniform bool pele_lisa = false;  // RASCUNHO: a margem não é mais a do bloco, e a espuma daqui sairia quadrada
 uniform sampler2D mapa : filter_nearest, repeat_enable;  // id do bloco no nível da água, 1 pixel por bloco
 uniform sampler2D correnteza : filter_linear, repeat_enable;  // pra onde o rio corre, 1 pixel por bloco
 uniform sampler2D tintas : filter_linear, repeat_enable, hint_default_white;  // cor da grama de cada bioma, pela metade
@@ -165,7 +166,7 @@ void fragment() {
 	float crista = step(abs(o - 0.62), mix(0.018, 0.035, corre)) * perto * max(corre, step(0.5, riscos + (o - 0.5) * 0.4) * (1.0 - longe)) * (1.0 - 0.6 * brejo);
 	cor += crista * mix(0.10, 0.22, corre) * (1.0 - 0.45 * estreita);
 
-	float d = caindo || no_rio < 0.5 ? 9.0 : margem(p, 1);
+	float d = caindo || no_rio < 0.5 || pele_lisa ? 9.0 : margem(p, 1);
 	float larga = max(o - 0.34, 0.0) * 0.55 + 0.05 * sin(TIME * 1.1 + ruido(p * 0.6) * 6.0);
 	larga = mix(larga, 0.045 + 0.05 * o, estreita);
 	float espuma = d < larga ? 1.0 : (abs(d - larga - 0.22) < 0.035 && o > 0.42 ? 0.55 * (1.0 - estreita) : 0.0);
