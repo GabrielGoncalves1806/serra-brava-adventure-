@@ -125,6 +125,9 @@ func test_de_pe_no_mundo() -> bool:
 	ms.montar(m)
 	var d := ms.por(achou[0], achou[1])
 	d.estado.vitorias = 1
+	for k in d.planta.salas.size():  # com a ponte de casulo no lugar
+		d.estado.feitas[k] = true
+	d.vivas.refazer()
 	var chao := Trilha.chao(m, d.no_mundo(d.planta.acorda()), 1500, 20000)
 	var pisa := {}
 	for c: Vector3i in chao:

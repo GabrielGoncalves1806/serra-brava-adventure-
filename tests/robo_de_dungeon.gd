@@ -22,7 +22,7 @@ func jogar(semente: int, ate := 999) -> String:
 			return "" if d.estado.tem_mestra() else "entrou na sala do chefe sem a chave mestra"
 		if d.estado.chaves() < 0:
 			return "gastou chave que não tinha"
-		if not _cuidar_das_salas(chao, salas) and not _abrir_porta(chao, sorte):
+		if not _cortar_teia(chao) and not _cuidar_das_salas(chao, salas) and not _abrir_porta(chao, sorte):
 			return "ficou preso: salas %s, estado %s" % [salas.keys(), d.estado.salvar()]
 		feitos += 1
 	return "andou em círculo"
@@ -57,8 +57,51 @@ func _cuidar_das_salas(chao: Dictionary, salas: Dictionary) -> bool:
 					return m.usado()
 	return false
 
+# A teia que tapa um vão alcançável, com a lâmina na mão.
+func _cortar_teia(chao: Dictionary) -> bool:
+	for m: MovelDeMasmorra in d.vivas.moveis.duplicate():
+		if m is TeiaDoVao and not m.usado():
+			for c: Vector3i in m.celulas():
+				var onde: Variant = t.do_lado(chao, c)
+				if onde != null:
+					t.ir(onde)
+					for golpe in 3:
+						m.golpear(&"espada_cobre", t.j)
+					return m.usado()
+	return false
+
+# Os cogumelos na ordem que eles piscam, e o nó do casulo até ele virar ponte.
+func _da_mata(k: int, chao: Dictionary) -> int:
+	var daqui: Array = d.vivas.moveis.filter(func(m: MovelDeMasmorra) -> bool: return m.sala == k)
+	var cogumelos := daqui.filter(func(m: MovelDeMasmorra) -> bool: return m is CogumeloDaOrdem)
+	if not cogumelos.is_empty():
+		for n: int in cogumelos[0].ordem():
+			var c: CogumeloDaOrdem = cogumelos.filter(func(m: CogumeloDaOrdem) -> bool: return m.numero == n)[0]
+			var onde: Variant = t.do_lado(chao, c.celula)
+			if onde == null:
+				return -1
+			t.ir(onde)
+			c.interagir(t.j)
+		return 1 if d.estado.feitas.has(k) else -1
+	for m: MovelDeMasmorra in daqui:
+		if m is NoDoFio:
+			var onde: Variant = t.do_lado(chao, m.celula)
+			if onde == null:
+				return -1
+			t.ir(onde)
+			for golpe in 4:
+				m.golpear(&"espada_cobre", t.j)
+			for passo in 90:
+				m.ponte.passar(t.DT)
+			t.olhar()
+			return 1 if d.estado.feitas.has(k) and m.ponte.caido() else -1
+	return 0
+
 # O vagonete e as lanternas, por tentativa: 1 = resolveu, -1 = não tem jeito, 0 = não é um destes. Quem anda com o carrinho é este robô, passo a passo.
 func resolver(k: int, chao: Dictionary) -> int:
+	var da_mata := _da_mata(k, chao)
+	if da_mata != 0:
+		return da_mata
 	var daqui: Array = d.vivas.moveis.filter(func(m: MovelDeMasmorra) -> bool: return m.sala == k)
 	var lanternas := daqui.filter(func(m: MovelDeMasmorra) -> bool: return m is LanternaApagada)
 	for m: MovelDeMasmorra in lanternas:

@@ -413,3 +413,18 @@ Fazer:
 - A mesma ilha dá sempre a mesma planta, e ela vai inteira no save.
 Pronto quando: os testes passam, e ela cabe em toda ilha de centenas, contando as do dono.
 Não fazer: móvel, inimigo, chefe e a árvore em cima do chão. A dungeon continua fora do jogo.
+
+## W35 A árvore oca: a cara da mata, a entrada e os enigmas
+O dono viu o mapa ("dungeon legal hein") e pediu capricho: "mesmo sendo low poly [...] mais organico e mais bonitinho". Aqui raiz, teia e casulo seguem curva e afunilam, sem quina de caixote.
+Ler: CONTRATOS §Raizame, §SalasVivas, §Selo, §Flechas.
+Teste: `tests/test_arvore_oca.gd`, `tests/test_raizame.gd`, `tests/dungeon_de_teste.gd`, `tests/robo_de_dungeon.gd`, `tests/rodar_testes.gd`
+Pode mexer: `data/salas.json`, `data/masmorras.json`, `docs/CONTRATOS.md`, `scripts/mundo/torno.gd`, `scripts/mundo/mata.gd`, `scripts/mundo/copa.gd`, `scripts/mundo/alvenaria.gd`, `scripts/mundo/chao_da_sala.gd`, `scripts/mundo/raizame.gd`, `scripts/sistemas/recheio.gd`, `scripts/sistemas/recheio_da_mata.gd`, `scripts/sistemas/forro_da_sala.gd`, `scripts/sistemas/teia_do_vao.gd`, `scripts/sistemas/cogumelo_da_ordem.gd`, `scripts/sistemas/ponte_de_casulo.gd`, `scripts/sistemas/no_do_fio.gd`, `scripts/sistemas/fio_que_sobe.gd`, `scripts/sistemas/entrada_da_arvore.gd`, `scripts/sistemas/movel_de_masmorra.gd`, `scripts/sistemas/salas_vivas.gd`, `scripts/sistemas/masmorra.gd`, `scripts/sistemas/berco.gd`, `scripts/sistemas/fogo.gd`, `scripts/sistemas/flechas.gd`
+Fazer:
+- Parede de terra forrada de raiz grossa, vão com arco de raiz, e cogumelo que ilumina.
+- Em cima do chão, uma árvore enorme que se vê de longe, com porta no tronco. Desce-se por dentro dela.
+- Teia que tapa o vão: lâmina corta, tocha queima e o fogo corre, e com qualquer coisa se rasga. Ninguém fica preso.
+- Cinco cogumelos que piscam numa ordem, e a pessoa toca neles na mesma.
+- Um buraco que atravessa a sala, com um casulo pendurado em cima: cortado ou queimado o nó, ou acertado de flecha, ele cai e vira ponte. Quem cai no buraco volta por uma rampa.
+- O fio que sobe do poço da chave mestra pro salão: o atalho.
+Pronto quando: os testes passam, com o robô jogando a árvore inteira até a porta grande, e nas fotos nada parece caixote.
+Não fazer: a Aranha-rainha, os prêmios, a quest. A dungeon continua fora do jogo.
