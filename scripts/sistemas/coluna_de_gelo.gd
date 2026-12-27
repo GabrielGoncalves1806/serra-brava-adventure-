@@ -16,6 +16,7 @@ const GRUPO := &"coluna_de_gelo"
 
 var fase := Fase.INTEIRA
 var _p := 0.0
+var _passo := 0              # quanto do derreter o desenho mostra, de 0 a GeloDaColuna.PASSOS
 var _quem: Dragao
 var _alvo := Vector3.ZERO
 var _pedacos: Array[MeshInstance3D] = []
@@ -53,8 +54,7 @@ func _notification(o_que: int) -> void:
 
 func _visual() -> void:
 	super()
-	var teto := masmorra.miolo(sala).size.y if masmorra != null else 9.0
-	_corpo.mesh = _prisma(teto)
+	_corpo.mesh = GeloDaColuna.desenho(_teto(), 0)
 	_corpo.position = Vector3(0.5, 0, 0.5)
 	_corpo.rotation.y = _ao_acaso()
 
@@ -63,39 +63,6 @@ func texto_acao() -> String:
 
 func _tem_vida() -> bool:
 	return true
-
-# Coluna de seis lados, mais larga em cima e embaixo, com lascas encostadas.
-static func _prisma(teto: float) -> ArrayMesh:
-	var m := Molde.new()
-	var cores := ["#9fdcf0", "#b9ebf8", "#86cbe4", "#c9f2fc", "#93d4ec", "#aee4f5"]
-	var aneis := [[0.0, 1.3], [0.7, 1.0], [teto * 0.45, 0.8], [teto - 1.2, 0.98], [teto, 1.45]]
-	for a in aneis.size() - 1:
-		for k in 6:
-			var de := Vector2.from_angle(k * TAU / 6.0 + a * 0.12)
-			var ate := Vector2.from_angle((k + 1) * TAU / 6.0 + a * 0.12)
-			var de2 := Vector2.from_angle(k * TAU / 6.0 + (a + 1) * 0.12)
-			var ate2 := Vector2.from_angle((k + 1) * TAU / 6.0 + (a + 1) * 0.12)
-			var b := func(d: Vector2, qual: int) -> Vector3: return Vector3(d.x * aneis[qual][1], aneis[qual][0], d.y * aneis[qual][1])
-			var cor := Color(cores[(k + a * 2) % 6])
-			m.triangulo(b.call(ate, a), b.call(de, a), b.call(de2, a + 1), cor)
-			m.triangulo(b.call(ate, a), b.call(de2, a + 1), b.call(ate2, a + 1), cor.darkened(0.04))
-	for k in 5:
-		var d := Vector2.from_angle(k * 1.35 + 0.4)
-		_lasca(m, Vector3(d.x, 0, d.y) * 1.15, 1.0 + 0.45 * (k % 3), 0.32, Vector3(d.x, 0, d.y) * 0.25)
-		_lasca(m, Vector3(d.y, teto, d.x) * Vector3(1.35, 1, 1.35), -1.1 - 0.5 * (k % 2), 0.34, Vector3(d.y, 0, d.x) * 0.1)
-	return m.malha()
-
-# Uma ponta de gelo de quatro lados; alto negativo = pendurada.
-static func _lasca(m: Molde, pe: Vector3, alto: float, raio: float, tomba: Vector3) -> void:
-	var ponta := pe + Vector3.UP * alto + tomba
-	for k in 4:
-		var a := pe + Vector3(cos(k * PI / 2.0), 0, sin(k * PI / 2.0)) * raio
-		var b := pe + Vector3(cos((k + 1) * PI / 2.0), 0, sin((k + 1) * PI / 2.0)) * raio
-		var cor := Color(["#c9f2fc", "#8fd2ea", "#74bcd8", "#aee4f5"][k])
-		if alto > 0:
-			m.triangulo(b, a, ponta, cor)
-		else:
-			m.triangulo(a, b, ponta, cor)
 
 # ---------- derretendo, caindo e voltando ----------
 func derreter(quem: Dragao) -> void:
@@ -172,27 +139,35 @@ func _vestir() -> void:
 		Fase.DERRETE:
 			var treme := sin(_p * 90.0) * 0.05 * _p
 			_corpo.position = Vector3(0.5 + treme, 0, 0.5 - treme)
-			_corpo.scale = Vector3(1.0 - 0.45 * _p, 1.0, 1.0 - 0.45 * _p)
+			_derretida(_p)
 		Fase.CAI, Fase.SUMIDA:
-			_corpo.visible = false
+			_derretida(1.0)
+			_corpo.position = Vector3(0.5, 0, 0.5)
 			for k in _pedacos.size():
 				_pedacos[k].global_position.y = _alvo.y + lerpf(_pedacos[k].get_meta("de"), 0.4, _p * _p)
 				_pedacos[k].rotation = Vector3(_p * (k - 3) * 0.4, k, _p * 0.5)
 		Fase.CRESCE, Fase.INTEIRA:
-			var u := 1.0 if fase == Fase.INTEIRA else smoothstep(0.0, 1.0, _p)
-			_corpo.visible = true
+			_derretida(0.0 if fase == Fase.INTEIRA else 1.0 - smoothstep(0.0, 1.0, _p))
 			_corpo.position = Vector3(0.5, 0, 0.5)
-			_corpo.scale = Vector3(lerpf(0.3, 1.0, u), maxf(u, 0.02), lerpf(0.3, 1.0, u))
+
+func _derretida(p: float) -> void:
+	var passo := roundi(p * GeloDaColuna.PASSOS)
+	if passo != _passo:
+		_passo = passo
+		_corpo.mesh = GeloDaColuna.desenho(_teto(), passo)
+
+func _teto() -> float:
+	return masmorra.miolo(sala).size.y if masmorra != null else 9.0
 
 # Os blocos de gelo que despencam em cima do alvo.
 func _pendurar() -> void:
-	var teto := masmorra.miolo(sala).size.y if masmorra != null else 9.0
+	var teto := _teto()
 	for k in 6:
 		var no := MeshInstance3D.new()
 		var m := Molde.new()
 		var t := 0.7 + 0.35 * (k % 3)
 		m.caixa(Vector3.ZERO, Vector3(t, t * 0.8, t * 1.1), Color(["#b9ebf8", "#8fd2ea", "#c9f2fc"][k % 3]), Basis(Vector3(1, 1, 0).normalized(), 0.5))
-		_lasca(m, Vector3(0, -t * 0.3, 0), -t * 1.5, t * 0.5, Vector3.ZERO)
+		GeloDaColuna.lasca(m, Vector3(0, -t * 0.3, 0), -t * 1.5, t * 0.5, Vector3.ZERO)
 		no.mesh = m.malha()
 		no.top_level = true
 		var fora := Vector2.from_angle(k * 2.4) * (0.35 + 0.42 * k)

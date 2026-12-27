@@ -442,6 +442,8 @@ O chefe da geleira. Golpe nenhum passa da escama: quem abre o peito (`ponto`, de
     PoseDeDragao.quadro(jeito, fase, p, t, ritmo) -> Dictionary   # só diz a pose, sem guardar nada
     CorpoDeDragao: montar(em); passar(ataque, jeito, anda, olha, dt); vestir(inclina, treme); saltar(jeito, fase, p, t); pisou: int; boca() -> Vector3   # põe a pose no esqueleto, com o passo, o atraso e o fogo na garganta
     ColunaDeGelo: letra `G` do desenho, a quina de menor x e z de 2 × 2 células; fase; derreter(quem); static de_pe(mundo) -> Array   # volta sozinha em `SUMIDA_S`, nunca em cima de alguém
+    SoproDeFogo.passar(aceso, boca, pe, rumo, vai, dt, coluna, direto, raio)   # o jato que se vê: uma malha só, movida pelo shader
+    GeloDaColuna: static desenho(teto, passo) -> ArrayMesh   # da inteira (0) à derretida (PASSOS), guardado; lasca(molde, pe, alto, raio, tomba)
 De pé ela tapa o corpo, o golpe, a flecha e a câmera (`Mundo.firme`). `Ataque.derrubar(com)` põe um bicho direto no descanso de um golpe; `PontoFraco.abrir()` abre o ponto por outro motivo que não o fim do golpe; `Animal._junta(parte)` e `_pivo(parte)` dizem onde ele se prende; `MarcaNoChao.andar(de, longe)` leva a marca com quem voa.
 
 ## Golpe (`jogador/golpe.gd`, RefCounted), em `Jogador.golpe`

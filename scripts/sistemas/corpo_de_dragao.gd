@@ -285,6 +285,10 @@ func _acender() -> void:
 	corpo.pintar(&"fogo", lerpf(-0.2, 1.1, _agora["fogo"].x))
 	corpo.pintar(&"brasa", _agora["fogo"].y)
 
-# De onde sai o fogo, no mundo.
+# Quanto o peito está aceso, de 0 a 1.
+func aceso() -> float:
+	return clampf(_agora["fogo"].y, 0.0, 1.0) * smoothstep(0.05, 0.3, _agora["fogo"].x)
+
+# De onde sai o fogo, no mundo: do fundo da garganta.
 func boca() -> Vector3:
-	return corpo.pele.global_transform * (corpo.agora("mandibula") * Vector3(0, 0.04, 1.25))
+	return corpo.pele.global_transform * (corpo.agora("cabeca") * Vector3(0, -0.2, 0.75))

@@ -294,7 +294,7 @@ func _animar(dt: float) -> void:
 		_chao.andar(_embaixo(), ataque.golpe["longe"])
 	_chao.visible = _chao.visible and golpe_atual != "soterrado"
 	var cospe := golpe_atual in ["sopro", "cospe"] and ataque.fase == Ataque.Fase.BATE
-	_fogo.passar(cospe, _corpo.boca(), _embaixo(), ataque.rumo, alcance_do_fogo() if cospe else 0.0, dt, golpe_atual == "cospe")
+	_fogo.passar(cospe, _corpo.boca(), _embaixo(), ataque.rumo, alcance_do_fogo() if cospe else 0.0, dt, _parou_em < INF and golpe_atual == "sopro", golpe_atual == "cospe", float(ataque.golpe.get("raio", 2.0)))
 
 # A velocidade de verdade, no chão, medida entre dois passos da física.
 func corpo_anda() -> Vector3:

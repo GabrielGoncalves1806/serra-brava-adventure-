@@ -5,6 +5,7 @@ class_name PontoDeEscama
 
 var _metades: Array[Node3D] = []
 var _brasa := MeshInstance3D.new()
+var _luz_de_dentro := StandardMaterial3D.new()  # a brasa da garganta, vista pela placa
 
 func montar(pai: Node3D, pivo: Vector3) -> void:
 	super(pai, pivo)
@@ -22,6 +23,8 @@ func montar(pai: Node3D, pivo: Vector3) -> void:
 	_brasa.mesh.surface_set_material(0, Malha.material_aceso())
 	_brasa.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_brasa)
+	_luz_de_dentro.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_luz_de_dentro.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	for lado: float in [-1.0, 1.0]:
 		var dobra := Node3D.new()
 		dobra.position = Vector3(lado * r * 1.05, 0, r * 0.08)
@@ -65,5 +68,9 @@ func _vestir() -> void:
 		var lado := -1.0 if k == 0 else 1.0
 		_metades[k].rotation.y = lado * maxf(_p, fresta) * 1.9
 		_metades[k].position.x = lado * dados()["raio"] * (1.05 + 0.25 * _p)
+	var acesa: float = _dono._corpo.aceso() if is_instance_valid(_dono) and _dono is Dragao else 0.0
+	_luz_de_dentro.albedo_color = Color(1.0, 0.66, 0.26, 0.72 * acesa)
+	for dobra in _metades:
+		(dobra.get_child(0) as MeshInstance3D).material_overlay = _luz_de_dentro if acesa > 0.02 else null
 	_globo.visible = false
 	_brasa.visible = _p > 0.01 or _pisca > 0

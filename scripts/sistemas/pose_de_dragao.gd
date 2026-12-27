@@ -43,8 +43,9 @@ static func _sopro(fase: int, p: float, t: float) -> Dictionary:
 			"folego": Vector3(0.3 * smoothstep(0.0, 0.85, p), 0, 0), "fogo": Vector3(smoothstep(0.2, 0.98, p), minf(1.0, p * 2.2), 0), "olho": Vector3(0.35 * fim, 0, 0)}
 	if fase == Ataque.Fase.BATE:
 		var solta := 1.0 - 0.25 * smoothstep(0.5, 1.0, p)
-		return {"corpo": Vector3(0.13 * solta, 0, 0), "sobe": Vector3(0, -0.16, 0.22 * solta), "pescoco_1": Vector3(0.78 * solta, 0, _treme(t, 0.025)), "pescoco_2": Vector3(0.52 * solta + _treme(t, 0.02), 0, 0), "cabeca": Vector3(-0.92 * solta, _treme(t + 1.0, 0.02), 0),
-			"mandibula": Vector3(0.72, 0, 0), "asas": Vector3(0.42, 0.2, 0), "rabo_1": Vector3(0.34, 0, 0), "rabo_2": Vector3(0.12, 0, 0), "folego": Vector3(0.3 - 0.42 * p, 0, 0), "fogo": Vector3(1.0, 1.35, 0), "olho": Vector3(0.45, 0, 0)}
+		var varre := smoothstep(0.0, 0.8, p)
+		return {"corpo": Vector3(0.13 * solta, 0, 0), "sobe": Vector3(0, -0.16, 0.22 * solta), "pescoco_1": Vector3(0.78 * solta, 0, _treme(t, 0.025)), "pescoco_2": Vector3(0.52 * solta + _treme(t, 0.02), 0, 0), "cabeca": Vector3(lerpf(-0.62, -0.98, varre) * solta, _treme(t + 1.0, 0.02), 0),
+			"mandibula": Vector3(0.78, 0, 0), "asas": Vector3(0.42, 0.2, 0), "rabo_1": Vector3(0.34, 0, 0), "rabo_2": Vector3(0.12, 0, 0), "folego": Vector3(0.3 - 0.42 * p, 0, 0), "fogo": Vector3(1.0, 1.35, 0), "olho": Vector3(0.45, 0, 0)}
 	var arfa := sin(t * 7.0) * (1.0 - p)
 	return {"corpo": Vector3(0.06, 0, 0), "sobe": Vector3(0, -0.1 * (1.0 - p), 0), "pescoco_1": Vector3(0.5 * (1.0 - p) + 0.08 * arfa, 0, 0), "pescoco_2": Vector3(0.34 * (1.0 - p), 0, 0), "cabeca": Vector3(-0.35 * (1.0 - p) - 0.07 * arfa, 0, 0),
 		"mandibula": Vector3(0.36 * (1.0 - p) + 0.05, 0, 0), "folego": Vector3(-0.05 + 0.08 * arfa, 0, 0), "fogo": Vector3(1.0 - p, 0.7 * (1.0 - p), 0)}
