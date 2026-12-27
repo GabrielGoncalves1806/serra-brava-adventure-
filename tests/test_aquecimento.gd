@@ -58,6 +58,15 @@ func test_colhe_as_do_mundo() -> bool:
 	mundo.free()
 	return _deu(certo, "do mundo")
 
+# Duas tintas do mesmo jeito são um preparo só: a segunda não ocupa quadro.
+func test_sem_repetida() -> bool:
+	Aquecimento.colher()
+	var certo := []
+	for lista: Array in [Aquecimento._tintas, Aquecimento._em_monte]:
+		var jeitos := lista.map(func(t: Material) -> String: return Aquecimento.jeito(t))
+		certo.append(jeitos.all(func(j: String) -> bool: return j != "" and jeitos.count(j) == 1))
+	return _deu(certo, "repetida")
+
 # Shader novo em sistemas/ entra na lista, ou alguém diz aqui por que não.
 func test_shader_novo_nao_passa_batido() -> bool:
 	var tem := _tem()
