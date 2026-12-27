@@ -81,7 +81,7 @@ func test_cada_ramo_e_uma_aba() -> bool:
 			ruins.append(n["id"] + " em %d abas" % vistos.count(n["id"]))
 	var certo := [ruins.is_empty(), nomes == ["Principal", "Luta", "Exploração", "Ilhas", "Casa", "Terra", "Tecnologia", "Dungeons"], Caminhos.abre_com("casa")["id"] == "pedra", Caminhos.abre_com(Caminhos.TRONCO).is_empty()]
 	# quanto já foi não conta o que não acaba: senão a aba nunca fecharia a conta
-	certo.append(Caminhos.quantos("casa", []) == Vector2i(0, 5) and Caminhos.quantos("casa", ["mesa", "obra", "pedra"]) == Vector2i(1, 5))
+	certo.append(Caminhos.quantos("casa", []) == Vector2i(0, 6) and Caminhos.quantos("casa", ["mesa", "obra", "pedra"]) == Vector2i(1, 6))
 	return _certo(certo, [ruins, nomes])
 
 func test_nenhum_ramo_tranca_outro() -> bool:
