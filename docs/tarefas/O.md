@@ -117,3 +117,18 @@ Fazer:
 - A barra de pelo do casaco menor e menos branca.
 Pronto quando: os testes passam, e a foto da caverna e a da primeira tela da partida dele mostram a mão.
 Não fazer: mudar onde o item fica.
+
+## O10 A mira na árvore vira uma cinta no tronco
+A caixa de mira em volta da árvore inteira passa da tela: de perto, são só riscos pretos de cima a baixo.
+Teste: `tests/test_contorno.gd`
+Pode mexer: `scripts/jogador/contorno.gd`
+Fazer:
+- Coisa da natureza mais alta que a pessoa ganha uma caixa de um bloco de altura, na altura da mira, sem sair do tamanho dela.
+- Bloco, coisa baixa, construção, bicho e chefe continuam iguais.
+Pronto quando: o teste passa, e na foto de perto se vê uma cinta fechada no tronco.
+
+## O11 O recado de baixo com fundo
+O nome do lugar e os outros recados curtos são letra solta: em cima de areia, neve ou do boneco não se lê.
+Pode mexer: `scripts/ui/barra.gd`
+Fazer: a mesma placa escura das dicas, menor, atrás do texto. Some junto com ele.
+Na mão: no cânion e na neve, no PC e no celular.
