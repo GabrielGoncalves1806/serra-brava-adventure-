@@ -35,7 +35,7 @@ func _alerta(_r: float) -> void:
 
 # De frente pra pessoa: cabeça erguida, presa à mostra, a crina em pé, batendo o queixo.
 func _ameaca(r: float) -> void:
-	alvo.merge({"alto": 0.01, "inclina": -0.07 - 0.03 * r, "pesc": -0.24 - 0.06 * r, "cab": -0.20 + 0.04 * sin(_t * 2.0), "boca": 0.10 + 0.16 * maxf(0.0, sin(_t * (11.0 + 6.0 * r))), "torce": sin(_t * 1.9) * 0.10, "orelha": 0.55 + 0.4 * r,
+	alvo.merge({"alto": 0.01, "inclina": -0.07 - 0.03 * r, "pesc": -0.20 - 0.04 * r, "cab": -0.17 + 0.04 * sin(_t * 2.0), "boca": 0.10 + 0.16 * maxf(0.0, sin(_t * (11.0 + 6.0 * r))), "torce": sin(_t * 1.9) * 0.10, "orelha": 0.40 + 0.22 * r,
 		"rabo": 1.9, "teso": 1.0, "crista": 1.0, "abre": 0.03 + 0.02 * r, "fole": 1.8}, true)
 	treme = 0.006 + 0.014 * r
 	pressa = 8.0

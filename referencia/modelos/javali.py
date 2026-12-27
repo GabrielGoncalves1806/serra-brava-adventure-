@@ -53,9 +53,10 @@ for l, s in (("e", 1), ("d", -1)): orelha(s, "orelha_" + l, C_, P_, (.128, .765,
 for s in (1, -1):
     a, b, c, d = (ponto(s * x, y, z, "cabeca") for x, y, z in ((.165, .600, .500), (.150, .485, .515), (.176, .530, .560), (.215, .485, .440)))
     for q in ((a, c, d), (c, b, d), (b, a, d)): face(C_, *(q if s < 0 else q[::-1]))
-# ---------- a crina: do cangote ao meio do lombo, e levanta quando ele se arrepia
+# ---------- a crina: do cangote ao meio do lombo, e levanta quando ele se arrepia. Os dois da frente vão com o pescoço, senão boiam em cima da nuca quando ela sobe
+meio = mix("peito", "pescoco", .5); vai = {.245: ("crista", "crista", meio, .085), .330: (meio, {"crista": .5, "peito": .25, "pescoco": .25}, mix("pescoco", "nuca", .5), .062)}  # z: peso da base, da ponta e da frente, e quanto a frente afunda
 for z, y, t, h in ((-.17, .822, .060, .090), (-.06, .886, .068, .105), (.045, .934, .076, .120), (.150, .957, .080, .125), (.245, .943, .078, .118), (.330, .902, .070, .100)):
-    a = ponto(-t * .8, y - .045, z + .02, "crista"); b = ponto(t * .8, y - .045, z + .02, "crista"); c = ponto(0, y - .03, z + t * 1.0, "crista"); d = ponto(0, y + h * .62, z - t * 1.25, "crista")
+    ba, po, fr, fundo = vai.get(z, ("crista", "crista", "crista", .03)); a = ponto(-t * .8, y - .045, z + .02, ba); b = ponto(t * .8, y - .045, z + .02, ba); c = ponto(0, y - fundo, z + t * 1.0, fr); d = ponto(0, y + h * .62, z - t * 1.25, po)
     face(C_, a, c, d); face(C_, c, b, d); face(C_, b, a, d)
 # ---------- rabo: um cordão com um tufo na ponta
 r = [O["rabo_%d" % k][1] for k in (1, 2, 3, 4)]
