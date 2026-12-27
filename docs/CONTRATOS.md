@@ -906,6 +906,11 @@ Colocar peça é o pedido `peca`, com a vaga pronta. Segurar o botão põe uma s
     func configurar(id: StringName, n: int, atraso_coleta: float) -> void
 A mão pega num raio de 1,5 m; com o ímã de cobre vestido, `RAIO_DO_IMA`, só o que está à vista e a pessoa não largou de propósito (`largado`). Item largado pelo jogador: atraso 2 s. Item em esteira não é puxado. Drops são salvos.
 
+## NoChao (`itens/no_chao.gd`, Node3D): o desenho do item solto; `tests/test_no_chao.gd` segura
+    func _init(malha: ArrayMesh); func passar(dt: float, caindo: bool) -> void; func bater(queda: float) -> void   # quica
+    func prender(lugar: Transform3D, dentro: Transform3D) -> void   # parado e no tamanho de verdade: a flecha fincada
+Tamanho e jeito saem da caixa do modelo: item novo não pede nada. O que usa `Malha.material_polido()` reluz sozinho, se tem luz.
+
 ## Caido (`sistemas/caido.gd`, Node3D) e Caidos (`sistemas/caidos.gd`, em `Jogo.caidos`)
 O corpo de quem desmaiou, com metade de cada pilha dentro. Um por desmaio, sem prazo pra sumir.
     Caidos: lista: Array[Caido]; deixar(quem: Pessoa, tem: Array, casaco: bool, veste := {}) -> Caido   # tem = [{id, n}]; veste = Inventario.veste(); vazio não deixa corpo (null)

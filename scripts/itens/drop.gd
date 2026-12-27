@@ -6,7 +6,6 @@ const VELOCIDADE_IMA := 7.0
 const RAIO_DO_IMA := 8.0   # com o ímã de cobre vestido
 const ESTRAGA := {&"carne": 300.0}  # segundos no chão até sumir; o resto fica pra sempre
 const TONA := Mundo.NIVEL_AGUA + 0.5  # onde não dá pé fica aqui, à mão de quem nada e de quem está no barco
-const TAMANHO := 0.42  # a maior medida do modelo no chão
 const ALCANCA := 2.4     # fincada na parede, a mão vai um pouco mais longe que o ímã
 const SOLTA_S := 25.0    # fincada fora do alcance da mão, fica isto e cai
 
@@ -16,7 +15,7 @@ var atraso := 0.0
 var largado := false      # a pessoa jogou fora: o ímã não traz de volta
 var _queda := 0.0
 var _idade := 0.0
-var _visual := Node3D.new()
+var _visual: NoChao
 var fincado := false      # flecha: fica no lugar e do jeito em que bateu
 var _em := Vector3i.ZERO  # no que ela está presa
 var _solta_em := SOLTA_S
@@ -27,13 +26,7 @@ func configurar(novo_id: StringName, quantos: int, atraso_coleta: float) -> void
 	n = quantos
 	atraso = atraso_coleta
 	largado = largado or atraso >= Interacao.ATRASO_LARGADO
-	var m := MeshInstance3D.new()
-	m.mesh = Modelos.item(id)
-	var caixa := m.mesh.get_aabb()
-	m.scale = Vector3.ONE * TAMANHO / caixa.get_longest_axis_size()
-	m.position = -caixa.get_center() * m.scale  # gira em volta do meio
-	_visual.add_child(m)
-	_visual.rotation.y = randf() * TAU
+	_visual = NoChao.new(Modelos.item(id))
 	add_child(_visual)
 
 func realcar(qual: String) -> void:
@@ -45,9 +38,7 @@ func realcar(qual: String) -> void:
 func fincar(dir: Vector3, em: Vector3i) -> void:
 	fincado = true
 	_em = em
-	_visual.transform = Transform3D(Flecha.virada(dir), dir * Flecha.CRAVA)
-	var m: MeshInstance3D = _visual.get_child(0)
-	m.transform = Transform3D(Basis(), Vector3.DOWN * Flecha.TAMANHO)
+	_visual.prender(Transform3D(Flecha.virada(dir), dir * Flecha.CRAVA), Transform3D(Basis(), Vector3.DOWN * Flecha.TAMANHO))
 
 # Volta a ser um item como os outros, e cai.
 func soltar() -> void:
@@ -57,7 +48,6 @@ func soltar() -> void:
 	var dir := _visual.basis.y
 	position -= dir * 0.3  # sai de dentro do bloco
 	_visual.free()
-	_visual = Node3D.new()
 	configurar(id, n, atraso)
 
 func _presa(dt: float) -> bool:
@@ -72,13 +62,11 @@ func _presa(dt: float) -> bool:
 			return true
 	return false
 
-# Flutua e gira devagar, pra chamar o olho.
 func _process(dt: float) -> void:
 	Jogo.mundo.sombrear(self, position)
 	if fincado:
 		return
-	_visual.rotation.y += dt * 1.1
-	_visual.position.y = 0.32 + 0.05 * sin(Jogo.tempo * 2.4 + position.x * 3.0)
+	_visual.passar(dt, _queda > 1.5)
 
 func _physics_process(dt: float) -> void:
 	atraso = maxf(0, atraso - dt)
@@ -150,6 +138,7 @@ func _cair(dt: float) -> void:
 		y = floorf(y * 2.0) / 2.0 + 0.5
 		if Jogo.mundo.cheio(Vector3(position.x, y, position.z)):
 			y = floorf(y) + 1.0
+		_visual.bater(_queda)
 		_queda = 0.0
 	if y < TONA and Jogo.mundo.mar_aberto(position):
 		y = minf(maxf(position.y, y) + 2.0 * dt, TONA)
