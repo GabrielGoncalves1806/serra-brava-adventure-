@@ -69,3 +69,17 @@ Fazer:
 - No Diário, todos, em sombra até ganhar. Uma quest na aba da casa, e uma dica com um na mão.
 Pronto quando: o teste passa, e um robô pendura e pega de volta nos quatro jeitos.
 Não fazer: troféu que dá bônus, receita de troféu, troféu de bicho comum.
+
+## X6 Bumerangue: vai, bate e volta
+Pedido do dono, em 27/12/2026: arma de médio alcance, entre a espada e o arco, que também busca coisa longe.
+Ler: CONTRATOS §Bumerangue, §Flechas, §Régua do dano, §Mira.
+Teste: `tests/test_bumerangue.gd`
+Pode mexer: `scripts/jogador/bumerangue.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/boneco.gd`, `scripts/jogador/mao_de_perto.gd`, `scripts/itens/ficha.gd`, `scripts/sistemas/sons.gd`, `referencia/sons/gerar.py`, `scripts/ui/toque.gd`, `scripts/ui/toque_direto.gd`, `scripts/ui/dicas.gd`, `data/itens.json`, `data/receitas.json`, `data/objetivos.json`, `assets/`, `referencia/modelos/`, `tests/test_caminhos.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Feito na mão com 4 madeiras, 2 gosmas e 1 cipó.
+- Um aperto joga; vai até 13 m, gira, faz a curva e volta pra mão de quem jogou, mesmo que ele ande. Segurando, sai de novo quando chega. No ar, a mão fica vazia.
+- Cada bicho apanha uma vez por jogada, e o bando inteiro no caminho apanha. Bateu num bicho, ele não vai muito mais longe. Bloco para a ida.
+- Traz item solto, flecha fincada, fruta e cogumelo; quebra pote; e dispara na dungeon o que flecha dispara.
+- Contra um bicho só, mais devagar que a espada de cobre; e o arco segue sendo quem acerta de mais longe.
+Pronto quando: o teste passa, a luta medida fica entre a espada e o arco, e um robô joga e traz nos quatro jeitos.
+Não fazer: gasto, bumerangue melhor, dois no ar.
