@@ -15,3 +15,16 @@ Fazer:
 - O mapa mostra o rasgo, mais escuro onde é mais fundo.
 Pronto quando: o teste passa; em centenas de ilhas ela não encosta em nada de ninguém e dá pra subir; a ilha de casa da partida dele tem o mesmo hash antes e depois.
 Não fazer: escada de corda, salas, bicho, quest, som.
+
+## T2 A escada de corda
+Ler: CONTRATOS §Construcao, §CorpoVoxel, §ObjetoMundo e Estrutura.
+Teste: `tests/test_escada_de_corda.gd`, `tests/test_receitas_que_aparecem.gd`, `tests/test_som_de_tudo.gd`
+Pode mexer: `scripts/sistemas/sons.gd`, `scripts/sistemas/escada_de_corda.gd`, `scripts/sistemas/escada_de_corda.gd.uid`, `scripts/jogador/pose_de_escada.gd`, `scripts/jogador/pose_de_escada.gd.uid`, `tests/test_escada_de_corda.gd.uid`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/construcao.gd`, `scripts/mundo/modelos.gd`, `scripts/mundo/lascas.gd`, `scripts/jogador/corpo_voxel.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/boneco.gd`, `data/itens.json`, `data/receitas.json`, `assets/icones/escada_corda.png`, `assets/icones/escada_corda.png.import`, `docs/CONTRATOS.md`
+Fazer:
+- Mira no chão da beirada ou no alto de uma parede, e ela se prende ali e desenrola até o chão, até 40 m. Cavou embaixo, desce mais; puseram um bloco no caminho, para nele. Some a pedra que segura, ela cai.
+- Andar pra parede sobe, andar pra longe dela desce, parado fica, de lado sai, e pular também sobe. É só isso: vale igual no teclado, no controle, no botão da tela e no toque direto. No alto, põe o pé na beirada sozinho.
+- Quem passa pelo pé dela não é agarrado, e bicho não sobe.
+- Na mão, 8 cipós e 3 madeiras. "Recolher a escada" devolve ela inteira.
+- O boneco sobe de degrau em degrau, com a mão e o pé no pau.
+Pronto quando: o teste passa, e o robô sobe a ravina inteira com a tecla de andar.
+Não fazer: escada que se põe de baixo pra cima, bicho subindo, quest.
