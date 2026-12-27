@@ -166,3 +166,16 @@ Fazer:
 - Dois potes, no chão ou na parede: o de vagalumes alumia fraco e não gasta. A quest "Luz de vagalume", na aba Casa.
 Pronto quando: os testes passam, e na partida antiga eles aparecem em volta da casa.
 Não fazer: pôr na conta dos bichos da Fauna, ou no save.
+
+## H15 O slime rei
+O primeiro mini chefe solto no mundo: um slime roxo enorme, de coroa, num canto do campo da ilha de casa, também em partida antiga.
+Ler: CONTRATOS §Slime, §Ogro, Covil e BarraDeLuta, §Ataque, §Régua do dano, §Caminhos e Progressao.
+Teste: `tests/test_slime_rei.gd`, `tests/test_redutos.gd`, `tests/test_slime.gd`, `tests/test_dano.gd`, `tests/test_arvore_na_tela.gd`
+Pode mexer: `assets/icones/trampolim.png`, `assets/icones/trampolim.png.import`, `assets/icones/ui_slime_rei.png`, `assets/icones/ui_slime_rei.png.import`, `assets/modelos/slime_rei.glb`, `assets/modelos/slime_rei.glb.import`, `assets/modelos/trampolim.glb`, `assets/modelos/trampolim.glb.import`, `assets/sons/slime_rei_1.wav`, `assets/sons/slime_rei_1.wav.import`, `assets/sons/slime_rei_2.wav`, `assets/sons/slime_rei_2.wav.import`, `assets/sons/slime_rei_ronca_1.wav`, `assets/sons/slime_rei_ronca_1.wav.import`, `assets/sons/slime_rei_aperta_1.wav`, `assets/sons/slime_rei_aperta_1.wav.import`, `assets/sons/slime_rei_urra_1.wav`, `assets/sons/slime_rei_urra_1.wav.import`, `assets/sons/slime_rei_cai_1.wav`, `assets/sons/slime_rei_cai_1.wav.import`, `assets/sons/trampolim_1.wav`, `assets/sons/trampolim_1.wav.import`, `data/constantes.json`, `data/itens.json`, `data/objetivos.json`, `docs/CONTRATOS.md`, `referencia/modelos/bichinhos.py`, `referencia/modelos/slime.py`, `referencia/sons/gerar.py`, `scripts/mundo/lascas.gd`, `scripts/nucleo/Jogo.gd`, `scripts/nucleo/principal.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/corpo_de_slime.gd`, `scripts/sistemas/corpo_do_slime_rei.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/mola.gd`, `scripts/sistemas/queda_do_slime_rei.gd`, `scripts/sistemas/redutos.gd`, `scripts/sistemas/slime.gd`, `scripts/sistemas/slime_rei.gd`, `scripts/sistemas/sons.gd`, `scripts/sistemas/visitas.gd`, `scripts/ui/dicas.gd`, `tools/icones_da_arvore.gd`
+Fazer:
+- A luta ensina uma coisa só: sair do círculo em que ele vai cair, e bater enquanto ele está esparramado. Escudo não segura o pulão; quem fica é jogado pra fora, nunca engolido.
+- Ele encolhe conforme perde vida, e a cada quinto dela solta dois filhotes, no máximo quatro vivos. Longe de casa desiste e sara.
+- Só ele dá o trampolim de gosma: sempre na primeira vitória, e às vezes depois. Posto no chão, joga quem pisa quatro blocos pra cima.
+- `Redutos`: onde mora cada mini chefe, na ilha de casa, longe de obra, caverna, ruína, dungeon e do ogro; vencido, volta dias depois. Nenhum bloco muda.
+Pronto quando: os testes passam, e na partida antiga ele tem um lugar.
+Não fazer: mexer no Covil ou no ogro.
