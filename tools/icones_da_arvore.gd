@@ -21,8 +21,22 @@ func _ready() -> void:
 	await _gravar("ui_mina", Modelos.malha("torre_da_mina"), DE_LADO)
 	await _gravar("ui_rei", Modelos.partes("rei_da_mina")["cabeca"]["malha"], Vector3(0.55, 0.22, 1.0))
 	await _gravar("ui_porta", Ferragem.porta(Planta.Liga.MESTRA), Vector3(0.25, 0.1, 1.0))
+	await _gravar("ui_arvore", Copa.arvore(true), DE_LADO)
+	await _gravar("ui_rainha", _pele("aranha_rainha"), Vector3(0.55, 0.42, 1.0))
+	await _gravar("ui_fechos", Ferragem.de_fechos(3), Vector3(0.25, 0.1, 1.0))
 	print("Ícones da árvore gravados")
 	get_tree().quit()
+
+# Um bicho de pele inteira, parado, com o material dos outros.
+func _pele(nome: String) -> ArrayMesh:
+	var pai := Node3D.new()
+	var tudo := Esqueleto.new(nome, pai).pele.mesh.surface_get_arrays(0)
+	tudo[Mesh.ARRAY_CUSTOM0] = null
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, tudo)
+	m.surface_set_material(0, Malha.material())
+	pai.free()
+	return m
 
 # Um tronco de cone de `lados` faces.
 func _cone(m: Malha, onde: Vector3, baixo: float, cima: float, alto: float, cor: Color, lados := 9, topo := true) -> void:

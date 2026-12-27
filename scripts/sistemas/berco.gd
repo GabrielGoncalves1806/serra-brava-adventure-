@@ -131,9 +131,11 @@ static func nota(obras: Array[Vector2]) -> Callable:
 				vale -= 25.0
 		return vale
 
-# O texto de uma quest com {mina} trocado pelo lado em que ela está.
+# O texto de uma quest com {mina}, ou o id de qualquer outra que nasce sozinha, trocado pelo lado em que ela está.
 static func dizer(texto: String) -> String:
-	for id: String in QUAIS:
+	for id: String in Dados.masmorras():
+		if not texto.contains("{%s}" % id):
+			continue
 		var lado := pra_que_lado(id)
 		texto = texto.replace("{%s}" % id, lado if lado != "" else "horizonte")
 	return texto

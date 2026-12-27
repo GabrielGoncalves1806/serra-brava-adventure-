@@ -7,6 +7,7 @@ class_name Raizame
 const BASE := Gomo.BASE
 const PASSO := 2
 const RAIO_PLANO := 8       # m em volta do tronco em que o chão de cima é quase plano
+const LIVRE_EM_CIMA := 13   # e em que não pode ter nada construído: a casca, a porta e uns passos na frente dela
 const ENTRE := [5.0, 0.12]  # m entre um ponto e outro, e quanto isso aumenta a cada m que ele é pior que o melhor: quem não cresce aqui também não cresce um passo pro lado
 const LUGARES := 150        # miolos que se tenta fazer crescer, do melhor pro pior
 const POR_PONTO := 3        # deles no mesmo ponto: virado pra outro lado, mais fundo, com o ninho mais baixo
@@ -161,7 +162,16 @@ func _plano(x: int, z: int) -> int:
 				var y := _lote.chao(x + dx, z + dz)
 				if y == 0 or absi(y - meio) > 1:
 					return 0
-	return meio
+	return meio if _nada_em_cima(x, z) else 0
+
+# Ruína, muro, mastro: o tronco e a frente da porta não podem cair em cima do que está em pé ali. Árvore e pedra do mapa saem sozinhas.
+func _nada_em_cima(x: int, z: int) -> bool:
+	for dx in range(-LIVRE_EM_CIMA, LIVRE_EM_CIMA + 1):
+		for dz in range(-LIVRE_EM_CIMA, LIVRE_EM_CIMA + 1):
+			var i := x + dx - _lote.janela.position.x + (z + dz - _lote.janela.position.y) * _largo
+			if dx * dx + dz * dz <= LIVRE_EM_CIMA * LIVRE_EM_CIMA and i >= 0 and i < _livre.size() and _livre[i] >> _lote.chao(x + dx, z + dz) != 0:
+				return false
+	return true
 
 # Do chão do salão até a rua, em volta do tronco, é tudo rocha.
 func _poco_inteiro(eixo: Vector3i, chao: int) -> bool:

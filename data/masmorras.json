@@ -53,8 +53,8 @@
   },
   "arvore_oca": {
     "nome": "Árvore oca",
-    "fora_do_jogo": true,
     "tema": "mata",
+    "nasce": {"ilha": "grande", "alvo": "terreiro da mata", "raio": 150, "bioma": "mata", "degraus": [0, 44], "basta": -90},
     "cresce": {
       "centro": "salão das raízes", "entrada": "tronco oco", "chefe": "ninho", "cofre": "cofre", "cofres": 2, "tapa": "teia",
       "galhos": [

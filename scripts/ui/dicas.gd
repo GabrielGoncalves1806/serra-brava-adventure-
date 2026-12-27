@@ -53,6 +53,7 @@ const CAVERNA := "Minério só tem em caverna. Procure um arco de pedra e leve u
 const FORNALHA := "Abra a fornalha: minério em Fundir, madeira ou carvão no Fogo. Ela trabalha sozinha"
 const FUMACA := "Tem fumaça subindo na serra, pro %s. Alguma coisa enorme mora lá"
 const MINA := "Tem uma torre de madeira pro %s. Embaixo dela tem uma mina"
+const ARVORE := "Tem uma árvore enorme pro %s, oca por dentro. Dá pra descer nela"
 const MAR := "Tem terra do outro lado do mar. Dá pra fazer um barco"
 const CAMA := "Com 3 peles dá pra fazer uma cama. Dormir pula a noite"
 const PRAIA := 102.0  # m do meio da ilha de casa
@@ -68,6 +69,7 @@ var _me_encaram := false
 var _aparar_por := APAROU_BASTA
 var _fumaca_por := 25.0  # s que ainda fala da fumaça
 var _mina_por := 25.0
+var _arvore_por := 25.0
 var _mar_por := 20.0     # e do outro lado do mar
 var _cama_por := 20.0    # e da cama
 
@@ -131,6 +133,8 @@ func _qual() -> String:
 		return FUMACA % Jogo.covil.pra_que_lado(jogador.corpo.position)
 	if _falta_achar_a_mina():
 		return MINA % Berco.pra_que_lado("mina")
+	if _falta_achar_a_arvore():
+		return ARVORE % Berco.pra_que_lado("arvore_oca")
 	for p: Array in PASSOS:
 		if Jogo.progressao.feito("dica:" + p[0]):
 			continue
@@ -254,6 +258,19 @@ func _falta_achar_a_mina() -> bool:
 	if Jogo.masmorras.lista.any(func(m: Masmorra) -> bool: return m.planta.id == "mina" and not m.estado.vistas.is_empty()):
 		return false
 	_mina_por -= OLHA_A_CADA
+	return true
+
+# Na Terra Grande, com arma, até pisar dentro dela.
+func _falta_achar_a_arvore() -> bool:
+	if _arvore_por <= 0 or Berco.pra_que_lado("arvore_oca") == "" or not (Acoes.so_luta(jogador.mao()) or jogador.mao() == &"lanca" or Arco.e_arco(jogador.mao())) \
+			or Jogo.arquipelago == null or not Jogo.arquipelago.prontas.has("grande"):
+		return false
+	var ilha: Dictionary = Jogo.arquipelago.prontas["grande"].info
+	if not Rect2i(ilha["origem"], Vector2i.ONE * int(ilha["lado"])).has_point(Vector2i(int(jogador.corpo.position.x), int(jogador.corpo.position.z))) or Jogo.mundo.fundo(jogador.corpo.position + Vector3.UP) >= DENTRO:
+		return false
+	if Jogo.masmorras.lista.any(func(m: Masmorra) -> bool: return m.planta.id == "arvore_oca" and not m.estado.vistas.is_empty()):
+		return false
+	_arvore_por -= OLHA_A_CADA
 	return true
 
 func _cumpriu(id: String) -> bool:
