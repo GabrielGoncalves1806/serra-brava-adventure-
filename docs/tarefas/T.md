@@ -65,3 +65,13 @@ Fazer:
 - Na falta de lugar pras quatro salas, a busca prefere a ravina que tem o geodo e a parede que sopra, que são os que a quest pede.
 Pronto quando: o teste passa, a trilha continua livre, e na Leve o verde inteiro fica abaixo de 30 mil triângulos.
 Não fazer: água de verdade, planta que se colhe.
+
+## T6 O slime rei longe da ravina
+Os dois procuram o mesmo chão liso do campo: em mundo novo, uma ilha em vinte punha o slime rei na beira dela.
+Ler: CONTRATOS §Ravina e Ravinas.
+Teste: `tests/test_reduto_e_ravina.gd`
+Pode mexer: `scripts/sistemas/redutos.gd`
+Fazer:
+- Quem escolhe o canto de um mini chefe pula o que fica perto de uma ravina, como já pula boca de caverna, ruína, dungeon e o covil.
+Pronto quando: o teste passa. Partida antiga não tem ravina na ilha de casa, e nela o canto dele não muda.
+Não fazer: mudar o lugar da ravina.
