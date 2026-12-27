@@ -41,3 +41,11 @@ vara("grama", (.055, .07, -.05), (.055, .125, -.05), .006, 4); grava("pote_borbo
 pote()
 for x, y, z, r in ((-.06, .15, .04, .020), (.07, .22, .02, .024), (-.02, .29, -.05, .018), (.03, .12, -.07, .016), (-.08, .25, -.04, .014)): torno("luz", [(y - r, r * .4), (y - r * .4, r), (y + r * .4, r), (y + r, r * .4)], 6, x, z)
 grava("pote_vagalume")
+
+# O trampolim de gosma, do slime rei: um aro de madeira amarrado, e a gosma estufada dentro
+MAT.update(gosma=("#8d63dc", .35, 0), gosma_clara=("#b995f2", .35, 0), gosma_luz=("#efe2ff", .3, 0))
+torno("tampa", [(.0, .44), (.03, .475), (.15, .475), (.18, .44)], 12); torno("tampa_clara", [(.18, .44), (.181, .38)], 12, fecha=False)
+torno("gosma", [(.10, .39), (.20, .395), (.26, .34)], 12, fecha=False); torno("gosma_clara", [(.26, .34), (.31, .23), (.335, .10)], 12); face("gosma_luz", (-.20, .300, .10), (-.12, .322, .15), (-.05, .334, .11), (-.12, .328, .06), dois=True)
+for k in range(4):
+    a = tau * (k + .5) / 4; c, s = cos(a), sin(a); vara("corda", (c * .487, .01, s * .487), (c * .487, .175, s * .487), .022, 4); vara("corda", (c * .487, .185, s * .487), (c * .40, .19, s * .40), .022, 4)
+grava("trampolim")

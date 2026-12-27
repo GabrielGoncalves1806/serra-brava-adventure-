@@ -6,9 +6,9 @@ class_name Bichinhos
 enum { BORBOLETA, VAGALUME }
 const ITEM: Array[StringName] = [&"borboleta", &"vagalume"]
 const NOME := ["borboleta", "vagalume"]
-const QUANTOS := [7, 16]
-const NASCE := [5.0, 20.0]      # m de quem joga
-const SOME_A := 27.0
+const QUANTOS := [7, 24]
+const NASCE := [4.0, 17.0]      # m de quem joga
+const SOME_A := 24.0
 const BIOMAS := [[Terreno.Bioma.CAMPO, Terreno.Bioma.MATA], [Terreno.Bioma.CAMPO, Terreno.Bioma.MATA, Terreno.Bioma.PANTANO]]
 const HORA := [Vector2(0.03, 0.60), Vector2(0.62, 0.97)]   # do dia, de Relogio.fracao(): em que cada uma aparece
 const ALTURA := [Vector2(0.5, 1.7), Vector2(0.4, 2.0)]     # m do chão
@@ -235,7 +235,7 @@ func pegar(quem: Jogador) -> void:
 # A asa é branca, e cada uma traz a sua cor; a beirada e o corpo são escuros em todas.
 static func _asas() -> ArrayMesh:
 	var m := Malha.new()
-	const T := 0.17
+	const T := 0.145
 	for s: float in [1.0, -1.0]:
 		for par: Array in [[[[.04, .10], [.42, .62], [.92, .66], [1.0, .34], [.62, .02], [.04, -.02]], [[.12, .12], [.44, .50], [.82, .54], [.86, .34], [.56, .10]]], [[[.04, .02], [.60, -.04], [.80, -.34], [.58, -.72], [.30, -.62], [.04, -.18]], [[.12, -.04], [.54, -.10], [.68, -.34], [.52, -.60], [.30, -.50]]]]:
 			for k in 2:

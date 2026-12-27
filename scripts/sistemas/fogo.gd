@@ -62,6 +62,8 @@ static func de_parede(tipo: String) -> Fogo:
 		f._acender(Vector3(0, 0.35, 0), 1.2, 7.0)
 		f._luz.light_color = Color("#d8ff7a")
 		f._treme = 0.6
+		f._sumir_de_longe()  # sem sombra: a armação do pote riscaria o chão todo
+		return f
 	else:
 		f._acender(Vector3(0, 0.75, 0), 1.7, 9.5)
 	f.add_to_group("preso")

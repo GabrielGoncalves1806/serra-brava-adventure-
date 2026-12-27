@@ -15,8 +15,8 @@ def volta(y, r, n, cx=0, cz=0, giro=0, rz=None): return [(cx + r * cos(giro + ta
 def torno(m, perfil, n, cx=0, cz=0, giro=0, fecha=True):  # perfil = [(y, raio)...] de baixo pra cima
     aneis = [volta(y, r, n, cx, cz, giro) for y, r in perfil]
     for a, b in zip(aneis, aneis[1:]):
-        for k in range(n): face(m, a[k], b[k], b[(k + 1) % n], a[(k + 1) % n])
-    if fecha: face(m, *aneis[0]); face(m, *aneis[-1][::-1])
+        for k in range(n): face(m, a[k], a[(k + 1) % n], b[(k + 1) % n], b[k])
+    if fecha: face(m, *aneis[0][::-1]); face(m, *aneis[-1])
 def vara(m, a, b, r, n=4):  # um bastão de a até b
     d = [q - p for p, q in zip(a, b)]; t = math.hypot(*d); d = [q / t for q in d]; vez = lambda p, q: [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]]
     e = vez([0, 0, 1] if abs(d[1]) > .8 else [0, 1, 0], d); te = math.hypot(*e); e = [q / te for q in e]; g = vez(d, e)
