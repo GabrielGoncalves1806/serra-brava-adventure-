@@ -419,6 +419,7 @@ A pata no chão fica presa num ponto do mundo. A pose é feita todo quadro até 
     var pula: float                               # m do chão com os dois pés, dito pela pose a cada quadro
     "pega" + "alvo_d"/"alvo_e"                    # leva a mão a um ponto da cabeça (ou da junta em `pega_em`), e o cotovelo se acerta; pega.z = a esquerda segura a arma também, em `segura`
     func _arma(); func _na_arma(); func _enfeites()   # quem estende: a arma na mão direita, onde ela está, e orelha, cabelo, chapéu
+Preso na teia (`Animal.enrolado`), a pose é `_enrolado(raiva)`, em quem tem; sem ela, a de quem está à toa.
 Bicho de tamanho variado: `Animal.no_mundo()` leva do desenho dele pro mundo, com a escala do modelo.
     var casa: Vector3; var quintal: float                         # onde mora e até quantos metros passeia; INF = anda por aí
 Lobo mora: de dia, em matilha, onde `Fauna.terra_de_lobo(p)` (mata e serra); de noite, em todo lugar. Nasce a 26 m ou mais. Vivos ao mesmo tempo: até 10 bichos e 6 lobos (3 de dia).

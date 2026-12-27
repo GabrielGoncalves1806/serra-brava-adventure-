@@ -137,6 +137,14 @@ func _espia(_r: float) -> void:
 		"balanca": Vector3.ZERO, "rosto": Vector3(0.0, 1.15, -0.7)})
 	pressa = 11.0
 
+# Preso na teia, de braço colado no corpo, tentando se soltar.
+func _enrolado(_r: float) -> void:
+	var puxa := maxf(0.0, sin(_t * 2.6))
+	var v := sin(_t * 14.0)
+	_pose({"quadril": Vector3(v * 0.015 * (1.0 + puxa), -0.03, 0), "corpo": Vector3(0.14 + 0.10 * puxa, v * 0.16, v * (0.05 + 0.08 * puxa)), "cabeca": Vector3(-0.10 - 0.20 * puxa, -v * 0.25, v * 0.14), "orelha": Vector3(0, 0.6, -0.35), "braco_d": Vector3(-0.15, 0, 0.10), "braco_e": Vector3(-0.15, 0, -0.10),
+		"cotovelo": Vector3(-0.35, -0.45 - 0.3 * puxa, 0), "arma": Vector3(2.75, 0, 0), "rosto": Vector3(0.20 + 0.35 * puxa, 1.2, -0.8)})
+	pressa = 13.0
+
 # ---------- os golpes ----------
 
 # A faca: agacha, puxa pra trás e pula com ela na frente. Errou, fica de braço esticado olhando pra mão.

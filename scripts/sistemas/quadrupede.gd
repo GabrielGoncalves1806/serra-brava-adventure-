@@ -81,6 +81,14 @@ func _cai() -> void:
 	alvo.merge({"alto": lerpf(-0.10, -0.535, u * u), "tomba": 1.45 * _lado * smoothstep(0.15, 1.0, u), "pesc": 0.1, "cab": 0.2, "boca": 0.22, "olho": 0.1, "orelha": 0.5, "rabo": -0.1, "flex": 0.12, "fole": 0.0}, true)
 	pressa = 22.0
 
+# Preso na teia: encolhe dentro dela e se contorce, de pé firme.
+func _enrolado(_r: float) -> void:
+	var puxa := maxf(0.0, sin(_t * 2.6))
+	alvo.merge({"alto": -0.06 - 0.03 * puxa, "lado": sin(_t * 13.0) * (0.012 + 0.030 * puxa), "inclina": sin(_t * 6.5) * 0.05, "avanca": -0.02, "pesc": 0.06, "cab": 0.10, "torce": sin(_t * 13.0 + 0.8) * (0.08 + 0.20 * puxa), "olha": sin(_t * 6.5) * 0.18, "orelha": 1.0,
+		"boca": 0.10 + 0.16 * puxa, "olho": 1.12, "rabo": -0.2, "abana": sin(_t * 13.0) * 0.4, "crista": 0.6, "teso": 0.4, "flex": 0.10, "fole": 1.6}, true)
+	treme = 0.008 + 0.012 * puxa
+	pressa = 12.0
+
 # ---------- o corpo
 func montar(pai: Node3D) -> void:
 	super(pai)

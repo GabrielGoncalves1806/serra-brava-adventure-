@@ -246,7 +246,7 @@ func _ritmar(dt: float) -> void:
 		for i in _toca.size():
 			_toca[i] = move_toward(_toca[i], quer[i], dt * 1.8)
 	var andava := _anda
-	_anda = v > PARADO * (0.7 if _anda else 1.0) and not no_ar
+	_anda = v > PARADO * (0.7 if _anda else 1.0) and not no_ar and jeito != "enrolado"
 	if _anda and not andava:  # sai com a pata que está mais pra trás
 		var pior := pernas.size() - 2
 		for i: int in [pernas.size() - 2, pernas.size() - 1]:
@@ -296,7 +296,7 @@ func _andar(dt: float) -> void:
 			continue
 		if q.solta:  # voltou pro chão: a da frente chega antes
 			q.solta = false
-			_levantar(q, 0.07 if q.frente else 0.13, 0.03)
+			_levantar(q, 0.24 if jeito == "enrolado" else 0.07 if q.frente else 0.13, 0.03)  # preso no ar, desce com calma
 		if q.frente and _ocupada(q):
 			continue
 		var p := fposmod(fase - _toca[i], 1.0)
@@ -306,7 +306,7 @@ func _andar(dt: float) -> void:
 			if q.u >= 1.0 and q.pode and p >= chao:
 				_levantar(q, (1.0 - chao) / _volta, _m_alto)
 				q.pode = false
-		elif q.u >= 1.0:
+		elif q.u >= 1.0 and jeito != "enrolado":  # na teia, fica como foi pego
 			q.pode = true
 			var longe := _plano(_no * q.pe, descanso)
 			var fora := longe > ERRO * minf(1.0, _k2)

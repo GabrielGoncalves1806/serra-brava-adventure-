@@ -737,7 +737,7 @@ func _animar_vivo(dt: float) -> void:
 	var anda := (position - _pose_em) / maxf(dt, 0.001)
 	_pose_em = position
 	_deve = 0.0
-	_vivo.posar(_jeito_de_agora(), ataque, atencao.raiva if atencao != null else 0.0, dt)
+	_vivo.posar("enrolado" if enrolado > 0 and vida > 0 else _jeito_de_agora(), ataque, atencao.raiva if atencao != null else 0.0, dt)
 	_vivo.passar(dt, onde, anda, _chao_em)
 
 # O topo do chão perto da altura y, com meio bloco e escada. O que é bloco inteiro fica guardado por um instante: as quatro patas perguntam da mesma coluna.
