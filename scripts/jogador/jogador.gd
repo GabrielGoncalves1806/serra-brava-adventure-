@@ -55,6 +55,7 @@ var lampiao := Lampiao.new(self)  # o da cintura
 var brasa := Brasa.new(self)  # o calor da presa do dragão
 var chama := ChamaViva.new(self)  # o fogo que se leva de um braseiro da geleira
 var arco := Arco.new(self)
+var acessorios := Acessorios.new(self)
 var _perto := 0.0
 var _colada := false
 var barco: Barco             # o que ele está remando, ou null
@@ -73,6 +74,7 @@ func montar(mundo: Mundo) -> void:
 	boneco.rola = rolamento
 	boneco.defende = escudo
 	boneco.arco = arco
+	boneco.acessorios = acessorios
 	esquerda.defesa = boneco.defesa
 	de_perto.luta = golpe
 	de_perto.tiro = boneco.tiro
@@ -124,6 +126,7 @@ func _ao_mudar_mao() -> void:
 	for m: MaoDePerto in [de_perto, esquerda]:
 		m.agasalhar(vestido())
 		m.vestir(inventario.no(Inventario.ARMADURA))
+		m.calcar(inventario.na_mao())
 
 func _unhandled_input(event: InputEvent) -> void:
 	if Jogo.pausado:
@@ -158,6 +161,7 @@ func _physics_process(dt: float) -> void:
 		puxao.parar()
 		rolamento.parar()
 		escudo.largar()
+		acessorios.soltar()
 		_folego(false, dt)
 		_de = corpo.position
 		corpo.mover(Vector3.ZERO, dt)
@@ -171,7 +175,7 @@ func _physics_process(dt: float) -> void:
 	escudo.ouvir(dt)
 	var nadando := Nado.nadando(self)
 	_correndo = not nadando and _folego(Input.is_action_pressed("correr") and entrada != Vector2.ZERO and not rolamento.ativo() and not escudo.erguido and not arco.puxando(), dt)
-	var velocidade := velocidade_correr if _correndo else velocidade_andar
+	var velocidade := velocidade_correr * acessorios.corrida() if _correndo else velocidade_andar
 	if status.fome <= 0:
 		velocidade *= 0.7
 	if escudo.erguido:
@@ -181,13 +185,12 @@ func _physics_process(dt: float) -> void:
 	velocidade = Nado.passar(self, velocidade, dt) * teia.passar(dt)
 	_de = corpo.position
 	if puxao.passo(dt):
-		pass
+		acessorios.soltar()
 	elif rolamento.ativo():
+		acessorios.soltar()
 		corpo.mover(rolamento.passo(dt), dt)
 	else:
-		if Input.is_action_pressed("pular") and not teia.preso():
-			corpo.pular()
-		corpo.mover(_dir * velocidade, dt)
+		acessorios.passo(_dir * velocidade, not teia.preso(), dt)
 	if boneco != null:
 		_mirar()
 		_agir(dt)
@@ -213,6 +216,7 @@ func embarcar(em: Barco) -> void:
 	puxao.parar()
 	rolamento.parar()
 	escudo.largar()
+	acessorios.soltar()
 	_golpe = 0.0
 	barco = em
 	barco.piloto = self
@@ -247,11 +251,14 @@ func _process(dt: float) -> void:
 	de_perto.na_cintura = lampiao.alumia
 	de_perto.embaixo = embaixo
 	esquerda.embaixo = embaixo
-	esquerda.visible = primeira and (segunda() != &"" or boneco.tiro.peso > 0) and barco == null and not dormindo
+	esquerda.visible = primeira and (segunda() != &"" or boneco.tiro.peso > 0 or acessorios.agarrado()) and barco == null and not dormindo
 	_aproximar()
 	de_perto.animar(dt, _dir != Vector3.ZERO, _correndo, _golpe, Vector2(camera_rig.rotation.y, camera_rig.rotation.x), camera_rig.camera.fov)
 	if esquerda.visible:
 		esquerda.animar(dt, _dir != Vector3.ZERO, _correndo, 0.0, Vector2(-camera_rig.rotation.y, camera_rig.rotation.x), camera_rig.camera.fov)
+	de_perto.escalar(dt, acessorios.agarrado(), acessorios.fase)
+	de_perto.planar(dt, acessorios.planando())
+	esquerda.escalar(dt, acessorios.agarrado(), acessorios.fase)
 	brasa.pintar(boneco.ferramenta)
 	de_perto.pintar(brasa)
 	_rastro.cor = Brasa.COR if brasa.viva else Color.WHITE
@@ -387,11 +394,15 @@ func _folego(quer_correr: bool, dt: float) -> bool:
 	elif estamina >= FOLEGO_PRA_CORRER:
 		_cansado = false
 	if quer_correr and not _cansado:
-		estamina = maxf(0, estamina - dt)
+		estamina = maxf(0, estamina - dt * acessorios.cansa_correndo())
 		return true
-	if not rolamento.ofegante() and not escudo.ofegante():
+	if not rolamento.ofegante() and not escudo.ofegante() and not acessorios.pendurado():
 		estamina = minf(estamina_max, estamina + estamina_recupera * dt)
 	return false
+
+# Acabou o fôlego, e ainda não voltou o bastante.
+func cansado() -> bool:
+	return _cansado or estamina <= 0.0
 
 func _mover_boneco(onde: Vector3, dt: float) -> void:
 	# só a altura chega suave, pra subir bloco não dar tranco

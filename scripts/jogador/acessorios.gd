@@ -1,0 +1,126 @@
+extends RefCounted
+class_name Acessorios
+# O que os acessórios vestidos mudam em quem joga: o pulo, a queda, a parede, a corrida e o nado. Quem está vestido é o Inventario que sabe (`usa`).
+
+const PULO_DE_MOLA := 10.6   # m/s: sobe 2 blocos e pouco
+const PLANA := 2.4           # m/s de queda com a capa aberta
+const FREIA := 45.0          # m/s²: abrindo no meio da queda, ela segura aos poucos
+const VAI_LONGE := 1.35      # planando se anda mais que no chão
+const SOBE := 2.6            # m/s na parede, com a garra
+const ESCORREGA := 1.1       # m/s, agarrado sem subir
+const CANSA_SUBINDO := 3.0   # fôlego por segundo
+const CANSA_PARADO := 0.8
+const CORRE := 1.2           # com a pena, vezes a corrida
+const CANSA_CORRENDO := 0.6
+const NADA := 2.4            # com a nadadeira, vezes o nado no mar
+const NADA_NO_RIO := 1.5
+const CANSA_NADANDO := 0.35
+const MAO_A_CADA := 0.62     # m de parede entre uma mão e a outra
+
+var fase := 0.0              # da subida: 1 = uma mão
+var molas := 0               # muda a cada pulo de mola
+var _abertura := 0.0         # velocidade de queda que a capa deixa agora
+var _planando := false
+var _agarrado := false
+var _subindo := false
+var _pendurou := false       # subiu parede desde que pisou no chão: o fôlego só volta lá embaixo, ou lá em cima
+var _livre := true           # chegou no chão planando: só pula de novo quem soltar a tecla
+var _vento_em := 0.0
+var _quem: Jogador
+
+func _init(quem: Jogador) -> void:
+	_quem = quem
+
+func planando() -> bool:
+	return _planando
+
+func agarrado() -> bool:
+	return _agarrado
+
+func subindo() -> bool:
+	return _subindo
+
+func pendurado() -> bool:
+	return _pendurou
+
+func corrida() -> float:
+	return CORRE if _quem.inventario.usa(&"chapeu_de_pena") else 1.0
+
+func cansa_correndo() -> float:
+	return CANSA_CORRENDO if _quem.inventario.usa(&"chapeu_de_pena") else 1.0
+
+func nado() -> float:
+	return NADA if _quem.inventario.usa(&"nadadeira") else 1.0
+
+func cansa_nadando() -> float:
+	return CANSA_NADANDO if _quem.inventario.usa(&"nadadeira") else 1.0
+
+# Rolando, no barco, na cama, pendurado no fio: nada disto vale.
+func soltar() -> void:
+	_planando = false
+	_agarrado = false
+	_subindo = false
+	_quem.corpo.queda_max = CorpoVoxel.QUEDA_MAX
+
+# Um passo a pé, no lugar do `corpo.mover`: pula, sobe parede, plana e anda.
+func passo(desejo: Vector3, pode_pular: bool, dt: float) -> void:
+	var c := _quem.corpo
+	var inv := _quem.inventario
+	var aperta := pode_pular and Input.is_action_pressed("pular")
+	var vinha := _planando
+	soltar()
+	_pendurou = _pendurou and not c.no_chao and not c.na_agua()
+	if not aperta:
+		_livre = true
+	elif vinha and c.no_chao:
+		_livre = false
+	if inv.usa(&"nadadeira") and c.na_agua() and not Nado.nadando(_quem):
+		desejo *= NADA_NO_RIO
+	if aperta and _livre:
+		c.pulo = PULO_DE_MOLA if inv.usa(&"bota_de_mola") else CorpoVoxel.PULO
+		if c.no_chao and c.pulo != CorpoVoxel.PULO and not c.na_agua():
+			molas += 1
+			Sons.tocar("mola", c.position)
+		c.pular()
+	if inv.usa(&"garra_de_escalada"):
+		_escalar(desejo, aperta, dt)
+	if aperta and not _agarrado and inv.usa(&"capa_de_morcego"):
+		_planar(vinha, dt)
+	c.mover(desejo * (VAI_LONGE if _planando else 1.0), dt)
+
+func _escalar(desejo: Vector3, aperta: bool, dt: float) -> void:
+	var c := _quem.corpo
+	if desejo == Vector3.ZERO or _quem.cansado() or c.na_agua() or c.no_chao or not c.encosta(desejo):
+		return
+	if aperta:
+		if c.velocidade_y > SOBE + 0.1:  # ainda no embalo do pulo
+			return
+		c.velocidade_y = SOBE + CorpoVoxel.GRAVIDADE * dt
+		var antes := floori(fase)
+		fase += SOBE * dt / MAO_A_CADA
+		if floori(fase) != antes:
+			Sons.tocar("crava", c.position + Vector3.UP, 1.35)
+	elif c.velocidade_y > 0.0:
+		return
+	else:
+		c.velocidade_y = maxf(c.velocidade_y, -ESCORREGA + CorpoVoxel.GRAVIDADE * dt)
+	_agarrado = true
+	_pendurou = true
+	_subindo = aperta
+	_quem.estamina = maxf(0.0, _quem.estamina - (CANSA_SUBINDO if aperta else CANSA_PARADO) * dt)
+
+func _planar(vinha: bool, dt: float) -> void:
+	var c := _quem.corpo
+	if c.no_chao or c.velocidade_y > 0.0 or c.na_agua() or Nado.nadando(_quem):
+		return
+	_planando = true
+	if not vinha:
+		_abertura = maxf(PLANA, -c.velocidade_y)
+		_vento_em = 0.7
+		Sons.tocar("asas", c.position, 0.7)
+	_abertura = move_toward(_abertura, PLANA, FREIA * dt)
+	c.queda_max = _abertura
+	_vento_em -= dt
+	if _vento_em <= 0.0:
+		_vento_em = 1.1
+		Sons.tocar("vento", c.position, 0.8)

@@ -28,6 +28,9 @@ var _segunda_e_escudo := false
 var _maos: Array[Node3D] = []      # esquerda, direita
 var cinto := Cinto.new()            # o lampião, pendurado
 var enfeites := Enfeites.new(self)  # os acessórios
+var acessorios: Acessorios        # o de quem é dono do boneco; null = só carrega
+var _plana := 0.0
+var _escala := 0.0
 var agasalho := Node3D.new()       # o casaco: caixas por cima do tronco; as mangas vão nos braços
 var _mangas: Array[Node3D] = []
 var _so_sombra := false
@@ -178,6 +181,12 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, no_ar := fal
 		_maos[i].rotation = Vector3(-cotovelos[i].rotation.x * .7, 0, 0)
 	if golpe <= 0:
 		PoseDeDescanso.vestir(self, _tipo, q * (1.0 - _voa))
+	_plana = move_toward(_plana, float(acessorios != null and acessorios.planando()), dt * 6.0)
+	_escala = move_toward(_escala, float(acessorios != null and acessorios.agarrado()), dt * 8.0)
+	if _plana > 0:
+		PoseDeAcessorio.planar(self, smoothstep(0.0, 1.0, _plana), _relogio)
+	if _escala > 0:
+		PoseDeAcessorio.escalar(self, smoothstep(0.0, 1.0, _escala), acessorios.fase)
 	_pose.passar(dt, luta)
 	if _pose.peso > 0:
 		_lutar(smoothstep(0.0, 1.0, _pose.peso))
@@ -190,7 +199,7 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, no_ar := fal
 	if cambalhota.ativa() and is_visible_in_tree():
 		cambalhota.vestir(self)
 	for m in [ferramenta, na_esquerda]:  # as mãos estão nos remos
-		m.visible = barco == null and not deitado
+		m.visible = barco == null and not deitado and _escala < .5
 	_vergar()
 	if deitado:
 		PoseDeDormir.vestir(self)
@@ -201,7 +210,7 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, no_ar := fal
 		var prumo := (corpo.basis * tronco.basis).inverse() * Vector3.DOWN
 		var bola := cambalhota.encolhe if cambalhota.ativa() else 0.0
 		cinto.balancar(dt, _passo, _anda, prumo, bola, tronco.transform.affine_inverse() * pernas[0].transform)
-		enfeites.animar(dt, _passo, _anda, prumo, bola, tronco.transform.affine_inverse() * pernas[1].transform)
+		enfeites.animar(dt, _passo, _anda, _corre, _plana, prumo, bola, tronco.transform.affine_inverse() * pernas[1].transform)
 
 const BRACO := [.3, .33]
 const PERNA := [.43, .45]

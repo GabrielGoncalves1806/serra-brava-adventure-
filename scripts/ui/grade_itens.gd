@@ -3,7 +3,7 @@ class_name GradeItens
 # A mochila do jogador: a grade em cima e a barra rápida separada embaixo. Cuida dos cliques; quem usa diz o que o Shift faz.
 
 const VAZIOS := {Inventario.CASACO: &"casaco", Inventario.SEGUNDA: &"tocha", Inventario.CINTURA: &"lampiao", Inventario.ARMADURA: &"armadura_couro",
-	28: &"ima_de_cobre", 29: &"ima_de_cobre", 30: &"ima_de_cobre"}  # o desenho apagado de cada um
+	28: &"bota_de_mola", 29: &"capa_de_morcego", 30: &"garra_de_escalada"}  # o desenho apagado de cada um
 
 signal rapido(i: int)  # Shift + clique
 

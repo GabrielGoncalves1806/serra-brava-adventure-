@@ -15,7 +15,7 @@ static func passar(j: Jogador, velocidade: float, dt: float) -> float:
 	if not nadando(j):
 		return velocidade
 	var tinha := j.estamina
-	j.estamina = maxf(0.0, j.estamina - CANSA * dt)
+	j.estamina = maxf(0.0, j.estamina - CANSA * j.acessorios.cansa_nadando() * dt)
 	if tinha >= j.estamina_max * 0.98 and j.estamina < j.estamina_max * 0.98:
 		Eventos.aviso.emit("Aqui não dá pé, e nadar cansa. Pro outro lado do mar, só de barco")
 	if j.estamina <= 0.0:
@@ -24,4 +24,4 @@ static func passar(j: Jogador, velocidade: float, dt: float) -> float:
 		j.status.vida = maxf(0.0, j.status.vida - AFOGA * dt)
 		if floori(j.status.vida / 12.0) != floori((j.status.vida + AFOGA * dt) / 12.0):
 			Eventos.ferido.emit(AFOGA)
-	return minf(velocidade, j.velocidade_andar) * LENTO
+	return minf(velocidade, j.velocidade_andar) * LENTO * j.acessorios.nado()

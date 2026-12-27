@@ -193,6 +193,31 @@
     "acessorio": "cinto",
     "serve": "Vestido, puxa pra você o que está no chão em volta"
   },
+  "bota_de_mola": {
+    "n": "Bota de mola",
+    "acessorio": "pe",
+    "serve": "Vestida, o pulo sobe dois blocos"
+  },
+  "capa_de_morcego": {
+    "n": "Capa de asa de morcego",
+    "acessorio": "costas",
+    "serve": "Segure o pulo no ar: ela abre, e você plana"
+  },
+  "garra_de_escalada": {
+    "n": "Garra de escalada",
+    "acessorio": "mao",
+    "serve": "Encoste numa parede e segure o pulo pra subir. Gasta fôlego"
+  },
+  "nadadeira": {
+    "n": "Nadadeira de sapo",
+    "acessorio": "pe",
+    "serve": "Vestida, você nada bem mais depressa e cansa menos"
+  },
+  "chapeu_de_pena": {
+    "n": "Chapéu de pena",
+    "acessorio": "cabeca",
+    "serve": "Vestido, você corre mais e cansa menos"
+  },
   "kit_eletrico": {
     "n": "Kit elétrico"
   },

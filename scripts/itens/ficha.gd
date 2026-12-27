@@ -74,9 +74,20 @@ static func numeros(id: StringName) -> Array[Dictionary]:
 	return lista
 
 static func _do_acessorio(id: StringName) -> Array[Dictionary]:
+	var folego := Jogo.jogador.estamina_max if Jogo.jogador != null else 14.0
 	match id:
 		&"ima_de_cobre":
 			return [_um("Puxa de", Drop.RAIO_DO_IMA, " m")]
+		&"bota_de_mola":
+			return [_um("Pula", snappedf(Acessorios.PULO_DE_MOLA ** 2 / (2.0 * CorpoVoxel.GRAVIDADE), 0.1), " m")]
+		&"capa_de_morcego":
+			return [_um("Desce a", Acessorios.PLANA, " m/s"), _um("Vai", roundf((Acessorios.VAI_LONGE - 1.0) * 100.0), "% mais longe")]
+		&"garra_de_escalada":
+			return [_um("Sobe", roundf(folego / Acessorios.CANSA_SUBINDO * Acessorios.SOBE), " m por fôlego")]
+		&"nadadeira":
+			return [_um("Nado", Acessorios.NADA, " vezes"), _um("Cansa", roundf((1.0 - Acessorios.CANSA_NADANDO) * 100.0), "% menos")]
+		&"chapeu_de_pena":
+			return [_um("Corre", roundf((Acessorios.CORRE - 1.0) * 100.0), "% mais"), _um("Cansa", roundf((1.0 - Acessorios.CANSA_CORRENDO) * 100.0), "% menos")]
 	return []
 
 static func _um(nome: String, valor: float, unidade := "") -> Dictionary:

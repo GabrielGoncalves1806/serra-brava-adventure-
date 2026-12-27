@@ -60,6 +60,13 @@ func veste() -> Dictionary:
 func usa(id: StringName) -> bool:
 	return ACESSORIOS.any(func(i: int) -> bool: return slots.size() > i and no(i) == id)
 
+# O acessório que se calça na mão, ou &"".
+func na_mao() -> StringName:
+	for i in ACESSORIOS:
+		if Dados.item(no(i)).get("acessorio", "") == "mao":
+			return no(i)
+	return &""
+
 # Quanto de cada golpe de bicho fica na armadura vestida, de 0 a 1.
 func defesa() -> float:
 	return Dados.item(no(ARMADURA)).get("defende", 0.0)

@@ -446,6 +446,15 @@ def guincha(v):
     b = borda(guincho(.36, [1300 * k, 1900 * k, 2350 * k, 1800 * k], .16) * np.interp(tempo(.36), [0, .05, .26, .36], [.3, 1, .9, 0]), .005, .08)
     return soma(.72, (a, 0, .6), (a, .13, .75), (b, .27, 1), (ruido(.36, 3000, 8000) * np.hanning(int(.36 * TAXA)), .27, .12))
 
+def mola(v):
+    """A bota de mola: o metal se solta e canta, com o tom balançando."""
+    x = np.zeros(int(.62 * TAXA))
+    por(x, desliza(.6, [(0, 170), (.05, 420), (.6, 300)], (1, .5, .28, .12), (17, .10)) * cai(.6, .13), 0, .8)
+    por(x, ressoa(.5, [(1240, .05, .5), (1890, .035, .3), (2710, .025, .2)]), .004, .5)
+    por(x, ruido(.05, 800, 5000) * cai(.05, .012), 0, .4)
+    return x
+
+
 def asas(v):
     """Pano batendo no ar: flap-flap."""
     x = np.zeros(int(.34 * TAXA))
@@ -854,7 +863,7 @@ def caverna(v):
     return x
 
 
-EFEITOS = {golem: 2, raspa: 2, ressona: 2, pedra_acorda: 1, morcego: 2, guincha: 2, asas: 2, aranha: 2, chia: 2, farfalha: 2, coaxa: 2, incha: 1, estala: 1, sapo: 2, estica: 1, solta_corda: 2, crava: 2, racha: 2, resvala: 2, segura_madeira: 2, segura_ferro: 2, apara: 1, abre_guarda: 1, goblin: 2, risada: 2, atica: 2, pavor: 1, ogro: 2, resmunga: 2, ergue: 1, gira: 1, dispara: 1, urro: 1, porretada: 1, passo_ogro: 2, ronco: 1,
+EFEITOS = {golem: 2, raspa: 2, ressona: 2, pedra_acorda: 1, morcego: 2, guincha: 2, asas: 2, mola: 1, aranha: 2, chia: 2, farfalha: 2, coaxa: 2, incha: 1, estala: 1, sapo: 2, estica: 1, solta_corda: 2, crava: 2, racha: 2, resvala: 2, segura_madeira: 2, segura_ferro: 2, apara: 1, abre_guarda: 1, goblin: 2, risada: 2, atica: 2, pavor: 1, ogro: 2, resmunga: 2, ergue: 1, gira: 1, dispara: 1, urro: 1, porretada: 1, passo_ogro: 2, ronco: 1,
     passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2, golpe_folha: 2, vento: 3, lamina: 2, rolar: 2,
     quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, quebra_folha: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, rosna: 2, ameaca: 2, ronca: 1, bufa: 2, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
     pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1,

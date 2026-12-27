@@ -16,6 +16,8 @@ const CORRENTEZA := 1.3  # o quanto a corrente empurra
 const SAI_DA_AGUA := 9.0 # encostado no barranco, sobe os 2 blocos da margem
 
 var velocidade_y := 0.0
+var pulo := PULO          # com a bota de mola, mais
+var queda_max := QUEDA_MAX  # com a capa aberta, bem menos
 var _encostado := false  # bateu numa parede no último passo
 var _na_forma := false   # o que barrou agora foi um bloco que não enche a célula
 
@@ -46,7 +48,7 @@ func pular() -> void:
 	if na_agua():
 		velocidade_y = SAI_DA_AGUA if _encostado else maxf(velocidade_y, NADO)
 	elif no_chao:
-		velocidade_y = PULO
+		velocidade_y = pulo
 
 func na_agua() -> bool:
 	var p := position + Vector3(0, 0.4, 0)
@@ -59,7 +61,7 @@ func mover(desejo: Vector3, dt: float) -> void:
 		return
 	_desprender()
 	_encostado = false
-	velocidade_y = maxf(velocidade_y - GRAVIDADE * dt, -QUEDA_MAX)
+	velocidade_y = maxf(velocidade_y - GRAVIDADE * dt, -queda_max)
 	if position.y < Nado.BOIA + 0.3 and velocidade_y < NADO and mundo.mar_aberto(position):  # lá não dá pé: boia
 		velocidade_y = clampf((Nado.BOIA - position.y) * 4.0, -3.0, 3.0)
 	var leva := mundo.rumo(Vector3i((position + Vector3(0, 0.1, 0)).floor())) * CORRENTEZA
@@ -96,6 +98,11 @@ func _cair(dy: float) -> void:
 		position.y = meio.y if _na_forma and not _colide_em(meio) else floorf(alvo.y) + 1.0
 		no_chao = true
 	velocidade_y = 0.0
+
+# Tem parede encostada nele, pra este lado?
+func encosta(dir: Vector3) -> bool:
+	var lado := Vector3(signf(dir.x), 0, 0) if absf(dir.x) > absf(dir.z) else Vector3(0, 0, signf(dir.z))
+	return _colide_em(position + lado * 0.12)
 
 # Nasceu ou ficou dentro de um bloco: sobe até caber.
 func _desprender() -> void:

@@ -40,6 +40,11 @@ var _manga: MeshInstance3D
 var _pele: MeshInstance3D
 var _punho: MeshInstance3D       # a gola da manga do casaco: some embaixo da braçadeira
 var _chapa := MeshInstance3D.new()  # a braçadeira da armadura
+var _luva := MeshInstance3D.new()   # a do acessório que se calça na mão
+var _calca: StringName = &""
+var _sobe_parede := 0.0
+var _asas: Array[Node3D] = []       # a capa aberta, nos cantos de cima da vista
+var _plana := 0.0
 var _com_casaco := false
 var _id: StringName = &""
 var _quer: StringName = &""
@@ -80,7 +85,10 @@ func _init() -> void:
 	_chapa.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_chapa.layers = CAMADA
 	_chapa.transform = Transform3D(Basis(Vector3.LEFT, Vector3.BACK, Vector3.UP), Vector3(0, 0, .32))  # o antebraço do boneco, deitado
-	for no: Node3D in [_manga, _pele, _punho, _chapa]:
+	_luva.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_luva.layers = CAMADA
+	_luva.transform = Transform3D(Basis(Vector3.DOWN, Vector3.BACK, Vector3.LEFT), Vector3(0, 0, .32))  # deitada, com as costas da mão pra cima
+	for no: Node3D in [_manga, _pele, _punho, _chapa, _luva]:
 		braco.add_child(no)
 	_item.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_item.layers = CAMADA
@@ -110,6 +118,46 @@ func agasalhar(sim: bool) -> void:
 func vestir(armadura: StringName) -> void:
 	_chapa.mesh = Vestuario.pecas(armadura)["ante_d"]["malha"] if Dados.item(armadura).has("defende") else null
 	agasalhar(_com_casaco)
+
+# O acessório da mão: &"" = nenhum.
+func calcar(id: StringName) -> void:
+	if id != _calca:
+		_calca = id
+		_luva.mesh = Modelos.partes("enfeite_" + id)["ante_d"]["malha"] if id != &"" else null
+
+# Subindo parede: uma mão de cada vez vai buscar mais alto, e larga o que segurava.
+func escalar(dt: float, sim: bool, fase: float) -> void:
+	_sobe_parede = move_toward(_sobe_parede, float(sim), dt * 7.0)
+	if _sobe_parede <= 0.0:
+		return
+	var q := smoothstep(0.0, 1.0, _sobe_parede)
+	var s := sin(fase * PI + (0.0 if do_arco == null else PI))
+	_braco.position = _braco.position.lerp(Vector3(0.24, -0.02 + s * 0.17, -0.72 - s * 0.05), q)
+	_braco.quaternion = _braco.quaternion.slerp(Quaternion(BRACO.normalized(), Vector3(0.18, -1.0, 0.42).normalized()), q)
+	_item.visible = _item.visible and q < 0.5
+
+# Planando, a asa aparece nos cantos de cima, e treme no vento. A segunda mão não mostra: basta uma.
+func planar(dt: float, sim: bool) -> void:
+	_plana = move_toward(_plana, float(sim), dt * 5.0)
+	if _plana > 0.0 and _asas.is_empty():
+		var pecas := Modelos.partes("enfeite_capa_de_morcego")
+		for lado: String in ["_e", "_d"]:
+			var asa := Node3D.new()
+			for nome: String in ["asa", "ponta"]:
+				var m := MeshInstance3D.new()
+				m.mesh = pecas[nome + lado]["malha"]
+				m.position = pecas[nome + lado]["pivo"] - pecas["asa" + lado]["pivo"]
+				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				m.layers = CAMADA
+				asa.add_child(m)
+			_raiz.add_child(asa)
+			_asas.append(asa)
+	var q := smoothstep(0.0, 1.0, _plana)
+	for i in _asas.size():
+		var fora := 1.0 if i == 0 else -1.0
+		_asas[i].visible = _plana > 0.0
+		_asas[i].position = Vector3(fora * 0.24, 0.98 - 0.32 * q, -0.62)
+		_asas[i].rotation = Vector3(0.75, fora * 0.25, fora * (-0.12 + sin(_relogio * 9.0) * 0.03))
 
 # Só troca quando o gesto acaba: a última comida ainda vai até a boca.
 func equipar(id: StringName) -> void:

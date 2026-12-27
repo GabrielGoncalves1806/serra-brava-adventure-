@@ -379,7 +379,8 @@ O que acende sozinho está no modelo: `UV.x` = quanto brilha (passando de 1 faz 
     var altura := 1.8
     var no_chao: bool
     func mover(desejo: Vector3, dt: float) -> void
-    func pular() -> void     # no chão, pula; na água, nada pra cima; no ar, nada
+    func encosta(dir: Vector3) -> bool   # tem parede encostada, pra este lado?
+    func pular() -> void     # no chão, pula (`pulo` m/s); na água, nada pra cima; no ar, nada
     func na_agua() -> bool   # funda o bastante pra nadar
     const CORRENTEZA := 1.3   # m/s que a corrente empurra
 Colisão AABB contra a grade, eixo por eixo; sobe 1 bloco sozinho, e de meio em meio no que não enche a célula (§Formas); gravidade; se nascer ou cair encostado em parede, é empurrado pra fora (nunca fica preso). Jogador e animais usam isto. Sem CharacterBody3D.
@@ -707,7 +708,15 @@ Armadura nova: a linha em `data/itens.json` (`armor`, `tier`, `defende`), a rece
 ## Enfeites (`jogador/enfeites.gd`, RefCounted), em `Boneco.enfeites`: os acessórios no corpo; `tests/test_acessorios.gd` segura
     func por(ids: Array, casaco: bool, armadura: StringName) -> void   # quem chama é `Boneco.vestir` e `Boneco.agasalhar`
     func a_vista() -> Array[StringName]; func tirar(sim: bool) -> void  # na cama somem
-Acessório novo: a linha em `data/itens.json` com `acessorio` = o canto do corpo em que aparece (dois do mesmo canto: só o primeiro) e `serve`; de onde ele vem; o GLB e o ícone; o número em `Ficha._do_acessorio`; o desenho em `Enfeites`, com um lugar pra cada camada (camisa, casaco, armadura); e quem sente o efeito pergunta `inventario.usa(id)`. Slot, save, desmaio, retrato e corpo caído vêm sozinhos.
+Acessório novo: a linha em `data/itens.json` com `acessorio` = o canto do corpo em que aparece (dois do mesmo canto: só o primeiro) e `serve`; de onde ele vem; o GLB e o ícone; o número em `Ficha._do_acessorio`; o desenho em `Enfeites`, com um lugar pra cada camada (camisa, casaco, armadura): `PENDE` se balança num cordão, senão `assets/modelos/enfeite_<id>.glb`, um grupo por junta (`JUNTAS`) ou por peça que se mexe sozinha (`DONA`), na medida do `Boneco`; e quem sente o efeito pergunta `inventario.usa(id)`. Slot, save, desmaio, retrato e corpo caído vêm sozinhos.
+O da mão (`acessorio` = `mao`, `Inventario.na_mao()`) aparece também na 1ª pessoa: `MaoDePerto.calcar`. Os modelos nascem de um gerador só, com os números lá em cima.
+
+## Acessorios (`jogador/acessorios.gd`, RefCounted), em `Jogador.acessorios`: o que os vestidos mudam no andar; `tests/test_andar_com_acessorio.gd` segura
+    func passo(desejo: Vector3, pode_pular: bool, dt: float) -> void   # um passo a pé: pula, sobe parede, plana e chama `corpo.mover`
+    func soltar() -> void                    # quem leva o corpo de outro jeito (rolar, fio, barco, cama) chama antes
+    func planando() -> bool; func agarrado() -> bool; func pendurado() -> bool   # pendurado: subiu parede e ainda não pisou; o fôlego não volta
+    func corrida() -> float; func cansa_correndo() -> float; func nado() -> float; func cansa_nadando() -> float
+`CorpoVoxel.pulo` e `CorpoVoxel.queda_max` são dele. Subir e planar pedem o pulo apertado, e a queda nunca muda de uma vez: a câmera anda com o corpo. As poses são de `PoseDeAcessorio`. Quem plana e chega no chão só pula de novo soltando a tecla. As dungeons aguentam os três juntos: nenhuma porta, grade ou teia se passa por cima.
 
 ## Pessoa (`jogador/pessoa.gd`) e Pedidos (`nucleo/pedidos.gd`)
 `Pessoa` é todo boneco de gente: `nome`, `corpo`, `boneco`, `status`, `ocupa(p)`, `ferir(dano)`, `intocavel()` (rolando, `ferir` não tira nada), `receber(golpe, de)` (§Escudo: é por aqui que golpe de bicho chega). `barulho()`: de quantos metros um bicho ouve o que ela faz com as mãos. `Jogador extends Pessoa`: câmera, tecla, mira e mochila.
