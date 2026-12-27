@@ -1721,3 +1721,16 @@ Fazer:
 - O modelo do dragão, com o gerador dele, que é quem prova isso. Ele ainda não aparece no jogo.
 Pronto quando: os testes passam, e a pele sai igual no PC, no OpenGL e no OpenGL ES.
 Não fazer: a luta dele (L126), mudar outro bicho.
+
+## L128 O fogo do dragão, a placa do peito e a coluna que se vê derreter
+Ler: CONTRATOS §Dragao.
+Teste: `tests/test_dragao.gd`
+Pode mexer: `scripts/sistemas/sopro_de_fogo.gd`, `scripts/sistemas/sopro_de_fogo.gdshader`, `scripts/sistemas/sopro_de_fogo.gdshader.uid`, `scripts/sistemas/coluna_de_gelo.gd`, `scripts/sistemas/gelo_da_coluna.gd`, `scripts/sistemas/gelo_da_coluna.gd.uid`, `scripts/sistemas/ponto_de_escama.gd`, `scripts/sistemas/corpo_de_dragao.gd`, `scripts/sistemas/pose_de_dragao.gd`, `scripts/sistemas/dragao.gd`, `docs/CONTRATOS.md`
+Fazer:
+- O jato nasce na garganta, sai da boca, desce e corre a faixa em línguas finas, quase brancas no miolo e vermelhas na ponta, com brasa voando. O pescoço varre junto. O chão da faixa fica aceso por um instante. De cima, abre em roda onde bate.
+- Na coluna, o fogo se espalha pela face dela e não passa pro lado de quem está atrás.
+- A coluna escorre, afina, racha e se parte antes de o teto cair.
+- A placa do peito acende junto com a garganta, em vez de virar mancha escura.
+- Um desenho só, sem transparência e sem luz com sombra.
+Pronto quando: os testes passam, e sai igual no PC, no OpenGL e no OpenGL ES.
+Não fazer: mudar tempo, dano ou alcance de golpe; mexer no corpo do dragão.

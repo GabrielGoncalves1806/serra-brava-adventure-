@@ -1,5 +1,5 @@
 extends RefCounted
-# O dragão no salão de prova (tarefa L126): os golpes avisados, o fogo que derrete a coluna, e o teto que é a única coisa que racha a escama dele.
+# O dragão no salão de prova (tarefas L126 e L128): os golpes avisados, o fogo que derrete a coluna, e o teto que é a única coisa que racha a escama dele.
 
 const Salao := preload("res://tests/salao_do_dragao.gd")
 const NO_CHAO := [["parado", 0], ["ruge", 0], ["dorme", 0], ["sopro", 1], ["sopro", 2], ["sopro", 3], ["mordida", 1], ["mordida", 2], ["mordida", 3], ["rabada", 1], ["rabada", 2], ["rabada", 3], ["soterrado", 3], ["pouso", 3]]
@@ -126,6 +126,52 @@ func test_o_fogo_na_coluna_derruba_o_teto_nele() -> bool:
 	certo.append(t.dragao.vida == vida - 10.0)
 	t.limpar()
 	return _deu(certo, "aberto por %s" % aberto)
+
+# O desenho conta a mesma história que o golpe (L128): o jato sai pra frente da boca, nunca anda pra trás, corre até onde queima e nem um passo além, e se apaga sozinho.
+func test_o_jato_se_ve_ate_onde_ele_queima() -> bool:
+	var certo := []
+	for coluna_em: float in [INF, 5.7]:
+		var fogo := SoproDeFogo.new()
+		(Engine.get_main_loop() as SceneTree).root.add_child(fogo)
+		var boca := Vector3(0, 1.4, 3.4)
+		var tinta: ShaderMaterial = fogo.material_override
+		var saiu := 0.0
+		var bom := true
+		certo.append(not fogo.visible)
+		for k in 75:
+			var vai := minf(k / 75.0 * 17.0, coluna_em)
+			fogo.passar(true, boca, Vector3.ZERO, Vector3.BACK, vai, 1.0 / 60.0, vai == coluna_em)
+			var encosta: Vector3 = tinta.get_shader_parameter(&"encosta")
+			bom = bom and fogo.visible and encosta.z > boca.z + 0.3 and fogo._saiu > saiu
+			saiu = fogo._saiu
+			if vai == coluna_em and k > 40:   # encosta na face dela, acima do chão
+				bom = bom and is_equal_approx(encosta.z, coluna_em) and encosta.y > 0.8
+			elif vai > 8.0:                   # corre no chão até onde o golpe chegou
+				bom = bom and encosta.z < vai and is_equal_approx(fogo._total, (encosta - boca).length() + vai - encosta.z)
+		certo.append(bom)
+		for k in int(SoproDeFogo.FICA_S * 60.0) + 2:
+			fogo.passar(false, boca, Vector3.ZERO, Vector3.BACK, 0.0, 1.0 / 60.0)
+		certo.append(not fogo.visible)
+		fogo.free()
+	return _deu(certo)
+
+# Derretendo, ela afina no meio passo a passo, e no fim se parte: fica o toco no chão e o gelo no teto. O mesmo passo não se calcula duas vezes.
+func test_a_coluna_afina_ate_partir() -> bool:
+	var certo := []
+	var antes := INF
+	for passo in GeloDaColuna.PASSOS + 1:
+		var malha := GeloDaColuna.desenho(9.0, passo)
+		var cintura := 0.0
+		var no_meio := 0
+		for p: Vector3 in malha.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			no_meio += int(p.y > 1.5 and p.y < 7.0)
+			if absf(p.y - 9.0 * 0.42) < 0.001:
+				cintura = maxf(cintura, Vector2(p.x, p.z).length())
+		certo.append(malha == GeloDaColuna.desenho(9.0, passo) and (no_meio == 0 if passo == GeloDaColuna.PASSOS else no_meio > 0))
+		if passo < GeloDaColuna.PASSOS * 0.8:
+			certo.append(cintura > 0.1 and cintura < antes)
+			antes = cintura
+	return _deu(certo)
 
 # Longe da coluna ela derrete do mesmo jeito, e o teto cai à toa.
 func test_de_longe_o_teto_cai_a_toa() -> bool:
