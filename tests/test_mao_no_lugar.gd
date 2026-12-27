@@ -75,7 +75,7 @@ func test_parado_a_arma_descansa_do_lado() -> bool:
 		var ponta := t * Vector3(0, caixa.end.y, 0)
 		var mao := _no_corpo(b, b.mao).origin
 		b.free()
-		var de_pe: bool = Dados.item(id)["tool"] == "spear"
+		var de_pe: bool = Dados.item(id)["tool"] in ["spear", "rod"]
 		if mao.x > LADO or mao.y > 0.95 or absf(mao.z) > 0.25:
 			print("  mão fora do lugar: ", id, " ", mao)
 			return false

@@ -2,9 +2,9 @@ extends RefCounted
 # A árvore de caminhos (tarefa L81): todo nó se alcança, nenhum ramo tranca outro, e sempre tem um próximo.
 
 const DA_EXPLORACAO := {"dungeons": ["marcador", "entrada"], "ilhas": ["marcador"]}  # as que nascem dela, e o caminho até o nó que abre
-const VERBOS := ["atravessou", "fabricou", "construiu", "ergueu", "extraiu", "matou", "chegou", "entrou", "viu", "vestiu", "pagina", "flechou", "masmorra", "porta_grande", "revanche", "achou", "pegou"]
+const VERBOS := ["atravessou", "fabricou", "construiu", "ergueu", "extraiu", "matou", "chegou", "entrou", "viu", "vestiu", "pagina", "flechou", "masmorra", "porta_grande", "revanche", "achou", "pegou", "pescou"]
 const SOLTAS := ["plantou", "colheu", "plantou_muda", "cresceu_muda", "ergueu", "marcou", "navegou", "descobriu", "defendeu", "aparou", "dormiu", "venceu",
-	"serrou", "serrou_sozinha", "transportou", "fundiu_sozinha", "revanche"]  # cada uma provada em test_acontecimentos.gd ou test_automacao_na_jornada.gd
+	"serrou", "serrou_sozinha", "transportou", "fundiu_sozinha", "revanche", "pescou"]  # cada uma provada em test_acontecimentos.gd ou test_automacao_na_jornada.gd
 
 func _certo(lista: Array, extra: Variant = "") -> bool:
 	if lista.has(false):

@@ -21,8 +21,9 @@ Não fazer: barrinha de força, isca, gasto da vara, pescar do barco.
 ## X2 A pesca que se vê
 Ler: CONTRATOS §Pesca; `Corda` e `PoseDeArco`, que são do mesmo tipo.
 Teste: `tests/test_linha_de_pesca.gd`
-Pode mexer: `scripts/jogador/linha_de_pesca.gd`, `scripts/jogador/pose_de_pesca.gd`, `scripts/jogador/boneco.gd`, `scripts/jogador/mao_de_perto.gd`, `scripts/jogador/jogador.gd`, `docs/CONTRATOS.md`
+Pode mexer: `scripts/jogador/linha_de_pesca.gd`, `scripts/jogador/pose_de_pesca.gd`, `scripts/jogador/pose_de_descanso.gd`, `scripts/jogador/pesca.gd`, `scripts/jogador/boneco.gd`, `scripts/jogador/mao_de_perto.gd`, `scripts/jogador/jogador.gd`, `docs/CONTRATOS.md`
 Fazer:
+- Em 3ª pessoa a câmera chega um passo pro lado com a linha fora, pro boneco não tapar a boia.
 - A boia que balança, a linha da ponta da vara até ela, frouxa na espera e esticada na hora de puxar, a vara que verga, a sombra do peixe que chega nadando, o anel na água a cada beliscada, o respingo, e o peixe que vem voando até a mão.
 - Em 1ª e em 3ª pessoa, no modo do PC e no do celular. Sem ninguém pescando, custo zero.
 Pronto quando: o teste passa, a linha sai da ponta da vara nas duas visões, e a afundada se vê a 14 m na tela do celular.
@@ -31,10 +32,10 @@ Não fazer: água nova, peixe nadando no mundo.
 ## X3 A pesca no Diário, na Jornada e no dedo
 Ler: CONTRATOS §Pesca, §Caminhos; `CadernoDeBichos`, `Dicas`, `Toque` e `ToqueDireto`.
 Teste: `tests/test_caderno_de_pesca.gd`, `tests/test_pesca_no_dedo.gd`
-Pode mexer: `scripts/ui/caderno_de_pesca.gd`, `scripts/ui/mochila.gd`, `scripts/ui/dicas.gd`, `scripts/ui/toque.gd`, `scripts/ui/toque_direto.gd`, `scripts/itens/ficha.gd`, `scripts/jogador/mira_do_arco.gd`, `data/objetivos.json`, `tests/test_caminhos.gd`, `docs/CONTRATOS.md`
+Pode mexer: `scripts/ui/caderno_de_pesca.gd`, `scripts/ui/mochila.gd`, `scripts/ui/dicas.gd`, `scripts/ui/toque.gd`, `scripts/ui/toque_direto.gd`, `scripts/itens/ficha.gd`, `data/objetivos.json`, `tests/test_caminhos.gd`, `docs/CONTRATOS.md`
 Fazer:
 - No Diário, embaixo dos bichos, um cartão por lugar: cada peixe em sombra até o primeiro, com a hora em que ele aparece, e o raro com a porcentagem.
-- Uma quest na aba da terra: fazer a vara e pescar o primeiro.
+- Uma quest na aba da terra: fazer a vara, pescar o primeiro e assar um.
 - Dica na praia pra quem ainda não tem vara, e a do gesto com ela na mão, até o primeiro peixe.
 - No dedo: o botão diz Jogar, Recolher ou Puxar!; no modo touch, tocar na água joga, e na hora certa encostar já puxa.
 Pronto quando: os testes passam, e um robô faz a vara, pesca e assa nos quatro jeitos.
