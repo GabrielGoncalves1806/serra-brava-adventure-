@@ -31,8 +31,38 @@ func _ready() -> void:
 	await _gravar("ui_cabra", _so("cabra", ["cabeca", "mandibula", "olhos", "orelha_e", "orelha_d", "nuca"]), Vector3(0.75, 0.25, 1.0))
 	await _gravar("ui_cavaleiro", _so("cavaleiro", ["cabeca", "mandibula", "olhos", "testa", "barba_1", "barba_2", "pluma_1", "pluma_2", "pescoco"]), Vector3(0.55, 0.15, 1.0))
 	await _gravar("ui_mimico", _sem("mimico", ["olho_e", "olho_d"]), Vector3(0.45, 0.35, 1.0))
+	await _gravar("ui_ravina", _ravina(), Vector3(0.35, 0.85, 1.0))
+	await _gravar("ui_geodo", _geodo(), Vector3(0.3, 0.35, 1.0))
 	print("Ícones da árvore gravados")
 	get_tree().quit()
+
+# Um pedaço de chão com o rasgo no meio, e a ponte por cima.
+func _ravina() -> ArrayMesh:
+	var m := Molde.new()
+	var grama := Color("#6f9e4c")
+	for lado: float in [-1.0, 1.0]:
+		for k in 5:
+			var x := (k - 2) * 0.34
+			var entra: float = [0.10, 0.02, 0.07, 0.0, 0.09][k] * lado
+			m.caixa(Vector3(x, 0.40, lado * 0.52 + entra), Vector3(0.34, 0.14, 0.52), grama)
+			m.caixa(Vector3(x, 0.26, lado * 0.52 + entra), Vector3(0.34, 0.14, 0.52), Color("#7a5232"))
+			m.caixa(Vector3(x, -0.20, lado * 0.55 + entra * 1.4), Vector3(0.34, 0.78, 0.46), PEDRA.darkened(0.06 * (k % 2)))
+	m.caixa(Vector3(0, -0.56, 0), Vector3(1.7, 0.08, 1.0), Color("#4c7a38"))
+	m.caixa(Vector3(0.34, 0.36, 0), Vector3(0.24, 0.12, 0.66), PEDRA)
+	return m.malha()
+
+# Meia pedra redonda, partida, com o cristal dentro.
+func _geodo() -> ArrayMesh:
+	var m := Molde.new()
+	Torno.roda(m, [[0.0, -0.62], [0.42, -0.50], [0.62, -0.16], [0.60, 0.16], [0.46, 0.34], [0.34, 0.30], [0.36, 0.0], [0.24, -0.26], [0.0, -0.34]], 9, [PEDRA.darkened(0.12), PEDRA, PEDRA, PEDRA.lightened(0.05), Color("#e8e2f4"), Color("#8a63e0"), Color("#6a48c8"), Color("#5636ac")], Transform3D(Basis(Vector3.RIGHT, 0.5), Vector3.ZERO), 0.05)
+	for k in 9:
+		var a := k * 2.4
+		var r := 0.05 + 0.03 * k
+		var pe := Basis(Vector3.RIGHT, 0.5) * Vector3(cos(a) * r, -0.30, sin(a) * r)
+		var pra := (Basis(Vector3.RIGHT, 0.5) * Vector3(-cos(a) * 0.12 + cos(a) * r, 1.0, -sin(a) * 0.12 + sin(a) * r)).normalized()
+		var alto := 0.62 - 0.028 * k
+		Torno.tubo(m, PackedVector3Array([pe, pe + pra * alto * 0.7, pe + pra * alto]), [0.075, 0.085, 0.0], 5, [Color("#8a63e0").lerp(Color("#c9b4ff"), k % 3 * 0.4), Color("#d9c9ff")])
+	return m.malha()
 
 # Um bicho de pele inteira, parado, com o material dos outros.
 func _pele(nome: String) -> ArrayMesh:

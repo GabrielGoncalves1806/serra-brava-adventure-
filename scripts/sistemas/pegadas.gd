@@ -38,6 +38,9 @@ func olhar() -> void:
 		_fez("entrou:caverna")
 	if Jogo.masmorras != null and Jogo.masmorras.lista.any(func(m: Masmorra) -> bool: return Vector3(m.porta_de_fora()).distance_to(p) <= ENTRADA):
 		_fez("achou:dungeon")
+	if Jogo.ravinas != null:
+		for viu in Jogo.ravinas.o_que_viu(p):
+			_fez(viu)
 	var ilha := Ilhas.em(p)
 	if ilha.is_empty() or ilha["id"] == "casa" or Ilhas.ate(ilha, p) > PRAIA:
 		return

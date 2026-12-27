@@ -135,6 +135,8 @@ static func nota(obras: Array[Vector2]) -> Callable:
 
 # O texto de uma quest com {mina}, ou o id de qualquer outra que nasce sozinha, trocado pelo lado em que ela está.
 static func dizer(texto: String) -> String:
+	if texto.contains("{ravina}"):
+		texto = texto.replace("{ravina}", Jogo.ravinas.onde_fica() if Jogo.ravinas != null else "na Terra Grande")
 	for id: String in Dados.masmorras():
 		if not texto.contains("{%s}" % id):
 			continue

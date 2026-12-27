@@ -58,6 +58,11 @@ const FUMACA := "Tem fumaça subindo na serra, pro %s. Alguma coisa enorme mora 
 const POCAS := "Tem poças de gosma roxa pro %s. É coisa de slime, e dos grandes"
 const MINA := "Tem uma torre de madeira pro %s. Embaixo dela tem uma mina"
 const ARVORE := "Tem uma árvore enorme pro %s, oca por dentro. Dá pra descer nela"
+const RAVINA := "O chão está rasgado aqui perto, pro %s. É fundo: leve uma escada de corda, ou ache a trilha"
+const RAVINA_A := 95.0  # m
+const ESCADA := ["escada", "Mire no chão da beirada e ponha com {o colocar}: a escada desenrola até o chão", "Mire no chão da beirada e ponha com {o colocar}: a escada desenrola até o chão",
+	"Mire no chão da beirada e toque em Colocar: a escada desenrola até o chão", "Toque no chão da beirada: a escada desenrola até o chão"]
+const NA_ESCADA := "Ande pra parede pra subir, e pra trás pra descer. Parado, você fica"
 const MAR := "Tem terra do outro lado do mar. Dá pra fazer um barco"
 const PESCAR := "Com 3 gravetos e 3 cipós dá pra fazer uma vara de pesca"
 # com a vara na mão, até o primeiro peixe: jogar, esperar, puxar
@@ -80,6 +85,8 @@ var _fumaca_por := 25.0  # s que ainda fala da fumaça
 var _mina_por := 25.0
 var _pocas_por := 20.0   # e das poças do slime rei
 var _arvore_por := 25.0
+var _ravina_por := 20.0
+var _subiu_por := 0.0
 var _mar_por := 20.0     # e do outro lado do mar
 var _pescar_por := 20.0  # e da vara
 var _puxava := false     # a boia já estava no fundo: esta dica não espera a vez
@@ -158,6 +165,16 @@ func _qual() -> String:
 		if pesca.fisgou() or not pesca.ativo():
 			return _nas_palavras_de(VARA[2 if pesca.fisgou() else 0])
 		return VARA[1][1] if pesca.fase != Pesca.Fase.VOLTA else ""
+	if _falta_achar_a_ravina():
+		return RAVINA % Ilhas.pra_que_lado(jogador.corpo.position, _meio_da_ravina())
+	if jogador.corpo.escada != null and not Jogo.progressao.feito("dica:na_escada"):
+		if jogador.corpo.velocidade_y != 0.0 and jogador._dir != Vector3.ZERO:
+			_subiu_por += OLHA_A_CADA
+		if _subiu_por > 2.5:
+			Jogo.progressao.marcar("dica:na_escada")
+		return NA_ESCADA
+	if jogador.mao() == Construcao.ESCADA and not Jogo.progressao.feito("construiu:escada_corda"):
+		return _nas_palavras_de(ESCADA)
 	for p: Array in PASSOS:
 		if Jogo.progressao.feito("dica:" + p[0]):
 			continue
@@ -320,6 +337,19 @@ func _falta_achar_a_arvore() -> bool:
 	if Jogo.masmorras.lista.any(func(m: Masmorra) -> bool: return m.planta.id == "arvore_oca" and not m.estado.vistas.is_empty()):
 		return false
 	_arvore_por -= OLHA_A_CADA
+	return true
+
+func _meio_da_ravina() -> Vector3:
+	var r := Jogo.ravinas.mais_perto(jogador.corpo.position)
+	return Vector3(r.meio.x, jogador.corpo.position.y, r.meio.y)
+
+# Passando perto dela, até chegar na beira. Também só um tempo por partida aberta.
+func _falta_achar_a_ravina() -> bool:
+	if _ravina_por <= 0 or Jogo.ravinas == null or Jogo.ravinas.feitas.is_empty() or Jogo.progressao.feito("achou:ravina") or not Jogo.progressao.feito("fabricou:machado1"):
+		return false
+	if Fauna._distancia(_meio_da_ravina(), jogador.corpo.position) > RAVINA_A or Jogo.mundo.fundo(jogador.corpo.position + Vector3.UP) >= DENTRO or jogador.barco != null:
+		return false
+	_ravina_por -= OLHA_A_CADA
 	return true
 
 func _cumpriu(id: String) -> bool:
