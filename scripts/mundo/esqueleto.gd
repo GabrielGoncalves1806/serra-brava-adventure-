@@ -1,0 +1,202 @@
+extends RefCounted
+class_name Esqueleto
+# Bicho de pele inteira: uma malha só, que os ossos dobram, desenhada de uma vez, seja qual for o número de juntas. Aqui fica o que serve pra qualquer um deles:
+# carregar, girar osso, pôr um pé no lugar (perna de dois ossos), e a corrente que atrasa e balança (rabo, pescoço).
+# Em repouso nenhum osso tem giro, só lugar: o giro de um osso é sempre contado da pose em que o modelo foi feito.
+# Quem dobra a pele é o shader (ossos.gdshaderinc), e não o Skeleton3D: medido no OpenGL, o dele custa várias vezes mais por bicho. O GLB continua sendo um com esqueleto comum.
+# Uso: girar, deslocar, por_o_pe... e no fim `vestir()`, uma vez por quadro.
+
+const CABEM := 64            # ossos; o mesmo número, vezes três, está no shader
+
+static var _prontos: Dictionary = {}   # nome -> {malha, nomes, pais, casas}
+
+var pele := MeshInstance3D.new()
+var _tinta: ShaderMaterial
+var _feito: Dictionary
+var _id: Dictionary = {}
+var _giro: Array[Basis] = []
+var _lugar := PackedVector3Array()     # de cada osso, contado do pai
+var _mundo: Array[Transform3D] = []    # contado do pé do bicho, do último `vestir`
+var _linhas := PackedVector4Array()
+var _presos: Dictionary = {}           # Node3D -> osso
+
+func _init(nome: String, em: Node3D) -> void:
+	_feito = _pronto(nome)
+	var nomes: Array = _feito["nomes"]
+	for k in nomes.size():
+		_id[nomes[k]] = k
+		_giro.append(Basis.IDENTITY)
+		_mundo.append(Transform3D(Basis.IDENTITY, _feito["casas"][k]))
+	_lugar = _feito["lugares"].duplicate()
+	_linhas.resize(CABEM * 3)
+	_tinta = Malha.material_vivo().duplicate()
+	pele.mesh = _feito["malha"]
+	pele.material_override = _tinta
+	pele.custom_aabb = pele.mesh.get_aabb().grow(3.0)
+	em.add_child(pele)
+	vestir()
+
+# Lê o GLB uma vez: a malha com os ossos e os pesos em CUSTOM0, e a árvore dos ossos.
+static func _pronto(nome: String) -> Dictionary:
+	if _prontos.has(nome):
+		return _prontos[nome]
+	var cena: Node = load("res://assets/modelos/%s.glb" % nome).instantiate()
+	var e: Skeleton3D = cena.find_children("*", "Skeleton3D", true, false)[0]
+	var m: MeshInstance3D = e.find_children("*", "MeshInstance3D", true, false)[0]
+	var tudo := m.mesh.surface_get_arrays(0)
+	var de: PackedInt32Array = tudo[Mesh.ARRAY_BONES]
+	var pesos: PackedFloat32Array = tudo[Mesh.ARRAY_WEIGHTS]
+	var osso_de := PackedInt32Array()
+	for k in m.skin.get_bind_count():
+		osso_de.append(e.find_bone(m.skin.get_bind_name(k)) if m.skin.get_bind_name(k) != &"" else m.skin.get_bind_bone(k))
+	var dela := PackedFloat32Array()   # osso e peso num número só: ver ossos.gdshaderinc
+	dela.resize(de.size())
+	for k in de.size():
+		dela[k] = osso_de[de[k]] + pesos[k] * 0.998
+	tudo[Mesh.ARRAY_BONES] = null
+	tudo[Mesh.ARRAY_WEIGHTS] = null
+	tudo[Mesh.ARRAY_TANGENT] = null
+	tudo[Mesh.ARRAY_CUSTOM0] = dela
+	var malha := ArrayMesh.new()
+	malha.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, tudo, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+	var feito := {"malha": malha, "nomes": [], "pais": PackedInt32Array(), "casas": PackedVector3Array(), "lugares": PackedVector3Array()}
+	assert(e.get_bone_count() <= CABEM)
+	for k in e.get_bone_count():
+		assert(e.get_bone_parent(k) < k)  # o pai vem antes: é a ordem da conta
+		feito["nomes"].append(String(e.get_bone_name(k)))
+		feito["pais"].append(e.get_bone_parent(k))
+		feito["casas"].append(e.get_bone_global_rest(k).origin)
+		feito["lugares"].append(e.get_bone_rest(k).origin)
+	cena.free()
+	_prontos[nome] = feito
+	return feito
+
+func nomes() -> Array:
+	return _feito["nomes"]
+
+func casa(osso: String) -> Vector3:
+	return _feito["casas"][_id[osso]]
+
+func girar(osso: String, giro: Quaternion) -> void:
+	_giro[_id[osso]] = Basis(giro)
+
+func girar_em(osso: String, v: Vector3) -> void:
+	_giro[_id[osso]] = Basis.from_euler(v)
+
+# Incha a pele deste osso, sem mexer nos que saem dele: só em osso de ponta.
+func escalar(osso: String, quanto: Vector3) -> void:
+	_giro[_id[osso]] = Basis.from_scale(quanto)
+
+func deslocar(osso: String, quanto: Vector3) -> void:
+	_lugar[_id[osso]] = _feito["lugares"][_id[osso]] + quanto
+
+# Onde o osso está com os giros de agora, contado do pé do bicho.
+func agora(osso: String) -> Transform3D:
+	return _achar(_id[osso])
+
+func _achar(k: int) -> Transform3D:
+	var t := Transform3D(_giro[k], _lugar[k])
+	k = _feito["pais"][k]
+	while k >= 0:
+		t = Transform3D(_giro[k], _lugar[k]) * t
+		k = _feito["pais"][k]
+	return t
+
+# Um lugar preso a um osso, em que se pendura coisa.
+func prender(osso: String) -> Node3D:
+	var no := Node3D.new()
+	pele.add_child(no)
+	_presos[no] = _id[osso]
+	no.transform = _mundo[_id[osso]]
+	return no
+
+func pintar(campo: StringName, valor: Variant) -> void:
+	_tinta.set_shader_parameter(campo, valor)
+
+# Manda a pose pra pele.
+func vestir() -> void:
+	var pais: PackedInt32Array = _feito["pais"]
+	var casas: PackedVector3Array = _feito["casas"]
+	for k in pais.size():
+		var t := Transform3D(_giro[k], _lugar[k])
+		if pais[k] >= 0:
+			t = _mundo[pais[k]] * t
+		_mundo[k] = t
+		var b := t.basis
+		var o := t.origin - b * casas[k]
+		_linhas[k * 3] = Vector4(b.x.x, b.y.x, b.z.x, o.x)
+		_linhas[k * 3 + 1] = Vector4(b.x.y, b.y.y, b.z.y, o.y)
+		_linhas[k * 3 + 2] = Vector4(b.x.z, b.y.z, b.z.z, o.z)
+	if _tinta.shader != Malha.material_vivo().shader:  # mudaram a qualidade
+		_tinta.shader = Malha.material_vivo().shader
+	_tinta.set_shader_parameter(&"ossos", _linhas)
+	for no: Node3D in _presos:
+		no.transform = _mundo[_presos[no]]
+
+# Gira o osso pra que fique, contado do pé do bicho, com este giro.
+func virar(osso: String, giro: Quaternion) -> void:
+	var pai: int = _feito["pais"][_id[osso]]
+	_giro[_id[osso]] = (_achar(pai).basis.inverse() if pai >= 0 else Basis.IDENTITY) * Basis(giro)
+
+# Giro que leva uma direção (e o lado dela) da pose de repouso pra outra.
+static func quadro(dir: Vector3, lado: Vector3) -> Basis:
+	var d := dir.normalized()
+	var l := (lado - d * lado.dot(d)).normalized()
+	return Basis(d, l, d.cross(l))
+
+static func leva(de: Vector3, lado_de: Vector3, ate: Vector3, lado_ate: Vector3) -> Quaternion:
+	return (quadro(ate, lado_ate) * quadro(de, lado_de).inverse()).get_rotation_quaternion()
+
+# A perna: cima e baixo são os dois ossos, ponta é o de baixo deles (o pulso, o jarrete); alvo = onde a ponta vai, contado do pé do bicho; dobra = pra que lado o meio aponta.
+# O pé fica com o giro `pisa`. Não estica além do que os ossos têm.
+func por_o_pe(cima: String, baixo: String, ponta: String, alvo: Vector3, dobra: Vector3, pisa: Quaternion) -> void:
+	var a := agora(cima).origin
+	var a0 := casa(cima)
+	var b0 := casa(baixo)
+	var c0 := casa(ponta)
+	var l1 := a0.distance_to(b0)
+	var l2 := b0.distance_to(c0)
+	var falta := alvo - a
+	var d := clampf(falta.length(), absf(l1 - l2) + 0.02, l1 + l2 - 0.01)
+	var eixo := falta.normalized()
+	var sai := (dobra - eixo * dobra.dot(eixo)).normalized()
+	var m := (l1 * l1 - l2 * l2 + d * d) / (2.0 * d)
+	var meio := a + eixo * m + sai * sqrt(maxf(0.0, l1 * l1 - m * m))
+	var fim := a + eixo * d
+	var eixo0 := (c0 - a0).normalized()
+	var sai0 := (b0 - a0) - eixo0 * (b0 - a0).dot(eixo0)
+	var normal0 := eixo0.cross(sai0).normalized()
+	var normal := eixo.cross(sai).normalized()
+	virar(cima, leva(b0 - a0, normal0, meio - a, normal))
+	virar(baixo, leva(c0 - b0, normal0, fim - meio, normal))
+	virar(ponta, pisa)
+
+# ---------- a corrente que atrasa: cada gomo persegue o giro dele como uma mola, mais mole quanto mais longe
+class Corrente:
+	var gomos: Array[String]
+	var x := PackedVector2Array()   # de cada um: pra cima e pra baixo, pros lados (rad)
+	var _v := PackedVector2Array()
+	var _dura := PackedFloat32Array()
+
+	func _init(nomes_dela: Array[String], da_raiz: float, da_ponta: float) -> void:
+		gomos = nomes_dela
+		x.resize(gomos.size())
+		_v.resize(gomos.size())
+		for k in gomos.size():
+			_dura.append(lerpf(da_raiz, da_ponta, k / maxf(gomos.size() - 1.0, 1.0)))
+
+	# alvo = o giro de cada gomo; arrasto = quanto o corpo virou neste passo (pra cima, pros lados): a corrente fica pra trás; firme > 1 = obedece mais depressa
+	func passar(alvo: PackedVector2Array, arrasto: Vector2, firme: float, dt: float) -> void:
+		var partes := ceili(dt / 0.012)
+		for vez in partes:
+			var h := dt / partes
+			for k in gomos.size():
+				var dura := _dura[k] * firme
+				_v[k] += ((alvo[k] - x[k]) * dura - _v[k] * 1.15 * sqrt(dura)) * h
+				x[k] += _v[k] * h
+		for k in gomos.size():
+			x[k] = (x[k] - arrasto / gomos.size() * 0.9).clampf(-0.95, 0.95)
+
+	func saltar(alvo: PackedVector2Array) -> void:
+		x = alvo.duplicate()
+		_v.fill(Vector2.ZERO)

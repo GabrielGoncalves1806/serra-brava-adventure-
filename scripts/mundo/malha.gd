@@ -8,6 +8,7 @@ static var _contagem := PackedInt32Array(range(CONTAGEM))  # 0, 1, 2...: o índi
 static var _material: ShaderMaterial
 static var _polido: ShaderMaterial
 static var _aceso: StandardMaterial3D
+static var _vivo: ShaderMaterial
 
 var _vertices := PackedVector3Array()
 var _normais := PackedVector3Array()
@@ -26,6 +27,13 @@ static func material_polido() -> ShaderMaterial:
 		_polido = material().duplicate()
 		_polido.set_shader_parameter("aspereza", 0.35)
 	return _polido
+
+# Bicho de pele inteira (Esqueleto): o que acende nele é o mesmo desenho.
+static func material_vivo() -> ShaderMaterial:
+	if _vivo == null:
+		_vivo = ShaderMaterial.new()
+		_vivo.shader = load("res://scripts/mundo/modelo_vivo.gdshader")
+	return _vivo
 
 # Brasa: não depende de luz e passa do branco, pra pegar o brilho (glow) do ambiente.
 static func material_aceso() -> StandardMaterial3D:

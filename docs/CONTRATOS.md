@@ -320,6 +320,16 @@ Bloco de minério é desenhado como `PEDRA`, e o número dele só aparece nos cr
     static func rachadura(mundo: Mundo, p: Vector3i) -> Malha   # o risco que dá a volta em cada cristal deste bloco; a `Rachadura` mostra aos poucos
 Metal novo = uma linha em `JEITOS` (cores, forma e tamanho das peças). Os arranjos se fazem uma vez, ao carregar; o pedaço só copia. A raiz fica dentro da pedra, e a ponta a até `ALTO` da face, menos quem encosta em bloco do lado.
 
+## Esqueleto (`mundo/esqueleto.gd`, RefCounted): bicho de pele inteira; `tests/test_esqueleto.gd` segura
+Uma malha só, que os ossos dobram no shader (`ossos.gdshaderinc`, no `modelo_vivo` e no `modelo_vivo_leve`): um desenho por bicho. Não usa o `Skeleton3D` do Godot pra desenhar, que no OpenGL custa várias vezes mais. O modelo é um GLB com esqueleto comum, até 64 ossos, o pai antes do filho, e em repouso nenhum osso tem giro. Exemplo de gerador: `referencia/modelos/dragao.py`.
+    Esqueleto.new(nome, em)                                   # pele: MeshInstance3D, já dentro de `em`
+    girar(osso, Quaternion); girar_em(osso, Vector3); deslocar(osso, Vector3); escalar(osso, Vector3)   # contado da pose em que ele foi feito
+    agora(osso) -> Transform3D; casa(osso) -> Vector3          # onde está, e onde nasce, contado do pé do bicho. Vale também fora da cena
+    por_o_pe(cima, baixo, ponta, alvo, dobra, pisa)            # perna de dois ossos: a ponta vai no alvo, e o meio dobra pra `dobra`
+    prender(osso) -> Node3D; pintar(campo, valor); vestir()    # vestir manda tudo pra pele: uma vez por quadro, no fim
+    Esqueleto.Corrente.new(gomos, da_raiz, da_ponta)           # passar(alvo, arrasto, firme, dt); x = o giro de cada gomo: rabo e pescoço que atrasam
+O que acende sozinho está no modelo: `UV.x` = quanto brilha; `UV.y` = altura no caminho do fogo, com `fogo` e `brasa` no material. Cada bicho tem a sua cópia de `Malha.material_vivo()`. No OpenGL do Godot, atributo CUSTOM de um byte só entrega o primeiro número: aqui vai em ponto flutuante.
+
 ## MalhaAgua (`mundo/malha_agua.gd`)
     static func construir(mundo: Mundo, c: Vector3i, tetos := PackedByteArray(), funda: Malha = null) -> ArrayMesh   # null se não tem
     static func canto(mundo: Mundo, x: int, y: int, z: int) -> float   # altura da água no canto (x, z) da camada y, 0 a 1
