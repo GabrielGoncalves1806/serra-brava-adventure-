@@ -94,3 +94,12 @@ Pode mexer: `scripts/mundo/cobertura.gd`, `scripts/mundo/cobertura.gd.uid`, `scr
 Fazer: a pedra que nasceu no topo ganha neve ou grama por cima, como a que está do lado. Um andar abaixo da neve, e um acima da grama, a cobertura vem em manchas; e no barranco ela escorre um pouco.
 Pronto quando: os testes passam, e a folha mostra a serra antes e depois, no PC e no celular.
 Não fazer: mudar bloco, save, o que se quebra ou o que cai. Pedra posta ou descoberta por alguém fica limpa.
+
+## J11 A costa e a água
+O mar encosta no paredão com um azul só, e as mesmas minhocas claras cobrem tudo até o horizonte. O poço do pântano é azul de piscina.
+Ler: CONTRATOS §MalhaAgua.
+Teste: `tests/test_beira_da_agua.gd`
+Pode mexer: `scripts/mundo/agua.gdshader`, `scripts/mundo/agua_leve.gdshader`, `scripts/mundo/mapa_da_luz.gd`, `docs/CONTRATOS.md`
+Fazer: faixa rasa turquesa encostada na terra, de beira que ondula; espuma quebrada em pedaços; ao largo, metade dos riscos, que somem com a distância; e no pântano, água de brejo, sem espuma.
+Pronto quando: os testes passam, e a folha mostra a costa, o rio e o pântano antes e depois, no PC e no celular.
+Não fazer: mudar bloco, nível ou correnteza; ler mais textura por ponto no celular.
