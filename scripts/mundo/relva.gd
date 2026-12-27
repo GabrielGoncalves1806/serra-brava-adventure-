@@ -102,10 +102,17 @@ func ver_ate(metros: float, quanto := 1.0) -> void:
 	_ate = metros
 	_quanto = quanto
 	material().set_shader_parameter("encolhe_ate", metros)
-	for grupos: Array in _tufos.values():
-		for g: MultiMeshInstance3D in grupos:
+	for c: Vector2i in _tufos:
+		var aparece := _aparece(c)
+		for g: MultiMeshInstance3D in _tufos[c]:
+			g.visible = aparece
 			g.visibility_range_end = metros + SOBRA
 			_ralear(g.multimesh)
+
+# Com o mato ralo da Leve, a mata das outras ilhas fica sem: ela já desenha o que o celular aguenta.
+func _aparece(c: Vector2i) -> bool:
+	var meio := c * LADO + Vector2i.ONE * (LADO / 2)
+	return _quanto >= 1.0 or Mundo.em_casa(meio.x, meio.y) or _mundo.bioma(Vector3(meio.x, 0, meio.y)) != Terreno.Bioma.MATA
 
 # Tudo, e daí em diante nada sai da memória.
 func terminar() -> void:
@@ -131,6 +138,8 @@ func _refazer(c: Vector2i) -> void:
 			_enfeitar_rio(x, y, z, lugares)
 	if not _tufos.has(c):
 		_tufos[c] = _malhas.map(_novo_grupo)
+	for g: MultiMeshInstance3D in _tufos[c]:
+		g.visible = _aparece(c)
 	for i in _malhas.size():
 		var mm: MultiMesh = _tufos[c][i].multimesh
 		_embaralhar(lugares[i], c)
