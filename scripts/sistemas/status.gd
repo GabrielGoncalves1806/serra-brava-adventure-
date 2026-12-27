@@ -6,6 +6,8 @@ var local := false  # só a máquina dona deste status simula e salva
 var vida := 100.0
 var fome := 100.0
 var calor := 100.0  # só cai na neve; quem chama sentir() é o Frio
+var prato := &""       # o último que ele comeu, enquanto faz efeito (Pratos)
+var prato_por := 0.0   # s que ainda dura
 
 const ESFRIA_S := 60.0   # sem nada, de cheio a zero
 const DANO_DO_FRIO := 2.0
@@ -25,6 +27,12 @@ const COMIDA := {
 	"carne": {"fome": 15, "vida": -8},
 	"peixe": {"fome": 10, "vida": -2},
 	"peixe_assado": {"fome": 30, "vida": 14},
+	"figo_cacto": {"fome": 14, "vida": 4},
+	"espeto_cogumelo": {"fome": 50, "vida": 8},
+	"ensopado": {"fome": 75, "vida": 20},
+	"moqueca": {"fome": 70, "vida": 20},
+	"torta_fruta": {"fome": 85, "vida": 12},
+	"figo_em_calda": {"fome": 60, "vida": 12},
 }
 
 func _ready() -> void:
@@ -35,24 +43,43 @@ func id_save() -> StringName:
 	return &"status"
 
 func salvar() -> Dictionary:
-	return {"vida": vida, "fome": fome, "calor": calor}
+	var d := {"vida": vida, "fome": fome, "calor": calor}
+	if prato != &"":
+		d["prato"] = String(prato)
+		d["prato_por"] = prato_por
+	return d
 
 func carregar(d: Dictionary) -> void:
 	vida = d.get("vida", 100.0)
 	fome = d.get("fome", 100.0)
 	calor = d.get("calor", 100.0)
+	prato = StringName(d.get("prato", ""))
+	prato_por = d.get("prato_por", 0.0)
+	if not Pratos.e_prato(prato):
+		prato = &""
 
 func _process(dt: float) -> void:
 	if local:
 		passar(dt)
 
 func passar(dt: float) -> void:
-	fome = clamp(fome - Dados.const_("fome_por_s") * dt, 0.0, 100.0)
+	fome = clamp(fome - Dados.const_("fome_por_s") * da("fome") * dt, 0.0, 100.0)
+	vida += da("sara", 0.0) * dt
+	_gastar_prato(dt)
 	if fome == 0.0:
 		vida -= Dados.const_("dano_sem_comida_s") * dt
 	elif fome > 50.0:
 		vida += 0.6 * dt
 	vida = clamp(vida, 0.0, 100.0)
+
+# O que o prato faz agora: por quanto se multiplica, ou `sem` se não é ele.
+func da(efeito: String, sem := 1.0) -> float:
+	return Pratos.PRATOS[String(prato)]["quanto"] if prato != &"" and Pratos.PRATOS[String(prato)]["efeito"] == efeito else sem
+
+func _gastar_prato(s: float) -> void:
+	prato_por = maxf(0.0, prato_por - s)
+	if prato_por <= 0.0:
+		prato = &""
 
 # O tempo que passou dormindo, de uma vez. A coberta esquenta, e ninguém passa fome por dormir.
 func dormir(segundos: float) -> void:
@@ -60,6 +87,7 @@ func dormir(segundos: float) -> void:
 		vida = minf(100.0, vida + SARA_DORMINDO * segundos)
 	fome = maxf(minf(fome, FOME_DE_QUEM_ACORDA), fome - Dados.const_("fome_por_s") * segundos)
 	calor = 100.0
+	_gastar_prato(segundos)
 
 func sentir(dt: float, frio: bool, tocha: bool, fogo: bool, casaco: bool) -> void:
 	if fogo:
@@ -75,7 +103,8 @@ func sentir(dt: float, frio: bool, tocha: bool, fogo: bool, casaco: bool) -> voi
 	calor = clampf(calor, 0.0, 100.0)
 
 func comer(id: StringName) -> String:
-	if vida > 95.0 and fome > 95.0:
+	var pelo_efeito := Pratos.e_prato(id) and (id != prato or prato_por < Pratos.dura(id) / 2.0)
+	if vida > 95.0 and fome > 95.0 and not pelo_efeito:
 		return "Tá de bucho cheio"
 	var chave := String(id)
 	if not COMIDA.has(chave):
@@ -83,4 +112,7 @@ func comer(id: StringName) -> String:
 	var c: Dictionary = COMIDA[chave]
 	fome = clamp(fome + c["fome"], 0.0, 100.0)
 	vida = clamp(vida + c["vida"], 0.0, 100.0)
+	if Pratos.e_prato(id):
+		prato = id
+		prato_por = Pratos.dura(id)
 	return ""

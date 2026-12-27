@@ -105,7 +105,7 @@ func _segurar(golpe: Dictionary, dano: float) -> Defesa:
 		passou = 0.0
 		return Defesa.APAROU
 	var dele := Dados.item(_quem.segunda())
-	var custa: float = dano * dele["cansa"]
+	var custa: float = dano * dele["cansa"] * _quem.status.da("luta")
 	if custa > _quem.estamina:
 		return _abrir(dano * ABERTA)
 	_quem.estamina -= custa

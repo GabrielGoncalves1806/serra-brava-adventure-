@@ -605,6 +605,15 @@ Conta na jornada: `pescou` (peixe, nunca lixo) e `pescou:<id>`.
 `PoseDePesca` (`jogador/pose_de_pesca.gd`, em `Boneco.vara` e `MaoDePerto.vara`): os braços, a vara nas duas visões e a curva dela, em `NIVEIS` malhas que ficam prontas na primeira vez. Com a linha fora, a câmera da 3ª pessoa chega `Pesca.DE_LADO` pro lado, pro boneco não tapar a boia.
 `CadernoDePesca` (`ui/caderno_de_pesca.gd`): no Diário, um cartão por água.
 
+## Pratos (`sistemas/pratos.gd`, tudo estático) e o efeito, no `Status`; `tests/test_pratos.gd`, `tests/test_prato_na_tela.gd` seguram
+Comida de fogueira que, além de encher, faz um bem por um tempo. `Pratos.PRATOS[id] = {efeito, quanto, dura, nome, ficha}`; a fome e a vida que ela dá continuam em `Status.COMIDA`.
+    static func e_prato(id) -> bool; static func dura(id) -> float; static func nome(id) -> String; static func frase(id) -> String   # "Mais fôlego por 5 min"
+    var prato: StringName; var prato_por: float                  # Status: qual, e quantos segundos faltam. &"" = nenhum
+    func da(efeito: String, sem := 1.0) -> float                 # Status: por quanto multiplicar agora; `sem` = o que vale sem ele
+Um por vez: outro prato troca, o mesmo recomeça. Quem pergunta: `folego` em `Jogador.estamina_max`, `corre` em `Jogador._physics_process`, `luta` em `Rolamento.custo()` e `Escudo._segurar`, `fome` e `sara` em `Status.passar`. Dormir gasta o tempo, desmaiar acaba com ele, e só vai no save enquanto dura.
+Prato novo: uma linha em `PRATOS`, uma em `COMIDA`, a receita na estação `fire`, item, modelo e desenho, e o id na quest `panela`. Nenhum esquenta (só fogo e casaco), nem faz arma ou ferramenta render mais.
+`PratoNaTela` (`ui/prato_na_tela.gd`): embaixo das barras, o desenho, o que ele faz e quanto falta. `CadernoDePratos` (`ui/caderno_de_pratos.gd`): no Diário. Conta na jornada: `fabricou:<id>` e `comeu_prato`.
+
 ## Modelo de arma e ferramenta (`assets/modelos/<id>.glb`; `tests/test_armas_na_mao.gd` segura)
 Um GLB por item, com o nome do item. Arma com ordem de golpes própria tem `sequencia` em `itens.json` (nomes de `Golpe.Jeito`), e `guarda_aberta` multiplica o dano em quem está em `DESCANSA`. Em pé: pé do cabo em y 0, cabo em +Y passando por x 0 e z 0, lâmina ou ponta que bate em +X. Escudo: em pé, frente em +Z, alça na altura de `PoseDeEscudo.PEGA`.
 - A mão fecha a 0,125 m do pé na 3ª pessoa (lança 0,45, tocha 0,2) e na altura `segura` de `MaoDePerto.JEITO` na 1ª. Ali o cabo fica no eixo, com 5 a 8 cm de grossura: galho torto entorta acima disso.

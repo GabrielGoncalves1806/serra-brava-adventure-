@@ -2,6 +2,7 @@ extends Pessoa
 class_name Jogador
 
 const OLHOS := Vector3(0, 1.62, 0)
+const FOLEGO := 14.0             # o cheio, sem prato nenhum
 const FOLEGO_PRA_CORRER := 2.0  # cansou de vez: espera recuperar isto
 const ALCANCE := 6.0
 const ENTRE_GOLPES := 0.42
@@ -15,7 +16,6 @@ const DESCOLADA := 2.0       # e só volta daqui pra fora, senão pisca
 
 @export var velocidade_andar := 4.2
 @export var velocidade_correr := 7.0
-@export var estamina_max := 14.0
 @export var estamina_recupera := 12.0
 
 var camera_rig: CameraRig
@@ -38,7 +38,10 @@ var alvo: Dictionary = {}:  # o que está na mira, no formato de Mira.raio
 		return alvo
 var raio := {"origem": Vector3.ZERO, "dir": Vector3.FORWARD, "ate": 9.0}  # pra onde ele aponta, e até onde não bate em nada
 var selecionado := 0
-var estamina := 14.0
+var estamina := FOLEGO
+var estamina_max: float:
+	get:
+		return FOLEGO * status.da("folego")
 var _mira := Mira.new()
 var _tocha := Fogo.da_tocha()
 var _rastro := Rastro.new()  # o da 3ª pessoa
@@ -182,6 +185,8 @@ func _physics_process(dt: float) -> void:
 	_correndo = not nadando and _folego(Input.is_action_pressed("correr") and entrada != Vector2.ZERO and not rolamento.ativo() and not escudo.erguido and not arco.puxando(), dt)
 	var velocidade := velocidade_correr * acessorios.corrida() if _correndo else velocidade_andar
 	velocidade *= acessorios.peso()
+	if _correndo:
+		velocidade *= status.da("corre")
 	if status.fome <= 0:
 		velocidade *= 0.7
 	if escudo.erguido:
@@ -347,8 +352,12 @@ func _agir(dt: float) -> void:
 		pass
 	elif _espera_golpe <= 0 and Input.is_action_pressed("quebrar") and Dados.item(mao()).has("food"):
 		_espera_golpe = 0.9
-		problema = status.comer(mao())
+		var comida := mao()
+		problema = status.comer(comida)
 		if problema == "":
+			if Pratos.e_prato(comida):
+				Eventos.aviso.emit(Pratos.frase(comida))
+				Eventos.fez.emit("comeu_prato", 1)
 			de_perto.comer()
 			tirar_da_mao()
 			Sons.tocar("comer")
@@ -529,6 +538,7 @@ func renascer() -> void:
 	status.vida = 100.0
 	status.fome = 50.0
 	status.calor = 100.0
+	status.prato = &""
 	var aviso: String = acorda.get("aviso", "Você desmaiou e acordou no centro da ilha")
 	if caido != null:
 		aviso += ". " + Jogo.caidos.onde_ficou(caido, corpo.position)

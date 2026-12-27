@@ -22,6 +22,7 @@ var _barra_vida := Medidor.new(Dados.icone(&"ui_vida"), Color("#ee4b5e"))
 var _barra_fome := Medidor.new(Dados.icone(&"assada"), Color("#f5a03a"))
 var _barra_folego := Medidor.new(Dados.icone(&"ui_folego"), Color("#5fcf74"))
 var _barra_calor := Medidor.new(Dados.icone(&"ui_calor"), Color("#ff8a3c"))  # só aparece no frio
+var _prato: PratoNaTela
 var _gelo := ColorRect.new()
 var _some_em := 0.0
 var _dor := ColorRect.new()
@@ -95,12 +96,15 @@ func montar(dono: Jogador) -> void:
 		m.position = Vector2(48 + recuo, y)
 		y += 30
 		add_child(m)
+	_prato = PratoNaTela.new(jogador.status)
+	add_child(_prato)
 	add_child(painel)
 	if Toque.usando:
 		painel.scale = Vector2.ONE * 1.25
 		for m: Medidor in [_barra_vida, _barra_fome, _barra_calor]:
 			m.scale = Vector2.ONE * 1.15
 		_barra_folego.visible = false  # está em volta do direcional
+		_prato.scale = Vector2.ONE * 1.15
 		_barra_calor.position.y = _barra_folego.position.y
 		painel.offset_right = -recuo - 200.0  # os botões de câmera e pausa ficam no canto
 	else:
@@ -169,9 +173,13 @@ func _process(dt: float) -> void:
 	_dia.text = "Dia %d · %s" % [Relogio.dia(), Relogio.periodo()]
 	_barra_vida.value = jogador.status.vida
 	_barra_fome.value = jogador.status.fome
+	_barra_folego.max_value = jogador.estamina_max
 	_barra_folego.value = jogador.estamina
 	var calor := jogador.status.calor
 	_barra_calor.value = calor
 	_barra_calor.visible = calor < 99.5 or Frio.aqui(jogador.corpo.position)
+	_prato.position = _barra_calor.position
+	if _barra_calor.visible:  # no dedo, embaixo já é o minimapa: vai pro lado
+		_prato.position += Vector2(_barra_calor.size.x * 1.15 + 50.0, 0) if Toque.usando else Vector2(0, 30)
 	_gelo.visible = calor < 55.0
 	_gelo.material.set_shader_parameter("quanto", clampf((55.0 - calor) / 55.0, 0.0, 1.0))

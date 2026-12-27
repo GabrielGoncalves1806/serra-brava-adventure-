@@ -69,6 +69,7 @@ const PESCAR := "Com 3 gravetos e 3 cipós dá pra fazer uma vara de pesca"
 const VARA := [["", "Mire na água e aperte {quebrar} pra jogar a linha", "Mire na água e aperte {quebrar} pra jogar a linha", "Mire na água e toque em Jogar", "Toque na água pra jogar a linha"],
 	["", "Espere a boia afundar de vez. Beliscada ainda não vale"],
 	["", "Agora! Aperte {quebrar} pra puxar", "Agora! Aperte {quebrar} pra puxar", "Agora! Toque em Puxar!", "Agora! Toque na tela pra puxar"]]
+const COZINHAR := "Com o que você tem dá pra cozinhar um prato aqui: %s. Ele faz um bem por uns minutos"
 const CAMA := "Com 3 peles dá pra fazer uma cama. Dormir pula a noite"
 const PRAIA := 102.0  # m do meio da ilha de casa
 const DENTRO := 3.0  # metros de rocha em cima: já entrou
@@ -89,6 +90,7 @@ var _ravina_por := 20.0
 var _subiu_por := 0.0
 var _mar_por := 20.0     # e do outro lado do mar
 var _pescar_por := 20.0  # e da vara
+var _cozinhar_por := 20.0  # e do prato
 var _puxava := false     # a boia já estava no fundo: esta dica não espera a vez
 var _cama_por := 20.0    # e da cama
 
@@ -181,6 +183,8 @@ func _qual() -> String:
 		if not _cumpriu(p[0]):
 			return _nas_palavras_de(p)
 		Jogo.progressao.marcar("dica:" + p[0])
+	if _falta_cozinhar():
+		return COZINHAR % Dados.nome(StringName(_da_pra_cozinhar()))
 	if _falta_pescar():
 		return PESCAR
 	if _falta_ir_pro_mar():
@@ -215,6 +219,20 @@ func _falta_pescar() -> bool:
 		return false
 	_pescar_por -= OLHA_A_CADA
 	return true
+
+# Perto do fogo, com tudo de um prato na mochila, até cozinhar o primeiro.
+func _falta_cozinhar() -> bool:
+	if _cozinhar_por <= 0.0 or Pratos.PRATOS.keys().any(CadernoDePratos.cozinhou) or _da_pra_cozinhar() == "" \
+			or not Jogo.construcao.estacoes_perto(jogador.corpo.position).has(&"fire"):
+		return false
+	_cozinhar_por -= OLHA_A_CADA
+	return true
+
+func _da_pra_cozinhar() -> String:
+	for r: Dictionary in Dados.receitas():
+		if Pratos.PRATOS.has(r["saida"]) and r["custo"].keys().all(func(id: String) -> bool: return jogador.inventario.contar(StringName(id)) >= r["custo"][id]):
+			return r["saida"]
+	return ""
 
 func _na_praia() -> bool:
 	var p := jogador.corpo.position

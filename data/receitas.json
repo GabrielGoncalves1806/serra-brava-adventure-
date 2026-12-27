@@ -1176,5 +1176,67 @@
     "estacao": "fire",
     "exige": null,
     "desc": "No espeto, em cima da brasa"
+  },
+  {
+    "id": "espeto_cogumelo",
+    "saida": "espeto_cogumelo",
+    "qtd": 1,
+    "custo": {
+      "cogumelo": 2,
+      "carne": 1,
+      "graveto": 1
+    },
+    "estacao": "fire",
+    "exige": null,
+    "desc": "No espeto, em cima da brasa. A vida volta mais depressa"
+  },
+  {
+    "id": "ensopado",
+    "saida": "ensopado",
+    "qtd": 1,
+    "custo": {
+      "carne": 1,
+      "batata": 1,
+      "cenoura": 1
+    },
+    "estacao": "fire",
+    "exige": null,
+    "desc": "Carne e horta na panela de barro. Dá mais fôlego"
+  },
+  {
+    "id": "moqueca",
+    "saida": "moqueca",
+    "qtd": 1,
+    "custo": {
+      "peixe": 2,
+      "milho": 1
+    },
+    "estacao": "fire",
+    "exige": null,
+    "desc": "Peixe com milho. A fome para de cair"
+  },
+  {
+    "id": "torta_fruta",
+    "saida": "torta_fruta",
+    "qtd": 1,
+    "custo": {
+      "fruta": 4,
+      "milho": 1
+    },
+    "estacao": "fire",
+    "exige": null,
+    "desc": "Massa de milho e fruta por cima. Você corre mais"
+  },
+  {
+    "id": "figo_em_calda",
+    "saida": "figo_em_calda",
+    "qtd": 1,
+    "custo": {
+      "figo_cacto": 3,
+      "fruta": 1
+    },
+    "estacao": "fire",
+    "exige": null,
+    "desc": "O figo do cacto da ilha do cânion. Rolar e defender cansam menos"
   }
 ]

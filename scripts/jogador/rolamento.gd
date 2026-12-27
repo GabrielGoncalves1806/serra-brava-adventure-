@@ -31,8 +31,11 @@ func ileso() -> bool:
 func ofegante() -> bool:
 	return ativo() or _parado < OFEGA_S
 
+func custo() -> float:
+	return CUSTO * _quem.status.da("luta")
+
 func pode() -> bool:
-	return _quem.estamina >= CUSTO and not _quem.corpo.na_agua() and not _quem.teia.preso()
+	return _quem.estamina >= custo() and not _quem.corpo.na_agua() and not _quem.teia.preso()
 
 func parar() -> void:
 	p = 1.0
@@ -44,7 +47,7 @@ func ouvir(anda: Vector3, dt: float) -> void:
 	_pediu -= dt
 	if Input.is_action_just_pressed("rolar"):
 		_pediu = ANTES_S
-		if _quem.estamina < CUSTO and not ativo():
+		if _quem.estamina < custo() and not ativo():
 			_pediu = 0.0
 			Eventos.aviso.emit("Sem fôlego pra rolar")
 	if _pediu > 0 and not ativo() and _quem.corpo.no_chao and pode():
@@ -56,7 +59,7 @@ func _comecar(anda: Vector3) -> void:
 	p = 0.0
 	numero += 1
 	_pediu = 0.0
-	_quem.estamina -= CUSTO
+	_quem.estamina -= custo()
 	_quem.golpe.parar()
 	Sons.tocar("rolar", _quem.corpo.position)
 	_poeira(-dir)

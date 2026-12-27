@@ -734,5 +734,25 @@
   "garrafa_bilhete": {
     "n": "Garrafa com bilhete",
     "serve": "Alguém escreveu, alguém pescou. Agora é tua"
+  },
+  "espeto_cogumelo": {
+    "n": "Espetinho de cogumelo",
+    "food": 1
+  },
+  "ensopado": {
+    "n": "Ensopado",
+    "food": 1
+  },
+  "moqueca": {
+    "n": "Moqueca",
+    "food": 1
+  },
+  "torta_fruta": {
+    "n": "Torta de fruta",
+    "food": 1
+  },
+  "figo_em_calda": {
+    "n": "Figo em calda",
+    "food": 1
   }
 }

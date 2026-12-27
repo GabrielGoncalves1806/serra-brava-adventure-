@@ -6,13 +6,15 @@ const DUREZAS := {"pick": {"pedra": &"pedra", "carvao": &"carvao_pedra", "cobre"
 const NOME_DA_DUREZA := {"arvore": "Árvore"}  # as outras se chamam como o que soltam
 const ARMAS := ["sword", "spear"]
 
-# O que se compara com o quê: "arma", "pick", "axe", "shield", "armor", "casaco", "luz", "arco", "flecha", "gancho", ou "" pra quem não tem número.
+# O que se compara com o quê: "arma", "pick", "axe", "shield", "armor", "casaco", "luz", "arco", "flecha", "gancho", "prato", ou "" pra quem não tem número.
 static func tipo(id: StringName) -> String:
 	var tool: String = Dados.item(id).get("tool", "")
 	if tool in ARMAS:
 		return "arma"
 	if Dados.item(id).has("acessorio"):
 		return "acessorio"
+	if Pratos.e_prato(id):
+		return "prato"
 	if Fogo.ALCANCE.has(id):
 		return "luz"
 	if tool == "bow" or Dados.item(id).has("flecha"):
@@ -69,6 +71,9 @@ static func numeros(id: StringName) -> Array[Dictionary]:
 		"casaco":
 			lista.append({"nome": "Frio", "valor": 1.0, "texto": "segura todo", "menor": false})
 			lista.append({"nome": "Golpe", "valor": 0.0, "texto": "não segura", "menor": false})
+		"prato":
+			lista.append({"nome": Pratos.PRATOS[String(id)]["ficha"][0], "valor": 1.0, "texto": Pratos.PRATOS[String(id)]["ficha"][1], "menor": false})
+			lista.append(_um("Dura", Pratos.dura(id) / 60.0, " min"))
 		"acessorio":
 			lista.append_array(_do_acessorio(id))
 		"luz":
@@ -120,7 +125,7 @@ static func aguenta(id: StringName, golpe: Dictionary) -> int:
 # O que a pessoa usa no lugar deste: o da mão (ou do braço, ou do corpo), se for do mesmo tipo; senão, o melhor que ela carrega. &"" = nada, ou é este mesmo.
 static func em_uso(id: StringName, quem: Jogador) -> StringName:
 	var qual := tipo(id)
-	if qual in ["", "acessorio"] or quem == null:  # um não faz o que o outro faz
+	if qual in ["", "acessorio", "prato"] or quem == null:  # um não faz o que o outro faz
 		return &""
 	var usa := &""
 	for candidato: StringName in [quem.inventario.no(Inventario.ARMADURA), quem.mao(), quem.segunda()]:

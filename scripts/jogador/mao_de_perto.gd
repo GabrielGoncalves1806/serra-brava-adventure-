@@ -34,6 +34,7 @@ const NO_PUNHO := 0.05  # a flecha passa por cima do punho do arco, e não por d
 const NO_RABO := Vector3(0.028, -0.07, 0.042)  # a mão pega a corda por baixo: a flecha fica à vista
 const DE_BAIXO := [Vector3(0.1, -0.9, 0.12), Vector3(-0.2, -0.75, 0.35)]  # pra onde vai o antebraço do arco, e o da corda: nenhum passa em cima da flecha
 const NA_PALMA := 0.27  # a maior medida do que não tem cabo
+const MOSTRA := 0.45     # rad: o prato vira pra quem come, senão só se vê a cumbuca
 
 static var _raios: Dictionary = {}  # item -> _grosso
 
@@ -181,7 +182,7 @@ func _trocar() -> void:
 		return
 	if jeito.is_empty():
 		var caixa := _item.mesh.get_aabb()
-		var base := Basis(Vector3.UP, 0.6).scaled(Vector3.ONE * NA_PALMA / caixa.get_longest_axis_size())
+		var base := (Basis(Vector3.RIGHT, MOSTRA if Pratos.e_prato(_id) else 0.0) * Basis(Vector3.UP, 0.6)).scaled(Vector3.ONE * NA_PALMA / caixa.get_longest_axis_size())
 		var meio := caixa.get_center()
 		_item.transform = Transform3D(base, Vector3(-0.03, 0.06, -0.05) - base * Vector3(meio.x, caixa.position.y, meio.z))
 		return
