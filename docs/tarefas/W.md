@@ -478,3 +478,14 @@ Fazer:
 - Três dias depois, os inimigos voltam e deixam seda. Com ela se faz a isca, que chama a rainha de novo no altar. O raro dela é o fio.
 Pronto quando: os testes passam, com o robô jogando a árvore até a porta grande.
 Não fazer: pôr no jogo, quest e dica (é a W40).
+
+## W40 A árvore oca no jogo
+Ler: CONTRATOS §Raizame, §Alvenaria, Lote, Masmorra e Masmorras, §Caminhos e Progressao.
+Teste: `tests/test_arvore_no_jogo.gd`, `tests/test_nasce_na_ilha.gd`
+Pode mexer: `data/masmorras.json`, `data/objetivos.json`, `docs/CONTRATOS.md`, `tools/icones_da_arvore.gd`, `assets/icones/ui_arvore.png`, `assets/icones/ui_arvore.png.import`, `assets/icones/ui_rainha.png`, `assets/icones/ui_rainha.png.import`, `assets/icones/ui_fechos.png`, `assets/icones/ui_fechos.png.import`, `scripts/sistemas/berco.gd`, `scripts/mundo/raizame.gd`, `scripts/ui/dicas.gd`
+Fazer:
+- Ela nasce sozinha na mata da Terra Grande, uma vez por partida, também na antiga e em ilha já visitada. Nunca em cima de ruína: a porta fica sempre livre.
+- Quatro quests na aba Exploração, depois da Terra Grande: achar, abrir a porta grande, vencer a rainha, e vencer de novo.
+- Na Terra Grande, com arma na mão, a dica diz pra que lado ela está.
+Pronto quando: os testes passam, ela cabe em centenas de ilhas e na do dono, e a partida dele abre com tudo que tinha.
+Não fazer: mexer na mina e na geleira.

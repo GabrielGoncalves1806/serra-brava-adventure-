@@ -11,6 +11,7 @@ func _deu(certo: Array, o_que := "") -> bool:
 
 # A toca de prova, fingindo que é do jogo.
 func _fingir(nasce := NASCE, ids := ["toca"]) -> void:
+	Dados.masmorras_arr["arvore_oca"]["fora_do_jogo"] = true   # a de verdade fica de fora: aqui se conta a de prova
 	for id: String in ids:
 		if id != "toca":
 			Dados.masmorras_arr[id] = Dados.masmorras_arr["toca"].duplicate(true)
@@ -18,6 +19,7 @@ func _fingir(nasce := NASCE, ids := ["toca"]) -> void:
 		Dados.masmorras_arr[id]["nasce"] = nasce
 
 func _parar() -> void:
+	Dados.masmorras_arr["arvore_oca"].erase("fora_do_jogo")
 	Dados.masmorras_arr["toca"]["fora_do_jogo"] = true
 	Dados.masmorras_arr["toca"].erase("nasce")
 	Dados.masmorras_arr.erase("outra toca")
