@@ -100,14 +100,15 @@ func test_ficha_da_jornada_e_diario_rolam() -> bool:
 		Jogo.progressao.marcar("pagina:%d" % (i + 1))
 	p.mochila.abrir()
 	p.mochila.abas.current_tab = 3
-	var diario := p.mochila.paginas.get_parent() as ScrollContainer
+	var diario := p.mochila.paginas.get_parent().get_parent() as ScrollContainer  # a folha tem os bichos em cima e as páginas embaixo
 	p.mochila.paginas.add_theme_constant_override("separation", 120)  # seis páginas cabem na tela: espalha pra ter o que rolar
 	await _quadros(4)
 	var no_diario := await _rolou(diario, p.mochila.paginas.get_child(1))
+	var nos_bichos := await _rolou(diario, p.mochila.caderno._grade.get_child(0))
 	var leu := p.tela_diario.visible
 	_fechar()
-	print("   jornada ", na_jornada, ", diário ", no_diario)
-	return na_jornada > 40 and no_diario > 40 and not leu
+	print("   jornada ", na_jornada, ", diário ", no_diario, ", bichos ", nos_bichos)
+	return na_jornada > 40 and no_diario > 40 and nos_bichos > 40 and not leu
 
 func test_partidas_do_menu_rolam() -> bool:
 	Input.emulate_touch_from_mouse = true
