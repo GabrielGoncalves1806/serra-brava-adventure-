@@ -176,6 +176,11 @@ func _rechear(k: int) -> void:
 					blocos[onde] = tema["parede"]
 				"E":
 					postes.append(onde)
+				"w", "x":   # água até 2 do fundo da sala; no `x` o gelo sobe (LagoQueCongela)
+					for y in range(onde.y, s.onde.y + 2):
+						blocos[Vector3i(onde.x, y, onde.z)] = Mundo.Bloco.AGUA
+					if letra == "x":
+						pecas.append({"o_que": letra, "onde": onde, "sala": k})
 				"^":
 					for y in 2:
 						blocos[onde + Vector3i.UP * y] = Formas.PARAPEITO

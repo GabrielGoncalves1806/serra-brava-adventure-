@@ -24,6 +24,8 @@ const MOVEIS := {
 	"teia": {"nome": "teia", "altura": 1, "caixa": Vector3.ONE},
 	"cogumelo": {"nome": "cogumelo", "altura": 1, "caixa": Vector3(.9, 1.2, .9)},
 	"casulo": {"nome": "casulo", "caixa": Vector3.ONE},
+	"alavanca_do_frio": {"nome": "alavanca do frio", "altura": 1, "caixa": Vector3(.7, 1.1, .7)},
+	"alavanca_de_la": {"nome": "alavanca do frio", "altura": 1, "caixa": Vector3(.7, 1.1, .7)},
 	"ventania": {"nome": "fresta do vento", "altura": 1, "caixa": Vector3.ONE},
 	"gelo_do_vao": {"nome": "parede de gelo", "altura": 1, "caixa": Vector3.ONE},
 	"no": {"nome": "fio preso", "altura": 1, "caixa": Vector3(.8, 1.3, .8)},

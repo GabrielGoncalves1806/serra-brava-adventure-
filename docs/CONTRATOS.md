@@ -296,11 +296,12 @@ Derrubados de fora, pela porta, valem do mesmo jeito. Os inimigos nascem quando 
 Enigma novo = um `MovelDeMasmorra` que chama `SalasVivas.fazer(sala)` quando se resolve, uma linha em `Recheio.DE_LETRA` e outra em `Recheio._novo`. `Trilhos` (`mundo/trilhos.gd`) desenha a linha de uma sala e diz o `caminho` do carrinho; `Vagonete` corre ele e volta sozinho se não parou na placa, e não passa por cima de ninguém; `ChaveDoTrilho` vira o desvio, que nasce sempre pro lado errado; `LanternaApagada` dura `DURA_S`. Sala da entrada com placa fica de grade fechada até a placa afundar (`Recheio.fecha`).
 `tests/test_mina.gd` segura, com o mesmo robô, que resolve por tentativa.
 
-## A geleira por dentro: RecheioDaGeleira, GeloDoVao, Ventania (`sistemas/`) e ChamaViva (`jogador/chama_viva.gd`, em `Jogador.chama`); `tests/test_fogo_de_dragao.gd` segura
+## A geleira por dentro: RecheioDaGeleira, GeloDoVao, Ventania, LagoQueCongela (`sistemas/`) e ChamaViva (`jogador/chama_viva.gd`, em `Jogador.chama`); `tests/test_fogo_de_dragao.gd` segura
     ChamaViva: pegar(); apagar(); acesa() -> bool; resta   # o fogo que se leva de um braseiro da geleira, por `DURA_S`
 Enquanto dura, `Jogador.segunda()` devolve `ChamaViva.ITEM`: a chama e a luz aparecem como se fosse um item, em toda visão, e o escudo sai da mão. Na mochila não muda nada: quem quer saber o que está guardado lê `inventario.no(Inventario.SEGUNDA)`.
 - `GeloDoVao`: em toda porta com `tapa: "gelo"`. Derrete quando alguém chega a `PERTO` com o fogo. Fica em `estado.ligadas`, e devolve as células à grade como a `TeiaDoVao`.
 - `Ventania` (letra `r`, a fresta, encostada na parede; `tests/test_ventania.gd` segura): a onda corre pela distância a pé até a fresta, célula a célula, e apaga o fogo de quem pega. `abrigado(onde)`: há bloco até `ABRIGO` contra o vento, na altura do peito. Pilar é `#`.
+- `LagoQueCongela` (`tests/test_lago_que_congela.gd` segura): `m` a alavanca de cá, `M` a de lá, `x` onde o gelo sobe, `w` água. A `Alvenaria` enche `w` e `x` de água até 2 do fundo da sala. **Água de dungeon não se desenha sozinha** (a `MalhaAgua` só cobre o nível do mar e as correntes): a sala desenha a dela, opaca.
 
 ## A árvore oca por dentro: RecheioDaMata, TeiaDoVao, CogumeloDaOrdem, PonteDeCasulo, NoDoFio, FioQueSobe e EntradaDaArvore (`sistemas/`); `tests/test_arvore_oca.gd` segura, com o mesmo robô
 Letras da mata: `T` cogumelo que ilumina, `g` cogumelo do enigma, `j` casulo pendurado (no fundo do buraco), `n` o nó que o prende, na beira de cá, `s` o fio que sobe (um no salão, outro na sala da mestra).

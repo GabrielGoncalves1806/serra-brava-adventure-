@@ -28,7 +28,7 @@
       {"nome": "ninho", "tipo": "chefe", "onde": [-13, 0, -13], "desenho": "gelada: ninho", "galho": 2},
       {"nome": "entrada", "tipo": "entrada", "onde": [19, 6, 24], "desenho": "gelada: entrada"},
       {"nome": "corredor", "tipo": "passagem", "onde": [-35, 6, -16], "desenho": "gelada: corredor"},
-      {"nome": "lago", "tipo": "enigma", "onde": [-8, 5, -44], "desenho": "gelada: lago", "guarda": "chave"},
+      {"nome": "lago", "tipo": "enigma", "onde": [-8, 1, -44], "desenho": "gelada: lago", "guarda": "chave"},
       {"nome": "costelas", "tipo": "luta", "onde": [11, 4, -21], "desenho": "gelada: costelas", "galho": 1},
       {"nome": "espelhos", "tipo": "enigma", "onde": [29, 4, -20], "desenho": "gelada: espelhos", "galho": 1, "guarda": "chave"},
       {"nome": "descida", "tipo": "passagem", "onde": [-20, 0, 11], "desenho": "gelada: descida", "galho": 2},
