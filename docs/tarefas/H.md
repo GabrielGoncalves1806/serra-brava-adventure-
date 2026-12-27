@@ -121,3 +121,11 @@ Fazer:
 - O olho e a rachadura brilham com halo, como os do antigo; e o olho do ogro também. No celular, que não tem halo, ficam da cor deles, e não brancos.
 Pronto quando: os testes passam, com os da luta, do sono e das cavernas sem mudança.
 Não fazer: mudar caixa, alcance, dano, tempo de aviso, marca no chão, som, minério que solta ou comportamento.
+
+## H11 Os bichos sem a normal no arquivo
+A normal de cada face o `Esqueleto` já sabe contar (L142): não precisa ir no GLB, nem o importador fazer versão de longe, malha de sombra e tangente que ninguém usa.
+Ler: CONTRATOS §Esqueleto.
+Teste: `tests/test_esqueleto.gd`, `tests/test_quadrupede.gd`, `tests/test_bipede.gd`
+Pode mexer: `referencia/modelos/pele.py`, `assets/modelos/lobo.glb`, `assets/modelos/javali.glb`, `assets/modelos/cervo.glb`, `assets/modelos/coelho.glb`, `assets/modelos/goblin.glb`, `assets/modelos/ogro.glb`, `assets/modelos/golem.glb`, `assets/modelos/lobo.glb.import`, `assets/modelos/javali.glb.import`, `assets/modelos/cervo.glb.import`, `assets/modelos/coelho.glb.import`, `assets/modelos/goblin.glb.import`, `assets/modelos/ogro.glb.import`, `assets/modelos/golem.glb.import`
+Pronto quando: os testes passam, e a foto de cada um, no modo do celular, sai igual à de antes: nenhum ponto muda mais de 1 em 255, que é o arredondamento da conta.
+Não fazer: mudar forma, cor ou osso.
