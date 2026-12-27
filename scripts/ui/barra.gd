@@ -70,6 +70,12 @@ func montar(dono: Jogador) -> void:
 	var canto := MarginContainer.new()
 	canto.add_child(segunda)
 	Estilo.contorno(mensagem)
+	var fundo := Estilo.caixa(Color("#2a1c12d0"), Color.TRANSPARENT, 0, 8)  # em cima de areia ou neve, letra solta não se lê
+	fundo.content_margin_left = 12
+	fundo.content_margin_right = 12
+	fundo.content_margin_top = 4
+	fundo.content_margin_bottom = 4
+	mensagem.add_theme_stylebox_override("normal", fundo)
 	Estilo.contorno(_na_mao)
 	_na_mao.add_theme_font_size_override("font_size", 18)
 	for no: Control in [moldura, canto, _na_mao]:  # com uma tela aberta, a barra já está nela
