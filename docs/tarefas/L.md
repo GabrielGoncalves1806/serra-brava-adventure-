@@ -1889,3 +1889,14 @@ Fazer:
 - Três quests na aba Dungeons: descer nela, vencer o dragão, e a armadura de escama. O texto diz pra que lado ela fica.
 Pronto quando: os testes passam, e nas fotos em mais de uma ilha a boca assenta no chão e se vê de longe.
 Não fazer: mexer na planta, no dragão ou nos enigmas.
+
+## L142 O dragão mais leve no APK
+Medido na M18: com esqueleto, o dragão ia com 239 KB no jogo exportado, e um terço era a normal de cada ponto, que se conta da própria face.
+Ler: CONTRATOS §Esqueleto.
+Teste: `tests/test_esqueleto.gd`
+Pode mexer: `scripts/mundo/esqueleto.gd`, `referencia/modelos/dragao.py`, `assets/modelos/dragao.glb`, `assets/modelos/dragao.glb.import`, `docs/CONTRATOS.md`
+Fazer:
+- `Esqueleto` aceita GLB sem normal: conta a de cada face quando lê o modelo, uma vez.
+- O dragão sai sem ela, e o importador não gera versão de longe, malha de sombra nem tangente, que ninguém usa.
+Pronto quando: os testes passam, a foto dele no modo do celular sai igual, e o modelo importado fica abaixo de 170 KB.
+Não fazer: mudar um ponto sequer do corpo dele.

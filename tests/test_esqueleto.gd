@@ -38,6 +38,28 @@ func test_a_pele_e_uma_malha_so() -> bool:
 	par[0].free()
 	return _deu(certo)
 
+# O arquivo vem sem a normal: a que o jogo conta é a da face, inteira, e virada pro lado que se vê.
+func test_a_normal_e_a_de_cada_face() -> bool:
+	var par := _novo()
+	var tudo: Array = par[1].pele.mesh.surface_get_arrays(0)
+	var v: PackedVector3Array = tudo[Mesh.ARRAY_VERTEX]
+	var n: PackedVector3Array = tudo[Mesh.ARRAY_NORMAL]
+	var faces: PackedInt32Array = tudo[Mesh.ARRAY_INDEX]
+	var tortas := 0
+	var volume := 0.0
+	for t in range(0, faces.size(), 3):
+		var a := v[faces[t]]
+		var fora := (v[faces[t + 2]] - a).cross(v[faces[t + 1]] - a)
+		volume += a.dot(fora) / 6.0
+		for k in 3:
+			tortas += int(n[faces[t + k]].distance_to(fora.normalized()) > 0.01)
+	par[0].free()
+	var cena: Node = load("res://assets/modelos/dragao.glb").instantiate()
+	var m: MeshInstance3D = cena.find_children("*", "MeshInstance3D", true, false)[0]
+	var sem: bool = m.mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL] == null
+	cena.free()
+	return _deu([n.size() == v.size(), tortas == 0, volume > 1.0, sem], "%d tortas, volume %.1f" % [tortas, volume])
+
 # O que vai pro shader dobra a pele pra onde `agora` diz que o osso está; e em repouso ela fica como foi feita.
 func test_o_shader_recebe_a_mesma_conta() -> bool:
 	var par := _novo()
