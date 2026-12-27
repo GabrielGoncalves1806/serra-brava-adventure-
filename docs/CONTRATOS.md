@@ -159,7 +159,7 @@ Save: ilhas visitadas e as que já ganharam os baús. O baú é posto uma vez s�
     Jogador: barco: Barco; embarcar(em: Barco); desembarcar(onde: Vector3)
 Remar é o mesmo comando de andar. A bordo não se bate, não se coloca nem se rola. O desenho é do `Estaleiro` (`mundo/estaleiro.gd`), a pose do boneco é `PoseDeRemar`.
 Save: `{lista: [[x, z, giro]], a_bordo}`.
-`Nado` (`jogador/nado.gd`, estático): em `Mundo.mar_aberto(p)` (fora das ilhas, água de 3 blocos ou mais) se boia, nadar é lento e gasta fôlego, e sem fôlego se afoga. Lá o item solto (`Drop`) fica na tona, ao alcance de quem nada e de quem está no barco.
+`Nado` (`jogador/nado.gd`, estático): em `Mundo.mar_aberto(p)` (fora das ilhas, água de 3 blocos ou mais, e só água de p até a tona: sala ou caverna embaixo do mar não é mar) se boia, nadar é lento e gasta fôlego, e sem fôlego se afoga. Lá o item solto (`Drop`) fica na tona, ao alcance de quem nada e de quem está no barco.
 
 ## O que se monta em volta de quem joga (`VisaoMundo`, `Objetos`, `Relva`, `Grutas`)
 Cada um tem a sua fila `PertoPrimeiro` (`mundo/perto_primeiro.gd`): monta até onde a qualidade deixa ver mais `ALEM`, do mais perto pro mais longe, e solta o que passou de mais `SOBRA`. O bloco, a construção, a muda, a fábrica e o bicho não dependem disso.
@@ -262,7 +262,7 @@ Planta.Sala e Planta.Vao têm `onde`, em blocos, também nas da grade.
 Pra dungeon que tem forma mas não tem molde: numa ilha cheia de caverna, planta fixa de 90 m não coube em nenhuma de 12. A receita leva `cresce` no lugar de `planta`: `{centro, entrada, chefe, cofre (o grupo de cada um), cofres (quantos baús; ao menos um), galhos: [{pecas: [grupo, ...], guarda, porta, custa, tapa, numero (qual bando de inimigos)}]}`. O galho mais difícil de caber vem primeiro na lista.
 Peça = um desenho solto com `peca` (o grupo) e `bocas`: `[x, z, lado]` da célula do meio de cada abertura, com 3 de largura livre e nada na frente; a primeira é por onde se entra. No centro e na entrada, `eixo` = a célula do meio do tronco. No centro, a primeira boca dá pro tronco e a segunda, pra porta grande.
     static func Raizame.achar(lote, id, semente, nota) -> Array   # [planta, lugar], ou []. O tronco fica no melhor lugar plano, e cada raiz sai dele de boca em boca, só em rocha inteira. Prefere a planta em que uma raiz passa por baixo da outra. Quem chama é o Masmorras.achar_em
-O resultado é uma Planta livre como as outras, com `caracol`: a sala da entrada sobe até a rua com a mesma forma, com os degraus rodando encostados na parede e o meio aberto (no jogo não se machuca de cair). `Caracol.porta(desce)` = onde se sai em cima, contado do eixo; `rumo` = pra que lado.
+O resultado é uma Planta livre como as outras, com `caracol`: a sala da entrada sobe até a rua com a mesma forma, com os degraus rodando encostados na parede e o meio aberto (no jogo não se machuca de cair). `Caracol.porta(desce)` = onde se sai em cima, contado do eixo; `rumo` = pra que lado. O chão em volta pode ser mais alto que o piso do tronco: `Masmorra.obra` tira essa terra do vão até a porta, três de largo, e dali em diante corta o morro em degraus.
 `tapa`, numa porta de qualquer planta livre = o que fecha o vão além da porta ("teia"): quem tira é a dungeon.
 As peças da mata saem de um roteiro (`mata/pecas.py`, nas simulações). Peça publicada não muda: nome novo.
 

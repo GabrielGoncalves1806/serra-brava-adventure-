@@ -4,6 +4,7 @@ class_name Masmorra
 # Por dentro tudo é contado como na Alvenaria; `no_mundo` e `daqui` fazem a volta.
 
 const DEGRAU := 3.0         # ver corte_em
+const RAMPA := 8             # blocos depois da porta do tronco em que ainda se corta o morro: ver _soleira
 
 var planta: Planta
 var canto: Vector3i         # onde fica o canto da casa (0, 0) da planta, no chão das salas
@@ -60,6 +61,8 @@ static func obra(da: Planta, lugar: Dictionary, terra: Object) -> Dictionary:
 	for p: Vector3i in feita.blocos:
 		blocos[Lote.girar(p, lugar["giro"]) + (lugar["canto"] as Vector3i)] = Alvenaria.virado(feita.blocos[p], lugar["giro"])
 	_na_saida(blocos, terra)
+	if da.caracol:
+		_soleira(blocos, da, lugar, terra)
 	var lista: Array[Dictionary] = []
 	for peca in feita.pecas:
 		lista.append({"o_que": peca["o_que"], "onde": Lote.girar(peca["onde"], lugar["giro"]) + (lugar["canto"] as Vector3i), "sala": peca["sala"]})
@@ -96,6 +99,16 @@ static func _na_saida(blocos: Dictionary, terra: Object) -> void:
 			var chao: int = terra.nasceu(p.x, p.z)
 			if p.y > (chao if chao > 0 else Mundo.NIVEL_AGUA - 1):  # 0 = passa embaixo de rio ou de mar, e lá é tudo casca
 				blocos.erase(p)
+
+# Em volta do tronco o chão pode ser mais alto que o piso dele: no vão da porta e até onde se fica de pé lá fora, essa terra sai. Se o morro continua, dali em diante o corte sobe com ele, um degrau por bloco.
+static func _soleira(blocos: Dictionary, da: Planta, lugar: Dictionary, terra: Object) -> void:
+	var pra := Caracol.rumo(lugar["desce"])
+	for longe in range(1, Caracol.PORTA + RAMPA + 1):
+		for n in range(-1, 2):
+			var pisa := int(lugar["desce"]) + 1 + maxi(0, longe - Caracol.PORTA)
+			var c := Lote.girar(da.pe + Vector3i(pra.x * longe + absi(pra.y) * n, pisa, pra.y * longe + absi(pra.x) * n), lugar["giro"]) + (lugar["canto"] as Vector3i)
+			for y in range(c.y, terra.nasceu(c.x, c.z) + 1):
+				blocos[Vector3i(c.x, y, c.z)] = Mundo.Bloco.AR
 
 # O número da sala em que o ponto está; -1 = em nenhuma. Onde uma passa à vista por cima da outra, é a de quem tem o chão logo embaixo dele.
 func sala_em(p: Vector3) -> int:
