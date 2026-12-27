@@ -14,13 +14,24 @@ const FORCA := 2.3
 const FORCA_NA_CINTURA := 1.35  # nasce colada no corpo: mais fraca de perto, e cai mais devagar
 const CAI_NA_CINTURA := 0.65
 
-static var sombra := true  # tocha e lampião presos fazem sombra? No celular fraco, três deles derrubam os quadros pela metade
+# Quem faz sombra entre a tocha e o lampião presos: ninguém (no celular fraco, três deles derrubam os quadros pela metade), só o mais perto de quem joga, ou todos, mais claras.
+enum Sombras { SEM, PERTO, TODAS }
+const TINTA := {Sombras.SEM: [0.0, 0.0], Sombras.PERTO: [0.6, 2.4], Sombras.TODAS: [0.45, 5.0]}  # força (1 = preta) e borrão da borda
+const TROCA_S := 0.7  # a sombra passa de uma pra outra aos poucos
+const FOLGA := 1.5    # m: só troca de dona se a outra estiver mais perto que isto, senão no meio do caminho ela fica indo e vindo
+const OLHA_CADA := 10  # quadros
+
+static var sombra := Sombras.TODAS  # quem muda é mudar_sombra
+static var _dona: Fogo  # em PERTO, a que faz
+static var _olhou := 0
 static var _chama: ShaderMaterial  # uma só pra toda chama
 
 var _luz := OmniLight3D.new()
 var _forca := 1.0
 var _treme := 1.0  # 0 = luz parada, de cristal
 var _aceso := true
+var _preso := false
+var _faz := 0.0  # 0 a 1: quanto da sombra dela aparece agora
 
 static func da_fogueira() -> Fogo:
 	var f := Fogo.new()
@@ -63,7 +74,7 @@ static func da_fornalha(eletrica: bool) -> Fogo:
 	f.acender(false)
 	return f
 
-# Tocha e lampião colocados. Só os de perto fazem sombra, e os de longe apagam: dá pra encher a caverna deles.
+# Tocha e lampião colocados. A sombra some a uns 20 m de quem olha, e os de longe apagam: dá pra encher a caverna deles.
 # `fora`: quanto a luz sai da parede, no espaço dela. Colada na pedra ela estoura num ponto só, e qualquer lasca joga uma sombra enorme.
 static func de_parede(tipo: String, fora := Vector3.ZERO) -> Fogo:
 	var f := Fogo.new()
@@ -79,13 +90,12 @@ static func de_parede(tipo: String, fora := Vector3.ZERO) -> Fogo:
 		return f
 	else:
 		f._acender(Vector3(0, 0.8, 0) + fora, 1.7, 9.5)
+	f._preso = true
 	f.add_to_group("preso")
 	f.ajustar_sombra()
 	f._sumir_de_longe()
 	f._luz.shadow_caster_mask &= ~Mundo.SO_DO_SOL
 	f._luz.distance_fade_shadow = 12.0
-	f._luz.shadow_blur = 2.4  # borda macia
-	f._luz.shadow_opacity = 0.75  # e nunca preta: a chama é larga, e as paredes devolvem luz
 	return f
 
 func _sumir_de_longe() -> void:
@@ -99,8 +109,41 @@ static func clareia(luz: OmniLight3D, p: Vector3) -> float:
 		return 0.0
 	return clampf(1.0 - luz.global_position.distance_to(p) / luz.omni_range, 0.0, 1.0)
 
+# Vale na hora, pra todos os que já estão presos.
+static func mudar_sombra(modo: Sombras) -> void:
+	sombra = modo
+	(Engine.get_main_loop() as SceneTree).call_group("preso", "ajustar_sombra")
+
 func ajustar_sombra() -> void:
-	_luz.shadow_enabled = sombra
+	_faz = float(sombra == Sombras.TODAS or (sombra == Sombras.PERTO and _dona == self))
+	_luz.shadow_blur = TINTA[sombra][1]
+	_por_sombra()
+
+func _por_sombra() -> void:
+	_luz.shadow_enabled = _faz > 0.0
+	_luz.shadow_opacity = TINTA[sombra][0] * _faz
+
+# Em PERTO: uma some enquanto a outra aparece.
+func _passar_sombra(dt: float) -> void:
+	var agora := Engine.get_process_frames()
+	if agora - _olhou >= OLHA_CADA and Jogo.jogador != null:
+		_olhou = agora
+		_dona = mais_perto(Jogo.jogador.corpo.position, get_tree().get_nodes_in_group("preso"), _dona if is_instance_valid(_dona) else null)
+	var quer := float(_dona == self)
+	if _faz != quer:
+		_faz = move_toward(_faz, quer, dt / TROCA_S)
+		_por_sombra()
+
+# Quem faz a sombra pra quem está em p. A dona de agora só perde pra uma FOLGA mais perto.
+static func mais_perto(p: Vector3, presos: Array, dona: Fogo) -> Fogo:
+	var melhor := dona
+	var perto := p.distance_to(dona._luz.global_position) - FOLGA if dona != null else INF
+	for f: Fogo in presos:
+		var d := p.distance_to(f._luz.global_position)
+		if d < perto:
+			perto = d
+			melhor = f
+	return melhor
 
 # O das dungeons: chama sem fumaça, e luz sem sombra. Quem acende e apaga a luz é a sala.
 static func de_braseiro() -> Fogo:
@@ -228,7 +271,9 @@ func _mostrar() -> void:
 			elif not no.playing:
 				no.play(randf() * no.stream.get_length())
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
+	if _preso and sombra == Sombras.PERTO:
+		_passar_sombra(dt)
 	_luz.light_energy = _forca * (1.0 + _treme * (0.2 * sin(Jogo.tempo * 11.0) + 0.1 * sin(Jogo.tempo * 23.0)))
 
 # A coluna que sobe uns 25 m e se vê de longe, por cima da neblina: poucas bolas, grandes.

@@ -1050,7 +1050,7 @@ No OpenGL, o motor só prepara o desenho de um material na primeira vez que ele 
 **Efeito de luta com material novo** entra lá: uma linha em `_efeitos`, ou a tinta numa função estática (`Sapo.tinta_da_lingua()`). Material padrão com o mesmo jeito (sombra, transparência, cor de vértice, profundidade) divide o preparo: cor e aspereza não contam.
 
 ## Qualidade (`nucleo/qualidade.gd`, tudo estático)
-`Qualidade.LEVE`, `MEDIA`, `ALTA` e `NIVEIS[n]`: `{escala, vista, miudo, relva, sombra, tocha, divisoes, brilho, canto}` (`tocha` = a presa na parede faz sombra). `nivel() -> int` e `agora() -> Dictionary` leem a opção `"qualidade"` (-1 = pelo aparelho). Quem muda a opção emite `Eventos.qualidade_mudou`. Quem aplica é a `Principal`: `desenhar_com(q: Dictionary)`.
+`Qualidade.LEVE`, `MEDIA`, `ALTA` e `NIVEIS[n]`: `{escala, vista, miudo, relva, sombra, tocha, divisoes, brilho, canto}` (`tocha` = um `Fogo.Sombras`: `SEM`, `PERTO` ou `TODAS`, quais das presas fazem sombra; muda na hora por `Fogo.mudar_sombra(modo)`). `nivel() -> int` e `agora() -> Dictionary` leem a opção `"qualidade"` (-1 = pelo aparelho). Quem muda a opção emite `Eventos.qualidade_mudou`. Quem aplica é a `Principal`: `desenhar_com(q: Dictionary)`.
 
 ## Toque (`ui/toque.gd`)
 `Toque.usando` (estático): no celular, ou no PC com `-- --toque`. `Toque.mira`: o último dedo no mundo. `Toque.recuo()`: folga dos lados, por causa do corte da tela.
