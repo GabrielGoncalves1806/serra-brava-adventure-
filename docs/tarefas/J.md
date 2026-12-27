@@ -103,3 +103,12 @@ Pode mexer: `scripts/mundo/agua.gdshader`, `scripts/mundo/agua_leve.gdshader`, `
 Fazer: faixa rasa turquesa encostada na terra, de beira que ondula; espuma quebrada em pedaços; ao largo, metade dos riscos, que somem com a distância; e no pântano, água de brejo, sem espuma.
 Pronto quando: os testes passam, e a folha mostra a costa, o rio e o pântano antes e depois, no PC e no celular.
 Não fazer: mudar bloco, nível ou correnteza; ler mais textura por ponto no celular.
+
+## J12 O céu com nuvens, e a fumaça sem discos
+Os discos cinza eram a coluna do acampamento do ogro vista de perto: bolas de 2 m, chapadas.
+Ler: CONTRATOS §Horizonte.
+Teste: `tests/test_ceu.gd`
+Pode mexer: `scripts/mundo/nuvens.gd`, `scripts/mundo/nuvens.gd.uid`, `scripts/mundo/nuvens.gdshader`, `scripts/mundo/nuvens.gdshader.uid`, `scripts/sistemas/bolota.gd`, `scripts/sistemas/bolota.gd.uid`, `scripts/sistemas/bolota.gdshader`, `scripts/sistemas/bolota.gdshader.uid`, `scripts/sistemas/fogo.gd`, `scripts/nucleo/principal.gd`, `scripts/mundo/agua.gdshader`, `scripts/mundo/agua_leve.gdshader`, `docs/CONTRATOS.md`
+Fazer: fumaça em bolotas de poucas faces, claras em cima, que de perto encolhem e somem; nuvens de faces, num desenho só, que mudam de cor com a hora e somem na névoa da mata e da nevasca. A poça do pântano um pouco mais clara que a lama.
+Pronto quando: os testes passam, e a folha mostra o céu de dia, no poente e de noite, e a fumaça de perto e de longe, no PC e no celular.
+Não fazer: nuvem que faz sombra ou chuva; transparência na nuvem.
