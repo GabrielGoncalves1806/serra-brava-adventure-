@@ -49,6 +49,8 @@ const ESTRUTURAS := {
 	"canteiro": {"nome": "canteiro", "vida": 3, "ferramenta": "hoe", "solta": {}, "caixa": Vector3(1, .3, 1)},
 }
 
+const LUZ_FORA := 0.25  # m: da chama da tocha presa até onde a luz nasce, pra longe da parede
+
 var giro := 0  # quartos de volta
 var fogo: Fogo
 var _malha := MeshInstance3D.new()
@@ -118,7 +120,11 @@ func _visual() -> void:
 	add_to_group("construcao")
 	if tipo == "fogueira":
 		add_child(Fogo.da_fogueira())
-	elif tipo in ["tocha", "lampiao", "pote_vagalume"]:
+	elif tipo in ["tocha", "lampiao"]:
+		_malha.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # a luz sai de dentro dela: a sombra dela mesma cobria a parede
+		var fora := -Vector3(Construcao.LADOS[giro - 4]) * LUZ_FORA if giro >= 4 else Vector3.ZERO
+		_malha.add_child(Fogo.de_parede(tipo, _malha.basis.inverse() * fora))
+	elif tipo == "pote_vagalume":
 		_malha.add_child(Fogo.de_parede(tipo))
 	elif tipo == "trampolim":
 		add_child(Mola.new(self))

@@ -39,6 +39,7 @@ var _raiz := Node3D.new()
 var _braco := Node3D.new()  # a mão e o braço
 var _pulso := Node3D.new()  # o que ela segura gira mais que o braço
 var _luz := OmniLight3D.new()
+var _na_leve := 0.55 if RenderingServer.get_current_rendering_method() == "gl_compatibility" else 1.0  # na pintura do celular a mesma luz clareia mais
 var _item := MeshInstance3D.new()
 var _mao := MaoViva.new(CAMADA)
 var _chapa := MeshInstance3D.new()  # a braçadeira da armadura
@@ -195,7 +196,7 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, olhar: Vecto
 	if _luz.visible:
 		var fria := _tipo == "lampiao" or not _da_luz
 		_luz.light_color = LUZ_FRIA if fria else LUZ_QUENTE
-		_luz.light_energy = 0.3 if fria else 0.45
+		_luz.light_energy = (0.3 if fria else 0.45) * _na_leve
 	var abre := tan(deg_to_rad(lente) / 2.0) / tan(deg_to_rad(LENTE) / 2.0)
 	_raiz.scale = Vector3(PERTO * abre, PERTO * abre, PERTO)
 	_relogio += dt

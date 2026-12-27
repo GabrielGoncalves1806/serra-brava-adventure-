@@ -52,10 +52,11 @@ static func da_fornalha(eletrica: bool) -> Fogo:
 	return f
 
 # Tocha e lampião colocados. Só os de perto fazem sombra, e os de longe apagam: dá pra encher a caverna deles.
-static func de_parede(tipo: String) -> Fogo:
+# `fora`: quanto a luz sai da parede, no espaço dela. Colada na pedra ela estoura num ponto só, e qualquer lasca joga uma sombra enorme.
+static func de_parede(tipo: String, fora := Vector3.ZERO) -> Fogo:
 	var f := Fogo.new()
 	if tipo == "lampiao":
-		f._acender(Vector3(0, 0.3, 0), 1.7, 14.0)
+		f._acender(Vector3(0, 0.3, 0) + fora, 1.7, 14.0)
 		f._luz.light_color = Color("#c3b2ff")
 		f._treme = 0.0
 	elif tipo == "pote_vagalume":  # fraquinha, e respira
@@ -65,11 +66,13 @@ static func de_parede(tipo: String) -> Fogo:
 		f._sumir_de_longe()  # sem sombra: a armação do pote riscaria o chão todo
 		return f
 	else:
-		f._acender(Vector3(0, 0.75, 0), 1.7, 9.5)
+		f._acender(Vector3(0, 0.8, 0) + fora, 1.7, 9.5)
 	f.add_to_group("preso")
 	f.ajustar_sombra()
 	f._sumir_de_longe()
 	f._luz.distance_fade_shadow = 12.0
+	f._luz.shadow_blur = 2.4  # borda macia
+	f._luz.shadow_opacity = 0.75  # e nunca preta: a chama é larga, e as paredes devolvem luz
 	return f
 
 func _sumir_de_longe() -> void:
