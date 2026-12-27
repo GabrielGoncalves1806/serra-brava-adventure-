@@ -127,24 +127,42 @@ def lama(z=81):
                 x+=vx; y+=vy
     m=degraus(seca*.72,3)[...,None]; musgo=np.array([.36,.42,.19])/(np.array([0x5d,0x51,0x33])/255)*(1+grao(z+5,.25))[...,None]
     return f*(1-m)+musgo*m,poca*1.
-def tabua(z=121):    # de 4 pixels, com emenda desencontrada, veio e nó
-    fila=Y//4; qx=(X+(fila%3)*11)%N; qual=sorte(qx//32,fila,z+1); veio=mancha(12,z+2,64)
-    f=.90+.20*qual-np.where(veio>.66,.10,0)+np.where(veio<.28,.05,0)+grao(z,.035)+np.where(Y%4==3,.05,0)
-    no=(sorte(qx//32,fila,z+3)>.72)&(np.abs(qx%32-20)<2)&(np.abs(Y%4-2)<1.5); f=np.where(no,f*.78,f)
-    return media(np.where((Y%4==0)|(qx%32==0),.64,f),.955)
-def tijolo(z=129):
-    f,junta=corta(8,16,8,z,False); f=f*.5+.5+grao(z,.05)+(mancha(20,z+1)-.5)*.10; return media(np.where(junta,.62,f),.955)
+def tres(v,tons=(.94,1.0,1.055)): return np.asarray(tons)[np.minimum((v*3).astype(int),2)]
+def tabua(z=121):    # o assoalho: quatro tábuas por bloco, de emenda desencontrada, com a quina clara e o prego perto da emenda
+    fila=Y//4; qx=(X+(fila%4)*8+(fila//4%2)*16)%N; qual=sorte(qx//32,fila,z+1); veio=mancha(10,z+2,64)
+    f=tres(qual)-np.where(veio>.68,.045,0)+grao(z,.022)+np.where(Y%4==3,.045,0)
+    f=np.where((Y%4==2)&((qx%32==2)|(qx%32==30)),f*.80,f)
+    return media(np.where((Y%4==0),.76,np.where(qx%32==0,.80,f)),.955)
+def cortada(altura,largo,z,tons,quebra=0.,come=.55):    # fiadas de pedra ou tijolo desencontradas, de cantos comidos, com a luz em cima e a sombra embaixo. Devolve o tom, a junta e o número de cada uma
+    fila=Y//altura; qx=(X+(fila%2)*(largo//2))%N; col=qx//largo; dx=qx%largo; dy=Y%altura; num=fila*64+col; w=largo
+    parte=(sorte(col,fila,z+2)<quebra); meio=largo//2; dois=parte&(dx>=meio); num=np.where(dois,num+4096,num); dx=np.where(dois,dx-meio,dx); w=np.where(parte,meio,largo)    # umas são duas pequenas
+    f=tres(sorte(num,1,z),tons)+np.where(dy==altura-1,.075,0)-np.where(dy==1,.085,0)+np.where(dx==1,.035,0)-np.where(dx==w-1,.04,0)
+    junta=(dx==0)|(dy==0)|(((dx==1)|(dx==w-1))&((dy==1)|(dy==altura-1))&(sorte(num,dx*2+(dy==1),z+4)<come))
+    return f,junta,num
+def tijolo(z=129):    # pedra lavrada: duas fiadas por bloco, tons de cinza que se parecem, e uma lasca aqui e ali
+    f,junta,num=cortada(8,16,z,(.94,1.0,1.05),.22); f=f+grao(z,.028)+(mancha(20,z+1)-.5)*.07
+    lasca=(mancha(26,z+7)>.80)&~junta; f=np.where(lasca,f*.93,f); f=np.where(lasca&anda(~lasca,0,-1),f*1.07,f)
+    return media(np.where(junta,.70,f),.955)
 # O cristal do minério (scripts/mundo/cristais.gd): quem dá a cor é o vértice, e aqui vai só um fiapo de pixel. A pedra em volta é a da parede.
 def pele(z): return camada(media(degraus(1+.05*(mancha(26,z,64)-.5)+grao(z,.07),40)),np.ones((N,N)))
 def viga(z=145): return camada(media(degraus(1+.10*(mancha(20,z,20)-.5)+.06*(mancha(48,z+1,48)-.5)+grao(z,.05),40)))
-def barro(z=153):
-    f,junta=corta(4,8,4,z,False); f=f*.7+.3+grao(z,.06)+(mancha(20,z+1)-.5)*.12; return media(np.where(junta,1.12,f),.96)
+def barro(z=153):    # tijolinho: quatro fiadas por bloco, um ou outro mais queimado, com a massa clara no meio
+    f,junta,num=cortada(4,8,z,(.93,1.0,1.06),come=.12); f=np.where(sorte(num,7,z)>.87,f*.86,f)+grao(z,.03)+(mancha(20,z+1)-.5)*.08
+    massa=np.array([1.18,1.56,1.74])*(1+grao(z+3,.05))[...,None]
+    return media(np.where(junta[...,None],massa,cor3(f)),.96)
 def telha(z=161):    # fiadas de 4: cada uma faz sombra na de baixo, e as telhas de duas fiadas nunca se alinham
     fila=Y//4; qx=(X+(fila%2)*4+(fila%3)*1)%N; qual=sorte(qx//8,fila,z); f=.86+.26*qual+grao(z,.04)+np.where(Y%4==0,.10,0)-np.where(Y%4==3,.24,0)
     return media(np.where((qx%8==0)&(Y%4!=0),f*.80,f))
-def parede(z=169):    # tábua larga, em pé, de tons claros parecidos
-    col=X//8; tom=sorte(col,0,z); f=.95+.10*tom+.05*(mancha(48,z+1,6)-.5)+grao(z,.018)
-    no=(sorte(col,Y//32,z+2)>.8)&(np.abs(X%8-4)<1)&(np.abs(Y%32-18)<2); return media(degraus(np.where(X%8==0,.83,np.where(no,.86,f)),40))
+def parede(z=169):
+    # três tábuas em pé por bloco (5, 6 e 5 pixels), de tons próximos: a do meio fica no meio do bloco sozinho
+    dentro=X%16; qual_t=np.where(dentro<5,0,np.where(dentro<11,1,2)); col=X//16*3+qual_t; comeca=(dentro==0)|(dentro==5)|(dentro==11)
+    antes=(dentro==4)|(dentro==10)|(dentro==15)
+    f=tres(sorte(col,0,z),(.965,1.,1.035))+.04*(mancha(42,z+1,5)-.5)+grao(z,.014)-np.where(mancha(64,z+5,9)>.80,.035,0)
+    f=f+np.where(np.roll(comeca,1,1),.035,0)-np.where(antes,.02,0)
+    cx=np.where(qual_t==0,2,np.where(qual_t==1,8,13)); alto=(sorte(col,Y//32,z+3)*22).astype(int)+5
+    no=(sorte(col,Y//32,z+2)>.88)&(np.abs(dentro-cx)<=1)&(np.abs(Y%32-alto)<=1); miolo=no&(dentro==cx)&(Y%32==alto)
+    f=np.where(miolo,f*.72,np.where(no,f*.88,f))
+    return media(degraus(np.where(comeca,.83,f),48),.98)
 def gelo(z=177):    # placas grandes e lisas, com reflexo na diagonal, o fundo azul que aparece aqui e ali, e trinca branca que nasce e some
     q,b,ox,oy=cacos(3,4,z,3,.9); fina,c,_,_=cacos(4,5,z+20,9,.9); abre=mancha(6,z+9)
     f=.95+.09*sorte(q,1,z)+(ox*.5+oy)*.035-.17*liso(.48,.80,mancha(5,z+7))

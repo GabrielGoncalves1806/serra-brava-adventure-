@@ -20,8 +20,6 @@ static func molde(id: StringName) -> Molde:
 	var bloco: int = Acoes.SOLTOS[id]
 	if bloco == Formas.TELHA:
 		_telhinha(m)
-	elif bloco == Mundo.Bloco.TABUA:
-		_emoldurado(m, no_meio)
 	elif bloco == Mundo.Bloco.TRONCO:
 		_duas_toras(m, no_meio)
 	elif bloco == Mundo.Bloco.AZULEJO:
@@ -49,15 +47,6 @@ static func _sozinho(bloco: int) -> PackedByteArray:
 	v.resize(27)
 	v[13] = bloco
 	return v
-
-# A tábua que vira parede: clara, com a viga em volta.
-static func _emoldurado(m: Molde, onde: Transform3D) -> void:
-	m.caixa(Vector3(0, 0.5, 0), Vector3.ONE, MalhaChunk._cor_bloco(Mundo.Bloco.TABUA, Vector3.RIGHT))
-	m.caixa(Vector3(0, 0.99, 0), Vector3(0.999, 0.03, 0.999), Color(Carpintaria.CHAO[2]))
-	for k in range(2, 6):
-		for e: int in [1, -1]:
-			m.somar(Vigamento._deitada([Mundo.Bloco.TABUA, k, e, Vigamento.ACABA * 4, 0]), onde)
-			m.somar(Vigamento._em_pe([Mundo.Bloco.TABUA, k, e * 2, 14, 0]), onde)
 
 static func _duas_toras(m: Molde, onde: Transform3D) -> void:
 	for k in range(2, 6):

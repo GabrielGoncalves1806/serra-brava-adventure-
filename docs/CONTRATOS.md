@@ -51,7 +51,7 @@ De 14 em diante as camadas são: 14 lisa (viga e cantaria), 15 tijolo de barro, 
     static func escolher(de: int, alvo, raio) -> int             # em que jeito o bloco `de` entra, pela face e pela altura da mira
 Quem desenha e diz as caixas de cada número é `Formas._quem(id)`: uma classe estática com `molde(v)` e `caixas(v)`. São `Telhas`, `Vidraca` (`VIDRO`; `JANELA` mais o lado da rua; a folha de madeira só do lado em que tem parede), `Esteios` (`PILAR`, `COLUNA`; `VIGA` no x, mais 1 no z), `Arcos` (`ARCO` de pedra, mais 1 de barro) e `Cortes`. O bloco de tronco enche a célula, e o lado dele quem desenha é `Toras`.
 `Porta` (`sistemas/porta.gd`, extends Estrutura) é a de bloco, 1 × 2: `aberta` vai no save, e `Emendas` faz o par de duas folhas.
-`Cortes` (`mundo/cortes.gd`; `tests/test_cortes.gd` segura): meio bloco e escada, 16 números por material a partir de `CORTE`; material novo = uma linha em `DE_QUE`, o item em `Acoes.SOLTOS` e as cores em `Amostra` (`mundo/amostra.gd`, o desenho na mão e no ícone). `Acoes.quebra(id)` diz a dureza e o que qualquer bloco solta. Terra, barro e pedra soltos são um `Bloquinho` (`mundo/bloquinho.gd`): um cubo com o desenho do mundo (`chao_leve.png`), em dois shaders como o chão; bloco novo assim = uma linha em `DE` e em `FACES`.
+`Cortes` (`mundo/cortes.gd`; `tests/test_cortes.gd` segura): meio bloco e escada, 16 números por material a partir de `CORTE`; material novo = uma linha em `DE_QUE`, o item em `Acoes.SOLTOS` e as cores em `Amostra` (`mundo/amostra.gd`, o desenho na mão e no ícone). `Acoes.quebra(id)` diz a dureza e o que qualquer bloco solta. Terra, barro e pedra soltos são um `Bloquinho` (`mundo/bloquinho.gd`): um cubo com o desenho do mundo (`chao_leve.png`), em dois shaders como o chão; bloco novo assim = uma linha em `DE` e em `FACES`. O de construir está em `DE_OBRA`, e o desenho dele é o do bloco sozinho no mundo, com a borda (`MalhaChunk.no_meio`).
 A forma da telha nunca vai pro save: sai da vizinhança. `Mundo.solido` e `Mundo.barra` respondem pela célula toda; pra saber num ponto, `Mundo.cheio(p: Vector3)`; pra apoiar móvel ou pregar tocha, `Mundo.apoia(c)`.
 `MalhaChunk._tapa(id)`: enche a célula e esconde a face do vizinho?
 
@@ -64,13 +64,13 @@ Telha um degrau acima ou abaixo manda; sem nenhuma, a beira de telhas na mesma a
     static func proxima(mundo, mirada, face, olha: int) -> Vector3i   # onde vai a telha posta mirando em outra: um degrau acima, pra dentro
 
 ## Fila (`jogador/fila.gd`, em `Jogador.fila`) e Sombra (`jogador/sombra.gd`, em `Jogador.sombra`)
-Segurar o botão de colocar: o primeiro bloco vai onde se mira, e a `Fila` segue dele em linha reta. `Acoes.destino(mirado, face, item, jeito, na_fila)` diz onde e com que número qualquer bloco cai, e `Acoes.cabe(p, bloco, quem)` se dá: quem coloca e a sombra perguntam às duas. O pedido `colocar` ganha `na_fila`. `MalhaChunk.um(mundo, p, id)` desenha um bloco só, já emendado.
+Segurar o botão de colocar: o primeiro bloco vai onde se mira, e a `Fila` segue dele em linha reta. `Acoes.destino(mirado, face, item, jeito, na_fila)` diz onde e com que número qualquer bloco cai, e `Acoes.cabe(p, bloco, quem)` se dá: quem coloca e a sombra perguntam às duas. O pedido `colocar` ganha `na_fila`. `MalhaChunk.um(mundo, p, id)` desenha um bloco só, já emendado; `no_meio(vazia(), p, id)`, o bloco sem nada em volta.
 
 ## Vigamento (`mundo/vigamento.gd`, tudo estático; `tests/test_vigamento.gd` segura)
-A madeira e a pedra que nascem sozinhas na parede de bloco. A regra é uma: onde a parede acaba, encosta em outra coisa ou muda de material, corre uma peça na beirada da face. Dali saem o pilar da quina e do encontro, a viga do alto e do pé, a moldura do vão e as duas vigas do andar.
+A borda que nasce sozinha no bloco de construção: fina (1/16 do bloco), nas seis faces, e só no contorno do grupo. A regra é uma: onde o grupo acaba, encosta em outra coisa ou muda de material, corre uma tira na beirada da face. Dali saem a moldura do bloco sozinho, a do vão e as duas vigas do andar. Quina de parede com `ALTA` (3) blocos ou mais em pé ganha o pilar grosso da casa; mureta e muro solto não.
     static func tem(id: int) -> bool
     static func por(malha: Malha, blocos: PackedByteArray, i: int, p: Vector3i, k: int, id: int) -> void   # as da face k; roda em outra linha
-Material novo = uma linha em `JEITOS`. Só olha os 26 em volta, então nada vai pro save e a divisa entre pedaços não aparece. Molde que se faz uma vez só: `Molde.pronto(chave, fazer)`.
+Material novo = uma linha em `JEITOS`. A face inteira é um molde só. Olha os 26 em volta, e dois pra cima e pra baixo, então nada vai pro save e a divisa entre pedaços não aparece. Molde que se faz uma vez só: `Molde.pronto(chave, fazer)`.
 
 ## Mundo (`mundo/mundo.gd`, class_name Mundo)
 O mundo tem 1280 x 1280, com a ilha de casa no meio. **Ela vai de 0 a 255 em x e z, como sempre foi, e o resto em volta tem coordenada negativa também**: nada do que já existe mudou de lugar. Divisão e resto de coordenada pedem cuidado: use `pedaco()`, `floori` e `posmod`, nunca `/` e `%` direto.

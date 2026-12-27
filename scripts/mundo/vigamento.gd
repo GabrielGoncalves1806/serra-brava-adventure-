@@ -1,25 +1,30 @@
 extends RefCounted
 class_name Vigamento
-# A madeira e a pedra que nascem sozinhas na parede de bloco: pilar na quina e no encontro, viga no alto e no pé, moldura no vão.
-# A regra é uma só: onde a parede acaba, encosta em outra coisa ou muda de material, corre uma peça na beirada da face. Só desenho.
+# A borda que nasce sozinha no bloco de construção: fina, e só no contorno. Um bloco sozinho é uma caixa emoldurada; vários juntos viram um painel só.
+# A regra é uma: onde o grupo acaba, encosta em outra coisa ou muda de material, corre uma tira na beirada da face. Na quina de uma parede alta a tira
+# engrossa e vira o pilar da casa; na de pedra, uma pedra comprida e uma curta, em cada fiada. Só desenho.
 
-const VIGA := ["#5b3c25", "#57391f", "#5f3f28"]
+const VIGA := ["#6b4a2e", "#67472c", "#6f4d31"]
 const DE_PEDRA := ["#a9aeb4", "#9fa4ab", "#b3b8bd"]
 const DE_CAL := ["#cfc4ae", "#c3b8a2", "#d8ceb9"]
 const PELE := 14  # a camada lisa do desenho do chão
-# larga = m na face; fora = m pra frente dela; pe e alto = a de baixo e a de cima; cunhal = pedra comprida e curta, uma em cada fiada
+const FINA := 1.0 / 16.0  # m na face: um quadradinho do desenho
+const SAI := 0.022        # e pra frente dela
+const CHANFRO := 0.02     # a tira desce até a face numa rampa, que pega outra luz
+const PILAR_SAI := 0.055
+const ALTA := 3           # blocos em pé: daí pra cima é parede de casa, e a quina ganha pilar
+# pilar = a largura dele em cada fiada
 const JEITOS := {
-	Mundo.Bloco.TABUA: {"cores": VIGA, "larga": 0.26, "fora": 0.07, "pe": 0.2, "alto": 0.24},
-	Mundo.Bloco.BARRO: {"cores": DE_CAL, "larga": 0.24, "fora": 0.05, "pe": 0.24, "alto": 0.18, "cunhal": 0.42},
-	Mundo.Bloco.TIJOLO: {"cores": DE_PEDRA, "larga": 0.3, "fora": 0.05, "pe": 0.26, "alto": 0.18, "cunhal": 0.46},
+	Mundo.Bloco.TABUA: {"cores": VIGA, "pilar": [0.23, 0.23]},
+	Mundo.Bloco.BARRO: {"cores": DE_CAL, "pilar": [0.24, 0.4]},
+	Mundo.Bloco.TIJOLO: {"cores": DE_PEDRA, "pilar": [0.26, 0.44]},
 }
-const PASSA := 0.06  # quanto a verga e o peitoril passam da moldura
 const _LADO_DA_TELHA := {1: 0, -1: 1, MalhaChunk.LADO: 2, -MalhaChunk.LADO: 3}  # o número do lado em Telhas.LADOS
-enum { SEGUE, ACABA, SOBRA }  # como a ponta de uma peça termina: emenda na do lado, para ali, ou passa por cima da do vão
+enum { DIREITA = 1, ESQUERDA = 2, CIMA = 4, BAIXO = 8, CANTO = 16 }  # CANTO e os três depois dele: em cima à direita, em cima à esquerda, embaixo à direita, embaixo à esquerda
 
 static var _moldes: Dictionary = {}
 static var _trava := Mutex.new()  # o pedaço pode estar sendo montado em outra linha
-static var _lados := _virar()  # por face: [pra direita, quanto o índice da janela anda pra lá]
+static var _lados := _virar()  # por face: [pra direita, quanto o índice da janela anda pra lá, pra cima, quanto anda pra lá]
 
 static func tem(id: int) -> bool:
 	return JEITOS.has(id)
@@ -29,54 +34,74 @@ static func _virar() -> Array:
 	for k in 6:
 		var n: Vector3 = MalhaChunk.FACES[k]["normal"]
 		var d := Vector3i(Vector3.UP.cross(n)) if n.y == 0.0 else Vector3i.RIGHT
-		lista.append([Vector3(d), d.x + d.z * MalhaChunk.LADO + d.y * MalhaChunk.CAMADA])
+		var c := Vector3i.UP if n.y == 0.0 else Vector3i.BACK
+		lista.append([Vector3(d), _anda(d), Vector3(c), _anda(c)])
 	return lista
+
+static func _anda(d: Vector3i) -> int:
+	return d.x + d.z * MalhaChunk.LADO + d.y * MalhaChunk.CAMADA
 
 static func _em(blocos: PackedByteArray, i: int) -> int:
 	return blocos[i] if i >= 0 and i < blocos.size() else Mundo.Bloco.AR
 
-# A parede continua pra lá? Mesmo material, e com a frente aberta. Na empena ela segue até o telhado.
+# O grupo continua pra lá? Mesmo material, e com a frente aberta. Na empena a parede segue até o telhado.
 static func _segue(blocos: PackedByteArray, i: int, pra: int, frente: int, id: int) -> bool:
 	if MalhaChunk._tapa(_em(blocos, i + pra + frente)):
 		return false
 	var la := _em(blocos, i + pra)
+	if la == id:
+		return true
+	if absi(frente) == MalhaChunk.CAMADA:
+		return false
 	if la in [Formas.ARCO, Formas.ARCO + 1]:  # o arco é parede
 		return Formas.material(la) == id
-	return la == id or la == Formas.TELHA and _em(blocos, i + pra - MalhaChunk.CAMADA) == id and Telhas.empena(Formas.volta(blocos, i + pra), _LADO_DA_TELHA[frente])
+	return la == Formas.TELHA and _em(blocos, i + pra - MalhaChunk.CAMADA) == id and Telhas.empena(Formas.volta(blocos, i + pra), _LADO_DA_TELHA[frente])
 
-# As peças da face k (de lado) do bloco p, que está no índice i da janela.
+# As tiras da face k do bloco p, que está no índice i da janela.
 static func por(malha: Malha, blocos: PackedByteArray, i: int, p: Vector3i, k: int, id: int) -> void:
 	var frente: int = MalhaChunk.VIZINHO[k]
 	var na_frente := _em(blocos, i + frente)
 	if na_frente == Formas.TELHA or na_frente >= Formas.CORTE:  # encoberta pelo telhado, ou pela escada encostada
 		return
-	var dir: int = _lados[k][1]
-	var cima := MalhaChunk.CAMADA
-	# o meio da parede, que é quase tudo: liso em volta, aberto na frente e atrás. Sai antes de fazer conta
-	if i > cima * 2 and i < blocos.size() - cima * 2 and blocos[i + cima] == id and blocos[i - cima] == id and blocos[i + dir] == id and blocos[i - dir] == id \
-			and blocos[i - frente] == Mundo.Bloco.AR and blocos[i + frente + cima] == Mundo.Bloco.AR and blocos[i + frente - cima] == Mundo.Bloco.AR \
-			and blocos[i + frente + dir] == Mundo.Bloco.AR and blocos[i + frente - dir] == Mundo.Bloco.AR:
-		return
-	var sobe := _segue(blocos, i, cima, frente, id)
-	var desce := _segue(blocos, i, -cima, frente, id)
-	var andar := _andar(blocos, i, frente, dir)
-	var onde := Transform3D(Basis(), Vector3(p))
-	for e: int in [1, -1]:
-		if (sobe if e == 1 else desce) and not andar:
-			continue
-		var pontas := 0
-		for lado: int in [1, -1]:
-			var ponta := ACABA
-			if _segue(blocos, i, dir * lado, frente, id):
-				var dele := i + dir * lado
-				ponta = SOBRA if _segue(blocos, dele, cima * e, frente, id) and not _andar(blocos, dele, frente, dir) else SEGUE
-			pontas = pontas * 3 + ponta
-		malha.somar(_molde(id, k, e, pontas, posmod(p.x + p.z, 3)), onde)
-	for lado: int in [1, -1]:
-		if _segue(blocos, i, dir * lado, frente, id):
-			continue
-		var quina := not MalhaChunk._tapa(_em(blocos, i + dir * lado))
-		malha.somar(_molde(id, k, lado * 2, (2 if quina else 0) + (0 if sobe else 4) + (0 if desce else 8) + posmod(p.y, 2), posmod(p.x + p.z, 3)), onde)
+	var x: int = _lados[k][1]
+	var y: int = _lados[k][3]
+	var ar := Mundo.Bloco.AR
+	# o meio da parede ou do piso, que é quase tudo: liso em volta e aberto na frente. Sai antes de fazer conta
+	if i > MalhaChunk.CAMADA * 2 and i < blocos.size() - MalhaChunk.CAMADA * 2 and blocos[i + x] == id and blocos[i - x] == id and blocos[i + y] == id and blocos[i - y] == id \
+			and blocos[i + x + y] == id and blocos[i + x - y] == id and blocos[i - x + y] == id and blocos[i - x - y] == id and (k < 2 or blocos[i - frente] == ar):
+		var f := i + frente
+		if blocos[f + x] == ar and blocos[f - x] == ar and blocos[f + y] == ar and blocos[f - y] == ar and blocos[f + x + y] == ar and blocos[f + x - y] == ar and blocos[f - x + y] == ar and blocos[f - x - y] == ar:
+			return
+	var pra := [x, -x, y, -y]
+	var falta := 0
+	var aberto := 0  # de que lados não tem nada: a tira dá a volta na quina
+	for n in 4:
+		if not _segue(blocos, i, pra[n], frente, id):
+			falta |= 1 << n
+			if not MalhaChunk._tapa(_em(blocos, i + pra[n])):
+				aberto |= 1 << n
+	for n in 4 if falta & 15 != 15 else 0:  # os dois lados seguem, e o canto entre eles não
+		if falta & ((1 << (n & 1)) | (CIMA << (n >> 1))) == 0 and not _segue(blocos, i + pra[n & 1], pra[2 + (n >> 1)], frente, id):
+			falta |= CANTO << n
+	var pilar := 0
+	if k > 1:
+		if falta & (CIMA | BAIXO) == 0 and _andar(blocos, i, frente, x):
+			falta = falta & 15 | CIMA | BAIXO
+		# quina é onde só um lado acaba e a outra parede vem de trás: na ponta de um muro solto acabam os dois
+		if aberto & 3 in [DIREITA, ESQUERDA] and MalhaChunk._tapa(_em(blocos, i - frente)) and _altura(blocos, i, id) >= ALTA:
+			pilar = aberto & 3
+	if falta != 0:
+		malha.somar(_molde(id, k, falta, aberto, pilar, posmod(p.y, 2) if pilar else 0, posmod(p.x + p.z, 3)), Transform3D(Basis(), Vector3(p)))
+
+# Quantos em pé, contando até ALTA pra cada lado: a sombra de colocar não vê mais longe que isso.
+static func _altura(blocos: PackedByteArray, i: int, id: int) -> int:
+	var n := 1
+	for pra: int in [MalhaChunk.CAMADA, -MalhaChunk.CAMADA]:
+		for k in range(1, ALTA):
+			if _em(blocos, i + pra * k) != id:
+				break
+			n += 1
+	return n
 
 # Atrás desta parede tem piso? Aí passa uma viga embaixo e outra em cima dele. Na quina, atrás fica a outra parede, e o piso está do lado dela.
 static func _andar(blocos: PackedByteArray, i: int, frente: int, dir: int) -> bool:
@@ -85,60 +110,80 @@ static func _andar(blocos: PackedByteArray, i: int, frente: int, dir: int) -> bo
 static func _piso(blocos: PackedByteArray, i: int) -> bool:
 	return MalhaChunk._tapa(_em(blocos, i)) and not (MalhaChunk._tapa(_em(blocos, i + MalhaChunk.CAMADA)) and MalhaChunk._tapa(_em(blocos, i - MalhaChunk.CAMADA)))
 
-# peca = 1 a viga do alto, -1 a do pé, 2 o pilar da direita, -2 o da esquerda. A chave é um número só: são centenas por pedaço.
-static func _molde(id: int, k: int, peca: int, jeito: int, sorte: int) -> Molde:
-	var chave := (((id * 8 + k) * 5 + peca + 2) * 16 + jeito) * 3 + sorte
+# A moldura inteira da face, de uma vez. A chave é um número só: são centenas por pedaço.
+static func _molde(id: int, k: int, falta: int, aberto: int, pilar: int, fiada: int, sorte: int) -> Molde:
+	var chave := (((((id * 8 + k) * 256 + falta) * 16 + aberto) * 4 + pilar) * 2 + fiada) * 3 + sorte
 	_trava.lock()
 	var m: Molde = _moldes.get(chave)
 	if m == null:
-		var qual := [id, k, peca, jeito, sorte]
-		m = _deitada(qual) if absi(peca) == 1 else _em_pe(qual)
+		m = _fazer(id, k, falta, aberto, pilar, fiada, sorte)
 		_moldes[chave] = m
 	_trava.unlock()
 	return m
 
-static func _cor(j: Dictionary, n: int) -> Color:
-	return Color(Color(j["cores"][n]), PELE / 255.0)
+static func _cor(c: String, claro := 1.0) -> Color:
+	var cor := Color(c)
+	return Color(cor.r * claro, cor.g * claro, cor.b * claro, PELE / 255.0)
 
-# Do bloco com o canto em zero. de e ate andam pra direita da face; y0 e y1, pra cima; fora, pra frente. faces: "a" a ponta da esquerda, "b" a da direita, "c" em cima, "d" embaixo
-static func _peca(m: Molde, k: int, de: float, ate: float, y0: float, y1: float, fora: float, cor: Color, faces: String) -> void:
-	var n: Vector3 = MalhaChunk.FACES[k]["normal"]
-	var d: Vector3 = _lados[k][0]
-	var meio := Vector3.ONE * 0.5
-	meio.y = 0.0
-	var no := func(x: float, y: float, z: float) -> Vector3: return meio + d * (x - 0.5) + Vector3.UP * y + n * (0.5 + z)
-	m.quadro(no.call(de, y1, fora), no.call(ate, y1, fora), no.call(ate, y0, fora), no.call(de, y0, fora), cor)
-	if faces.contains("a"):
-		m.quadro(no.call(de, y1, 0), no.call(de, y1, fora), no.call(de, y0, fora), no.call(de, y0, 0), cor)
-	if faces.contains("b"):
-		m.quadro(no.call(ate, y1, fora), no.call(ate, y1, 0), no.call(ate, y0, 0), no.call(ate, y0, fora), cor)
-	if faces.contains("c"):
-		m.quadro(no.call(de, y1, 0), no.call(ate, y1, 0), no.call(ate, y1, fora), no.call(de, y1, fora), cor)
-	if faces.contains("d"):
-		m.quadro(no.call(de, y0, fora), no.call(ate, y0, fora), no.call(ate, y0, 0), no.call(de, y0, 0), cor)
+# O ponto da face k: x pra direita e y pra cima, de 0 a 1; z pra frente dela.
+static func _no(k: int, x: float, y: float, z: float) -> Vector3:
+	return Vector3.ONE * 0.5 + _lados[k][0] * (x - 0.5) + _lados[k][2] * (y - 0.5) + MalhaChunk.FACES[k]["normal"] * (0.5 + z)
 
-static func _deitada(qual: Array) -> Molde:
-	var j: Dictionary = JEITOS[qual[0]]
+# Quatro pontos [x, y, z] da face, virados pra `pra`.
+static func _quadro(m: Molde, k: int, q: Array, pra: Vector3, cor: Color) -> void:
+	var v := q.map(func(c: Array) -> Vector3: return _no(k, c[0], c[1], c[2]))
+	if (v[2] - v[0]).cross(v[1] - v[0]).dot(pra) < 0.0:
+		v.reverse()
+	m.quadro(v[0], v[1], v[2], v[3], cor)
+
+static func _fazer(id: int, k: int, falta: int, aberto: int, pilar: int, fiada: int, sorte: int) -> Molde:
+	var j: Dictionary = JEITOS[id]
 	var m := Molde.new()
-	var passa: float = j["larga"] + PASSA
-	var direita: int = qual[3] / 3
-	var esquerda: int = qual[3] % 3
-	var de := -passa if esquerda == SOBRA else 0.0
-	var ate := 1.0 + passa if direita == SOBRA else 1.0
-	var alto: float = j["alto"] if qual[2] == 1 else j["pe"]
-	var y := 1.0 - alto if qual[2] == 1 else 0.0
-	_peca(m, qual[1], de, ate, y, y + alto, j["fora"], _cor(j, qual[4]), "cd" + ("" if esquerda == SEGUE else "a") + ("" if direita == SEGUE else "b"))
+	var frente: Vector3 = MalhaChunk.FACES[k]["normal"]
+	var cor := _cor(j["cores"][sorte])
+	var rampa := _cor(j["cores"][sorte], 0.84)
+	var fim := func(b: int, borda: float, pra: float) -> float: return borda + pra * SAI if aberto & b else borda  # dá a volta na quina
+	var x1: float = fim.call(DIREITA, 1.0, 1.0)
+	var x0: float = fim.call(ESQUERDA, 0.0, -1.0)
+	var y1: float = fim.call(CIMA, 1.0, 1.0)
+	var y0: float = fim.call(BAIXO, 0.0, -1.0)
+	# até onde vai a parte de dentro, e onde a rampa encosta na face
+	var de := Vector2(FINA if falta & ESQUERDA else 0.0, FINA if falta & BAIXO else 0.0)
+	var ate := Vector2(1.0 - FINA if falta & DIREITA else 1.0, 1.0 - FINA if falta & CIMA else 1.0)
+	var pe_de := de + Vector2(CHANFRO if falta & ESQUERDA else 0.0, CHANFRO if falta & BAIXO else 0.0)
+	var pe_ate := ate - Vector2(CHANFRO if falta & DIREITA else 0.0, CHANFRO if falta & CIMA else 0.0)
+	for b: int in [CIMA, BAIXO]:
+		if falta & b:
+			var fora := y1 if b == CIMA else y0
+			var dentro := ate.y if b == CIMA else de.y
+			var pe := pe_ate.y if b == CIMA else pe_de.y
+			_quadro(m, k, [[x0, fora, SAI], [x1, fora, SAI], [x1, dentro, SAI], [x0, dentro, SAI]], frente, cor)
+			if k != 1:  # por baixo ninguém vê
+				_quadro(m, k, [[de.x, dentro, SAI], [ate.x, dentro, SAI], [pe_ate.x, pe, 0.0], [pe_de.x, pe, 0.0]], frente, rampa)
+	for b: int in [DIREITA, ESQUERDA]:
+		if falta & b and not pilar & b:
+			var fora := x1 if b == DIREITA else x0
+			var dentro := ate.x if b == DIREITA else de.x
+			var pe := pe_ate.x if b == DIREITA else pe_de.x
+			_quadro(m, k, [[dentro, ate.y, SAI], [fora, ate.y, SAI], [fora, de.y, SAI], [dentro, de.y, SAI]], frente, cor)
+			if k != 1:
+				_quadro(m, k, [[dentro, ate.y, SAI], [dentro, de.y, SAI], [pe, pe_de.y, 0.0], [pe, pe_ate.y, 0.0]], frente, rampa)
+	for n in 4:
+		if falta & (CANTO << n):
+			var x := 1.0 - (n & 1)
+			var y := 1.0 - (n >> 1)
+			_quadro(m, k, [[x, y, SAI], [absf(x - FINA), y, SAI], [absf(x - FINA), absf(y - FINA), SAI], [x, absf(y - FINA), SAI]], frente, cor)
+	if pilar:
+		_pilar(m, k, 1.0 if pilar == DIREITA else 0.0, j["pilar"][fiada], aberto, j["pilar"][0] != j["pilar"][1], cor, rampa)
 	return m
 
-static func _em_pe(qual: Array) -> Molde:
-	var j: Dictionary = JEITOS[qual[0]]
-	var m := Molde.new()
-	var fora: float = j["fora"] + 0.012  # na frente da deitada
-	var larga: float = j["larga"] if qual[3] % 2 == 0 or not j.has("cunhal") else j["cunhal"]
-	var passa := fora if qual[3] & 2 else 0.0  # dá a volta na quina
-	var faces := ("c" if qual[3] & 4 or j.has("cunhal") else "") + ("d" if qual[3] & 8 or j.has("cunhal") else "")
-	if qual[2] > 0:
-		_peca(m, qual[1], 1.0 - larga, 1.0 + passa, 0.0, 1.0, fora, _cor(j, qual[4]), "a" + faces)
-	else:
-		_peca(m, qual[1], -passa, larga, 0.0, 1.0, fora, _cor(j, qual[4]), "b" + faces)
-	return m
+# O da quina: na beirada x da face, com o lado de dentro, e a tampa onde a parede acaba ou a fiada muda de largura.
+static func _pilar(m: Molde, k: int, x: float, larga: float, aberto: int, em_fiadas: bool, cor: Color, rampa: Color) -> void:
+	var pra := 1.0 if x > 0.5 else -1.0
+	var fora := x + pra * PILAR_SAI
+	var dentro := x - pra * larga
+	_quadro(m, k, [[dentro, 1.0, PILAR_SAI], [fora, 1.0, PILAR_SAI], [fora, 0.0, PILAR_SAI], [dentro, 0.0, PILAR_SAI]], MalhaChunk.FACES[k]["normal"], cor)
+	_quadro(m, k, [[dentro, 1.0, PILAR_SAI], [dentro, 0.0, PILAR_SAI], [dentro, 0.0, 0.0], [dentro, 1.0, 0.0]], _lados[k][0] * -pra, rampa)
+	for y: float in [1.0, 0.0]:
+		if em_fiadas or aberto & (CIMA if y > 0.5 else BAIXO):
+			_quadro(m, k, [[dentro, y, 0.0], [fora, y, 0.0], [fora, y, PILAR_SAI], [dentro, y, PILAR_SAI]], Vector3.UP * (y - 0.5), cor)
