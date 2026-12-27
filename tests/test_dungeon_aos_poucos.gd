@@ -93,3 +93,12 @@ func test_salvar_e_carregar_no_meio() -> bool:
 	p.free()
 	_parar()
 	return _deu(certo, "salvar")
+
+# A linha principal pede o tronco com a outra ainda na conta: ela faz a sua, e a que chega depois não fica guardada pra sempre.
+func test_a_conta_atrasada_do_tronco_nao_sobra() -> bool:
+	Mata._prontas.erase("árvore oca true")
+	Copa._contas.erase(true)
+	var conta := Copa._conta(true)          # a outra linha, no meio dela
+	var malha := Copa.arvore(true)
+	Copa._guardar(true, conta)              # e agora terminou
+	return _deu([malha.get_surface_count() == 2, Copa._contas[true] == []], "tronco")

@@ -38,10 +38,13 @@ static func adiantar() -> void:
 		_trava.unlock()
 		if tem:
 			continue
-		var feita := _conta(longe)
-		_trava.lock()
+		_guardar(longe, _conta(longe))
+
+static func _guardar(longe: bool, feita: Array) -> void:
+	_trava.lock()
+	if not _contas.has(longe):  # a linha principal pode ter passado na frente: a conta que chega atrasada não serve a ninguém
 		_contas[longe] = feita
-		_trava.unlock()
+	_trava.unlock()
 
 static func _conta(longe: bool) -> Array:
 	var m := Molde.new()
