@@ -1865,3 +1865,15 @@ Fazer:
 - A ficha diz o dano das duas.
 Pronto quando: os testes passam, e nas fotos se vê de longe se ela está em brasa.
 Não fazer: de onde ela vem (L140), dano com o tempo, magia.
+
+## L140 O que a geleira dá
+Ler: CONTRATOS §AltarDoChefe, §SalasVivas (`Saque`).
+Teste: `tests/test_premio_da_geleira.gd`, `tests/test_saque.gd`
+Pode mexer: `data/itens.json`, `data/receitas.json`, `data/saque.json`, `data/masmorras.json`, `assets/modelos/gelo_antigo.glb`, `assets/modelos/gelo_antigo.glb.import`, `referencia/modelos/gelo_antigo.json`, `assets/icones/gelo_antigo.png`, `assets/icones/gelo_antigo.png.import`, `assets/modelos/trompa_do_dragao.glb`, `assets/modelos/trompa_do_dragao.glb.import`, `referencia/modelos/trompa_do_dragao.json`, `assets/icones/trompa_do_dragao.png`, `assets/icones/trompa_do_dragao.png.import`, `tests/test_premio_da_geleira.gd.uid`, `docs/CONTRATOS.md`
+Fazer:
+- Os baús do caminho saem no sorteio, com chance de coisa rara; o do dragão tem sempre a presa em brasa.
+- O dragão deixa 3 gelos antigos toda vez. Com eles e 2 lingotes de ferro se faz a trompa do dragão, que no altar chama ele de novo, depois de 3 dias.
+- De vez em quando, uma vez em cinco e mais a cada vitória, ele deixa 5 escamas: a conta de uma armadura.
+- Quem mora nas salas de briga volta em 3 dias e deixa um gelo antigo.
+Pronto quando: os testes passam: a presa nunca sai fora do baú dele, e o que ele deixa paga a próxima chamada.
+Não fazer: quest (L141).
