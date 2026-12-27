@@ -1807,3 +1807,13 @@ Fazer:
 - Dois traçados, um por ilha, e cada espelho nasce virado de um jeito. Nunca nasce resolvido, e sempre tem jeito.
 Pronto quando: os testes passam, em 16 ilhas, virada pra todo lado.
 Não fazer: luz de verdade no fio.
+
+## L135 A faixa do sopro acaba na coluna
+Ler: CONTRATOS §Dragao.
+Teste: `tests/test_dragao.gd`
+Pode mexer: `scripts/sistemas/dragao.gd`, `scripts/sistemas/marca_no_chao.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Com uma coluna de gelo no caminho do sopro, a faixa vermelha acaba no pé dela, já no aviso: atrás é seguro, e o chão tem que dizer isso. Sem coluna, vai até o fim.
+- A pintura usa a mesma conta do golpe.
+Pronto quando: os testes passam.
+Não fazer: mudar tempo, dano ou alcance.

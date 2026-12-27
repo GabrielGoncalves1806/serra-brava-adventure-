@@ -1,5 +1,5 @@
 extends RefCounted
-# O dragão no salão de prova (tarefas L126 e L128): os golpes avisados, o fogo que derrete a coluna, e o teto que é a única coisa que racha a escama dele.
+# O dragão no salão de prova (tarefas L126, L128 e L135): os golpes avisados, o fogo que derrete a coluna, e o teto que é a única coisa que racha a escama dele.
 
 const Salao := preload("res://tests/salao_do_dragao.gd")
 const NO_CHAO := [["parado", 0], ["ruge", 0], ["dorme", 0], ["sopro", 1], ["sopro", 2], ["sopro", 3], ["mordida", 1], ["mordida", 2], ["mordida", 3], ["rabada", 1], ["rabada", 2], ["rabada", 3], ["soterrado", 3], ["pouso", 3]]
@@ -154,6 +154,29 @@ func test_o_jato_se_ve_ate_onde_ele_queima() -> bool:
 		certo.append(not fogo.visible)
 		fogo.free()
 	return _deu(certo)
+
+# A faixa pintada diz a verdade desde o aviso (L135): com coluna na frente, ela acaba na coluna; sem coluna, vai até o fim. E quem está logo depois de onde ela acaba não se queima.
+func test_a_faixa_acaba_na_coluna() -> bool:
+	t.montar_salao()
+	var c := t.coluna(Vector3(0, 0, 8))
+	var meio := c.meio() - t.no_ninho(Vector3.ZERO)
+	t.por_pessoa(meio + Vector3(0, 0, 2.2))
+	t.por_dragao(meio + Vector3(0, 0, -7.0))
+	t.dragao._bater("sopro")
+	t.passar(4.0, func() -> bool: return t.dragao.ataque.fase == Ataque.Fase.AVISA and t.dragao.ataque.p > 0.5)
+	var no_aviso := t.dragao.faixa_ate()
+	t.passar(4.0, func() -> bool: return t.dragao._parou_em < INF)
+	var certo := [no_aviso > 4.0, no_aviso < 7.0, absf(no_aviso - t.dragao._parou_em) < 0.4, absf(t.dragao.faixa_ate() - t.dragao._parou_em) < 0.01]
+	t.passar(4.0, func() -> bool: return t.dragao.ataque.fase == Ataque.Fase.DESCANSA)
+	certo.append(t.j.status.vida == 100.0)
+	t.limpar()
+	t.montar_salao(5, Vector3(3, 0, 6))
+	t.por_dragao(Vector3(3, 0, -2))
+	t.dragao._bater("sopro")
+	t.passar(0.6)
+	certo.append(t.dragao.faixa_ate() == float(t.dragao.dados()["golpes"]["sopro"]["alcance"]))
+	t.limpar()
+	return _deu(certo, "faixa no aviso %.2f" % no_aviso)
 
 # Derretendo, ela afina no meio passo a passo, e no fim se parte: fica o toco no chão e o gelo no teto. O mesmo passo não se calcula duas vezes.
 func test_a_coluna_afina_ate_partir() -> bool:
