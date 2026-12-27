@@ -45,3 +45,12 @@ Pode mexer: `scripts/ui/caderno_de_bichos.gd`, `scripts/ui/mochila.gd`, `scripts
 Fazer: na aba do Diário, um cartão por bicho. Antes de vencer o primeiro, só a sombra; depois, o que ele solta sempre e os raros com a porcentagem. O raro fica em sombra até cair. Ao vencer o primeiro, um aviso leva até lá.
 Pronto quando: os testes passam, e as fotos mostram a aba no PC e no celular.
 Não fazer: caderno de item, nem de chefe de dungeon.
+
+## J6 O bicho dourado
+Um em cada quarenta nasce dourado e solta o raro dele na certa.
+Ler: CONTRATOS §Raros.
+Teste: `tests/test_dourado.gd`
+Pode mexer: `scripts/sistemas/dourado.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/raros.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/tocaias.gd`, `scripts/sistemas/tocas.gd`, `scripts/sistemas/breu.gd`, `scripts/sistemas/sons.gd`, `scripts/itens/brilho_raro.gd`, `scripts/ui/caderno_de_bichos.gd`, `docs/CONTRATOS.md`
+Fazer: a cor da malha vira ouro, com uma luz e umas faíscas em volta; de tempos em tempos ele tilinta, e a tela avisa quando ele está à vista. Serve pro corpo de peças e pro de pele inteira. O golem que finge de pedra só brilha de pé.
+Pronto quando: os testes passam, e a folha mostra cada um do lado do comum.
+Não fazer: modelo novo; mudar vida, golpe ou jeito; chefe dourado.
