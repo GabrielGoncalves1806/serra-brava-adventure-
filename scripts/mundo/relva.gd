@@ -225,7 +225,7 @@ func _enfeitar_rio(x: int, y: int, z: int, lugares: Array[Array]) -> void:
 		if parada and _mundo.agua(agua) == Mundo.FONTE and not _mundo.ocupados.has(agua) and sorte.randf() < 0.22:
 			var folha := _lugar(x, Mundo.NIVEL_AGUA, z, sorte)
 			folha.origin.y += MalhaChunk.ALTURA_AGUA + 0.03
-			lugares[FOLHAS if sorte.randf() < 0.6 and Ilhas.ar(Vector3(agua)) == Terreno.Bioma.OUTONO else NENUFAR].append(folha)
+			lugares[FOLHAS if sorte.randf() < 0.6 and Ilhas.em(Vector3(agua)).get("id", "") == "outono" else NENUFAR].append(folha)
 	elif y == Mundo.NIVEL_AGUA + 1 and LADOS.any(func(d: Vector2i) -> bool: return _mundo.agua(Vector3i(x + d.x, Mundo.NIVEL_AGUA, z + d.y)) == Mundo.FONTE):
 		var touceira := smoothstep(0.5, 0.8, Gerador._noise(_semente + 43, x / 5.0, z / 5.0))
 		for k in 2:
