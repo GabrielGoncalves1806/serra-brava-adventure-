@@ -14,7 +14,9 @@ static var _tintas: Array[Material] = []  # ficam guardadas: material padrão qu
 static var _em_monte: Array[Material] = [] # os que também se desenham em partículas
 
 var aos_poucos := false  # nasce tudo escondido, e quem monta a partida mostra uma por quadro
-var _grupos: Array[Array] = []  # os quatro casos de cada tinta
+var _grupos: Array[Array] = []  # de cada tinta, o primeiro caso de luz, que é quase todo o preço, e depois os outros três
+var _do_mundo: Array[Material] = []
+var _do_mundo_em_monte: Array[Material] = []
 var _quadros := 0
 
 static func precisa() -> bool:
@@ -31,12 +33,48 @@ static func colher() -> void:
 	for no in _efeitos():
 		_colher_de(no)
 		no.free()
-	for tinta: Material in [MarcaDeGolpe.tintas()[0], PontoFraco.tinta_do_clarao(), Sapo.tinta_da_lingua(), Rastro.tinta(), Malha.material_vivo(), LagoDaRavina.pele(),
+	for tinta: Material in [MarcaDeGolpe.tintas()[0], PontoFraco.tinta_do_clarao(), Sapo.tinta_da_lingua(), Rastro.tinta(), Malha.material_vivo(), LagoDaRavina.pele(), Malha.material_aceso(), Malha.material_furado(), Horizonte.tinta(), VerdeDaRavina.material_do_musgo(),
 			Animal.branco(),  # o clarão de quem apanha, e do mesmo jeito a brasa da garganta do dragão
 			MalhaChunk.material_chao()]:  # a da serra e da neve: em volta da casa pode não ter nenhuma
 		_guardar(_tintas, tinta)
 	for tinta: Material in [Malha.material(), Lascas.fofo(), Bolota.material(1.4, 1.0), ParedeQueSopra.tinta_do_po()]:
 		_guardar(_em_monte, tinta)
+
+# O que faz o motor preparar outro desenho: o shader ou, no material padrão, o jeito dele. Cor e aspereza não contam.
+static func jeito(m: Material) -> String:
+	if m is ShaderMaterial:
+		return (m as ShaderMaterial).shader.resource_path if m.shader != null else ""
+	var p := m as BaseMaterial3D
+	return "padrão %s" % [[p.shading_mode, p.transparency, p.no_depth_test, p.cull_mode, p.vertex_color_use_as_albedo, p.vertex_color_is_srgb, p.emission_enabled, p.billboard_mode, p.albedo_texture != null, p.blend_mode]] if p != null else ""
+
+static func _tintas_de(no: GeometryInstance3D) -> Array[Material]:
+	var lista: Array[Material] = []
+	if no.material_override != null:
+		lista.append(no.material_override)
+		return lista
+	var malha: Mesh = no.multimesh.mesh if no is MultiMeshInstance3D and no.multimesh != null else (no.mesh if no is MeshInstance3D or no is CPUParticles3D else null)
+	for k in malha.get_surface_count() if malha != null else 0:
+		lista.append(no.get_active_material(k) if no is MeshInstance3D else malha.surface_get_material(k))
+	return lista
+
+# O mundo montado, separado pelo que o motor prepara: jeito -> [quem é desenhado assim]. As tintas dele que ainda não estão na lista entram nela, estejam ou não na vista: senão a primeira virada de câmera pro rio parava o jogo.
+func colher_do_mundo(raiz: Node) -> Array:
+	colher()
+	var ja := {}
+	for tinta: Material in _tintas + _em_monte:
+		ja[jeito(tinta)] = true
+	var grupos := {}
+	for no: GeometryInstance3D in raiz.find_children("*", "GeometryInstance3D", true, false):
+		var chave := no.get_class()
+		for tinta in _tintas_de(no):
+			var dela := jeito(tinta) if tinta != null else ""
+			chave += dela
+			if dela != "" and not ja.has(dela):
+				ja[dela] = true
+				(_do_mundo_em_monte if no is MultiMeshInstance3D or no is CPUParticles3D else _do_mundo).append(tinta)
+		if no.visible:
+			grupos.get_or_add(chave, []).append(no)
+	return grupos.values()
 
 static func _colher_de(no: Node) -> void:
 	for filho in no.get_children():
@@ -58,14 +96,14 @@ func _ready() -> void:
 	var forma := BoxMesh.new()
 	forma.size = Vector3.ONE * MIUDO
 	var casos := [[NA_LUZ, 1], [NA_LUZ, Mundo.SEM_SOL], [LONGE_DA_LUZ, 1], [LONGE_DA_LUZ, Mundo.SEM_SOL]]
-	for tinta in _tintas:
-		_grupos.append([])
+	for tinta: Material in _do_mundo + _tintas:
+		_abrir_grupo()
 		for par: Array in casos:
 			var m := MeshInstance3D.new()
 			m.mesh = forma
 			_por(m, tinta, par[0], par[1])
-	for tinta in _em_monte:
-		_grupos.append([])
+	for tinta: Material in _do_mundo_em_monte + _em_monte:
+		_abrir_grupo()
 		for par: Array in casos:
 			var m := MultiMeshInstance3D.new()
 			m.multimesh = MultiMesh.new()
@@ -76,7 +114,7 @@ func _ready() -> void:
 			m.multimesh.instance_count = 1
 			m.multimesh.set_instance_transform(0, Transform3D())
 			_por(m, tinta, par[0], par[1])
-	_grupos.append([])
+	_abrir_grupo()
 	for par: Array in casos:
 		var letra := Label3D.new()  # o número do altar, e o "z" do ogro dormindo: a tinta é do motor
 		letra.text = "z"
@@ -94,8 +132,12 @@ func _por(m: GeometryInstance3D, tinta: Material, longe: float, camada: int) -> 
 	m.material_override = tinta
 	m.position.z = -longe
 	m.visible = not aos_poucos
-	_grupos.back().append(m)
+	_grupos[-2 if _grupos[-2].is_empty() else -1].append(m)
 	add_child(m)
+
+func _abrir_grupo() -> void:
+	_grupos.append([])
+	_grupos.append([])
 
 func quantas() -> int:
 	return _grupos.size()

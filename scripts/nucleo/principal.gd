@@ -9,7 +9,8 @@ const CEU_NOITE := Color("#17223c")
 const CEU_NOITE_ALTO := Color("#070b18")
 const BRASA := Color("#ff9550")
 const RESPIRA_MS := 30  # montando em passos, o mais que se segue sem deixar a tela se desenhar, se der pra parar
-const JA_PREPARADAS := 4  # o aparelho já guardou o preparo destes desenhos: vão várias por quadro
+const JUNTAS := 6        # quantas tintas por quadro, onde o aparelho já guardou o preparo delas
+const RAPIDO_MS := 90    # quadro mais comprido que isto: teve preparo, e volta a ir uma por vez
 const SOL_BAIXO := 0.1  # altura do sol, em radianos, ao nascer e ao se pôr
 
 var visao: VisaoMundo
@@ -265,21 +266,29 @@ func _abrir_a_cortina() -> void:
 	Carregando.atual.fechar()
 
 func _preparar_os_desenhos() -> void:
-	var partes := get_children().filter(func(n: Node) -> bool: return n is Node3D and n.visible and (n is GeometryInstance3D or not n.find_children("*", "GeometryInstance3D", true, false).is_empty()))
-	for no: Node3D in partes:
-		no.visible = false
-	get_viewport().disable_3d = false
 	var preparo := Aquecimento.new()
 	preparo.aos_poucos = true
+	var grupos := preparo.colher_do_mundo(self)
+	var some := func(quais: Array, sim: bool) -> void:
+		for no: GeometryInstance3D in quais:
+			no.visible = sim
+	for quais: Array in grupos:
+		some.call(quais, false)
+	get_viewport().disable_3d = false
 	jogador.camera_rig.camera.add_child(preparo)
-	var de_cada_vez := 1 if Carregando.primeira_vez() else JA_PREPARADAS
-	var mostrar := partes.map(func(no: Node3D) -> Callable: return no.set_visible.bind(true))
-	mostrar.append_array(range(preparo.quantas()).map(func(k: int) -> Callable: return preparo.mostrar.bind(k)))
-	for k in mostrar.size():
-		mostrar[k].call()
-		if k % de_cada_vez == 0 or k == mostrar.size() - 1:
-			await _quadro()
-			Carregando.atual.parte("efeitos", lerpf(0.9 * _cabe, 1.0, (k + 1.0) / mostrar.size()), lerpf(0.9 * _cabe, 1.0, (k + 2.0) / mostrar.size()))
+	var mostrar := range(preparo.quantas()).map(func(k: int) -> Callable: return preparo.mostrar.bind(k))
+	mostrar.append_array(grupos.map(func(quais: Array) -> Callable: return some.bind(quais, true)))
+	var de_cada_vez := 1
+	var feitos := 0
+	while feitos < mostrar.size():
+		var agora := mini(feitos + de_cada_vez, mostrar.size())
+		for k in range(feitos, agora):
+			mostrar[k].call()
+		feitos = agora
+		var comeco := Time.get_ticks_msec()
+		await _quadro()
+		de_cada_vez = mini(de_cada_vez * 2, JUNTAS) if Time.get_ticks_msec() - comeco < RAPIDO_MS else 1
+		Carregando.atual.parte("efeitos", lerpf(0.9 * _cabe, 1.0, float(feitos) / mostrar.size()), lerpf(0.9 * _cabe, 1.0, minf(1.0, float(feitos + 1) / mostrar.size())))
 	preparo.queue_free()
 	Carregando.preparou()
 

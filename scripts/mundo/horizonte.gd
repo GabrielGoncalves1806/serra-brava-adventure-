@@ -158,11 +158,15 @@ static func _acender(malha: Malha, onde: Vector3) -> void:
 		for y: Vector3 in [Vector3.UP * 1.4, Vector3.DOWN]:
 			malha.triangulo(onde + y * TAMANHO_DA_LUZ, onde + pontas[k] * TAMANHO_DA_LUZ, onde + pontas[(k + 1) % 4] * TAMANHO_DA_LUZ, LUZ)
 
-func _por(id: String, malha: Malha, info: Dictionary) -> void:
+static func tinta() -> ShaderMaterial:
 	if _shader == null:
 		_shader = load("res://scripts/mundo/horizonte.gdshader")
 	var mat := ShaderMaterial.new()
 	mat.shader = _shader
+	return mat
+
+func _por(id: String, malha: Malha, info: Dictionary) -> void:
+	var mat := tinta()
 	var no := MeshInstance3D.new()
 	no.mesh = malha.fechar(null, mat)
 	no.position = Vector3(info["origem"].x, 0, info["origem"].y)
