@@ -177,7 +177,7 @@ func _process(dt: float) -> void:
 	var j := Jogo.jogador
 	if j == null:
 		return
-	# quem ouve é o boneco, virado pra onde a câmera olha: de cima a câmera fica longe demais
+	# quem ouve é o boneco, virado pra onde a câmera olha
 	_ouvido.transform = Transform3D(Basis(Vector3.UP, j.camera_rig._yaw), j.corpo.position + Jogador.OLHOS)
 	_pisar(j)
 	_procura_em -= dt

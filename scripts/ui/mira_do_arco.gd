@@ -1,6 +1,6 @@
 extends Control
 class_name MiraDoArco
-# O anel que enche enquanto se puxa o arco, em volta de onde se mira: a cruz, o cursor ou o dedo. Dourado = força toda.
+# O anel que enche enquanto se puxa o arco, em volta de onde se mira: a cruz ou o dedo. Dourado = força toda.
 
 const RAIO := 22.0
 const NO_DEDO := 74.0  # por fora do dedo
@@ -24,8 +24,6 @@ func _process(_dt: float) -> void:
 func onde() -> Vector2:
 	if Toque.apontando:
 		return Toque.mira
-	if _jogador.camera_rig.modo == CameraRig.Modo.CIMA:
-		return Toque.mira if Toque.usando else get_viewport().get_mouse_position()
 	return size / 2.0
 
 func _draw() -> void:

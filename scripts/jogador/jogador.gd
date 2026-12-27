@@ -6,7 +6,6 @@ const FOLEGO_PRA_CORRER := 2.0  # cansou de vez: espera recuperar isto
 const ALCANCE := 6.0
 const ENTRE_GOLPES := 0.42
 const ENTRE_BLOCOS := 0.25
-const DE_CIMA := 5.0         # m acima do pé: por cima da parede, por baixo do cursor
 const ABAIXA := 0.8          # m que a câmera da 1ª pessoa desce rolando
 const INCLINA := Vector2(0.2, 0.32)  # rad, pra frente e pro lado
 const APROXIMA := 0.1        # da lente, com o arco todo puxado
@@ -261,7 +260,7 @@ func _process(dt: float) -> void:
 
 # Puxando o arco a lente fecha um pouco. No modo touch não: o alvo sairia de baixo do dedo.
 func _aproximar() -> void:
-	var quanto := boneco.tiro.puxou * boneco.tiro.quanto() if camera_rig.modo != CameraRig.Modo.CIMA and not Toque.direto() else 0.0
+	var quanto := boneco.tiro.puxou * boneco.tiro.quanto() if not Toque.direto() else 0.0
 	if quanto > 0.0 or _perto > 0.0:
 		camera_rig.ajustar_lente()
 		camera_rig.camera.fov *= 1.0 - APROXIMA * quanto
@@ -271,12 +270,9 @@ func _aproximar() -> void:
 func _mirar() -> void:
 	raio = camera_rig.raio_mira()
 	raio["ate"] = Encaixe.ALCANCE
-	_mira.teto = Jogo.construcao.casario.teto if Jogo.construcao != null else INF
 	var recuo: float = camera_rig.camera.position.z
 	alvo = _mira.raio(raio["origem"], raio["dir"], ALCANCE + recuo * 1.5)
 	if Peca.e_peca(mao()):  # a peça é grande: alcança mais longe que o braço
-		if camera_rig.modo == CameraRig.Modo.CIMA:  # começa logo acima da cabeça, senão a câmera está longe demais
-			raio["origem"] += raio["dir"] * maxf(0.0, (raio["origem"].y - corpo.position.y - DE_CIMA) / maxf(0.1, -raio["dir"].y))
 		raio["ate"] = _ate(raio, _mira.raio(raio["origem"], raio["dir"], Encaixe.ALCANCE))
 	if not alvo.is_empty():
 		var centro := Vector3(alvo["bloco"]) + Vector3.ONE * 0.5
@@ -314,17 +310,13 @@ func _agir(dt: float) -> void:
 	_espera_bloco = maxf(0, _espera_bloco - dt)
 	_golpe = maxf(0, _golpe - dt / 0.35)
 	_espera_golpe += golpe.agir(dt)
-	var na_barra := camera_rig.modo == CameraRig.Modo.CIMA and not Toque.usando and get_viewport().gui_get_hovered_control() != null
-	arco.passo(dt, not na_barra)
+	arco.passo(dt)
 	if rolamento.ativo():
 		return
 	var problema := ""
 	if escudo.erguido:  # defendendo não se bate, não se come e não se coloca
 		if Input.is_action_just_pressed("interagir"):
 			interacao.interagir(self)
-		return
-	# de cima o mouse é livre: clique na barra não é golpe
-	if na_barra:
 		return
 	if Arco.e_arco(mao()) or Puxao.e_gancho(mao()):  # com ele na mão, os dois botões são dele e do escudo
 		pass
@@ -459,9 +451,11 @@ func carregar(d: Dictionary) -> void:
 	if d.is_empty():
 		return
 	_pular_pra(Vector3(d["pos"][0], d["pos"][1], d["pos"][2]))
-	camera_rig.usar(int(d["camera"]))
+	var gravada := int(d["camera"])  # 2 era a visão de cima, que saiu: abre em 3ª, sem a inclinação de lá
+	camera_rig.usar(mini(gravada, CameraRig.Modo.TERCEIRA))
 	camera_rig._yaw = d["olhar"][0]
-	camera_rig._pitch = d["olhar"][1]
+	if gravada <= CameraRig.Modo.TERCEIRA:
+		camera_rig._pitch = d["olhar"][1]
 	estamina = d["estamina"]
 	selecionado = int(d["selecionado"])
 	inventario.carregar(d["inventario"])

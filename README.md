@@ -63,7 +63,7 @@ godot --path . -- --toque
 | C | rola |
 | E | pega e mexe |
 | Tab / M / J | mochila / mapa / jornada |
-| V | troca a visão (1ª pessoa, 3ª pessoa e de cima) |
+| V | troca a visão (1ª ou 3ª pessoa) |
 
 Tudo se troca em Opções > Controles. Também joga com controle e no toque.
 

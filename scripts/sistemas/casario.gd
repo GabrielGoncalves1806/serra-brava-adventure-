@@ -6,7 +6,6 @@ const LADO := 32  # m de cada pedaço
 const LONGE := 9  # até onde uma peça muda o desenho das outras
 const P := Peca.PASSO
 
-var teto := INF  # na visão de cima, com o boneco debaixo de um telhado: daqui pra cima não se desenha nem se mira
 var _obras: Construcao
 var _sujos: Dictionary = {}  # Vector3i -> true
 var _nos: Dictionary = {}    # Vector3i -> MeshInstance3D
@@ -36,13 +35,6 @@ func terminar() -> void:
 func _process(_dt: float) -> void:
 	if not _sujos.is_empty():
 		terminar()
-	var j := Jogo.jogador
-	var antes := teto
-	var debaixo := j != null and j.camera_rig.modo == CameraRig.Modo.CIMA and _obras.mundo().coberto(j.corpo.position + Vector3.UP)
-	teto = floorf(j.corpo.position.y) + 2.0 if debaixo else INF
-	if teto != antes:
-		for onde: Vector3i in _nos:
-			_nos[onde].visible = onde.y < teto
 
 func _refazer(onde: Vector3i) -> void:
 	var m := Molde.new()
@@ -72,7 +64,6 @@ func _refazer(onde: Vector3i) -> void:
 	var no: MeshInstance3D = _nos[onde]
 	no.mesh = m.malha()
 	no.position = origem
-	no.visible = onde.y < teto
 	no.layers = _obras.mundo().camada(origem + Vector3.UP)
 
 func _por_folha(e: Peca, pose: Transform3D) -> void:

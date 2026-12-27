@@ -101,10 +101,6 @@ func rumo() -> Vector3:
 	var camera := _quem.camera_rig
 	if is_instance_valid(mirado):
 		pra = mirado.corpo.position - _quem.corpo.position
-	elif camera.modo == CameraRig.Modo.CIMA:
-		pra = _quem.boneco.basis.z
-		if not _quem.alvo.is_empty():
-			pra = Vector3(_quem.alvo["bloco"]) + Vector3.ONE * 0.5 - _quem.corpo.position
 	elif Toque.apontando:
 		pra = camera.raio_mira()["dir"]
 	pra.y = 0.0

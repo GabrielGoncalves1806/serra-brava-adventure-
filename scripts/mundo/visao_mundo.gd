@@ -146,11 +146,6 @@ func _janela(c: Vector3i) -> PackedByteArray:
 	return blocos
 
 func _process(_dt: float) -> void:
-	var na_dungeon := Jogo.masmorras.teto_de_cima() if Jogo.masmorras != null else INF
-	if na_dungeon != INF:
-		cortar(na_dungeon, true)
-	elif Jogo.construcao != null:
-		cortar(Jogo.construcao.casario.teto)
 	if not _por_cortar.is_empty():
 		_sujos[_por_cortar.pop_front()] = true
 	for c: Vector3i in _sujos:

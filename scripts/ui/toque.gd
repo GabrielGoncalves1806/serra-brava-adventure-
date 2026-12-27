@@ -15,7 +15,7 @@ const ANDAR := {"mover_esquerda": Vector2.LEFT, "mover_direita": Vector2.RIGHT, 
 
 static var usando := OS.has_feature("mobile") or "--toque" in OS.get_cmdline_user_args()
 static var _voltou_em := -1000  # ms
-static var mira := Vector2.ZERO  # o último dedo no mundo: na visão de cima é pra onde se aponta
+static var mira := Vector2.ZERO  # o último dedo no mundo: no modo touch é pra onde se aponta
 static var apontando := false  # no modo touch, um dedo está mirando
 static var editando := false  # o editor dos botões está aberto
 

@@ -167,7 +167,6 @@ Cada um tem a sua fila `PertoPrimeiro` (`mundo/perto_primeiro.gd`): monta até o
     montado() -> bool          # já está tudo que dá pra ver daqui?
     terminar()                 # monta tudo e não solta mais nada (teste e foto)
     terminar_perto()           # o que está a menos de `PertoPrimeiro.PERTO`, na hora
-    VisaoMundo.cortar(y, tudo) # visão de cima, dentro de casa: a obra daqui pra cima não se desenha; INF = fecha. Segue `Casario.teto`. Com `tudo`, na dungeon, a rocha também
 A malha do chão é calculada fora da linha principal (`MalhaChunk.faces`, que só faz conta). Bloco mexido refaz na hora, como antes.
 `Objetos` guarda do que saiu da cena a vida e a hora da fruta. Quem precisa saber se tem árvore num lugar longe pergunta `Objetos.copa_em`, `Mundo.tem_coisa` ou `barra_mesmo_longe`, nunca `ocupados`.
 `MapaDaLuz` (`mundo/mapa_da_luz.gd`, em `VisaoMundo.luz`): as texturas por coluna que os shaders leem (altura, água, cor da grama, correnteza), de 512 x 512, que dão a volta. O 512 está também nos shaders do chão, da água, da relva e da luz; tem que passar do dobro do que se monta. `MarLiso` (`mundo/mar_liso.gd`): o mar sem `Trecho`, num desenho só.
@@ -252,7 +251,6 @@ Pra dungeon com forma própria. A entrada em `data/masmorras.json` leva `planta`
     static func Alvenaria.faixas(planta, sala) -> Array[AABB]   # o ar de verdade; `miolo` é só a caixa em volta, e na sala solta sobra pedra dentro dela
     Masmorra: meio_da_sala(k) -> Vector3   # onde se pisa mais perto do meio
               na_sala(p, folga, k) -> bool; faixas(k) -> Array   # o contorno, no mundo; `miolo(k)` é só a caixa em volta
-              corte_em(p) -> float   # de que y pra cima some, na visão de cima; na sala de chão muito desigual sobe com a pessoa, de 3 em 3
     Planta: a_vista(sala) -> Array   # as que se veem dela sem porta no meio (ponte e poço): acordam e se acendem juntas
             grande(sala) -> bool; acorda() -> Vector3i
 `Animal.curral` (`na_sala` com o número da sala) segura o bicho no contorno; `Animal.na_cerca(p, folga)` é a pergunta certa, e não `cerca.has_point`. `tests/test_planta_livre.gd` segura tudo isto, com o robô.
@@ -313,7 +311,7 @@ Letras da mata: `T` cogumelo que ilumina, `g` cogumelo do enigma, `j` casulo pen
 - `PonteDeCasulo`: `soltar(com_fogo)`. Caída, ocupa as cinco células do vão. Flecha no casulo também solta.
 - `FioQueSobe`: `vale()`; em cima só depois que alguém subiu.
 - `MovelDeMasmorra.flechado(id) -> bool`: uma flecha bateu nele. true = ele cuida dela, e ela não finca.
-- `ForroDaSala`: a raiz da parede, uma malha por sala, feita fora da linha principal quando alguém chega perto. `EntradaDaArvore`: a árvore de cima, que barra o corpo e some na visão de cima com a sala aberta. `Masmorra.obra` diz as colunas em que nada do mapa nasce (`limpas`).
+- `ForroDaSala`: a raiz da parede, uma malha por sala, feita fora da linha principal quando alguém chega perto. `EntradaDaArvore`: a árvore de cima, que barra o corpo. `Masmorra.obra` diz as colunas em que nada do mapa nasce (`limpas`).
 **Forma em curva:** `Torno` (`mundo/torno.gd`, estático): `tubo(molde, pontos, raios, lados, cores, torce)`, `roda(molde, perfil, lados, cores, onde, amassa)`, `curva`, `barriga`, `fio`. Faces retas, um tom por face. Os desenhos da mata estão em `Mata` e `Copa` (`mundo/`).
 
 ## Selo (`sistemas/selo.gd`) e PontoFraco (`sistemas/ponto_fraco.gd`, em `Animal.ponto`); `tests/test_selo.gd`, `tests/test_ponto_fraco.gd` e `tests/test_dungeon_no_jogo.gd` seguram
@@ -334,7 +332,6 @@ A sorte do raro sai da ilha e do número da vitória: salvar e abrir não muda. 
 ## PlantaNaTela (`ui/planta_na_tela.gd`) e ChavesNaTela (`ui/chaves_na_tela.gd`); `tests/test_planta_na_tela.gd` segura
     static func PlantaNaTela.de(quem: Jogador) -> Masmorra   # a dungeon em que a pessoa está, contando os vãos e a escada; null = lá fora
 Dentro dela, o `Minimapa` troca a folha pela planta: as salas em `estado.vistas`, com porta, grade, chave à vista, baú por abrir, chefe e altar pronto. As chaves ficam do lado da vida, e somem na rua.
-Na visão de cima, dentro dela, `Masmorras.teto_de_cima()` diz de que altura pra cima a pedra some da tela: a `VisaoMundo` corta tudo (e não só a obra) em volta, `Mundo.corte` deixa a câmera e a mira passarem, e a câmera sobe até `CAMERA_ATE`. O mundo não muda. `tests/test_dungeon_de_cima.gd` segura.
 
 `Masmorras.no_fundo()` = todo mundo está nas salas de baixo de uma dungeon `livre` (a árvore, a geleira) inteira: a `Principal` esconde `objetos`, `relva`, o horizonte e o que flutua no ar (`Clima`), que têm rocha no meio. O chão de cima nunca se esconde, porque o teto das salas é da mesma malha e segura a sombra do sol. `Masmorra.furada()` = depois da vitória, alguém abriu buraco na casca: aí se desenha tudo.
 
@@ -385,9 +382,9 @@ O que acende sozinho está no modelo: `UV.x` = quanto brilha; `UV.y` = altura no
 Colisão AABB contra a grade, eixo por eixo; sobe 1 bloco sozinho, e de meio em meio no que não enche a célula (§Formas); gravidade; se nascer ou cair encostado em parede, é empurrado pra fora (nunca fica preso). Jogador e animais usam isto. Sem CharacterBody3D.
 
 ## CameraRig (`jogador/camera_rig.gd`)
-    enum Modo { PRIMEIRA, TERCEIRA, CIMA }     # V troca nesta ordem; só na de cima o cursor é solto
+    enum Modo { PRIMEIRA, TERCEIRA }           # V alterna as duas; o cursor só se solta com o jogo pausado
     func girar(delta: Vector2) -> void
-    func aproximar(passos: int) -> void        # 3ª pessoa 3..12 m, de cima 12..44 m
+    func aproximar(passos: int) -> void        # 3ª pessoa 3..12 m
     func alternar() -> void
     func direcao(entrada: Vector2) -> Vector3  # WASD relativo à câmera; (0,-1) = frente
 
@@ -395,7 +392,6 @@ Colisão AABB contra a grade, eixo por eixo; sobe 1 bloco sozinho, e de meio em 
     func raio(origem: Vector3, dir: Vector3, alcance: float) -> Dictionary
     # {} ou {bloco: Vector3i, normal: Vector3i, objeto: ObjetoMundo|null}; DDA na grade + objetos. Forma traz também `caixa: AABB`
 Peça da casa conta por célula, como bloco: vem com `objeto` e com `normal`. Os outros objetos vêm com `normal` ZERO.
-    var teto: float   # peça daqui pra cima não conta (visão de cima, dentro de casa)
 `Jogador.alvo` tem o mesmo formato e ganha `bicho: Animal` quando há um na frente e ao alcance.
 
 ## Animal (`sistemas/animal.gd`) e Fauna (`sistemas/fauna.gd`)
@@ -530,7 +526,7 @@ Segura `quebrar` pra puxar, solta pra atirar. É arma quem tem `tool` = `bow` (`
     func parar() -> void          # larga sem gastar; quem segura o botão tem que soltar pra puxar de novo
     func abalar() -> void         # levou pancada: volta pro zero e segue puxando
 Colocar, defender, rolar, trocar de item, tela aberta e barco largam a puxada. O escudo fica no braço: puxando não protege, e levantar larga.
-A flecha sai reta pro que está na mira. No dedo e no controle ela entorta até `AJUDA_DEDO` ou `AJUDA_CONTROLE` graus, pra pegar o bicho perto da mira ou contar a queda; no mouse, nunca. De cima vai no ponto do cursor. No modo touch, encostar em cima de um bicho puxa na hora (`tem_bicho_na_mira`); puxando, o dedo leva a mira e a câmera só gira na beirada da tela (`ToqueDireto.leva_a_mira`). `MiraDoArco` (`ui/mira_do_arco.gd`) é o anel que enche.
+A flecha sai reta pro que está na mira. No dedo e no controle ela entorta até `AJUDA_DEDO` ou `AJUDA_CONTROLE` graus, pra pegar o bicho perto da mira ou contar a queda; no mouse, nunca. No modo touch, encostar em cima de um bicho puxa na hora (`tem_bicho_na_mira`); puxando, o dedo leva a mira e a câmera só gira na beirada da tela (`ToqueDireto.leva_a_mira`). `MiraDoArco` (`ui/mira_do_arco.gd`) é o anel que enche.
 
 Desenho: `PoseDeArco` (`jogador/pose_de_arco.gd`), em `Boneco.tiro`, vale pras duas câmeras, e `Corda` (`jogador/corda.gd`) é o arco enquanto se puxa: a vara vergada (`arco_puxado.glb`, sem corda), a corda em V e a flecha. A direita segura o arco, a esquerda puxa; o escudo fica no braço dela, e a tocha some da mão, não a luz. Mudou a medida do modelo, mude as constantes da `Corda`. `tests/test_pose_de_arco.gd` segura.
 
@@ -597,7 +593,7 @@ Mora na segunda mão (`Inventario.SEGUNDA`), no lugar da tocha. Item com `tool` 
     var numero: int; var defesa: Defesa   # muda a cada golpe que ele leva, e no que deu
     func tem() -> bool            # há um escudo no braço
     func aberta() -> bool         # sem fôlego: a guarda abriu e ainda não sobe
-    func frente() -> Vector3      # a câmera; de cima, o cursor, ou quem está brigando (no dedo)
+    func frente() -> Vector3      # pra onde a câmera olha
     func largar() -> void         # abriu menu, desmaiou
 Quem levanta: a ação `defender` (o botão do celular, com qualquer coisa na mão) ou `colocar`, com arma, ferramenta ou nada na mão. Cobre `ARCO` (140 graus). Levantado há menos de `APARA_S` (0,3 s) num aperto novo, apara.
 O golpe chega por `Pessoa.receber(golpe, de) -> Escudo.Defesa`, nunca por `ferir` direto. Golpe com `esmaga` atravessa e abre a guarda. Aparado, `Ataque.desequilibrar()`: `tonto` segundos a mais de guarda aberta, `Animal.cambalear()` e as estrelinhas (`Tontura`).
@@ -810,7 +806,7 @@ A casa de peças prontas. **Já não se fabrica: a casa é de bloco (§Vigamento
     Encaixe.problema(id, p, dir, obras) -> String            # é o pode_colocar das peças
     Construcao.pecas: Array[Peca]; Construcao.no_canto(p) -> Estrutura; Construcao.vaga(j) -> Dictionary; Construcao.casario
 Colocar peça é o pedido `peca`, com a vaga pronta. Segurar o botão põe uma só.
-`Casario` junta num desenho só as peças do mesmo andar num pedaço de 32 m; a folha da porta é à parte. `Casario.teto`: na visão de cima, dentro de casa, o que fica acima some.
+`Casario` junta num desenho só as peças do mesmo andar num pedaço de 32 m; a folha da porta é à parte.
 `Telhado` (`mundo/telhado.gd`): `aguas(modulos: Dictionary) -> Array` acha os maiores retângulos do conjunto, `altura(aguas, p: Vector2)` vale o mais alto deles. Dali saem cumeeira, quina, empena e as células duras.
 `Molde` (`mundo/molde.gd`): desenho de caixas guardado solto, pra somar vários numa malha.
 
@@ -873,7 +869,7 @@ Os três têm: `aceita(id) -> bool`, `inserir(id, n) -> int` (a sobra), `tirar(i
 `Qualidade.LEVE`, `MEDIA`, `ALTA` e `NIVEIS[n]`: `{escala, vista, miudo, relva, sombra, tocha, divisoes, brilho, canto}` (`tocha` = a presa na parede faz sombra). `nivel() -> int` e `agora() -> Dictionary` leem a opção `"qualidade"` (-1 = pelo aparelho). Quem muda a opção emite `Eventos.qualidade_mudou`. Quem aplica é a `Principal`: `desenhar_com(q: Dictionary)`.
 
 ## Toque (`ui/toque.gd`)
-`Toque.usando` (estático): no celular, ou no PC com `-- --toque`. `Toque.mira`: o último dedo no mundo, que na visão de cima faz o papel do cursor. `Toque.recuo()`: folga dos lados, por causa do corte da tela.
+`Toque.usando` (estático): no celular, ou no PC com `-- --toque`. `Toque.mira`: o último dedo no mundo. `Toque.recuo()`: folga dos lados, por causa do corte da tela.
 `Toque.direto()` (estático): o modo touch está ligado (opção `modo_toque`: 0 = split, 1 = touch). `Toque.apontando` (estático): no modo touch, há um dedo mirando, e aí a mira é `Toque.mira` em qualquer visão; sem dedo, é o centro.
 `centro(nome) -> Vector2` e `lugar(nome) -> Rect2`: onde está um botão: `direcional`, `agir`, `quebrar`, `girar`, `pular`, `rolar`, `defender` (só com escudo no braço), `lampiao` (só com ele na cintura), `usar`, `mochila`, `camera`, `pausa`, `mapa` (o próprio minimapa), `objetivo`, `slot0` a `slot5`. `a_vista(nome) -> bool`. `arrumar(tela: Vector2)` põe todos no lugar.
 Lugar e tamanho de cada um saem de `LugaresToque` (`ui/lugares_toque.gd`, estático): o padrão mais o que a pessoa arrumou no `EditorToque`, guardado na opção `botoes` por modo. Botão novo = uma linha em `LADOS` e outra em `todos()`; e o que chega depois de a pessoa já ter arrumado os dela (`NOVOS`) procura a vaga livre mais perto do padrão. `Toque.editando`: o editor está aberto.
@@ -894,10 +890,10 @@ Lista que rola: tudo que está dentro de um `ScrollContainer` e recebe toque (ca
 
 ## Teclas (`nucleo/teclas.gd`; `tests/test_teclas.gd` segura)
 O padrão, que a pessoa troca nas opções:
-WASD mover · Espaço pular/nadar · Shift correr · C rolar · clique esq. quebrar/usar item · clique dir. colocar, ou defender com arma, ferramenta ou nada na mão e o escudo no braço · E interagir · Tab inventário · 1–6 e scroll barra · Shift+scroll zoom (3ª e de cima) · botão do meio girar (de cima) · V câmera · M mapa · J jornada · Q largar item · L acende e apaga o lampião da cintura · R gira a construção · F5 salvar · F6 carregar · Esc fechar/pausar
+WASD mover · Espaço pular/nadar · Shift correr · C rolar · clique esq. quebrar/usar item · clique dir. colocar, ou defender com arma, ferramenta ou nada na mão e o escudo no braço · E interagir · Tab inventário · 1–6 e scroll barra · Shift+scroll zoom (3ª) · V câmera · M mapa · J jornada · Q largar item · L acende e apaga o lampião da cintura · R gira a construção · F5 salvar · F6 carregar · Esc fechar/pausar
 
 Controle: analógico esq. mover (apertar = correr) · analógico dir. olhar (apertar = câmera) · RT quebrar/usar · LT colocar ou defender, como o clique dir. · A interagir, ou pular se não tem com quê · B largar · X rolar, ou girar a construção se há uma na mão · Y mochila · LB/RB barra · direcional ↑↓ zoom, ← mapa, → lampião · Back jornada · Start pausar.
-Na visão de cima: analógico dir. move o cursor, direcional ←→ gira (o mapa se abre pela mochila, e o lampião só se acende nas outras visões). Nos menus: analógico esq. move o cursor, A clica, X clica com o direito, B fecha, analógico dir. rola, e na Jornada LB/RB trocam de aba (no teclado, 1–6).
+Nos menus: analógico esq. move o cursor, A clica, X clica com o direito, B fecha, analógico dir. rola, e na Jornada LB/RB trocam de aba (no teclado, 1–6).
 `nucleo/controle.gd` traduz botão pra ação; só o que se lê a cada quadro (mover, e RT e LT quando são de bater e colocar) está no InputMap. Tem que ser o último nó da cena.
 
     Teclas.da(acao, controle := false) -> int       # o código; NENHUMA só em "defender", que então usa a de colocar

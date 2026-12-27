@@ -19,9 +19,9 @@ const PASSOS := [
 	["fogueira", "Faça uma fogueira antes de anoitecer. {colocar} coloca, {girar_peca} gira",
 		"Faça uma fogueira antes de anoitecer. {colocar} coloca, {girar_peca} gira", "Faça uma fogueira antes de anoitecer. Colocar põe, a seta gira",
 		"Faça uma fogueira antes de anoitecer. Toque no chão pra colocar, a seta gira"],
-	["visao", "{camera} troca a visão: 1ª pessoa, 3ª pessoa e de cima",
-		"Aperte {o camera} pra trocar a visão: 1ª pessoa, 3ª pessoa e de cima",
-		"O botão da câmera troca a visão: 1ª pessoa, 3ª pessoa e de cima"],
+	["visao", "{camera} troca a visão: 1ª ou 3ª pessoa",
+		"Aperte {o camera} pra trocar a visão: 1ª ou 3ª pessoa",
+		"O botão da câmera troca a visão: 1ª ou 3ª pessoa"],
 	["jornada", "{jornada} mostra a jornada: os caminhos, e como se faz cada coisa",
 		"{jornada} mostra a jornada: os caminhos, e como se faz cada coisa", "Toque no quadro do alto da tela pra ver os passos. Na mochila, a aba Jornada mostra os caminhos"],
 ]

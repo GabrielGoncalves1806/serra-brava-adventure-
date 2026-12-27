@@ -61,10 +61,6 @@ func _process(dt: float) -> void:
 	if _no_menu():
 		_mover_cursor(esquerdo * CURSOR * dt)
 		_rolar(direito.y, dt)
-	elif Jogo.jogador.camera_rig.modo == CameraRig.Modo.CIMA:
-		_mover_cursor(direito * CURSOR * dt)
-		var lado := int(Input.is_joy_button_pressed(_qual, JOY_BUTTON_DPAD_RIGHT)) - int(Input.is_joy_button_pressed(_qual, JOY_BUTTON_DPAD_LEFT))
-		Jogo.jogador.camera_rig.girar(Vector2(lado, 0) * GIRO * 0.7 * dt)
 	else:
 		Jogo.jogador.camera_rig.girar(direito * GIRO * dt)
 	if _correndo and (_no_menu() or esquerdo == Vector2.ZERO):
@@ -106,8 +102,6 @@ func _botao(b: int, apertou: bool) -> void:
 
 func _no_jogo(b: int) -> void:
 	var j := Jogo.jogador
-	if b in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT] and j.camera_rig.modo == CameraRig.Modo.CIMA:
-		return  # ali os dois giram a câmera
 	var acao := Teclas.do_botao(b)
 	match acao:
 		"item_antes":

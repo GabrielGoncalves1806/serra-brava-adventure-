@@ -66,8 +66,8 @@ func abalar() -> void:
 	puxada = 0.0
 	_espera = maxf(_espera, ENTRE_S)
 
-# Um passo, com a mira já no lugar. livre = pode começar a puxar (de cima, o cursor pode estar na barra).
-func passo(dt: float, livre: bool) -> void:
+# Um passo, com a mira já no lugar.
+func passo(dt: float) -> void:
 	solto += dt
 	_espera = maxf(0.0, _espera - dt)
 	var aperta := Input.is_action_pressed("quebrar")
@@ -86,7 +86,7 @@ func passo(dt: float, livre: bool) -> void:
 		_travado = false
 	elif puxando():
 		puxada = minf(1.0, puxada + dt / PUXA_S)
-	elif not _travado and livre and _espera <= 0:
+	elif not _travado and _espera <= 0:
 		flecha = proxima()
 		if flecha == &"":
 			_travado = true
@@ -123,23 +123,22 @@ func _saida(dir: Vector3) -> Vector3:
 	var olho := _quem.corpo.position + Jogador.OLHOS + Vector3.DOWN * 0.12
 	return olho + dir * 0.6 if _quem._mira.raio(olho, dir, 0.8).is_empty() else olho
 
-# Pra que lado a flecha sai: reta pro que está na mira. No dedo e no controle, entorta uns graus pra ajudar; de cima, onde não dá pra mirar no alto, vai no lugar certo.
+# Pra que lado a flecha sai: reta pro que está na mira. No dedo e no controle, entorta uns graus pra ajudar.
 func pra_onde(de: Vector3, forca: float) -> Vector3:
 	var origem: Vector3 = _raio["origem"]
 	var dir: Vector3 = (_raio["dir"] as Vector3).normalized()
-	var cima := _quem.camera_rig.modo == CameraRig.Modo.CIMA
 	var ponto := _apontado(origem, dir)
-	var reta := (ponto - de).normalized() if (ponto - de).dot(dir) > 1.0 or cima else dir
+	var reta := (ponto - de).normalized() if (ponto - de).dot(dir) > 1.0 else dir
 	var ajuda := deg_to_rad(ajuda_de_agora())
 	if ajuda > 0.0:
 		var bicho := _perto_da_mira(origem, dir, ajuda * PROCURA)
 		if bicho != null:
 			ponto = _onde_vai_estar(bicho, de, forca)
-	elif not cima:
+	else:
 		return reta
 	var certa := Flechas.mirar(de, ponto, maxf(forca, MINIMO))
 	var torta := reta.angle_to(certa)
-	return certa if cima or torta <= ajuda else reta.slerp(certa, ajuda / torta).normalized()
+	return certa if torta <= ajuda else reta.slerp(certa, ajuda / torta).normalized()
 
 # Com o arco na mão, onde se aponta agora tem bicho, ou quase? No modo touch, é o que faz o dedo puxar sem esperar.
 func tem_bicho_na_mira() -> bool:
@@ -156,7 +155,7 @@ func _apontado(origem: Vector3, dir: Vector3) -> Vector3:
 	var alvo := _quem._mira.raio(origem, dir, LONGE)
 	var longe := Flechas._ponto(alvo, origem, dir) if not alvo.is_empty() else LONGE
 	var visto := Jogo.fauna.no_raio(origem, dir, longe) if Jogo.fauna != null else {}
-	return (visto["bicho"] as Animal).caixa().get_center() if not visto.is_empty() and _quem.camera_rig.modo == CameraRig.Modo.CIMA else origem + dir * (visto["distancia"] if not visto.is_empty() else longe)
+	return origem + dir * (visto["distancia"] if not visto.is_empty() else longe)
 
 func _perto_da_mira(origem: Vector3, dir: Vector3, angulo: float) -> Animal:
 	var melhor: Animal = null

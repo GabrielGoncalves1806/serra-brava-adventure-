@@ -40,9 +40,9 @@ func _draw() -> void:
 			if f.get("textura") != null:
 				draw_texture_rect(f["textura"], Rect2(na_tela(Vector2(x, z) * lado), Vector2.ONE * lado * escala), false)
 
-# Pra onde ele olha, com o norte em cima. Na visão de cima a câmera não diz: vale o boneco.
+# Pra onde ele olha, com o norte em cima.
 static func frente(j: Jogador) -> Vector2:
-	var pra := j.boneco.basis.z if j.camera_rig.modo == CameraRig.Modo.CIMA else Basis(Vector3.UP, j.camera_rig._yaw) * Vector3.FORWARD
+	var pra := Basis(Vector3.UP, j.camera_rig._yaw) * Vector3.FORWARD
 	return Vector2(pra.x, pra.z).normalized()
 
 # A plaquinha de um marcador: um losango da cor dele.

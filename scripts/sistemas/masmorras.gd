@@ -112,17 +112,6 @@ func onde_acordar(quem: Pessoa) -> Dictionary:
 			return {"onde": Trilha.meio(m.no_mundo(m.planta.acorda())), "aviso": "Você desmaiou e acordou na entrada: " + String(m.dados()["nome"])}
 	return {}
 
-# Na visão de cima, dentro de uma sala: y daqui pra cima a pedra some da tela, e a câmera sobe livre até CAMERA_ATE. INF = não corta.
-func teto_de_cima() -> float:
-	var j := Jogo.jogador
-	if j == null or j.camera_rig == null or j.camera_rig.modo != CameraRig.Modo.CIMA:
-		return INF
-	for m in lista:
-		var y := m.corte_em(j.corpo.position) if m.vivas != null else INF
-		if y != INF:
-			return y
-	return INF
-
 # Todo mundo nas salas de baixo da árvore ou da geleira, com a casca ainda inteira? A mata, o mato e o horizonte têm rocha no meio, e não se desenham: eram mais da metade do quadro.
 # O chão de cima fica: o teto das salas é do mesmo desenho, e é ele que não deixa o sol entrar.
 func no_fundo() -> bool:

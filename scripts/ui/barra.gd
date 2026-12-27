@@ -162,7 +162,7 @@ func _process(dt: float) -> void:
 		_vida.global_position = Toque.mira + Vector2(-_vida.size.x / 2.0, -90)
 	elif Toque.usando:
 		_vida.position = (get_viewport().get_visible_rect().size - _vida.size) / 2.0 + Vector2(0, 34)
-	_mira.visible = jogador.camera_rig.modo != CameraRig.Modo.CIMA and not Toque.direto()
+	_mira.visible = not Toque.direto()
 	if minimapa != null:  # canto de cima, à direita, com o objetivo embaixo
 		minimapa.position = Vector2(get_viewport().get_visible_rect().size.x - minimapa.size.x - 16.0, 14.0)
 		painel.offset_top = 14.0 + (minimapa.size.y + 10.0 if Opcoes.pegar("minimapa") else 0.0)

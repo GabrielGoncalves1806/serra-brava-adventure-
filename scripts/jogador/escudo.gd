@@ -13,7 +13,6 @@ const LENTO := 0.5         # da velocidade de andar
 const ABRE_S := 0.9        # sem fôlego, quanto fica sem poder levantar
 const ABERTA := 0.5        # quanto passa do golpe que abriu a guarda
 const OFEGA_S := 0.4       # depois de abaixar, o fôlego espera isto pra voltar
-const PERIGO := 9.0        # m: na visão de cima, no dedo, ele se vira pra quem está brigando daqui pra dentro
 
 var erguido := false
 var numero := 0            # muda a cada golpe que ele leva
@@ -79,25 +78,9 @@ func _livre() -> bool:
 	var id := _quem.mao()
 	return id == &"" or Dados.item(id).has("tool")
 
-# Pra onde ele aponta, no plano: pra onde a câmera olha. De cima, pro cursor; no dedo, que não tem cursor, pra quem está brigando.
+# Pra onde ele aponta, no plano: pra onde a câmera olha.
 func frente() -> Vector3:
-	var camera := _quem.camera_rig
-	if camera.modo != CameraRig.Modo.CIMA:
-		return Basis(Vector3.UP, camera._yaw) * Vector3.FORWARD
-	var pra := Vector3.ZERO
-	if Toque.usando:
-		var perto := PERIGO
-		for a in Jogo.fauna.bichos if Jogo.fauna != null else []:
-			var falta: Vector3 = a.corpo.position - _quem.corpo.position
-			if a.estado == Animal.Estado.ATACA and falta.length() < perto:
-				perto = falta.length()
-				pra = falta
-	else:
-		var ponto: Variant = Plane(Vector3.UP, _quem.corpo.position.y + 1.0).intersects_ray(_quem.raio["origem"], _quem.raio["dir"])
-		if ponto != null:
-			pra = ponto - _quem.corpo.position
-	pra.y = 0.0
-	return pra.normalized() if pra.length() > 0.2 else _quem.boneco.basis.z
+	return Basis(Vector3.UP, _quem.camera_rig._yaw) * Vector3.FORWARD
 
 # Um golpe chegou, vindo de `de`. Decide no que deu, gasta o fôlego e diz em `passou` quanto dói.
 func receber(golpe: Dictionary, de: Vector3) -> Defesa:

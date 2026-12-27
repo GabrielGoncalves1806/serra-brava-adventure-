@@ -208,7 +208,7 @@ func _decidir(dt: float) -> Vector3:
 
 # Pra onde ela olha, em rad. Quem joga olha pela câmera: parado, o corpo não vira junto.
 static func _olha(pessoa: Pessoa) -> float:
-	if pessoa is Jogador and (pessoa as Jogador).camera_rig.modo != CameraRig.Modo.CIMA:
+	if pessoa is Jogador:
 		var pra := (pessoa as Jogador).camera_rig.direcao(Vector2(0, -1))
 		return atan2(pra.x, pra.z)
 	return pessoa.boneco.rotation.y

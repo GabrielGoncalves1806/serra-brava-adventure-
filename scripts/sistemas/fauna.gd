@@ -12,7 +12,6 @@ const LOBO_NASCE := [26.0, 40.0]  # m de quem está mais perto: longe, e fora da
 const LOBO_SOME_A := 58.0
 const RONDA := 30.0             # de noite, o quanto se afastam de onde moram
 const VE_ATE := 60.0            # m: mais longe que isto ninguém repara num bicho
-const VE_DE_CIMA := 26.0        # na visão de cima, a tela mostra mais ou menos isto em volta
 const SORTEIO := {
 	Terreno.Bioma.CAMPO: ["coelho", "coelho", "cervo", "javali"],
 	Terreno.Bioma.MATA: ["cervo", "cervo", "javali"],
@@ -113,10 +112,6 @@ func a_vista(p: Vector3) -> bool:
 			continue
 		var olhando := Vector3(sin(pessoa.boneco.rotation.y), 0, cos(pessoa.boneco.rotation.y))
 		if pessoa is Jogador:
-			if pessoa.camera_rig.modo == CameraRig.Modo.CIMA:
-				if falta.length() < VE_DE_CIMA:
-					return true
-				continue
 			olhando = pessoa.camera_rig.direcao(Vector2(0, -1))
 		if olhando.angle_to(falta) < deg_to_rad(65.0) and Atencao.ve_daqui(_mundo, pessoa.corpo.position + Vector3.UP * 1.6, p + Vector3.UP):
 			return true
