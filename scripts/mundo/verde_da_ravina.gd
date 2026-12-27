@@ -1,0 +1,188 @@
+extends Node3D
+class_name VerdeDaRavina
+# O que cresce na parede da ravina: cipó pendurado na borda, raiz saindo da terra, musgo na pedra e escorrendo da beira das saliências, samambaia. Só enfeite: não ocupa célula nem colide.
+# Uma malha por pedaço de 16 x 16, com tudo junto: cada pedaço é um desenho só. O que perdeu o apoio, ou ficou dentro de um bloco, não aparece.
+
+enum { CIPO, RAIZ, MUSGO, FRANJA, SAMAMBAIA }
+const JEITOS := [3, 3, 3, 2, 2]     # variantes de cada um
+const VE_ATE := 60.0
+const VERDES := [Color("#4f7f35"), Color("#6a9a42"), Color("#3f6b34")]
+const MUSGOS := [Color("#5d7a48"), Color("#73924f")]   # o da parede é mais queimado que o mato
+const MADEIRA := Color("#6b4a30")
+
+var _mundo: Mundo
+var _tudo: Dictionary = {}   # Vector2i do pedaço -> [[o que, célula, apoio, Transform3D]]
+var _nos: Dictionary = {}
+var _sujos: Dictionary = {}
+
+func montar(mundo: Mundo, lista: Array) -> void:
+	_mundo = mundo
+	for e: Array in lista:
+		_tudo.get_or_add(Mundo.pedaco(e[1].x, e[1].z), []).append(e)
+	for c: Vector2i in _tudo:
+		_sujos[c] = true
+	Eventos.bloco_mudou.connect(func(p: Vector3i) -> void:
+		for q: Vector3i in [p, p + Vector3i.LEFT, p + Vector3i.RIGHT, p + Vector3i.BACK, p + Vector3i.FORWARD]:
+			if _tudo.has(Mundo.pedaco(q.x, q.z)):
+				_sujos[Mundo.pedaco(q.x, q.z)] = true)
+	mundo.recarregado.connect(func() -> void:
+		for c: Vector2i in _tudo:
+			_sujos[c] = true)
+
+# Um pedaço por quadro.
+func _process(_dt: float) -> void:
+	if not _sujos.is_empty():
+		var c: Vector2i = _sujos.keys()[0]
+		_sujos.erase(c)
+		_refazer(c)
+
+func _refazer(c: Vector2i) -> void:
+	var m := Malha.new()
+	var pe := Vector3(_tudo[c][0][1]) + Vector3.ONE * 0.5   # na pintura do celular cada objeto tem um claro só, medido no pé dele: tem que ser aqui dentro, e não na origem do mundo
+	for e: Array in _tudo[c]:
+		if _mundo.solido(e[2]) and not _mundo.solido(e[1]):
+			m.somar(molde(e[0], posmod(hash(e[1]), JEITOS[e[0]])), (e[3] as Transform3D).translated(-pe))
+	if not _nos.has(c):
+		var no := MeshInstance3D.new()
+		no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		no.visibility_range_end = VE_ATE
+		no.position = pe
+		add_child(no)
+		_nos[c] = no
+	_nos[c].mesh = m.fechar()
+
+# Cada um nasce no plano da parede (z = 0, olhando pra +z) ou em cima do chão, com o apoio atrás ou embaixo.
+static func molde(qual: int, jeito: int) -> Molde:
+	return Molde.pronto(["verde da ravina", qual, jeito], func() -> Molde:
+		var m := Molde.new()
+		var sorte := RandomNumberGenerator.new()
+		sorte.seed = 311 + qual * 17 + jeito
+		match qual:
+			CIPO:
+				_cipo(m, sorte)
+			RAIZ:
+				_raiz(m, sorte)
+			MUSGO:
+				_musgo(m, sorte)
+			FRANJA:
+				_franja(m, sorte)
+			SAMAMBAIA:
+				_samambaia(m, sorte)
+		return m)
+
+static func _folha(m: Molde, pe: Vector3, pra: Vector3, larga: float, cor: Color) -> void:
+	var lado := pra.cross(Vector3(0.2, 1, 0.3)).normalized() * larga
+	var meio := pe + pra * 0.55
+	m.triangulo(pe, meio + lado, pe + pra, cor)
+	m.triangulo(pe, pe + pra, meio - lado, cor.darkened(0.12))
+
+# Três fios que passam por cima da borda e descem, com folha dos dois lados. Um metro de altura vira o que o tamanho mandar.
+static func _cipo(m: Molde, sorte: RandomNumberGenerator) -> void:
+	for f in 3:
+		var x := (f - 1) * 0.27 + sorte.randf_range(-0.07, 0.07)
+		var fim := -sorte.randf_range(1.0, 2.6)
+		var pontos := PackedVector3Array([Vector3(x * 0.9, 0.02, -0.10), Vector3(x, 0.05, 0.04)])
+		var n := 3
+		for k in n:
+			var t := (k + 1.0) / n
+			pontos.append(Vector3(x + sin(t * 5.0 + f) * 0.07, fim * t, 0.07 + sorte.randf_range(-0.02, 0.05)))
+		Torno.tubo(m, pontos, [0.02, 0.036, 0.032, 0.025, 0.0], 3, [VERDES[2]])
+		for k in range(1, 8):
+			var t := k / 8.0
+			var pe := Vector3(x + sin(t * 5.0 + f) * 0.07, fim * t, 0.07)
+			var de_lado := 1.0 if k % 2 == 0 else -1.0
+			_folha(m, pe, Vector3(de_lado * 0.19, -0.08, 0.08) * sorte.randf_range(0.8, 1.35), 0.075, VERDES[k % 2])
+
+# Raiz grossa que sai da terra, desce torta e abre em duas.
+static func _raiz(m: Molde, sorte: RandomNumberGenerator) -> void:
+	for f in 2:
+		var x := sorte.randf_range(-0.22, 0.22)
+		var fim := sorte.randf_range(0.7, 1.3)
+		var vai := sorte.randf_range(-0.3, 0.3)
+		var no := Vector3(x + vai * 0.5, -fim * 0.5, 0.16)
+		Torno.tubo(m, PackedVector3Array([Vector3(x, 0.10, -0.12), Vector3(x + vai * 0.15, -0.04, 0.13), no, Vector3(x + vai, -fim, 0.10)]), [0.07, 0.062, 0.042, 0.0], 4, [MADEIRA, MADEIRA.lightened(0.08), MADEIRA.darkened(0.1)])
+		Torno.tubo(m, PackedVector3Array([no, no + Vector3(-vai * 0.7, -fim * 0.24, 0.07), no + Vector3(-vai * 1.1 + 0.08, -fim * 0.44, 0.02)]), [0.036, 0.024, 0.0], 3, [MADEIRA])
+
+# Mancha chapada na pedra, que escorre pra baixo: a volta escura, o miolo claro, e um pingo solto. Quase sem altura, pra pegar a mesma luz da parede.
+static func _musgo(m: Molde, sorte: RandomNumberGenerator) -> void:
+	_mancha(m, Vector3(0, 0.02, 0.008), sorte.randf_range(0.42, 0.56), MUSGOS[0], sorte)
+	_mancha(m, Vector3(sorte.randf_range(-0.07, 0.07), 0.08, 0.014), sorte.randf_range(0.24, 0.33), MUSGOS[1], sorte, 5)
+	_mancha(m, Vector3(sorte.randf_range(-0.6, 0.6), sorte.randf_range(-0.62, 0.5), 0.010), sorte.randf_range(0.10, 0.19), MUSGOS[0], sorte, 4)
+
+static func _mancha(m: Molde, meio: Vector3, raio: float, cor: Color, sorte: RandomNumberGenerator, lados := 7) -> void:
+	var fora: Array[Vector3] = []
+	for k in lados:
+		var a := TAU * k / lados
+		var r := raio * sorte.randf_range(0.62, 1.12)
+		if sin(a) < -0.6:  # o lado de baixo escorre
+			r *= sorte.randf_range(1.1, 1.75)
+		fora.append(meio + Vector3(cos(a) * r, sin(a) * r, 0))
+	for k in lados:
+		m.triangulo(meio, fora[(k + 1) % lados], fora[k], cor)
+
+# Tapete em cima da beira de uma saliência, que passa dela e escorre em pontas. A beira é z = 0; o chão, y = 0.
+static func _franja(m: Molde, sorte: RandomNumberGenerator) -> void:
+	var n := 4
+	for k in n:
+		var a := -0.5 + float(k) / n
+		var b := a + 1.0 / n
+		var fundo := -sorte.randf_range(0.35, 0.75)
+		var cai := -sorte.randf_range(0.12, 0.62)
+		var tom: Color = VERDES[k % 3]
+		m.quadro(Vector3(a, 0.03, fundo), Vector3(b, 0.03, fundo * 0.9), Vector3(b, 0.045, 0.03), Vector3(a, 0.045, 0.03), VERDES[1].lerp(tom, 0.3))
+		m.triangulo(Vector3(a, 0.045, 0.03), Vector3(b, 0.045, 0.03), Vector3((a + b) / 2.0, cai, 0.035), tom)
+
+static func _samambaia(m: Molde, sorte: RandomNumberGenerator) -> void:
+	for k in 6:
+		var a := TAU * k / 6.0 + sorte.randf_range(-0.3, 0.3)
+		var pra := Vector3(cos(a), 0, sin(a))
+		var longe := sorte.randf_range(0.34, 0.55)
+		var lado := Vector3(-pra.z, 0, pra.x) * 0.075
+		var meio := pra * longe * 0.5 + Vector3(0, longe * 0.75, 0)
+		var ponta := pra * longe + Vector3(0, longe * 0.45, 0)
+		var tom: Color = VERDES[k % 3]
+		for vira: float in [1.0, -1.0]:
+			m.triangulo(Vector3.ZERO, meio + lado * vira, meio - lado * vira, tom)
+			m.triangulo(meio - lado * vira, meio + lado * vira, ponta, tom.lightened(0.07))
+
+# O que vai em cada face da parede: [[o que, célula, apoio, Transform3D]]. Só conta. abertas = as colunas do rasgo: dentro das salas não cresce nada disto.
+static func plantar(r: Ravina, blocos: Dictionary, abertas: Dictionary, terra: Object) -> Array:
+	var lista: Array = []
+	for p: Vector3i in blocos:
+		if blocos[p] != Mundo.Bloco.AR or not abertas.has(Vector2i(p.x, p.z)):
+			continue
+		var g: int = terra.nasceu(p.x, p.z)
+		var embaixo := p + Vector3i.DOWN
+		var tem_chao: bool = blocos.get(embaixo, Mundo.Bloco.PEDRA) != Mundo.Bloco.AR
+		var sorte := Gerador._hash(r.semente + p.y * 19, p.x + 2100, p.z + 2100)
+		if tem_chao and p.y < g and blocos.get(embaixo, Mundo.Bloco.PEDRA) == Mundo.Bloco.PEDRA:
+			if sorte < 0.09 and not r.na_trilha(p):
+				lista.append([SAMAMBAIA, p, embaixo, Transform3D(Basis(Vector3.UP, sorte * 70.0).scaled(Vector3.ONE * (0.8 + sorte * 6.0)), Vector3(p) + Vector3(0.5, 0, 0.5))])
+			for d in Ravina.LADOS:   # a beira da saliência: dali pra lá o chão cai
+				if blocos.get(p + d) == Mundo.Bloco.AR and blocos.get(p + d + Vector3i.DOWN) == Mundo.Bloco.AR and _umida(r, p) > 0.42:
+					lista.append([FRANJA, p, embaixo, Transform3D(_pra(d), Vector3(p) + Vector3(0.5, 0, 0.5) + Vector3(d) * 0.5)])
+		for d in Ravina.LADOS:       # a parede do lado de lá olha pra cá: d aponta pra ela
+			var pedra := p + d
+			if blocos.get(pedra, Mundo.Bloco.PEDRA) == Mundo.Bloco.AR:
+				continue
+			var alto: int = terra.nasceu(pedra.x, pedra.z)
+			if pedra.y > alto:
+				continue
+			var dado := Gerador._hash(r.semente + p.y * 23 + d.x * 5 + d.z * 9, p.x + 2500, p.z + 2500)
+			var na_face := Vector3(p) + Vector3(0.5, 0.5, 0.5) + Vector3(d) * 0.5
+			var falta := alto - pedra.y
+			if falta == 0 and dado < 0.24 and blocos.get(p + Vector3i.DOWN * 2, Mundo.Bloco.PEDRA) == Mundo.Bloco.AR:
+				lista.append([CIPO, p, pedra, Transform3D(_pra(-d).scaled_local(Vector3(1.0, 0.75 + dado * 5.5, 1.0)), na_face + Vector3(0, 0.5, 0))])
+			elif falta in [1, 2] and dado < 0.13:
+				lista.append([RAIZ, p, pedra, Transform3D(_pra(-d).scaled_local(Vector3.ONE * (0.9 + dado * 5.0)), na_face)])
+			elif falta > 3 and not tem_chao and blocos.get(pedra, Mundo.Bloco.PEDRA) == Mundo.Bloco.PEDRA and dado < 0.45 * clampf((_umida(r, pedra) - 0.54) * 6.0, 0.0, 1.0):
+				lista.append([MUSGO, p, pedra, Transform3D(_pra(-d).scaled_local(Vector3((1.0 + dado * 1.2) * (1.0 if hash(p) % 2 == 0 else -1.0), 1.0 + dado * 1.6, 1.0)), na_face)])
+	return lista
+
+# Manchas de umidade: o musgo vem em lugares, e não espalhado por igual.
+static func _umida(r: Ravina, p: Vector3i) -> float:
+	return Gerador._noise(r.semente + 71, (p.x + p.z) / 5.0 + 300.0, p.y / 4.0 + (p.x - p.z) / 9.0 + 300.0)
+
+# Vira +z pra d.
+static func _pra(d: Vector3i) -> Basis:
+	return Basis(Vector3.UP, atan2(float(d.x), float(d.z)))

@@ -106,8 +106,8 @@ func _na_ponte(l: Vector2, y: int, g: int) -> bool:
 	var pisa := trilha_em(ponte_do_meio())
 	return absf(l.x - ponte_do_meio()) < fino and y < pisa and y > pisa - 3 - arco
 
-# O que muda nesta terra, contando as salas: {blocos: célula -> Bloco, abertas: coluna -> y do chão mais fundo dela, e ali nada do mapa nasce, objetos: [{tipo, pos, giro}], enfeites: [como em Grutas], luzes: [{pos, cor, forca, alcance}], baus: [{pos, giro, tem}]}. terra = o Mundo ou a TerraDeIlha.
-func obra(terra: Object) -> Dictionary:
+# O que muda nesta terra, contando as salas: {blocos: célula -> Bloco, abertas: coluna -> y do chão mais fundo dela, e ali nada do mapa nasce, objetos: [{tipo, pos, giro}], enfeites: [como em Grutas], luzes: [{pos, cor, forca, alcance}], baus: [{pos, giro, tem}], verde: [como em VerdeDaRavina], bica: como em BicaDaRavina.achar}. enfeita = false: só os blocos do rasgo. terra = o Mundo ou a TerraDeIlha.
+func obra(terra: Object, enfeita := true) -> Dictionary:
 	var ponta := coluna(_comeco_da_trilha() - 1.0, 0.0)
 	_alto = int(terra.nasceu(ponta.x, ponta.y)) + 1
 	var blocos := {}
@@ -125,10 +125,22 @@ func obra(terra: Object) -> Dictionary:
 		if blocos[p] == Mundo.Bloco.AR:
 			abertas[Vector2i(p.x, p.z)] = mini(abertas.get(Vector2i(p.x, p.z), Mundo.TAM.y), p.y - 1)
 	_forrar(blocos, abertas, terra)
+	_escorrer_terra(blocos, terra)
+	if not enfeita:
+		return {"blocos": blocos}
 	_por_minerio(blocos, terra)
 	var o := {"blocos": blocos, "abertas": abertas, "objetos": _plantar(blocos, terra), "enfeites": [], "luzes": [], "baus": []}
 	for s: Array in salas:
 		SalasDaRavina.abrir(self, s, o)
+	var bica := BicaDaRavina.achar(self, blocos, terra)
+	if not bica.is_empty():
+		for p: Vector3i in bica["cava"]:
+			blocos[p] = Mundo.Bloco.AR
+			if p != (bica["boca"] as Vector3i) - (bica["pra"] as Vector3i):
+				abertas[Vector2i(p.x, p.z)] = mini(abertas.get(Vector2i(p.x, p.z), Mundo.TAM.y), p.y - 1)
+		o["objetos"] = o["objetos"].filter(func(c: Dictionary) -> bool: return blocos.get((c["pos"] as Vector3i) + Vector3i.DOWN, Mundo.Bloco.PEDRA) != Mundo.Bloco.AR and Vector2(c["pos"].x - bica["boca"].x, c["pos"].z - bica["boca"].z).length() > 1.6)
+		o["bica"] = bica
+	o["verde"] = VerdeDaRavina.plantar(self, blocos, abertas, terra)
 	return o
 
 func _abrir(blocos: Dictionary, l: Vector2, alto: Vector3i) -> void:
@@ -175,6 +187,21 @@ static func _largo_ali(blocos: Dictionary, p: Vector3i) -> bool:
 			var q := p + Vector3i(x, 0, z)
 			quantos += 1 if blocos.get(q, Mundo.Bloco.PEDRA) == Mundo.Bloco.AR and blocos.get(q + Vector3i.DOWN, Mundo.Bloco.PEDRA) != Mundo.Bloco.AR else 0
 	return quantos >= 5
+
+# A terra de cima escorre pela parede em línguas, umas curtas e outras de até 12 m: sem isso ela é um cinza só, do alto ao chão.
+func _escorrer_terra(blocos: Dictionary, terra: Object) -> void:
+	for p: Vector3i in blocos.keys():
+		if blocos[p] != Mundo.Bloco.AR:
+			continue
+		for d in LADOS:
+			var q := p + d
+			var falta: int = int(terra.nasceu(q.x, q.z)) - q.y
+			if falta < 3 or falta > 13 or blocos.has(q):
+				continue
+			var l := daqui(q.x, q.z)
+			var ate := 2.0 + 11.0 * smoothstep(0.52, 0.84, Gerador._noise(semente + 81, l.x / 2.7 + 60.0, 7.5 if l.y > 0.0 else 19.5)) + 1.6 * Gerador._hash(semente, q.x + 41, q.z + 43)
+			if falta <= int(ate) and _solida(q, blocos, terra):
+				blocos[q] = Mundo.Bloco.TERRA
 
 func _solida(p: Vector3i, blocos: Dictionary, terra: Object) -> bool:
 	if blocos.has(p):
@@ -234,7 +261,7 @@ func rasgo(terra: Object) -> Dictionary:
 	if _rasgo.is_empty():
 		var com := salas
 		salas = []
-		_rasgo = obra(terra)["blocos"]
+		_rasgo = obra(terra, false)["blocos"]
 		salas = com
 	return _rasgo
 

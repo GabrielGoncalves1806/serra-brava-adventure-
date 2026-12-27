@@ -98,7 +98,7 @@ func _ready() -> void:
 	Jogo.masmorras.montar(visao.mundo)
 	add_child(Jogo.masmorras)
 	Jogo.ravinas = Ravinas.new()
-	Jogo.ravinas.montar(visao.mundo, objetos, grutas)
+	Jogo.ravinas.montar(visao.mundo, objetos, grutas, visao.material_agua())
 	add_child(Jogo.ravinas)
 	Jogo.redutos = Redutos.new()  # depois das dungeons e do covil: fica longe deles
 	Jogo.redutos.montar(visao.mundo, objetos)

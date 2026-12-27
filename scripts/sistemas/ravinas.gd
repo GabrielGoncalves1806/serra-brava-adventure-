@@ -26,11 +26,13 @@ var _bocas: Dictionary = {}       # id da ilha -> [coluna, m] das bocas de caver
 var _mundo: Mundo
 var _objetos: Objetos
 var _grutas: Grutas
+var _agua: Material
 var _baus: Dictionary = {}       # célula -> {pos, giro, tem}: os das salas
 var _postos: Dictionary = {}     # célula -> true: daí em diante são do save, como a pessoa deixou
 var _olha_em := 0.0
 
-func montar(mundo: Mundo, objetos: Objetos, grutas: Grutas = null) -> void:
+func montar(mundo: Mundo, objetos: Objetos, grutas: Grutas = null, agua: Material = null) -> void:
+	_agua = agua
 	_mundo = mundo
 	_objetos = objetos
 	_grutas = grutas
@@ -82,6 +84,13 @@ func abrir(r: Ravina, pronta := {}) -> void:
 		_baus[b["pos"]] = b
 	for l: Dictionary in o["luzes"]:
 		_acender(l)
+	var verde := VerdeDaRavina.new()
+	add_child(verde)
+	verde.montar(_mundo, o["verde"])
+	if o.has("bica"):
+		var bica := BicaDaRavina.new()
+		add_child(bica)
+		bica.montar(_mundo, o["bica"], _agua)
 	if o.has("lago"):
 		var lago := LagoDaRavina.new()
 		add_child(lago)
@@ -323,12 +332,16 @@ static func _achar_de(terra: Object, janela: Rect2i, soma: PackedInt32Array, lon
 				r.salas = SalasDaRavina.escolher(r, terra, func(c: Vector2i) -> bool: return _livre(soma, janela, c, 1))
 				if r.salas.size() == SalasDaRavina.LUGARES.size():
 					return r
-				if melhor == null or r.salas.size() > melhor.salas.size():
+				if melhor == null or _vale(r) > _vale(melhor):
 					melhor = r
 			r.esquecer()
 			if tentadas == tentativas:
 				return melhor
 	return melhor
+
+# Quantas salas, com o geodo e a parede que sopra na frente: são os que a quest pede.
+static func _vale(r: Ravina) -> int:
+	return r.salas.size() + r.salas.filter(func(s: Array) -> bool: return s[0] in ["geodo", "sopro"]).size() * 4
 
 # Somas das colunas que não servem: água, serra, pântano, e em volta do que já tem dono ou já nasceu ali. evitar: [Vector2i, m].
 static func _onde_nao(terra: Object, janela: Rect2i, evitar: Array) -> PackedInt32Array:
