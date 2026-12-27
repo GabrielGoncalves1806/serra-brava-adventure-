@@ -148,6 +148,10 @@ func garantir(id: String) -> void:
 	if Jogo.masmorras != null and prontas.has(id):
 		Jogo.masmorras.terminar(id)
 
+# O que `adiantar` pediu já saiu das outras linhas? Antes disso, `garantir` faz a tela esperar parada.
+func levantou() -> bool:
+	return _fazendo.values().all(func(f: Dictionary) -> bool: return WorkerThreadPool.is_task_completed(f["tarefa"]))
+
 # A ilha em que p está, se não é a de casa.
 func garantir_em(p: Vector3) -> void:
 	garantir(Ilhas.em(p).get("id", ""))

@@ -16,18 +16,28 @@ const FORA_DO_BIOMA := 60.0  # m a mais que a dungeon aceita andar pra não sair
 
 static var ligado := DisplayServer.get_name() != "headless"  # sem janela é teste: quem quer a mina liga
 
-# Chamada com a partida já aberta e o mundo inteiro no lugar.
-static func nascer() -> void:
+static func na_hora(conta: Callable) -> Variant:
+	return conta.call()
+
+# Chamada com a partida já aberta e o mundo inteiro no lugar. fora(conta) roda uma conta que não mexe em nó nenhum; quem quiser esperar por ela em outra linha passa a sua (ver Principal._fora).
+static func nascer(fora: Callable = na_hora) -> void:
 	if not ligado or Jogo.masmorras == null:
 		return
 	for id: String in QUAIS:
-		if _falta(id) and Jogo.masmorras.nova(id, QUAIS[id], nota(_obras()), BASTA) == null:
-			Jogo.masmorras.nao_coube(id)
+		if _falta(id):
+			await _nascer_em(id, QUAIS[id], nota(_obras()), BASTA, fora)
 	for ilha: Ilha in Jogo.arquipelago.prontas.values() if Jogo.arquipelago != null else []:
 		for id in _de(ilha.info["id"]):
 			var nasce: Dictionary = Dados.masmorra(id)["nasce"]
-			if Jogo.masmorras.nova(id, _janela(ilha, nasce), nota_na_ilha(nasce, alvo(ilha, nasce), _obras(), ilha.trecho), float(nasce.get("basta", BASTA))) == null:
-				Jogo.masmorras.nao_coube(id)
+			await _nascer_em(id, _janela(ilha, nasce), nota_na_ilha(nasce, alvo(ilha, nasce), _obras(), ilha.trecho), float(nasce.get("basta", BASTA)), fora)
+
+static func _nascer_em(id: String, janela: Rect2i, vale: Callable, basta: float, fora: Callable) -> void:
+	var donos := Jogo.masmorras.de_alguem(janela)
+	var onde: Array = await fora.call(func() -> Array: return Masmorras.achar_em(Jogo.masmorras.lote(janela, donos), id, Jogo.semente, vale, basta))
+	if onde.is_empty():
+		Jogo.masmorras.nao_coube(id)
+	else:
+		Jogo.masmorras.por(onde[0], onde[1], await fora.call(func() -> Dictionary: return Masmorra.obra(onde[0], onde[1], Jogo.mundo)))
 
 static func _falta(id: String) -> bool:
 	return Jogo.masmorras.tentou.get(id, 0) < TENTA and not Jogo.masmorras.lista.any(func(m: Masmorra) -> bool: return m.planta.id == id)

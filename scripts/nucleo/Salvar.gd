@@ -104,19 +104,37 @@ func carregar() -> bool:
 	var d := _ler()
 	if d.is_empty() or int(d["semente"]) != Jogo.semente:
 		return false
+	_abrir_nela(d)
+	return true
+
+# O mesmo, com a tela de carregar na frente. fora: ver Berco.nascer; respira: chamado entre um sistema e outro
+func carregar_em_passos(fora: Callable, respira: Callable) -> bool:
+	var d := _ler()
+	if d.is_empty() or int(d["semente"]) != Jogo.semente:
+		return false
+	await _abrir_nela(d, fora, respira)
+	return true
+
+static func _sem_parar() -> void:
+	pass
+
+func _abrir_nela(d: Dictionary, fora: Callable = Berco.na_hora, respira: Callable = _sem_parar) -> void:
 	if do_jogo != "" and String(d.get("jogo", "")) != do_jogo:
 		_copiar_como_estava(".antes")
 		if not d.has("mapa"):  # de quando o mundo era só a ilha: esta cópia nenhuma versão seguinte troca
 			_copiar_como_estava(".mapa_pequeno")
 	if Jogo.arquipelago != null:
 		Jogo.arquipelago.preparar(d["sistemas"])
+	await respira.call()
 	if Jogo.masmorras != null:
-		Jogo.masmorras.preparar(d["sistemas"])
+		await Jogo.masmorras.preparar(d["sistemas"], fora)
+	await respira.call()
 	if Jogo.ravinas != null:
-		Jogo.ravinas.preparar(d["sistemas"])
+		await Jogo.ravinas.preparar(d["sistemas"], fora)
+	await respira.call()
 	for no in get_tree().get_nodes_in_group("persistente"):
 		no.carregar(d["sistemas"].get(String(no.id_save()), {}))
-	return true
+		await respira.call()
 
 # Todas as que existem, da última jogada pra mais velha. Só lê: quebrada ou de outra versão vem com serve = false.
 func partidas() -> Array[Dictionary]:

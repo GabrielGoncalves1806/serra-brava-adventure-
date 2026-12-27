@@ -59,25 +59,26 @@ static func achar_em(terreno: Lote, id: String, semente: int, nota: Callable, ba
 	return melhor
 
 # Uma nova, em lugar que o Lote achou. Refaz o desenho do chão em volta.
-func por(planta: Planta, lugar: Dictionary) -> Masmorra:
-	var m := _acrescentar(planta, lugar)
+func por(planta: Planta, lugar: Dictionary, feita := {}) -> Masmorra:
+	var m := _acrescentar(planta, lugar, [], false, feita)
 	_mundo.recarregado.emit()
 	return m
 
-func _acrescentar(planta: Planta, lugar: Dictionary, pronta: Array[Dictionary] = [], aos_poucos := false) -> Masmorra:
+func _acrescentar(planta: Planta, lugar: Dictionary, pronta: Array[Dictionary] = [], aos_poucos := false, feita := {}) -> Masmorra:
 	var m := Masmorra.new()
 	m.montar(_mundo, planta, lugar)
 	if not pronta.is_empty() or _tem_terra(m):
-		m.assentar(pronta, aos_poucos)
+		m.assentar(pronta, aos_poucos, feita)
 	lista.append(m)
 	add_child(m)
 	add_to_group("persistente")
 	return m
 
 # Este pedaço do mundo, sem o que é de alguém: bloco mexido, construção, planta, corpo, coisa no chão, barco, gente. Nem as outras dungeons e o covil.
-func lote(janela: Rect2i) -> Lote:
+# donos: quem chama de fora da linha principal pergunta antes, porque isto olha os nós.
+func lote(janela: Rect2i, donos := de_alguem(janela)) -> Lote:
 	var l := Lote.new(_mundo, janela)
-	for p in de_alguem(janela):
+	for p in donos:
 		l.proibir(p)
 	return l
 
@@ -140,7 +141,10 @@ func no_fundo() -> bool:
 
 # A ilha dela já foi levantada?
 func _tem_terra(m: Masmorra) -> bool:
-	var id: String = Ilhas.em(Vector3(m.canto)).get("id", "")
+	return _ja_tem_terra(m.canto)
+
+func _ja_tem_terra(canto: Vector3i) -> bool:
+	var id: String = Ilhas.em(Vector3(canto)).get("id", "")
 	return id in ["", "casa"] or Jogo.arquipelago == null or Jogo.arquipelago.prontas.has(id)
 
 # Já se sabe onde vão as que faltam numa ilha que ainda não chegou: elas entram no save, e esperam por ela.
@@ -171,15 +175,17 @@ func selado(p: Vector3i) -> bool:
 	var m := em(p)
 	return m != null and m.selada(p)
 
-# Antes de o mundo abrir a partida: a pedra delas faz parte da ilha, e o que mudou nela vem por cima.
-func preparar(sistemas: Dictionary) -> void:
+# Antes de o mundo abrir a partida: a pedra delas faz parte da ilha, e o que mudou nela vem por cima. fora: ver Berco.nascer
+func preparar(sistemas: Dictionary, fora: Callable = Berco.na_hora) -> void:
 	tentou = sistemas.get("masmorras", {}).get("tentou", {})
 	if not tentou.is_empty():
 		add_to_group("persistente")
 	for d: Dictionary in sistemas.get("masmorras", {}).get("lista", []):
 		var lugar := Masmorra.lugar_do_save(d)
 		if not lista.any(func(m: Masmorra) -> bool: return m.canto == lugar["canto"]):
-			_acrescentar(Planta.ler(d["planta"]), lugar)
+			var planta := Planta.ler(d["planta"])
+			var feita: Dictionary = await fora.call(func() -> Dictionary: return Masmorra.obra(planta, lugar, _mundo)) if _ja_tem_terra(lugar["canto"]) else {}
+			_acrescentar(planta, lugar, [], false, feita)
 
 func nao_coube(id: String) -> void:
 	tentou[id] = tentou.get(id, 0) + 1

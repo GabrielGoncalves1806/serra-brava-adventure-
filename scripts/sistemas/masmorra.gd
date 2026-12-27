@@ -83,10 +83,12 @@ static func obra(da: Planta, lugar: Dictionary, terra: Object) -> Dictionary:
 
 # Põe a pedra dela no mundo, como se a ilha tivesse nascido assim. pronta = as peças de quem já veio com a pedra posta: ver Berco.construir.
 # aos_poucos = o que tem dentro fica pra depois, com quem chamar `passar` ou `terminar`.
-func assentar(pronta: Array[Dictionary] = [], aos_poucos := false) -> void:
+# feita = o que `obra` devolveu a quem fez a conta em outra linha; falta pôr.
+func assentar(pronta: Array[Dictionary] = [], aos_poucos := false, feita := {}) -> void:
 	pecas = pronta
 	if pecas.is_empty():
-		var feita := obra(planta, {"canto": canto, "giro": giro, "desce": desce}, _mundo)
+		if feita.is_empty():
+			feita = obra(planta, {"canto": canto, "giro": giro, "desce": desce}, _mundo)
 		_mundo.assentar(feita["blocos"])
 		_mundo.abrir_colunas(feita["limpas"])
 		pecas = feita["pecas"]

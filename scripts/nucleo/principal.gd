@@ -8,6 +8,7 @@ const CEU_ALTO := Color("#4a8fc4")
 const CEU_NOITE := Color("#17223c")
 const CEU_NOITE_ALTO := Color("#070b18")
 const BRASA := Color("#ff9550")
+const RESPIRA_MS := 30  # montando em passos, o mais que se segue sem deixar a tela se desenhar, se der pra parar
 const SOL_BAIXO := 0.1  # altura do sol, em radianos, ao nascer e ao se pôr
 
 var visao: VisaoMundo
@@ -32,9 +33,15 @@ var _clima := Clima.new()
 var _vista := INF  # a neblina fecha no máximo aqui
 var _sombra_embaixo := false  # nas opções, a sombra do sol só debaixo da terra
 var _no_fundo := false  # ver _esconder_a_mata
+var _aos_poucos := false  # tem alguém olhando a tela de carregar: ver _parte
+var _conta_dela := -1     # a tarefa que está rodando fora da linha principal
+var _desenhou := 0        # ms
+var _calados: Array[Node] = []
 var _opengl := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 
+# Sem a tela de carregar, isto roda inteiro na hora: `_parte` e `_fora` só esperam quando ela está na frente.
 func _ready() -> void:
+	_aos_poucos = Carregando.atual != null
 	Opcoes.carregar()
 	Estilo.aplicar()
 	_luz()
@@ -42,8 +49,15 @@ func _ready() -> void:
 		Jogo.semente = Salvar.semente_salva()
 	if Jogo.semente == 0:
 		Jogo.semente = 12345 if DisplayServer.get_name() == "headless" else randi_range(1, 99999)
+	if _aos_poucos:
+		Jogo.pausar(true)
+		get_viewport().disable_3d = true
+	await _parte("terreno", 0.0, 0.3)
 	Jogo.arquipelago = Arquipelago.new()
 	Jogo.arquipelago.adiantar(Jogo.semente)
+	var semente := Jogo.semente
+	await _fora(func() -> void: Gerador.gerar(semente))  # fica guardado pra quem pedir
+	await _parte("terreno", 0.22, 0.3)
 	visao = VisaoMundo.new()
 	visao.montar(Jogo.semente, false)  # perto primeiro; o resto chega jogando
 	add_child(visao)
@@ -51,9 +65,11 @@ func _ready() -> void:
 	var agua := Agua.new()  # depois do mundo: o save dela conta com o dele
 	agua.montar(visao.mundo)
 	add_child(agua)
+	await _parte("mata", 0.3, 0.42)
 	objetos = Objetos.new()
 	objetos.montar(visao.mundo, Jogo.semente, false)
 	add_child(objetos)
+	await _parte("mata", 0.34, 0.42)
 	Jogo.pomar = objetos.pomar
 	var grutas := Grutas.new()
 	grutas.montar(visao.mundo, Jogo.semente, objetos._originais, false)
@@ -61,6 +77,7 @@ func _ready() -> void:
 	relva = Relva.new()  # depois dos objetos: não nasce mato embaixo deles
 	relva.montar(visao.mundo, Jogo.semente, false)
 	add_child(relva)
+	await _parte("bichos", 0.42, 0.5)
 	Jogo.drops = Drops.new()
 	add_child(Jogo.drops)
 	Jogo.construcao = Construcao.new()
@@ -113,6 +130,7 @@ func _ready() -> void:
 	Jogo.mapa = Mapa.new()
 	Jogo.mapa.montar(visao.mundo, objetos, Jogo.construcao)
 	add_child(Jogo.mapa)
+	await _parte("bichos", 0.46, 0.5)
 	Jogo.arquipelago.montar(visao, objetos, Jogo.semente)
 	add_child(Jogo.arquipelago)
 	Jogo.arquipelago.chegou.connect(grutas.somar)
@@ -131,6 +149,7 @@ func _ready() -> void:
 	add_child(Jogo.progressao)
 	add_child(Pegadas.new())
 	add_child(Descobertas.new())  # depois da jornada: na partida antiga, é ela que diz o que já aparecia
+	await _parte("partida", 0.5, 0.6)
 	fachos = Fachos.new()
 	add_child(fachos)
 	barra = Barra.new()
@@ -143,6 +162,7 @@ func _ready() -> void:
 		add_child(toque)
 	pausa = Pausa.new()
 	add_child(pausa)
+	await _parte("partida", 0.52, 0.6)
 	mochila = Mochila.new()  # depois da pausa: recebe o Esc primeiro
 	mochila.montar(jogador)
 	add_child(mochila)
@@ -155,6 +175,7 @@ func _ready() -> void:
 	tela_mapa.montar(jogador)
 	add_child(tela_mapa)
 	mochila.quer_mapa.connect(tela_mapa.abrir)
+	await _parte("partida", 0.55, 0.6)
 	add_child(Relogio.new())
 	add_child(_clima)
 	add_child(Sons.new())
@@ -166,20 +187,76 @@ func _ready() -> void:
 	Eventos.qualidade_mudou.connect(func() -> void: desenhar_com(Qualidade.agora()))
 	add_child(Cortina.new())  # depois das telas e do toque: dormindo, segura o que se aperta
 	add_child(Controle.new())  # por último: recebe o botão antes de todo mundo
-	var nova := not Salvar.carregar()
+	while _aos_poucos and not Jogo.arquipelago.levantou():  # as ilhas em que esta partida tem alguma coisa
+		await _quadro()
+	await _parte("partida", 0.57, 0.6)
+	var nova := not (await Salvar.carregar_em_passos(_fora, _parte.bind("partida", 0.57, 0.6)))
 	if nova:
 		_encher_baus()
-	Berco.nascer()
-	Jogo.ravinas.nascer(nova)  # depois das dungeons: elas escolhem primeiro
+	await _parte("lugares", 0.6, 0.85)
+	await Berco.nascer(_fora)
+	await _parte("lugares", 0.72, 0.85)
+	await Jogo.ravinas.nascer(nova, _fora)  # depois das dungeons: elas escolhem primeiro
 	Jogo.arquipelago.aberta = true
+	await _parte("chao", 0.85, 0.9)
 	visao.terminar_perto()  # a partida pode ter sido salva longe do começo
+	await _parte("chao", 0.88, 0.9)
 	objetos.terminar_perto()
+	await _parte("efeitos", 0.9, 1.0)
 	if Aquecimento.precisa():
 		jogador.camera_rig.camera.add_child(Aquecimento.new())
+	if _aos_poucos:
+		await _abrir_a_cortina()
 	Salvar.automatico = DisplayServer.get_name() != "headless"
-	if Carregando.atual != null:
-		Carregando.preparou()
-		Carregando.atual.fechar()
+
+# Começou esta parte: diz à tela e deixa ela se desenhar. Se acabou de se desenhar, segue: no PC a maioria dos passos leva menos que um quadro.
+func _parte(qual: String, de: float, ate: float) -> void:
+	if not _aos_poucos:
+		return
+	Carregando.atual.parte(qual, de, ate)
+	if Time.get_ticks_msec() - _desenhou >= RESPIRA_MS:
+		await _quadro()
+
+# Um quadro só dela: a árvore está pausada, e quem roda mesmo na pausa (telas, música, mapa) fica quieto até a partida estar inteira.
+func _quadro() -> void:
+	_calar(self)
+	await get_tree().process_frame
+	_desenhou = Time.get_ticks_msec()
+
+func _calar(no: Node) -> void:
+	for filho in no.get_children():
+		if filho.process_mode == Node.PROCESS_MODE_ALWAYS:
+			filho.process_mode = Node.PROCESS_MODE_DISABLED
+			_calados.append(filho)
+		_calar(filho)
+
+# Conta que não mexe em nó nenhum: roda em outra linha, e a tela continua andando. Devolve o que ela devolver.
+func _fora(conta: Callable) -> Variant:
+	if not _aos_poucos:
+		return conta.call()
+	var deu := []
+	_conta_dela = WorkerThreadPool.add_task(func() -> void: deu.append(conta.call()), true)
+	await _quadro()
+	while not WorkerThreadPool.is_task_completed(_conta_dela):
+		await get_tree().process_frame
+	WorkerThreadPool.wait_for_task_completion(_conta_dela)
+	_conta_dela = -1
+	return deu[0]
+
+# Está tudo de pé: o mundo se desenha a primeira vez ainda atrás da tela, e aí começa tudo junto.
+func _abrir_a_cortina() -> void:
+	_process(0.0)
+	get_viewport().disable_3d = false
+	for k in 2:
+		await _quadro()
+	for no in _calados:
+		if is_instance_valid(no):
+			no.process_mode = Node.PROCESS_MODE_ALWAYS
+	_calados.clear()
+	_aos_poucos = false
+	Jogo.pausar(false)
+	Carregando.preparou()
+	Carregando.atual.fechar()
 
 # Os baús das ruínas, só quando a ilha é nova: depois disso eles estão no save, como o jogador deixou.
 func _encher_baus() -> void:
@@ -222,6 +299,10 @@ func _sombra_de_caverna() -> void:
 		_sol.shadow_enabled = Jogo.mundo.fundo(jogador.corpo.position + Vector3.UP) > 0.0
 
 func _exit_tree() -> void:
+	if _conta_dela != -1:  # fecharam no meio
+		WorkerThreadPool.wait_for_task_completion(_conta_dela)
+		_conta_dela = -1
+	get_viewport().disable_3d = false
 	get_viewport().scaling_3d_scale = 1.0
 	Salvar.automatico = false
 	Jogo.pessoas.clear()

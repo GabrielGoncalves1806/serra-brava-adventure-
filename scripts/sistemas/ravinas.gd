@@ -66,7 +66,7 @@ func acrescentar(r: Ravina) -> void:
 	lista.append(r)
 	add_to_group("persistente")
 
-# Abre a terra. pronta = o que Ravina.obra devolveu, de quem já veio com os blocos no lugar.
+# Abre a terra. pronta = o que Ravina.obra devolveu a quem fez a conta em outra linha; sem "blocos", eles já estão no lugar.
 func abrir(r: Ravina, pronta := {}) -> void:
 	if feitas.has(r):
 		return
@@ -75,6 +75,7 @@ func abrir(r: Ravina, pronta := {}) -> void:
 	if o.is_empty():
 		completar(r, _mundo)
 		o = r.obra(_mundo)
+	if o.has("blocos"):
 		_mundo.assentar(o["blocos"])
 	_mundo.abrir_rasgo(o["abertas"])
 	_objetos.juntar(o["objetos"])
@@ -101,7 +102,7 @@ func abrir(r: Ravina, pronta := {}) -> void:
 		parede.montar(_mundo, o["sopro"])
 
 # Antes de o mundo abrir a partida: as que já existem fazem parte da ilha, e o que alguém mudou nelas vem por cima.
-func preparar(sistemas: Dictionary) -> void:
+func preparar(sistemas: Dictionary, fora: Callable = Berco.na_hora) -> void:
 	var d: Dictionary = sistemas.get("ravinas", {})
 	tentou = int(d.get("tentou", 0))
 	_postos.clear()
@@ -113,8 +114,12 @@ func preparar(sistemas: Dictionary) -> void:
 			r.sem_escolher = r.sem_escolher and not Mundo.em_casa(r.meio.x, r.meio.y) and not Salvar.fora_de_casa(sistemas).any(func(p: Array) -> bool: return _perto(r, p))
 			acrescentar(r)
 	for r in lista:
-		if _tem_terra(r):
-			abrir(r)
+		if _tem_terra(r) and not feitas.has(r):
+			abrir(r, await fora.call(_obra_de.bind(r)))
+
+func _obra_de(r: Ravina) -> Dictionary:
+	completar(r, _mundo)
+	return r.obra(_mundo)
 
 # Alguém tem alguma coisa neste [x, y, z], na ravina ou na rocha em volta dela?
 static func _perto(r: Ravina, p: Array) -> bool:
@@ -133,25 +138,27 @@ func _tem_terra(r: Ravina) -> bool:
 	return id in ["", "casa"] or Jogo.arquipelago == null or Jogo.arquipelago.prontas.has(id)
 
 # Com a partida aberta: a da Terra Grande, se ela já está de pé porque alguém tem coisa lá, e a da ilha de casa, em mundo novo.
-func nascer(nova: bool) -> void:
+# fora: ver Berco.nascer
+func nascer(nova: bool, fora: Callable = Berco.na_hora) -> void:
 	if not Berco.ligado:
 		return
 	if nova:
-		_na_casa()
+		await _na_casa(fora)
 	for ilha: Ilha in Jogo.arquipelago.prontas.values():
 		if ilha.info["id"] == "grande" and falta():
 			var area := Rect2i(ilha.origem, Vector2i.ONE * ilha.lado)
-			_por(achar(_mundo, area, NA_GRANDE, _semente("grande"), _evitar(ilha, Jogo.masmorras.de_alguem(area)) + _bocas.get("grande", []), _nota(ilha.info), TENTA_NA_HORA))
+			var evitar: Array = _evitar(ilha, Jogo.masmorras.de_alguem(area)) + _bocas.get("grande", [])
+			await _por(await fora.call(func() -> Ravina: return achar(_mundo, area, NA_GRANDE, _semente("grande"), evitar, _nota(ilha.info), TENTA_NA_HORA)), fora)
 
-func _por(r: Ravina) -> void:
+func _por(r: Ravina, fora: Callable) -> void:
 	if r == null:
 		nao_coube()
 		return
 	acrescentar(r)
-	abrir(r)
+	abrir(r, await fora.call(_obra_de.bind(r)))
 	_mundo.recarregado.emit()
 
-func _na_casa() -> void:
+func _na_casa(fora: Callable) -> void:
 	var evitar: Array = Jogo.masmorras.de_alguem(Rect2i(0, 0, Mundo.TAM.x, Mundo.TAM.z)).map(func(p: Vector3i) -> Array: return [Vector2i(p.x, p.z), DO_QUE_NASCEU])
 	var t := Terreno.da(Jogo.semente)
 	for b: Dictionary in t.cavernas.bocas:
@@ -160,9 +167,9 @@ func _na_casa() -> void:
 		evitar.append([Vector2i(i % Mundo.TAM.x, i / Mundo.TAM.x % Mundo.TAM.z), DO_QUE_NASCEU])
 	evitar.append([Vector2i.ONE * Mundo.MEIO, 24])
 	var perto := func(p: Vector2) -> float: return -absf(p.distance_to(Vector2.ONE * Mundo.MEIO) - CASA_LONGE)
-	var r := achar(_mundo, Rect2i(0, 0, Mundo.TAM.x, Mundo.TAM.z), EM_CASA, _semente("casa"), evitar, perto, TENTA_NA_HORA)
+	var r: Ravina = await fora.call(func() -> Ravina: return achar(_mundo, Rect2i(0, 0, Mundo.TAM.x, Mundo.TAM.z), EM_CASA, _semente("casa"), evitar, perto, TENTA_NA_HORA))
 	if r != null:
-		_por(r)
+		await _por(r, fora)
 
 static func _semente(ilha: String) -> int:
 	return hash([Jogo.semente, "ravina", ilha]) % 1000003
