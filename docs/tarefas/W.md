@@ -497,6 +497,7 @@ Teste: `tests/test_arvore_no_jogo.gd`, `tests/test_cai_no_mar.gd`
 Pode mexer: `scripts/sistemas/masmorra.gd`, `scripts/mundo/mundo.gd`, `docs/CONTRATOS.md`
 Fazer:
 - No vão da porta e até onde se fica de pé lá fora (`Caracol.PORTA`), a terra acima do piso sai junto com a pedra da dungeon.
+- Se o morro continua subindo dali em diante, o corte sobe com ele, um degrau por bloco: nunca sobra parede na frente da porta.
 - `Mundo.mar_aberto(p)` só vale se de p até a tona for tudo água.
 Pronto quando: os testes passam, nas 240 ilhas se entra a pé sem degrau no vão, e o robô joga a visita na ilha 12345, que tem raiz embaixo do mar.
 Não fazer: mexer no lugar em que ela nasce, nem no mar de verdade.
