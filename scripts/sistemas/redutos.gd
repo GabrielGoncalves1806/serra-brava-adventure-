@@ -120,9 +120,7 @@ func _candidatos(como: Dictionary) -> Array[Vector2i]:
 			evita.append(Vector2(m.porta_de_fora().x, m.porta_de_fora().z))
 	if Jogo.covil != null and Jogo.covil.lugar != Vector3.INF:
 		evita.append(Vector2(Jogo.covil.lugar.x, Jogo.covil.lugar.z))
-	for r: Ravina in Jogo.ravinas.lista if Jogo.ravinas != null else []:
-		for u in range(-int(r.metade()), int(r.metade()) + 1, 8):
-			evita.append(Vector2(r.coluna(u, 0.0)))
+	evita.append_array(_das_ravinas())
 	var ate: int = int(como["meio"][1])
 	var notas := {}
 	for x in range(Mundo.MEIO - ate, Mundo.MEIO + ate + 1, PASSO):
@@ -149,7 +147,15 @@ func _candidatos(como: Dictionary) -> Array[Vector2i]:
 	lista.sort_custom(melhor)
 	return lista
 
-# No terreiro em volta de cada ruína, que é liso. Longe de boca de caverna, de dungeon, do ogro e do slime rei.
+# Pontos pelo meio de cada ravina, de uma ponta à outra: o Terreno não sabe que ali é buraco.
+static func _das_ravinas() -> Array[Vector2]:
+	var pontos: Array[Vector2] = []
+	for r: Ravina in Jogo.ravinas.lista if Jogo.ravinas != null else []:
+		for u in range(-int(r.metade()), int(r.metade()) + 1, 8):
+			pontos.append(Vector2(r.coluna(u, 0.0)))
+	return pontos
+
+# No terreiro em volta de cada ruína, que é liso. Longe de boca de caverna, de dungeon, da ravina, do ogro e do slime rei.
 func _do_lado_das_ruinas(como: Dictionary, t: Terreno) -> Array[Vector2i]:
 	var evita: Array[Vector3] = []
 	for b: Dictionary in t.cavernas.bocas:
@@ -160,6 +166,8 @@ func _do_lado_das_ruinas(como: Dictionary, t: Terreno) -> Array[Vector2i]:
 	for l: Vector3 in [Jogo.covil.lugar if Jogo.covil != null else Vector3.INF, todos["slime_rei"].lugar]:
 		if l != Vector3.INF:
 			evita.append(l)
+	for c in _das_ravinas():
+		evita.append(Vector3(c.x, 0, c.y))
 	var notas := {}
 	for r: Dictionary in t.ruinas.lista:
 		var vez: int = como["ruinas"].find(r["tipo"])
