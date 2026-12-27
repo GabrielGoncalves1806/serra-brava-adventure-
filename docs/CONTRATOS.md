@@ -1051,6 +1051,12 @@ Os três têm: `aceita(id) -> bool`, `inserir(id, n) -> int` (a sobra), `tirar(i
 No OpenGL, o motor só prepara o desenho de um material na primeira vez que ele aparece, e o quadro espera: no celular eram de meio a um segundo e meio no meio da luta. A `Principal` põe um `Aquecimento` na câmera ao abrir: cada tinta da lista aparece uma vez, miúda demais pra se ver, com e sem luz do lado, no sol e no escuro (`Mundo.SEM_SOL`), que são quatro preparos. O motor guarda o preparo no aparelho, então o preço é da primeira abertura depois de instalar.
 **Efeito de luta com material novo** entra lá: uma linha em `_efeitos`, ou a tinta numa função estática (`Sapo.tinta_da_lingua()`). Material padrão com o mesmo jeito (sombra, transparência, cor de vértice, profundidade) divide o preparo: cor e aspereza não contam. Efeito de cor chapada, sem luz, usa a `TintaLisa` (`sistemas/tinta_lisa.gd`), que já está preparada: `TintaLisa.new(cor, {"do_vertice": true})`, com as chaves do `lisa.gdshader`; `albedo_color` troca a cor.
 
+## Carregando (`ui/carregando.gd`); `tests/test_carregando.gd` segura
+A tela de quem espera a ilha ficar pronta. O menu abre (`Carregando.abrir(onde, primeira, capa)`), ela fica na raiz enquanto a cena troca, e quem monta a partida diz em que pé está e fecha. `Carregando.atual`: a que está na tela, ou null.
+    func parte(qual: String, de: float, ate: float) -> void   # começou esta parte de `FALAS`; o feito vai até `de` e ela termina em `ate`, de 0 a 1. A barra nunca volta
+    func fechar() -> void                                     # enche, some em `SOME_S` e solta os comandos na hora
+Parte nova = uma linha em `FALAS`: `[ícone, frase]`, a primeira diz o que ela é. `primeira_vez()` e `preparou()` guardam a última versão do jogo que já preparou os efeitos neste aparelho.
+
 ## Qualidade (`nucleo/qualidade.gd`, tudo estático)
 `Qualidade.LEVE`, `MEDIA`, `ALTA` e `NIVEIS[n]`: `{escala, vista, miudo, relva, sombra, tocha, divisoes, brilho, canto}` (`tocha` = um `Fogo.Sombras`: `SEM`, `PERTO` ou `TODAS`, quais das presas fazem sombra; muda na hora por `Fogo.mudar_sombra(modo)`). `nivel() -> int` e `agora() -> Dictionary` leem a opção `"qualidade"` (-1 = pelo aparelho). Quem muda a opção emite `Eventos.qualidade_mudou`. Quem aplica é a `Principal`: `desenhar_com(q: Dictionary)`.
 

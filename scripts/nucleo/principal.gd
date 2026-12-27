@@ -177,6 +177,9 @@ func _ready() -> void:
 	if Aquecimento.precisa():
 		jogador.camera_rig.camera.add_child(Aquecimento.new())
 	Salvar.automatico = DisplayServer.get_name() != "headless"
+	if Carregando.atual != null:
+		Carregando.preparou()
+		Carregando.atual.fechar()
 
 # Os baús das ruínas, só quando a ilha é nova: depois disso eles estão no save, como o jogador deixou.
 func _encher_baus() -> void:

@@ -12,7 +12,6 @@ var _novo := VBoxContainer.new()
 var _partidas := VBoxContainer.new()
 var _lista := VBoxContainer.new()
 var _nome := LineEdit.new()
-var _espera := ColorRect.new()
 
 func _ready() -> void:
 	Opcoes.carregar()
@@ -37,15 +36,6 @@ func _ready() -> void:
 		pagina.custom_minimum_size.x = maxf(pagina.custom_minimum_size.x, LARGURA)
 		pagina.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN  # o logo é mais largo que os botões
 		coluna.add_child(pagina)
-	_espera.color = Color(0.06, 0.05, 0.07, 0.86)
-	_espera.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_espera.visible = false
-	add_child(_espera)
-	var aviso := Jornada.texto("Montando a ilha...", 28, Color.WHITE)
-	aviso.set_anchors_preset(Control.PRESET_FULL_RECT)
-	aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	aviso.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_espera.add_child(aviso)
 	var musica := Musica.new()
 	musica._falta = 1.0
 	add_child(musica)
@@ -143,9 +133,11 @@ func _jogar(caminho: String) -> void:
 	if Salvar.abrir(caminho):
 		_entrar()
 
-# Montar a ilha trava a tela por um instante: mostra o aviso antes.
+# A tela de carregar fica na raiz, e quem a fecha é a Principal.
 func _entrar() -> void:
-	_espera.visible = true
+	if Carregando.atual != null:  # dois toques no mesmo botão
+		return
+	Carregando.abrir(get_tree().root, Carregando.primeira_vez(), capa)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	get_tree().change_scene_to_file(JOGO)
