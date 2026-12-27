@@ -533,6 +533,15 @@ def gelo_racha(v):
         por(x, ressoa(.12, [(1500 + 260 * (k % 5), .02, 1), (3300 + 310 * (k % 4), .012, .6)]) + .4 * ruido(.12, 1500, 8000) * cai(.12, .01), .85 * (k / 15) ** .6, .35 + .04 * k)
     return borda(soma(1.05, (x, 0, 1), (desliza(.9, [(0, 620), (.9, 1150)], (1, .4, .3), (31, .04)) * np.interp(tempo(.9), [0, .5, .9], [0, .25, .5]), 0, .3)), .002, .06)
 
+def vento_chega(v):
+    """A rajada da geleira: um assobio fino que sobe na fresta, e o sopro largo que passa."""
+    s = 3.4
+    t = tempo(s)
+    fino = desliza(s, [(0, 520), (.9, 880), (1.3, 1240), (2.1, 700), (s, 430)], (1, .22, .08), (5.5, .02)) * np.interp(t, [0, .5, 1.25, 2.0, s], [0, .5, 1, .3, 0])
+    sopro = ruido(s, 240, 2600) * np.interp(t, [0, .9, 1.5, 2.2, s], [0, .1, 1, .55, 0])
+    chiado = ruido(s, 2600, 8000) * np.interp(t, [0, 1.1, 1.6, 2.3, s], [0, .05, 1, .4, 0])
+    return borda(soma(s, (fino, 0, .3), (sopro, 0, 1.0), (chiado, 0, .32)), .05, .3)
+
 def gelo_cai(v):
     """O teto no chão: tranco grave e vidro grosso se espalhando."""
     caco = np.zeros(int(1.6 * TAXA))
@@ -792,7 +801,7 @@ EFEITOS = {golem: 2, raspa: 2, ressona: 2, pedra_acorda: 1, morcego: 2, guincha:
     pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1,
     alavanca: 1, arca: 1, trancada: 1, destranca: 1, porta_sobe: 1, porta_grande: 1, grade_desce: 1, grade_sobe: 1, sala_feita: 1, chave: 1, selo: 2, selo_cai: 1, olho_abre: 1, olho_fecha: 1, altar_chama: 1,
     vagonete: 1, batida_de_ferro: 1, acende_lanterna: 1, apaga_lanterna: 1, rei_ri: 1, rei_da_mina: 2, rei_apita: 1, pavio: 1, estouro: 1,
-    dragao: 2, dragao_rosna: 1, dragao_puxa: 1, dragao_fogo: 1, dragao_ruge: 1, dragao_asas: 1, gelo_racha: 1, gelo_cai: 1}
+    dragao: 2, dragao_rosna: 1, dragao_puxa: 1, dragao_fogo: 1, dragao_ruge: 1, dragao_asas: 1, gelo_racha: 1, gelo_cai: 1, vento_chega: 1}
 LACOS = [fogo, agua, noite, roda, serra, motor, caverna]
 
 

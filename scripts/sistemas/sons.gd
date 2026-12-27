@@ -28,7 +28,7 @@ const LISTA := {
 	"selo": [2, -1, 0.04, 30], "selo_cai": [1, 2, 0.0, 80], "olho_abre": [1, 3, 0.0, 60], "olho_fecha": [1, -2, 0.04, 40], "altar_chama": [1, 2, 0.0, 60],
 	"vagonete": [1, 0, 0.05, 40], "batida_de_ferro": [1, 1, 0.05, 50], "acende_lanterna": [1, -2, 0.05, 30], "apaga_lanterna": [1, -3, 0.05, 30],
 	"rei_ri": [1, 2, 0.04, 70], "rei_da_mina": [2, 0, 0.06, 45], "rei_apita": [1, 3, 0.03, 70], "pavio": [1, -4, 0.06, 35], "estouro": [1, 4, 0.05, 80],
-	"dragao": [2, 1, 0.06, 70], "dragao_rosna": [1, 2, 0.05, 60], "dragao_puxa": [1, 3, 0.03, 60], "dragao_fogo": [1, 3, 0.04, 80], "dragao_ruge": [1, 5, 0.03, 120], "dragao_asas": [1, 3, 0.04, 70], "gelo_racha": [1, 2, 0.05, 60], "gelo_cai": [1, 4, 0.05, 90],
+	"dragao": [2, 1, 0.06, 70], "dragao_rosna": [1, 2, 0.05, 60], "dragao_puxa": [1, 3, 0.03, 60], "dragao_fogo": [1, 3, 0.04, 80], "dragao_ruge": [1, 5, 0.03, 120], "dragao_asas": [1, 3, 0.04, 70], "gelo_racha": [1, 2, 0.05, 60], "gelo_cai": [1, 4, 0.05, 90], "vento_chega": [1, 1, 0.05, 45],
 }
 const MATERIAL := {
 	"arvore_mata": "madeira", "pinheiro_neve": "madeira", "arvore_brejo": "madeira", "tronco": "madeira", "pedra_neve": "pedra",
