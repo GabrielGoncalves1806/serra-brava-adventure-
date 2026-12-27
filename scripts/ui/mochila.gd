@@ -16,7 +16,8 @@ var cartoes := oficina.cartoes
 var busca := oficina.busca
 var rolagem := oficina.rolagem
 var abas := TabContainer.new()
-var paginas := VBoxContainer.new()  # a aba do diário
+var paginas := VBoxContainer.new()  # na aba do diário, embaixo, as páginas achadas
+var caderno := CadernoDeBichos.new()  # e em cima os bichos
 var _jornada := Jornada.new()
 var _titulo := Label.new()
 var _dica := Label.new()
@@ -181,7 +182,14 @@ func _aba_diario() -> Control:
 	aba.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	paginas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	paginas.add_theme_constant_override("separation", 8)
-	aba.add_child(paginas)
+	var folha := VBoxContainer.new()
+	folha.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	folha.add_theme_constant_override("separation", 14)
+	folha.add_child(Estilo.titulo("Bichos", Tamanhos.letra(20)))
+	folha.add_child(caderno)
+	folha.add_child(Estilo.titulo("Páginas", Tamanhos.letra(20)))
+	folha.add_child(paginas)
+	aba.add_child(folha)
 	return aba
 
 # Um botão pra cada página achada; as outras só contam quantas faltam.
@@ -231,6 +239,7 @@ func abrir(estacao: StringName = &"") -> void:
 	get_tree().set_group("so_jogando", "visible", false)
 	Jogo.pausar(true)
 	_listar_paginas()
+	caderno.atualizar()
 	oficina.abrir(estacao)
 	_atualizar()
 

@@ -23,6 +23,11 @@ static func sortear(especie: String, sorte: RandomNumberGenerator, vezes := 1.0,
 				break
 	return sairam
 
+# O primeiro deste bicho: agora o Diário diz o que ele solta. Chamar antes de contar a vitória.
+static func apresentar(especie: String) -> void:
+	if not de(especie).is_empty() and Jogo.progressao != null and not CadernoDeBichos.venceu(especie):
+		Eventos.aviso.emit("Novo no Diário: " + CadernoDeBichos.nome(especie))
+
 # Ele morreu na mão da pessoa: cai o que o sorteio deu, com aviso, som e brilho, e o Diário anota.
 static func soltar(a: Animal) -> void:
 	for id in sortear(a.especie, a.fauna.sorte):
