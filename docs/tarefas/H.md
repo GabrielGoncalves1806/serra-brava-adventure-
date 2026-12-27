@@ -13,7 +13,7 @@ Pronto quando: os testes passam, e o do dragão também, sem mudança.
 Não fazer: mudar o que o dragão usa.
 
 ## H2 O lobo novo, no jogo
-Ele viu o piloto ao lado do lobo de hoje e disse "Aprovado, segue assim" (D117).
+Ele viu o piloto ao lado do lobo de hoje e disse "Aprovado, segue assim" (D118).
 Ler: CONTRATOS §Animal e Fauna, §Esqueleto, §Ataque, §Atencao.
 Teste: `tests/test_quadrupede.gd`
 Pode mexer: `assets/modelos/lobo.glb`, `referencia/modelos/lobo.json`, `referencia/modelos/lobo.py`, `referencia/modelos/pele.py`, `scripts/sistemas/quadrupede.gd`, `scripts/sistemas/quadrupede.gd.uid`, `scripts/sistemas/corpo_de_lobo.gd`, `scripts/sistemas/corpo_de_lobo.gd.uid`, `scripts/sistemas/animal.gd`, `scripts/sistemas/bicho_caindo.gd`, `scripts/sistemas/olhos_no_escuro.gd`, `scripts/sistemas/flechas.gd`, `tools/icones_da_arvore.gd`, `docs/CONTRATOS.md`, `tests/test_quadrupede.gd.uid`
