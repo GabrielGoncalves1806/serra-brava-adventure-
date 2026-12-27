@@ -219,9 +219,7 @@ func texto_acao() -> String:
 func interagir(quem: Node = null) -> void:
 	if tipo == "canteiro":
 		if crescimento() >= 1.0:
-			Jogo.drops.soltar(StringName(cultura), int(Dados.const_("colheita")[cultura]), position + Vector3.UP)
-			Jogo.drops.soltar(StringName("semente_" + cultura), 1, position + Vector3.UP)
-			cultura = ""
+			colher()
 			if quem == null or quem == Jogo.jogador:
 				Eventos.fez.emit("colheu", 1)
 		return
@@ -244,6 +242,12 @@ func interagir(quem: Node = null) -> void:
 		Eventos.peca_aberta.emit(self)
 	elif dados().has("estacao"):
 		Eventos.estacao_aberta.emit(StringName(dados()["estacao"]))
+
+# O que está maduro cai no chão, e a terra fica pronta pra outra.
+func colher() -> void:
+	Jogo.drops.soltar(StringName(cultura), int(Dados.const_("colheita")[cultura]), position + Vector3.UP)
+	Jogo.drops.soltar(StringName("semente_" + cultura), 1, position + Vector3.UP)
+	cultura = ""
 
 func _recolher(autor: Jogador) -> void:
 	if autor.inventario.adicionar(StringName(tipo), 1) > 0:

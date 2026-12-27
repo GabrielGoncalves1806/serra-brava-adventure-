@@ -944,6 +944,7 @@ Ferramenta, arma ou escudo achado pronto vale como fabricado pra jornada (`fabri
 Tudo que fica fincado numa célula. Tipo novo = uma linha em `TIPOS` (natureza) ou `ESTRUTURAS` (construção) e o modelo em `mundo/modelos.gd`.
     func tapa(c: Vector3i) -> bool   # o corpo não atravessa esta célula dela; quem pergunta é Mundo.barra
     func golpear(item: StringName, quem: Jogador = null) -> String   # "" ou o motivo de não funcionar; null = o jogador desta máquina
+    var rumo: Vector3                # quem bate é uma máquina: pra onde a próxima pancada empurra. Vale pra uma só
 
 ## Pomar (`mundo/pomar.gd`, Node3D), em `Jogo.pomar` e `Objetos.pomar`
 O que alguém plantou. O que nasce com a ilha continua nos `Objetos`, pelo índice.
@@ -1046,6 +1047,11 @@ Os três têm: `aceita(id) -> bool`, `inserir(id, n) -> int` (a sobra), `tirar(i
              LENHA_S = 8 (uma madeira na fornalha), QUEIMA_S = 20 (no gerador); resta e cheio (segundos de fogo), feito() (0..1), fazendo() -> StringName
              O fogo só gasta enquanto funde. Na elétrica, madeira que chega vira carvão, e carvão que chega pela esteira passa direto pro `sai`.
     Esteira: var item: StringName, var andou: float (0..1), var dir: Vector3i. Um item por segmento.
+## Braco (`sistemas/braco.gd`, RefCounted), Quebrador e Colocador (`sistemas/`); `tests/test_quebrador.gd` e `tests/test_colocador.gd` seguram
+Máquina que age na célula da frente (`dir`, como a esteira). Fala a língua de cima, e mais `processar(dt, ligado)`, `trabalhando` e `motivo(ligado)`, como a `Maquina`.
+    func frente() -> Vector3i; func problema() -> String   # "" = tem o que fazer ali agora
+Quebrador: `ferramenta`, uma só, que não gasta e que a esteira não leva. Um golpe a cada `GOLPE_S`, quantos a `Regua` mandar. Só o que nasceu com a ilha (`NATURAIS`, fora de `Mundo.diferencas`), árvore com `copa` e canteiro maduro. Nunca em dungeon, nem depois do chefe.
+Colocador: até `TIPOS` coisas, `CABE` de cada; põe a primeira que couber na frente. O que passa de `GUARDA` é o que `proximo()` dá à esteira que sai dele.
 
 ## Aquecimento (`nucleo/aquecimento.gd`); `tests/test_aquecimento.gd` segura
 No OpenGL, o motor só prepara o desenho de um material na primeira vez que ele aparece, e o quadro espera: no celular eram de meio a um segundo e meio no meio da luta. A `Principal` põe um `Aquecimento` na câmera ao abrir; vindo do menu, é atrás da tela de carregar, uma tinta a cada dois quadros, o primeiro caso de luz num e os outros três no outro (`aos_poucos`, `quantas()`, `mostrar(k)`), antes de o próprio mundo aparecer. As tintas do mundo montado ele colhe sozinho (`colher_do_mundo(raiz)`), estejam ou não na vista: o motor só prepara o que a câmera vê. Tinta de coisa que só nasce depois entra na lista. Cada tinta da lista aparece uma vez, miúda demais pra se ver, com e sem luz do lado, no sol e no escuro (`Mundo.SEM_SOL`), que são quatro preparos. O motor guarda o preparo no aparelho, então o preço é da primeira abertura depois de instalar.

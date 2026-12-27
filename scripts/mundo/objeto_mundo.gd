@@ -100,6 +100,7 @@ var _frutas: MeshInstance3D
 var _corpo: MeshInstance3D
 var _treme := 0.0      # segundos que faltam
 var _pancada := Vector3.ZERO  # pra onde o golpe empurra; o tamanho é a força
+var rumo := Vector3.ZERO      # pra onde a próxima pancada empurra, quando quem bate é uma máquina
 
 func configurar(novo_tipo: String, onde: Vector3i) -> void:
 	tipo = novo_tipo
@@ -309,7 +310,10 @@ func golpear(item: StringName, quem: Jogador = null) -> String:
 func _apanhar(forca: float, quem: Jogador = null) -> void:
 	_treme = TREME_S
 	set_process(true)
-	_pancada = Vector3.FORWARD * forca
+	_pancada = (Vector3.FORWARD if rumo == Vector3.ZERO else rumo) * forca
+	if rumo != Vector3.ZERO:
+		rumo = Vector3.ZERO
+		return
 	var autor := quem if quem != null else Jogo.jogador
 	if autor != null:
 		var dele := position - autor.corpo.position
