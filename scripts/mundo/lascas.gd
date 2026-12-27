@@ -15,6 +15,7 @@ const DE_OBJETO := {
 	"pote": ["#c9774b", "#a65a38", "#ecd2a4"],
 	"pedra_vermelha": ["#b5472f", "#dc8449", "#e9bf8d"],
 	"arvore_brejo": ["#4a3528", "#6b5240", "#6f7a38"],
+	"escada_corda": ["#c2a169", "#8a5d38", "#a87547"],
 	"tronco": ["#6b4a30", "#c39561", "#6f8a3a"],
 	"pedra_neve": ["#767f8f", "#ffffff", "#c3d6ea"],
 	"arbusto": ["#3f8541", "#5aa04c"],

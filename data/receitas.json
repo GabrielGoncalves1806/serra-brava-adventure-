@@ -443,6 +443,18 @@
     "desc": "Dormir nela pula a noite. Se você desmaiar, é nela que acorda"
   },
   {
+    "id": "escada_corda",
+    "saida": "escada_corda",
+    "qtd": 1,
+    "custo": {
+      "cipo": 8,
+      "madeira": 3
+    },
+    "estacao": "",
+    "exige": null,
+    "desc": "Prende na beirada e desenrola até o chão. Ande pra parede pra subir, e pra trás pra descer"
+  },
+  {
     "id": "cerca",
     "saida": "cerca",
     "qtd": 2,

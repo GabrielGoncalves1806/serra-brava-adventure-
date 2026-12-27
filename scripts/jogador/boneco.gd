@@ -51,6 +51,7 @@ var corda := Corda.new()          # o arco enquanto se puxa
 var pesca: Pesca                  # a de quem é dono do boneco; null = só carrega
 var vara := PoseDePesca.new()
 var barco: Barco                  # o em que está sentado, ou null
+var na_escada := Vector2.INF      # (altura do pé no mundo, m até ela) de quem está numa escada de corda
 var deitado := false              # na cama, com as pernas embaixo da coberta
 var _com_casaco := false
 var _acessorios := []
@@ -208,6 +209,8 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, no_ar := fal
 	_vergar()
 	if deitado:
 		PoseDeDormir.vestir(self)
+	if na_escada != Vector2.INF:
+		PoseDeEscada.vestir(self, na_escada.x, na_escada.y)
 	if barco != null:
 		PoseDeRemar.vestir(self, barco)
 	vestes.seguir()

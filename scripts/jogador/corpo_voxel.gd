@@ -15,9 +15,16 @@ const NADO := 4.0
 const CORRENTEZA := 1.3  # o quanto a corrente empurra
 const SAI_DA_AGUA := 9.0 # encostado no barranco, sobe os 2 blocos da margem
 
+const SOBE := 3.5         # m/s na escada de corda, andando; correndo é mais
+const DESCE := 4.4
+const AJEITA := 6.0       # m/s pro meio dela
+
 var velocidade_y := 0.0
 var pulo := PULO          # com a bota de mola, mais
 var queda_max := QUEDA_MAX  # com a capa aberta, bem menos
+var escala := false      # sabe subir em escada de corda? Só gente
+var escada: EscadaDeCorda  # a em que está agora, ou null
+var _pula := false
 var _encostado := false  # bateu numa parede no último passo
 var _na_forma := false   # o que barrou agora foi um bloco que não enche a célula
 
@@ -45,6 +52,9 @@ func _bate(c: Vector3i, p: Vector3) -> bool:
 
 # Chamar a cada passo enquanto a tecla está apertada, antes de mover.
 func pular() -> void:
+	_pula = true
+	if escada != null:  # na escada, é subir
+		return
 	if na_agua():
 		velocidade_y = SAI_DA_AGUA if _encostado else maxf(velocidade_y, NADO)
 	elif no_chao:
@@ -61,6 +71,12 @@ func mover(desejo: Vector3, dt: float) -> void:
 		return
 	_desprender()
 	_encostado = false
+	escada = _na_escada() if escala else null
+	var subiu := escada != null and _escalar(desejo, dt)
+	_pula = false
+	if subiu:
+		return
+	escada = null
 	velocidade_y = maxf(velocidade_y - GRAVIDADE * dt, -queda_max)
 	if position.y < Nado.BOIA + 0.3 and velocidade_y < NADO and mundo.mar_aberto(position):  # lá não dá pé: boia
 		velocidade_y = clampf((Nado.BOIA - position.y) * 4.0, -3.0, 3.0)
@@ -71,6 +87,35 @@ func mover(desejo: Vector3, dt: float) -> void:
 		_andar(Vector3(desloc.x / passos, 0, 0))
 		_andar(Vector3(0, 0, desloc.z / passos))
 		_cair(desloc.y / passos)
+
+func _na_escada() -> EscadaDeCorda:
+	for alto: float in [0.1, 0.9]:
+		var tem: Variant = mundo.ocupados.get(Vector3i((position + Vector3(0, alto, 0)).floor()))
+		if tem is EscadaDeCorda:
+			return tem
+	return null
+
+# Pra cima é andar pra parede, ou pular; pra baixo é andar pra longe dela; sem nada, fica. De lado, sai. false = está com o pé no chão e não quer subir: anda como sempre.
+func _escalar(desejo: Vector3, dt: float) -> bool:
+	var pra := Vector3(escada.parede())
+	var forca := desejo.length()
+	var vai := desejo.dot(pra)
+	var sobe := 1 if _pula or forca > 0.1 and vai > forca * 0.5 else -1 if forca > 0.1 and vai < -forca * 0.5 else 0
+	if sobe <= 0 and _colide_em(position + Vector3(0, -0.05, 0)):
+		return false
+	var depressa := clampf(forca / 4.2, 1.0, 1.5)
+	velocidade_y = (SOBE if sobe > 0 else DESCE) * sobe * depressa
+	var de_lado := desejo - pra * vai
+	if sobe != 0 or forca <= 0.1:  # subindo e descendo, o corpo vai pro meio dela
+		var falta := escada.position - position
+		de_lado = Vector3(falta.x, 0, falta.z) * AJEITA
+	if sobe > 0 and position.y > escada.celula.y + 0.2:  # no alto, é isto que põe o pé na beirada. Mais embaixo não: a parede pode recuar, e se passaria por baixo dela
+		de_lado = pra * maxf(vai, 1.5)
+	_andar(Vector3(de_lado.x, 0, 0) * dt)
+	_andar(Vector3(0, 0, de_lado.z) * dt)
+	_cair(velocidade_y * dt)
+	no_chao = false
+	return true
 
 func _andar(d: Vector3) -> void:
 	if d == Vector3.ZERO:

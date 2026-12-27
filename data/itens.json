@@ -172,6 +172,10 @@
     "n": "Lampião de cristal",
     "light": 1
   },
+  "escada_corda": {
+    "n": "Escada de corda",
+    "place": 1
+  },
   "cerca": {
     "n": "Cerca",
     "place": 1

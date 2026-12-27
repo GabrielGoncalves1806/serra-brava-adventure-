@@ -7,6 +7,8 @@ signal saiu(e: Estrutura, quebrada: bool)  # false = o save foi recarregado
 const LADOS: Array[Vector3i] = [Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.BACK]
 const GIRO_DO_RIO: Array[Vector3i] = [Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.LEFT, Vector3i.BACK]  # pra onde o +x aponta em cada giro
 
+const ESCADA := &"escada_corda"
+
 var giro := 0
 var _mundo: Mundo
 var pecas: Array[Peca] = []  # só as da casa
@@ -42,6 +44,9 @@ func encaixe(id: StringName, mirada: Vector3i, dir: int, de: Vector3, face := Ve
 		var no_x := LADOS.slice(0, 2).filter(func(d: Vector3i) -> bool: return _mundo.solido(mirada + d) or em(mirada + d) is Porta).size()
 		var no_z := LADOS.slice(2).filter(func(d: Vector3i) -> bool: return _mundo.solido(mirada + d) or em(mirada + d) is Porta).size()
 		return {"p": mirada, "dir": int(no_z > no_x or no_z == no_x and absf(de.x - mirada.x - 0.5) > absf(de.z - mirada.z - 0.5))}
+	if id == ESCADA and face == Vector3i.UP:  # mirou no chão da beirada: ela pende da quina, pro lado que se olha
+		var lado := EscadaDeCorda.achar_lado(_mundo, mirada + Vector3i.DOWN, de)
+		return {"p": mirada + Vector3i.DOWN - LADOS[lado - 4], "dir": lado} if lado > 0 else {"p": mirada, "dir": 0}
 	if Estrutura.ESTRUTURAS[String(id)].has("parede"):
 		return {"p": mirada, "dir": 4 + LADOS.find(-face) if face.y == 0 else 0}
 	if Estrutura.ESTRUTURAS[String(id)].has("na_agua"):
@@ -74,6 +79,8 @@ func molhada(e: Estrutura) -> bool:
 func pode_colocar(id: StringName, p: Vector3i, dir := 0) -> String:
 	if Peca.e_peca(id):
 		return Encaixe.problema(id, p, dir, self)
+	if id == ESCADA and (dir < 4 or not EscadaDeCorda.cabe(_mundo, p) and not _mundo.barra(p)):
+		return "Prenda na beirada de um buraco, ou no alto de uma parede"
 	if dir >= 4:  # presa na parede
 		var dela := em(p + LADOS[dir - 4]) as Peca
 		if dela != null and not dela.prende(p + LADOS[dir - 4]):
@@ -117,6 +124,8 @@ func todas() -> Array:
 
 func colocar(id: StringName, p: Vector3i, dir: int) -> void:
 	_erguer(id, p, dir)
+	if id == ESCADA:
+		(em(p) as EscadaDeCorda).desenrolar()
 	Eventos.construido.emit(id, p)
 
 # Já estava no mundo quando ele começou: não conta como coisa que o jogador construiu.
@@ -124,7 +133,7 @@ func achado(id: StringName, p: Vector3i, dir: int) -> void:
 	_erguer(id, p, dir)
 
 func _erguer(id: StringName, p: Vector3i, dir: int) -> void:
-	var e: Estrutura = Peca.new() if Peca.e_peca(id) else (Porta.new() if id == &"porta" else Estrutura.new())
+	var e: Estrutura = Peca.new() if Peca.e_peca(id) else (Porta.new() if id == &"porta" else EscadaDeCorda.new() if id == ESCADA else Estrutura.new())
 	e.giro = dir
 	e.configurar(String(id), p)
 	if e is Peca:
@@ -273,7 +282,7 @@ func _mostrar(j: Jogador, id: StringName) -> void:
 	var onde := encaixe(id, j.alvo["bloco"] + j.alvo["normal"], giro, j.corpo.position, j.alvo["normal"])
 	var t := Estrutura.tamanho(id, onde["dir"])
 	_ver = []
-	_fantasma.mesh = Obras.obra(id)
+	_fantasma.mesh = EscadaDeCorda.amostra() if id == ESCADA else Obras.obra(id)
 	_fantasma.transform = Transform3D(Basis(), Vector3(onde["p"]) + Vector3(t.x / 2.0, 0.01, t.z / 2.0) + Estrutura.folga(_mundo, onde["p"], onde["dir"])) * Estrutura.pose(id, onde["dir"])
 	_pintar_fantasma(pode_colocar(id, onde["p"], onde["dir"]) == "")
 

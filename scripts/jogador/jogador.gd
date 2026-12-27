@@ -67,6 +67,7 @@ var _correndo := false
 func montar(mundo: Mundo) -> void:
 	status.local = true
 	super(mundo)
+	corpo.escala = true
 	camera_rig = CameraRig.new()
 	camera_rig.mundo = mundo
 	_mira.mundo = mundo
@@ -295,6 +296,8 @@ func _mirar() -> void:
 	alvo = _mira.raio(raio["origem"], raio["dir"], ALCANCE + recuo * 1.5)
 	if Peca.e_peca(mao()):  # a peça é grande: alcança mais longe que o braço
 		raio["ate"] = _ate(raio, _mira.raio(raio["origem"], raio["dir"], Encaixe.ALCANCE))
+	if corpo.escada != null and alvo.get("objeto") == corpo.escada:  # quem sobe nela não a contorna nem a derruba
+		alvo = {}
 	if not alvo.is_empty():
 		var centro := Vector3(alvo["bloco"]) + Vector3.ONE * 0.5
 		if centro.distance_to(corpo.position + Vector3.UP) > ALCANCE:
@@ -429,6 +432,11 @@ func _mover_boneco(onde: Vector3, dt: float) -> void:
 		olha = escudo.frente()
 	if rolamento.ativo():
 		olha = Vector3.ZERO if rolamento.de_costas else rolamento.dir
+	if corpo.escada != null and not golpe.ativo() and not arco.mirando():
+		olha = Vector3(corpo.escada.parede())
+		boneco.na_escada = Vector2(boneco.position.y, EscadaDeCorda.NA_PAREDE)
+	else:
+		boneco.na_escada = Vector2.INF
 	boneco.deitado = dormindo
 	if dormindo:
 		boneco.transform = leito

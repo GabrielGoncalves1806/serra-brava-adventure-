@@ -924,6 +924,10 @@ Save: `pomar`, com cada pé contado de `Mundo.MEIO`, a fase e quando foi plantad
 `p` é sempre o menor canto da construção (x, y, z). Na linha de `ESTRUTURAS`: `base` (tamanho em células, giro 0), `na_agua` (só na correnteza; a água passa por ela), `na_beira` (encostada na água), `parede` (vai no chão ou na parede: `dir` 4 a 7 = presa em `LADOS[dir - 4]`). Modelo montado: `Obras.obra(id)`.
     func estacoes_perto(pos: Vector3) -> Array[StringName]   # a mais perto primeiro
 
+## EscadaDeCorda (`sistemas/escada_de_corda.gd`, extends Estrutura) e PoseDeEscada; `tests/test_escada_de_corda.gd` segura
+Guarda só a célula de cima e o lado da parede (`giro` 4 a 7, como a tocha); `comprida` sai do buraco, e `celulas()` vai pra baixo. Não barra ninguém (`tapa` é falso).
+Quem sobe e desce é o `CorpoVoxel`, com `escala = true` (só gente): `escada` é a em que ele está, ou null. Andar pra parede ou pular sobe, andar pra longe desce, parado fica, de lado sai.
+
 ## Peca (`sistemas/peca.gd`, extends Estrutura), Encaixe (`sistemas/encaixe.gd`, estático) e Casario (`sistemas/casario.gd`)
 A casa de peças prontas. **Já não se fabrica: a casa é de bloco (§Vigamento, §Telhas, §Formas).** O código fica pra quem já tem: continua de pé, e quebrada devolve o material. Repete de 4 em 4 nos três eixos: módulo (fundação, piso, telhado) de 4 × 4 com 1 de altura, e parede de 3 × 3 na divisa. Peça nova = uma linha em `ESTRUTURAS` com `casa` ("modulo" ou "parede"), o desenho em `Carpintaria` e a receita na estação `mason`.
 `celula` é o canto do miolo dela (3 × 3, ou 3 × 1 na parede), e por aí ela vai pro save, como qualquer construção. A beira de 1 em volta (pilar, borda) é dividida: `Mundo.ocupados` aponta pra quem chegou primeiro, e passa pra vizinha quando essa sai.

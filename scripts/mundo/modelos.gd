@@ -40,6 +40,8 @@ static func item(id: StringName) -> ArrayMesh:
 		return Carpintaria.solta(id)
 	if id == &"barco":
 		return Estaleiro.casco()
+	if id == Construcao.ESCADA:
+		return EscadaDeCorda.rolo()
 	if id == &"cerca":  # poste sozinho parece estaca
 		return cerca([Vector3i.LEFT, Vector3i.RIGHT])
 	if id == &"calha":
