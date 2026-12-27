@@ -141,3 +141,16 @@ Fazer:
 - Vencido: o carrinho tomba, ele cai de cambalhota, e a coroa quica e roda no chão até parar.
 Pronto quando: os testes passam, com os da luta sem mudança, e a lanterna fica onde ficava em cada golpe.
 Não fazer: mudar caixa, alcance, dano, tempo de aviso, ordem dos golpes, marca no chão, som ou a lanterna.
+
+## H13 O slime, no campo e no pântano
+O primeiro bicho novo da noite (M24): uma gota de gosma que anda pulando perto da casa de quem joga, também em partida antiga.
+Ler: CONTRATOS §CorpoVivo e Bipede, §Atencao, §Ataque, §Régua do dano, §Esqueleto.
+Teste: `tests/test_slime.gd`, `tests/test_visitas.gd`, `tests/test_dano.gd`, `tests/test_aviso.gd`, `tests/test_som_de_tudo.gd`, `tests/test_arvore_na_tela.gd`
+Pode mexer: `assets/icones/ui_slime.png`, `assets/icones/ui_slime.png.import`, `assets/modelos/slime.glb`, `assets/modelos/slime.glb.import`, `assets/sons/slime_1.wav`, `assets/sons/slime_1.wav.import`, `assets/sons/slime_2.wav`, `assets/sons/slime_2.wav.import`, `assets/sons/ploft_1.wav`, `assets/sons/ploft_1.wav.import`, `assets/sons/ploft_2.wav`, `assets/sons/ploft_2.wav.import`, `assets/sons/borbulha_1.wav`, `assets/sons/borbulha_1.wav.import`, `assets/sons/borbulha_2.wav`, `assets/sons/borbulha_2.wav.import`, `assets/sons/gosma_aperta_1.wav`, `assets/sons/gosma_aperta_1.wav.import`, `data/constantes.json`, `data/itens.json`, `data/objetivos.json`, `data/receitas.json`, `docs/CONTRATOS.md`, `referencia/modelos/slime.py`, `referencia/sons/gerar.py`, `scripts/mundo/ilhas.gd`, `scripts/mundo/lascas.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/corpo_de_slime.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/slime.gd`, `scripts/sistemas/sons.gd`, `scripts/sistemas/visitas.gd`, `tools/icones_da_arvore.gd`
+Fazer:
+- Só sai do lugar no ar, a cada pulo. Cuida da vida, encara quem chega perto demais, e desiste logo de quem vai embora. O golpe: achata, treme, salta e se esparrama.
+- O grande, vencido, vira dois pequenos, que respiram antes do primeiro bote. O grande solta o que tinha engolido, e às vezes um raro; o pequeno, gosma.
+- `Visitas`: quem aparece em volta de quem joga, logo que a partida abre, fora da vista, longe de obra e de fogueira, e sem tirar o lugar da caça.
+- A quest "Geleia no campo", na aba Luta.
+Pronto quando: os testes passam, e na partida antiga aparece um em menos de meio minuto.
+Não fazer: mudar quem já nasce hoje, ou o sorteio da Fauna.

@@ -2,7 +2,7 @@ extends RefCounted
 # A régua do dano (tarefa L50): quantos golpes cada arma leva em cada bicho, e quantas pancadas a pessoa aguenta. Conta com a sequência de verdade.
 
 const ESPADAS: Array[StringName] = [&"espada_cobre", &"espada_bronze", &"espada_ferro"]
-const COMUNS := ["javali", "lobo", "goblin", "aranha", "sapo"]
+const COMUNS := ["javali", "lobo", "goblin", "aranha", "sapo", "slime"]
 
 func _golpes(arma: StringName, bicho: String) -> int:
 	var lista: Array = Golpe.SEQUENCIA.get(Dados.item(arma).get("tool", ""), [Golpe.Jeito.PANCADA])
@@ -25,7 +25,7 @@ func test_cada_espada_nova_mata_com_menos_golpes() -> bool:
 func test_inimigo_comum_cai_em_3_a_6_com_a_arma_da_hora() -> bool:
 	var certo := true
 	for caso: Array in [["lobo", &"lanca"], ["javali", &"lanca"], ["lobo", &"espada_cobre"], ["javali", &"espada_cobre"], ["goblin", &"espada_cobre"], ["goblin", &"espada_bronze"],
-		["aranha", &"lanca"], ["aranha", &"espada_cobre"], ["aranha", &"espada_bronze"], ["sapo", &"lanca"], ["sapo", &"espada_cobre"], ["sapo", &"espada_bronze"]]:
+		["aranha", &"lanca"], ["aranha", &"espada_cobre"], ["aranha", &"espada_bronze"], ["sapo", &"lanca"], ["sapo", &"espada_cobre"], ["sapo", &"espada_bronze"], ["slime", &"lanca"], ["slime", &"espada_cobre"]]:
 		var n := _golpes(caso[1], caso[0])
 		if n < 3 or n > 6:
 			print(caso, " em ", n)
