@@ -239,3 +239,15 @@ Fazer:
 - A língua sai de dentro da boca, onde quer que ela esteja. Vencido, vira de barriga pra cima.
 Pronto quando: os testes passam, com os da luta e da tocaia sem mudança.
 Não fazer: mudar caixa, alcance, dano, tempo de aviso, marca no chão, som, a língua ou comportamento.
+
+## H21 O morcego de corpo inteiro
+O da caverna vira uma pele só: o orelhão, o olho que acende e a asa cor de vinho continuam, e agora a asa dobra.
+Ler: CONTRATOS §Morcego, §Esqueleto, §CorpoVivo e Bipede.
+Teste: `tests/test_corpo_de_morcego.gd`, `tests/test_morcego.gd`, `tests/test_breu.gd`, `tests/test_teia_nos_corpos.gd`
+Pode mexer: `assets/modelos/morcego.glb`, `assets/modelos/morcego.glb.import`, `referencia/modelos/morcego.json`, `referencia/modelos/morcego.py`, `scripts/sistemas/corpo_de_morcego.gd`, `scripts/sistemas/pose_de_morcego.gd`, `scripts/sistemas/morcego.gd`, `scripts/sistemas/animal.gd`, `tools/icones_da_arvore.gd`, `docs/CONTRATOS.md`
+Fazer:
+- A asa tem braço, punho e dedos: desce aberta, sobe recolhida, com a ponta atrasada, e o corpo sobe quando ela desce. Na curva ele deita pro lado; orelha e pé ficam pra trás.
+- Pendurado, dorme embrulhado nela, de olho fechado, cada um respirando na sua hora, e às vezes se espreguiça. Desconfiado, espia; bravo, abre as asas ainda no teto e guincha.
+- No aviso abre tudo de frente; no mergulho, varre pra trás. Vencido, dá uma cambalhota no ar.
+Pronto quando: os testes passam, com os do voo, da luta e das cavernas sem mudança.
+Não fazer: mudar caixa, alcance, dano, tempo de aviso, som, voo ou comportamento.
