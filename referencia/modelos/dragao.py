@@ -308,7 +308,7 @@ for l, k in LADOS:
 # ---------- o .glb
 def grava(destino):
     P = np.array(tri_p, np.float32); n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); n /= np.linalg.norm(n, axis=1, keepdims=True)
-    pos = P.reshape(-1, 3); nor = np.repeat(n, 3, axis=0).astype(np.float32); c = np.repeat(np.array(tri_c), 3, axis=0); rgba = np.concatenate([c, np.ones((len(c), 1))], axis=1); rgba = (rgba * 255 + .5).astype(np.uint8)
+    pos = P.reshape(-1, 3); c = np.repeat(np.array(tri_c), 3, axis=0); rgba = np.concatenate([c, np.ones((len(c), 1))], axis=1); rgba = (rgba * 255 + .5).astype(np.uint8)
     uv = np.repeat(np.array(tri_u, np.float32), 3, axis=0); jo = np.zeros((len(pos), 4), np.uint8); we = np.zeros((len(pos), 4), np.float32)
     for t, W in enumerate(tri_w):
         for v, w in enumerate(W):
@@ -320,7 +320,7 @@ def grava(destino):
         nonlocal buf
         b = a.tobytes(); buf += b"\0" * (-len(buf) % 4); vistas.append({"buffer": 0, "byteOffset": len(buf), "byteLength": len(b), **({"target": alvo} if alvo else {})}); buf += b
         acc.append({"bufferView": len(vistas) - 1, "componentType": comp, "count": len(a), "type": tipo, **({"normalized": True} if norma else {}), **({"min": a.min(axis=0).tolist(), "max": a.max(axis=0).tolist()} if lim else {})}); return len(acc) - 1
-    at = {"POSITION": poe(pos, "VEC3", 5126, 34962, True), "NORMAL": poe(nor, "VEC3", 5126, 34962), "COLOR_0": poe(rgba, "VEC4", 5121, 34962, norma=True), "TEXCOORD_0": poe(uv, "VEC2", 5126, 34962), "JOINTS_0": poe(jo, "VEC4", 5121, 34962), "WEIGHTS_0": poe(we8, "VEC4", 5121, 34962, norma=True)}
+    at = {"POSITION": poe(pos, "VEC3", 5126, 34962, True), "COLOR_0": poe(rgba, "VEC4", 5121, 34962, norma=True), "TEXCOORD_0": poe(uv, "VEC2", 5126, 34962), "JOINTS_0": poe(jo, "VEC4", 5121, 34962), "WEIGHTS_0": poe(we8, "VEC4", 5121, 34962, norma=True)}
     ibm = poe(inv.reshape(-1, 16), "MAT4", 5126); nos = [{"name": "dragao", "children": [1, 2 + list(OSSOS).index("quadril")]}, {"name": "pele", "mesh": 0, "skin": 0}]
     for o, (pai, p) in OSSOS.items():
         f = [2 + NUM[q] for q, (d, _) in OSSOS.items() if d == o]; nos.append({"name": o, "translation": [float(x) for x in (p - (OSSOS[pai][1] if pai else 0))], **({"children": f} if f else {})})

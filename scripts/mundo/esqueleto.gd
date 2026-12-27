@@ -57,6 +57,8 @@ static func _pronto(nome: String) -> Dictionary:
 	tudo[Mesh.ARRAY_BONES] = null
 	tudo[Mesh.ARRAY_WEIGHTS] = null
 	tudo[Mesh.ARRAY_TANGENT] = null
+	if tudo[Mesh.ARRAY_NORMAL] == null:
+		tudo[Mesh.ARRAY_NORMAL] = _normais(tudo[Mesh.ARRAY_VERTEX], tudo[Mesh.ARRAY_INDEX])
 	tudo[Mesh.ARRAY_CUSTOM0] = dela
 	var malha := ArrayMesh.new()
 	malha.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, tudo, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
@@ -71,6 +73,18 @@ static func _pronto(nome: String) -> Dictionary:
 	cena.free()
 	_prontos[nome] = feito
 	return feito
+
+# O GLB pode vir sem a normal, e pesa um terço menos: ela é a de cada face, reta. O Godot embaralha a ordem dos pontos, então quem diz quais são os três de uma face é o índice.
+static func _normais(pontos: PackedVector3Array, faces: PackedInt32Array) -> PackedVector3Array:
+	assert(faces.size() == pontos.size())  # cada face com três pontos só dela: ponto dividido teria duas normais
+	var n := PackedVector3Array()
+	n.resize(pontos.size())
+	for t in range(0, faces.size(), 3):
+		var a := pontos[faces[t]]
+		var reta := (pontos[faces[t + 2]] - a).cross(pontos[faces[t + 1]] - a).normalized()
+		for k in 3:
+			n[faces[t + k]] = reta
+	return n
 
 func nomes() -> Array:
 	return _feito["nomes"]
