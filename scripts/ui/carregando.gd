@@ -3,7 +3,7 @@ class_name Carregando
 # A tela de quem espera a ilha ficar pronta: a capa, uma barra que só anda pra frente e uma frase que muda com o que está sendo feito.
 # Quem abre é o menu; quem diz em que pé está, e fecha, é quem monta a partida. Fica na raiz, porque a cena troca embaixo dela.
 
-const FICA_S := 2.6     # a mesma parte demorando: muda a frase
+const FICA_S := 2.2     # a mesma parte demorando: muda a frase
 const MINIMO_S := 0.9   # e parte que passa voando não pisca frase que ninguém leu
 const SOME_S := 0.5
 const ENCOSTA := 0.9    # até onde a barra se arrasta sozinha dentro de uma parte
@@ -34,6 +34,7 @@ var _falada := ""  # a parte da frase que está na tela
 var _ditas: Array = []
 var _ha := 0.0
 var _abriu := 0.0
+var _visto := Time.get_ticks_msec()
 var _fechando := false
 var _sorte := RandomNumberGenerator.new()  # só dela: o sorteio do jogo não pode sentir que ela existe
 var _tela := Control.new()
@@ -82,8 +83,11 @@ func _exit_tree() -> void:
 	if atual == self:
 		atual = null
 
-func _process(dt: float) -> void:
-	passar(dt)
+# Pelo relógio: o motor corta o tempo de um quadro comprido em 0,13 s, e aqui eles são quase todos compridos.
+func _process(_dt: float) -> void:
+	var agora := Time.get_ticks_msec()
+	passar((agora - _visto) / 1000.0)
+	_visto = agora
 
 func passar(dt: float) -> void:
 	_abriu += dt
