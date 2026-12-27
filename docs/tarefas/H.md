@@ -38,3 +38,14 @@ Fazer:
 - Quem não usa mais a pose de peças sai do código, se não sobrar ninguém nela.
 Pronto quando: os testes passam, com os de luta, caça, atenção e flecha sem mudança.
 Não fazer: mudar caixa, alcance, dano, tempo, carne, pele ou som.
+
+## H4 A mesma pose, com menos conta
+No celular dele quem trabalha é o processador, e agora são quatro espécies assim.
+Ler: CONTRATOS §Quadrupede, §Esqueleto.
+Teste: `tests/test_pose_barata.gd`, `tests/test_quadrupede.gd`, `tests/test_familia.gd`, `tests/test_ossos_prontos.gd`, `tests/test_esqueleto.gd`
+Pode mexer: `scripts/sistemas/quadrupede.gd`, `scripts/mundo/esqueleto.gd`, `scripts/sistemas/animal.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Osso por número, e não por nome; a mistura dos passos só enquanto troca; a moldura de repouso guardada; canal que já chegou não custa.
+- Parado e em paz, a mais de `POSE_CALMO` m da câmera, a pose é feita quadro sim, quadro não.
+Pronto quando: os testes passam, e a pose sai a mesma de antes, osso por osso.
+Não fazer: tirar osso, mudar pose ou passo.
