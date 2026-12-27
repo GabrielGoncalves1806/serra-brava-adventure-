@@ -56,7 +56,7 @@
     "fora_do_jogo": true,
     "tema": "mata",
     "cresce": {
-      "centro": "salão das raízes", "entrada": "tronco oco", "chefe": "ninho", "cofre": "cofre", "cofres": 2,
+      "centro": "salão das raízes", "entrada": "tronco oco", "chefe": "ninho", "cofre": "cofre", "cofres": 2, "tapa": "teia",
       "galhos": [
         {"pecas": ["raiz funda", "poço"], "guarda": "mestra", "porta": "chave", "custa": 3, "numero": 2},
         {"pecas": ["morcegos", "raiz", "berçário"], "guarda": "chave", "tapa": "teia", "numero": 1},

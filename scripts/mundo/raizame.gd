@@ -185,7 +185,7 @@ func _crescer(receita: Dictionary, lugar: Dictionary) -> bool:
 	var t: Gomo = lugar["entrada"]
 	_por(s, eixo - Vector3i(s.eixo.x, 0, s.eixo.y), {})
 	_por(lugar["ninho"], lugar["no_ninho"], _porta(0, 1, "mestra", 1))
-	_por(t, eixo - Vector3i(t.eixo.x, 0, t.eixo.y), _porta(-1, 0, "aberta", 1))
+	_por(t, eixo - Vector3i(t.eixo.x, 0, t.eixo.y), _porta(-1, 0, "aberta", 1, receita.get("tapa", "")))
 	for x in range(-6, 7):  # o tronco sobe até a rua
 		for z in range(-6, 7):
 			if x * x + z * z <= 36:

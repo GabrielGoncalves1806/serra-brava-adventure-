@@ -63,7 +63,19 @@ static func obra(da: Planta, lugar: Dictionary, terra: Object) -> Dictionary:
 	var lista: Array[Dictionary] = []
 	for peca in feita.pecas:
 		lista.append({"o_que": peca["o_que"], "onde": Lote.girar(peca["onde"], lugar["giro"]) + (lugar["canto"] as Vector3i), "sala": peca["sala"]})
-	return {"blocos": blocos, "pecas": lista}
+	var limpas: Array[Vector2i] = []  # nada do mapa nasce dentro da casca do tronco
+	for x in range(-9, 10) if da.caracol else []:
+		for z in range(-9, 10):
+			if x * x + z * z <= 81:
+				var c := Lote.girar(da.pe + Vector3i(x, 0, z), lugar["giro"]) + (lugar["canto"] as Vector3i)
+				limpas.append(Vector2i(c.x, c.z))
+	if da.caracol:  # nem na frente da porta
+		var pra := Caracol.rumo(lugar["desce"])
+		for longe in range(9, 22):
+			for n in range(-3, 4):
+				var c := Lote.girar(da.pe + Vector3i(pra.x * longe + absi(pra.y) * n, 0, pra.y * longe + absi(pra.x) * n), lugar["giro"]) + (lugar["canto"] as Vector3i)
+				limpas.append(Vector2i(c.x, c.z))
+	return {"blocos": blocos, "pecas": lista, "limpas": limpas}
 
 # Põe a pedra dela no mundo, como se a ilha tivesse nascido assim. pronta = as peças de quem já veio com a pedra posta: ver Berco.construir.
 func assentar(pronta: Array[Dictionary] = []) -> void:
@@ -71,6 +83,7 @@ func assentar(pronta: Array[Dictionary] = []) -> void:
 	if pecas.is_empty():
 		var feita := obra(planta, {"canto": canto, "giro": giro, "desce": desce}, _mundo)
 		_mundo.assentar(feita["blocos"])
+		_mundo.abrir_colunas(feita["limpas"])
 		pecas = feita["pecas"]
 	vivas = SalasVivas.new()
 	vivas.montar(self, _mundo)

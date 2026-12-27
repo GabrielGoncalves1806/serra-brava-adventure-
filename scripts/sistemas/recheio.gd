@@ -3,8 +3,9 @@ class_name Recheio
 # Põe no mundo o que as salas de uma dungeon têm: as portas dos vãos e um móvel pra cada letra do desenho, como o estado diz que estão.
 
 const TRILHO := &"trilho_da_mina"
-const DE_LETRA := {"T": "braseiro", "A": "alavanca", "B": "arca", "L": "altar", "V": "vagonete", "v": "vagonete", "*": "cristais", "b": "tralha", "H": "painel", "K": "carrinho", "Y": "manivela", "P": "placa", "a": "lanterna", "G": "coluna_de_gelo"}
+const DE_LETRA := {"T": "braseiro", "A": "alavanca", "B": "arca", "L": "altar", "V": "vagonete", "v": "vagonete", "*": "cristais", "b": "tralha", "H": "painel", "K": "carrinho", "Y": "manivela", "P": "placa", "a": "lanterna", "g": "cogumelo", "j": "casulo", "n": "no", "s": "fio", "G": "coluna_de_gelo"}
 
+const CONTADOS := ["alavanca", "cogumelo"]
 const DE_PERTO := 10.0      # m da casca, embaixo da terra
 
 static func por_tudo(vivas: SalasVivas) -> void:
@@ -23,7 +24,9 @@ static func por_tudo(vivas: SalasVivas) -> void:
 			vivas.add_child(_deitar(vivas, linha, k))
 	if vivas.masmorra.tema() == "mina":
 		EntradaDaMina.fincar_em(vivas)
-	var alavancas := {}  # sala -> quantas já pôs
+	elif vivas.masmorra.tema() == "mata":
+		RecheioDaMata.por(vivas)
+	var alavancas := {}  # sala -> quantas já pôs, de quem se conta: alavanca e cogumelo
 	for p in vivas.masmorra.pecas:
 		var sala: int = p["sala"]
 		var tipo: String = DE_LETRA.get(p["o_que"], "")
@@ -32,9 +35,11 @@ static func por_tudo(vivas: SalasVivas) -> void:
 		var movel := _novo(tipo)
 		if tipo == "altar":
 			vivas.altar = movel
-		por(vivas, tipo, p["onde"], sala, alavancas.get(sala, 0) if tipo == "alavanca" else 0, movel)
-		if tipo == "alavanca":
+		por(vivas, tipo, p["onde"], sala, alavancas.get(sala, 0) if tipo in CONTADOS else 0, movel)
+		if tipo in CONTADOS:
 			alavancas[sala] = alavancas.get(sala, 0) + 1
+	if vivas.masmorra.tema() == "mata":
+		RecheioDaMata.ligar(vivas)
 
 static func _novo(tipo: String) -> MovelDeMasmorra:
 	match tipo:
@@ -48,6 +53,14 @@ static func _novo(tipo: String) -> MovelDeMasmorra:
 			return LanternaApagada.new()
 		"coluna_de_gelo":
 			return ColunaDeGelo.new()
+		"cogumelo":
+			return CogumeloDaOrdem.new()
+		"casulo":
+			return PonteDeCasulo.new()
+		"no":
+			return NoDoFio.new()
+		"fio":
+			return FioQueSobe.new()
 	return MovelDeMasmorra.new()
 
 # Um móvel, virado pro meio da sala.

@@ -178,6 +178,8 @@ func _fincar(f: Flecha, alvo: Dictionary, dir: Vector3) -> void:
 	_tirar(f)
 	var c: Vector3i = alvo["bloco"]
 	var objeto: ObjetoMundo = alvo["objeto"]
+	if objeto is MovelDeMasmorra and (objeto as MovelDeMasmorra).flechado(f.id):
+		return
 	if objeto != null:
 		Lascas.do_objeto(_mira.mundo, objeto.tipo, f.position, -dir, false)
 	else:

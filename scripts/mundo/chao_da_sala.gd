@@ -13,6 +13,7 @@ var linhas := PackedStringArray()
 var tam := Vector3i.ZERO         # x, do chão 0 ao teto mais alto, z
 var faixas: Array[AABB] = []     # o ar, em caixas, contando do canto; o pé de cada uma é onde se pisa
 var area := 0                    # células
+var alto := 0                    # m de onde se pisa ao teto: na rampa, em toda parte; nas outras, do chão 0
 var _chao := PackedInt32Array()
 
 # giro: quartos de volta do desenho; mais 4 = e depois espelhado, o que está na direita vai pra esquerda.
@@ -33,7 +34,7 @@ static func esquecer() -> void:
 func _init(d: Dictionary, giro: int) -> void:
 	linhas = girar(PackedStringArray(d["desenho"]), giro)
 	var alturas := girar(PackedStringArray(d["chao"]), giro) if d.has("chao") else PackedStringArray()
-	var alto := int(d.get("alto", Alvenaria.alto(d["tipo"])))
+	alto = int(d.get("alto", Alvenaria.alto(d["tipo"])))
 	var rampa: bool = d.get("rampa", false)
 	tam = Vector3i(linhas[0].length(), alto, linhas.size())
 	for z in tam.z:

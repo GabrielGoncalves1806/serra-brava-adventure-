@@ -295,6 +295,16 @@ Derrubados de fora, pela porta, valem do mesmo jeito. Os inimigos nascem quando 
 Enigma novo = um `MovelDeMasmorra` que chama `SalasVivas.fazer(sala)` quando se resolve, uma linha em `Recheio.DE_LETRA` e outra em `Recheio._novo`. `Trilhos` (`mundo/trilhos.gd`) desenha a linha de uma sala e diz o `caminho` do carrinho; `Vagonete` corre ele e volta sozinho se não parou na placa, e não passa por cima de ninguém; `ChaveDoTrilho` vira o desvio, que nasce sempre pro lado errado; `LanternaApagada` dura `DURA_S`. Sala da entrada com placa fica de grade fechada até a placa afundar (`Recheio.fecha`).
 `tests/test_mina.gd` segura, com o mesmo robô, que resolve por tentativa.
 
+## A árvore oca por dentro: RecheioDaMata, TeiaDoVao, CogumeloDaOrdem, PonteDeCasulo, NoDoFio, FioQueSobe e EntradaDaArvore (`sistemas/`); `tests/test_arvore_oca.gd` segura, com o mesmo robô
+Letras da mata: `T` cogumelo que ilumina, `g` cogumelo do enigma, `j` casulo pendurado (no fundo do buraco), `n` o nó que o prende, na beira de cá, `s` o fio que sobe (um no salão, outro na sala da mestra).
+- `TeiaDoVao`: em toda porta com `tapa: "teia"`. Lâmina em três golpes, tocha de uma vez (e o fogo corre pra teia do lado), o resto em seis. Fica em `estado.ligadas`. **Móvel que tapa um vão divide as células com a grade:** quando ele some, chame `fincar` na `PortaDeMasmorra`, senão a sala não tranca mais.
+- `CogumeloDaOrdem`: piscam numa ordem que sai da ilha e da sala; o de `numero` 0 conta. `ordem()`, `tocaram(qual)`.
+- `PonteDeCasulo`: `soltar(com_fogo)`. Caída, ocupa as cinco células do vão. Flecha no casulo também solta.
+- `FioQueSobe`: `vale()`; em cima só depois que alguém subiu.
+- `MovelDeMasmorra.flechado(id) -> bool`: uma flecha bateu nele. true = ele cuida dela, e ela não finca.
+- `ForroDaSala`: a raiz da parede, uma malha por sala, feita fora da linha principal quando alguém chega perto. `EntradaDaArvore`: a árvore de cima, que barra o corpo e some na visão de cima com a sala aberta. `Masmorra.obra` diz as colunas em que nada do mapa nasce (`limpas`).
+**Forma em curva:** `Torno` (`mundo/torno.gd`, estático): `tubo(molde, pontos, raios, lados, cores, torce)`, `roda(molde, perfil, lados, cores, onde, amassa)`, `curva`, `barriga`, `fio`. Faces retas, um tom por face. Os desenhos da mata estão em `Mata` e `Copa` (`mundo/`).
+
 ## Selo (`sistemas/selo.gd`) e PontoFraco (`sistemas/ponto_fraco.gd`, em `Animal.ponto`); `tests/test_selo.gd`, `tests/test_ponto_fraco.gd` e `tests/test_dungeon_no_jogo.gd` seguram
 `Mundo.selado(p)`: ninguém quebra, põe nem molha ali. Vale pra tudo que é da dungeon (`Masmorra.dela`: salas, escada e casca) até o chefe **dela** cair; depois, só pra sala do chefe, pra sempre. Já perguntam: `Acoes` (golpe, fila e sombra, por `cabe`), `Construcao._celula_livre`, `Encaixe.problema`, `Pomar.pode_plantar`, `Agua.entra`, `Fauna.lugar`. **Jeito novo de mudar o mundo pergunta também.** Quem recusa devolve `Selo.negar(mundo, p, face)`, que acende a runa, toca e diz por quê.
 O chefe de dungeon é a espécie `chefe_<id da dungeon>`: a linha do bicho `de`, com o que está em `chefe`, em `data/masmorras.json`, por cima (`Animal.linha(especie)`). Campos: `de`, `chefe` (o nome), `vida`, `sequencia`, `golpes` e `furia` (só o que muda; `furia.sequencia` é a ordem da segunda fase) e

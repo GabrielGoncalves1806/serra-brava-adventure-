@@ -20,6 +20,12 @@ const MOVEIS := {
 	"torre": {"nome": "torre da mina", "altura": 1, "caixa": Vector3(6, 8, 6)},
 	"coluna_de_gelo": {"nome": "coluna de gelo", "altura": 5, "caixa": Vector3(2, 5, 2)},
 	"porta": {"nome": "porta", "altura": 1, "caixa": Vector3.ONE},
+	"arvore_oca": {"nome": "árvore oca", "altura": 1, "caixa": Vector3(14, 16, 14)},
+	"teia": {"nome": "teia", "altura": 1, "caixa": Vector3.ONE},
+	"cogumelo": {"nome": "cogumelo", "altura": 1, "caixa": Vector3(.9, 1.2, .9)},
+	"casulo": {"nome": "casulo", "caixa": Vector3.ONE},
+	"no": {"nome": "fio preso", "altura": 1, "caixa": Vector3(.8, 1.3, .8)},
+	"fio": {"nome": "fio de teia", "caixa": Vector3(.7, 2.4, .7)},
 }
 const GIRA := 1.6            # rad/s da chave
 const PEGA_A := 1.25         # m: a chave se pega passando por ela
@@ -81,6 +87,12 @@ func _visual() -> void:
 			_fogo = Fogo.de_lanterna(masmorra.planta.grande(sala))
 			_fogo.position = _movel.position + Vector3(0, 0, 0.25)
 			_corpo.add_child(_fogo)
+		"braseiro" when masmorra.tema() == "mata":
+			_corpo.mesh = Mata.cogumelo()
+			_corpo.rotation.y = _ao_acaso()
+			_corpo.scale = Vector3.ONE * (0.95 + 0.3 * Mata.acaso(position))
+			_fogo = Fogo.de_cogumelo(masmorra.planta.grande(sala))
+			add_child(_fogo)
 		"braseiro":
 			_corpo.mesh = Ferragem.braseiro()
 			_fogo = Fogo.de_braseiro()
@@ -94,6 +106,10 @@ func _ao_acaso() -> float:
 		var l := Trilhos.ligas(linha, celula)
 		return PI / 2.0 if not l.is_empty() and l[0].x != 0 else 0.0
 	return posmod(celula.x * 13 + celula.z * 7, 8) * PI / 4.0 + 0.3
+
+# Uma flecha bateu aqui. true = ela não finca: some, ou o móvel cuida dela.
+func flechado(_id: StringName) -> bool:
+	return false
 
 func _tem_vida() -> bool:
 	return tipo in ["chave", "mestra", "alavanca", "arca", "altar", "placa"]

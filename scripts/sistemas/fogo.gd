@@ -94,6 +94,15 @@ static func de_lanterna(da_grande: bool) -> Fogo:
 	f._sumir_de_longe()
 	return f
 
+# Cogumelo da mata: luz fria e parada, um pouco acima do chapéu. Sem sombra.
+static func de_cogumelo(da_grande: bool) -> Fogo:
+	var f := Fogo.new()
+	f._acender(Vector3(0, 1.7, 0), 1.7 if not da_grande else 2.3, 10.0 if not da_grande else 13.0)
+	f._luz.light_color = Color("#8ff5dc")
+	f._treme = 0.0
+	f._sumir_de_longe()
+	return f
+
 func alumiar(sim: bool) -> void:
 	_luz.visible = sim
 

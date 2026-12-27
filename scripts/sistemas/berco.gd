@@ -70,7 +70,9 @@ static func construir(ilha: Ilha, p: Dictionary) -> void:
 
 static func _erguer(ilha: Ilha, terra: TerraDeIlha, planta: Planta, lugar: Dictionary) -> void:
 	var feita := Masmorra.obra(planta, lugar, terra)
-	ilha.dungeons.append({"planta": planta, "lugar": lugar, "pecas": feita["pecas"], "abertas": terra.assentar(feita["blocos"])})
+	var abertas := terra.assentar(feita["blocos"])
+	abertas.append_array(feita["limpas"])
+	ilha.dungeons.append({"planta": planta, "lugar": lugar, "pecas": feita["pecas"], "abertas": abertas})
 
 # Perto de que ponto da ilha ela quer sair: "terreiro da mata", "terreiro do campo" (os guardados, planos e com rocha embaixo) ou "pico".
 static func alvo(ilha: Ilha, nasce: Dictionary) -> Vector2:

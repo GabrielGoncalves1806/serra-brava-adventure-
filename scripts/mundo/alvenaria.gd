@@ -13,7 +13,7 @@ const VAO_COMUM := Vector2i(1, 3)
 # A cara de cada tema: de que é a parede e o chão, e quantos em mil blocos da parede são minério (some com o selo: depois do chefe é de quem o venceu).
 const TEMAS := {"": {"parede": Mundo.Bloco.RUINA, "chao": Mundo.Bloco.RUINA},
 	"mina": {"parede": Mundo.Bloco.PEDRA, "chao": Mundo.Bloco.LAMA, "veios": 34, "escoras": true},
-	"mata": {"parede": Mundo.Bloco.TRONCO, "chao": Mundo.Bloco.LAMA, "degrau": Mundo.Bloco.TRONCO}}
+	"mata": {"parede": Mundo.Bloco.TERRA, "chao": Mundo.Bloco.LAMA, "degrau": Mundo.Bloco.TRONCO}}
 const VEIOS := [Mundo.Bloco.CARVAO, Mundo.Bloco.COBRE, Mundo.Bloco.CARVAO, Mundo.Bloco.ESTANHO, Mundo.Bloco.FERRO]
 
 var planta: Planta
