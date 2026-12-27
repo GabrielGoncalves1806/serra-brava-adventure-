@@ -2,7 +2,7 @@ class_name Folhagem
 # A copa da mata: a barriga escura e o topo claro, onde o sol pega, e um terceiro formato, alto e oval, tirado do primeiro.
 
 const TOPO := Color("#5e9a48")
-const BARRIGA := Color("#24523a")
+const BARRIGA := Color("#336c48")
 const DE_ONDE := {"arvore_mata": "arvore_mata", "arvore_mata_2": "arvore_mata_2", "arvore_mata_3": "arvore_mata"}
 const COPA_DE := 2.2   # m: daqui pra cima é copa e galho
 const FINA := 0.74     # a oval

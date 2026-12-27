@@ -25,7 +25,7 @@ func test_tres_formatos_com_topo_claro_e_barriga_escura() -> bool:
 				claro = maxf(claro, cor[i].get_luminance())
 			if n[i].y < -0.6:
 				escuro = minf(escuro, cor[i].get_luminance())
-		certo.append(claro > 0.42 and escuro < 0.32)
+		certo.append(claro > 0.42 and escuro < 0.36)
 	var a := Modelos.malha("arvore_mata").get_aabb().size
 	var b := Modelos.malha("arvore_mata_3").get_aabb().size
 	return certo == [true, true, true] and b.y / b.x > a.y / a.x * 1.4
