@@ -199,3 +199,12 @@ Pode mexer: `scripts/mundo/chao_leve.gdshader`, `scripts/mundo/chao_leve.gdshade
 Fazer: duas tintas de um arquivo só. O pedaço com neve, gelo, brasa, terra vermelha ou serra leva a completa, que pula a conta rara onde ela não muda nada; os outros levam a lisa.
 Pronto quando: os testes passam, a mesma vista sai igual ponto por ponto com a tinta de antes, e a caverna custa pelo menos 12% menos placa.
 Não fazer: mudar cor, desenho ou malha; mexer na pintura do PC.
+
+## J23 A fruta some junto com a moita
+De longe a moita do arbusto deixa de ser desenhada, e a fruta dela não: na Leve eram de 21 a 30 cachos boiando no ar por vista, e uns 33 desenhos por quadro.
+Ler: CONTRATOS §Objetos.
+Teste: `tests/test_fruta_longe.gd`
+Pode mexer: `scripts/mundo/objeto_mundo.gd`
+Fazer: a fruta tem o mesmo alcance da moita, desde que nasce e quando a qualidade muda.
+Pronto quando: os testes passam, e na foto da Leve não sobra fruta sem moita.
+Não fazer: mudar o alcance da moita; mexer na colheita.
