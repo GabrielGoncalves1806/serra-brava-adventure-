@@ -152,3 +152,15 @@ Pode mexer: `scripts/jogador/mao_de_perto.gd`, `scripts/sistemas/fogo.gd`, `scri
 Fazer: a luz do cristal, da flor do brejo, do cogumelo e das salas da ravina entra no grupo `clareia`, e a mão pega a mais perto, fria ou quente.
 Pronto quando: o teste passa, e na foto da gruta sem luz na mão se veem os dedos.
 Não fazer: luz mais forte em volta, nem luz nova.
+
+## O14 A serra de casa não some na frente da ilha de longe
+Visto pelo dono no celular em 27/12/2026: em casa, a serra perto some na neblina e a ilha lá longe aparece por cima. Além da vista curta (68 m na Leve) nada desenhava a ilha de casa: a silhueta dela só existia pra quem estava no mar, de quando a vista era de 185 m.
+Ler: CONTRATOS §Ilhas (`Horizonte`).
+Teste: `tests/test_horizonte.gd`
+Pode mexer: `scripts/mundo/horizonte.gd`, `scripts/mundo/horizonte.gdshader`, `scripts/nucleo/principal.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Onde a vista da qualidade é mais curta que o ar do lugar, a silhueta de casa aparece também pra quem está nela, e a neblina de casa fecha até o mesmo tom de fora (O12).
+- De noite a silhueta começa na luz da noite do que é de verdade, e escurece com a distância: senão a neve de perto acaba num corte preto.
+- Na Alta e na caverna, nada muda.
+Pronto quando: os testes passam, e nas fotos da Leve e da Média a serra tapa a ilha que está atrás dela, de dia e de noite, sem pular quando se anda.
+Não fazer: aumentar a vista, mexer em bloco.
