@@ -52,6 +52,7 @@ func test_chega_aos_poucos_e_fica_igual() -> bool:
 	while ms.lista.any(func(m: Masmorra) -> bool: return m.montando()) and quadros < 3000:
 		ms._process(0.016)
 		quadros += 1
+	ms._process(0.016)  # se a última peça passou do tempo do quadro, é no seguinte que ele se desliga
 	certo.append_array([quadros > 3, quadros < 3000, not ms.is_processing(), ms.lista.all(func(m: Masmorra) -> bool: return m.vivas.is_physics_processing())])
 	var aos_poucos := ms.lista.map(_tem)
 	for m in ms.lista:
