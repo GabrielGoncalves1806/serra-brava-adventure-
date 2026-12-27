@@ -190,7 +190,7 @@ func _pousa_em(longe: float) -> Vector3:
 	return Vector3(p.x, pe.y, p.z)
 
 func _cabe(p: Vector3) -> bool:
-	return not corpo._colide_em(p) and (not cerca.has_volume() or cerca.has_point(p + Vector3.UP * 0.1))
+	return not corpo._colide_em(p) and na_cerca(p + Vector3.UP * 0.1)
 
 func _no_chao() -> void:
 	_alto = Alto.NAO

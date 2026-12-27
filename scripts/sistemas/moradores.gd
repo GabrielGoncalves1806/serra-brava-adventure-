@@ -18,11 +18,10 @@ static func voltaram(vivas: SalasVivas, k: int) -> bool:
 static func _tem_dono(vivas: SalasVivas, k: int) -> bool:
 	if vivas.estado.selada():
 		return false
-	var m := vivas.masmorra.miolo(k)
 	for i: int in vivas._mundo.diferencas:
-		if Formas.de_obra(vivas._mundo.diferencas[i]) and m.has_point(Vector3(Mundo.lugar(i)) + Vector3.ONE * 0.5):
+		if Formas.de_obra(vivas._mundo.diferencas[i]) and vivas.masmorra.na_sala(Vector3(Mundo.lugar(i)) + Vector3.ONE * 0.5, 0.0, k):
 			return true
-	return Jogo.construcao != null and Jogo.construcao.todas().any(func(e: Estrutura) -> bool: return m.has_point(e.position + Vector3.UP * 0.1))
+	return Jogo.construcao != null and Jogo.construcao.todas().any(func(e: Estrutura) -> bool: return vivas.masmorra.na_sala(e.position + Vector3.UP * 0.1, 0.0, k))
 
 static func povoar(vivas: SalasVivas, k: int) -> void:
 	var v := vivas.salas[k]
@@ -37,8 +36,10 @@ static func povoar(vivas: SalasVivas, k: int) -> void:
 			a.bando = Jogo.fauna._bandos
 			a.lider = v.bichos.is_empty()
 			a.casa = vivas.masmorra.meio_da_sala(k)
-			a.quintal = m.size.x / 2.0 - 1.0
+			a.quintal = minf(m.size.x, m.size.z) / 2.0 - 1.0
 			a.cerca = m
+			if vivas.masmorra.planta.livre:
+				a.curral = vivas.masmorra.na_sala.bind(k)
 			a.morreu.connect(func(quem: Animal) -> void: v.bichos.erase(quem))
 			v.bichos.append(a)
 

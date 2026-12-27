@@ -96,6 +96,7 @@ var lider := false
 var casa := Vector3.INF     # onde mora: passeia até `quintal` metros dela. INF = anda por aí
 var quintal := 12.0
 var cerca := AABB()         # não sai daqui de dentro, nem empurrado; sem tamanho = anda solto. Quem mora em dungeon tem a sala, e quem cuida dele é ela
+var curral := Callable()    # (ponto, folga em m) -> bool: na sala que não é quadrada, a `cerca` é só a caixa em volta, e isto diz o que é dela mesmo
 var jeito := ""             # o que faz calmo, e a pose disso: uma de PoseDeBicho, ou nada
 var foge_de := Vector3.ZERO
 var fauna: Fauna
@@ -244,6 +245,7 @@ func _physics_process(dt: float) -> void:
 	if cerca.has_volume():
 		var beira := Vector3(corpo.largura, 0, corpo.largura) / 2.0
 		corpo.position = corpo.position.clamp(cerca.position + beira, cerca.end - beira)
+		_ficar_no_curral()
 	var andou := Vector2(corpo.position.x - _de.x, corpo.position.z - _de.z).length()
 	if not ataque.ativo() and quer.length() > 0.5 and andou < quer.length() * dt * 0.3 and _desvio <= 0:
 		_desvio = 0.7
@@ -458,7 +460,22 @@ func _alcanca(pessoa: Pessoa) -> bool:
 
 # Quem mora numa sala de dungeon não sai dela: do corredor, a pessoa está fora do alcance.
 func _fora_da_cerca(pessoa: Pessoa) -> bool:
-	return cerca.has_volume() and not cerca.grow(1.0).has_point(pessoa.corpo.position)
+	return not na_cerca(pessoa.corpo.position, 1.0)
+
+# Este ponto é da sala dele? Quem anda solto está em casa em qualquer lugar.
+func na_cerca(p: Vector3, folga := 0.0) -> bool:
+	return not cerca.has_volume() or cerca.grow(folga).has_point(p) and (not curral.is_valid() or curral.call(p, folga))
+
+# Ia sair pelo vão: fica no batente, e escorrega de lado se der.
+func _ficar_no_curral() -> void:
+	var pe := Vector3.UP * 0.1
+	if not curral.is_valid() or na_cerca(corpo.position + pe) or not na_cerca(_de + pe):
+		return
+	var foi := corpo.position
+	for p: Vector3 in [Vector3(foi.x, foi.y, _de.z), Vector3(_de.x, foi.y, foi.z), _de]:
+		corpo.position = p
+		if na_cerca(p + pe):
+			return
 
 # Levando flecha de quem está num lugar em que ele não chega, tenta um pouco e vai embora: ninguém fica parado servindo de alvo.
 func _ver_se_chega(preso: bool, dt: float) -> void:

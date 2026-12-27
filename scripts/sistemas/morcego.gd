@@ -149,6 +149,7 @@ func _voar(v: Vector3, dt: float) -> void:
 	if cerca.has_volume():
 		var beira := Vector3(corpo.largura, 0, corpo.largura) / 2.0
 		corpo.position = corpo.position.clamp(cerca.position + beira, cerca.end - beira - Vector3.UP * corpo.altura)
+		_ficar_no_curral()
 
 # Puseram um bloco em cima dele: vai pro vão mais perto, e nunca pra fora da caverna por cima.
 func _sair_da_pedra() -> bool:
@@ -179,7 +180,7 @@ func _vaga(centro: Vector3, longe: float, alto: float, giro: float) -> Vector3:
 		for desvio: float in [0.0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6, 2.3, -2.3, PI]:
 			for desce: float in [0.0, 0.5, 0.9]:
 				var p := centro + Vector3(sin(giro + desvio), 0, cos(giro + desvio)) * longe * perto + Vector3.UP * (alto - desce)
-				if corpo._colide_em(p) or cerca.has_volume() and not cerca.has_point(p):
+				if corpo._colide_em(p) or not na_cerca(p):
 					continue
 				if Golpe.livre(corpo.mundo, centro + Vector3.UP * 1.2, p + Vector3.UP * corpo.altura / 2.0) and _livre_ate(p):
 					return p

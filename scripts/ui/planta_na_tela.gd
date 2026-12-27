@@ -9,11 +9,15 @@ const AQUI := Color("#8f8069")
 const BEIRA := Color("#c9b891")
 const COR := {Planta.Liga.ABERTA: CHAO, Planta.Liga.CHAVE: Color("#e0a93a"), Planta.Liga.MESTRA: Color("#d8452f"), Planta.Liga.ATALHO: Color("#9aa3ab")}
 const GRADE := Color("#e8edf2")
+const OUTRO_ANDAR := 3.0   # m: sala com o chão mais longe que isto do meu aparece apagada, por baixo
 
 var masmorra: Masmorra     # null = lá fora
 var _aqui := Vector2.ZERO
 var _sala := -1
+var _alto := 0.0
 var _antes := []
+var _beiras: Dictionary = {}  # sala de forma livre -> os pedaços do contorno dela, dois pontos cada, em blocos do mundo
+var _de_quem: Masmorra
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -36,8 +40,12 @@ func olhar(m: Masmorra, quem: Jogador) -> void:
 		return
 	_aqui = Vector2(quem.corpo.position.x, quem.corpo.position.z)
 	_sala = m.sala_em(quem.corpo.position + Vector3.UP * 0.5)
+	_alto = quem.corpo.position.y
+	if _de_quem != m:
+		_de_quem = m
+		_beiras.clear()
 	var fechadas := m.vivas.portas.values().filter(func(p: PortaDeMasmorra) -> bool: return p.fechada()).size()
-	var agora := [_aqui.snapped(Vector2.ONE * 0.1), _sala, size, fechadas, m.estado.vistas.size(), m.estado.pegos.size(), m.estado.feitas.size(), m.estado.vitorias, m.vivas.altar != null and m.vivas.altar.pronto()]
+	var agora := [_aqui.snapped(Vector2.ONE * 0.1), _sala, roundi(_alto), size, fechadas, m.estado.vistas.size(), m.estado.pegos.size(), m.estado.feitas.size(), m.estado.vitorias, m.vivas.altar != null and m.vivas.altar.pronto()]
 	if agora != _antes:
 		_antes = agora
 		queue_redraw()
@@ -59,7 +67,9 @@ func _draw() -> void:
 		var vao := p.portas[k]
 		if e.vistas.has(vao.de) or e.vistas.has(vao.ate):
 			draw_rect(_caixa(Lote.no_mundo(Alvenaria.vao(vao), masmorra.canto, masmorra.giro)), CHAO.darkened(0.25))
-	for k: int in e.vistas:
+	if p.livre:
+		_livres(e.vistas.keys())
+	for k: int in e.vistas if not p.livre else {}:
 		var r := _caixa(masmorra.miolo(k))
 		draw_rect(r, AQUI if k == _sala else CHAO)
 		draw_rect(r, BEIRA, false, 2.0)
@@ -72,6 +82,39 @@ func _draw() -> void:
 		var pe := na_tela(Vector3(masmorra.no_mundo(Alvenaria.pe_da_escada(p))) + Vector3(0.5, 0, 0.5))
 		for d: float in [-3.0, 1.0, 5.0]:  # a escada: três riscos
 			draw_line(pe + Vector2(-6, d), pe + Vector2(6, d), BEIRA, 2.0)
+
+# A sala está no meu andar?
+func perto_de_mim(k: int) -> bool:
+	return masmorra.faixas(k).any(func(f: AABB) -> bool: return absf(f.position.y - _alto) <= OUTRO_ANDAR)
+
+# As de forma livre, com o contorno que têm: primeiro as de outro andar, apagadas, e por cima as do meu. Desenha em blocos do mundo, com a escala no pincel: são centenas de pedacinhos.
+func _livres(quais: Array) -> void:
+	var escala := size.x / METROS
+	draw_set_transform(size / 2.0 - _aqui * escala, 0.0, Vector2.ONE * escala)
+	for minhas: bool in [false, true]:
+		for k: int in quais:
+			if perto_de_mim(k) != minhas:
+				continue
+			for f: AABB in masmorra.faixas(k):
+				draw_rect(Rect2(f.position.x, f.position.z, f.size.x, f.size.z), (AQUI if k == _sala else CHAO) if minhas else CHAO.darkened(0.55))
+			draw_multiline(beira(k), BEIRA if minhas else BEIRA.darkened(0.55), 2.0 / escala)
+	draw_set_transform(Vector2.ZERO)
+
+# O contorno: cada lado de célula que dá na pedra.
+func beira(k: int) -> PackedVector2Array:
+	if not _beiras.has(k):
+		var celulas := {}
+		for f: AABB in masmorra.faixas(k):
+			for x in range(int(f.position.x), int(f.end.x)):
+				for z in range(int(f.position.z), int(f.end.z)):
+					celulas[Vector2i(x, z)] = true
+		var pontos := PackedVector2Array()
+		for c: Vector2i in celulas:
+			for lado: Array in [[Vector2i(0, -1), Vector2(0, 0), Vector2(1, 0)], [Vector2i(1, 0), Vector2(1, 0), Vector2(1, 1)], [Vector2i(0, 1), Vector2(0, 1), Vector2(1, 1)], [Vector2i(-1, 0), Vector2(0, 0), Vector2(0, 1)]]:
+				if not celulas.has(c + lado[0]):
+					pontos.append_array([Vector2(c) + lado[1], Vector2(c) + lado[2]])
+		_beiras[k] = pontos
+	return _beiras[k]
 
 func _porta(k: int) -> void:
 	var v: PortaDeMasmorra = masmorra.vivas.portas.get(k)

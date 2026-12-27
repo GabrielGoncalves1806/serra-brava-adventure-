@@ -250,6 +250,11 @@ Pra dungeon com forma própria. A entrada em `data/masmorras.json` leva `planta`
     static func ChaoDaSala.de(nome, giro) -> ChaoDaSala   # linhas, tam, faixas (o ar em caixas), chao(x, z) -> int (FORA = não é da sala). Não toca em nada: serve fora da linha principal
     static func Alvenaria.faixas(planta, sala) -> Array[AABB]   # o ar de verdade; `miolo` é só a caixa em volta, e na sala solta sobra pedra dentro dela
     Masmorra: meio_da_sala(k) -> Vector3   # onde se pisa mais perto do meio
+              na_sala(p, folga, k) -> bool; faixas(k) -> Array   # o contorno, no mundo; `miolo(k)` é só a caixa em volta
+              corte_em(p) -> float   # de que y pra cima some, na visão de cima; na sala de chão muito desigual sobe com a pessoa, de 3 em 3
+    Planta: a_vista(sala) -> Array   # as que se veem dela sem porta no meio (ponte e poço): acordam e se acendem juntas
+            grande(sala) -> bool; acorda() -> Vector3i
+`Animal.curral` (`na_sala` com o número da sala) segura o bicho no contorno; `Animal.na_cerca(p, folga)` é a pergunta certa, e não `cerca.has_point`. `tests/test_planta_livre.gd` segura tudo isto, com o robô.
 Planta.Sala e Planta.Vao têm `onde`, em blocos, também nas da grade.
 
 ## Alvenaria (`mundo/alvenaria.gd`), Lote (`mundo/lote.gd`), Masmorra (`sistemas/masmorra.gd`) e Masmorras (`sistemas/masmorras.gd`, em `Jogo.masmorras`); `tests/test_alvenaria.gd` e `tests/test_lote.gd` seguram

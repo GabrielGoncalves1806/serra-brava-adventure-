@@ -100,8 +100,9 @@ func teto_de_cima() -> float:
 	if j == null or j.camera_rig == null or j.camera_rig.modo != CameraRig.Modo.CIMA:
 		return INF
 	for m in lista:
-		if m.vivas != null and j.corpo.position.y < m.canto.y + PAREDE - 1 and not m.em_volta(j.corpo.position + Vector3.UP * 0.5).is_empty():
-			return m.canto.y + PAREDE
+		var y := m.corte_em(j.corpo.position) if m.vivas != null else INF
+		if y != INF:
+			return y
 	return INF
 
 # A ilha dela já foi levantada?

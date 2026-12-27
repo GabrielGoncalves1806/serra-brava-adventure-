@@ -86,8 +86,9 @@ func olhar() -> void:
 			estado.vistas[sala] = true
 			_pegar_chave(sala, quem)
 		for k: int in masmorra.em_volta(p):
-			acorda[k] = true
-			clareia[k] = true
+			for q: int in [k] + masmorra.planta.a_vista(k):
+				acorda[q] = true
+				clareia[q] = true
 			for porta: int in masmorra.planta.portas_de(k):
 				var la := masmorra.planta.portas[porta].outra(k)
 				acorda[la] = true

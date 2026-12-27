@@ -3,6 +3,8 @@ class_name Masmorra
 # Uma dungeon no mundo: onde ela fica, que pedra ela tem e em que sala está cada ponto.
 # Por dentro tudo é contado como na Alvenaria; `no_mundo` e `daqui` fazem a volta.
 
+const DEGRAU := 3.0         # ver corte_em
+
 var planta: Planta
 var canto: Vector3i         # onde fica o canto da casa (0, 0) da planta, no chão das salas
 var giro := 0               # quartos de volta da planta
@@ -87,9 +89,32 @@ func sala_em(p: Vector3) -> int:
 				chao = f.position.y
 	return melhor
 
-# A pedra em volta também conta? folga = quantos blocos.
-func _na_sala(k: int, p: Vector3, folga: float) -> bool:
+# O ponto está no ar da sala k, ou a menos de `folga` blocos dele?
+func na_sala(p: Vector3, folga: float, k: int) -> bool:
 	return _miolos[k].grow(folga).has_point(p) and (not planta.livre or _faixas[k].any(func(f: AABB) -> bool: return f.grow(folga).has_point(p)))
+
+# O ar da sala em caixas, no mundo. O pé de cada uma é onde se pisa.
+func faixas(k: int) -> Array:
+	return _faixas[k] if planta.livre else [_miolos[k]]
+
+# Na visão de cima, y daqui pra cima se abre pra quem está em p; INF = não é lá dentro. Na sala de chão muito desigual sobe com a pessoa, de DEGRAU em DEGRAU: refazer o desenho custa.
+func corte_em(p: Vector3) -> float:
+	var onde := em_volta(p + Vector3.UP * 0.5)
+	if onde.is_empty():
+		return INF
+	var pe := canto.y + planta.pe.y
+	if not planta.livre or sala_em(p + Vector3.UP * 0.5) < 0 and onde.size() == 1:  # na grade, tudo no mesmo chão; na escada, só no pé dela
+		return pe + Masmorras.PAREDE if p.y < pe + Masmorras.PAREDE - 1 else INF
+	var de := INF
+	var ate := -INF
+	for k: int in onde:
+		for f: AABB in _faixas[k]:
+			if onde.size() == 1 or f.grow(3.0).has_point(p):
+				de = minf(de, f.position.y)
+				ate = maxf(ate, f.position.y)
+	if ate - de > DEGRAU:
+		ate = minf(ate, de + ceilf((p.y - de) / DEGRAU) * DEGRAU)
+	return ate + Masmorras.PAREDE
 
 # Onde se pisa mais perto do meio da sala.
 func meio_da_sala(k: int) -> Vector3:
@@ -124,7 +149,7 @@ func dela(p: Vector3i) -> bool:
 	var meio := Vector3(p) + Vector3.ONE * 0.5
 	if not caixa.has_point(meio):
 		return false
-	if range(_miolos.size()).any(func(k: int) -> bool: return _na_sala(k, meio, Alvenaria.CASCA)):
+	if range(_miolos.size()).any(func(k: int) -> bool: return na_sala(meio, Alvenaria.CASCA, k)):
 		return true
 	# a escada: cada degrau com a casca dele, que passa por cima e por baixo dos vizinhos
 	var c := daqui(p) - Alvenaria.pe_da_escada(planta)
@@ -134,7 +159,7 @@ func dela(p: Vector3i) -> bool:
 
 # Ninguém quebra, põe nem molha aqui? Tudo dela, até o chefe cair; depois, só a sala dele, que é onde se luta de novo.
 func selada(p: Vector3i) -> bool:
-	return estado.selada() or _na_sala(Planta.CHEFE, Vector3(p) + Vector3.ONE * 0.5, Alvenaria.CASCA)
+	return estado.selada() or na_sala(Vector3(p) + Vector3.ONE * 0.5, Alvenaria.CASCA, Planta.CHEFE)
 
 # Onde se fica de pé do lado de fora, olhando pra escada.
 func porta_de_fora() -> Vector3i:

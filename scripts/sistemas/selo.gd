@@ -82,6 +82,8 @@ static func cair(da: Masmorra, de: Vector3) -> void:
 		var c := Vector3i((m.position + Vector3(sorte.randf(), sorte.randf(), sorte.randf()) * m.size).floor())
 		var face: Vector3i = [Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.BACK, Vector3i.UP][sorte.randi() % 5]
 		var eixo := face.abs().max_axis_index()
+		if da.planta.livre and da._mundo.solido(c):  # na sala redonda, o canto da caixa é pedra
+			continue
 		while da._mundo.bloco(c) == Mundo.Bloco.AR and m.grow(1.0).has_point(Vector3(c) + Vector3.ONE * 0.5):  # até a parede daquele lado
 			c -= face
 		if not da._mundo.solido(c) or absf(Vector3(c)[eixo] - m.get_center()[eixo]) > m.size[eixo] / 2.0 + 1.5:

@@ -77,7 +77,7 @@ func _visual() -> void:
 			_movel.position = Modelos.partes("lanterna_mina")["vidro"]["pivo"]
 			_corpo.rotation.y = virado
 			_movel.reparent(_corpo, false)
-			_fogo = Fogo.de_lanterna(masmorra.planta.salas[sala].lado > 1)
+			_fogo = Fogo.de_lanterna(masmorra.planta.grande(sala))
 			_fogo.position = _movel.position + Vector3(0, 0, 0.25)
 			_corpo.add_child(_fogo)
 		"braseiro":

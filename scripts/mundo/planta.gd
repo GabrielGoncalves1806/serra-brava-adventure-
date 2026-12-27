@@ -53,6 +53,7 @@ var _casas: Dictionary = {} # Vector2i -> número da sala
 var _de := 0                # as colunas da grade
 var _ate := 0
 var _sacolas: Dictionary = {}
+var _vistas: Dictionary = {}  # ver a_vista
 
 # vez = outra planta pra mesma semente, se a primeira não couber no lugar. null = a receita não tem jeito.
 static func gerar(qual: String, semente: int, vez := 0) -> Planta:
@@ -204,6 +205,21 @@ func entre(a: int, b: int) -> Vao:
 # As portas de uma sala, pelo número.
 func portas_de(sala: int) -> Array:
 	return range(portas.size()).filter(func(k: int) -> bool: return portas[k].de == sala or portas[k].ate == sala)
+
+# Pede luz que alcança longe?
+func grande(sala: int) -> bool:
+	return ChaoDaSala.de(salas[sala].desenho, salas[sala].giro).area > 200 if livre else salas[sala].lado > 1
+
+# As salas que se veem desta sem porta no meio: a ponte e o poço embaixo dela.
+func a_vista(sala: int) -> Array:
+	if not livre:
+		return []
+	if not _vistas.has(sala):
+		var dela := Alvenaria.faixas(self, sala)
+		_vistas[sala] = range(salas.size()).filter(func(k: int) -> bool:
+			return k != sala and Alvenaria.miolo(self, k).grow(0.1).intersects(Alvenaria.miolo(self, sala)) \
+				and Alvenaria.faixas(self, k).any(func(f: AABB) -> bool: return dela.any(func(g: AABB) -> bool: return g.grow(0.1).intersects(f))))
+	return _vistas[sala]
 
 # Quantas portas no caminho mais curto, com todas abertas menos o atalho; -1 = não chega.
 func passos(a: int, b: int) -> int:
