@@ -134,6 +134,19 @@ func pedacos() -> Array:
 func tem_blocos(c: Vector2i) -> bool:
 	return c.x >= 0 and c.x < TAM.x / CHUNK and c.y >= 0 and c.y < TAM.z / CHUNK or fora.tem(c)
 
+# Nenhuma coluna deste pedaço nasceu com terra?
+func so_mar(c: Vector2i) -> bool:
+	var x0 := c.x * CHUNK
+	var casa := em_casa(x0, c.y * CHUNK)
+	var t: Trecho = null if casa else fora.trecho(x0, c.y * CHUNK)
+	if not casa and t == null:
+		return true
+	for z in range(c.y * CHUNK, (c.y + 1) * CHUNK):
+		var i := x0 + z * TAM.x if casa else t.coluna(x0, z)
+		if (topo if casa else t.topo).slice(i, i + CHUNK).count(0) < CHUNK:
+			return false
+	return true
+
 # Vai no save. Na ilha de casa é o mesmo de quando o mapa era só ela.
 static func indice(p: Vector3i) -> int:
 	if p.x >= 0 and p.x < TAM.x and p.z >= 0 and p.z < TAM.z:

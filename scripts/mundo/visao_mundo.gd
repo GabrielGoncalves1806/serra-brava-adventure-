@@ -40,7 +40,7 @@ func montar(semente: int = 12345, tudo := true) -> void:
 	add_child(mundo)
 	_mar.shader = load("res://scripts/mundo/agua.gdshader")
 	luz.montar(mundo, _mar)
-	_liso.montar(mundo, _mar)
+	_liso.montar(mundo, _mar, _chao)
 	add_child(_liso)
 	_fila.encher(mundo.pedacos())
 	_montar_ate(INF if tudo else PertoPrimeiro.PERTO)
@@ -231,6 +231,7 @@ func _mostrar(c: Vector3i, malha: Malha, funda: Malha, tetos: PackedByteArray) -
 	_chao[c].mesh = malha.fechar(null, tinta)
 	_fundo[c].mesh = funda.fechar(null, tinta)
 	_refazer_agua(c)
+	_liso.coberto(Vector2i(c.x, c.z))
 
 func _no_da_agua(camada: int) -> MeshInstance3D:
 	var no := MeshInstance3D.new()
