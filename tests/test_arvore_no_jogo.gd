@@ -11,6 +11,17 @@ func _deu(certo: Array, o_que := "") -> bool:
 func test_os_dados_dela() -> bool:
 	var d := Dados.masmorra("arvore_oca")
 	var certo := [not d.get("fora_do_jogo", false), d["nasce"]["ilha"] == "grande", not Berco.QUAIS.has("arvore_oca"), Berco.dizer("pro {arvore_oca}, e {mina}") == "pro horizonte, e horizonte"]
+	# as quests, na aba Dungeons, uma pedindo a outra, e cada item e desenho que elas citam existe
+	var ids := Dados.objetivos().map(func(o: Dictionary) -> String: return o["id"])
+	var antes := "entrada"
+	for id: String in ["arvore_oca", "arvore_porta", "arvore_rainha", "arvore_de_novo"]:
+		if not ids.has(id):
+			return _deu([false], "falta a quest %s" % id)
+		var o: Dictionary = Dados.objetivos()[ids.find(id)]
+		certo.append(o["ramo"] == "dungeons" and o["pede"] == [antes])
+		certo.append(o["recompensa"].keys().all(func(i: String) -> bool: return not Dados.item(StringName(i)).is_empty()))
+		certo.append(ResourceLoader.exists("res://assets/icones/%s.png" % o["icone"]))
+		antes = id
 	return _deu(certo)
 
 # A Terra Grande levanta com ela de pé, na mata, com a porta pra fora; e o jogo sabe dizer pra que lado ela fica.

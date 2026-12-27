@@ -524,3 +524,12 @@ Fazer:
 - A raiz que forra uma sala só se desenha pra quem está nela ou numa vizinha.
 Pronto quando: os testes passam, a pior sala de baixo fica perto de 150 mil ou menos, e a foto de cada sala é a mesma de antes.
 Não fazer: simplificar modelo, mexer na forma das salas ou na luta.
+
+## W44 As quests da árvore oca, na aba Dungeons
+Ler: CONTRATOS §Caminhos e Progressao.
+Teste: `tests/test_arvore_no_jogo.gd`
+Pode mexer: `data/objetivos.json`
+Fazer:
+- Achar e descer, abrir a porta grande, vencer a rainha, e vencer de novo pelo altar. A primeira pede `entrada`; cada uma das outras, a anterior.
+Pronto quando: os testes passam, com a aba inteira na tela sem arrastar, no PC e no celular.
+Não fazer: mexer em abas nem nas quests da mina e da geleira.
