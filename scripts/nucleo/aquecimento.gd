@@ -45,7 +45,7 @@ static func jeito(m: Material) -> String:
 	if m is ShaderMaterial:
 		return (m as ShaderMaterial).shader.resource_path if m.shader != null else ""
 	var p := m as BaseMaterial3D
-	return "padrão %s" % [[p.shading_mode, p.transparency, p.no_depth_test, p.cull_mode, p.vertex_color_use_as_albedo, p.vertex_color_is_srgb, p.emission_enabled, p.billboard_mode, p.albedo_texture != null, p.blend_mode]] if p != null else ""
+	return "padrão %s" % [[p.shading_mode, p.transparency, p.no_depth_test, p.cull_mode, p.vertex_color_use_as_albedo, p.vertex_color_is_srgb, p.emission_enabled, p.billboard_mode, p.albedo_texture != null, p.blend_mode, p.depth_draw_mode, p.diffuse_mode, p.specular_mode, p.grow, p.proximity_fade_enabled, p.distance_fade_mode, p.disable_receive_shadows, p.rim_enabled, p.normal_enabled, p.uv1_triplanar]] if p != null else ""
 
 static func _tintas_de(no: GeometryInstance3D) -> Array[Material]:
 	var lista: Array[Material] = []
@@ -87,7 +87,7 @@ static func _colher_de(no: Node) -> void:
 			_guardar(_tintas, no.mesh.surface_get_material(k))
 
 static func _guardar(onde: Array[Material], tinta: Material) -> void:
-	if tinta != null and not onde.has(tinta):
+	if tinta != null and not onde.any(func(ja: Material) -> bool: return jeito(ja) == jeito(tinta)):  # do mesmo jeito, o motor só prepara uma vez
 		onde.append(tinta)
 
 # Preso na câmera: onde quer que ela olhe, estão na frente.

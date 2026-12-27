@@ -66,6 +66,7 @@ func _ready() -> void:
 	visao.montar(Jogo.semente, false)  # perto primeiro; o resto chega jogando
 	add_child(visao)
 	Jogo.mundo = visao.mundo
+	Pintura.usar(Qualidade.agora()["pintura_leve"], visao.material_agua())  # antes de alguém copiar uma tinta: a cópia ficaria com a do PC
 	var agua := Agua.new()  # depois do mundo: o save dela conta com o dele
 	agua.montar(visao.mundo)
 	add_child(agua)
@@ -275,10 +276,12 @@ func _preparar_os_desenhos() -> void:
 	for quais: Array in grupos:
 		some.call(quais, false)
 	get_viewport().disable_3d = false
+	await _quadro()  # só o céu
 	jogador.camera_rig.camera.add_child(preparo)
 	var mostrar := range(preparo.quantas()).map(func(k: int) -> Callable: return preparo.mostrar.bind(k))
 	mostrar.append_array(grupos.map(func(quais: Array) -> Callable: return some.bind(quais, true)))
 	var de_cada_vez := 1
+	var rapidos := 0
 	var feitos := 0
 	while feitos < mostrar.size():
 		var agora := mini(feitos + de_cada_vez, mostrar.size())
@@ -287,7 +290,8 @@ func _preparar_os_desenhos() -> void:
 		feitos = agora
 		var comeco := Time.get_ticks_msec()
 		await _quadro()
-		de_cada_vez = mini(de_cada_vez * 2, JUNTAS) if Time.get_ticks_msec() - comeco < RAPIDO_MS else 1
+		rapidos = rapidos + 1 if Time.get_ticks_msec() - comeco < RAPIDO_MS else 0
+		de_cada_vez = 1 if rapidos < 3 else mini(de_cada_vez * 2, JUNTAS)
 		Carregando.atual.parte("efeitos", lerpf(0.9 * _cabe, 1.0, float(feitos) / mostrar.size()), lerpf(0.9 * _cabe, 1.0, minf(1.0, float(feitos + 1) / mostrar.size())))
 	preparo.queue_free()
 	Carregando.preparou()
