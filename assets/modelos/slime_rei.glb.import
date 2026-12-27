@@ -3,12 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-
+uid="uid://blfcybc6cb0rn"
+path="res://.godot/imported/slime_rei.glb-ba57ed098c97d98cb07430d4138fcc74.scn"
 
 [deps]
 
 source_file="res://assets/modelos/slime_rei.glb"
-
+dest_files=["res://.godot/imported/slime_rei.glb-ba57ed098c97d98cb07430d4138fcc74.scn"]
 
 [params]
 
