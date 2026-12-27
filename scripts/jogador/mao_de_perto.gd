@@ -47,7 +47,7 @@ var _luz := OmniLight3D.new()
 var _na_leve := 0.55 if RenderingServer.get_current_rendering_method() == "gl_compatibility" else 1.0  # na pintura do celular a mesma luz clareia mais
 var _item := MeshInstance3D.new()
 var _olha_em := 0.0
-var _perto_do_fogo := 0.0  # 0 a 1, o fogo que clareia a mão sem ela segurar luz
+var _perto_do_fogo := 0.0  # 0 a 1, a luz (fogo, cristal, cogumelo) que clareia a mão sem ela segurar uma
 var _clareou := 0.0
 var _mao := MaoViva.new(CAMADA)
 var _chapa := MeshInstance3D.new()  # a braçadeira da armadura
@@ -266,11 +266,13 @@ func _do_fogo_de_perto(dt: float) -> void:
 		_olha_em = 0.2
 		_perto_do_fogo = 0.0
 		if Jogo.mundo != null and (Relogio.e_noite() or Jogo.mundo.camada(global_position) == Mundo.SEM_SOL):
-			for f: Fogo in get_tree().get_nodes_in_group("clareia"):
-				_perto_do_fogo = maxf(_perto_do_fogo, f.clareia(global_position))
+			for luz: OmniLight3D in get_tree().get_nodes_in_group("clareia"):
+				var chega := Fogo.clareia(luz, global_position)
+				if chega > _perto_do_fogo:
+					_perto_do_fogo = chega
+					_luz.light_color = LUZ_FRIA if luz.light_color.b > luz.light_color.r else LUZ_QUENTE
 	_clareou = move_toward(_clareou, _perto_do_fogo, dt * 2.0)
 	_luz.visible = _clareou > 0.02
-	_luz.light_color = LUZ_QUENTE
 	_luz.light_energy = 0.32 * _clareou * _na_leve
 
 # A mão se fecha no que segura, e vira com ele.

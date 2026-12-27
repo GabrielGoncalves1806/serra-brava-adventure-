@@ -134,6 +134,7 @@ func _luz(onde: Vector3) -> OmniLight3D:
 	luz.distance_fade_enabled = true
 	luz.distance_fade_begin = 20.0
 	luz.distance_fade_length = 8.0
+	luz.add_to_group("clareia")
 	return luz
 
 # Atravessado no caminho, com os pés no chão dos dois lados.

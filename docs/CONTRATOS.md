@@ -827,7 +827,7 @@ O da mão (`acessorio` = `mao`, `Inventario.na_mao()`) aparece também na 1ª pe
     func saltar(pose: String, vira := Quaternion.IDENTITY) -> void
     func calcar(id: StringName) -> void; func mangas(quais: Array[String]) -> void   # "manga", "casaco", "gola"
     var ante: Node3D   # no antebraço: a braçadeira se pendura aqui
-Item com cabo (`MaoDePerto.JEITO`) é segurado na pose `fechada`; o que não tem cabo vai na `aberta`, apoiado na palma, ou na `beirada`, se é mais largo que ela (`desvio`). No escuro, quem não segura luz é clareado pelo fogo mais perto (`Fogo.clareia`, grupo `clareia`). Item novo não pede nada. Gesto novo é uma linha em `POSES`, e quem escolhe a pose é `MaoDePerto._fechar`.
+Item com cabo (`MaoDePerto.JEITO`) é segurado na pose `fechada`; o que não tem cabo vai na `aberta`, apoiado na palma, ou na `beirada`, se é mais largo que ela (`desvio`). No escuro, quem não segura luz é clareado pela luz mais perto do grupo `clareia` (`Fogo.clareia(luz, p)`): fogo, cristal, flor do brejo, cogumelo. Luz nova que fica parada no mundo entra no grupo. Item novo não pede nada. Gesto novo é uma linha em `POSES`, e quem escolhe a pose é `MaoDePerto._fechar`.
 
 ## Acessorios (`jogador/acessorios.gd`, RefCounted), em `Jogador.acessorios`: o que os vestidos mudam no andar; `tests/test_andar_com_acessorio.gd` segura
     func passo(desejo: Vector3, pode_pular: bool, dt: float) -> void   # um passo a pé: pula, sobe parede, plana e chama `corpo.mover`

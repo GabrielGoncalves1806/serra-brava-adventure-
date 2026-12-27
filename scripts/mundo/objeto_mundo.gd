@@ -150,6 +150,7 @@ func _luzinha(cor: Color, forca: float, alcance: float) -> OmniLight3D:
 	luz.distance_fade_enabled = true
 	luz.distance_fade_begin = 22.0
 	luz.distance_fade_length = 8.0
+	luz.add_to_group("clareia")
 	return luz
 
 # O corpo não atravessa esta célula dela?
