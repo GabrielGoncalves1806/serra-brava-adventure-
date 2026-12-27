@@ -156,3 +156,14 @@ Fazer:
 - O braço sobe devagar e desce de uma vez, e o golpe cai no instante em que a conta bate. A ferramenta de dentro é a que se vê nele. As três engrenagens giram e a lâmpada acende enquanto trabalha.
 - Receita na oficina, com bronze e engrenagem. Quest na Tecnologia: colocar um e deixar que ele derrube uma árvore.
 Não fazer: colocador, funil e filtro, que vêm nas próximas.
+
+## A18 Funil e filtro no jogo
+O dono viu o concept e não pediu mudança: valem como estão, puxados pra família do cavalete (madeira e engrenagem à mostra).
+Ler: CONTRATOS §Construcao, §Fabrica, §Energia, §Braco.
+Teste: `tests/test_funil_no_jogo.gd`, `tests/test_paridade.gd`, `tests/test_som_de_tudo.gd`, `tests/test_icones.gd`, `tests/test_arrumacao.gd`
+Pode mexer: `scripts/sistemas/estrutura.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/energia.gd`, `scripts/sistemas/emendas.gd`, `scripts/sistemas/engenho.gd`, `scripts/sistemas/funil_vivo.gd`, `scripts/sistemas/filtro_vivo.gd`, `scripts/sistemas/carga.gd`, `scripts/sistemas/sons.gd`, `scripts/mundo/obras.gd`, `scripts/mundo/lascas.gd`, `scripts/ui/tela_maquina.gd`, `scripts/ui/painel_dentro.gd`, `scripts/jogador/interacao.gd`, `scripts/nucleo/pedidos.gd`, `data/itens.json`, `data/receitas.json`, `data/objetivos.json`, modelos e ícones dos dois
+Fazer:
+- Funil: a boca olha pra frente do giro, e a bica entrega atrás. O fole respira enquanto junta. A tela mostra o que tem dentro; só se tira.
+- Filtro: vale como esteira pra tudo (energia por contato, emenda, item que passa por cima). A tela tem um lugar: o item que segue em frente. Escolher não gasta o item; clicar de mão vazia limpa. O escolhido aparece no visor, dos dois lados, e a portinhola vira conforme o que passa.
+- Receitas na oficina, com engrenagem. Quests na Tecnologia: o funil, o filtro, e a farm que se sustenta.
+Não fazer: colocador, que espera o dono escolher a forma.
