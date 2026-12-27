@@ -52,3 +52,16 @@ Fazer:
 - Uma dica pra quem passa perto sem ver, uma com a escada na mão, e outra na primeira vez em que se sobe nela.
 Pronto quando: os testes passam, com a aba inteira na tela sem arrastar, no PC e no celular.
 Não fazer: aba nova.
+
+## T5 A parede da ravina ganha vida
+Pedido de olho da coordenadora: "de perto a parede é um cinza só, do alto ao chão".
+Ler: CONTRATOS §Ravina e Ravinas.
+Teste: `tests/test_verde_da_ravina.gd`
+Pode mexer: `scripts/mundo/verde_da_ravina.gd`, `scripts/sistemas/bica_da_ravina.gd`, `scripts/mundo/ravina.gd`, `scripts/sistemas/ravinas.gd`, `scripts/nucleo/principal.gd`, `docs/CONTRATOS.md`, `docs/fotos/ravina.jpg`
+Fazer:
+- A terra de cima escorre pela parede em línguas, umas curtas e outras de até 12 m.
+- Cipó pendurado na borda, raiz saindo da terra, musgo na pedra em manchas, franja de musgo escorrendo da beira das saliências e samambaia. Tudo enfeite, uma malha por pedaço, e some se o apoio some.
+- Uma bica: um fio d'água que sai de um buraco no alto, do lado que não tem trilha, e cai até o fundo, com respingo, poça e barulho.
+- Na falta de lugar pras quatro salas, a busca prefere a ravina que tem o geodo e a parede que sopra, que são os que a quest pede.
+Pronto quando: o teste passa, a trilha continua livre, e na Leve o verde inteiro fica abaixo de 30 mil triângulos.
+Não fazer: água de verdade, planta que se colhe.
