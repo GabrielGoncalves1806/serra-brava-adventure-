@@ -126,7 +126,7 @@ func test_a_sombra_diz_a_verdade() -> bool:
 	sorte.seed = 11
 	var certo := true
 	var postos := 0
-	var itens := [&"bloco_tabua", &"tijolo_pedra", &"tijolo_barro", &"meio_tabua", &"meio_pedra", &"escada_tijolo", &"escada_barro", &"telha"]
+	var itens := [&"bloco_tabua", &"tijolo_pedra", &"tijolo_barro", &"meio_tabua", &"meio_pedra", &"escada_tijolo", &"escada_barro", &"telha", &"terra", &"barro", &"pedra"]
 	for vez in 260:
 		var item: StringName = itens[sorte.randi() % itens.size()]
 		_na_mao(j, item, 5)
@@ -140,9 +140,6 @@ func test_a_sombra_diz_a_verdade() -> bool:
 			break
 		postos += 1 if cabe else 0
 	certo = _certo("pôs o bastante", postos > 60, postos) and certo
-	_na_mao(j, &"terra")
-	j.sombra.mostrar(j)
-	certo = _certo("terra vai sem sombra", not j.sombra.visible) and certo
 	p.free()
 	return certo
 
