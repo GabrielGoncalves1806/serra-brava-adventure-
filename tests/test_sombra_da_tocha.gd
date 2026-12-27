@@ -152,6 +152,10 @@ func test_so_a_mais_perto_e_sem_pulo() -> bool:
 			f._process(1.0 / 60.0)
 		await Engine.get_main_loop().process_frame
 	certo.append(fila.filter(func(f: Fogo) -> bool: return f._luz.shadow_enabled).size() == 1)
+	Fogo.mudar_sombra(Fogo.Sombras.TODAS)
+	Fogo._dona = null
+	Fogo.mudar_sombra(Fogo.Sombras.PERTO)  # pelo menu, com o jogo parado: ela já aparece
+	certo.append(fila.filter(func(f: Fogo) -> bool: return f._luz.shadow_enabled and is_equal_approx(f._luz.shadow_opacity, 0.6)).size() == 1)
 	Fogo.mudar_sombra(Fogo.Sombras.SEM)
 	certo.append(fila.all(func(f: Fogo) -> bool: return not f._luz.shadow_enabled))
 	Fogo.mudar_sombra(Fogo.Sombras.TODAS)
