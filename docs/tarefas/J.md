@@ -138,3 +138,11 @@ Teste: `tests/test_mapa.gd`
 Pode mexer: `scripts/mundo/cobertura.gd`, `scripts/mundo/folhas_do_mapa.gd`
 Fazer: a pedra que nasceu no topo e se veste de neve ou de grama sai no mapa com a cor do que veste. Onde alguém mexeu, segue pedra.
 Pronto quando: os testes passam, e o mapa da ilha não tem pontinho de pedra na divisa da neve.
+
+## J16 Na Leve, a mata das outras ilhas fica sem capim
+Medido em 24 vistas: no campo da Terra Grande o capim cabe com folga, mas na mata de lá ele passa do que a mata de casa já desenha.
+Ler: CONTRATOS §O que se monta em volta de quem joga.
+Teste: `tests/test_capim_nas_ilhas.gd`
+Pode mexer: `scripts/mundo/relva.gd`, `docs/CONTRATOS.md`
+Fazer: com o mato ralo da Leve, pedaço de mata fora de casa não mostra a relva; nas outras qualidades, mostra. Em casa nada muda.
+Pronto quando: os testes passam, e a mata da Terra Grande na Leve conta o mesmo de antes do capim.
