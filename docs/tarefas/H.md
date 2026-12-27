@@ -179,3 +179,14 @@ Fazer:
 - `Redutos`: onde mora cada mini chefe, na ilha de casa, longe de obra, caverna, ruína, dungeon e do ogro; vencido, volta dias depois. Nenhum bloco muda.
 Pronto quando: os testes passam, e na partida antiga ele tem um lugar.
 Não fazer: mexer no Covil ou no ogro.
+
+## H16 A raposa e a cabra-montesa
+Dois bichos de quatro patas, da mesma família do lobo e do cervo: a raposa na mata e no campo, a cabra na serra.
+Ler: CONTRATOS §Quadrupede, §Visitas, §Atencao, §Ataque, §Régua do dano.
+Teste: `tests/test_raposa.gd`, `tests/test_cabra.gd`, `tests/test_visitas.gd`, `tests/test_aviso.gd`, `tests/test_dano.gd`, `tests/test_raros.gd`, `tests/test_caderno.gd`
+Pode mexer: `assets/icones/ui_raposa.png`, `assets/icones/ui_raposa.png.import`, `assets/icones/ui_cabra.png`, `assets/icones/ui_cabra.png.import`, `assets/modelos/raposa.glb`, `assets/modelos/raposa.glb.import`, `assets/modelos/cabra.glb`, `assets/modelos/cabra.glb.import`, `assets/sons/raposa_1.wav`, `assets/sons/raposa_1.wav.import`, `assets/sons/raposa_2.wav`, `assets/sons/raposa_2.wav.import`, `assets/sons/berra_1.wav`, `assets/sons/berra_1.wav.import`, `assets/sons/berra_2.wav`, `assets/sons/berra_2.wav.import`, `assets/sons/cabra_1.wav`, `assets/sons/cabra_1.wav.import`, `assets/sons/cabra_2.wav`, `assets/sons/cabra_2.wav.import`, `assets/sons/cabra_raspa_1.wav`, `assets/sons/cabra_raspa_1.wav.import`, `data/constantes.json`, `docs/CONTRATOS.md`, `referencia/modelos/raposa.py`, `referencia/modelos/cabra.py`, `referencia/sons/gerar.py`, `scripts/mundo/ilhas.gd`, `scripts/mundo/lascas.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/cabra.gd`, `scripts/sistemas/corpo_de_cabra.gd`, `scripts/sistemas/corpo_de_raposa.gd`, `scripts/sistemas/fauna.gd`, `scripts/sistemas/raposa.gd`, `scripts/sistemas/sons.gd`, `scripts/sistemas/visitas.gd`, `tools/icones_da_arvore.gd`
+Fazer:
+- Raposa: arisca. Vem buscar carne largada no chão, uma só, e nunca a da mochila; larga na hora se alguém chega nela ou acerta ela. Em paz, come, caça rato no capim, e não volta tão cedo.
+- Cabra: pasta em paz; quem encosta leva uma marrada que dói pouco e joga longe. O escudo segura a dor e metade do tranco.
+Pronto quando: os testes passam, e as poses de cada uma foram olhadas de perto, de lado e de trás.
+Não fazer: raposa que rouba da mochila, ou cabra que caça de longe.
