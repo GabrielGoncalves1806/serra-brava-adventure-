@@ -14,6 +14,7 @@ const VEM_DE := 4.5         # m de onde a sombra sai
 const ALTO := 0.1           # em cima da onda, que sobe até 8 cm
 const FIO := Color("#f3ecd8")
 const GOTA := Color("#d8f1fb")
+const BOCA := {&"peixe_lanterna": Vector3(0.64, 0.30, 0)}  # nele o que vai mais à frente é a luz: ver boca()
 
 var boia := MeshInstance3D.new()
 var peixe := MeshInstance3D.new()    # o que vem voando
@@ -32,6 +33,7 @@ var _tensa := 0.0           # 1 = linha esticada
 var _rumo := 0.0            # de que lado a sombra vem
 var _relogio := 0.0
 var _vezes := 1.0
+var _boca := Vector3.ZERO   # do que vem voando, no espaço do modelo
 var _de := Vector3.ZERO     # de onde a boia, ou o peixe, saiu voando
 static var _sombra_pronta: ArrayMesh
 static var _anel_pronto: ArrayMesh
@@ -186,6 +188,7 @@ func _mudou(p: Pesca, ponta: Vector3) -> void:
 			_de = p.ponto
 			if p.presa != &"":
 				peixe.mesh = Modelos.item(p.presa)
+				_boca = boca(p.presa)
 				_espirrar(p.ponto, 1.45)
 				_abrir_anel(p.ponto)
 	_fase = p.fase
@@ -211,9 +214,21 @@ func _por_a_boia(p: Pesca, ponta: Vector3) -> void:
 			boia.rotation = Vector3(0.16 * sin(_relogio * 1.7) + 0.5 * sin(_cutuca * PI), 0, 0.13 * sin(_relogio * 2.3) - 0.35 * sin(_cutuca * PI))
 	boia.scale = Vector3.ONE * _vezes * (minf(1.0, p.ha / Pesca.VOA_S + 0.35) if p.fase == Pesca.Fase.VOA else 1.0)  # depois do giro, que senão se desfaz
 
+# Onde a linha prende no que vem nela, no espaço do modelo: no focinho do peixe, que olha pro +x, ou no alto do lixo. A origem deles fica embaixo da barriga.
+static func boca(id: StringName) -> Vector3:
+	if BOCA.has(id):
+		return BOCA[id]
+	var malha := Modelos.item(id)
+	var caixa := malha.get_aabb()
+	var pra := Vector3.RIGHT if Peixes.PEIXES.has(id) else Vector3.UP
+	var pontas := Array(malha.get_faces()).filter(func(v: Vector3) -> bool: return pra == Vector3.UP or absf(v.z) < caixa.size.z * 0.12)  # o bigode do bagre abre pros lados
+	var longe: float = pontas.map(func(v: Vector3) -> float: return v.dot(pra)).max()
+	pontas = pontas.filter(func(v: Vector3) -> bool: return v.dot(pra) > longe - caixa.size.dot(pra) * 0.03)
+	return pontas.reduce(func(soma: Vector3, v: Vector3) -> Vector3: return soma + v, Vector3.ZERO) / pontas.size()
+
 # Onde a linha prende: na haste da boia ou na boca do peixe.
 func _gancho(p: Pesca) -> Vector3:
-	return peixe.position if p.fase == Pesca.Fase.VOLTA and p.presa != &"" else boia.position + boia.basis * Vector3(0, 0.25, 0)
+	return peixe.transform * _boca if p.fase == Pesca.Fase.VOLTA and p.presa != &"" else boia.position + boia.basis * Vector3(0, 0.25, 0)
 
 # Chega dando voltinha, para perto da boia e avança nela a cada beliscada.
 func _por_a_sombra(p: Pesca) -> void:
