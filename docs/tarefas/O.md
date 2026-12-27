@@ -178,3 +178,14 @@ Fazer:
 - A árvore oca de longe não faz sombra.
 Pronto quando: os testes passam, e na foto do cômodo com a lente colada não sobra vulto.
 Não fazer: a força e a maciez da sombra: o dono escolhe por foto.
+
+## O16 Quais tochas fazem sombra
+O dono escolheu por foto em 27/12/2026: "Acho que mais clara e só mais de perto estão boas, coloca nas opções". As duas entram, e a de antes, forte, sai. A tela é da faixa das opções; aqui é só a luz.
+Ler: CONTRATOS §Qualidade.
+Teste: `tests/test_sombra_da_tocha.gd`
+Pode mexer: `scripts/sistemas/fogo.gd`, `scripts/nucleo/qualidade.gd`, `scripts/nucleo/principal.gd`, `docs/CONTRATOS.md`
+Fazer:
+- `Fogo.mudar_sombra(modo)`, na hora, pra tocha e lampião presos: `SEM`; `PERTO`, só a mais perto de quem joga, a 60%; `TODAS`, mais claras (45%) e mais borradas. Leve = SEM, Média = PERTO, Alta = TODAS.
+- Em `PERTO`, andando de uma pra outra, a sombra de uma some enquanto a da outra aparece, e a dona só troca com 1,5 m de folga. Conta do corpo de quem joga: girar a câmera não troca.
+Pronto quando: os testes passam, e no filme andando entre duas tochas a sombra não pula.
+Não fazer: a tela de opções, a sombra do sol.
