@@ -103,7 +103,7 @@ func canto_livre(k: int) -> Vector3i:
 	for x in range(int(m.position.x), int(m.end.x)):
 		for z in range(int(m.position.z), int(m.end.z)):
 			var c := Vector3i(x, int(m.position.y), z)
-			if not t.mundo.barra(c) and linha.keys().all(func(l: Vector3i) -> bool: return (l - c).length_squared() > 4):
+			if d.na_sala(Vector3(c) + Vector3.ONE * 0.5, 0.0, k) and not t.mundo.barra(c) and linha.keys().all(func(l: Vector3i) -> bool: return (l - c).length_squared() > 4):
 				return c
 	return t.dentro(k)
 

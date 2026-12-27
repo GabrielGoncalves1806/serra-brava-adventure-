@@ -79,6 +79,8 @@ func dentro(sala: int) -> Vector3i:
 	var m := d.miolo(sala)
 	var meio := Vector3i(m.get_center())
 	meio.y = int(m.position.y)
+	if d.planta.livre:
+		meio = Vector3i(d.meio_da_sala(sala))
 	for longe in 6:
 		for x in range(-longe, longe + 1):
 			for z in range(-longe, longe + 1):

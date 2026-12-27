@@ -30,6 +30,34 @@ func test_a_mina_sai_igual_bloco_por_bloco() -> bool:
 		for k in SEMENTES.size():
 			certo.append(_soma(Alvenaria.new(Planta.gerar(id, SEMENTES[k]), 20)) == ERA[id][k])
 		certo.append(hash(JSON.stringify(Planta.gerar(id, 42).salvar())) == ERA_O_SAVE[id])
+	# desenho solto do mesmo tamanho que os da grade não entra no sorteio dela
+	var salas: Array = Dados.salas_arr
+	var linhas := []
+	for z in 11:
+		linhas.append("...i..C....")
+	Dados.salas_arr = salas + [{"nome": "x solta", "tipo": "luta", "solta": true, "desenho": linhas}, {"nome": "x solta da mina", "tipo": "luta", "solta": true, "tema": "mina", "desenho": linhas}]
+	for id: String in ERA:
+		certo.append(_soma(Alvenaria.new(Planta.gerar(id, 42), 20)) == ERA[id][2])
+	Dados.salas_arr = salas
+	return _deu(certo)
+
+# Palco e degrau embaixo de teto reto: o teto fica numa altura só. Na rampa ele acompanha.
+func test_o_teto_reto_e_o_da_rampa() -> bool:
+	var salas: Array = Dados.salas_arr
+	var palco := {"nome": "x palco", "tipo": "passagem", "solta": true, "alto": 14, "desenho": ["...", "...", ".. "], "chao": ["00a", "013", "010"]}
+	var rampa := palco.duplicate()
+	rampa.merge({"nome": "x palco torto", "rampa": true, "alto": 4}, true)
+	Dados.salas_arr = salas + [palco, rampa]
+	ChaoDaSala.esquecer()
+	var reto := ChaoDaSala.de("x palco")
+	var torto := ChaoDaSala.de("x palco torto")
+	var certo := [reto.tam == Vector3i(3, 14, 3), reto.chao(2, 0) == 10, reto.chao(2, 1) == 3, reto.chao(2, 2) == ChaoDaSala.FORA, torto.tam == Vector3i(3, 14, 3)]
+	for f in reto.faixas:
+		certo.append(f.end.y == 14.0)
+	for f in torto.faixas:
+		certo.append(f.size.y == 4.0)
+	Dados.salas_arr = salas
+	ChaoDaSala.esquecer()
 	return _deu(certo)
 
 func _desenhadas() -> Array:
@@ -188,6 +216,14 @@ func test_a_ponte_por_cima_do_poco() -> bool:
 	d.montar(t.mundo, p, {"canto": Vector3i(100, Dungeon.PE, 100), "giro": 0, "desce": 20})
 	certo.append_array([d.sala_em(Vector3(141.5, Dungeon.PE + 0.5, 103.5)) == n, d.sala_em(Vector3(141.5, Dungeon.PE - 5.5, 103.5)) == n + 1, d.sala_em(Vector3(138.5, Dungeon.PE + 0.5, 103.5)) == n + 1])
 	certo.append(Confere.problema(p, ["%d %d" % [n, n + 1]]) == "" and Confere.problema(p) != "")
+	d.free()
+	# com o poço escrito antes da ponte dá na mesma
+	var q := Planta.gerar("toca", 5)
+	PlantaDesenhada.por_sala(q, {"tipo": "luta", "onde": [37, -6, 1], "desenho": "x poço"})
+	PlantaDesenhada.por_sala(q, {"tipo": "passagem", "onde": [40, 0, 0], "desenho": "x ponte"})
+	d = Masmorra.new()
+	d.montar(t.mundo, q, {"canto": Vector3i(100, Dungeon.PE, 100), "giro": 0, "desce": 20})
+	certo.append_array([d.sala_em(Vector3(141.5, Dungeon.PE + 0.5, 103.5)) == n + 1, d.sala_em(Vector3(141.5, Dungeon.PE - 5.5, 103.5)) == n])
 	d.free()
 	t.mundo.free()
 	Dados.salas_arr = salas

@@ -371,3 +371,17 @@ Fazer:
 - A mina e a ruína de prova saem iguais ao que eram, bloco por bloco, e o save delas também.
 Pronto quando: os testes passam, com a toca de prova inteira alcançável a pé nos quatro lados e espelhada, sem buraco na casca.
 Não fazer: minimapa, visão de cima e bicho preso no contorno (é a W32); pôr dungeon na Terra Grande (é a W33).
+
+## W32 Quem lia a grade lê também a sala de forma livre
+Ler: CONTRATOS §PlantaDesenhada, §SalasVivas, §PlantaNaTela, §Animal e Fauna.
+Teste: `tests/test_planta_livre.gd`, `tests/test_planta_desenhada.gd`, `tests/dungeon_de_teste.gd`, `tests/robo_de_dungeon.gd`
+Pode mexer: `docs/CONTRATOS.md`, `scripts/mundo/planta.gd`, `scripts/sistemas/masmorra.gd`, `scripts/sistemas/masmorras.gd`, `scripts/sistemas/moradores.gd`, `scripts/sistemas/salas_vivas.gd`, `scripts/sistemas/selo.gd`, `scripts/sistemas/movel_de_masmorra.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/aranha.gd`, `scripts/sistemas/morcego.gd`, `scripts/ui/planta_na_tela.gd`
+Fazer:
+- O bicho fica no contorno da sala dele, e não na caixa em volta: nem empurrado, nem voando ele passa pra vizinha.
+- O minimapa desenha cada sala com a forma que ela tem. A de outro andar aparece apagada, por baixo.
+- Na visão de cima se abre o andar em que a pessoa está. Na rampa o corte sobe com ela, aos poucos.
+- Sala que se vê da outra sem porta no meio, como a ponte e o poço: a luz se acende e quem mora lá acorda junto.
+- Desmaiou, acorda no lugar marcado na entrada.
+- Na grade, tudo como era.
+Pronto quando: os testes passam, com o robô jogando a toca inteira pros quatro lados e com um save no meio.
+Não fazer: sala nova pro jogo; pôr dungeon na Terra Grande (é a W33).
