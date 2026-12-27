@@ -118,3 +118,42 @@ func test_sair_no_meio_nao_estraga_nada() -> bool:
 		certo = certo and not Engine.get_main_loop().paused and not _raiz().disable_3d and not FileAccess.file_exists(Salvar.caminho) and Carregando.atual == null
 	_limpar()
 	return certo
+
+# Partida boa no disco, e o app vai pro fundo e fecha com ela carregando pela metade, em várias alturas: o arquivo sai byte a byte igual. `ligado`: mesmo se o salvamento automático estivesse ligado por engano.
+func test_interromper_nao_toca_na_partida_gravada() -> bool:
+	Berco.ligado = true
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Salvar.caminho))
+	var p := _nova()
+	Jogo.inventario.adicionar(&"pedra", 7)
+	Jogo.tempo = 321.0
+	Salvar.salvar()
+	p.free()
+	var boa := FileAccess.get_file_as_bytes(Salvar.caminho)
+	var certo := [boa.size() > 1000]
+	var alturas := {}
+	for ligado: bool in [false, true]:
+		for quando: Array in [["terreno", 0.0], ["mata", 0.3], ["partida", 0.5], ["partida", 0.57], ["lugares", 0.6], ["chao", 0.85]]:
+			var tela := Carregando.abrir(_raiz())
+			p = _nova()
+			var ate := Time.get_ticks_msec() + 60000
+			while Carregando.atual != null and tela._de < quando[1] and Time.get_ticks_msec() < ate:
+				await _quadros(1)
+			certo.append(Carregando.atual == tela)  # ainda carregando
+			alturas[tela._parte] = true
+			Salvar.automatico = ligado
+			for aviso: int in [Node.NOTIFICATION_APPLICATION_PAUSED, Node.NOTIFICATION_WM_CLOSE_REQUEST]:
+				Salvar._notification(aviso)
+			certo.append(FileAccess.get_file_as_bytes(Salvar.caminho) == boa)
+			p.free()
+			tela.free()
+			await _quadros(1)
+			certo.append(FileAccess.get_file_as_bytes(Salvar.caminho) == boa and not Salvar.automatico)
+	certo.append(alturas.size() >= 3)
+	p = await _em_passos()  # e ela ainda abre, inteira
+	certo.append(Jogo.inventario.contar(&"pedra") == 7 and Jogo.tempo >= 321.0)
+	certo.append(Salvar.salvar() == OK)  # com a tela fora, volta a gravar
+	p.free()
+	_limpar()
+	if certo.has(false):
+		print("    ", alturas.keys(), certo)
+	return not certo.has(false)
