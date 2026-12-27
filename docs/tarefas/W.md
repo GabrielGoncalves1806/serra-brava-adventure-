@@ -385,3 +385,17 @@ Fazer:
 - Na grade, tudo como era.
 Pronto quando: os testes passam, com o robô jogando a toca inteira pros quatro lados e com um save no meio.
 Não fazer: sala nova pro jogo; pôr dungeon na Terra Grande (é a W33).
+
+## W33 Dungeon que nasce em outra ilha, sem travar a tela
+Hoje só nasce dungeon na ilha de casa, ao abrir, atrás da tela de carregar. Na Terra Grande a conta leva de 2 a 8 segundos no Mac, e no celular passaria do tempo da viagem de barco.
+Ler: CONTRATOS §Alvenaria, Lote e Masmorras, §Ilhas, §PlantaDesenhada.
+Teste: `tests/test_nasce_na_ilha.gd`, `tests/rodar_testes.gd`
+Pode mexer: `docs/CONTRATOS.md`, `scripts/mundo/terra_de_ilha.gd`, `scripts/mundo/lote.gd`, `scripts/mundo/ilha.gd`, `scripts/mundo/mundo.gd`, `scripts/mundo/arquipelago.gd`, `scripts/sistemas/berco.gd`, `scripts/sistemas/masmorra.gd`, `scripts/sistemas/masmorras.gd`, `scripts/nucleo/principal.gd`
+Fazer:
+- A dungeon diz em `data/masmorras.json` em que ilha nasce, perto de quê, em que bioma e com que escada.
+- Quem levanta a ilha, fora da linha principal, acha o lugar e já põe a pedra: a ilha chega com a dungeon de pé.
+- O lugar se procura antes, uns segundos depois de abrir a partida, em segundo plano, e vai pro save. Quem sair de barco no meio da conta fica com a ilha que ela estava fazendo.
+- Na partida antiga também. Se alguém já tem coisa na ilha, ela nasce ao abrir e não encosta em nada dele.
+- Duas na mesma ilha não se encostam. A que não cabe é tentada em duas partidas abertas e desiste.
+Pronto quando: os testes passam, e a mina continua nascendo onde nascia.
+Não fazer: pôr no jogo uma dungeon de verdade; as de prova não nascem.
