@@ -1853,3 +1853,15 @@ Fazer:
 - As quests das outras três valem pra quem já fez esta.
 Pronto quando: os testes passam em toda pose, e nas fotos, de todo lado e na 1ª pessoa, nada atravessa.
 Não fazer: de onde a escama vem (L140), a quest dela (L141).
+
+## L139 A presa que esquenta
+Ler: CONTRATOS §Golpe, §Régua do dano, §Lampiao, §Ficha.
+Teste: `tests/test_brasa.gd`
+Pode mexer: `scripts/jogador/brasa.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/acoes.gd`, `scripts/jogador/lampiao.gd`, `scripts/jogador/mao_de_perto.gd`, `scripts/jogador/rastro.gd`, `scripts/itens/ficha.gd`, `scripts/jogador/brasa.gd.uid`, `scripts/sistemas/fogo.gd`, `data/itens.json`, `assets/modelos/presa_em_brasa.glb`, `assets/modelos/presa_em_brasa.glb.import`, `referencia/modelos/presa_em_brasa.json`, `assets/icones/presa_em_brasa.png`, `assets/icones/presa_em_brasa.png.import`, `assets/modelos/presa_quente.glb`, `assets/modelos/presa_quente.glb.import`, `referencia/modelos/presa_quente.json`, `tests/test_brasa.gd.uid`, `docs/CONTRATOS.md`
+Fazer:
+- A arma única da geleira: uma presa do dragão, de empunhar como espada. Cada golpe que pega em bicho esquenta; no quarto seguido ela fica em brasa, bate uma vez e meia e clareia em volta. Parou de acertar por dois segundos e meio, começa a esfriar.
+- Fria, é um pouco mais fraca que a espada de ferro. Vale pra quem não para de bater.
+- Em brasa muda de cor na mão, na 1ª pessoa e na 3ª, risca o ar de laranja e solta faísca. Água e trocar de arma apagam. Casca fechada de chefe não esquenta.
+- A ficha diz o dano das duas.
+Pronto quando: os testes passam, e nas fotos se vê de longe se ela está em brasa.
+Não fazer: de onde ela vem (L140), dano com o tempo, magia.
