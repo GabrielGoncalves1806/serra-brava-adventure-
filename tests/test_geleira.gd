@@ -1,5 +1,5 @@
 extends RefCounted
-# A geleira do dragão (tarefa L129): a planta com a forma do mapa aprovado, as chaves na ordem, e a ponte por cima do poço, de onde se vê a chave mestra e não se cai.
+# A geleira do dragão (tarefas L129 e L130): a planta com a forma do mapa aprovado, as chaves na ordem, e a ponte por cima do poço, de onde se vê a chave mestra e não se cai.
 
 const Dungeon := preload("res://tests/dungeon_de_teste.gd")
 const QUAL := "gelada"
@@ -122,3 +122,45 @@ func test_da_ponte_se_ve_a_mestra() -> bool:
 		veem += int(limpo)
 	t.limpar()
 	return _deu([veem >= 3], "de %d lugares da ponte, %d veem" % [ponte, veem])
+
+# Gelo por fora, brasa por dentro (L130): quanto mais fundo, mais quente. E no meio do ninho o chão é limpo, senão a brasa se confunde com a marca do golpe.
+func test_gelo_em_cima_e_brasa_embaixo() -> bool:
+	var certo := []
+	for vez in 2:
+		var p := Planta.gerar(QUAL, 5, vez)
+		var a := Alvenaria.new(p, 20)
+		var nomes := _nomes()
+		for k in p.salas.size():
+			var forma := ChaoDaSala.de(p.salas[k].desenho, p.salas[k].giro)
+			var conta := {}
+			var no_meio := 0
+			for x in forma.tam.x:
+				for z in forma.tam.z:
+					if forma.chao(x, z) == ChaoDaSala.FORA or forma.linhas[z][x] == "^":
+						continue
+					var id: int = a.blocos[p.salas[k].onde + Vector3i(x, forma.chao(x, z) - 1, z)]
+					conta[id] = conta.get(id, 0) + 1
+					if id == Mundo.Bloco.BRASA and Vector2(x - forma.tam.x / 2, z - forma.tam.z / 2).length() < 9.0:
+						no_meio += 1
+			var brasa: float = conta.get(Mundo.Bloco.BRASA, 0) / float(forma.area)
+			var bom := false
+			if nomes[k] in ["ninho", "descida", "poço", "antessala", "pata da descida"]:
+				bom = conta.keys().all(func(id: int) -> bool: return id in [Mundo.Bloco.BRASA, Mundo.Bloco.QUEIMADA]) and brasa < 0.6
+				if nomes[k] == "ninho":
+					bom = bom and no_meio == 0 and brasa > 0.02
+				elif nomes[k] in ["descida", "poço"]:
+					bom = bom and brasa > 0.08
+			else:   # a ponte é de gelo; o resto do chão, neve
+				bom = conta.keys().all(func(id: int) -> bool: return id in [Mundo.Bloco.NEVE, Mundo.Bloco.GELO]) and (conta.has(Mundo.Bloco.GELO) == (nomes[k] == "corredor"))
+			if not bom:
+				push_error("%s: %s" % [nomes[k], conta])
+			certo.append(bom)
+	return not certo.has(false)
+
+# Quebrados depois do chefe: o gelo não deixa nada, a rocha deixa pedra. E nenhum dos três é obra de alguém.
+func test_o_que_sai_dos_blocos_novos() -> bool:
+	var certo := []
+	for id: int in [Mundo.Bloco.GELO, Mundo.Bloco.BRASA, Mundo.Bloco.QUEIMADA, Formas.PARAPEITO]:
+		var sai := Acoes.quebra(id)
+		certo.append_array([sai.size() == 3, (sai[1] == &"") == (id in [Mundo.Bloco.GELO, Formas.PARAPEITO]), Formas.de_obra(id) == (id == Formas.PARAPEITO)])
+	return _deu(certo)

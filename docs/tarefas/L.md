@@ -1746,3 +1746,16 @@ Fazer:
 - A grade é uma letra do desenho (`^`), e serve pra qualquer dungeon. Depois do chefe ela se quebra e não deixa nada.
 Pronto quando: os testes passam, com um robô que se joga da ponte pros dezesseis lados.
 Não fazer: os blocos de gelo e de brasa, enigma, prêmio, entrada, onde ela nasce.
+
+## L130 Gelo por fora, brasa por dentro: os blocos da geleira
+Ler: CONTRATOS §Mundo, §Malha, §Alvenaria, §PlantaDesenhada.
+Teste: `tests/test_geleira.gd`, `tests/test_c1_blocos.gd`
+Pode mexer: `referencia/chao_leve.py`, `referencia/chao/lascas.png`, `referencia/chao/placas.png`, `referencia/chao/suave.png`, `referencia/chao/antigo.png`, `assets/chao_leve.png`, `assets/chao_leve.png.import`, `data/salas.json`, `scripts/jogador/acoes.gd`, `scripts/mundo/alvenaria.gd`, `scripts/mundo/chao.gdshader`, `scripts/mundo/chao_leve.gdshader`, `scripts/mundo/chao_da_sala.gd`, `scripts/mundo/folhas_do_mapa.gd`, `scripts/mundo/formas.gd`, `scripts/mundo/lascas.gd`, `scripts/mundo/malha_chunk.gd`, `scripts/mundo/mundo.gd`, `scripts/mundo/parapeito.gd`, `scripts/sistemas/sons.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Três blocos: o gelo, em placas grandes com reflexo e trinca; a rocha queimada; e a brasa, que é a mesma rocha com fogo no fundo da rachadura, e brilha no escuro sem gastar luz nenhuma. Uma emenda na outra sem costura.
+- Na geleira, as salas de cima são de gelo e neve; as de baixo (descida, poço, antessala, ninho e a pata delas) são de rocha queimada, com a brasa em manchas no chão e aqui e ali na parede. A ponte é de gelo, por cima do poço de brasa.
+- No meio do ninho não há brasa: ela se confundiria com a marca do golpe.
+- Depois do chefe tudo isso se quebra: o gelo derrete na mão, a rocha vira pedra.
+- O desenho dos outros blocos fica igual, ponto por ponto.
+Pronto quando: os testes passam, e sai igual no PC e no modo do celular.
+Não fazer: enigma, frio, dano de pisar na brasa.

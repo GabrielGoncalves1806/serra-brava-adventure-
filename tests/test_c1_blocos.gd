@@ -4,6 +4,7 @@ const CONTRATO := {
 	"AR": 0, "GRAMA": 1, "TERRA": 2, "PEDRA": 3, "AGUA": 4,
 	"COBRE": 5, "ESTANHO": 6, "FERRO": 7, "RUINA": 8, "NEVE": 9, "LAMA": 10,
 	"TABUA": 11, "TIJOLO": 12, "CARVAO": 13, "TRONCO": 14, "BARRO": 15, "LISA": 16,
+	"GELO": 18, "BRASA": 19, "QUEIMADA": 20,
 }
 
 func test_enum_igual_ao_contrato() -> bool:
