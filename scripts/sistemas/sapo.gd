@@ -27,7 +27,6 @@ var _comprida := 0.0         # m de língua pra fora
 var _sobe_lingua := 0.0      # m que ela sobe por metro
 var _coaxa_em := 4.0
 var _coaxando := 0.0
-var _corpo_do_sapo := PoseDeSapo.new()
 var _chao: MarcaNoChao
 var _lingua: MeshInstance3D
 var _bola: MeshInstance3D
@@ -35,9 +34,7 @@ var _bola: MeshInstance3D
 static var _malhas: Array[Mesh] = []
 
 func _montar_modelo() -> void:
-	for nome: String in ["corpo", "papo", "queixo", "cabeca", "perna_1", "perna_2", "perna_3", "perna_4"]:
-		_por_parte(nome, _modelo)
-	_corpo_do_sapo.montar(_partes)
+	super()
 	_chao = MarcaNoChao.new()
 	add_child(_chao)
 	_montar_lingua()
@@ -270,9 +267,8 @@ func _process(dt: float) -> void:
 	_bola.visible = fora
 	if not fora:
 		return
-	var boca := position + Basis(Vector3.UP, _modelo.rotation.y) * BOCA + Vector3.UP * 0.1
-	var plano := maxf(0.05, _comprida - BOCA.z)
-	_ponta = boca + ataque.rumo * plano + Vector3.UP * _sobe_lingua * _comprida
+	var boca := (_vivo as CorpoDeSapo).boca()
+	_ponta = position + ataque.rumo * _comprida + Vector3.UP * (BOCA.y + 0.1 + _sobe_lingua * _comprida)
 	var quem := _presa if _presa != null else _dono_do_escudo
 	if quem != null and is_instance_valid(quem):
 		_ponta = quem.boneco.position + Vector3.UP * 1.05
@@ -281,9 +277,13 @@ func _process(dt: float) -> void:
 	for m: MeshInstance3D in [_lingua, _bola]:
 		corpo.mundo.sombrear(m, corpo.position)
 
+func _animar_vivo(dt: float) -> void:
+	var ele := _vivo as CorpoDeSapo
+	ele.pulo = _salto
+	ele.na_agua = na_agua()
+	ele.coaxa = clampf(sin(_coaxando / 0.9 * PI), 0.0, 1.0) if _coaxando > 0 else 0.0
+	super(dt)
+
 func _animar(dt: float) -> void:
-	_passo += dt * 6.0
-	var ar := sin(clampf(_salto / NO_AR, 0.0, 1.0) * PI)
-	_corpo_do_sapo.passar(ataque, _jeito_de_agora(), atencao.raiva, ar, na_agua(), clampf(sin(_coaxando / 0.9 * PI), 0.0, 1.0) if _coaxando > 0 else 0.0, dt)
-	_corpo_do_sapo.vestir(_modelo, _inclina * _forca, _treme)
+	super(dt)
 	_chao.passar(ataque)

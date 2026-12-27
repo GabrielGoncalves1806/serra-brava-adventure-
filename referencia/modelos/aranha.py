@@ -62,7 +62,7 @@ for l, k in LADOS:
     o = m(*OLHAO); f = reto(V(.34 * k, .10, 1)); wp = {"palpebra" + l: 1.0}
     a.calota(o, f, R_OLHO, .05, 1.75, c1, OLHO, 8, 3)
     for dx, dy, r in ((.30, .46, .33), (-.34, -.38, .15)): a.calota(o, reto(f + V(dx * k, dy, 0)), R_OLHO * 1.05, .05, r, c1, BRANCO, 5, 1, (1, 0))
-    a.calota(o, reto(V(.14 * k, 1, -.42)), R_OLHO * 1.13, .05, 1.36, wp, PELO, 8, 2, cima=V(0, 0, 1))
+    a.calota(o, reto(V(.14 * k, 1, -.42)), R_OLHO * 1.19, .05, 1.36, wp, PELO, 8, 2, cima=V(0, 0, 1))
     # os miúdos: um de lado, um em cima
     for x, y, z, r, fx, fy in ((.212, .125, .185, .046, .8, .3), (.062, .232, .235, .034, .25, .75)):
         q = m(x, y, z); e = reto(V(fx * k, fy, .7)); a.calota(q, e, r, .05, 1.7, c1, OLHO, 6, 2); a.calota(q, reto(e + V(.25 * k, .45, .2)), r * 1.08, .05, .42, c1, BRANCO, 4, 1, (1, 0))

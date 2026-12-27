@@ -736,9 +736,10 @@ A queda é um golpe de círculo (`raio`, `longe`) em que `longe` acompanha a pes
     func livre(especie: String, p: Vector3) -> bool
 Bicho com mais de um golpe e que usa o `_investir` de `Animal` troca `_golpe_da_vez()`.
 
-## Sapo (`sistemas/sapo.gd`, extends Animal) e PoseDeSapo; `tests/test_sapo.gd` segura
+## Sapo (`sistemas/sapo.gd`, extends Animal) e CorpoDeSapo (`sistemas/corpo_de_sapo.gd`, extends CorpoVivo); `tests/test_sapo.gd` e `tests/test_corpo_de_sapo.gd` seguram
 O gigante do pântano. Os números estão na linha `sapo` de `Animal.ESPECIES`: `lingua` (em linha, puxa) e `barrigada` (círculo, de perto).
     func puxando() -> bool; func na_agua() -> bool
+`CorpoDeSapo`: recebe do `Sapo` o `pulo` (de 0 a 1), `na_agua` e `coaxa`; `boca()` diz, no mundo, de onde a língua sai, e a ponta dela segue as contas do golpe. O modelo sai de `referencia/modelos/sapo.py`.
 A língua que pega traz a pessoa até `PUXA_ATE` metros, por `Pessoa.arrastar(quanto: Vector3) -> bool` (não atravessa nada; no barco e na cama não arrasta). No escudo ela fica: ninguém é puxado. Aparada, quem anda é o sapo, até a pessoa, e fica tonto. Rolar ou bater nele solta. Quem foi trazido leva a barrigada em seguida (`EMENDA_S`), com o aviso inteiro. Alcança quem subiu até `SUBIDO` metros.
 Em terra anda aos pulos (`_aos_pulos`), na água vai `NADA` vezes mais depressa. Só o mar aberto segura ele.
 Golpe que faz mais do que doer: `Animal.acertou(pessoa, deu)` é chamado a cada um que chega, com o que o escudo fez; `Ataque.agarrou()` para o golpe ali.

@@ -788,6 +788,7 @@ static func _corpo_de(qual: String) -> CorpoVivo:
 		"coelho": return CorpoDeCoelho.new()
 		"slime": return CorpoDeSlime.new()
 		"aranha": return CorpoDeAranha.new()
+		"sapo": return CorpoDeSapo.new()
 		"raposa": return CorpoDeRaposa.new()
 		"mimico": return CorpoDeMimico.new()
 		"cavaleiro": return CorpoDeCavaleiro.new()
