@@ -1772,3 +1772,15 @@ Fazer:
 - O bloco de gelo e a parede guardam um azul próprio: na luz laranja do fogo ficavam verdes.
 Pronto quando: os testes passam, e se vê bem a chama e a parede na 1ª pessoa e na 3ª.
 Não fazer: o vento, os outros enigmas.
+
+## L132 O corredor do vento
+Ler: CONTRATOS §A geleira por dentro, §SalasVivas, §Trilha.
+Teste: `tests/test_ventania.gd`
+Pode mexer: `scripts/sistemas/ventania.gd`, `scripts/sistemas/ventania.gd.uid`, `scripts/sistemas/recheio.gd`, `scripts/sistemas/movel_de_masmorra.gd`, `scripts/sistemas/sons.gd`, `data/salas.json`, `referencia/sons/gerar.py`, `assets/sons/vento_chega_1.wav`, `assets/sons/vento_chega_1.wav.import`, `tests/test_ventania.gd.uid`, `docs/CONTRATOS.md`
+Fazer:
+- Na ponta estreita do corredor há uma fresta. De 7 em 7 segundos ela assobia, junta risco branco, e solta uma onda que desce o corredor fazendo a curva com ele, à vista.
+- Quem a onda pega com o fogo do dragão na mão fica sem ele, e volta ao braseiro. Não tira vida. Encostado atrás de um pilar, contra o vento, não pega.
+- Seis pilares de gelo, de um lado e do outro. O último braseiro fica longe o bastante pra não dar pra ir de uma corrida só.
+- Sem ninguém no corredor não sopra, e a onda não entra na sala do lado.
+Pronto quando: os testes passam: em qualquer hora do vento, quem vai de abrigo em abrigo chega com o fogo aceso, e quem só anda quase nunca.
+Não fazer: mexer na tocha comum.
