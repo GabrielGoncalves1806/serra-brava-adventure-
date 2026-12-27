@@ -16,7 +16,7 @@ Não fazer: mudar o que o dragão usa.
 Ele viu o piloto ao lado do lobo de hoje e disse "Aprovado, segue assim" (D118).
 Ler: CONTRATOS §Animal e Fauna, §Esqueleto, §Ataque, §Atencao.
 Teste: `tests/test_quadrupede.gd`
-Pode mexer: `assets/modelos/lobo.glb`, `referencia/modelos/lobo.json`, `referencia/modelos/lobo.py`, `referencia/modelos/pele.py`, `scripts/sistemas/quadrupede.gd`, `scripts/sistemas/quadrupede.gd.uid`, `scripts/sistemas/corpo_de_lobo.gd`, `scripts/sistemas/corpo_de_lobo.gd.uid`, `scripts/sistemas/animal.gd`, `scripts/sistemas/bicho_caindo.gd`, `scripts/sistemas/olhos_no_escuro.gd`, `scripts/sistemas/flechas.gd`, `tools/icones_da_arvore.gd`, `docs/CONTRATOS.md`, `tests/test_quadrupede.gd.uid`
+Pode mexer: `assets/modelos/lobo.glb`, `referencia/modelos/lobo.json`, `referencia/modelos/lobo.py`, `referencia/modelos/pele.py`, `scripts/sistemas/quadrupede.gd`, `scripts/sistemas/quadrupede.gd.uid`, `scripts/sistemas/corpo_de_lobo.gd`, `scripts/sistemas/corpo_de_lobo.gd.uid`, `scripts/sistemas/animal.gd`, `scripts/sistemas/bicho_caindo.gd`, `scripts/sistemas/olhos_no_escuro.gd`, `scripts/sistemas/flechas.gd`, `tools/icones_da_arvore.gd`, `docs/CONTRATOS.md`, `tests/test_quadrupede.gd.uid`, `scripts/mundo/esqueleto.gd`
 Fazer:
 - O corpo novo no lugar do de peças: passo, trote e galope, e as poses de sempre com vida nova. A pata no chão não escorrega, nem em ladeira de bloco, meio bloco e escada.
 - De perto, a pose é feita todo quadro; de longe, a cada 2 ou 3; fora da vista, nada.
