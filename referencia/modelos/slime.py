@@ -128,7 +128,7 @@ else:
             for i in range(4): face("rubi", gema[i], gema[(i + 1) % 4], t); face("rubi", gema[(i + 1) % 4], gema[i], t)
         else: face("ouro", fora1[k], fora1[q], dentro1[q], dentro1[k])
     # a espada que ele engoliu: entrou nas costas e ficou, com o cabo pra fora
-    def e_(u, v, w): (bx, by, bz), a = na_pele(2.55, .44)[0], rad(52); f = v * cos(a) ; return ponto(bx + u * .8 + f * .55, by + v * sin(a), bz - f * .84 + w - u * .5, "gel_2")
+    def e_(u, v, w): (bx, by, bz), a = na_pele(2.55, .44)[0], rad(52); v -= .075; f = v * cos(a); return ponto(bx + u * .8 + f * .55, by + v * sin(a), bz - f * .84 + w - u * .5, "gel_2")
     def barra(m, u, v0, v1, w): x = [[e_(su * u, v, sw * w) for su, sw in ((1, 1), (-1, 1), (-1, -1), (1, -1))] for v in (v0, v1)]; [face(m, x[0][i], x[0][(i + 1) % 4], x[1][(i + 1) % 4], x[1][i]) for i in range(4)]; face(m, *x[0][::-1]); face(m, *x[1])
     barra("aco", .030, -.06, .13, .010); barra("ouro_e", .090, .13, .160, .022); barra("cabo", .017, .160, .270, .017); barra("ouro", .028, .270, .305, .028)
 

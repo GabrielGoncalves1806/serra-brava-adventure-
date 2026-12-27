@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # A raposa (M24): a pele do lobo, menor, mais fina e de focinho comprido, com orelhão, meia preta e um rabo que é quase metade dela. Escreve assets/modelos/raposa.glb: python3 referencia/modelos/raposa.py
 import lobo
-from pele import ponto, face, mix, tubo, grava, V, W, F, OSSOS as O, CORES, ACESOS
+from pele import ponto, face, mix, liga, tubo, grava, V, W, F, OSSOS as O, CORES, ACESOS
 
 CORES.update(pelo="#dd7430", dorso="#c05a20", claro="#f8ead4", meia="#3b2722", olho="#f0a830", dente="#fff6ea", nariz="#241a1a", miolo="#f3d9bd")
 ACESOS["olho"] = .25
@@ -17,6 +17,8 @@ for ps, m in F:
     if m == "pelo" and all(o.startswith("orelha") for o in d): m = "miolo"
     novas.append((ps, m))
 F[:] = novas
+# no lobo a crista tapa o vão entre a gola e a cabeça; aqui a pele emenda uma na outra
+liga(lobo.T[9], lobo.H[0], "pelo")
 
 def mexe(p, o):  # um ponto do lobo, no corpo da raposa (ainda no tamanho dele)
     x, y, z = p
