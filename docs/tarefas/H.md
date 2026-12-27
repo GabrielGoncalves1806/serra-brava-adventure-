@@ -73,3 +73,16 @@ Fazer:
 - Na ameaça ele ergue um pouco menos a cabeça, e a orelha deita sem entrar na nuca.
 Pronto quando: os testes passam, e a foto de perto, de lado e de trás, não mostra fresta em pose nenhuma.
 Não fazer: mudar tempo, alcance ou as outras poses.
+
+## H7 O ogro de corpo inteiro
+O grandão da serra, e o guarda da ruína, que é o mesmo corpo com um olho na barriga.
+Ler: CONTRATOS §CorpoVivo e Bipede, §Ogro, §Esqueleto.
+Teste: `tests/test_corpo_de_ogro.gd`, `tests/test_ogro.gd`, `tests/test_covil.gd`, `tests/test_bipede.gd`
+Pode mexer: `assets/modelos/ogro.glb`, `referencia/modelos/ogro.json`, `referencia/modelos/ogro.py`, `scripts/sistemas/corpo_de_ogro.gd`, `scripts/sistemas/corpo_de_ogro.gd.uid`, `scripts/sistemas/pose_de_ogro.gd`, `scripts/sistemas/pose_de_ogro.gd.uid`, `scripts/sistemas/ogro.gd`, `scripts/sistemas/queda_do_ogro.gd`, `scripts/sistemas/bipede.gd`, `scripts/sistemas/corpo_de_goblin.gd`, `scripts/sistemas/animal.gd`, `tools/icones_da_arvore.gd`, `docs/CONTRATOS.md`, `tests/test_corpo_de_ogro.gd.uid`
+Fazer:
+- O mesmo ogro, de barriga cheia, com o pinheirinho, o coque com osso, a caveira e a presa quebrada, e as poses de sempre com vida nova: a boca urra, o pinheirinho verga e balança, o porrete vai nas duas mãos.
+- O barulho do passo sai quando o pé bate.
+- A queda: cambaleia, cai de joelhos e de cara, sem entrar na terra.
+- O goblin e o ogro nascem já com a arma na mão.
+Pronto quando: os testes passam, com os da luta, do covil e das ruínas sem mudança.
+Não fazer: mudar caixa, alcance, dano, tempo de aviso, marca no chão, som ou comportamento.
