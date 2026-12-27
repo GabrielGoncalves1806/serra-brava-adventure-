@@ -13,6 +13,7 @@ static var _sem_copa: ShaderMaterial
 static var _aceso: StandardMaterial3D
 static var _vivo: ShaderMaterial
 
+var raro := true   # o pedaço de chão que precisa da tinta completa: ver MalhaChunk.tem_raro
 var _vertices := PackedVector3Array()
 var _normais := PackedVector3Array()
 var _cores := PackedColorArray()

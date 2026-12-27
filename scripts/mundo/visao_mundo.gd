@@ -212,8 +212,9 @@ func _mostrar(c: Vector3i, malha: Malha, funda: Malha, tetos: PackedByteArray) -
 		_agua[c] = _no_da_agua(1)
 		add_child(_chao[c])
 		add_child(_fundo[c])
-	_chao[c].mesh = malha.fechar(null, MalhaChunk.material_chao())
-	_fundo[c].mesh = funda.fechar(null, MalhaChunk.material_chao())
+	var tinta := MalhaChunk.material_chao(malha.raro)
+	_chao[c].mesh = malha.fechar(null, tinta)
+	_fundo[c].mesh = funda.fechar(null, tinta)
 	_refazer_agua(c)
 
 func _no_da_agua(camada: int) -> MeshInstance3D:

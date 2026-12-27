@@ -29,7 +29,8 @@ static func colher() -> void:
 		_colher_de(no)
 		no.free()
 	for tinta: Material in [MarcaDeGolpe.tintas()[0], PontoFraco.tinta_do_clarao(), Sapo.tinta_da_lingua(), Rastro.tinta(), Malha.material_vivo(),
-			Animal.branco()]:  # o clarão de quem apanha, e do mesmo jeito a brasa da garganta do dragão
+			Animal.branco(),  # o clarão de quem apanha, e do mesmo jeito a brasa da garganta do dragão
+			MalhaChunk.material_chao()]:  # a da serra e da neve: em volta da casa pode não ter nenhuma
 		_guardar(_tintas, tinta)
 	for tinta: Material in [Malha.material(), Lascas.fofo(), Bolota.material(1.4, 1.0)]:
 		_guardar(_em_monte, tinta)

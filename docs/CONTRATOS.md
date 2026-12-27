@@ -375,6 +375,7 @@ Com `tetos` (o topo mais baixo em volta de cada coluna da janela, 18 x 18, `Mapa
 Bloco de minério é desenhado como `PEDRA`, e o número dele só aparece nos cristais que saem da face.
 
 `Cobertura` (`mundo/cobertura.gd`; `tests/test_cobertura.gd` segura): a neve e a grama por cima da pedra da serra, só no desenho. `Cobertura.da(mundo, c)` diz por coluna em que y o topo nasceu, e 0 onde alguém mexeu (ali a pedra fica limpa); é o `capas` de `faces`, e vem vazia onde não tem serra. No andar em que o `Gerador` sorteia, a pedra usa a pele do vizinho; nas manchas, o canto do quadro leva `Cobertura.CANTO` (128) somado ao código, e o alfa da camada da pedra em `chao_leve.png` diz a ordem em que os pixels se cobrem. Quem lê o código do vértice usa `& ABERTO`, nunca `>= ABERTO`.
+**Duas tintas** (`tests/test_chao_liso.gd` segura): `MalhaChunk.material_chao()` é a completa, `material_chao(false)` a lisa, e quem escolhe por pedaço é o `tem_raro`: neve, gelo, brasa, terra vermelha (`RAROS`, e as formas feitas deles) ou serra pedem a completa. No celular as duas saem do `chao_leve.gdshaderinc`, com e sem `RARO`; no PC são o mesmo `chao.gdshader`. O que se manda pro chão vai pra `tintas_do_chao()`. Bloco novo que brilha sozinho ou muda de cor com o lugar entra em `RAROS`, e a conta dele dentro do `#ifdef`: solta, ela volta a custar em toda grama e caverna do jogo.
 
 ## Cristais (`mundo/cristais.gd`)
     static func tem(id: int) -> bool   # este bloco solta cristal da face?

@@ -26,14 +26,37 @@ const PONTAS := [0, CHUNK - 1]
 const VAZADAS := -4557430888798830400  # 0xC0 em cada byte: tem número de Formas.DE pra cima entre os oito?
 enum { VAZIA, MISTA, CHEIA }
 
-static var _chao: ShaderMaterial
+# O que só a tinta completa sabe pintar: o que brilha sozinho, e a terra que muda de cor com a altura.
+const RAROS := [Mundo.Bloco.NEVE, Mundo.Bloco.GELO, Mundo.Bloco.BRASA, Mundo.Bloco.TERRA_VERMELHA]
 
-static func material_chao() -> ShaderMaterial:
+static var _chao: ShaderMaterial
+static var _liso: ShaderMaterial
+static var _raros := _achar_raros()  # os RAROS e as formas feitas deles
+
+# raro = false: a lisa, do pedaço que não tem nada disso (ver tem_raro). No PC as duas são iguais; no celular a lisa custa bem menos placa.
+static func material_chao(raro := true) -> ShaderMaterial:
 	if _chao == null:
 		_chao = ShaderMaterial.new()
 		_chao.shader = load("res://scripts/mundo/chao.gdshader")
 		_chao.set_shader_parameter("faixas", PackedVector3Array(Canion.FAIXAS.map(func(c: Color) -> Vector3: return Vector3(c.r, c.g, c.b))))
-	return _chao
+		_liso = _chao.duplicate()
+	return _chao if raro else _liso
+
+# As duas, pra quem manda alguma coisa pra elas.
+static func tintas_do_chao() -> Array[ShaderMaterial]:
+	return [material_chao(), material_chao(false)]
+
+# Este pedaço precisa da completa? capas = Cobertura.da(): na serra a neve e a grama vêm por cima da pedra, e o bloco não diz.
+static func tem_raro(blocos: PackedByteArray, capas: PackedByteArray) -> bool:
+	if not capas.is_empty():
+		return true
+	for id in _raros:
+		if blocos.has(id):
+			return true
+	return false
+
+static func _achar_raros() -> PackedByteArray:
+	return PackedByteArray(range(1, 256).filter(func(id: int) -> bool: return Formas.material(id) in RAROS))
 
 static func _cor_bloco(id: int, normal: Vector3) -> Color:
 	match id:
@@ -81,7 +104,8 @@ static func _cor_bloco(id: int, normal: Vector3) -> Color:
 
 # Com `tetos` (o topo mais baixo em volta de cada coluna da janela), as faces em que a luz do dia não chega vão pra `funda`.
 static func construir(mundo: Mundo, c: Vector3i, tetos := PackedByteArray(), funda: Malha = null) -> ArrayMesh:
-	return faces(janela(mundo, c), c, tetos, funda, Cobertura.da(mundo, c)).fechar(null, material_chao())
+	var malha := faces(janela(mundo, c), c, tetos, funda, Cobertura.da(mundo, c))
+	return malha.fechar(null, material_chao(malha.raro))
 
 # Os blocos do pedaço e uma coluna em volta, na ordem x + z * LADO + y * CAMADA.
 static func janela(mundo: Mundo, c: Vector3i) -> PackedByteArray:
@@ -96,6 +120,7 @@ static func janela(mundo: Mundo, c: Vector3i) -> PackedByteArray:
 # Só conta, sem tocar no mundo nem na cena: pode rodar fora da linha principal. capas = Cobertura.da()
 static func faces(blocos: PackedByteArray, c: Vector3i, tetos: PackedByteArray, funda: Malha, capas := PackedByteArray()) -> Malha:
 	var malha := Malha.new()
+	malha.raro = tem_raro(blocos, capas)
 	var x0 := c.x * CHUNK
 	var z0 := c.z * CHUNK
 	var faixas := _faixas(blocos)

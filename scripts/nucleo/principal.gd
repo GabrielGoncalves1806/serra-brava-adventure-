@@ -307,7 +307,7 @@ func _process(_dt: float) -> void:
 	_ceu.set_shader_parameter("sol", _sol.basis.z)
 	_ceu.set_shader_parameter("poente", poente)
 	_ceu.set_shader_parameter("noite", 1.0 - claro)
-	MalhaChunk.material_chao().set_shader_parameter("dia", claro * _clima.sol)
+	MalhaChunk.material_chao().set_shader_parameter("dia", claro * _clima.sol)  # a lisa não tem neve
 	var camera := jogador.camera_rig.camera
 	ao_longe.mostrar(_ambiente.fog_light_color, claro, _ambiente.fog_depth_end, camera.far, camera.global_position, _ambiente.fog_density)
 	nuvens.mostrar(_ambiente.fog_light_color, claro, poente, _sol.basis.z, _clima.nevoa_ate, camera.far, camera.global_position)
