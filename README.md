@@ -39,6 +39,10 @@ Feito em [Godot](https://godotengine.org) 4.7, com GDScript tipado e sem plugins
 | ![A mata fechada](docs/fotos/mata.jpg) | ![A serra coberta de neve](docs/fotos/serra.jpg) |
 | **Mata, pântano e campo,** em ilhas geradas por semente, com lobo, javali, cervo, coelho, slime que vira dois e raposa que rouba a carne largada. | **A serra,** onde o frio cobra um casaco, e a cabra, distância. |
 
+![Numa sala de madeira à luz de tochas, o boneco olha a parede: em cima as cabeças do ogro, do Rei da mina, do dragão, do slime rei e da Aranha-rainha, embaixo quatro bichos de ouro e um peixe-lua](docs/fotos/trofeus.jpg)
+
+**Parede de respeito.** Chefe vencido deixa um troféu. Bicho dourado e peixe raro também vão pra parede.
+
 ![A jornada aberta na aba Luta, com as quests ligadas](docs/fotos/jornada.jpg)
 
 **Jornada.** Oito caminhos de quests que mostram o próximo passo sem trancar nada.
