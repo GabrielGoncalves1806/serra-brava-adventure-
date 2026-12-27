@@ -1784,3 +1784,15 @@ Fazer:
 - Sem ninguém no corredor não sopra, e a onda não entra na sala do lado.
 Pronto quando: os testes passam: em qualquer hora do vento, quem vai de abrigo em abrigo chega com o fogo aceso, e quem só anda quase nunca.
 Não fazer: mexer na tocha comum.
+
+## L133 O lago que congela
+Ler: CONTRATOS §A geleira por dentro, §PlantaDesenhada, §Alvenaria, §SalasVivas.
+Teste: `tests/test_lago_que_congela.gd`
+Pode mexer: `scripts/sistemas/lago_que_congela.gd`, `scripts/sistemas/lago_que_congela.gd.uid`, `scripts/sistemas/recheio.gd`, `scripts/sistemas/movel_de_masmorra.gd`, `scripts/mundo/alvenaria.gd`, `data/plantas.json`, `data/salas.json`, `tests/test_lago_que_congela.gd.uid`, `docs/CONTRATOS.md`
+Fazer:
+- A sala do lago tem a margem da porta, a água três blocos abaixo dela, e uma ilha com a chave. A rampa pra sair da água fica só do lado da porta.
+- A alavanca de cá solta o frio: pilares de gelo sobem da água, um atrás do outro, num S até a ilha, e se desfazem por trás de quem corre, tremendo antes de cada um sumir.
+- Na ilha, outra alavanca congela o caminho de vez, e a chave aparece.
+- Nem nadando nem correndo e pulando se chega à ilha sem o gelo. Cair não machuca: custa tempo.
+Pronto quando: os testes passam, com um corpo que tenta a nado e no pulo: quem sai andando logo que puxa chega, quem demora cai.
+Não fazer: mexer na água do mundo.
