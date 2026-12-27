@@ -9,7 +9,7 @@ const LONGE_DE_CONSTRUCAO := 12.0
 const POR_QUADRO := 10  # objetos
 const ALTO := 4  # células do objeto mais alto
 const COPA := AABB(Vector3(-1.2, 0.4, -1.2), Vector3(2.4, 5.4, 2.4))  # o que a árvore tapa, a partir do pé
-const FURO := 1.3  # m: quanto o furo é mais largo que a linha da câmera até ele
+const FURO := 0.9  # m: quanto o furo é mais largo que a linha da câmera até ele
 
 var _mundo: Mundo
 var _originais: Dictionary = {}  # índice da célula -> {tipo, pos}
@@ -270,6 +270,7 @@ func _abrir_visao() -> void:
 		var camera := j.camera_rig.camera.global_position
 		var peito := j.corpo.position + Vector3.UP
 		Malha.material_furado().set_shader_parameter("peito", peito)
+		Malha.material_furado().set_shader_parameter("lente", camera)
 		var perto := _chunk(Vector3i(peito))
 		for x in range(-1, 2):
 			for z in range(-1, 2):
