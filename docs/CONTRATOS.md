@@ -474,8 +474,12 @@ Campos novos de golpe, em `Ataque`: `raio` e `longe` (círculo que cai na frente
 O corpo é o `CorpoDeOgro` (§Bipede), numa pele só; gerador: `referencia/modelos/ogro.py`. A `QuedaDoOgro` faz o barulho, e a pose da queda é a do corpo (`JOELHO_S`, `TOMBA_S`, `CHAO_S`). O `ponto` do guarda da ruína, que é um ogro, tem `parte` `corpo`: aqui, o osso `barriga`.
 O `Covil` escolhe o lugar pelo `Terreno`, então a ilha dá sempre o mesmo, a 58 a 96 m do meio, longe de caverna, ruína e obra. Vai no save contado de `Mundo.MEIO`. Derrotado, volta em `Covil.DIAS`. Ele só existe com alguém a menos de 74 m. Lobo não entra a menos de 24 m de lá.
 
-## ReiDaMina (`sistemas/rei_da_mina.gd`, extends Animal), PoseDoRei e QuedaDoRei; `tests/test_rei_da_mina.gd` segura
+## ReiDaMina (`sistemas/rei_da_mina.gd`, extends Animal), CorpoDoRei (extends Bipede) e QuedaDoRei; `tests/test_rei_da_mina.gd` e `tests/test_corpo_do_rei.gd` seguram
 O chefe da mina. A ordem dos golpes está em `sequencia` e em `furia.sequencia`, na linha dele em `ESPECIES`; a vida e a lanterna, em `data/masmorras.json`. A `volta` corre a linha da sala dele, de um `F` ao outro; sala sem trilho, ele dispara no lugar. Quem não deixa chegar perto leva dinamite depois de `LARGA_S`.
+Ele e o carrinho são uma pele só: o osso `corpo` é o carrinho, e é nele que a lanterna se prende, então o giro dele em cada golpe não muda sem mudar a mira de quem luta. A conta do Bipede é feita no fundo do carrinho parado, e no fim tudo que é dele acompanha o carrinho.
+    CorpoDoRei: bateu, bravo: bool; jogou()   # a esquerda arremessa, no meio do que estiver fazendo
+    var solto: Array[Transform3D]                # vencido: onde estão o carrinho, ele e a coroa. Vazio = cada um no seu lugar
+    Esqueleto.peca(nome, ossos) -> ArrayMesh     # só o que é destes ossos, como coisa solta: a dinamite que voa é a da mão dele
 
 ## Dragao (`sistemas/dragao.gd`, extends Animal), CorpoDeDragao, PoseDeDragao, SoproDeFogo, QuedaDoDragao e ColunaDeGelo (`sistemas/coluna_de_gelo.gd`, extends MovelDeMasmorra); `tests/test_dragao.gd` segura, no salão de `tests/salao_do_dragao.gd`
 O chefe da geleira. Golpe nenhum passa da escama: quem abre o peito (`ponto`, de `forma` "escama" e `depois_de` ["soterrado"]) é o teto. O `sopro` corre no chão até a primeira `ColunaDeGelo` do caminho, que o segura e derrete; se ele está a menos de `ColunaDeGelo.PEGA` dela, o gelo cai nele: `soterrar()`. Quem está atrás da coluna não se queima. Na fúria ele voa (`voando`): `cospe` de cima e `pouso`; o teto o derruba do céu, com `bateu`.

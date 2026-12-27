@@ -24,7 +24,7 @@ static func jogar(pai: Node, mundo: Mundo, de: Vector3, ate: Vector3, com: Dicti
 	d._ate = ate
 	d.golpe = com
 	d.position = de
-	d._pau.mesh = Modelos.partes("rei_da_mina")["banana"]["malha"]
+	d._pau.mesh = Esqueleto.peca("rei_da_mina", ["banana"])
 	d.add_child(d._pau)
 	d.add_child(d._area)
 	pai.add_child(d)

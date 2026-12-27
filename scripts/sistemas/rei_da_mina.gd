@@ -22,25 +22,13 @@ var _era := Atencao.Fase.CALMO
 var _atras := 0.0          # há quanto tempo corre atrás do que quer fazer
 var _linha: Array[Vector3] = []  # a volta do trilho, da ponta mais perto dele até a outra
 var _joga_em := 0.0
-var _rolou := 0.0
 var _roda_em := 0.0
 var _roda_onde := Vector3.ZERO
-var _corpo_do_rei := PoseDoRei.new()
 var _chao := MarcaNoChao.new()
 var _aceso := MeshInstance3D.new()   # o trilho em brasa, avisando a volta
 
 func _montar_modelo() -> void:
-	var pivo := func(nome: String) -> Vector3: return Modelos.partes(modelo())[nome]["pivo"]
-	var carro := _por_parte("corpo", _modelo)
-	for k in 4:
-		_por_parte("roda_%d" % (k + 1), carro, pivo.call("corpo"))
-	var tronco := _por_parte("rei", carro, pivo.call("corpo"))
-	_por_parte("cabeca", tronco, pivo.call("rei"))
-	for lado: Array in [["_d", "picareta"], ["_e", "banana"]]:
-		var braco := _por_parte("braco" + lado[0], tronco, pivo.call("rei"))
-		var ante := _por_parte("ante" + lado[0], braco, pivo.call("braco" + lado[0]))
-		_por_parte(lado[1], ante, pivo.call("ante" + lado[0]))
-	_corpo_do_rei.montar(_partes)
+	super()
 	_aceso.top_level = true
 	_aceso.visible = false
 	_aceso.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -200,6 +188,8 @@ func _jogar(n: int) -> void:
 		_lado = -_lado
 	if cerca.has_volume():
 		alvo = alvo.clamp(cerca.position + Vector3(0.6, 0, 0.6), cerca.end - Vector3(0.6, 0, 0.6))
+	if golpe_atual == "volta":
+		(_vivo as CorpoDoRei).jogou()
 	Dinamite.jogar(get_parent(), corpo.mundo, corpo.position + Vector3.UP * 2.3 + _frente() * 0.6, alvo, dados()["golpes"]["dinamite"])
 
 func _acabou() -> void:
@@ -216,7 +206,7 @@ func _acabou() -> void:
 		Lascas.poeira(corpo.mundo, Mundo.Bloco.PEDRA, onde + Vector3.UP * 0.2, ataque.rumo.rotated(Vector3.UP, i * 1.6))
 
 func _cair(_pra: Vector3) -> void:
-	QuedaDoRei.cair(self, _modelo, _partes)
+	QuedaDoRei.cair(self, _modelo, _vivo as CorpoDoRei)
 
 func _jeito_de_agora() -> String:
 	return "ri" if rindo() and vida > 0 else super()
@@ -224,18 +214,19 @@ func _jeito_de_agora() -> String:
 func _animar(dt: float) -> void:
 	var andou := Vector2(corpo.position.x - _roda_onde.x, corpo.position.z - _roda_onde.z).length()
 	_roda_onde = corpo.position
-	_rolou += minf(andou, 1.0) / 0.3
-	for k in 4:
-		_partes["roda_%d" % (k + 1)].rotation.x = _rolou
 	_roda_em -= dt
 	if andou > 0.01 and _roda_em <= 0 and is_inside_tree():
 		_roda_em = 1.5
 		Sons.tocar("vagonete", corpo.position)
-	_corpo_do_rei.passar(ataque, _jeito_de_agora(), bateu, clampf(andou / maxf(dt, 0.001) / 6.0, 0.0, 1.0), dt)
-	_corpo_do_rei.vestir(_inclina * _forca, _treme)
+	var rei := _vivo as CorpoDoRei
+	rei.bateu = bateu
+	rei.bravo = furia
+	rei.inclina = _inclina * _forca
+	rei.tremida = _treme
 	_modelo.position = Vector3.ZERO  # a Tontura balança o corpo por cima disto
 	_modelo.rotation.x = 0.0
 	_modelo.rotation.z = 0.0
+	_animar_vivo(dt)
 	_chao.passar(ataque)
 	var avisa := golpe_atual == "volta" and ataque.armado()
 	_aceso.visible = avisa and (ataque.fase == Ataque.Fase.BATE or fmod(ataque.p * 5.0, 1.0) < 0.62)

@@ -8,7 +8,7 @@ const PAPEL := Color("#ecd9ac")
 
 func _ready() -> void:
 	_montar()
-	await _gravar("ui_morcego", Modelos.partes("morcego")["cabeca"]["malha"], Vector3(0.55, 0.22, 1.0))  # os do lobo, do goblin, do ogro e do golem ficaram os de antes, da cabeça de peças
+	await _gravar("ui_morcego", Modelos.partes("morcego")["cabeca"]["malha"], Vector3(0.55, 0.22, 1.0))  # os do lobo, do goblin, do ogro, do golem e do Rei da mina ficaram os de antes, da cabeça de peças
 	await _gravar("ui_ruina", Modelos.malha("coluna_quebrada"), DE_LADO)
 	await _gravar("ui_farol", _farol(), DE_LADO)
 	await _gravar("ui_ilha", _anel(), DE_CIMA)
@@ -17,7 +17,6 @@ func _ready() -> void:
 	await _gravar("ui_aparo", _aparo(), Vector3(0.0, 0.0, 1.0))
 	await _gravar("ui_cintura", _cintura(), Vector3(0.0, 0.1, 1.0))
 	await _gravar("ui_mina", Modelos.malha("torre_da_mina"), DE_LADO)
-	await _gravar("ui_rei", Modelos.partes("rei_da_mina")["cabeca"]["malha"], Vector3(0.55, 0.22, 1.0))
 	await _gravar("ui_porta", Ferragem.porta(Planta.Liga.MESTRA), Vector3(0.25, 0.1, 1.0))
 	await _gravar("ui_arvore", Copa.arvore(true), DE_LADO)
 	await _gravar("ui_rainha", _pele("aranha_rainha"), Vector3(0.55, 0.42, 1.0))

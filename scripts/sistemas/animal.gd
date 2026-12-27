@@ -702,6 +702,7 @@ static func _corpo_de(qual: String) -> CorpoVivo:
 		"goblin": return CorpoDeGoblin.new()
 		"ogro": return CorpoDeOgro.new()
 		"golem": return CorpoDeGolem.new()
+		"rei_da_mina": return CorpoDoRei.new()
 		"javali": return CorpoDeJavali.new()
 		"cervo": return CorpoDeCervo.new()
 		"coelho": return CorpoDeCoelho.new()

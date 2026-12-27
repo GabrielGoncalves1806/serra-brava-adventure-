@@ -74,6 +74,30 @@ static func _pronto(nome: String) -> Dictionary:
 	_prontos[nome] = feito
 	return feito
 
+# Só o que é destes ossos, como coisa solta, com o pivô do primeiro na origem: a dinamite que sai da mão. O que brilha sozinho vai no material aceso.
+static func peca(nome: String, ossos: Array) -> ArrayMesh:
+	var chave := "%s %s" % [nome, ossos]
+	if _prontos.has(chave):
+		return _prontos[chave]
+	var feito := _pronto(nome)
+	var tudo: Array = (feito["malha"] as ArrayMesh).surface_get_arrays(0)
+	var pontos: PackedVector3Array = tudo[Mesh.ARRAY_VERTEX]
+	var cores: PackedColorArray = tudo[Mesh.ARRAY_COLOR]
+	var brilho: PackedVector2Array = tudo[Mesh.ARRAY_TEX_UV]
+	var de: PackedFloat32Array = tudo[Mesh.ARRAY_CUSTOM0]
+	var faces: PackedInt32Array = tudo[Mesh.ARRAY_INDEX]
+	var quais := ossos.map(func(o: String) -> int: return feito["nomes"].find(o))
+	var pivo: Vector3 = feito["casas"][quais[0]]
+	var saida := ArrayMesh.new()
+	for acesa: bool in [false, true]:
+		var m := Malha.new()
+		for t in range(0, faces.size(), 3):
+			if range(3).all(func(k: int) -> bool: return int(de[faces[t + k] * 4]) in quais) and (brilho[faces[t]].x >= 1.0) == acesa:
+				m.triangulo(pontos[faces[t]] - pivo, pontos[faces[t + 1]] - pivo, pontos[faces[t + 2]] - pivo, cores[faces[t]])
+		m.fechar(saida, Malha.material_aceso() if acesa else Malha.material())
+	_prontos[chave] = saida
+	return saida
+
 # O GLB pode vir sem a normal, e pesa um terço menos: ela é a de cada face, reta. O Godot embaralha a ordem dos pontos, então quem diz quais são os três de uma face é o índice.
 static func _normais(pontos: PackedVector3Array, faces: PackedInt32Array) -> PackedVector3Array:
 	assert(faces.size() == pontos.size())  # cada face com três pontos só dela: ponto dividido teria duas normais
