@@ -26,14 +26,16 @@ func alvo(quem: Jogador = null) -> Node:
 		return caido
 	if caido != null and (not serve or caido.na_frente(autor.raio, no.position)):
 		return caido
-	return no if serve else null
+	if serve:
+		return no
+	return Jogo.bichinhos.perto(autor) if Jogo.bichinhos != null else null  # por último: nunca na frente de porta nem de baú
 
 func interagir(quem: Jogador = null) -> void:
 	var autor := quem if quem != null else jogador
 	var no := alvo(autor)
 	if no == null and autor.barco != null:  # ele diz por que não dá pra descer
 		no = autor.barco
-	if no is Barco or no is Caido:  # não estão presos numa célula: a mira não acha
+	if no is Barco or no is Caido or no is Bichinhos.NaMao:  # não estão presos numa célula: a mira não acha
 		Pedidos.aplicar({"tipo": &"interagir", "alvo": {"objeto": no}, "item": autor.mao(), "quem": autor}, _aplicar_pedido)
 	else:
 		_pedir(&"interagir", autor)

@@ -655,5 +655,19 @@
   "trompa_do_dragao": {
     "n": "Trompa do dragão",
     "raridade": "raro"
+  },
+  "borboleta": {
+    "n": "Borboleta"
+  },
+  "vagalume": {
+    "n": "Vagalume"
+  },
+  "pote_borboleta": {
+    "n": "Pote de borboletas",
+    "place": 1
+  },
+  "pote_vagalume": {
+    "n": "Pote de vagalumes",
+    "place": 1
   }
 }

@@ -686,6 +686,11 @@ O corpo não tem perna: quatro ossos empilhados (`gel_0` a `gel_3`) e a cara, po
 Quem aparece em volta de quem joga, sem lugar marcado, também em partida antiga. Fica fora do limite da caça e tem sorteio próprio. Bicho novo = uma linha em `Visitas.QUEM` (biomas, distância, de quanto em quanto tempo, quanto guarda de fogueira e de obra) e quantos ao mesmo tempo em cada ilha, em `Ilhas.MORAM`.
     static func de_visita(a: Animal) -> bool; static func familia(a: Animal) -> String   # o pequeno é da família do grande
 
+## Bichinhos (`sistemas/bichinhos.gd`, Node3D, em `Jogo.bichinhos`); `tests/test_bichinhos.gd` segura
+Borboleta de dia e vagalume de noite: só desenho, um MultiMesh por espécie, fora da Fauna e do save. `HORA` é a parte do dia em que cada um aparece; `QUANTOS`, o limite.
+    func perto(quem: Jogador) -> NaMao      # o que a mão alcança, ou null; a Interacao pergunta por último. Com bicho bravo por perto, sempre null
+Pegar emite `pegou:borboleta` ou `pegou:vagalume`. Modelo parado feito à mão sai de `referencia/modelos/solto.py`.
+
 ## Morcego (`sistemas/morcego.gd`, extends Animal) e PoseDeMorcego; `tests/test_morcego.gd` segura
 O da caverna, que voa. Os números estão na linha `morcego` de `Animal.ESPECIES`; a vida, em `constantes.json`.
     func pendurar_em(teto: Vector3) -> void     # o ponto da pedra em que se agarra. Sem chamar, no primeiro passo ele acha o teto em cima de onde nasceu

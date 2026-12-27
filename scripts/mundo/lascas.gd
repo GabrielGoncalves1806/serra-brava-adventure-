@@ -32,6 +32,8 @@ const DE_OBJETO := {
 	"fornalha": PEDRA,
 	"fornalha_eletrica": ["#9aa0a6", "#e07a34", "#5f7f94"],
 	"cristal_luz": ["#8f7bff", "#c3b2ff", "#3a3550"],
+	"pote_vagalume": ["#cfeef2", "#d8ff5a", "#a8713f"],
+	"pote_borboleta": ["#cfeef2", "#ff9a3c", "#5aa9ff"],
 	"lampiao": ["#58626a", "#8f7bff"],
 	"gerador": ["#5f8a78", "#e07a34", "#454d54"],
 	"bomba": ["#5f8a78", "#e07a34", "#454d54"],

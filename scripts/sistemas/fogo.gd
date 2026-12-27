@@ -58,6 +58,10 @@ static func de_parede(tipo: String) -> Fogo:
 		f._acender(Vector3(0, 0.3, 0), 1.7, 14.0)
 		f._luz.light_color = Color("#c3b2ff")
 		f._treme = 0.0
+	elif tipo == "pote_vagalume":  # fraquinha, e respira
+		f._acender(Vector3(0, 0.35, 0), 1.2, 7.0)
+		f._luz.light_color = Color("#d8ff7a")
+		f._treme = 0.6
 	else:
 		f._acender(Vector3(0, 0.75, 0), 1.7, 9.5)
 	f.add_to_group("preso")

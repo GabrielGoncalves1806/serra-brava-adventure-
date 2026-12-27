@@ -34,6 +34,8 @@ const ESTRUTURAS := {
 	"calha": {"nome": "calha", "vida": 3, "ferramenta": "axe", "solta": {"calha": 1}, "caixa": Vector3(1, .32, 1)},
 	"tocha": {"nome": "tocha", "vida": 1, "ferramenta": "axe", "solta": {"tocha": 1}, "caixa": Vector3(.35, .75, .35), "parede": true},
 	"lampiao": {"nome": "lampião", "vida": 1, "ferramenta": "axe", "solta": {"lampiao": 1}, "caixa": Vector3(.4, .6, .4), "parede": true},
+	"pote_vagalume": {"nome": "pote de vagalumes", "vida": 1, "ferramenta": "axe", "solta": {"pote_vagalume": 1}, "caixa": Vector3(.4, .6, .4), "parede": true},
+	"pote_borboleta": {"nome": "pote de borboletas", "vida": 1, "ferramenta": "axe", "solta": {"pote_borboleta": 1}, "caixa": Vector3(.4, .6, .4), "parede": true},
 	# as da casa (Peca): casa = "modulo", um quadrado inteiro, ou "parede", a divisa entre dois. Já não se fabricam (a casa é de bloco): quem tem continua com elas, e quebradas devolvem o material
 	"fundacao": {"nome": "fundação", "vida": 10, "base": Vector3i(3, 1, 3), "ferramenta": "axe", "solta": {"madeira": 2, "pedra": 6}, "caixa": Vector3(3, 1, 3), "casa": "modulo"},
 	"piso": {"nome": "piso", "vida": 8, "base": Vector3i(3, 1, 3), "ferramenta": "axe", "solta": {"madeira": 3}, "caixa": Vector3(3, 1, 3), "casa": "modulo"},
@@ -50,6 +52,7 @@ var giro := 0  # quartos de volta
 var fogo: Fogo
 var _malha := MeshInstance3D.new()
 const KIT := &"kit_eletrico"
+const EM_PE: Array[StringName] = [&"lampiao", &"pote_vagalume", &"pote_borboleta"]  # o que se pendura na parede sem tombar
 const PES_POR_FILEIRA := {"cenoura": 3, "batata": 2, "milho": 2}
 const MEIO_CRESCIDA := 0.4
 const ADUBO := 0.5  # quanto do tempo de crescer um adubo adianta
@@ -68,7 +71,7 @@ static func pose(id: StringName, dir: int) -> Transform3D:
 	if dir < 4:
 		return Transform3D(Basis(Vector3.UP, dir * PI / 2.0), Vector3.ZERO)
 	var parede := Vector3(Construcao.LADOS[dir - 4])
-	if id == &"lampiao":  # pendurado, em pé
+	if id in EM_PE:  # pendurado, em pé
 		return Transform3D(Basis(), parede * 0.28 + Vector3(0, 0.3, 0))
 	return Transform3D(Basis(Vector3.UP.cross(-parede).normalized(), 0.45), parede * 0.42 + Vector3(0, 0.18, 0))
 
@@ -114,7 +117,7 @@ func _visual() -> void:
 	add_to_group("construcao")
 	if tipo == "fogueira":
 		add_child(Fogo.da_fogueira())
-	elif tipo in ["tocha", "lampiao"]:
+	elif tipo in ["tocha", "lampiao", "pote_vagalume"]:
 		_malha.add_child(Fogo.de_parede(tipo))
 	elif tipo in Maquina.FORNALHAS:
 		fogo = Fogo.da_fornalha(tipo == "fornalha_eletrica")

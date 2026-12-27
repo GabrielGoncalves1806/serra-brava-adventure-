@@ -10,6 +10,7 @@ var drops: Drops
 var construcao: Construcao
 var fabrica: Fabrica
 var fauna: Fauna
+var bichinhos: Bichinhos
 var flechas: Flechas
 var progressao: Progressao
 var mapa: Mapa

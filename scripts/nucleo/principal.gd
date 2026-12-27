@@ -81,6 +81,9 @@ func _ready() -> void:
 	Jogo.fauna = Fauna.new()
 	Jogo.fauna.montar(visao.mundo, objetos)
 	add_child(Jogo.fauna)
+	Jogo.bichinhos = Bichinhos.new()
+	Jogo.bichinhos.montar(visao.mundo)
+	add_child(Jogo.bichinhos)
 	Jogo.flechas = Flechas.new()
 	Jogo.flechas.montar(visao.mundo)
 	add_child(Jogo.flechas)
@@ -202,6 +205,7 @@ func _exit_tree() -> void:
 	Jogo.pessoas.clear()
 	Jogo.jogador = null
 	Jogo.fauna = null
+	Jogo.bichinhos = null
 	Jogo.flechas = null
 	Jogo.covil = null
 	Jogo.tocas = null

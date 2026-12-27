@@ -1115,5 +1115,31 @@
     "estacao": "",
     "exige": null,
     "desc": "Posta no altar da geleira, chama o dragão de novo"
+  },
+  {
+    "id": "pote_vagalume",
+    "saida": "pote_vagalume",
+    "qtd": 1,
+    "custo": {
+      "vagalume": 4,
+      "vidro": 1,
+      "madeira": 1
+    },
+    "estacao": "",
+    "exige": null,
+    "desc": "Uma luz verde e mansa, que não gasta. Vai no chão ou na parede"
+  },
+  {
+    "id": "pote_borboleta",
+    "saida": "pote_borboleta",
+    "qtd": 1,
+    "custo": {
+      "borboleta": 2,
+      "vidro": 1,
+      "madeira": 1
+    },
+    "estacao": "",
+    "exige": null,
+    "desc": "Enfeite de casa. Vai no chão ou na parede"
   }
 ]

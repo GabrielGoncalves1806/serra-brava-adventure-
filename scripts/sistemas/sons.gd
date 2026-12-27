@@ -41,7 +41,7 @@ const MATERIAL := {
 	"mesa_pedreiro": "madeira", "fundacao": "pedra", "piso": "madeira", "piso_escada": "madeira", "parede": "madeira", "parede_porta": "madeira", "porta": "madeira", "parede_janela": "madeira", "telhado": "madeira",
 	"gerador": "metal", "bomba": "metal", "esteira": "metal",
 	"veio_cobre": "metal", "veio_estanho": "metal", "veio_ferro": "metal", "veio_carvao": "pedra",
-	"tocha": "madeira", "lampiao": "metal", "cristal_luz": "metal",
+	"tocha": "madeira", "lampiao": "metal", "pote_vagalume": "metal", "pote_borboleta": "metal", "cristal_luz": "metal",
 	"veio_cobre_pobre": "metal", "veio_cobre_rico": "metal", "veio_estanho_pobre": "metal", "veio_estanho_rico": "metal", "veio_ferro_pobre": "metal", "veio_ferro_rico": "metal",
 	"coelho": "bicho", "cervo": "bicho", "javali": "bicho", "lobo": "bicho", "ogro": "bicho", "goblin": "bicho", "aranha": "bicho", "sapo": "bicho", "slime": "bicho", "morcego": "bicho", "golem": "pedra", "rei_da_mina": "bicho", "dragao": "bicho", "aranha_rainha": "bicho",
 }
