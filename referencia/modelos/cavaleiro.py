@@ -8,7 +8,7 @@ import pele
 from pele import ponto, face, mix, liga, tampa, caixinha, tubo, galho, grava, V, W, F, OSSOS as O, CORES, ACESOS
 
 V.clear(); W.clear(); F.clear(); O.clear(); ACESOS.clear(); pele.VARIA = .34
-CORES.update(aco="#98a0a8", aco_e="#69717a", aco_c="#c6ccd1", ferrugem="#94643f", pano="#8c3f3a", pano_e="#642c2b", creme="#d9c79f", couro="#6a4830", couro_e="#4a3222", pele="#d9a67f", pele_e="#bd8762", barba="#e4e1da", barba_e="#bab5ab", olho="#fbf6ec", iris="#4d7a94", preto="#1d1a1c", pluma="#b5402f", pluma_e="#8c2e24", ouro="#d9a440", madeira="#7a5233")
+CORES.update(aco="#98a0a8", aco_e="#69717a", aco_c="#c6ccd1", ferrugem="#94643f", pano="#8c3f3a", pano_e="#642c2b", creme="#d9c79f", couro="#6a4830", couro_e="#4a3222", pele="#d9a67f", pele_e="#bd8762", barba="#e4e1da", barba_e="#bab5ab", olho="#fbf6ec", iris="#4d7a94", preto="#1d1a1c", pluma="#b5402f", pluma_e="#8c2e24", ouro="#d9a440", madeira="#7a5233", madeira_e="#694529")
 # ---------- ossos
 O.update({"quadril": (None, (0, .930, 0)), "cintura": ("quadril", (0, 1.050, 0)), "peito": ("cintura", (0, 1.240, -.005)), "barriga": ("cintura", (0, 1.090, .06)), "pescoco": ("peito", (0, 1.500, -.010)), "cabeca": ("pescoco", (0, 1.580, .005)),
     "mandibula": ("cabeca", (0, 1.640, .010)), "olhos": ("cabeca", (0, 1.722, .135)), "testa": ("cabeca", (0, 1.762, .140)), "barba_1": ("cabeca", (0, 1.600, .110)), "barba_2": ("barba_1", (0, 1.480, .150)), "pluma_1": ("cabeca", (0, 1.900, -.060)), "pluma_2": ("pluma_1", (0, 1.930, -.190)), "saia": ("quadril", (0, .960, 0))})
@@ -106,9 +106,9 @@ for k in range(4): face("aco_c", L[-1][k], t, L[-1][(k + 1) % 4])
 # ---------- o escudo: em gota, vinho de faixa creme, com o aro batido. Fica do lado de fora do antebraço
 FORMA = [(0, .300), (.150, .285), (.215, .190), (.210, .020), (.140, -.190), (0, -.340), (-.140, -.190), (-.210, .020), (-.215, .190), (-.150, .285)]
 def escudo(em, f):   # em(u, v, d) -> ponto: u pro lado, v pra cima, d pra fora
-    n = len(FORMA); b = [em(u, v, .012 - .9 * u * u) for u, v in FORMA]; i = [em(u * .84, v * .86, .030 - .7 * u * u) for u, v in FORMA]; o = [em(u * 1.02, v * 1.02, -.012 - .9 * u * u) for u, v in FORMA]; c = [em(u * .34, v * .80, .046) for u, v in FORMA]
+    n = len(FORMA); b = [em(u, v, .012 - .9 * u * u) for u, v in FORMA]; i = [em(u * .84, v * .86, .030 - .7 * u * u) for u, v in FORMA]; o = [em(u * 1.02, v * 1.02, -.012 - .9 * u * u) for u, v in FORMA]; c = [em(u * .34, v * .80, .046) for u, v in FORMA]; r = [em(u * .84, v * .86, -.018 - .7 * u * u) for u, v in FORMA]
     for k in range(n):
-        q = (k + 1) % n; f("aco_c" if k in (0, 9, 3) else "aco", b[k], b[q], i[q], i[k]); f("aco_e", o[k], o[q], b[q], b[k]); f("pano" if k % 5 else "pano_e", i[k], i[q], c[q], c[k]); f("couro_e", o[q], o[k], em(0, 0, -.020))
+        q = (k + 1) % n; f("aco_c" if k in (0, 9, 3) else "aco", b[k], b[q], i[q], i[k]); f("aco_e", o[k], o[q], b[q], b[k]); f("pano" if k % 5 else "pano_e", i[k], i[q], c[q], c[k]); f("aco_e", o[q], o[k], r[k], r[q]); f("madeira" if k % 2 else "madeira_e", r[q], r[k], em(0, 0, -.022))
         f("creme", c[k], c[q], em(0, 0, .058))
     m = [em(.075 * cos(tau * k / 8), .075 * sin(tau * k / 8), .052) for k in range(8)]; t = em(0, 0, .105)
     for k in range(8): f("ouro", m[k], m[(k + 1) % 8], t)
@@ -122,6 +122,14 @@ if __name__ == "__main__":
     grava("cavaleiro")
     import solto
     solto.limpa()
-    for m in ("aco", "aco_e", "aco_c", "pano", "pano_e", "creme", "couro_e", "ouro", "ferrugem"): solto.MAT[m] = (CORES[m], .4 if m.startswith(("aco", "ouro")) else 1, 0)
+    for m in ("aco", "aco_e", "aco_c", "pano", "pano_e", "creme", "couro", "couro_e", "madeira", "madeira_e", "ouro", "ferrugem"): solto.MAT[m] = (CORES[m], .4 if m.startswith(("aco", "ouro")) else 1, 0)
     escudo(lambda u, v, d: (u * 1.25, .42 + v * 1.18, d + .02), lambda m, *ps: solto.face(m, *ps, dois=True))
+    # as costas, que é o que se vê na 1ª pessoa: a ripa em pé e as duas correias, em arco pro braço passar
+    def bloco(m, x0, x1, y0, y1, z0, z1):
+        p = [(x, y, z) for z in (z0, z1) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+        for q in ((3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)): solto.face(m, *[p[i] for i in q], dois=True)
+    bloco("couro_e", -.024, .024, .27, .57, -.030, -.012)
+    for y in (.335, .475):
+        for s in (1, -1): bloco("couro", *sorted((s * .070, s * .098)), y, y + .034, -.062, -.006)
+        bloco("couro", -.098, .098, y, y + .034, -.074, -.058)
     solto.grava("escudo_do_cavaleiro")
