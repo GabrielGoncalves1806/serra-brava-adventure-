@@ -6,6 +6,7 @@ render_mode vertex_lighting, specular_disabled, shadows_disabled;
 uniform sampler2DArray camadas : filter_nearest_mipmap, repeat_enable, hint_default_white;
 uniform sampler2D mapa : filter_nearest, repeat_enable;  // id do bloco no nível da água, 1 pixel por bloco
 uniform sampler2D correnteza : filter_linear, repeat_enable;  // pra onde o rio corre, 1 pixel por bloco
+uniform sampler2D tintas : filter_linear, repeat_enable, hint_default_white;  // cor da grama de cada bioma, pela metade
 const int AR = 0;
 const int AGUA = 4;
 const int LISO = 255;  // MapaDaLuz.LISO: mar que é uma placa só
@@ -13,13 +14,31 @@ const float LADO = 512.0;  // MapaDaLuz.LADO: as texturas dão a volta
 const float RASO_ATE = 3.0;
 const float ONDA = 7.0;  // a camada
 const vec3 COR_FUNDO = vec3(0.18, 0.41, 0.68);
-const vec3 COR_RASO = vec3(0.27, 0.58, 0.70);  // mais escura que a do PC, que deixa ver o fundo
+const vec3 COR_RASO = vec3(0.30, 0.64, 0.67);  // mais escura que a do PC, que deixa ver o fundo
+const vec3 BREJO_FUNDO = vec3(0.17, 0.24, 0.17);
+const vec3 BREJO_RASO = vec3(0.27, 0.32, 0.18);
 
 varying vec2 onde;
 varying vec2 rumo;
 varying float raso;
 varying float claro;
 varying flat float margeia;  // 1 = tem margem pra espuma: em cima, na altura do mapa
+varying vec3 fundo;
+varying vec3 beira;
+varying float brejo;   // 1 = água de pântano
+varying float riscos;  // onde ela tem risquinho: só em metade do mar
+
+float sorte(ivec2 p) {
+	uint n = uint(p.x) * 374761393u + uint(p.y) * 668265263u;
+	n = (n ^ (n >> 13u)) * 1274126177u;
+	return float((n ^ (n >> 16u)) & 65535u) / 65535.0;
+}
+
+float mancha(vec2 p) {
+	ivec2 i = ivec2(floor(p));
+	vec2 f = smoothstep(0.0, 1.0, fract(p));
+	return mix(mix(sorte(i), sorte(i + ivec2(1, 0)), f.x), mix(sorte(i + ivec2(0, 1)), sorte(i + ivec2(1, 1)), f.x), f.y);
+}
 
 int bloco(ivec2 c) {
 	return int(round(texelFetch(mapa, c & ivec2(int(LADO) - 1), 0).r * 255.0));
@@ -56,7 +75,7 @@ void vertex() {
 	onde = lugar.xz;
 	vec2 ate = margens(lugar.xz);
 	float dentro = smoothstep(0.0, 3.0, ate.y);
-	raso = (1.0 - smoothstep(0.0, RASO_ATE, ate.x)) * dentro;
+	raso = (1.0 - smoothstep(0.4, RASO_ATE, ate.x)) * dentro;
 	rumo = textureLod(correnteza, lugar.xz / LADO, 0.0).rg;
 	bool caindo = NORMAL.y < 0.4;  // de lado, o desenho desce
 	if (caindo) {
@@ -67,6 +86,12 @@ void vertex() {
 	}
 	raso = max(raso, clamp((1.0 - COLOR.b) * 2.5, 0.0, 1.0));  // quanto mais rasa, mais clara, sem degrau de cor com o rio
 	margeia = caindo ? 0.0 : step(0.25, COLOR.a);
+	vec3 t = textureLod(tintas, lugar.xz / LADO, 0.0).rgb;
+	float quente = (t.r - t.b) * 2.0;
+	brejo = smoothstep(0.10, 0.28, quente) * (1.0 - smoothstep(0.40, 0.60, quente));  // só o pântano: ver VisaoMundo.TINTAS
+	fundo = mix(COR_FUNDO * (0.90 + 0.20 * mancha(lugar.xz / 48.0)), BREJO_FUNDO, brejo);
+	beira = mix(COR_RASO, BREJO_RASO, brejo);
+	riscos = mancha(lugar.xz / 16.0 + 40.0);
 	claro = ceu_leve(lugar);
 	VERTEX.y += COLOR.b * dentro * 0.04 * (sin(lugar.x * 0.9 + TIME * 1.3) + sin(lugar.z * 1.1 - TIME));
 }
@@ -75,15 +100,17 @@ void fragment() {
 	float a = texture(camadas, vec3(onde / 8.0 + TIME * vec2(0.030, 0.014) - rumo * fract(TIME * 0.05) * 2.0, ONDA)).r;
 	float b = texture(camadas, vec3(onde.yx / 5.0 - TIME * vec2(0.018, 0.034), ONDA)).r;
 	float o = a + b;
-	vec3 cor = mix(COR_FUNDO, COR_RASO, raso) * (0.84 + 0.32 * o);
-	cor += step(abs(o - 0.62), 0.02) * 0.10;
+	float r = floor(clamp(raso + (o - 0.5) * 0.9 * raso, 0.0, 1.0) * 4.0 + 0.5) / 4.0;  // o raso vem em faixas, e a onda entorta a divisa
+	vec3 cor = mix(fundo, beira, r) * (0.84 + 0.32 * o);
+	float longe = smoothstep(14.0, 40.0, -VERTEX.z);
+	cor += step(abs(o - 0.62), 0.02) * step(0.5, riscos + (a - 0.25) * 0.6) * (1.0 - longe) * 0.10 * (1.0 - 0.6 * brejo);
 	if (margeia > 0.5) {
 		// espuma encostada na terra: basta olhar os quatro blocos do lado
 		ivec2 c = ivec2(floor(onde));
 		vec2 f = onde - floor(onde);
 		float d = min(min(terra(c - ivec2(1, 0)) ? f.x : 1.0, terra(c + ivec2(1, 0)) ? 1.0 - f.x : 1.0),
 			min(terra(c - ivec2(0, 1)) ? f.y : 1.0, terra(c + ivec2(0, 1)) ? 1.0 - f.y : 1.0));
-		cor = mix(cor, vec3(0.88, 0.94, 0.98), step(d, 0.05 + 0.16 * o) * 0.8);
+		cor = mix(cor, vec3(0.88, 0.94, 0.98), step(d, max(o - 0.40, 0.0) * 1.1) * 0.85 * (1.0 - brejo));
 	}
 	AO = claro;
 	AO_LIGHT_AFFECT = 0.0;

@@ -5,13 +5,16 @@ shader_type spatial;
 
 uniform sampler2D mapa : filter_nearest, repeat_enable;  // id do bloco no nível da água, 1 pixel por bloco
 uniform sampler2D correnteza : filter_linear, repeat_enable;  // pra onde o rio corre, 1 pixel por bloco
+uniform sampler2D tintas : filter_linear, repeat_enable, hint_default_white;  // cor da grama de cada bioma, pela metade
 const int AR = 0;
 const int AGUA = 4;
 const int LISO = 255;  // MapaDaLuz.LISO: mar que é uma placa só
 const float LADO = 512.0;  // MapaDaLuz.LADO: as texturas dão a volta
 const float RASO_ATE = 3.0;
 const vec3 COR_FUNDO = vec3(0.18, 0.41, 0.68);
-const vec3 COR_RASO = vec3(0.30, 0.70, 0.84);
+const vec3 COR_RASO = vec3(0.373, 0.753, 0.769);
+const vec3 BREJO_FUNDO = vec3(0.17, 0.24, 0.17);
+const vec3 BREJO_RASO = vec3(0.27, 0.32, 0.18);
 
 varying vec3 lugar;
 varying float raso;
@@ -19,6 +22,10 @@ varying float claro;
 varying flat vec3 corrente;  // xy = pra onde, z = 1 se é corrente
 varying flat float no_rio;   // na altura do mapa: tem margem pra espuma
 varying flat vec3 lado;      // a normal do mundo
+varying vec3 fundo;
+varying vec3 beira;
+varying float brejo;   // 1 = água de pântano
+varying float riscos;  // onde ela tem risquinho: só em metade do mar
 
 int bloco(ivec2 c) {
 	return int(round(texelFetch(mapa, c & ivec2(int(LADO) - 1), 0).r * 255.0));
@@ -112,11 +119,17 @@ void vertex() {
 	// encostado no mar liso tudo assenta, pra emendar com ele, que é uma placa só
 	vec2 ate = margens(lugar.xz);
 	float dentro = smoothstep(0.0, 3.0, ate.y);
-	raso = (1.0 - smoothstep(0.0, RASO_ATE, ate.x)) * dentro;
+	raso = (1.0 - smoothstep(0.4, RASO_ATE, ate.x)) * dentro;
 	corrente = vec3(COLOR.rg * 2.0 - 1.0, step(COLOR.a, 0.75));
 	no_rio = step(0.25, COLOR.a);
 	lado = NORMAL;
 	raso = max(raso, clamp((1.0 - COLOR.b) * 2.5, 0.0, 1.0));  // quanto mais rasa, mais clara, sem degrau de cor com o rio
+	vec3 t = textureLod(tintas, lugar.xz / LADO, 0.0).rgb;
+	float quente = (t.r - t.b) * 2.0;
+	brejo = smoothstep(0.10, 0.28, quente) * (1.0 - smoothstep(0.40, 0.60, quente));  // só o pântano: ver VisaoMundo.TINTAS
+	fundo = mix(COR_FUNDO * (0.90 + 0.20 * ruido(lugar.xz / 48.0)), BREJO_FUNDO, brejo);
+	beira = mix(COR_RASO, BREJO_RASO, brejo);
+	riscos = ruido(lugar.xz / 16.0 + 40.0);
 	claro = ceu(lugar);
 	VERTEX.y += COLOR.b * dentro * 0.04 * (sin(lugar.x * 0.9 + TIME * 1.3) + sin(lugar.z * 1.1 - TIME));
 }
@@ -132,14 +145,17 @@ void fragment() {
 	float corre = clamp(length(rumo) * 1.4, 0.0, 1.0);
 	rumo = corre > 0.01 ? normalize(rumo) : vec2(1.0, 0.0);
 	float o = superficie(p, rumo, corre);
-	vec3 cor = mix(COR_FUNDO, COR_RASO, raso) * mix(1.0, 0.86 + 0.28 * o, perto);
-	float opaco = mix(1.0, 0.62, raso);
-	float crista = step(abs(o - 0.62), mix(0.018, 0.035, corre)) * perto;
+	float r = floor(clamp(raso + (o - 0.5) * 0.9 * raso * perto, 0.0, 1.0) * 4.0 + 0.5) / 4.0;  // o raso vem em faixas, e a onda entorta a divisa
+	vec3 cor = mix(fundo, beira, r) * mix(1.0, 0.86 + 0.28 * o, perto);
+	float opaco = mix(1.0, mix(0.74, 0.93, brejo), raso);
+	float longe = smoothstep(18.0, 60.0, -VERTEX.z);
+	float crista = step(abs(o - 0.62), mix(0.018, 0.035, corre)) * perto * max(corre, step(0.5, riscos + (o - 0.5) * 0.4) * (1.0 - longe)) * (1.0 - 0.6 * brejo);
 	cor += crista * mix(0.10, 0.22, corre);
 
 	float d = caindo || no_rio < 0.5 ? 9.0 : margem(p, 1);
-	float larga = 0.10 + 0.09 * sin(TIME * 1.1 + ruido(p * 0.6) * 6.0) + 0.16 * (o - 0.4);
+	float larga = max(o - 0.34, 0.0) * 0.55 + 0.05 * sin(TIME * 1.1 + ruido(p * 0.6) * 6.0);
 	float espuma = d < larga ? 1.0 : (abs(d - larga - 0.22) < 0.035 && o > 0.42 ? 0.55 : 0.0);
+	espuma *= 1.0 - brejo;
 	cor = mix(cor, vec3(0.93, 0.97, 1.0), espuma * 0.85);
 	opaco = max(opaco, espuma * 0.95);
 

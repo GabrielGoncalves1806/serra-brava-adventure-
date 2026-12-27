@@ -382,6 +382,7 @@ O que acende sozinho está no modelo: `UV.x` = quanto brilha (passando de 1 faz 
     static func construir(mundo: Mundo, c: Vector3i, tetos := PackedByteArray(), funda: Malha = null) -> ArrayMesh   # null se não tem
     static func canto(mundo: Mundo, x: int, y: int, z: int) -> float   # altura da água no canto (x, z) da camada y, 0 a 1
 `tetos` e `funda` como na MalhaChunk. A cor do vértice é recado pro shader: `rg` = pra onde corre, `b` = quanto a onda mexe nele, `a` = 1 fonte, 0,5 corrente na altura do rio, 0 corrente mais embaixo.
+A cor da água sai do bioma (`tintas`, a mesma textura da grama): turquesa no raso, azul ao largo e, no pântano, água de brejo sem espuma. Bioma novo de cor quente: conferir em `tests/test_beira_da_agua.gd` se não virou brejo.
 
 ## CorpoVoxel (`jogador/corpo_voxel.gd`, extends Node3D)
     var largura := 0.6
