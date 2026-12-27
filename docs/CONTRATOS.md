@@ -479,6 +479,14 @@ O corpo da Aranha-rainha, com a mesma divisão do dragão: a pose só conta, o c
     var segura: Callable                         # (Vector3) -> Vector3, no mundo: onde um pé que quer pisar ali encosta de verdade
 Cada pé fica onde pisou até ficar pra trás, e não sai com um vizinho no ar: a onda vem disso. Perna solta (`par_1` a `par_4`) dobra sempre de lado pra ela mesma; dar o lado do joelho na mão faz a canela girar quando a perna passa por ele.
 
+## Rainha (`sistemas/rainha.gd`, extends Animal), TeiaDaRainha, AmarraDaRainha, OvoDaRainha, CuspeDeTeia, QuedaDaRainha e PontoDaBarriga; `tests/test_rainha.gd` segura, no ninho de `tests/ninho_da_rainha.gd`
+A chefe da árvore oca. `modo`: ALTO (na teia), MERGULHA, CHAO, SOBE, CAI. Só apanha caída de costas (`caida()`), e quem derruba é a falta de cabo. Fora do CHAO quem diz o lugar dela é `_no_ar`, e não o andar dos bichos.
+    TeiaDaRainha: tecer(onde, piso, tocos, ganchos); cortar(k); inteiros() -> int; no_de(k) -> Vector3; segura(p) -> Vector3; agora() -> Vector3   # só desenho e conta
+    AmarraDaRainha: letra `w`, o toco; ligar(quando_cortar); desligar(); romper(); ligada() -> bool; static de(mundo, sala) -> Array   # sem cabo, golpe nele não faz nada
+    OvoDaRainha: letra `u`, o casulo; quebrar(); refazer(); inteiro
+    TeiaNoPe (`jogador/teia_no_pe.gd`), em `Jogador.teia`: grudar(s); preso() -> bool   # mal anda, não pula nem rola; golpe e tocha soltam antes
+Os tocos do ninho são seis, em dois triângulos em volta do meio: a cada vez ela usa os outros. Sala nova dela pede pelo menos quatro `w`, longe da escada. `aranhinha` é a `aranha` com `tamanho` (a escala do modelo) e `vida` na própria linha.
+
 ## Golpe (`jogador/golpe.gd`, RefCounted), em `Jogador.golpe`
 O golpe de luta: bicho na mira, espada na mão ou lança no vazio. Quebrar e cortar não passam por aqui.
     enum Jeito { DIREITA, ESQUERDA, CIMA, ESTOCADA, PANCADA, SOCO }

@@ -47,6 +47,7 @@ var _espera_bloco := 0.0
 var _pos_uma := false  # segurar o botão põe uma peça da casa só, ou uma muda
 var golpe := Golpe.new(self)  # o de luta
 var rolamento := Rolamento.new(self)
+var teia := TeiaNoPe.new(self)   # presa no pé, depois do cuspe da Aranha-rainha
 var escudo := Escudo.new(self)
 var lampiao := Lampiao.new(self)  # o da cintura
 var chama := ChamaViva.new(self)  # o fogo que se leva de um braseiro da geleira
@@ -171,12 +172,12 @@ func _physics_process(dt: float) -> void:
 		velocidade *= Escudo.LENTO
 	elif arco.puxando():
 		velocidade *= Arco.LENTO
-	velocidade = Nado.passar(self, velocidade, dt)
+	velocidade = Nado.passar(self, velocidade, dt) * teia.passar(dt)
 	_de = corpo.position
 	if rolamento.ativo():
 		corpo.mover(rolamento.passo(dt), dt)
 	else:
-		if Input.is_action_pressed("pular"):
+		if Input.is_action_pressed("pular") and not teia.preso():
 			corpo.pular()
 		corpo.mover(_dir * velocidade, dt)
 	if boneco != null:

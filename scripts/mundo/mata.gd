@@ -222,6 +222,69 @@ static func fio_que_sobe() -> ArrayMesh:
 		Torno.fio(m, laco, 0.045, SEDA)
 		return m.malha())
 
+# O toco em que se amarra um cabo da teia da rainha: raiz baixa e grossa, com um gancho na ponta.
+static func toco() -> ArrayMesh:
+	return _guardada("toco", func() -> ArrayMesh:
+		var m := Molde.new()
+		Torno.tubo(m, Torno.curva(PackedVector3Array([Vector3(0, -0.05, 0), Vector3(0.05, 0.4, 0.02), Vector3(-0.03, 0.8, 0), Vector3(0.12, 1.12, 0.05), Vector3(0.36, 1.2, 0.1)]), 2), PackedFloat32Array([0.42, 0.34, 0.27, 0.24, 0.23, 0.2, 0.15, 0.1, 0.04]), 7, [CASCA[0], CASCA[1], CASCA[2], CASCA[0]], 0.12)
+		for k in 5:
+			var a := k * TAU / 5.0 + 0.3
+			var pra := Vector3(cos(a), 0, sin(a))
+			Torno.tubo(m, Torno.curva(PackedVector3Array([pra * 0.16 + Vector3(0, 0.36, 0), pra * 0.5 + Vector3(0, 0.12, 0), pra * 0.86 + Vector3(0, -0.04, 0)]), 2), PackedFloat32Array([0.17, 0.15, 0.11, 0.07, 0.02]), 5, [CASCA[k % 4], CASCA[1]])
+		return m.malha())
+
+# O cabo enrolado no toco, com o brilho do nó dele por dentro.
+static func laco_do_cabo() -> ArrayMesh:
+	return _guardada("laco do cabo", func() -> ArrayMesh:
+		var m := Molde.new()
+		var aceso := Molde.new()
+		var volta := PackedVector3Array()
+		for k in 34:
+			volta.append(Vector3(cos(k * 0.85) * 0.31, 0.62 + k * 0.011, sin(k * 0.85) * 0.31))
+		Torno.fio(m, volta, 0.055, SEDA)
+		Torno.roda(aceso, [[0.27, 0.62], [0.305, 0.72], [0.305, 0.88], [0.27, 0.98]], 8, [TeiaDaRainha.NO * 0.7, TeiaDaRainha.NO * 0.85, TeiaDaRainha.NO * 0.7])
+		return Ferragem._com_brilho(m, aceso))
+
+# O que sobra do casulo que se abriu.
+static func casca_de_ovo() -> ArrayMesh:
+	return _guardada("casca de ovo", func() -> ArrayMesh:
+		var m := Molde.new()
+		Torno.roda(m, [[0.26, 0.0], [0.42, 0.18], [0.45, 0.34]], 9, [Color("#d8d2c4"), Color("#ece7da")], Transform3D(), 0.12)
+		for k in 9:
+			var a := (k + 0.5) * TAU / 9.0
+			var pra := Vector3(cos(a), 0, sin(a))
+			var de_lado := Vector3(-pra.z, 0, pra.x) * 0.13
+			var ponta := pra * (0.5 + 0.08 * (k % 3)) + Vector3.UP * (0.46 + 0.14 * ((k * 2) % 3))
+			for vira: float in [1.0, -1.0]:
+				m.triangulo(pra * 0.44 + Vector3.UP * 0.33 - de_lado * vira, ponta, pra * 0.44 + Vector3.UP * 0.33 + de_lado * vira, Color("#e2ddd0") if vira > 0 else Color("#b9b2a2"))
+		return m.malha())
+
+# Teia espalhada no chão, com 1 m de raio: onde o cuspe caiu, e no pé de quem ficou preso.
+static func teia_no_chao() -> ArrayMesh:
+	return _guardada("teia no chao", func() -> ArrayMesh:
+		var m := Molde.new()
+		var pontas: Array[Vector3] = []
+		for k in 9:
+			var a := k * TAU / 9.0 + 0.2 * sin(k * 2.7)
+			pontas.append(Vector3(cos(a), 0, sin(a)) * (0.85 + 0.25 * sin(k * 4.1)) + Vector3.UP * 0.02)
+			Torno.fio(m, PackedVector3Array([Vector3(0, 0.1, 0), pontas[k] * 0.5 + Vector3.UP * 0.05, pontas[k]]), 0.035, SEDA)
+		for v: float in [0.35, 0.62, 0.86]:
+			for k in 9:
+				var a := pontas[k] * v
+				var b := pontas[(k + 1) % 9] * v
+				Torno.fio(m, PackedVector3Array([a + Vector3.UP * 0.05, (a + b) * 0.46 + Vector3.UP * 0.05, b + Vector3.UP * 0.05]), 0.026, SEDA)
+		return m.malha())
+
+# A bola que ela cospe.
+static func novelo() -> ArrayMesh:
+	return _guardada("novelo", func() -> ArrayMesh:
+		var m := Molde.new()
+		Torno.roda(m, [[0.0, 0.26], [0.19, 0.17], [0.27, 0.0], [0.19, -0.17], [0.0, -0.26]], 8, [Color("#f1ede2"), Color("#e2ddd0")], Transform3D(), 0.1)
+		for k in 6:
+			var a := k * TAU / 6.0
+			Torno.fio(m, PackedVector3Array([Vector3(cos(a) * 0.2, sin(a) * 0.2, 0), Vector3(cos(a) * 0.26, sin(a) * 0.26, -0.4), Vector3(cos(a) * 0.1, sin(a) * 0.1, -0.8)]), 0.03, SEDA)
+		return m.malha())
+
 static var _brasa: StandardMaterial3D
 
 # Teia pegando fogo: tudo laranja, sem depender de luz.

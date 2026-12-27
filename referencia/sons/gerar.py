@@ -549,6 +549,54 @@ def gelo_cai(v):
         por(caco, ressoa(.16, [(sorte.uniform(1300, 4200), .03, 1), (sorte.uniform(4200, 7600), .015, .5)]), sorte.uniform(0, 1) ** 1.7 * 1.2, .5 * sorte.uniform(.3, 1))
     return borda(sala(soma(1.9, (baque(44, .3), 0, 1.7), (ruido(.45, 90, 1700) * cai(.45, .09), 0, 1.1), (caco, .03, .6), (graos(1.2, 50, 900, 7000, .006), .04, .6)), .4, .35), .001, .4)
 
+# ---------- a Aranha-rainha ----------
+def aranha_rainha(v):
+    """Levou uma na barriga: o 'iip' das outras, três vezes maior, com o peito oco."""
+    k = [1, .86][v]
+    return borda(sala(soma(.5, (guincho(.42, [240 * k, 430 * k, 330 * k, 190 * k], .16) * cai(.42, .17), 0, 1), (gutural(.4, [96 * k, 130 * k, 70 * k], [(340, 120, 1), (900, 260, .5)], .3, 2.2) * cai(.4, .15), 0, .5)), .2, .25), .006, .12)
+
+def rainha_chia(v):
+    """O aviso dela: dentes grandes batendo, e um chiado que enche o ninho."""
+    s = 1.25
+    t = tempo(s)
+    sopro = ruido(s, 1300, 6800) * np.interp(t, [0, .15, .9, s], [0, .4, 1, 0]) * (.6 + .4 * np.sin(2 * np.pi * 24 * t))
+    voz = guincho(s, [180, 260, 420, 560, 380], .2) * np.interp(t, [0, .2, .95, s], [0, .4, 1, 0])
+    dente = ressoa(.09, [(720, .016, 1), (1500, .01, .6)])
+    return borda(sala(soma(1.35, (dente, 0, 1), (dente, .13, 1), (dente, .24, .8), (sopro, .05, .6), (voz, .05, .75)), .35, .35), .004, .25)
+
+def rainha_cospe(v):
+    """O cuspe: um puxão molhado e o fio saindo."""
+    jato = ruido(.4, 600, 5200) * np.interp(tempo(.4), [0, .03, .18, .4], [0, 1, .4, 0])
+    return soma(.5, (desliza(.12, [(0, 240), (.12, 90)], (1, .5)) * cai(.12, .05), 0, .9), (jato, .05, .8), (desliza(.34, [(0, 900), (.34, 2100)], (1, .3)) * cai(.34, .1), .06, .25))
+
+def rainha_cai(v):
+    """De costas no chão: baque de coisa grande e mole, as pernas batendo no casco, e o guincho de susto."""
+    perna = np.zeros(int(.9 * TAXA))
+    for k in range(9):
+        por(perna, ressoa(.08, [(420 + 60 * (k % 4), .014, 1), (1300 + 90 * (k % 3), .008, .5)]), .05 + .085 * k, .9 - .06 * k)
+    return borda(sala(soma(1.5, (baque(52, .24), 0, 1.6), (ruido(.35, 80, 1200) * cai(.35, .08), 0, .9), (perna, .1, .5), (guincho(.7, [520, 760, 430, 300], .2) * cai(.7, .28), .08, .7)), .35, .3), .001, .3)
+
+def rainha_passo(v):
+    """As garras no chão: três toques secos."""
+    toque = soma(.07, (ressoa(.06, [(950, .01, 1), (2300, .006, .5)]), 0, .7), (ruido(.05, 200, 1800) * cai(.05, .012), 0, .6))
+    return soma(.22, (toque, 0, .8), (toque, .06, 1), (toque, .13, .7))
+
+def rainha_morre(v):
+    """Vencida: o guincho desce, falha, e acaba num suspiro."""
+    s = 2.1
+    t = tempo(s)
+    voz = guincho(s, [620, 780, 520, 360, 240, 130], .22) * (1 + .4 * np.sin(2 * np.pi * (14 - 4 * t) * t)) * np.interp(t, [0, .05, .8, 1.6, s], [0, 1, .75, .3, 0])
+    return borda(sala(soma(2.3, (voz, 0, 1), (ruido(1.0, 300, 2400) * np.hanning(int(1.0 * TAXA)), 1.2, .35)), .45, .45), .01, .5)
+
+def teia_arrebenta(v):
+    """Um cabo grosso que estoura: estalo, chicote, e a teia inteira que vibra."""
+    corda = sum(np.sin(2 * np.pi * f * tempo(.9)) * cai(.9, .2 / k) / k for k, f in enumerate((98, 196.7, 297), 1))
+    return borda(sala(soma(1.0, (ressoa(.1, [(1100, .012, 1), (2600, .008, .7)]), 0, 1.1), (desliza(.2, [(0, 2600), (.2, 500)], (1, .4)) * cai(.2, .06), .01, .5), (corda, .02, .6), (ruido(.12, 900, 7000) * cai(.12, .02), 0, .8)), .25, .3), .001, .2)
+
+def teia_gruda(v):
+    """O novelo se abrindo no chão: ploft e um grude."""
+    return soma(.4, (desliza(.1, [(0, 190), (.1, 80)], (1, .5)) * cai(.1, .04), 0, 1), (ruido(.3, 300, 2600) * cai(.3, .06), 0, .7), (graos(.3, 22, 700, 3600, .008), .04, .5))
+
 # ---------- o que o jogador faz ----------
 def pegar(v):
     gota = lambda a, b: borda(desliza(.07, [(0, a), (.07, b)], (1, .2)) * cai(.07, .028))
@@ -801,7 +849,8 @@ EFEITOS = {golem: 2, raspa: 2, ressona: 2, pedra_acorda: 1, morcego: 2, guincha:
     pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1,
     alavanca: 1, arca: 1, trancada: 1, destranca: 1, porta_sobe: 1, porta_grande: 1, grade_desce: 1, grade_sobe: 1, sala_feita: 1, chave: 1, selo: 2, selo_cai: 1, olho_abre: 1, olho_fecha: 1, altar_chama: 1,
     vagonete: 1, batida_de_ferro: 1, acende_lanterna: 1, apaga_lanterna: 1, rei_ri: 1, rei_da_mina: 2, rei_apita: 1, pavio: 1, estouro: 1,
-    dragao: 2, dragao_rosna: 1, dragao_puxa: 1, dragao_fogo: 1, dragao_ruge: 1, dragao_asas: 1, gelo_racha: 1, gelo_cai: 1, vento_chega: 1}
+    dragao: 2, dragao_rosna: 1, dragao_puxa: 1, dragao_fogo: 1, dragao_ruge: 1, dragao_asas: 1, gelo_racha: 1, gelo_cai: 1, vento_chega: 1,
+    aranha_rainha: 2, rainha_chia: 1, rainha_cospe: 1, rainha_cai: 1, rainha_passo: 1, rainha_morre: 1, teia_arrebenta: 1, teia_gruda: 1}
 LACOS = [fogo, agua, noite, roda, serra, motor, caverna]
 
 

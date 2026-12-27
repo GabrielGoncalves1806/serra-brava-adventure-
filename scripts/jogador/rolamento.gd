@@ -32,7 +32,7 @@ func ofegante() -> bool:
 	return ativo() or _parado < OFEGA_S
 
 func pode() -> bool:
-	return _quem.estamina >= CUSTO and not _quem.corpo.na_agua()
+	return _quem.estamina >= CUSTO and not _quem.corpo.na_agua() and not _quem.teia.preso()
 
 func parar() -> void:
 	p = 1.0

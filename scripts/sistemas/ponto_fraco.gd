@@ -3,7 +3,7 @@ class_name PontoFraco
 # O olho do chefe: fechado, golpe nenhum tira vida; abre quando o ataque dele termina, e é só ali que ele apanha. Serve pra qualquer Animal com `ponto` na linha dele em ESPECIES:
 # parte = em que peça do corpo fica; onde = m, contando do pé do bicho em pé; raio em m; dura = s aberto; depois_de = os golpes que abrem, [] = todos;
 # furia = por quanto `dura` se multiplica na segunda fase; batida = e quando ele acaba o golpe batendo de frente em pedra (`bateu`); cor = a do brilho;
-# forma = "lanterna" pra PontoDeLanterna, "escama" pra PontoDeEscama; aviso = o que dizer a quem bate com ele fechado.
+# forma = "lanterna" pra PontoDeLanterna, "escama" pra PontoDeEscama, "barriga" pra PontoDaBarriga; aviso = o que dizer a quem bate com ele fechado.
 
 const PISCA_S := 0.16
 const FALA_A_CADA := 7.0
@@ -30,6 +30,7 @@ static func de(dono: Animal) -> PontoFraco:
 	match dono.dados()["ponto"].get("forma", ""):
 		"lanterna": return PontoDeLanterna.new(dono)
 		"escama": return PontoDeEscama.new(dono)
+		"barriga": return PontoDaBarriga.new(dono)
 	return PontoFraco.new(dono)
 
 func dados() -> Dictionary:

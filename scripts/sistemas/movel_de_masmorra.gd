@@ -32,6 +32,8 @@ const MOVEIS := {
 	"ventania": {"nome": "fresta do vento", "altura": 1, "caixa": Vector3.ONE},
 	"gelo_do_vao": {"nome": "parede de gelo", "altura": 1, "caixa": Vector3.ONE},
 	"no": {"nome": "fio preso", "altura": 1, "caixa": Vector3(.8, 1.3, .8)},
+	"amarra": {"nome": "toco com um cabo", "altura": 1, "caixa": Vector3(1.0, 1.3, 1.0)},
+	"ovo": {"nome": "casulo que se mexe", "altura": 1, "caixa": Vector3(.9, 1.3, .9)},
 	"fio": {"nome": "fio de teia", "caixa": Vector3(.7, 2.4, .7)},
 }
 const GIRA := 1.6            # rad/s da chave

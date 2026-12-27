@@ -66,7 +66,11 @@
     },
     "inimigos": [[{"aranha": 2}, {"aranha": 3}], [{"aranha": 3}], [{"aranha": 4}]],
     "bau": [{"certo": {"assada": 2}, "comum": 2, "raro": 0.5, "unico": 0.04}],
-    "chefe": {"de": "ogro", "chefe": "Guarda da ruína", "vida": 420, "carne": 0, "pele": 0, "solta": {}, "coleira": 60, "cura_s": 40, "ponto": {"parte": "corpo", "onde": [0, 1.72, 0.74], "raio": 0.3, "dura": 2.7, "depois_de": [], "furia": 0.85, "cor": "#ffc23f"}, "sequencia": ["porretada", "varrida"], "furia": {"sequencia": ["porretada", "porretada", "varrida", "investida"]}, "golpes": {"porretada": {"dano": 26}, "varrida": {"dano": 20}, "investida": {"dano": 16}}},
+    "chefe": {
+      "de": "aranha_rainha", "chefe": "Aranha-rainha", "vida": 340, "solta": {},
+      "ponto": {"forma": "barriga", "parte": "folego", "onde": [0, 0.84, -1.5], "raio": 0.6, "dura": 5.0, "depois_de": ["queda"], "furia": 0.9, "cor": "#ffa040",
+        "aviso": "O casco dela não racha: corte os cabos que seguram a teia"}
+    },
     "bau_do_chefe": {"comum": 2, "raro": 2, "unico": 1},
     "altar": {"invocador": "couro_ogro", "dias": 3, "raro": {"lingote_ferro": 5}, "chance": 0.2, "sobe": 0.1}
   },

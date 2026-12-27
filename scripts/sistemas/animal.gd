@@ -75,6 +75,21 @@ const ESPECIES := {
 			"pouso": {"esmaga": true, "dano": 34.0, "de": 40.0, "avisa": 1.5, "trava": .45, "bate": .5, "descansa": 1.6, "folga": .6, "raio": 2.7, "longe": 0.0, "altura": 6.0, "vem": .5, "jeito": "pouso", "som": "dragao_asas", "dor": "golpe_bicho"}},
 		"sequencia": ["sopro", "mordida", "sopro", "rabada"],
 		"furia": {"abaixo": .5, "avisa": .85, "descansa": .9, "corrida": 4.0, "sequencia": ["voo", "sopro", "rabada", "sopro", "mordida"]}},
+	# a chefe da árvore oca: ver Rainha. O que derruba ela são os cabos da teia; a vida e o ponto fraco estão em data/masmorras.json
+	"aranha_rainha": {"chefe": "Aranha-rainha", "arisco": false, "passeio": 1.4, "corrida": 3.7, "carne": 0, "pele": 0, "caixa": Vector3(2.5, 2.4, 3.3), "corpo": Vector2(1.9, 1.8), "pulo": 0.0, "firme": true, "pesado": true,
+		"olho": {"ve": 30.0, "abre": 360.0, "ouve": 12.0, "alto": 1.4, "tolera": 13.0, "pavio": 1.0, "larga": 60.0, "persegue": 60.0, "cansa": 9999.0, "procura": 5.0, "insiste": 1.0, "som": "chia"},
+		"golpes": {
+			"mergulho": {"esmaga": true, "dano": 30.0, "de": 40.0, "avisa": 1.35, "trava": .4, "bate": .5, "descansa": 1.1, "folga": .5, "raio": 2.0, "longe": 0.0, "altura": 6.0, "vem": .3, "jeito": "mergulho", "som": "rainha_chia", "dor": "golpe_bicho"},
+			"cuspe": {"dano": 10.0, "de": 40.0, "avisa": 1.05, "trava": .35, "bate": .5, "descansa": .5, "folga": .75, "raio": 1.5, "longe": 0.0, "altura": 12.0, "vem": .3, "jeito": "cuspe", "som": "chia", "dor": "estala"},
+			"bote": {"dano": 24.0, "de": 9.0, "avisa": 1.0, "trava": .3, "bate": .45, "descansa": 1.1, "folga": .5, "raio": 1.7, "longe": 0.0, "altura": 3.0, "vem": .3, "jeito": "bote", "som": "rainha_chia", "dor": "golpe_bicho"},
+			"varrida": {"dano": 21.0, "de": 4.0, "avisa": .95, "trava": .25, "bate": .36, "descansa": 1.1, "folga": .5, "alcance": 4.3, "arco": 200.0, "altura": 1.9, "vem": .7, "jeito": "varrida", "som": "chia", "dor": "golpe_bicho"}},
+		"sequencia": ["cuspe", "mergulho"],
+		"furia": {"abaixo": .5, "avisa": .85, "descansa": .9, "corrida": 4.3, "sequencia": ["cuspe", "cuspe", "mergulho"]}},
+	# a que sai dos casulos da rainha: uma aranha pequena, de um golpe só
+	"aranhinha": {"de": "aranha", "tamanho": .58, "vida": 1.0, "arisco": false, "passeio": 1.8, "corrida": 4.0, "carne": 0, "pele": 0, "caixa": Vector3(.7, .6, .7), "corpo": Vector2(.5, .5), "pulo": 0.0,
+		"olho": {"ve": 30.0, "abre": 360.0, "ouve": 8.0, "alto": .4, "tolera": 9.0, "pavio": .5, "larga": 60.0, "persegue": 60.0, "cansa": 9999.0, "procura": 3.0, "insiste": 3.0, "som": "chia"},
+		"golpes": {
+			"bote": {"dano": 4.0, "de": 2.1, "avisa": .75, "bate": .2, "descansa": .7, "folga": 1.0, "alcance": 2.2, "largura": .8, "avanca": 1.4, "jeito": "bote", "som": "chia"}}},
 	# sorteia = solta uma destas, e só; golpes = um por arma: ver Goblin; grita = flechado, chama o bando (os outros vêm sozinhos); de_longe = o golpe em quem está onde ele não chega
 	"goblin": {"grita": true, "de_longe": {"dano": 5.0, "de": 15.0, "avisa": .9, "bate": .3, "descansa": .7, "folga": 1.6, "alcance": 17.0, "largura": .5, "altura": 9.0, "vem": 1.0, "jeito": "paulada", "som": "atica", "dor": "golpe_pedra"}, "arisco": false, "passeio": 1.5, "corrida": 4.7, "carne": 0, "pele": 0, "sorteia": ["carvao_pedra", "carvao_pedra", "cobre", "tocha", "cipo"], "caixa": Vector3(.75, 1.25, .75), "corpo": Vector2(.5, 1.15), "pulo": 0.0,
 		"olho": {"ve": 12.0, "abre": 210.0, "ouve": 5.0, "tolera": 6.0, "pavio": 1.3, "larga": 18.0, "persegue": 26.0, "cansa": 25.0, "procura": 5.0, "insiste": 4.0, "cacador": true, "som": "risada"},

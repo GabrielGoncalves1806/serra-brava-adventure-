@@ -50,6 +50,7 @@ func _montar_modelo() -> void:
 	for i in 8:
 		_por_parte("perna_%d" % (i + 1), _modelo)
 	_corpo_da_aranha.montar(_partes)
+	_modelo.scale = Vector3.ONE * dados().get("tamanho", 1.0)
 	_chao = MarcaNoChao.new()
 	add_child(_chao)
 	_fio = _novo_fio()

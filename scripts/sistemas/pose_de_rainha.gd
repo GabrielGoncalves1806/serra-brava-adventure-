@@ -27,6 +27,7 @@ static func quadro(jeito: String, fase: int, p: float, t: float, ritmo: float, a
 		"cai": alvo.merge(_cai(t), true)
 		"queda": alvo.merge(_queda(p, t), true)
 		"bote": alvo.merge(_bote(fase, p, t), true)
+		"mergulho": alvo.merge(_mergulho(fase, p, t), true)
 		"cuspe": alvo.merge(_cuspe(fase, p, t, alto), true)
 		"varrida": alvo.merge(_varrida(fase, p, t), true)
 		"morta": alvo.merge(_morta(), true)
@@ -94,6 +95,21 @@ static func _bote(fase: int, p: float, t: float) -> Dictionary:
 		return d
 	var v := 1.0 - smoothstep(0.1, 0.8, p)
 	return {"corpo": Vector3(0.12 * v, 0, 0), "sobe": Vector3(0, -0.46 * v, 0.12 * v), "bunda": Vector3(0.3 * v, 0, 0), "cabeca": Vector3(-0.2 * v, sin(t * 7.0) * 0.12 * v, 0), "presas": Vector3(0.2 * v, 0.2 * v, 0)}
+
+# Da teia: puxa o corpo pra cima e treme; solta, dá meia volta no ar e chega de pé, agachada.
+static func _mergulho(fase: int, p: float, t: float) -> Dictionary:
+	if fase == Ataque.Fase.DESCANSA:
+		return _bote(fase, p, t)
+	if fase == Ataque.Fase.AVISA:
+		var s := smoothstep(0.0, 0.5, p)
+		var fim := smoothstep(0.65, 1.0, p)
+		var d := _pendurada(t)
+		d.merge({"corpo": d["corpo"] + Vector3(0.18 * s, 0, _treme(t, 0.03 * fim)), "sobe": d["sobe"] + Vector3(_treme(t + 0.3, 0.02 * fim), 0.42 * s + 0.1 * fim, 0), "bunda": Vector3(-0.3 * s, 0, 0), "presas": Vector3(0.45 * s, 0.5 * s, 0.8 * s), "palpos": Vector3(0.9 * s, 0.4 * s, 0),
+			"olho": Vector3(0.12 + 0.36 * s, 0, 0), "folego": Vector3(0.1 * s, 0, 0)}, true)
+		return d
+	var d := _bote(fase, p, t)
+	d["corpo"] = Vector3(lerpf(0.2, 0.3, p), 0, PI + PI * smoothstep(0.05, 0.6, p))
+	return d
 
 # Puxa a cabeça, enche a barriga, e cospe a teia com o corpo indo atrás.
 static func _cuspe(fase: int, p: float, t: float, alto: bool) -> Dictionary:

@@ -29,6 +29,7 @@ const LISTA := {
 	"vagonete": [1, 0, 0.05, 40], "batida_de_ferro": [1, 1, 0.05, 50], "acende_lanterna": [1, -2, 0.05, 30], "apaga_lanterna": [1, -3, 0.05, 30],
 	"rei_ri": [1, 2, 0.04, 70], "rei_da_mina": [2, 0, 0.06, 45], "rei_apita": [1, 3, 0.03, 70], "pavio": [1, -4, 0.06, 35], "estouro": [1, 4, 0.05, 80],
 	"dragao": [2, 1, 0.06, 70], "dragao_rosna": [1, 2, 0.05, 60], "dragao_puxa": [1, 3, 0.03, 60], "dragao_fogo": [1, 3, 0.04, 80], "dragao_ruge": [1, 5, 0.03, 120], "dragao_asas": [1, 3, 0.04, 70], "gelo_racha": [1, 2, 0.05, 60], "gelo_cai": [1, 4, 0.05, 90], "vento_chega": [1, 1, 0.05, 45],
+	"aranha_rainha": [2, 1, 0.06, 65], "rainha_chia": [1, 4, 0.04, 90], "rainha_cospe": [1, 2, 0.05, 60], "rainha_cai": [1, 4, 0.04, 90], "rainha_passo": [1, -7, 0.10, 30], "rainha_morre": [1, 4, 0.0, 100], "teia_arrebenta": [1, 3, 0.05, 80], "teia_gruda": [1, 0, 0.08, 50],
 }
 const MATERIAL := {
 	"arvore_mata": "madeira", "pinheiro_neve": "madeira", "arvore_brejo": "madeira", "tronco": "madeira", "pedra_neve": "pedra",
@@ -40,7 +41,7 @@ const MATERIAL := {
 	"veio_cobre": "metal", "veio_estanho": "metal", "veio_ferro": "metal", "veio_carvao": "pedra",
 	"tocha": "madeira", "lampiao": "metal", "cristal_luz": "metal",
 	"veio_cobre_pobre": "metal", "veio_cobre_rico": "metal", "veio_estanho_pobre": "metal", "veio_estanho_rico": "metal", "veio_ferro_pobre": "metal", "veio_ferro_rico": "metal",
-	"coelho": "bicho", "cervo": "bicho", "javali": "bicho", "lobo": "bicho", "ogro": "bicho", "goblin": "bicho", "aranha": "bicho", "sapo": "bicho", "morcego": "bicho", "golem": "pedra", "rei_da_mina": "bicho", "dragao": "bicho",
+	"coelho": "bicho", "cervo": "bicho", "javali": "bicho", "lobo": "bicho", "ogro": "bicho", "goblin": "bicho", "aranha": "bicho", "sapo": "bicho", "morcego": "bicho", "golem": "pedra", "rei_da_mina": "bicho", "dragao": "bicho", "aranha_rainha": "bicho",
 }
 const PESADO := 0.78      # o tom do golpe em coisa que aguenta muito; a que cai em dois tem o tom normal
 const MUITO := 12.0       # e quantos golpes é muito
