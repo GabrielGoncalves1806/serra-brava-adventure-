@@ -86,14 +86,14 @@ func test_cada_armadura_aguenta_mais_que_a_anterior() -> bool:
 			golpes["%s %s" % [especie, g["jeito"]]] = g["dano"]
 	for qual: String in golpes:
 		var aguenta := []
-		for id: StringName in [&"", &"armadura_couro", &"armadura_ferro", &"armadura_ogro"]:
+		for id: StringName in [&"", &"armadura_couro", &"armadura_ferro", &"armadura_ogro", &"armadura_escama"]:
 			aguenta.append(ceili(snappedf(100.0 / (golpes[qual] * (1.0 - Dados.item(id).get("defende", 0.0))), 0.001)))
-		for i in 3:
+		for i in 4:
 			certo = certo and aguenta[i + 1] > aguenta[i]
 		if not certo:
-			print(qual, " derruba em ", aguenta, " sem nada, de couro, de ferro e de ogro")
+			print(qual, " derruba em ", aguenta, " sem nada, de couro, de ferro, de ogro e de escama")
 			return false
 		# o ogro continua perigoso pra quem veste a melhor
 		if qual == "ogro porretada":
-			certo = certo and aguenta == [3, 4, 5, 6]
-	return certo and Dados.item(&"armadura_ogro")["defende"] <= 0.5
+			certo = certo and aguenta == [3, 4, 5, 6, 8]
+	return certo and Dados.item(&"armadura_escama")["defende"] <= 0.62

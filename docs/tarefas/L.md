@@ -1841,3 +1841,15 @@ Fazer:
 - O nome das abas cabe inteiro com oito, no PC e a 1600 x 720: a História ainda vem.
 Pronto quando: os testes passam, e nas fotos no teclado e no dedo nenhum nome sai cortado.
 Não fazer: quest da mata ou da geleira.
+
+## L138 A armadura de escama
+Do dono, em 26/12/2026: armadura com desenhos bem diferentes, "armadura de dragrao como no mod ice and fire do minecraft". O dragão é o nosso.
+Ler: CONTRATOS §Vestuario, §Régua do dano, §Ficha.
+Teste: `tests/test_vestuario.gd`, `tests/test_armadura.gd`, `tests/test_dano.gd`, `tests/test_ficha.gd`, `tests/test_pose_de_arco.gd`
+Pode mexer: `data/itens.json`, `data/receitas.json`, `data/objetivos.json`, `assets/modelos/armadura_escama.glb`, `assets/modelos/armadura_escama.glb.import`, `referencia/modelos/armadura_escama.json`, `assets/icones/armadura_escama.png`, `assets/icones/armadura_escama.png.import`, `assets/modelos/escama_dragao.glb`, `assets/modelos/escama_dragao.glb.import`, `referencia/modelos/escama_dragao.json`, `assets/icones/escama_dragao.png`, `assets/icones/escama_dragao.png.import`, `assets/modelos/veste_escama.glb`, `assets/modelos/veste_escama.glb.import`, `referencia/modelos/veste_escama.json`, `docs/CONTRATOS.md`
+Fazer:
+- A quarta armadura, a melhor: segura 62% de todo golpe de bicho. O elmo é a cabeça do dragão da geleira, com chifre e crista de gelo; escama em fiadas no peito, no ombro e na saia, e o ventre claro dele na frente.
+- Receita: 5 escamas de dragão, 4 lingotes de ferro e 2 peles. Quem já teve na mão uma escama vê a receita.
+- As quests das outras três valem pra quem já fez esta.
+Pronto quando: os testes passam em toda pose, e nas fotos, de todo lado e na 1ª pessoa, nada atravessa.
+Não fazer: de onde a escama vem (L140), a quest dela (L141).

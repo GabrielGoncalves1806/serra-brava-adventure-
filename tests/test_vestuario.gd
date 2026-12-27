@@ -1,7 +1,7 @@
 extends RefCounted
-# As três armaduras no boneco (tarefa L104): cada uma inteira, sem cabelo nem pele pelas costas do elmo, e sem furar nada em nenhuma pose.
+# As quatro armaduras no boneco (tarefas L104 e L138): cada uma inteira, sem cabelo nem pele pelas costas do elmo, e sem furar nada em nenhuma pose.
 
-const TODAS: Array[StringName] = [&"armadura_couro", &"armadura_ferro", &"armadura_ogro"]
+const TODAS: Array[StringName] = [&"armadura_couro", &"armadura_ferro", &"armadura_ogro", &"armadura_escama"]
 const DT := 1.0 / 60.0
 const CABECA := AABB(Vector3(-.17, .02, -.16), Vector3(.34, .36, .32))
 

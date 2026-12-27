@@ -2,7 +2,7 @@ extends RefCounted
 # O corpo puxando o arco (tarefa L110): a mão vai na corda, a flecha passa do lado do rosto, e depois do tiro o braço volta pro lugar.
 
 const DT := 1.0 / 60.0
-const ARMADURAS: Array[StringName] = [&"", &"armadura_couro", &"armadura_ferro", &"armadura_ogro"]
+const ARMADURAS: Array[StringName] = [&"", &"armadura_couro", &"armadura_ferro", &"armadura_ogro", &"armadura_escama"]
 const CABECA := AABB(Vector3(-.17, .02, -.16), Vector3(.34, .36, .32))
 const TRONCO := AABB(Vector3(-.21, .06, -.12), Vector3(.42, .5, .24))
 

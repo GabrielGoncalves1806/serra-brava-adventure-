@@ -327,7 +327,7 @@ func test_a_armadura_segura_o_que_a_ficha_diz() -> bool:
 	var certo := []
 	var mordida: Dictionary = Animal.ESPECIES["lobo"]["golpe"]
 	var porretada: Dictionary = Animal.ESPECIES["ogro"]["golpes"]["porretada"]
-	for id: StringName in [&"armadura_couro", &"armadura_ferro", &"armadura_ogro"]:
+	for id: StringName in [&"armadura_couro", &"armadura_ferro", &"armadura_ogro", &"armadura_escama"]:
 		j.inventario.slots[Inventario.ARMADURA] = {"id": id, "n": 1}
 		for par: Array in [["Do lobo", mordida], ["Do ogro", porretada]]:
 			j.status.vida = 100.0
@@ -344,6 +344,6 @@ func test_a_armadura_segura_o_que_a_ficha_diz() -> bool:
 	j.inventario.slots[9] = {"id": &"armadura_ogro", "n": 1}
 	certo.append(Ficha.em_uso(&"armadura_ferro", j) == &"armadura_couro" and Ficha.em_uso(&"armadura_couro", j) == &"")
 	certo.append(Ficha.numeros(&"armadura_ferro").map(func(n: Dictionary) -> int: return Ficha.compara(n, &"armadura_couro")) == [1, 1, 1])
-	certo.append(Ficha.nivel(&"armadura_ogro") == 3 and Ficha.em_uso(&"espada_ferro", j) == &"")
+	certo.append(Ficha.nivel(&"armadura_ogro") == 3 and Ficha.nivel(&"armadura_escama") == 4 and Ficha.em_uso(&"espada_ferro", j) == &"")
 	_fechar()
 	return _certo(certo)
