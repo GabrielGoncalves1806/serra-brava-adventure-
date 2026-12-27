@@ -59,6 +59,10 @@ func test_as_quatro_salas_com_save() -> bool:
 				certo.append(Jogo.mundo.bloco(c) == Mundo.Bloco.AGUA)
 				for d in Ravina.PRA_TODO_LADO:   # não vaza: ou é rocha, ou é mais água, ou é o ar de cima
 					certo.append(Jogo.mundo.bloco(c + d) != Mundo.Bloco.AR or d == Vector3i.UP)
+			# e dá peixe de caverna em quase todo ele: é o lago que o Diário promete
+			var de_cima := SalasDaRavina.agua(r, s).keys().filter(func(c: Vector3i) -> bool: return Jogo.mundo.bloco(c + Vector3i.UP) == Mundo.Bloco.AR)
+			var pesca := de_cima.filter(func(c: Vector3i) -> bool: return Peixes.lugar(Jogo.mundo, c) == "caverna")
+			certo.append(de_cima.size() > 20 and pesca.size() > de_cima.size() * 0.8)
 		if s[0] == "sopro":
 			certo.append_array([parede != null and not parede.aberta and parede.visible, parede._tampa.size() in [2, 4]])
 			for c: Vector3i in parede._tampa:
