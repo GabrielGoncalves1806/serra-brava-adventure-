@@ -13,12 +13,13 @@ const SAI := 0.022        # e pra frente dela
 const CHANFRO := 0.02     # a tira desce até a face numa rampa, que pega outra luz
 const PILAR_SAI := 0.055
 const ALTA := 3           # blocos em pé: daí pra cima é parede de casa, e a quina ganha pilar
-# pilar = a largura dele em cada fiada
+# pilar = a largura dele em cada fiada; canto = o reforço no canto da moldura, só no bloco sozinho e na ponta da fila
 const JEITOS := {
-	Mundo.Bloco.TABUA: {"cores": VIGA, "pilar": [0.23, 0.23]},
+	Mundo.Bloco.TABUA: {"cores": VIGA, "pilar": [0.23, 0.23], "canto": 0.13},
 	Mundo.Bloco.BARRO: {"cores": DE_CAL, "pilar": [0.24, 0.4]},
 	Mundo.Bloco.TIJOLO: {"cores": DE_PEDRA, "pilar": [0.26, 0.44]},
 }
+const SOLTO := 2          # no lugar da fiada: o bloco sozinho, com o canto reforçado
 const _LADO_DA_TELHA := {1: 0, -1: 1, MalhaChunk.LADO: 2, -MalhaChunk.LADO: 3}  # o número do lado em Telhas.LADOS
 enum { DIREITA = 1, ESQUERDA = 2, CIMA = 4, BAIXO = 8, CANTO = 16 }  # CANTO e os três depois dele: em cima à direita, em cima à esquerda, embaixo à direita, embaixo à esquerda
 
@@ -67,7 +68,8 @@ static func por(malha: Malha, blocos: PackedByteArray, i: int, p: Vector3i, k: i
 	var y: int = _lados[k][3]
 	var ar := Mundo.Bloco.AR
 	# o meio da parede ou do piso, que é quase tudo: liso em volta e aberto na frente. Sai antes de fazer conta
-	if i > MalhaChunk.CAMADA * 2 and i < blocos.size() - MalhaChunk.CAMADA * 2 and blocos[i + x] == id and blocos[i - x] == id and blocos[i + y] == id and blocos[i - y] == id \
+	var longe := i > MalhaChunk.CAMADA * 2 and i < blocos.size() - MalhaChunk.CAMADA * 2  # do alto e do fundo do mapa: dá pra ler direto
+	if longe and blocos[i + x] == id and blocos[i - x] == id and blocos[i + y] == id and blocos[i - y] == id \
 			and blocos[i + x + y] == id and blocos[i + x - y] == id and blocos[i - x + y] == id and blocos[i - x - y] == id and (k < 2 or blocos[i - frente] == ar):
 		var f := i + frente
 		if blocos[f + x] == ar and blocos[f - x] == ar and blocos[f + y] == ar and blocos[f - y] == ar and blocos[f + x + y] == ar and blocos[f + x - y] == ar and blocos[f - x + y] == ar and blocos[f - x - y] == ar:
@@ -76,12 +78,20 @@ static func por(malha: Malha, blocos: PackedByteArray, i: int, p: Vector3i, k: i
 	var falta := 0
 	var aberto := 0  # de que lados não tem nada: a tira dá a volta na quina
 	for n in 4:
+		var la: int = i + pra[n]
+		if longe and blocos[la] == id and blocos[la + frente] == ar:  # o caso de quase sempre, sem chamar ninguém
+			continue
 		if not _segue(blocos, i, pra[n], frente, id):
 			falta |= 1 << n
 			if not MalhaChunk._tapa(_em(blocos, i + pra[n])):
 				aberto |= 1 << n
 	for n in 4 if falta & 15 != 15 else 0:  # os dois lados seguem, e o canto entre eles não
-		if falta & ((1 << (n & 1)) | (CIMA << (n >> 1))) == 0 and not _segue(blocos, i + pra[n & 1], pra[2 + (n >> 1)], frente, id):
+		if falta & ((1 << (n & 1)) | (CIMA << (n >> 1))) != 0:
+			continue
+		var la: int = i + pra[n & 1] + pra[2 + (n >> 1)]
+		if longe and blocos[la] == id and blocos[la + frente] == ar:
+			continue
+		if not _segue(blocos, i + pra[n & 1], pra[2 + (n >> 1)], frente, id):
 			falta |= CANTO << n
 	var pilar := 0
 	if k > 1:
@@ -91,7 +101,18 @@ static func por(malha: Malha, blocos: PackedByteArray, i: int, p: Vector3i, k: i
 		if aberto & 3 in [DIREITA, ESQUERDA] and MalhaChunk._tapa(_em(blocos, i - frente)) and _altura(blocos, i, id) >= ALTA:
 			pilar = aberto & 3
 	if falta != 0:
-		malha.somar(_molde(id, k, falta, aberto, pilar, posmod(p.y, 2) if pilar else 0, posmod(p.x + p.z, 3)), Transform3D(Basis(), Vector3(p)))
+		var fiada := posmod(p.y, 2) if pilar else 0
+		# só ali faltam três lados ou os quatro
+		if pilar == 0 and falta & 15 in [7, 11, 13, 14, 15] and JEITOS[id].has("canto") and _iguais(blocos, i, id) < 2:
+			fiada = SOLTO
+		malha.somar(_molde(id, k, falta, aberto, pilar, fiada, posmod(p.x + p.z, 3)), Transform3D(Basis(), Vector3(p)))
+
+# Quantos do mesmo encostam nele: nenhum no bloco sozinho, um na ponta da fila.
+static func _iguais(blocos: PackedByteArray, i: int, id: int) -> int:
+	var n := 0
+	for pra: int in MalhaChunk.VIZINHO:
+		n += int(_em(blocos, i + pra) == id)
+	return n
 
 # Quantos em pé, contando até ALTA pra cada lado: a sombra de colocar não vê mais longe que isso.
 static func _altura(blocos: PackedByteArray, i: int, id: int) -> int:
@@ -112,7 +133,7 @@ static func _piso(blocos: PackedByteArray, i: int) -> bool:
 
 # A moldura inteira da face, de uma vez. A chave é um número só: são centenas por pedaço.
 static func _molde(id: int, k: int, falta: int, aberto: int, pilar: int, fiada: int, sorte: int) -> Molde:
-	var chave := (((((id * 8 + k) * 256 + falta) * 16 + aberto) * 4 + pilar) * 2 + fiada) * 3 + sorte
+	var chave := (((((id * 8 + k) * 256 + falta) * 16 + aberto) * 4 + pilar) * 3 + fiada) * 3 + sorte
 	_trava.lock()
 	var m: Molde = _moldes.get(chave)
 	if m == null:
@@ -173,6 +194,14 @@ static func _fazer(id: int, k: int, falta: int, aberto: int, pilar: int, fiada: 
 			var x := 1.0 - (n & 1)
 			var y := 1.0 - (n >> 1)
 			_quadro(m, k, [[x, y, SAI], [absf(x - FINA), y, SAI], [absf(x - FINA), absf(y - FINA), SAI], [x, absf(y - FINA), SAI]], frente, cor)
+		if fiada == SOLTO and falta & (1 << (n & 1)) and falta & (CIMA << (n >> 1)):
+			var x := ate.x if n & 1 == 0 else de.x
+			var y := ate.y if n >> 1 == 0 else de.y
+			var pra: Vector2 = Vector2(-1.0 if n & 1 == 0 else 1.0, -1.0 if n >> 1 == 0 else 1.0) * j["canto"]
+			var v := [_no(k, x, y, SAI), _no(k, x + pra.x, y, SAI), _no(k, x, y + pra.y, SAI)]
+			if (v[2] - v[0]).cross(v[1] - v[0]).dot(frente) < 0.0:
+				v.reverse()
+			m.triangulo(v[0], v[1], v[2], cor)
 	if pilar:
 		_pilar(m, k, 1.0 if pilar == DIREITA else 0.0, j["pilar"][fiada], aberto, j["pilar"][0] != j["pilar"][1], cor, rampa)
 	return m

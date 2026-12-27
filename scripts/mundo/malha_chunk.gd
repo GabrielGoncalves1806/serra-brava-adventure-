@@ -66,7 +66,7 @@ static func _cor_bloco(id: int, normal: Vector3) -> Color:
 		Mundo.Bloco.AZULEJO:  # as cores dele estão no desenho
 			return Color.WHITE
 		Mundo.Bloco.TABUA:
-			return Color("#d0a269") if normal.y == 0 else Color("#c39259")
+			return Color("#dba45c") if normal.y == 0 else Color("#c39259")
 		Mundo.Bloco.LISA:
 			return Color("#b98a55")
 		Mundo.Bloco.TIJOLO:
