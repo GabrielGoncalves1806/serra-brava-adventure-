@@ -108,3 +108,16 @@ Fazer:
 - O olho do guarda da ruína fica encaixado nela, inteiro, em pé e curvado.
 Pronto quando: os testes passam, e a silhueta de lado e de frente tem a barriga do antigo.
 Não fazer: mudar caixa, golpe, tempo ou o resto do corpo.
+
+## H10 O golem de pedra solta
+Pedra não dobra: cada uma é inteira, encosta na vizinha, e encolhido todas viram uma só.
+Ler: CONTRATOS §CorpoVivo e Bipede, §Golem, §Esqueleto.
+Teste: `tests/test_corpo_de_golem.gd`, `tests/test_golem.gd`, `tests/test_breu.gd`, `tests/test_corpo_de_ogro.gd`, `tests/test_bipede.gd`, `tests/test_quadrupede.gd`
+Pode mexer: `assets/modelos/golem.glb`, `assets/modelos/ogro.glb`, `referencia/modelos/ogro.py`, `referencia/modelos/golem.json`, `referencia/modelos/golem.py`, `scripts/mundo/modelo_vivo_leve.gdshader`, `scripts/sistemas/corpo_de_golem.gd`, `scripts/sistemas/corpo_de_golem.gd.uid`, `scripts/sistemas/pose_de_golem.gd`, `scripts/sistemas/pose_de_golem.gd.uid`, `scripts/sistemas/golem.gd`, `scripts/sistemas/queda_do_golem.gd`, `scripts/sistemas/corpo_vivo.gd`, `scripts/sistemas/bipede.gd`, `scripts/sistemas/corpo_de_ogro.gd`, `scripts/sistemas/animal.gd`, `tools/icones_da_arvore.gd`, `docs/CONTRATOS.md`, `tests/test_corpo_de_golem.gd.uid`
+Fazer:
+- Dormindo, a cabeça some dentro da pedra, e nada entrega ele além do que já entregava: a respiração, o pó e o minério. Espiando, os olhos acendem na frente. Ele se desdobra pedra por pedra.
+- O soco e a pedrada de sempre, e agora se vê a pedra que ele arranca do chão. O barulho do passo sai do pé que bate.
+- Vencido, cada pedra cai pro seu lado.
+- O olho e a rachadura brilham com halo, como os do antigo; e o olho do ogro também. No celular, que não tem halo, ficam da cor deles, e não brancos.
+Pronto quando: os testes passam, com os da luta, do sono e das cavernas sem mudança.
+Não fazer: mudar caixa, alcance, dano, tempo de aviso, marca no chão, som, minério que solta ou comportamento.
