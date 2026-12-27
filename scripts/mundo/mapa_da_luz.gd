@@ -18,7 +18,7 @@ var _tintas := Image.create(LADO / POR_TINTA, LADO / POR_TINTA, false, Image.FOR
 var _corre := Image.create(LADO, LADO, false, Image.FORMAT_RGH)
 var _texturas: Dictionary = {}  # Image -> ImageTexture
 var _mudou: Dictionary = {}     # Image -> true
-var _montados: Dictionary = {}
+var _no_lugar: Dictionary = {}  # canto da textura -> os pedaços montados que caem nele. Quem está escrito lá é o último
 var _mundo: Mundo
 
 func montar(mundo: Mundo, agua: ShaderMaterial) -> void:
@@ -56,6 +56,14 @@ func por(c: Vector2i) -> PackedByteArray:
 	var n := Mundo.CHUNK
 	var onde := _canto(c)
 	var tetos := tetos_de(c)
+	var ali: Array = _no_lugar.get_or_add(onde, [])
+	var chegou := not _manda(c)
+	if chegou:
+		if not ali.is_empty():  # de quem pulou longe, e ainda não soltou o de lá
+			_corre.fill_rect(Rect2i(onde, Vector2i.ONE * Mundo.CHUNK), Color(0, 0, 0))
+			_mudou[_corre] = true
+		ali.erase(c)
+		ali.append(c)
 	var altos := PackedByteArray()
 	var baixos := PackedByteArray()
 	var na_agua := PackedByteArray()
@@ -67,14 +75,22 @@ func por(c: Vector2i) -> PackedByteArray:
 	_colar(alturas, n, altos, onde)
 	_colar(_perto, n, baixos, onde)
 	_colar(_agua, n, na_agua, onde)
-	if not _montados.has(c):
-		_montados[c] = true
+	if chegou:
 		_pintar_grama(c, onde)
 		_por_correnteza(c, onde)
 	return tetos
 
+# É deste pedaço o que está escrito no lugar dele? O outro que cai ali fica a 512 colunas.
+func _manda(c: Vector2i) -> bool:
+	var ali: Array = _no_lugar.get(_canto(c), [])
+	return not ali.is_empty() and ali[-1] == c
+
 func tirar(c: Vector2i) -> void:
-	_montados.erase(c)
+	var mandava := _manda(c)
+	var ali: Array = _no_lugar.get(_canto(c), [])
+	ali.erase(c)
+	if not mandava:  # o lugar já é de outro
+		return
 	var onde := Rect2i(_canto(c), Vector2i.ONE * Mundo.CHUNK)
 	alturas.fill_rect(onde, Color8(FUNDO, 0, 0))
 	_perto.fill_rect(onde, Color8(FUNDO, 0, 0))
@@ -83,6 +99,8 @@ func tirar(c: Vector2i) -> void:
 	_corre.fill_rect(onde, Color(0, 0, 0))
 	for i: Image in [alturas, _perto, _agua, _tintas, _corre]:
 		_mudou[i] = true
+	if not ali.is_empty():  # foi e voltou antes de soltar: volta a valer o que continua montado
+		por(ali.pop_back())
 
 func tetos_de(c: Vector2i) -> PackedByteArray:
 	var largo := JANELA + 2
@@ -103,7 +121,7 @@ func tetos_de(c: Vector2i) -> PackedByteArray:
 func mexeu(p: Vector3i) -> void:
 	for x in range(p.x - 1, p.x + 2):
 		for z in range(p.z - 1, p.z + 2):
-			if not _montados.has(Mundo.pedaco(x, z)):
+			if not _manda(Mundo.pedaco(x, z)):
 				continue
 			var menor := 255
 			for vx in range(x - 1, x + 2):
@@ -111,7 +129,7 @@ func mexeu(p: Vector3i) -> void:
 					menor = mini(menor, _mundo.topo_da_luz(vx, vz))
 			_perto.set_pixel(posmod(x, LADO), posmod(z, LADO), Color8(menor, 0, 0))
 			_mudou[_perto] = true
-	if not _montados.has(Mundo.pedaco(p.x, p.z)):
+	if not _manda(Mundo.pedaco(p.x, p.z)):
 		return
 	alturas.set_pixel(posmod(p.x, LADO), posmod(p.z, LADO), Color8(_mundo.topo_da_luz(p.x, p.z), 0, 0))
 	_mudou[alturas] = true
