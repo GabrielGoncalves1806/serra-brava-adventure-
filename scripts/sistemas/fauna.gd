@@ -27,15 +27,17 @@ var _lobo_em := 0.0
 var _matilha_em := 2.0
 var _bandos := 0
 var tocaias: Tocaias          # quem mora sempre no mesmo lugar; null em teste sem ilha
+var visitas: Visitas          # e quem aparece em volta de quem joga; o mesmo
 
 func montar(mundo: Mundo, objetos: Objetos = null) -> void:
 	_mundo = mundo
 	if objetos != null:
 		tocaias = Tocaias.new(self, mundo, objetos)
+		visitas = Visitas.new(self, mundo)
 
 func criar(especie: String, onde: Vector3) -> Animal:
 	var tipo: String = Animal.linha(especie).get("de", especie)  # o chefe de dungeon se mexe como o bicho de que ele parte
-	var a: Animal = Lobo.new() if tipo == "lobo" else Ogro.new() if tipo == "ogro" else Goblin.new() if tipo == "goblin" else Aranha.new() if tipo == "aranha" else Sapo.new() if tipo == "sapo" else Morcego.new() if tipo == "morcego" else Golem.new() if tipo == "golem" else ReiDaMina.new() if tipo == "rei_da_mina" else Dragao.new() if tipo == "dragao" else Rainha.new() if tipo == "aranha_rainha" else Animal.new()
+	var a: Animal = Lobo.new() if tipo == "lobo" else Ogro.new() if tipo == "ogro" else Goblin.new() if tipo == "goblin" else Aranha.new() if tipo == "aranha" else Sapo.new() if tipo == "sapo" else Morcego.new() if tipo == "morcego" else Golem.new() if tipo == "golem" else ReiDaMina.new() if tipo == "rei_da_mina" else Dragao.new() if tipo == "dragao" else Rainha.new() if tipo == "aranha_rainha" else Slime.new() if tipo == "slime" else Animal.new()
 	a.configurar(especie, onde, self, _mundo)
 	a.morreu.connect(_ao_morrer)
 	bichos.append(a)
@@ -59,6 +61,8 @@ func _physics_process(dt: float) -> void:
 			sumir(a)
 	if tocaias != null:
 		tocaias.passo(dt)
+	if visitas != null:
+		visitas.passo(dt)
 	_nasce_em -= dt
 	if _nasce_em <= 0:
 		_nasce_em = sorte.randf_range(8.0, 15.0)
@@ -166,9 +170,9 @@ func sossegar(p: Vector3, metros: float) -> void:
 func _lobos() -> int:
 	return bichos.filter(func(a: Animal) -> bool: return a is Lobo).size()
 
-# Os que entram no limite: nem lobo, nem quem é de tocaia.
+# Os que entram no limite: nem lobo, nem quem é de tocaia, nem quem veio de visita.
 func soltos() -> int:
-	return bichos.filter(func(a: Animal) -> bool: return not a is Lobo and not Tocaias.de_tocaia(a)).size()
+	return bichos.filter(func(a: Animal) -> bool: return not a is Lobo and not Tocaias.de_tocaia(a) and not Visitas.de_visita(a)).size()
 
 func sumir(a: Animal) -> void:
 	bichos.erase(a)

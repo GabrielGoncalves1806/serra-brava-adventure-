@@ -58,6 +58,7 @@ const DE_OBJETO := {
 	"aranha_rainha": ["#7f4c73", "#f0dcc0", "#ffb14a"],
 	"casulo": ["#f3efe4", "#cfc9bb"],
 	"sapo": ["#5d8f3f", "#e6dc9c", "#9fd65a"],
+	"slime": ["#35a9c0", "#5fcfd6", "#96ece4"],
 	"rei_da_mina": ["#8b929b", "#7a5233", "#ffb84d", "#a8483a"],
 	"adubo": ["#5a4331", "#d9d2bd", "#7fb043"],
 	"dragao": ["#a93b30", "#e0a05a", "#7d2b2c"],

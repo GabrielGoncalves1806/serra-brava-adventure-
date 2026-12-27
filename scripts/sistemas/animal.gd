@@ -108,6 +108,13 @@ const ESPECIES := {
 		"golpes": {
 			"lingua": {"dano": 6.0, "de": 7.5, "avisa": 1.0, "trava": .35, "bate": .26, "descansa": .85, "folga": 1.2, "alcance": 8.0, "largura": .5, "altura": 6.5, "vem": .8, "jeito": "lingua", "som": "incha", "dor": "estala"},
 			"barrigada": {"dano": 10.0, "de": 2.6, "avisa": .95, "trava": .3, "bate": .34, "descansa": 1.0, "folga": .7, "raio": 1.3, "longe": 1.35, "altura": 2.0, "vem": .8, "avanca": 1.2, "jeito": "barrigada", "som": "incha", "dor": "golpe_bicho"}}},
+	# vira = em quantos de quem ele se divide: ver Slime. sorteia = o que ele tinha engolido
+	"slime": {"raros": {"lingote_cobre": .08, "cristal": .02}, "vira": {"slimezinho": 2}, "arisco": false, "passeio": .95, "corrida": 2.3, "carne": 0, "pele": 0, "sorteia": ["graveto", "graveto", "pedra", "cipo", "carvao_pedra"], "caixa": Vector3(1.05, .85, 1.05), "corpo": Vector2(.8, .8), "pulo": 0.0,
+		"olho": {"ve": 8.0, "abre": 200.0, "ouve": 4.0, "alto": .5, "tolera": 3.8, "pavio": 1.5, "larga": 11.0, "persegue": 12.0, "cansa": 14.0, "procura": 2.0, "insiste": 0.0, "som": "borbulha"},
+		"golpe": {"dano": 7.0, "de": 2.5, "avisa": .85, "trava": .22, "bate": .36, "descansa": .95, "folga": .8, "alcance": 2.7, "largura": 1.0, "altura": 1.6, "avanca": 1.9, "jeito": "esborracha", "som": "gosma_aperta", "dor": "ploft"}},
+	"slimezinho": {"de": "slime", "tamanho": .58, "vida": 5.0, "arisco": false, "passeio": 1.0, "corrida": 2.6, "carne": 0, "pele": 0, "sorteia": ["gosma", "gosma", "graveto"], "caixa": Vector3(.65, .55, .65), "corpo": Vector2(.5, .48), "pulo": 0.0,
+		"olho": {"ve": 8.0, "abre": 200.0, "ouve": 4.0, "alto": .3, "tolera": 3.0, "pavio": 1.5, "larga": 9.0, "persegue": 10.0, "cansa": 12.0, "procura": 2.0, "insiste": 0.0, "som": "borbulha"},
+		"golpe": {"dano": 4.0, "de": 2.0, "avisa": .75, "trava": .2, "bate": .3, "descansa": .8, "folga": 1.0, "alcance": 2.1, "largura": .8, "altura": 1.3, "avanca": 1.5, "jeito": "esborracha", "som": "gosma_aperta", "dor": "ploft"}},
 	# voa: ver Morcego
 	"morcego": {"raros": {"cristal": .04, "capa_de_morcego": .04}, "arisco": false, "passeio": 2.2, "corrida": 5.2, "carne": 0, "pele": 0, "solta": {"adubo": 1}, "caixa": Vector3(.95, .8, .95), "corpo": Vector2(.6, .55), "pulo": 0.0,
 		"olho": {"ve": 13.0, "abre": 360.0, "ouve": 3.0, "alto": .3, "tolera": 7.0, "pavio": 1.2, "larga": 17.0, "persegue": 26.0, "cansa": 18.0, "procura": 4.0, "insiste": 2.4, "som": "guincha"},
@@ -718,6 +725,7 @@ static func _corpo_de(qual: String) -> CorpoVivo:
 		"javali": return CorpoDeJavali.new()
 		"cervo": return CorpoDeCervo.new()
 		"coelho": return CorpoDeCoelho.new()
+		"slime": return CorpoDeSlime.new()
 	return CorpoDeLobo.new()
 
 func _hora_da_pose() -> bool:

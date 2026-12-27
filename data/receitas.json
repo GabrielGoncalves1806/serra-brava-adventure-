@@ -356,7 +356,7 @@
     },
     "estacao": "",
     "exige": null,
-    "desc": "A gosma do sapo gigante queima bem: rende o dobro"
+    "desc": "A gosma queima bem: rende o dobro"
   },
   {
     "id": "lampiao",
@@ -497,7 +497,7 @@
     },
     "estacao": "",
     "exige": null,
-    "desc": "Com a gosma do sapo gigante basta uma flor-lanterna, e nem precisa de fogueira"
+    "desc": "Com gosma basta uma flor-lanterna, e nem precisa de fogueira"
   },
   {
     "id": "curativo",

@@ -25,6 +25,7 @@ func _ready() -> void:
 	await _gravar("ui_fechos", Ferragem.de_fechos(3), Vector3(0.25, 0.1, 1.0))
 	await _gravar("ui_gelada", Modelos.malha("boca_da_geleira"), Vector3(0.45, 0.3, 1.0))
 	await _gravar("ui_dragao", _dragao(), Vector3(0.85, 0.2, 1.0))
+	await _gravar("ui_slime", _sem("slime", ["flor", "cogumelo", "sobr_e", "sobr_d"]), Vector3(0.35, 0.28, 1.0))
 	print("Ícones da árvore gravados")
 	get_tree().quit()
 
@@ -37,6 +38,24 @@ func _pele(nome: String) -> ArrayMesh:
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, tudo)
 	m.surface_set_material(0, Malha.material())
 	pai.free()
+	return m
+
+# O mesmo, sem as faces destes ossos: o enfeite que ele não está usando.
+func _sem(nome: String, ossos: Array) -> ArrayMesh:
+	var nomes: Array = Esqueleto._pronto(nome)["nomes"]
+	var a: Array = Esqueleto._pronto(nome)["malha"].surface_get_arrays(0)
+	var de: PackedFloat32Array = a[Mesh.ARRAY_CUSTOM0]
+	var faces := PackedInt32Array()
+	var todas: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	for t in range(0, todas.size(), 3):
+		if not nomes[floori(de[todas[t] * 4])] in ossos:
+			faces.append_array(todas.slice(t, t + 3))
+	a[Mesh.ARRAY_INDEX] = faces
+	a[Mesh.ARRAY_CUSTOM0] = null
+	a[Mesh.ARRAY_TEX_UV] = null
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	m.surface_set_material(0, Malha.material())
 	return m
 
 # Um tronco de cone de `lados` faces.

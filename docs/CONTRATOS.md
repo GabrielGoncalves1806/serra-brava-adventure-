@@ -578,11 +578,11 @@ Um GLB por item, com o nome do item. Arma com ordem de golpes própria tem `sequ
 ## Régua do dano (`tests/test_dano.gd` segura; `data/itens.json`, `constantes.json` e `Animal.ESPECIES` guardam)
 Vida da pessoa: 100. Golpes que pegam, com a sequência da espada. Arma ou bicho novo entra por aqui.
 - Arma, por golpe: mão 1; picaretas 2 a 3; machados 2,5 a 3,5; espada de cobre 4; lança 5 (de longe, um por vez); flecha de pedra 5 e de cobre 8, com a força toda, a 0,7 por segundo: de perto, contra lobos, perde da lança e de toda espada; contra o bando de goblins, a de pedra apanha mais que a lança, e a de cobre é mais rápida que a espada de bronze (12 s contra 17), apanhando mais; bronze 6; ferro 9. Ferramenta sempre perde da espada mais fraca.
-- Fraco de bando (goblin, 15 de vida), aranha (15) e lobo (15): 6 com o machado primitivo, 3 com a lança, 4 com cobre, 3 com bronze, 2 com ferro. Javali e sapo (17): 7, 4, 5, 3 e 2.
+- Fraco de bando (goblin, 15 de vida), aranha (15), slime (15; os dois pequenos, 5 cada) e lobo (15): 6 com o machado primitivo, 3 com a lança, 4 com cobre, 3 com bronze, 2 com ferro. Javali e sapo (17): 7, 4, 5, 3 e 2.
 - Regra pra bicho comum: 3 a 6 golpes da arma da hora, e cada espada nova leva menos que a anterior em todo bicho que já existia. Um sozinho dura 2 a 5 s; um bando de três, 8 a 20 s com a arma da hora.
 - Morcego (9): fraco e em trio, 3 golpes com cobre, 2 com bronze ou lança, 1 com ferro. Golem (280): fora da régua, porque nele a arma é a picareta (35, 30, 27 e 24 golpes, da primitiva à de ferro); espada e flecha tiram 16% do que tirariam.
 - Chefe (ogro, 580): uns 70 s com bronze, 105 com cobre, 47 com ferro.
-- Pancadas que a pessoa aguenta: comum, 10 ou mais (goblin 6 e 9, aranha 7 e 8, sapo 6 e 10, lobo 9, javali 10); chefe, 3 ou mais (20 a 34). Quem avisa mais dói mais. Parada, ela cai em uns 25 s com um lobo, 12 com três, 10 com o ogro.
+- Pancadas que a pessoa aguenta: comum, 10 ou mais (goblin 6 e 9, aranha 7 e 8, sapo 6 e 10, slime 7 e 4, lobo 9, javali 10); chefe, 3 ou mais (20 a 34). Quem avisa mais dói mais. Parada, ela cai em uns 25 s com um lobo, 12 com três, 10 com o ogro.
 - Armadura (`tool` = `armor`, `defende` em `data/itens.json`): couro 0,2; ferro 0,35; ogro 0,5; escama 0,62, que é o teto. Pancadas que se aguenta sem nada, de couro, ferro, ogro e escama: mordida de lobo 12, 14, 18, 23 e 30; porrete de goblin o mesmo; porretada do ogro 3, 4, 5, 6 e 8. Cada uma ganha ao menos uma pancada da anterior em todo golpe.
 - A armadura desconta em `Jogador.receber`, do que o escudo deixou passar (`Escudo.passou`). Fome, frio, afogamento e `ferir` direto não passam por ela. Não gasta.
 - `esquenta` (`Brasa`, em `Jogador.brasa`; `tests/test_brasa.gd` segura): em brasa, no quarto golpe seguido que pega, o dano da arma se multiplica por ele, ela clareia `Fogo.NA_LAMINA` e troca pelo desenho em `Brasa.QUENTE`. Fria, a presa perde da espada de ferro; em brasa, ganha por uns 40%.
@@ -675,6 +675,16 @@ O gigante do pântano. Os números estão na linha `sapo` de `Animal.ESPECIES`: 
 A língua que pega traz a pessoa até `PUXA_ATE` metros, por `Pessoa.arrastar(quanto: Vector3) -> bool` (não atravessa nada; no barco e na cama não arrasta). No escudo ela fica: ninguém é puxado. Aparada, quem anda é o sapo, até a pessoa, e fica tonto. Rolar ou bater nele solta. Quem foi trazido leva a barrigada em seguida (`EMENDA_S`), com o aviso inteiro. Alcança quem subiu até `SUBIDO` metros.
 Em terra anda aos pulos (`_aos_pulos`), na água vai `NADA` vezes mais depressa. Só o mar aberto segura ele.
 Golpe que faz mais do que doer: `Animal.acertou(pessoa, deu)` é chamado a cada um que chega, com o que o escudo fez; `Ataque.agarrou()` para o golpe ali.
+
+## Slime (`sistemas/slime.gd`, extends Animal) e CorpoDeSlime (`sistemas/corpo_de_slime.gd`, extends CorpoVivo); `tests/test_slime.gd` segura
+Anda aos pulos: só sai do lugar no ar, entre `JUNTA` e `CAI` do pulo (`_salto`, 0 a 1), e na média dá o passo que pediram. `vira`, em `ESPECIES`, diz em quem ele se divide quando é vencido; `de` + `tamanho` fazem o pequeno com o mesmo corpo.
+O corpo não tem perna: quatro ossos empilhados (`gel_0` a `gel_3`) e a cara, por cima de duas molas. O que perde de altura ganha de largura. Pose escreve em `alvo`: `alt`, `largo`, `pende`, `inclina`, `boca`, `olho`, `bravo`, `olha`, `sobe`.
+    func tranco(quanto: float); func levar(de: Vector3, forca: float)   # um empurrão na mola da altura; e o de uma pancada, contada do corpo dele
+    var pulo: float; var enfeite: String                                # o pulo de andar; `broto`, `flor` ou `cogumelo` na cabeça
+
+## Visitas (`sistemas/visitas.gd`, RefCounted, em `Fauna.visitas`; null em teste sem ilha); `tests/test_visitas.gd` segura
+Quem aparece em volta de quem joga, sem lugar marcado, também em partida antiga. Fica fora do limite da caça e tem sorteio próprio. Bicho novo = uma linha em `Visitas.QUEM` (biomas, distância, de quanto em quanto tempo, quanto guarda de fogueira e de obra) e quantos ao mesmo tempo em cada ilha, em `Ilhas.MORAM`.
+    static func de_visita(a: Animal) -> bool; static func familia(a: Animal) -> String   # o pequeno é da família do grande
 
 ## Morcego (`sistemas/morcego.gd`, extends Animal) e PoseDeMorcego; `tests/test_morcego.gd` segura
 O da caverna, que voa. Os números estão na linha `morcego` de `Animal.ESPECIES`; a vida, em `constantes.json`.

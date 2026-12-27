@@ -433,6 +433,35 @@ def sapo(v):
     k = [1, 1.14][v]
     return borda(gutural(.32, [120 * k, 230 * k, 130 * k], [(420, 130, 1), (900, 220, .6)], .12) * cai(.32, .13), .006, .08)
 
+# ---------- o slime ----------
+def gota(s, de, ate, forca=1.0):
+    """Um 'blup': o tom sobe depressa, como bolha que solta."""
+    return borda(desliza(s, [(0, de), (s * .55, ate), (s, ate * .9)], (1, .28, .10)) * np.hanning(int(s * TAXA)) ** .6, .003, .015) * forca
+
+def slime(v):
+    """Levou uma: 'plóc!', molhado e curto."""
+    k = [1, 1.16][v]
+    return soma(.34, (gota(.11, 210 * k, 520 * k), 0, 1), (ruido(.12, 500, 2600) * cai(.12, .018), 0, .5), (gota(.09, 330 * k, 700 * k), .10, .45), (gota(.07, 420 * k, 860 * k), .18, .25))
+
+def ploft(v):
+    """Cai no chão: mole por baixo, e a gosma acomodando."""
+    k = [1, .9][v]
+    return soma(.32, (desliza(.16, [(0, 190 * k), (.06, 92 * k), (.16, 70 * k)], (1, .3)) * cai(.16, .045), 0, 1), (ruido(.14, 260, 1500) * cai(.14, .03), .004, .55), (gota(.08, 240 * k, 430 * k), .11, .35))
+
+def borbulha(v):
+    """De cara fechada: bolhas que sobem de dentro."""
+    k = [1, .88][v]
+    x = np.zeros(int(.8 * TAXA))
+    for i in range(7):
+        por(x, gota(.10 + .01 * i, (170 + 22 * (i % 3)) * k, (330 + 60 * ((i * 2) % 5)) * k), .02 + i * .092, .45 + .5 * np.sin(np.pi * (i + 1) / 8))
+    return x
+
+def gosma_aperta(v):
+    """O aviso: ele se espreme no chão, o som desce e range, e prende."""
+    s = .85
+    aperta = desliza(s, [(0, 340), (.35, 170), (.62, 140), (s, 250)], (1, .5, .3, .16), (27, .06)) * np.interp(tempo(s), [0, .05, .6, s], [0, 1, .8, 0])
+    return soma(s, (aperta, 0, .8), (graos(.7, 26, 500, 2600, .006), .05, .35), (gota(.12, 200, 560), .70, .8))
+
 # ---------- o morcego ----------
 def morcego(v):
     """Levou uma: 'quic!'."""
@@ -894,7 +923,7 @@ def passo_areia(v):
     return ruido(s, 500 + 120 * v, 3000) * np.hanning(int(s * TAXA)) ** .7 * cai(s, .07) + .5 * graos(s, 14, 1800, 6500, .004)
 
 
-EFEITOS = {range_corda: 3, passo_areia: 3, golem: 2, raspa: 2, ressona: 2, pedra_acorda: 1, morcego: 2, guincha: 2, asas: 2, mola: 1, aranha: 2, chia: 2, farfalha: 2, coaxa: 2, incha: 1, estala: 1, sapo: 2, estica: 1, solta_corda: 2, crava: 2, racha: 2, resvala: 2, segura_madeira: 2, segura_ferro: 2, apara: 1, abre_guarda: 1, goblin: 2, risada: 2, atica: 2, pavor: 1, ogro: 2, resmunga: 2, ergue: 1, gira: 1, dispara: 1, urro: 1, porretada: 1, passo_ogro: 2, ronco: 1,
+EFEITOS = {slime: 2, ploft: 2, borbulha: 2, gosma_aperta: 1, range_corda: 3, passo_areia: 3, golem: 2, raspa: 2, ressona: 2, pedra_acorda: 1, morcego: 2, guincha: 2, asas: 2, mola: 1, aranha: 2, chia: 2, farfalha: 2, coaxa: 2, incha: 1, estala: 1, sapo: 2, estica: 1, solta_corda: 2, crava: 2, racha: 2, resvala: 2, segura_madeira: 2, segura_ferro: 2, apara: 1, abre_guarda: 1, goblin: 2, risada: 2, atica: 2, pavor: 1, ogro: 2, resmunga: 2, ergue: 1, gira: 1, dispara: 1, urro: 1, porretada: 1, passo_ogro: 2, ronco: 1,
     passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2, golpe_folha: 2, vento: 3, lamina: 2, rolar: 2,
     quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, quebra_folha: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, rosna: 2, ameaca: 2, ronca: 1, bufa: 2, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
     pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1,

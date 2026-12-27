@@ -27,7 +27,8 @@
     "aranha": 15,
     "sapo": 17,
     "morcego": 9,
-    "golem": 280
+    "golem": 280,
+    "slime": 15
   },
   "lobo_dano": 9,
   "lobo_intervalo_ataque_s": 1.3,
