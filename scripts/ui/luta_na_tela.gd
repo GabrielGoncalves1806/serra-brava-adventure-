@@ -14,6 +14,8 @@ const COR := Color("#fff4dc")
 const FORTE := Color("#ffd166")
 const FRACO := Color("#a9a49a")  # sem fôlego: metade
 const PERDEU := Color("#ffe2b0")
+const LETRA := 25.0       # px do número parado
+const DESENHADA := 64     # px em que a fonte se desenha, sempre o mesmo: cada tamanho novo é outra folha de letras, de 5 MB, que o motor nunca joga fora
 
 var numeros: Array[Dictionary] = []  # {onde, texto, cor, tamanho, t, lado}
 var _apanhou: Dictionary = {}  # id do bicho -> segundos que a barra ainda fica
@@ -84,13 +86,15 @@ func _draw() -> void:
 		if camera.is_position_behind(onde):
 			continue
 		var pulo := 1.0 + 0.45 * (1.0 - smoothstep(0.0, 0.18, p))
-		var letra := roundi(25.0 * dedo * n["tamanho"] * pulo)
+		var escala: float = LETRA * dedo * n["tamanho"] * pulo / DESENHADA
 		var texto: String = n["texto"]
-		var aqui := camera.unproject_position(onde) + Vector2(n["lado"] * 60.0 * dedo - fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, letra).x / 2.0, 0)
+		var aqui := camera.unproject_position(onde) + Vector2(n["lado"] * 60.0 * dedo - fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, DESENHADA).x * escala / 2.0, 0)
 		aqui.y = maxf(aqui.y, size.y * 0.16)  # colado no bicho, a cabeça dele passa do alto da tela
 		var some := 1.0 - smoothstep(0.6, 1.0, p)
-		draw_string_outline(fonte, aqui, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, letra, roundi(7 * dedo), Color(0.07, 0.04, 0.02, 0.85 * some))
-		draw_string(fonte, aqui, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, letra, Color(n["cor"], some))
+		draw_set_transform(aqui, 0.0, Vector2.ONE * escala)
+		draw_string_outline(fonte, Vector2.ZERO, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, DESENHADA, roundi(7.0 * DESENHADA / (LETRA * n["tamanho"])), Color(0.07, 0.04, 0.02, 0.85 * some))
+		draw_string(fonte, Vector2.ZERO, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, DESENHADA, Color(n["cor"], some))
+	draw_set_transform(Vector2.ZERO)
 
 func _barra(camera: Camera3D, a: Animal, dedo: float) -> void:
 	var onde := a.position + Vector3.UP * (float(a.dados()["caixa"].y) + 0.2)
