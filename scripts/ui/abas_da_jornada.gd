@@ -120,13 +120,16 @@ func _desenhar(b: Button, ramo: String) -> void:
 	var embaixo := Vector2(x, meio + miuda + 2.0)
 	var quanto := Caminhos.quantos(ramo, Jogo.concluidos)
 	var conta := "%d de %d" % [quanto.x, quanto.y] if aberta else "Abre com"
+	var tem_tecla := not Toque.usando and not Controle.usando
+	if not aberta and x + fonte.get_string_size(conta, HORIZONTAL_ALIGNMENT_LEFT, -1, miuda).x + miuda + 17.0 > b.size.x - (16.0 if tem_tecla else 0.0):
+		conta = "Com"  # aba estreita: o desenho não encosta na tecla nem sai pela borda
 	b.draw_string(fonte, embaixo, conta, HORIZONTAL_ALIGNMENT_LEFT, -1, miuda, Estilo.FRACO if aberta else APAGADA)
 	x += fonte.get_string_size(conta, HORIZONTAL_ALIGNMENT_LEFT, -1, miuda).x + 7.0
 	if not aberta:
 		b.draw_texture_rect(_icone(Caminhos.abre_com(ramo)["icone"]), Rect2(x, embaixo.y - miuda - 2.0, miuda + 6.0, miuda + 6.0), false)
 	elif Jogo.progressao.atual()["ramo"] == ramo:  # a bandeira: é daqui a quest de agora
 		BotaoDedo.tracar(b, "jornada", Rect2(x, embaixo.y - miuda, miuda + 2.0, miuda + 2.0), Estilo.OURO)
-	if not Toque.usando and not Controle.usando:
+	if tem_tecla:
 		b.draw_string(fonte, Vector2(0, embaixo.y), Teclas.nome(tecla(_botoes.keys().find(ramo))), HORIZONTAL_ALIGNMENT_RIGHT, b.size.x - 9.0, 12, Color(Estilo.FRACO, 0.6))
 	if novas.has(ramo):
 		var em := Vector2(b.size.x - 8.0, folha.position.y + 5.0)
