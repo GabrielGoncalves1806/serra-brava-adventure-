@@ -91,7 +91,10 @@ var vida := 1.0
 var solido := false
 var enterrado := false
 var virado := INF    # giro escolhido; INF = sai da célula
-var fruta_em := 0.0  # Jogo.tempo em que a fruta volta
+var fruta_em := 0.0:  # Jogo.tempo em que a fruta volta
+	set(quando):
+		fruta_em = quando
+		set_process(true)
 var _mundo: Mundo
 var _frutas: MeshInstance3D
 var _corpo: MeshInstance3D
@@ -198,7 +201,7 @@ func _tem_vida() -> bool:
 func _process(_dt: float) -> void:
 	if _frutas != null:
 		_frutas.visible = Jogo.tempo >= fruta_em
-	if _treme <= 0 and not _tem_vida():
+	if _treme <= 0 and (_frutas.visible if _frutas != null else not _tem_vida()):  # com a fruta no pé não há o que olhar: quem colhe mexe em fruta_em
 		set_process(false)
 	if _treme > 0:
 		_treme = maxf(0.0, _treme - _dt)

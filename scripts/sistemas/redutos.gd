@@ -87,6 +87,7 @@ func _olhar(especie: String, u: Um) -> void:
 			(u.bicho as Cavaleiro).fogo = _do_fogo(u.lugar)
 		u.bicho.casa = u.lugar
 		u.bicho.quintal = como["quintal"]
+		u.bicho.cochila = true
 		u.bicho.morreu.connect(func(_quem: Animal) -> void: _ao_morrer(especie))
 
 func _ao_morrer(especie: String) -> void:
@@ -270,7 +271,7 @@ func _fogueira(u: Um) -> void:
 # A fogueira dele esquenta igual à de gente, também depois que ele se rende.
 func aquece(p: Vector3) -> bool:
 	var u: Um = todos["cavaleiro"]
-	return u.enfeite != null and u.lugar != Vector3.INF and p.distance_to(_do_fogo(u.lugar)) < AQUECE
+	return u.enfeite != null and u.lugar != Vector3.INF and Fauna._distancia(p, u.lugar) < AQUECE + FOGO_A and p.distance_to(_do_fogo(u.lugar)) < AQUECE  # achar o fogo é caro, e isto se pergunta todo quadro
 
 # O que se rendeu passa a ser daqui. false = não é o deste lugar.
 func descansar(q: CavaleiroEmPaz) -> bool:

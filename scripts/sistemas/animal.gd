@@ -35,6 +35,9 @@ const POSE_CALMO := 5.0    # parado e em paz, já daqui um em cada dois: só res
 const POSE_LONGE := 32.0     # e daqui, um em cada três
 const POSE_BEIRA := 2.5     # m fora da tela em que ainda se faz: a sombra e o rabo entram antes dele
 const POSE_SUMIU_S := 0.3    # sem pose por este tempo, volta já de pé no lugar, sem andar até lá
+const COCHILA_DE := 30.0     # m de quem está mais perto
+const COCHILA_BEIRA := 8.0   # m fora da tela
+const COCHILA_OLHA := 0.25   # s
 # passeio e corrida em m/s; arisco = foge do jogador; carne = quantas solta; olho: ver Atencao; golpe: ver Ataque; firme = golpe forte não interrompe o dele; raros = {item: chance}: ver Raros
 const ESPECIES := {
 	"coelho": {"raros": {"semente_milho": .06, "pe_de_coelho": .02}, "arisco": true, "passeio": 1.45, "corrida": 4.2, "carne": 1, "pele": 1, "caixa": Vector3(.45, .6, .65), "pulo": .14},
@@ -170,6 +173,9 @@ var curral := Callable()    # (ponto, folga em m) -> bool: na sala que não é q
 var jeito := ""             # o que faz calmo, e a pose disso: uma do corpo dele, ou nada
 var foge_de := Vector3.ZERO
 var fauna: Fauna
+var cochila := false        # mini chefe solto no mundo: longe, fora da tela e em paz, para até alguém chegar ou olhar. Quem liga é o Redutos e o Covil
+var _cochilo := false
+var _cochilo_em := 0.0
 var _destino := Vector3.ZERO
 var _pensa_em := 0.0
 var _brabo := 0.0
@@ -348,7 +354,34 @@ func _na_teia(dt: float) -> bool:
 			Lascas.do_objeto(get_parent(), "casulo", corpo.position + Vector3.UP * dados()["caixa"].y * 0.6, Vector3.UP, true)
 	return true
 
+func cochilando() -> bool:
+	return _cochilo
+
+func _cochilar(dt: float) -> bool:
+	_cochilo_em -= dt
+	if _cochilo_em <= 0.0:
+		_cochilo_em = COCHILA_OLHA
+		_cochilo = _pode_cochilar()
+		if _cochilo:
+			_de = corpo.position
+	return _cochilo
+
+func _pode_cochilar() -> bool:
+	if atencao.fase != Atencao.Fase.CALMO or vida < vida_cheia() or ataque.ativo() or _some > 0 or _empurrao > 0 or _brabo > 0 or not corpo.no_chao:
+		return false
+	if get("voltando") == true or Jogo.pessoas.size() > 1:  # de outra pessoa não se sabe pra onde ela olha
+		return false
+	var pessoa := Jogo.mais_perto(corpo.position)
+	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if pessoa == null or camera == null or corpo.position.distance_to(pessoa.corpo.position) < COCHILA_DE:
+		return false
+	var alto: float = dados()["caixa"].y
+	var meio := corpo.position + Vector3.UP * alto * 0.5
+	return Array(camera.get_frustum()).any(func(plano: Plane) -> bool: return plano.distance_to(meio) > COCHILA_BEIRA + alto)
+
 func _physics_process(dt: float) -> void:
+	if cochila and _cochilar(dt):
+		return
 	if _na_teia(dt):
 		return
 	if _trava > 0:
@@ -535,6 +568,8 @@ func resvala(de: Vector3) -> bool:
 	return true
 
 func apanhar(dano: float, de: Vector3, forca := 1.0, rende := true) -> void:
+	_cochilo = false
+	_cochilo_em = COCHILA_OLHA
 	if resvala(de):
 		return
 	vida -= dano
@@ -750,6 +785,8 @@ func _virar(pra: Vector3, dt: float) -> void:
 
 # Desenho: entre dois passos da física, como o jogador.
 func _process(dt: float) -> void:
+	if _cochilo:
+		return
 	var onde := _de.lerp(corpo.position, Engine.get_physics_interpolation_fraction())
 	position = Vector3(onde.x, lerpf(position.y, onde.y, 1.0 - exp(-14.0 * dt)), onde.z)
 	corpo.mundo.sombrear(_modelo, corpo.position)

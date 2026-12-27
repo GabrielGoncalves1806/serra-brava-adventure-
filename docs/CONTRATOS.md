@@ -758,6 +758,7 @@ Os números da luta moram na linha `slime_rei` de `ESPECIES`, como os do ogro. `
 `Mola` (`sistemas/mola.gd`) é o que o `trampolim` faz: quem está no chão em cima dele sobe a `SOBE` m/s, ou mais, se veio caindo.
 
 ## Redutos (`sistemas/redutos.gd`, Node3D, em `Jogo.redutos`); `tests/test_redutos.gd` segura
+**Cochilo** (`Animal.cochila`; `tests/test_quadro_parado.gd` segura): quem mora aqui e o ogro do `Covil`, calmos, inteiros, a mais de 30 m de quem joga e fora da tela, param de pensar até alguém chegar, olhar ou acertar. Quem liga é quem os põe no mundo; bicho solto e de dungeon, nunca.
 O covil dos mini chefes soltos no mundo, um lugar por espécie na ilha de casa, sempre o mesmo na mesma partida. Mini chefe novo = uma linha em `Redutos.QUEM` e o enfeite do lugar em `_enfeitar` (só desenho: nenhum bloco muda).
     var todos: Dictionary                      # espécie -> Um: lugar, volta_em (Jogo.tempo), visto, bicho (null = longe, ou vencido)
     func em_casa(especie: String) -> bool; func pra_que_lado(especie: String, p: Vector3) -> String

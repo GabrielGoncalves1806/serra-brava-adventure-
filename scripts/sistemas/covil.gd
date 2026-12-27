@@ -89,6 +89,7 @@ func _nascer() -> void:
 	ogro = Jogo.fauna.criar("ogro", lugar)
 	ogro.casa = lugar
 	ogro.quintal = 9.0
+	ogro.cochila = true
 	ogro.fogo = _do_fogo()
 	ogro.morreu.connect(_ao_morrer)
 
