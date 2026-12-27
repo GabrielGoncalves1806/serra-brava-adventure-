@@ -18,6 +18,15 @@ static func fincar_em(vivas: SalasVivas) -> void:
 	Recheio.fincar(vivas, e)
 	vivas.moveis.append(e)
 
+# Com todo mundo nas salas de baixo ela não se desenha: é o que mais pesa na dungeon, e tem rocha no meio. onde = sala -> quem está nela.
+static func esconder(vivas: SalasVivas, onde: Dictionary, gente: int) -> void:
+	var no_fundo := 0
+	for sala: int in onde:
+		no_fundo += onde[sala].size() if sala != Planta.ENTRADA else 0
+	for m in vivas.moveis:
+		if m is EntradaDaArvore:
+			m.visible = no_fundo < gente or gente == 0
+
 func _rumo() -> Vector3i:
 	var r := Caracol.rumo(masmorra.desce)
 	return Lote.girar(Vector3i(r.x, 0, r.y), masmorra.giro)
