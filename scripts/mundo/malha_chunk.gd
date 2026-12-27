@@ -81,7 +81,7 @@ static func _cor_bloco(id: int, normal: Vector3) -> Color:
 
 # Com `tetos` (o topo mais baixo em volta de cada coluna da janela), as faces em que a luz do dia não chega vão pra `funda`.
 static func construir(mundo: Mundo, c: Vector3i, tetos := PackedByteArray(), funda: Malha = null) -> ArrayMesh:
-	return faces(janela(mundo, c), c, tetos, funda).fechar(null, material_chao())
+	return faces(janela(mundo, c), c, tetos, funda, Cobertura.da(mundo, c)).fechar(null, material_chao())
 
 # Os blocos do pedaço e uma coluna em volta, na ordem x + z * LADO + y * CAMADA.
 static func janela(mundo: Mundo, c: Vector3i) -> PackedByteArray:
@@ -93,8 +93,8 @@ static func janela(mundo: Mundo, c: Vector3i) -> PackedByteArray:
 			blocos.append_array(mundo.linha(x0, y, z, LADO))
 	return blocos
 
-# Só conta, sem tocar no mundo nem na cena: pode rodar fora da linha principal.
-static func faces(blocos: PackedByteArray, c: Vector3i, tetos: PackedByteArray, funda: Malha) -> Malha:
+# Só conta, sem tocar no mundo nem na cena: pode rodar fora da linha principal. capas = Cobertura.da()
+static func faces(blocos: PackedByteArray, c: Vector3i, tetos: PackedByteArray, funda: Malha, capas := PackedByteArray()) -> Malha:
 	var malha := Malha.new()
 	var x0 := c.x * CHUNK
 	var z0 := c.z * CHUNK
@@ -129,6 +129,8 @@ static func faces(blocos: PackedByteArray, c: Vector3i, tetos: PackedByteArray, 
 				if feito:
 					pele = Formas.pele(id, false)
 				var codigo := pele if y < ALTURA - 1 and _tapa(blocos[i + VIZINHO[0]]) else pele + ABERTO
+				var topo := capas[i % CAMADA] & (Cobertura.NASCEU - 1) if id == Mundo.Bloco.PEDRA and not capas.is_empty() else 0
+				var coberta := topo > 0 and y >= topo - 1
 				for k in 6:
 					var fora := k == 0 and y == ALTURA - 1  # em cima do mapa não tem vizinho pra ler
 					if k == 1 and y == 0:  # e embaixo é rocha
@@ -147,7 +149,14 @@ static func faces(blocos: PackedByteArray, c: Vector3i, tetos: PackedByteArray, 
 					if id == Mundo.Bloco.TRONCO and k > 1:
 						Toras.por(qual, blocos, i, p, k)
 						continue
+					var veste := coberta and (k == 0 or k > 1 and capas[(i + VIZINHO[k]) % CAMADA] != 0)  # do lado de um buraco cavado, a pedra é pedra
+					var de_que := Cobertura.pele(y, topo, k) if veste else pele
+					if de_que != pele:
+						cor = _cor_bloco(de_que, f["normal"])
+						cor.a8 = de_que + (codigo & ABERTO)
 					qual.face(Vector3(p), Vector3.ONE, f, cor)
+					if veste and de_que == pele and Cobertura.escorre(y, topo, k):
+						Cobertura.marcar(qual, cor)
 					if cristais:
 						Cristais.por(qual, blocos, i, p, k, id)
 					elif Vigamento.tem(id):

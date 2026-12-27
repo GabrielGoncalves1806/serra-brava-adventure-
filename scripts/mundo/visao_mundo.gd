@@ -143,8 +143,9 @@ func _semear() -> bool:
 	var onde := Vector3i(c.x, 0, c.y)
 	var blocos := MalhaChunk.janela(mundo, onde)
 	var tetos := luz.por(c)
+	var capas := Cobertura.da(mundo, onde)
 	var conta := {"tetos": tetos, "funda": Malha.new(), "velha": false}
-	conta["tarefa"] = WorkerThreadPool.add_task(func() -> void: conta["malha"] = MalhaChunk.faces(blocos, onde, tetos, conta["funda"]))
+	conta["tarefa"] = WorkerThreadPool.add_task(func() -> void: conta["malha"] = MalhaChunk.faces(blocos, onde, tetos, conta["funda"], capas))
 	_fazendo[onde] = conta
 	return true
 
@@ -198,7 +199,7 @@ func _ao_molhar(p: Vector3i) -> void:
 func _refazer(c: Vector3i) -> void:
 	var tetos := luz.tetos_de(Vector2i(c.x, c.z)) if _chao.has(c) else luz.por(Vector2i(c.x, c.z))  # depois de montado, luz.mexeu() já cuida
 	var funda := Malha.new()
-	_mostrar(c, MalhaChunk.faces(MalhaChunk.janela(mundo, c), c, tetos, funda), funda, tetos)
+	_mostrar(c, MalhaChunk.faces(MalhaChunk.janela(mundo, c), c, tetos, funda, Cobertura.da(mundo, c)), funda, tetos)
 
 func _mostrar(c: Vector3i, malha: Malha, funda: Malha, tetos: PackedByteArray) -> void:
 	_fila.falta.erase(Vector2i(c.x, c.z))

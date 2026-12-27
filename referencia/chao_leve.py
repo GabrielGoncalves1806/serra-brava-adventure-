@@ -1,7 +1,7 @@
 # Gera assets/chao_leve.png, o desenho dos blocos nas duas pinturas (chao.gdshader e chao_leve.gdshader).
 # Uso: python3 referencia/chao_leve.py [lascas|placas|suave] [saida.png]. As versões prontas ficam em referencia/chao/; tools/chao.sh troca a do jogo.
 # Uma camada embaixo da outra, 8 × 8 blocos de 16 pixels, que se repetem sem emenda. Linha maior = mais alto no mundo.
-# RGB = por quanto multiplicar a cor do bloco (128 = 1). A = quanto é grama, metal ou, na lama, água.
+# RGB = por quanto multiplicar a cor do bloco (128 = 1). A = quanto é grama, metal ou, na lama, água; na pedra, a ordem em que a neve cobre.
 import sys
 import numpy as np
 from PIL import Image
@@ -84,6 +84,8 @@ def pedra(z=57):
     f=f+np.where((b<2.4)&(oy<0)&~racha,.055,0)*(abre>.47)-np.where((b<2.4)&(oy>=0)&~racha,.04,0)*(abre>.47)
     f=np.where(racha,.76+.10*(b/1.15),f)
     return media(degraus(f,24))
+def cobre(z=209):    # a ordem em que a neve ou a grama cobre a pedra (Cobertura): pixels juntos em tufos, de 0,25 a 0,75, pra beira ondular sem picotar
+    v=.74*mancha(18,z)+.26*mancha(42,z+1)+grao(z,.03)+sorte(X,Y,z+2)*1e-6; return degraus(v.ravel().argsort().argsort().reshape(N,N)/(N*N)*.50+.25,50)
 def corta(altura,largo,meia,z,vario):    # pedra ou tijolo cortado: beirada clara em cima, escura embaixo. Devolve o tom e onde é junta
     fila=Y//altura; f=np.zeros((N,N)); junta=np.zeros((N,N),bool); r=np.random.default_rng(z)
     for k in range(N//altura):
@@ -195,7 +197,7 @@ folha=media(grama(33))*(1.06-.045*desce)[...,None]*np.where((ate-desce<1)&(pe>.4
 sombra=np.where((desce>=ate)&(desce<ate+1),.66,np.where((desce>=ate)&(desce<ate+2),.86,1.))[...,None]
 n,brilho=neve(); l,agua=lama()
 onda=.55*mancha(9,5)+.45*mancha(18,6)
-saida=[camada(grama(33),np.ones((N,N))),camada(chao),camada(chao*sombra*(1-e[...,None])+folha*.97*e[...,None],e),camada(pedra()),camada(ruina()),
+saida=[camada(grama(33),np.ones((N,N))),camada(chao),camada(chao*sombra*(1-e[...,None])+folha*.97*e[...,None],e),camada(pedra(),cobre()),camada(ruina()),
     camada(n,brilho),camada(l,agua),camada(onda),    # 7 é a onda da água
     pele(89),pele(97),pele(105),    # 8 a 10, na ordem do Mundo.Bloco: cobre, estanho, ferro
     camada(tabua()),camada(tijolo()),pele(113),viga(),camada(barro()),camada(telha()),camada(parede()),camada(gelo()),camada(*brasa()),

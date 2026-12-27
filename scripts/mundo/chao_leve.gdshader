@@ -7,6 +7,7 @@ render_mode vertex_lighting, specular_disabled;
 uniform sampler2DArray camadas : filter_nearest_mipmap, repeat_enable, hint_default_white;
 uniform sampler2D tintas : filter_linear, repeat_enable, hint_default_white;  // cor da grama de cada bioma, pela metade
 const float LADO = 512.0;  // MapaDaLuz.LADO
+const int PEDRA = 3;
 const int RUINA = 8;
 const int NEVE = 9;
 const int LAMA = 10;
@@ -25,6 +26,8 @@ const vec3 POEIRA = vec3(0.800, 0.443, 0.275);  // Canion.EM_CIMA
 uniform vec3 faixas[38];  // Canion.FAIXAS
 const float FAIXA_DE = 26.0;
 const int ABERTO = 64;  // MalhaChunk.ABERTO
+const int CANTO = 128;  // Cobertura.CANTO: a neve ou a grama por cima da pedra chega neste canto
+const float NEVE_INTEIRA = 41.5;  // daqui pra cima a cobertura fecha; o andar de baixo é em manchas, e o outro, manchas de grama
 const int MINERIO_CAMADA = 8;  // cobre; estanho e ferro vêm depois
 const vec3 COR_GRAMA = vec3(0.435, 0.620, 0.298);
 
@@ -37,6 +40,8 @@ varying float alto;  // da terra vermelha: em que camada ela está; -99 = não �
 varying float tom_dela;
 varying flat float deitada;
 varying flat vec4 aceso;  // o que brilha sozinho: a cor, e se só onde o alfa do desenho manda
+varying float cobre;  // quanto da cobertura chega aqui
+varying vec3 cor_da_capa;
 
 float sorte(ivec2 p) {
 	uint n = uint(p.x) * 374761393u + uint(p.y) * 668265263u;
@@ -48,6 +53,21 @@ float mancha(vec2 p) {
 	ivec2 i = ivec2(floor(p));
 	vec2 f = smoothstep(0.0, 1.0, fract(p));
 	return mix(mix(sorte(i), sorte(i + ivec2(1, 0)), f.x), mix(sorte(i + ivec2(0, 1)), sorte(i + ivec2(1, 1)), f.x), f.y);
+}
+
+// Quanto da cobertura chega neste canto da pedra, e a cor dela.
+float coberta(int o_codigo, vec3 p, vec3 normal, float tom, out vec3 cor) {
+	bool chega = (o_codigo & CANTO) != 0;
+	float y = p.y + (chega ? 0.0 : 1.0);  // o canto de baixo do lado pinta com a cor do de cima
+	bool e_neve = y > NEVE_INTEIRA - 1.0;
+	cor = e_neve ? (normal.y > 0.5 ? vec3(0.904, 0.935, 0.966) : vec3(0.857, 0.907, 0.963)) : COR_GRAMA * textureLod(tintas, p.xz / LADO, 0.0).rgb * 2.0 * tom;
+	if (!chega) {
+		return 0.0;
+	}
+	if (y > NEVE_INTEIRA) {
+		return 1.0;
+	}
+	return e_neve ? smoothstep(0.34, 0.66, mancha(p.xz / 7.0)) : smoothstep(0.42, 0.74, mancha(p.xz / 7.0 + 31.0));
 }
 
 void vertex() {
@@ -62,6 +82,11 @@ void vertex() {
 	tinta = COLOR.rgb * tom;
 	verde = tinta;
 	camada = 3.0;
+	cobre = 0.0;
+	cor_da_capa = tinta;
+	if (id == PEDRA) {
+		cobre = coberta(codigo, lugar, NORMAL, tom, cor_da_capa);
+	}
 	aceso = vec4(0.0);
 	alto = -99.0;
 	tom_dela = tom;
@@ -75,7 +100,7 @@ void vertex() {
 			verde *= COLOR.g / COR_GRAMA.g;
 			camada = 0.0;
 		} else {
-			camada = codigo >= ABERTO && NORMAL.y > -0.5 ? 2.0 : 1.0;
+			camada = (codigo & ABERTO) != 0 && NORMAL.y > -0.5 ? 2.0 : 1.0;
 		}
 	} else if (id == RUINA) {
 		camada = 4.0;
@@ -105,7 +130,10 @@ void fragment() {
 		base = faixas[clamp(int(floor(faixa)), 0, 37)] * (fract(faixa) < 0.07 && deitada == 0.0 ? 0.88 : 1.0);
 		base = mix(base, POEIRA, deitada) * tom_dela;
 	}
-	ALBEDO = pra_linear(min(base * desenho.rgb * 1.992, 1.0));
+	float tem = step(desenho.a + 0.001, cobre);  // na pedra, o alfa do desenho diz a ordem em que os pixels se cobrem
+	float beira = step(desenho.a + 0.001, cobre + 0.09) * step(0.01, cobre) * (1.0 - tem);
+	vec3 risco = mix(desenho.rgb, vec3(0.502), tem * 0.8) * (1.0 - 0.16 * beira);
+	ALBEDO = pra_linear(min(mix(base, cor_da_capa, tem) * risco * 1.992, 1.0));
 	EMISSION = aceso.rgb * mix(1.0, desenho.a, aceso.w);
 	AO = claro;
 	AO_LIGHT_AFFECT = 0.0;

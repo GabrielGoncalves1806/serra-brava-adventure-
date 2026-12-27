@@ -352,10 +352,12 @@ Quem desmaia dentro de uma dungeon acorda na sala da entrada (`Masmorras.onde_ac
 ## MalhaChunk (`mundo/malha_chunk.gd`)
     static func construir(mundo: Mundo, c: Vector3i, tetos := PackedByteArray(), funda: Malha = null) -> ArrayMesh   # só faces expostas; null se vazio
     static func janela(mundo: Mundo, c: Vector3i) -> PackedByteArray   # os blocos do pedaço e uma coluna em volta: 18 x 18 x 64
-    static func faces(blocos: PackedByteArray, c: Vector3i, tetos: PackedByteArray, funda: Malha) -> Malha   # só conta: roda em outra linha
+    static func faces(blocos: PackedByteArray, c: Vector3i, tetos: PackedByteArray, funda: Malha, capas := PackedByteArray()) -> Malha   # só conta: roda em outra linha
 Com `tetos` (o topo mais baixo em volta de cada coluna da janela, 18 x 18, `MapaDaLuz.tetos_de`), as faces sem luz do dia vão pra `funda`, e não pra malha devolvida.
     const ABERTO := 64   # a transparência da cor leva o número do bloco, mais isto se não há bloco em cima; o mesmo número está nos dois shaders do chão
 Bloco de minério é desenhado como `PEDRA`, e o número dele só aparece nos cristais que saem da face.
+
+`Cobertura` (`mundo/cobertura.gd`; `tests/test_cobertura.gd` segura): a neve e a grama por cima da pedra da serra, só no desenho. `Cobertura.da(mundo, c)` diz por coluna em que y o topo nasceu, e 0 onde alguém mexeu (ali a pedra fica limpa); é o `capas` de `faces`, e vem vazia onde não tem serra. No andar em que o `Gerador` sorteia, a pedra usa a pele do vizinho; nas manchas, o canto do quadro leva `Cobertura.CANTO` (128) somado ao código, e o alfa da camada da pedra em `chao_leve.png` diz a ordem em que os pixels se cobrem. Quem lê o código do vértice usa `& ABERTO`, nunca `>= ABERTO`.
 
 ## Cristais (`mundo/cristais.gd`)
     static func tem(id: int) -> bool   # este bloco solta cristal da face?
