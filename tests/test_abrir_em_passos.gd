@@ -34,15 +34,23 @@ func _em_passos(vistas := {}) -> Principal:
 	Engine.max_fps = 0
 	vistas["quadros"] = quadros
 	vistas["andou"] = andou
+	vistas["cheio"] = p.visao.montado() and p.objetos.montado() and p.relva.montado() and Jogo.mapa.montado() and p.get_children().filter(func(n: Node) -> bool: return n is Grutas)[0].montado()
 	return p
 
-# Tudo que vai pro save, os blocos, e o que está de pé.
+# Tudo que vai pro save, os blocos, e o que está de pé. A que abriu de uma vez ainda ia encher o que está longe, jogando: enche aqui, e tem que dar no mesmo.
 func _retrato(p: Principal) -> Dictionary:
+	p.encher_em_volta()
 	var sistemas := {}
 	for no in Engine.get_main_loop().get_nodes_in_group("persistente"):
 		sistemas[String(no.id_save())] = JSON.stringify(no.salvar())
-	return {"sistemas": sistemas, "blocos": hash(Jogo.mundo.blocos), "objetos": p.objetos._vivos.keys(), "chao": p.visao._chao.keys(), "mato": p.relva._tufos.keys(), "nos": p.get_children().map(func(n: Node) -> String: return n.get_class() + str(n.get_script())),
+	return {"sistemas": sistemas, "blocos": hash(Jogo.mundo.blocos), "objetos": _em_ordem(p.objetos._vivos), "chao": _em_ordem(p.visao._chao), "mato": _em_ordem(p.relva._tufos), "nos": p.get_children().map(func(n: Node) -> String: return n.get_class() + str(n.get_script())),
 		"minas": Jogo.masmorras.lista.map(func(m: Masmorra) -> Array: return [m.planta.id, m.canto, m.giro]), "ravinas": Jogo.ravinas.lista.map(func(r: Ravina) -> String: return str(r.salvar()))}
+
+# Em que ordem cada pedaço ficou pronto não importa.
+func _em_ordem(d: Dictionary) -> Array:
+	var lista := d.keys()
+	lista.sort()
+	return lista
 
 func _iguais(a: Dictionary, b: Dictionary, nome: String) -> bool:
 	var certo := true
@@ -75,6 +83,7 @@ func test_a_ilha_em_passos_e_a_mesma() -> bool:
 	certo.append(_iguais(de_uma_vez, _retrato(p), "nova"))
 	certo.append(vistas["quadros"] >= 5 and not vistas["andou"])
 	certo.append(["terreno", "lugares"].all(func(q: String) -> bool: return vistas.has(q)))
+	certo.append(vistas["cheio"])
 	certo.append(not Engine.get_main_loop().paused and not Jogo.pausado and p.pausa.can_process() and not _raiz().disable_3d)
 	var onde := Vector3i(140, Jogo.mundo.altura(140, 120), 120)
 	Jogo.mundo.definir_bloco(onde, Mundo.Bloco.TIJOLO)
