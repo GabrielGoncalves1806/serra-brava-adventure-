@@ -50,5 +50,24 @@
     "chefe": {"de": "ogro", "chefe": "Guarda da ruína", "vida": 420, "carne": 0, "pele": 0, "solta": {}, "coleira": 60, "cura_s": 40, "ponto": {"parte": "corpo", "onde": [0, 1.72, 0.74], "raio": 0.3, "dura": 2.7, "depois_de": [], "furia": 0.85, "cor": "#ffc23f"}, "sequencia": ["porretada", "varrida"], "furia": {"sequencia": ["porretada", "porretada", "varrida", "investida"]}, "golpes": {"porretada": {"dano": 26}, "varrida": {"dano": 20}, "investida": {"dano": 16}}},
     "bau_do_chefe": {"lingote_ferro": 4, "remedio": 2},
     "altar": {"invocador": "couro_ogro", "dias": 3, "raro": {"lingote_ferro": 5}, "chance": 0.2, "sobe": 0.1}
+  },
+  "arvore_oca": {
+    "nome": "Árvore oca",
+    "fora_do_jogo": true,
+    "tema": "mata",
+    "cresce": {
+      "centro": "salão das raízes", "entrada": "tronco oco", "chefe": "ninho", "cofre": "cofre", "cofres": 2,
+      "galhos": [
+        {"pecas": ["raiz funda", "poço"], "guarda": "mestra", "porta": "chave", "custa": 3, "numero": 2},
+        {"pecas": ["morcegos", "raiz", "berçário"], "guarda": "chave", "tapa": "teia", "numero": 1},
+        {"pecas": ["teias", "raiz", "casulo"], "guarda": "chave", "tapa": "teia"},
+        {"pecas": ["raiz", "cogumelos"], "guarda": "chave"}
+      ]
+    },
+    "inimigos": [[{"aranha": 2}, {"aranha": 3}], [{"aranha": 3}], [{"aranha": 4}]],
+    "bau": [{"certo": {"assada": 2}, "comum": 2, "raro": 0.5, "unico": 0.04}],
+    "chefe": {"de": "ogro", "chefe": "Guarda da ruína", "vida": 420, "carne": 0, "pele": 0, "solta": {}, "coleira": 60, "cura_s": 40, "ponto": {"parte": "corpo", "onde": [0, 1.72, 0.74], "raio": 0.3, "dura": 2.7, "depois_de": [], "furia": 0.85, "cor": "#ffc23f"}, "sequencia": ["porretada", "varrida"], "furia": {"sequencia": ["porretada", "porretada", "varrida", "investida"]}, "golpes": {"porretada": {"dano": 26}, "varrida": {"dano": 20}, "investida": {"dano": 16}}},
+    "bau_do_chefe": {"comum": 2, "raro": 2, "unico": 1},
+    "altar": {"invocador": "couro_ogro", "dias": 3, "raro": {"lingote_ferro": 5}, "chance": 0.2, "sobe": 0.1}
   }
 }

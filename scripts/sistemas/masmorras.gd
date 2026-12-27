@@ -26,6 +26,8 @@ func procurar(id: String, janela: Rect2i, nota: Callable, basta := -INF) -> Arra
 
 # O mesmo, num terreno já olhado. Não toca no jogo: serve fora da linha principal. pressa = fica com o primeiro lugar que tirar `basta`, sem olhar se tem melhor.
 static func achar_em(terreno: Lote, id: String, semente: int, nota: Callable, basta := -INF, pressa := false) -> Array:
+	if Dados.masmorra(id).has("cresce"):
+		return Raizame.achar(terreno, id, semente, nota)
 	var melhor := []
 	for vez in OUTRAS_PLANTAS * 2:
 		if vez == OUTRAS_PLANTAS:  # não coube nenhuma: aceita árvore do lado da boca

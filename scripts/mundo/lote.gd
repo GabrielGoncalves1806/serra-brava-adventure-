@@ -80,6 +80,10 @@ func _inteira(c: AABB) -> bool:
 	var largo := janela.size.x + 1
 	return s[b.x + b.y * largo] - s[a.x + b.y * largo] - s[b.x + a.y * largo] + s[a.x + a.y * largo] == 0
 
+# Por coluna da janela, um bit por altura: 1 = rocha de que ninguém é dono.
+func livre() -> PackedInt64Array:
+	return _livre
+
 func chao(x: int, z: int) -> int:
 	return _chao[x - janela.position.x + (z - janela.position.y) * janela.size.x] if janela.has_point(Vector2i(x, z)) else 0
 

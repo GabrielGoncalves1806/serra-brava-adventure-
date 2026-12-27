@@ -34,6 +34,9 @@ func montar(mundo: Mundo, da: Planta, lugar: Dictionary) -> void:
 static func caixa_de(da: Planta, lugar: Dictionary) -> AABB:
 	var pe := Alvenaria.pe_da_escada(da)
 	var tudo := AABB(pe + Vector3i(-1, 0, -3), Vector3(3, lugar["desce"] + Alvenaria.ESCADA, lugar["desce"] + 3))
+	if da.caracol:
+		tudo = Alvenaria.miolo(da, Planta.ENTRADA)
+		tudo.size.y = lugar["desce"] + Alvenaria.ESCADA
 	for k in da.salas.size():
 		tudo = tudo.merge(Alvenaria.miolo(da, k))
 	return Lote.no_mundo(tudo, lugar["canto"], lugar["giro"]).grow(Alvenaria.CASCA)
@@ -112,6 +115,8 @@ func corte_em(p: Vector3) -> float:
 	if onde.is_empty():
 		return INF
 	var pe := canto.y + planta.pe.y
+	if planta.caracol and sala_em(p + Vector3.UP * 0.5) < 0 and onde.size() == 1:  # dentro do tronco o corte sobe com a pessoa
+		return pe + ceilf((p.y - pe) / DEGRAU) * DEGRAU + Masmorras.PAREDE
 	if not planta.livre or sala_em(p + Vector3.UP * 0.5) < 0 and onde.size() == 1:  # na grade, tudo no mesmo chão; na escada, só no pé dela
 		return pe + Masmorras.PAREDE if p.y < pe + Masmorras.PAREDE - 1 else INF
 	var de := INF
@@ -160,6 +165,8 @@ func dela(p: Vector3i) -> bool:
 		return false
 	if range(_miolos.size()).any(func(k: int) -> bool: return na_sala(meio, Alvenaria.CASCA, k)):
 		return true
+	if planta.caracol:  # o tronco, do chão do salão até a rua
+		return p.y > canto.y and na_sala(Vector3(meio.x, _miolos[Planta.ENTRADA].position.y + 0.5, meio.z), Alvenaria.CASCA, Planta.ENTRADA)
 	# a escada: cada degrau com a casca dele, que passa por cima e por baixo dos vizinhos
 	var c := daqui(p) - Alvenaria.pe_da_escada(planta)
 	if absi(c.x) > 1 + Alvenaria.CASCA or c.z < -3 or c.z > desce - 1 + Alvenaria.CASCA:
@@ -172,7 +179,7 @@ func selada(p: Vector3i) -> bool:
 
 # Onde se fica de pé do lado de fora, olhando pra escada.
 func porta_de_fora() -> Vector3i:
-	return no_mundo(Alvenaria.pe_da_escada(planta) + Vector3i(0, desce + 1, desce + 1))
+	return no_mundo(planta.pe + (Caracol.porta(desce) if planta.caracol else Vector3i(0, desce + 1, desce + 1)))
 
 func salvar() -> Dictionary:
 	return {"planta": planta.salvar(), "canto": [canto.x - Mundo.MEIO, canto.y, canto.z - Mundo.MEIO], "giro": giro, "desce": desce, "estado": estado.salvar()}

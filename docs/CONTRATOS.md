@@ -257,6 +257,14 @@ Pra dungeon com forma própria. A entrada em `data/masmorras.json` leva `planta`
 `Animal.curral` (`na_sala` com o número da sala) segura o bicho no contorno; `Animal.na_cerca(p, folga)` é a pergunta certa, e não `cerca.has_point`. `tests/test_planta_livre.gd` segura tudo isto, com o robô.
 Planta.Sala e Planta.Vao têm `onde`, em blocos, também nas da grade.
 
+## Raizame (`mundo/raizame.gd`), Gomo (`mundo/gomo.gd`) e Caracol (`mundo/caracol.gd`): a planta que cresce; `tests/test_raizame.gd` segura
+Pra dungeon que tem forma mas não tem molde: numa ilha cheia de caverna, planta fixa de 90 m não coube em nenhuma de 12. A receita leva `cresce` no lugar de `planta`: `{centro, entrada, chefe, cofre (o grupo de cada um), cofres (quantos baús; ao menos um), galhos: [{pecas: [grupo, ...], guarda, porta, custa, tapa, numero (qual bando de inimigos)}]}`. O galho mais difícil de caber vem primeiro na lista.
+Peça = um desenho solto com `peca` (o grupo) e `bocas`: `[x, z, lado]` da célula do meio de cada abertura, com 3 de largura livre e nada na frente; a primeira é por onde se entra. No centro e na entrada, `eixo` = a célula do meio do tronco. No centro, a primeira boca dá pro tronco e a segunda, pra porta grande.
+    static func Raizame.achar(lote, id, semente, nota) -> Array   # [planta, lugar], ou []. O tronco fica no melhor lugar plano, e cada raiz sai dele de boca em boca, só em rocha inteira. Prefere a planta em que uma raiz passa por baixo da outra. Quem chama é o Masmorras.achar_em
+O resultado é uma Planta livre como as outras, com `caracol`: a sala da entrada sobe até a rua com a mesma forma, com os degraus rodando encostados na parede e o meio aberto (no jogo não se machuca de cair). `Caracol.porta(desce)` = onde se sai em cima, contado do eixo; `rumo` = pra que lado.
+`tapa`, numa porta de qualquer planta livre = o que fecha o vão além da porta ("teia"): quem tira é a dungeon.
+As peças da mata saem de um roteiro (`mata/pecas.py`, nas simulações). Peça publicada não muda: nome novo.
+
 ## Alvenaria (`mundo/alvenaria.gd`), Lote (`mundo/lote.gd`), Masmorra (`sistemas/masmorra.gd`) e Masmorras (`sistemas/masmorras.gd`, em `Jogo.masmorras`); `tests/test_alvenaria.gd` e `tests/test_lote.gd` seguram
     Alvenaria.new(planta, degraus)    # blocos: célula -> Bloco e pecas: [{o_que (a letra), onde, sala}], contando do canto da casa (0, 0); y 0 = onde se pisa. Só conta
     static func miolo(planta, sala) -> AABB; static func vao(porta) -> AABB; static func pe_da_escada(planta) -> Vector3i

@@ -12,7 +12,8 @@ const VAO := {Planta.Liga.MESTRA: Vector2i(2, 5)}  # metade da largura, e a altu
 const VAO_COMUM := Vector2i(1, 3)
 # A cara de cada tema: de que é a parede e o chão, e quantos em mil blocos da parede são minério (some com o selo: depois do chefe é de quem o venceu).
 const TEMAS := {"": {"parede": Mundo.Bloco.RUINA, "chao": Mundo.Bloco.RUINA},
-	"mina": {"parede": Mundo.Bloco.PEDRA, "chao": Mundo.Bloco.LAMA, "veios": 34, "escoras": true}}
+	"mina": {"parede": Mundo.Bloco.PEDRA, "chao": Mundo.Bloco.LAMA, "veios": 34, "escoras": true},
+	"mata": {"parede": Mundo.Bloco.TRONCO, "chao": Mundo.Bloco.LAMA, "degrau": Mundo.Bloco.TRONCO}}
 const VEIOS := [Mundo.Bloco.CARVAO, Mundo.Bloco.COBRE, Mundo.Bloco.CARVAO, Mundo.Bloco.ESTANHO, Mundo.Bloco.FERRO]
 
 var planta: Planta
@@ -27,11 +28,13 @@ func _init(da: Planta, degraus: int) -> void:
 	tema = TEMAS[Dados.masmorra(da.id).get("tema", "")]
 	var vazios: Array[AABB] = []
 	for k in planta.salas.size():
-		vazios.append_array(faixas(planta, k))
+		vazios.append_array(faixas(planta, k) if k != Planta.ENTRADA or not planta.caracol else _tronco())
 	for p in planta.portas:
 		vazios.append(vao(p))
-	var com_chao := vazios.size() + 1  # as salas, os vãos e o pé da escada; os degraus são da pedra da parede
-	var degraus_dela := _escada()
+	var com_chao := vazios.size() + (0 if planta.caracol else 1)  # as salas, os vãos e o pé da escada; os degraus são da pedra da parede
+	var degraus_dela: Array[AABB] = []
+	if not planta.caracol:
+		degraus_dela = _escada()
 	vazios.append_array(degraus_dela)
 	for c in vazios:
 		_encher(c, CASCA, Mundo.Bloco.PEDRA)
@@ -44,6 +47,9 @@ func _init(da: Planta, degraus: int) -> void:
 	if planta.livre:  # a ponte: o ar da sala de baixo passou por cima do chão dela
 		for k in com_chao:
 			_encher(_piso(vazios[k]), 0, tema["chao"], Mundo.Bloco.AR)
+	if planta.caracol:
+		for c in Caracol.degraus(celulas_do_tronco(planta), desce):
+			blocos[c + planta.pe] = tema["degrau"]
 	if tema.has("veios"):
 		_por_veios(vazios)
 	for k in planta.salas.size():
@@ -85,6 +91,22 @@ static func centro_do_vao(p: Planta.Vao) -> Vector3i:
 # O primeiro degrau, no chão, encostado na sala da entrada.
 static func pe_da_escada(da: Planta) -> Vector3i:
 	return da.pe
+
+# A sala da entrada, subindo até a rua.
+func _tronco() -> Array[AABB]:
+	var lista := faixas(planta, Planta.ENTRADA)
+	for k in lista.size():
+		lista[k].size.y = desce + 1 + ESCADA
+	return lista
+
+# As células dela, contadas do eixo do tronco.
+static func celulas_do_tronco(da: Planta) -> Array[Vector2i]:
+	var lista: Array[Vector2i] = []
+	for f in faixas(da, Planta.ENTRADA):
+		for x in range(int(f.position.x), int(f.end.x)):
+			for z in range(int(f.position.z), int(f.end.z)):
+				lista.append(Vector2i(x - da.pe.x, z - da.pe.z))
+	return lista
 
 func _escada() -> Array[AABB]:
 	var pe := pe_da_escada(planta)

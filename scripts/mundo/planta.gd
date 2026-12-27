@@ -36,6 +36,7 @@ class Vao:
 	var lado: Vector2i      # de `de` pra `ate`
 	var liga: Liga
 	var custa := 1          # chaves pequenas que ela pede
+	var tapa := ""          # o que fecha o vão além da porta, e cada dungeon tira do seu jeito: "teia"
 
 	func outra(sala: int) -> int:
 		return ate if sala == de else de
@@ -44,6 +45,7 @@ var id := ""
 var salas: Array[Sala] = []
 var portas: Array[Vao] = []
 var livre := false          # escrita à mão: sem grade, vale o `onde` de cada sala e porta
+var caracol := false        # a escada roda por dentro da sala da entrada, que sobe até a rua: ver Caracol. O `pe` é o meio dela
 var pe: Vector3i            # o primeiro degrau da escada
 var escada: Vector2i:       # na grade: a casa em que ela começa, na frente da entrada
 	set(casa):
