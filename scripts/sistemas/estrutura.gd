@@ -38,6 +38,24 @@ const ESTRUTURAS := {
 	"pote_vagalume": {"nome": "pote de vagalumes", "vida": 1, "ferramenta": "axe", "solta": {"pote_vagalume": 1}, "caixa": Vector3(.4, .6, .4), "parede": true},
 	"pote_borboleta": {"nome": "pote de borboletas", "vida": 1, "ferramenta": "axe", "solta": {"pote_borboleta": 1}, "caixa": Vector3(.4, .6, .4), "parede": true},
 	"escada_corda": {"nome": "escada de corda", "vida": 2, "ferramenta": "axe", "solta": {"escada_corda": 1}, "caixa": Vector3(.7, 1, .2), "parede": true},
+	# os troféus (Trofeus): só na parede
+	"trofeu_ogro": {"nome": "troféu do Ogro", "vida": 1, "ferramenta": "axe", "solta": {"trofeu_ogro": 1}, "caixa": Vector3(.9, .9, .9), "parede": true, "so_parede": true},
+	"trofeu_rei_da_mina": {"nome": "troféu do Rei da mina", "vida": 1, "ferramenta": "axe", "solta": {"trofeu_rei_da_mina": 1}, "caixa": Vector3(.9, .9, .9), "parede": true, "so_parede": true},
+	"trofeu_aranha_rainha": {"nome": "troféu da Aranha-rainha", "vida": 1, "ferramenta": "axe", "solta": {"trofeu_aranha_rainha": 1}, "caixa": Vector3(.9, .9, .9), "parede": true, "so_parede": true},
+	"trofeu_dragao": {"nome": "troféu do Dragão", "vida": 1, "ferramenta": "axe", "solta": {"trofeu_dragao": 1}, "caixa": Vector3(.9, .9, .9), "parede": true, "so_parede": true},
+	"trofeu_coelho": {"nome": "coelho de ouro", "vida": 1, "ferramenta": "axe", "solta": {"trofeu_coelho": 1}, "caixa": Vector3(.9, .9, .9), "parede": true, "so_parede": true},
+	"trofeu_cervo": {"nome": "cervo de ouro", "vida": 1, "ferramenta": "axe", "solta": {"trofeu_cervo": 1}, "caixa": Vector3(.9, .9, .9), "parede": true, "so_parede": true},
+	"trofeu_javali": {"nome": "javali de ouro", "vida": 1, "ferramenta": "axe", "solta": {"trofeu_javali": 1}, "caixa": Vector3(.9, .9, .9), "parede": true, "so_parede": true},
+	"trofeu_lobo": {"nome": "lobo de ouro", "vida": 1, "ferramenta": "axe", "solta": {"trofeu_lobo": 1}, "caixa": Vector3(.9, .9, .9), "parede": true, "so_parede": true},
+	"trofeu_goblin": {"nome": "goblin de ouro", "vida": 1, "ferramenta": "axe", "solta": {"trofeu_goblin": 1}, "caixa": Vector3(.9, .9, .9), "parede": true, "so_parede": true},
+	"trofeu_golem": {"nome": "golem de ouro", "vida": 1, "ferramenta": "axe", "solta": {"trofeu_golem": 1}, "caixa": Vector3(.9, .9, .9), "parede": true, "so_parede": true},
+	"trofeu_aranha": {"nome": "aranha de ouro", "vida": 1, "ferramenta": "axe", "solta": {"trofeu_aranha": 1}, "caixa": Vector3(.9, .9, .9), "parede": true, "so_parede": true},
+	"trofeu_sapo": {"nome": "sapo de ouro", "vida": 1, "ferramenta": "axe", "solta": {"trofeu_sapo": 1}, "caixa": Vector3(.9, .9, .9), "parede": true, "so_parede": true},
+	"trofeu_morcego": {"nome": "morcego de ouro", "vida": 1, "ferramenta": "axe", "solta": {"trofeu_morcego": 1}, "caixa": Vector3(.9, .9, .9), "parede": true, "so_parede": true},
+	"peixe_lua": {"nome": "peixe-lua", "vida": 1, "ferramenta": "axe", "solta": {"peixe_lua": 1}, "caixa": Vector3(.9, .9, .9), "parede": true, "so_parede": true},
+	"peixe_dourado": {"nome": "dourado", "vida": 1, "ferramenta": "axe", "solta": {"peixe_dourado": 1}, "caixa": Vector3(.9, .9, .9), "parede": true, "so_parede": true},
+	"peixe_pirarucu": {"nome": "pirarucu", "vida": 1, "ferramenta": "axe", "solta": {"peixe_pirarucu": 1}, "caixa": Vector3(.9, .9, .9), "parede": true, "so_parede": true},
+	"peixe_lanterna": {"nome": "peixe-lanterna", "vida": 1, "ferramenta": "axe", "solta": {"peixe_lanterna": 1}, "caixa": Vector3(.9, .9, .9), "parede": true, "so_parede": true},
 	# as da casa (Peca): casa = "modulo", um quadrado inteiro, ou "parede", a divisa entre dois. Já não se fabricam (a casa é de bloco): quem tem continua com elas, e quebradas devolvem o material
 	"fundacao": {"nome": "fundação", "vida": 10, "base": Vector3i(3, 1, 3), "ferramenta": "axe", "solta": {"madeira": 2, "pedra": 6}, "caixa": Vector3(3, 1, 3), "casa": "modulo"},
 	"piso": {"nome": "piso", "vida": 8, "base": Vector3i(3, 1, 3), "ferramenta": "axe", "solta": {"madeira": 3}, "caixa": Vector3(3, 1, 3), "casa": "modulo"},
@@ -77,6 +95,8 @@ static func pose(id: StringName, dir: int) -> Transform3D:
 	var parede := Vector3(Construcao.LADOS[dir - 4])
 	if id == Construcao.ESCADA:
 		return Transform3D(Basis(Vector3.UP, atan2(-parede.x, -parede.z)), Vector3.ZERO)
+	if ESTRUTURAS[String(id)].has("so_parede"):  # rente a ela, olhando pra fora
+		return Transform3D(Basis(Vector3.UP, atan2(-parede.x, -parede.z)), parede * 0.5 + Vector3(0, 0.5, 0))
 	if id in EM_PE:  # pendurado, em pé
 		return Transform3D(Basis(), parede * 0.28 + Vector3(0, 0.3, 0))
 	return Transform3D(Basis(Vector3.UP.cross(-parede).normalized(), 0.45), parede * 0.42 + Vector3(0, 0.18, 0))

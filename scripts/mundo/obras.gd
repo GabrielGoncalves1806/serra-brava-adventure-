@@ -28,6 +28,8 @@ static var _prontas: Dictionary = {}
 
 # A construção inteira numa malha só, do tamanho que ela tem no mundo.
 static func obra(id: StringName) -> ArrayMesh:
+	if Trofeus.tem(id):
+		return Trofeus.malha(id)
 	if Carpintaria.desenha(id):
 		return Carpintaria.solta(id)
 	if id == &"calha":

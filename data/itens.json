@@ -706,22 +706,26 @@
   "peixe_lua": {
     "n": "Peixe-lua",
     "raridade": "raro",
-    "serve": "Só no mar, e quase nunca. Dá um troféu e tanto"
+    "serve": "Só no mar, e quase nunca. Pendure numa parede de casa",
+    "place": 1
   },
   "peixe_dourado": {
     "n": "Dourado",
     "raridade": "raro",
-    "serve": "O rei do rio. Dá um troféu e tanto"
+    "serve": "O rei do rio. Pendure numa parede de casa",
+    "place": 1
   },
   "peixe_pirarucu": {
     "n": "Pirarucu",
     "raridade": "raro",
-    "serve": "O gigante do pântano. Dá um troféu e tanto"
+    "serve": "O gigante do pântano. Pendure numa parede de casa",
+    "place": 1
   },
   "peixe_lanterna": {
     "n": "Peixe-lanterna",
     "raridade": "raro",
-    "serve": "Do lago mais escuro. Dá um troféu e tanto"
+    "serve": "Do lago mais escuro. Pendure numa parede de casa",
+    "place": 1
   },
   "bota_velha": {
     "n": "Bota velha",
@@ -754,5 +758,83 @@
   "figo_em_calda": {
     "n": "Figo em calda",
     "food": 1
+  },
+  "trofeu_ogro": {
+    "n": "Troféu do Ogro",
+    "raridade": "unico",
+    "place": 1,
+    "serve": "Ele deixa um na primeira vitória. Pendure numa parede"
+  },
+  "trofeu_rei_da_mina": {
+    "n": "Troféu do Rei da mina",
+    "raridade": "unico",
+    "place": 1,
+    "serve": "Com coroa e tudo. Pendure numa parede"
+  },
+  "trofeu_aranha_rainha": {
+    "n": "Troféu da Aranha-rainha",
+    "raridade": "unico",
+    "place": 1,
+    "serve": "Continua te olhando torto. Pendure numa parede"
+  },
+  "trofeu_dragao": {
+    "n": "Troféu do Dragão",
+    "raridade": "unico",
+    "place": 1,
+    "serve": "O maior que existe. Pendure numa parede"
+  },
+  "trofeu_coelho": {
+    "n": "Coelho de ouro",
+    "raridade": "raro",
+    "place": 1,
+    "serve": "Só o bicho dourado deixa. Pendure numa parede"
+  },
+  "trofeu_cervo": {
+    "n": "Cervo de ouro",
+    "raridade": "raro",
+    "place": 1,
+    "serve": "Só o bicho dourado deixa. Pendure numa parede"
+  },
+  "trofeu_javali": {
+    "n": "Javali de ouro",
+    "raridade": "raro",
+    "place": 1,
+    "serve": "Só o bicho dourado deixa. Pendure numa parede"
+  },
+  "trofeu_lobo": {
+    "n": "Lobo de ouro",
+    "raridade": "raro",
+    "place": 1,
+    "serve": "Só o bicho dourado deixa. Pendure numa parede"
+  },
+  "trofeu_goblin": {
+    "n": "Goblin de ouro",
+    "raridade": "raro",
+    "place": 1,
+    "serve": "Só o bicho dourado deixa. Pendure numa parede"
+  },
+  "trofeu_golem": {
+    "n": "Golem de ouro",
+    "raridade": "raro",
+    "place": 1,
+    "serve": "Só o bicho dourado deixa. Pendure numa parede"
+  },
+  "trofeu_aranha": {
+    "n": "Aranha de ouro",
+    "raridade": "raro",
+    "place": 1,
+    "serve": "Só o bicho dourado deixa. Pendure numa parede"
+  },
+  "trofeu_sapo": {
+    "n": "Sapo de ouro",
+    "raridade": "raro",
+    "place": 1,
+    "serve": "Só o bicho dourado deixa. Pendure numa parede"
+  },
+  "trofeu_morcego": {
+    "n": "Morcego de ouro",
+    "raridade": "raro",
+    "place": 1,
+    "serve": "Só o bicho dourado deixa. Pendure numa parede"
   }
 }

@@ -81,6 +81,8 @@ func pode_colocar(id: StringName, p: Vector3i, dir := 0) -> String:
 		return Encaixe.problema(id, p, dir, self)
 	if id == ESCADA and (dir < 4 or not EscadaDeCorda.cabe(_mundo, p) and not _mundo.barra(p)):
 		return "Prenda na beirada de um buraco, ou no alto de uma parede"
+	if dir < 4 and Estrutura.ESTRUTURAS[String(id)].has("so_parede"):
+		return "Pendure numa parede"
 	if dir >= 4:  # presa na parede
 		var dela := em(p + LADOS[dir - 4]) as Peca
 		if dela != null and not dela.prende(p + LADOS[dir - 4]):

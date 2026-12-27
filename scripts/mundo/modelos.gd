@@ -34,6 +34,8 @@ static func tingida(nome: String, cores: Dictionary) -> ArrayMesh:
 	return _prontos[chave]
 
 static func item(id: StringName) -> ArrayMesh:
+	if Trofeus.TROFEUS.has(String(id)):
+		return Trofeus.malha(id)
 	if Bloquinho.tem(id):
 		return Bloquinho.malha(id)
 	if Carpintaria.desenha(id):

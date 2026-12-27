@@ -614,6 +614,14 @@ Um por vez: outro prato troca, o mesmo recomeça. Quem pergunta: `folego` em `Jo
 Prato novo: uma linha em `PRATOS`, uma em `COMIDA`, a receita na estação `fire`, item, modelo e desenho, e o id na quest `panela`. Nenhum esquenta (só fogo e casaco), nem faz arma ou ferramenta render mais.
 `PratoNaTela` (`ui/prato_na_tela.gd`): embaixo das barras, o desenho, o que ele faz e quanto falta. `CadernoDePratos` (`ui/caderno_de_pratos.gd`): no Diário. Conta na jornada: `fabricou:<id>` e `comeu_prato`.
 
+## Trofeus (`sistemas/trofeus.gd`, tudo estático); `tests/test_trofeus.gd` segura
+O que se pendura na parede. `TROFEUS[id] = {de, ossos, sem, tam, gira, sobe, entra}`: a malha sai do modelo do próprio bicho, por `Esqueleto.peca`, em cima de uma tábua (brasão pra chefe, redonda e com o bicho em ouro pro dourado, oval pro peixe). `PEIXES`: o peixe raro é o próprio item.
+    static func tem(id) -> bool; static func todos() -> Array; static func malha(id) -> ArrayMesh   # costas em z 0, olhando pra +Z, o meio da tábua na origem
+    static func sai(especie, dourado, ja_tem, dado) -> StringName   # &"" = não deu. Quem chama é o `soltar(a)`, de dentro de `Raros.soltar`
+    static func ganhou(id) -> bool                                  # "trofeu:<id>", ou "pescou:<id>" no peixe
+Em `Estrutura.ESTRUTURAS`, `so_parede` = não vai no chão, e fica rente à parede. Conta na jornada: `pendurou`. No Diário: `CadernoDeTrofeus`.
+Troféu novo: uma linha em `TROFEUS`, uma em `ESTRUTURAS`, o item e o desenho. O bicho não precisa ter um.
+
 ## Modelo de arma e ferramenta (`assets/modelos/<id>.glb`; `tests/test_armas_na_mao.gd` segura)
 Um GLB por item, com o nome do item. Arma com ordem de golpes própria tem `sequencia` em `itens.json` (nomes de `Golpe.Jeito`), e `guarda_aberta` multiplica o dano em quem está em `DESCANSA`. Em pé: pé do cabo em y 0, cabo em +Y passando por x 0 e z 0, lâmina ou ponta que bate em +X. Escudo: em pé, frente em +Z, alça na altura de `PoseDeEscudo.PEGA`.
 - A mão fecha a 0,125 m do pé na 3ª pessoa (lança 0,45, tocha 0,2) e na altura `segura` de `MaoDePerto.JEITO` na 1ª. Ali o cabo fica no eixo, com 5 a 8 cm de grossura: galho torto entorta acima disso.

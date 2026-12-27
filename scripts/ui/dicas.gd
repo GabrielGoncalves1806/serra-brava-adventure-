@@ -69,6 +69,8 @@ const PESCAR := "Com 3 gravetos e 3 cipós dá pra fazer uma vara de pesca"
 const VARA := [["", "Mire na água e aperte {quebrar} pra jogar a linha", "Mire na água e aperte {quebrar} pra jogar a linha", "Mire na água e toque em Jogar", "Toque na água pra jogar a linha"],
 	["", "Espere a boia afundar de vez. Beliscada ainda não vale"],
 	["", "Agora! Aperte {quebrar} pra puxar", "Agora! Aperte {quebrar} pra puxar", "Agora! Toque em Puxar!", "Agora! Toque na tela pra puxar"]]
+# com um troféu na mão, até pendurar o primeiro
+const TROFEU := ["", "Mire numa parede e aperte {colocar} pra pendurar", "Mire numa parede e aperte {colocar} pra pendurar", "Mire numa parede e toque em Colocar", "Toque numa parede pra pendurar"]
 const COZINHAR := "Com o que você tem dá pra cozinhar um prato aqui: %s. Ele faz um bem por uns minutos"
 const CAMA := "Com 3 peles dá pra fazer uma cama. Dormir pula a noite"
 const PRAIA := 102.0  # m do meio da ilha de casa
@@ -183,6 +185,8 @@ func _qual() -> String:
 		if not _cumpriu(p[0]):
 			return _nas_palavras_de(p)
 		Jogo.progressao.marcar("dica:" + p[0])
+	if Trofeus.tem(jogador.mao()) and not Jogo.progressao.feito("pendurou"):
+		return _nas_palavras_de(TROFEU)
 	if _falta_cozinhar():
 		return COZINHAR % Dados.nome(StringName(_da_pra_cozinhar()))
 	if _falta_pescar():

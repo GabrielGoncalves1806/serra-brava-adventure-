@@ -34,6 +34,7 @@ static func apresentar(especie: String) -> void:
 
 # Ele morreu na mão da pessoa: cai o que o sorteio deu, com aviso, som e brilho, e o Diário anota.
 static func soltar(a: Animal) -> void:
+	Trofeus.soltar(a)
 	for id in sortear(a.especie, a.fauna.sorte, vezes(Jogo.jogador), a.dourado != null):
 		Jogo.drops.soltar(id, 1, a.corpo.position + Vector3(a.fauna.sorte.randf_range(-0.5, 0.5), 0.6, a.fauna.sorte.randf_range(-0.5, 0.5)), ESPERA).realcar(raridade(id))
 		Eventos.fez.emit("raro:%s:%s" % [a.especie, id], 1)

@@ -19,7 +19,9 @@ func _enter_tree() -> void:
 	Eventos.item_fabricado.connect(func(id: StringName) -> void: marcar("fabricou:" + id))
 	Eventos.construido.connect(func(id: StringName, _p: Vector3i) -> void:
 		marcar("construiu:" + id)
-		marcar("ergueu"))
+		marcar("ergueu")
+		if Trofeus.tem(id):
+			marcar("pendurou"))
 	Eventos.extraiu.connect(func(id: StringName) -> void: marcar("extraiu:" + id))
 	Eventos.plantou.connect(func(_cultura: String) -> void: marcar("plantou"))
 	Eventos.automatizou.connect(marcar)
