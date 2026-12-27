@@ -119,8 +119,24 @@ func _aos_pulos(quer: Vector3, dt: float) -> Vector3:
 		_salto = 0.0
 	return quer / 0.55 if _salto > 0.2 and _salto < 0.75 else Vector3.ZERO
 
+# Quanto tem de espaço atrás, na largura da tampa e nas alturas por onde ela passa.
+func _folga_atras() -> float:
+	var atras := -_frente()
+	var lado := atras.cross(Vector3.UP)
+	var menor := CorpoDeMimico.LIVRE
+	for l: float in [-0.44, 0.0, 0.44]:
+		for alto: float in [0.3, 1.1]:
+			var de := corpo.position + lado * l + Vector3.UP * alto
+			var d := 0.2
+			while d < menor:
+				if corpo.mundo.barra(Vector3i((de + atras * d).floor())):
+					menor = d
+				d += 0.06
+	return menor - 0.06
+
 func _animar_vivo(dt: float) -> void:
 	_boca().pulo = _salto
+	_boca().folga = _folga_atras() if not fechado else CorpoDeMimico.LIVRE
 	super(dt)
 
 func _physics_process(dt: float) -> void:

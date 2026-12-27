@@ -7,13 +7,16 @@ const CALMO := {"abre": 0.0, "lingua": 0.0, "olho": 0.0, "alt": 1.0, "sobe": 0.0
 const NA_HORA := ["sobe"]
 const LINGUAS := ["lingua_1", "lingua_2", "lingua_3", "lingua_4"]
 const PULO := 0.30
+const LIVRE := 1.3
 const RESPIRA := 0.050       # rad da tampa: é por aí que se repara nele
 
 var pulo := 0.0              # 0 a 1, de um pulo de andar
+var folga := LIVRE           # m do meio dele até a pedra que está atrás: quem mede é o Mimico
 var fechado := true          # fingindo
 var c := CALMO.duplicate()
 var _cv := 0.0               # a tampa é pesada: passa da conta e volta
 var _abre := 0.0
+var _cantos: Array[Vector3] = []   # da tampa, contados da dobradiça
 var _solta: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]   # cada gomo da língua: pra cima e pros lados
 var _sv: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]
 
@@ -27,6 +30,29 @@ func montar(pai: Node3D) -> void:
 	for i in _piv.size():
 		osso[corpo.nomes()[i]] = i
 		_g.append(Transform3D(Basis(), _piv[i]))
+	_achar_os_cantos()
+
+func _achar_os_cantos() -> void:
+	var a := corpo.pele.mesh.surface_get_arrays(0)
+	var pontos: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var de: PackedFloat32Array = a[Mesh.ARRAY_CUSTOM0]
+	var tampa: int = osso["tampa"]
+	var dela := AABB()   # a dobradiça entra na conta, e não atrapalha: é um canto dela
+	for i in pontos.size():
+		if int(de[i * 4]) == tampa:
+			dela = dela.expand(pontos[i] - _piv[tampa])
+	for i in 8:
+		_cantos.append(dela.get_endpoint(i))
+
+# A tampa aberta passa da caixa pra trás. Com pedra ali, o corpo sai pra frente o tanto que falta: fechado, nada, e ele fica onde um baú ficaria.
+func _empurra(raiz: Transform3D, abre: Basis) -> float:
+	if _abre < 0.2:   # respirando e espiando, nem um dedo
+		return 0.0
+	var fundo := 0.0
+	var tampa := raiz * Transform3D(abre, _piv[osso["tampa"]])
+	for p in _cantos:
+		fundo = minf(fundo, (tampa * p).z)
+	return maxf(0.0, -folga - fundo) * smoothstep(0.2, 0.3, _abre)
 
 func quieto() -> bool:
 	return false   # a respiração não pode engasgar: é ela que entrega
@@ -71,6 +97,7 @@ func _moldar(dt: float) -> void:
 	var giro := Basis.from_euler(Vector3(c["inclina"], c["olha"], c["torce"]))
 	var alt: float = c["alt"]
 	var raiz := Transform3D(giro * Basis.from_scale(Vector3(1.0 + (1.0 - alt) * 0.35, alt, 1.0 + (1.0 - alt) * 0.35)), Vector3(0, c["sobe"], 0))
+	raiz.origin.z += _empurra(raiz, Basis(Vector3.RIGHT, -_abre))
 	_g[osso["caixa"]] = raiz
 	var tampa := raiz * Transform3D(Basis(Vector3.RIGHT, -_abre), _piv[osso["tampa"]])
 	_g[osso["tampa"]] = tampa

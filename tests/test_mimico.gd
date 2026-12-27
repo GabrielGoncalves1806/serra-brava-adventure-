@@ -128,6 +128,42 @@ func test_perdeu_a_pessoa_volta_pro_canto_e_fecha() -> bool:
 	_limpar()
 	return _deu(certo)
 
+# De costas pra pedra, como todos ficam: fechado está onde um baú estaria, e aberta a tampa não entra na parede, nem se ele vira pra quem está de lado.
+func test_a_tampa_nao_entra_na_parede() -> bool:
+	var m := _montar(9.0)
+	for z in range(60, 70):
+		for y in range(34, 38):
+			Jogo.mundo.definir_bloco(Vector3i(63, y, z), Mundo.Bloco.PEDRA)
+	var b := m._boca()
+	var osso_de: PackedFloat32Array = b.corpo.pele.mesh.surface_get_arrays(0)[Mesh.ARRAY_CUSTOM0]
+	var pontos: PackedVector3Array = b.corpo.pele.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var tampa: int = b.osso["tampa"]
+	var certo := []
+	var pior := 0.0
+	for giro: float in [0.0, 0.5, -0.5, 1.1, -1.1]:
+		m.virar_pra(PI / 2.0 + giro)
+		for caso: Array in [["finge", 0, 0.0], ["espia", 0, 0.0], ["", 0, 0.0], ["ameaca", 0, 0.0], ["dentada", Ataque.Fase.AVISA, 0.6], ["dentada", Ataque.Fase.DESCANSA, 0.9]]:
+			if giro != 0.0 and caso[0] in ["finge", "espia"]:   # fechado está sempre reto
+				continue
+			m.ataque.golpe = m.dados()["golpe"]
+			m.ataque.fase = caso[1]
+			m.ataque.p = caso[2]
+			b.plantar(m.no_mundo(), m._chao_em)
+			for i in 60:
+				b.folga = m._folga_atras()
+				b.posar(caso[0], m.ataque, 1.0, DT)
+				b.passar(DT, m.no_mundo(), Vector3.ZERO, m._chao_em)
+			for i in pontos.size():
+				if int(osso_de[i * 4]) == tampa:
+					var p: Vector3 = m.no_mundo() * (b._g[tampa] * (pontos[i] - b._piv[tampa]))
+					pior = maxf(pior, 64.0 - p.x)
+			if caso[0] in ["finge", "espia"]:
+				certo.append(b._g[b.osso["caixa"]].origin.is_zero_approx())   # nem um dedo fora do lugar do baú
+	m.ataque.fase = Ataque.Fase.NADA
+	certo.append(pior < 0.03)
+	_limpar()
+	return _deu(certo, "entrou %.2f m" % pior)
+
 # Dourado, fechado ele continua sendo um baú qualquer: só brilha depois que abre.
 func test_fingindo_nao_brilha() -> bool:
 	var m := _montar(9.0)
