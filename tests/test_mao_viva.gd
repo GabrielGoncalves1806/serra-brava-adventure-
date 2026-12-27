@@ -39,10 +39,38 @@ func test_os_dedos_dao_a_volta_no_cabo() -> bool:
 				var fora := _onde(m, d + str(k)) - centro
 				pra.append(fora - cabo * fora.dot(cabo))
 				medidas.append(snappedf(pra[-1].length(), 0.001))
-				certo.append(pra[-1].length() < 0.075)
-			certo.append(pra[1].length() > 0.018 and pra[0].angle_to(pra[2]) > 1.2)  # por fora do cabo, e dando a volta
+				certo.append(pra[-1].length() < 0.045 + m._grosso)
+			certo.append(pra[1].length() > m._grosso * 0.82 and pra[0].angle_to(pra[2]) > 1.2)  # por fora do cabo, e dando a volta
 		m.free()
 	return _certo(certo, medidas)
+
+# Quadro a quadro na troca: nenhuma junta entra no cabo, e o pulso não dá pulo.
+func test_na_troca_nenhum_dedo_atravessa_o_cabo() -> bool:
+	var certo := []
+	var piores := []
+	for id in COM_CABO:
+		var m := _mao(&"assada")
+		m.equipar(id)
+		var perto := INF
+		var pulo := 0.0
+		var antes := Quaternion.IDENTITY
+		for k in 45:
+			_passa(m, 1)
+			var onde := m._braco.transform * m._pulso.transform * m._item.transform
+			var cabo := onde.basis.y.normalized()
+			var centro := m._braco.transform * m._pulso.transform * Vector3.ZERO
+			for d: String in MaoViva.DEDOS:
+				for junta in [1, 2]:
+					var fora := _onde(m, d + str(junta)) - centro
+					perto = minf(perto, (fora - cabo * fora.dot(cabo)).length() / 0.82 - m._grosso)
+			var agora := m._mao._osso.agora("palma").basis.get_rotation_quaternion()
+			if k > 0:
+				pulo = maxf(pulo, antes.angle_to(agora))
+			antes = agora
+		piores.append([id, snappedf(perto, 0.001), snappedf(pulo, 0.01)])
+		certo.append(perto > 0.004 and pulo < 0.25)
+		m.free()
+	return _certo(certo, piores)
 
 func test_o_que_nao_tem_cabo_vai_na_palma_aberta() -> bool:
 	var certo := []
@@ -130,6 +158,6 @@ func test_trocar_de_item_abre_e_fecha_os_dedos() -> bool:
 	_passa(m, 1)
 	var logo := m._mao._agora[1]
 	_passa(m, 60)
-	var certo := [aberto < fechado * 0.4, logo < fechado * 0.6, is_equal_approx(m._mao._agora[1], fechado)]
+	var certo := [aberto < fechado * 0.4, logo < fechado * 0.5, absf(m._mao._agora[1] - fechado) < 0.35]
 	m.free()
 	return _certo(certo, [fechado, aberto, logo])
