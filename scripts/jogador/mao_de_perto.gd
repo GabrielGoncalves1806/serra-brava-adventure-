@@ -22,6 +22,7 @@ const JEITO := {
 	"sword": {"segura": 0.15, "giro": Vector3(-24, 150, 14), "tam": 0.72},
 	"bow": {"segura": Corda.MEIO, "giro": Vector3(0, 78, -24), "tam": 0.56},
 	"rod": {"segura": 0.16, "giro": Vector3(-34, 90, 7), "tam": 0.74},
+	"boomerang": {"segura": 0.12, "giro": Vector3(-20, 150, 12), "tam": 0.8},
 	"shield": {"segura": 0.32, "giro": Vector3(-8, 205, 0), "tam": 0.78},
 	"tocha": {"segura": 0.24, "giro": Vector3(-14, 20, 8), "tam": 0.62},
 	"fogo_de_dragao": {"segura": 0.24, "giro": Vector3(-14, 20, 8), "tam": 0.6},
@@ -54,6 +55,7 @@ var _sobe_parede := 0.0
 var _asas: Array[Node3D] = []       # a capa aberta, nos cantos de cima da vista
 var _plana := 0.0
 var _com_casaco := false
+var mao_vazia := false  # o bumerangue está no ar
 var _id: StringName = &""
 var _quer: StringName = &""
 var _tipo := ""
@@ -245,7 +247,7 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, olhar: Vecto
 
 	if _tipo == "shield" and defesa != null:
 		_defender()
-	_item.visible = true
+	_item.visible = not mao_vazia
 	_corda.visible = false
 	if tiro != null and tiro.peso > 0:
 		_atirar(tiro.quanto())
@@ -275,7 +277,9 @@ func _do_fogo_de_perto(dt: float) -> void:
 func _fechar(dt: float) -> void:
 	var com_cabo := _grosso > 0.0
 	var pose := "solta" if _id == &"" else ("fechada" if com_cabo else ("aberta" if _mao.desvio == Vector3.ZERO else "beirada"))
-	if com_cabo and _troca > 0.5:  # vindo de baixo, ainda abrindo a mão
+	if mao_vazia:
+		pose = "aberta"
+	elif com_cabo and _troca > 0.5:  # vindo de baixo, ainda abrindo a mão
 		pose = "abre"
 	if _sobe_parede > 0.0:
 		pose = "parede"

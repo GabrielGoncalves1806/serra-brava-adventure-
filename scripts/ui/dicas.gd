@@ -69,6 +69,9 @@ const PESCAR := "Com 3 gravetos e 3 cipós dá pra fazer uma vara de pesca"
 const VARA := [["", "Mire na água e aperte {quebrar} pra jogar a linha", "Mire na água e aperte {quebrar} pra jogar a linha", "Mire na água e toque em Jogar", "Toque na água pra jogar a linha"],
 	["", "Espere a boia afundar de vez. Beliscada ainda não vale"],
 	["", "Agora! Aperte {quebrar} pra puxar", "Agora! Aperte {quebrar} pra puxar", "Agora! Toque em Puxar!", "Agora! Toque na tela pra puxar"]]
+# com o bumerangue na mão, até trazer a primeira coisa
+const VAI_E_VOLTA := ["", "Aperte {quebrar} e ele vai, bate e volta. O que estiver no caminho vem junto", "Aperte {quebrar} e ele vai, bate e volta. O que estiver no caminho vem junto",
+	"Mire e toque em Jogar: ele vai, bate e volta. O que estiver no caminho vem junto", "Toque onde quer acertar: ele vai, bate e volta. O que estiver no caminho vem junto"]
 # com um troféu na mão, até pendurar o primeiro
 const TROFEU := ["", "Mire numa parede e aperte {colocar} pra pendurar", "Mire numa parede e aperte {colocar} pra pendurar", "Mire numa parede e toque em Colocar", "Toque numa parede pra pendurar"]
 const COZINHAR := "Com o que você tem dá pra cozinhar um prato aqui: %s. Ele faz um bem por uns minutos"
@@ -185,6 +188,8 @@ func _qual() -> String:
 		if not _cumpriu(p[0]):
 			return _nas_palavras_de(p)
 		Jogo.progressao.marcar("dica:" + p[0])
+	if Bumerangue.e_ele(jogador.mao()) and not Jogo.progressao.feito("trouxe"):
+		return _nas_palavras_de(VAI_E_VOLTA)
 	if Trofeus.tem(jogador.mao()) and not Jogo.progressao.feito("pendurou"):
 		return _nas_palavras_de(TROFEU)
 	if _falta_cozinhar():

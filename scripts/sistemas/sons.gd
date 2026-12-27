@@ -11,6 +11,7 @@ const LISTA := {
 	"arvore_cai": [1, -4, 0.06, 50], "arvore_bate": [1, 2, 0.06, 60],
 	"rolar": [2, -5, 0.07, 20], "vento": [3, -9, 0.08, 20], "lamina": [2, -4, 0.07, 35],
 	"segura_madeira": [2, 1, 0.08, 35], "segura_ferro": [2, 0, 0.06, 40], "apara": [1, 1, 0.04, 45], "abre_guarda": [1, 1, 0.05, 40],
+	"joga_bumerangue": [2, -5, 0.06, 25], "bumerangue": [3, -9, 0.04, 22], "bumerangue_bate": [2, -5, 0.06, 28], "pega_bumerangue": [1, -5, 0.05, 20],
 	"joga_linha": [2, -4, 0.06, 25], "boia_cai": [2, -3, 0.06, 30], "belisca": [3, -3, 0.06, 30], "fisga": [1, 3, 0.03, 40], "peixe_sai": [2, 0, 0.05, 40],
 	"sopro": [2, -5, 0.05, 24], "degrau": [3, -9, 0.10, 18],
 	"estica": [1, -9, 0.06, 15], "solta_corda": [2, -3, 0.06, 35], "crava": [2, -2, 0.07, 35],

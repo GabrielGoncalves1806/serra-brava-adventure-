@@ -59,6 +59,7 @@ var brasa := Brasa.new(self)  # o calor da presa do dragão
 var chama := ChamaViva.new(self)  # o fogo que se leva de um braseiro da geleira
 var arco := Arco.new(self)
 var pesca := Pesca.new(self)  # a vara, enquanto a linha está fora
+var bumerangue := Bumerangue.new(self)
 var acessorios := Acessorios.new(self)
 var _perto := 0.0
 var _colada := false
@@ -160,6 +161,8 @@ func _physics_process(dt: float) -> void:
 	if dormindo and Jogo.sono.apagou():  # some o botão da cama
 		alvo = {}
 		contorno.mostrar(alvo)
+	if dormindo:
+		bumerangue.parar()
 	if Jogo.pausado or dormindo:
 		_correndo = false
 		_dir = Vector3.ZERO
@@ -224,6 +227,7 @@ func _navegar(dt: float) -> void:
 func embarcar(em: Barco) -> void:
 	golpe.parar()
 	arco.parar()
+	bumerangue.parar()
 	pesca.parar()
 	puxao.parar()
 	rolamento.parar()
@@ -272,6 +276,7 @@ func _process(dt: float) -> void:
 	de_perto.planar(dt, acessorios.planando())
 	esquerda.escalar(dt, acessorios.agarrado(), acessorios.fase)
 	pesca.desenhar(dt, primeira)
+	bumerangue.desenhar(dt)
 	brasa.pintar(boneco.ferramenta)
 	de_perto.pintar(brasa)
 	_rastro.cor = Brasa.COR if brasa.viva else Color.WHITE
@@ -341,6 +346,7 @@ func _agir(dt: float) -> void:
 	_espera_golpe += golpe.agir(dt)
 	arco.passo(dt)
 	pesca.passo(dt)
+	bumerangue.passo(dt)
 	if rolamento.ativo():
 		return
 	var problema := ""
@@ -348,7 +354,7 @@ func _agir(dt: float) -> void:
 		if Input.is_action_just_pressed("interagir"):
 			interacao.interagir(self)
 		return
-	if Arco.e_arco(mao()) or Puxao.e_gancho(mao()) or Pesca.e_vara(mao()):  # com ele na mão, os dois botões são dele e do escudo
+	if Arco.e_arco(mao()) or Puxao.e_gancho(mao()) or Pesca.e_vara(mao()) or Bumerangue.e_ele(mao()):  # com ele na mão, os dois botões são dele e do escudo
 		pass
 	elif _espera_golpe <= 0 and Input.is_action_pressed("quebrar") and Dados.item(mao()).has("food"):
 		_espera_golpe = 0.9
@@ -435,6 +441,8 @@ func _mover_boneco(onde: Vector3, dt: float) -> void:
 		olha = golpe.rumo()
 	if arco.mirando():
 		olha = arco.rumo()
+	if bumerangue.olhando():
+		olha = bumerangue.rumo()
 	if pesca.ativo():
 		olha = pesca.ponto - corpo.position
 	if escudo.erguido:
@@ -523,6 +531,7 @@ func _separar_metade() -> Array:
 func renascer() -> void:
 	golpe.parar()
 	arco.parar()
+	bumerangue.parar()
 	pesca.parar()
 	puxao.parar()
 	rolamento.parar()

@@ -872,5 +872,12 @@
     "raridade": "raro",
     "place": 1,
     "serve": "Só o bicho dourado deixa. Pendure numa parede"
+  },
+  "bumerangue": {
+    "n": "Bumerangue",
+    "tool": "boomerang",
+    "tier": 1,
+    "dano": 5,
+    "serve": "Vai, bate e volta pra mão, trazendo o que achar no caminho"
   }
 }

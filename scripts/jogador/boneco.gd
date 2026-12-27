@@ -206,6 +206,7 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, no_ar := fal
 		cambalhota.vestir(self)
 	for m in [ferramenta, na_esquerda]:  # as mãos estão nos remos
 		m.visible = barco == null and not deitado and _escala < .5
+	ferramenta.visible = ferramenta.visible and not mao_vazia
 	_vergar()
 	if deitado:
 		PoseDeDormir.vestir(self)
@@ -299,6 +300,8 @@ func so_sombra(sim: bool) -> void:
 		elif g.has_meta("sombra"):
 			g.cast_shadow = g.get_meta("sombra")
 			g.remove_meta("sombra")
+
+var mao_vazia := false  # o bumerangue está no ar
 
 func equipar(id: StringName, segunda: StringName = &"") -> void:
 	_tipo = _tipo_na_mao(id)

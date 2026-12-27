@@ -6,7 +6,7 @@ const DUREZAS := {"pick": {"pedra": &"pedra", "carvao": &"carvao_pedra", "cobre"
 const NOME_DA_DUREZA := {"arvore": "Árvore"}  # as outras se chamam como o que soltam
 const ARMAS := ["sword", "spear"]
 
-# O que se compara com o quê: "arma", "pick", "axe", "shield", "armor", "casaco", "luz", "arco", "flecha", "gancho", "prato", ou "" pra quem não tem número.
+# O que se compara com o quê: "arma", "pick", "axe", "shield", "armor", "casaco", "luz", "arco", "flecha", "gancho", "prato", "bumerangue", ou "" pra quem não tem número.
 static func tipo(id: StringName) -> String:
 	var tool: String = Dados.item(id).get("tool", "")
 	if tool in ARMAS:
@@ -19,6 +19,8 @@ static func tipo(id: StringName) -> String:
 		return "luz"
 	if tool == "bow" or Dados.item(id).has("flecha"):
 		return "arco" if tool == "bow" else "flecha"
+	if tool == "boomerang":
+		return "bumerangue"
 	if tool == "rod":
 		return "vara"
 	return "casaco" if id == &"casaco" else (tool if tool in ["pick", "axe", "shield", "armor", "gancho"] else "")
@@ -50,6 +52,9 @@ static func numeros(id: StringName) -> Array[Dictionary]:
 		"gancho":
 			lista.append(_um("Alcance", Puxao.ALCANCE, " m"))
 			lista.append(_um("Fôlego", Puxao.CUSTO))
+		"bumerangue":
+			lista.append(_um("Dano", item["dano"]))
+			lista.append(_um("Vai até", Bumerangue.ALCANCE, " m"))
 		"vara":
 			lista.append(_um("Linha", Pesca.ALCANCE, " m"))
 		"flecha":

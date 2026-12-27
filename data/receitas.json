@@ -1238,5 +1238,18 @@
     "estacao": "fire",
     "exige": null,
     "desc": "O figo do cacto da ilha do cânion. Rolar e defender cansam menos"
+  },
+  {
+    "id": "bumerangue",
+    "saida": "bumerangue",
+    "qtd": 1,
+    "custo": {
+      "madeira": 4,
+      "gosma": 2,
+      "cipo": 1
+    },
+    "estacao": "",
+    "exige": null,
+    "desc": "Vai, bate e volta. Traz item, flecha e fruta do caminho"
   }
 ]

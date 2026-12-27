@@ -938,6 +938,26 @@ def fogo(v):
         por(x, ressoa(.08, [(320, .012, 1), (870, .008, .6)]) + ruido(.08, 800, 5000) * cai(.08, .009), em, .5, True)
     return x
 
+# ---------- o bumerangue
+def joga_bumerangue(v):
+    """O braço corta o ar, e ele sai zunindo."""
+    k = [1, 1.1][v]; s = .38; t = tempo(s)
+    return ruido(s, 380 * k, 2300 * k) * np.exp(-((t - .10) / .05) ** 2) + ruido(s, 900 * k, 3200) * np.exp(-((t - .20) / .05) ** 2) * .5
+
+def bumerangue(v):
+    """Meia volta: um vuf curto e macio. É a repetição que faz o zunido."""
+    k = [1, 1.07, .94][v]; s = .15; t = tempo(s)
+    return ruido(s, 300 * k, 1500 * k) * np.exp(-((t - .065) / .026) ** 2)
+
+def bumerangue_bate(v):
+    """Pau seco contra coisa dura."""
+    k = [1, 1.12][v]
+    return soma(.3, (ressoa(.25, [(610 * k, .030, 1), (1340 * k, .016, .6), (2350 * k, .008, .3)]), 0, 1), (ruido(.05, 900, 6000) * cai(.05, .008), 0, .5))
+
+def pega_bumerangue(v):
+    """A mão fecha na madeira."""
+    return soma(.25, (ressoa(.2, [(290, .028, 1), (720, .014, .5)]), .01, 1), (ruido(.07, 300, 2600) * cai(.07, .014), 0, .8))
+
 # ---------- a pesca
 def joga_linha(v):
     """A vara corta o ar e a linha sai atrás, chiando fino."""
@@ -1108,7 +1128,7 @@ def passo_areia(v):
     return ruido(s, 500 + 120 * v, 3000) * np.hanning(int(s * TAXA)) ** .7 * cai(s, .07) + .5 * graos(s, 14, 1800, 6500, .004)
 
 
-EFEITOS = {cavaleiro: 2, cavaleiro_chama: 1, cavaleiro_ergue: 1, cavaleiro_ombro: 1, cavaleiro_rende: 1, joga_linha: 2, boia_cai: 2, belisca: 3, fisga: 1, peixe_sai: 2, mimico: 2, mimico_abre: 1, mimico_fecha: 1, mimico_range: 1, raposa: 2, berra: 2, cabra: 2, cabra_raspa: 1, slime_rei: 2, slime_rei_ronca: 1, slime_rei_aperta: 1, slime_rei_urra: 1, slime_rei_cai: 1, trampolim: 1, slime: 2, ploft: 2, borbulha: 2, gosma_aperta: 1, range_corda: 3, passo_areia: 3, passo_folha: 3, golem: 2, raspa: 2, ressona: 2, pedra_acorda: 1, morcego: 2, guincha: 2, asas: 2, mola: 1, aranha: 2, chia: 2, farfalha: 2, coaxa: 2, incha: 1, estala: 1, sapo: 2, estica: 1, solta_corda: 2, crava: 2, racha: 2, resvala: 2, segura_madeira: 2, segura_ferro: 2, apara: 1, abre_guarda: 1, goblin: 2, risada: 2, atica: 2, pavor: 1, ogro: 2, resmunga: 2, ergue: 1, gira: 1, dispara: 1, urro: 1, porretada: 1, passo_ogro: 2, ronco: 1,
+EFEITOS = {joga_bumerangue: 2, bumerangue: 3, bumerangue_bate: 2, pega_bumerangue: 1, cavaleiro: 2, cavaleiro_chama: 1, cavaleiro_ergue: 1, cavaleiro_ombro: 1, cavaleiro_rende: 1, joga_linha: 2, boia_cai: 2, belisca: 3, fisga: 1, peixe_sai: 2, mimico: 2, mimico_abre: 1, mimico_fecha: 1, mimico_range: 1, raposa: 2, berra: 2, cabra: 2, cabra_raspa: 1, slime_rei: 2, slime_rei_ronca: 1, slime_rei_aperta: 1, slime_rei_urra: 1, slime_rei_cai: 1, trampolim: 1, slime: 2, ploft: 2, borbulha: 2, gosma_aperta: 1, range_corda: 3, passo_areia: 3, passo_folha: 3, golem: 2, raspa: 2, ressona: 2, pedra_acorda: 1, morcego: 2, guincha: 2, asas: 2, mola: 1, aranha: 2, chia: 2, farfalha: 2, coaxa: 2, incha: 1, estala: 1, sapo: 2, estica: 1, solta_corda: 2, crava: 2, racha: 2, resvala: 2, segura_madeira: 2, segura_ferro: 2, apara: 1, abre_guarda: 1, goblin: 2, risada: 2, atica: 2, pavor: 1, ogro: 2, resmunga: 2, ergue: 1, gira: 1, dispara: 1, urro: 1, porretada: 1, passo_ogro: 2, ronco: 1,
     passo_grama: 3, passo_pedra: 3, passo_agua: 3, golpe_madeira: 3, golpe_pedra: 3, golpe_metal: 2, golpe_terra: 2, golpe_bicho: 2, golpe_folha: 2, vento: 3, lamina: 2, rolar: 2,
     quebra_madeira: 1, quebra_pedra: 1, quebra_terra: 1, quebra_folha: 1, arvore_cai: 1, arvore_bate: 1, mordida: 1, rosna: 2, ameaca: 2, ronca: 1, bufa: 2, uivo: 1, lobo: 1, javali: 1, coelho: 1, cervo: 1,
     pegar: 1, colocar: 1, comer: 1, ferido: 1, fabricar: 1, objetivo: 1, fio: 1,

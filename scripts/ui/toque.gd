@@ -9,7 +9,7 @@ const PINCA := 45.0     # pixels de pinça por passo de zoom
 const CORRE := 1.12     # passou da borda do direcional
 const FOLGA := 18.0     # tremida de dedo parado, em pixels: ainda não é arrastar
 const MENU := 1.15      # as telas crescem: letra de PC fica miúda no aparelho
-const VERBOS := {"axe": "Cortar", "pick": "Minerar", "hoe": "Arar", "spear": "Atacar", "sword": "Atacar", "bow": "Puxar", "gancho": "Lançar"}
+const VERBOS := {"axe": "Cortar", "pick": "Minerar", "hoe": "Arar", "spear": "Atacar", "sword": "Atacar", "bow": "Puxar", "gancho": "Lançar", "boomerang": "Jogar"}
 const PEDE := {"girar": "girar_peca", "mochila": "inventario", "camera": "camera", "pausa": "ui_cancel", "mapa": "mapa", "lampiao": "lampiao"}
 const ANDAR := {"mover_esquerda": Vector2.LEFT, "mover_direita": Vector2.RIGHT, "mover_frente": Vector2.UP, "mover_tras": Vector2.DOWN}
 

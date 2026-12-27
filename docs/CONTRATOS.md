@@ -588,6 +588,14 @@ Desenho: `PoseDeArco` (`jogador/pose_de_arco.gd`), em `Boneco.tiro`, vale pras d
 
 `Eventos.fez` conta `flechou:<bicho>` quando é a flecha que derruba. Na barra, `Slot.contar` põe no arco as flechas que sobraram.
 
+## Bumerangue (`jogador/bumerangue.gd`, RefCounted, em `Jogador.bumerangue`); `tests/test_bumerangue.gd` segura
+Um botão só, o de bater (`"tool": "boomerang"`): joga, bate, faz a curva e volta pra mão de quem jogou. O item não sai da mochila; no ar, `mao_vazia` esconde o da mão no `Boneco` e na `MaoDePerto`.
+    enum Fase { NA_MAO, VAI, VOLTA }
+    static func e_ele(id) -> bool; func fora() -> bool; func passo(dt) -> void     # `passo` é chamado por `Jogador._agir`
+    func parar() -> void                       # volta na hora (barco, cama, desmaio): o que ele trazia chega junto
+    var ponto: Vector3; var numero: int; var trouxe: int
+Na ida, bloco e construção param; fruta, cogumelo e o resto que se pega ele colhe; pote ele quebra; em `MovelDeMasmorra` chama `flechado`, como a flecha. Na volta, corta caminho por dentro da pedra, sem acertar nem pegar nada ali. Cada bicho apanha uma vez por jogada, por `Acoes.acertar(..., flecha = true)`: a aranha despenca da copa. Traz até `CABEM` itens soltos, e flecha fincada. Conta na jornada: `trouxe`.
+
 ## Pesca (`jogador/pesca.gd`, RefCounted, em `Jogador.pesca`) e Peixes (`sistemas/peixes.gd`, tudo estático); `tests/test_pesca.gd`, `tests/test_peixes.gd` seguram
 A vara de pesca (`"tool": "rod"`) num botão só, o de bater: joga, espera a boia afundar, puxa. A `Pesca` só decide; quem desenha é a `LinhaDePesca`.
     enum Fase { NADA, VOA, BOIA, BELISCA, FISGOU, VOLTA }
@@ -636,6 +644,7 @@ Vida da pessoa: 100. Golpes que pegam, com a sequência da espada. Arma ou bicho
 - Arma, por golpe: mão 1; picaretas 2 a 3; machados 2,5 a 3,5; espada de cobre 4; lança 5 (de longe, um por vez); flecha de pedra 5 e de cobre 8, com a força toda, a 0,7 por segundo: de perto, contra lobos, perde da lança e de toda espada; contra o bando de goblins, a de pedra apanha mais que a lança, e a de cobre é mais rápida que a espada de bronze (12 s contra 17), apanhando mais; bronze 6; ferro 9. Ferramenta sempre perde da espada mais fraca.
 - Fraco de bando (goblin, 15 de vida), aranha (15), slime (15; os dois pequenos, 5 cada) e lobo (15): 6 com o machado primitivo, 3 com a lança, 4 com cobre, 3 com bronze, 2 com ferro. Javali e sapo (17): 7, 4, 5, 3 e 2.
 - Regra pra bicho comum: 3 a 6 golpes da arma da hora, e cada espada nova leva menos que a anterior em todo bicho que já existia. Um sozinho dura 2 a 5 s; um bando de três, 8 a 20 s com a arma da hora.
+- Bumerangue: 5 por jogada em cada bicho do caminho, uma jogada a cada 1,1 s de perto e 2,1 s no fim do alcance. Sozinho contra um lobo leva 4,4 s (lança 5,0; espada de cobre 2,6); três lobos, 9,4 (11,2 e 7,8); o bando de goblins, que foge, 12,4 (22,8 e 23,4), como a flecha de cobre.
 - Morcego (9): fraco e em trio, 3 golpes com cobre, 2 com bronze ou lança, 1 com ferro. Golem (280): fora da régua, porque nele a arma é a picareta (35, 30, 27 e 24 golpes, da primitiva à de ferro); espada e flecha tiram 16% do que tirariam.
 - Mini chefe (slime rei, 260, e os filhotes): uns 45 s com cobre. Cavaleiro (150): uns 42 s com cobre e 27 com bronze, porque metade dos golpes bate no escudo.
 - Chefe (ogro, 580): uns 70 s com bronze, 105 com cobre, 47 com ferro.
