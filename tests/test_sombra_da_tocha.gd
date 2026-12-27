@@ -44,3 +44,48 @@ func test_leve_sem_sombra_e_troca_na_hora() -> bool:
 	p.desenhar_com(Qualidade.NIVEIS[Qualidade.ALTA])
 	p.free()
 	return certo
+
+# O15: com a lente colada, o boneco some da tela. A sombra dele no sol fica; a da tocha some junto, senão é um vulto na parede sem ninguém.
+func test_quem_some_da_tela_nao_faz_sombra_na_tocha() -> bool:
+	var p: Principal = load("res://scenes/principal.tscn").instantiate()
+	Engine.get_main_loop().root.add_child(p)
+	await Engine.get_main_loop().process_frame
+	p.jogador.set_process(false)
+	var b := p.jogador.boneco
+	var tocha := Fogo.de_parede("tocha")
+	var fio := MeshInstance3D.new()  # o que nunca fez sombra não passa a fazer
+	fio.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	b.add_child(fio)
+	var pecas := b.find_children("*", "GeometryInstance3D", true, false)
+	var certo := []
+	for camada: int in [1, Mundo.SEM_SOL]:
+		for g: GeometryInstance3D in pecas:
+			g.layers = camada
+		for vez in 2:  # todo quadro, enquanto some
+			b.so_sombra(true)
+		certo.append(pecas.all(func(g: GeometryInstance3D) -> bool: return g.layers & tocha._luz.shadow_caster_mask == 0))
+		certo.append(pecas.all(func(g: GeometryInstance3D) -> bool: return (g.layers & p._sol.shadow_caster_mask != 0) == (camada == 1 and g != fio)))
+		b.so_sombra(false)
+		certo.append(pecas.all(func(g: GeometryInstance3D) -> bool: return g.layers == camada) and fio.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	certo.append(tocha._luz.shadow_caster_mask & (1 | Mundo.SEM_SOL) == (1 | Mundo.SEM_SOL))  # o resto segue fazendo, também na caverna
+	tocha.free()
+	p.free()
+	if certo.has(false):
+		print(certo)
+	return not certo.has(false)
+
+# A luz da tocha não olha o alcance de quem só se desenha de longe: esse não pode fazer sombra (a árvore oca de longe riscava a porta dela).
+func test_o_que_so_se_ve_de_longe_nao_faz_sombra() -> bool:
+	var errados := []
+	for pasta: String in ["res://scripts/sistemas/", "res://scripts/mundo/"]:
+		for nome in DirAccess.get_files_at(pasta):
+			if not nome.ends_with(".gd"):
+				continue
+			var texto := FileAccess.get_file_as_string(pasta + nome)
+			for linha in texto.split("\n"):
+				var quem := linha.strip_edges().get_slice(".", 0)
+				if ".visibility_range_begin = " in linha and not (quem + ".cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF") in texto:
+					errados.append(nome + ": " + quem)
+	if not errados.is_empty():
+		print(errados)
+	return errados.is_empty()

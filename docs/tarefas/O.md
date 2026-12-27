@@ -164,3 +164,17 @@ Fazer:
 - Na Alta e na caverna, nada muda.
 Pronto quando: os testes passam, e nas fotos da Leve e da Média a serra tapa a ilha que está atrás dela, de dia e de noite, sem pular quando se anda.
 Não fazer: aumentar a vista, mexer em bloco.
+
+## O15 Sombra de tocha sem dono
+Visto pelo dono em 27/12/2026: "faz muita sombra, as vezes até projeta sombra de coisa que não existe". Provado em foto, com e sem cada suspeito:
+- Em 3ª pessoa, num cômodo, a lente encosta e o boneco some da tela, mas a sombra dele na tocha ficava: um vulto na parede sem ninguém.
+- A luz da tocha não olha o alcance de quem só se desenha de longe: a versão distante da árvore oca riscava a porta dela.
+Não são causa: tocha e lampião no chão (não fazem sombra de si, como na parede), a 1ª pessoa (o corpo não faz sombra nenhuma) e a casa de peças.
+Ler: CONTRATOS §Mundo (`camada`), §CameraRig.
+Teste: `tests/test_sombra_da_tocha.gd`, `tests/test_camera.gd`
+Pode mexer: `scripts/jogador/boneco.gd`, `scripts/mundo/mundo.gd`, `scripts/sistemas/fogo.gd`, `scripts/sistemas/entrada_da_arvore.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Camada `Mundo.SO_DO_SOL`: o que está nela faz sombra no sol, e não na tocha. O boneco que some da tela vai pra ela, e volta à dele quando aparece. No fundo da rocha, e pro que nunca fez sombra, nenhuma.
+- A árvore oca de longe não faz sombra.
+Pronto quando: os testes passam, e na foto do cômodo com a lente colada não sobra vulto.
+Não fazer: a força e a maciez da sombra: o dono escolhe por foto.
