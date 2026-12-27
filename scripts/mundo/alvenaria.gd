@@ -14,7 +14,7 @@ const VAO_COMUM := Vector2i(1, 3)
 const TEMAS := {"": {"parede": Mundo.Bloco.RUINA, "chao": Mundo.Bloco.RUINA},
 	"mina": {"parede": Mundo.Bloco.PEDRA, "chao": Mundo.Bloco.LAMA, "veios": 34, "escoras": true},
 	"mata": {"parede": Mundo.Bloco.TERRA, "chao": Mundo.Bloco.LAMA, "degrau": Mundo.Bloco.TRONCO},
-	"gelada": {"parede": Mundo.Bloco.NEVE, "chao": Mundo.Bloco.PEDRA}}
+	"gelada": {"parede": Mundo.Bloco.GELO, "chao": Mundo.Bloco.NEVE, "ponte": Mundo.Bloco.GELO, "quente": Mundo.Bloco.QUEIMADA, "brasa": Mundo.Bloco.BRASA}}
 const VEIOS := [Mundo.Bloco.CARVAO, Mundo.Bloco.COBRE, Mundo.Bloco.CARVAO, Mundo.Bloco.ESTANHO, Mundo.Bloco.FERRO]
 
 var planta: Planta
@@ -45,9 +45,11 @@ func _init(da: Planta, degraus: int) -> void:
 		_encher(_piso(vazios[k]), 0, tema["chao"])
 	for c in vazios:
 		_encher(c, 0, Mundo.Bloco.AR)
+	if tema.has("quente"):
+		_aquecer()
 	if planta.livre:  # a ponte: o ar da sala de baixo passou por cima do chão dela
 		for k in com_chao:
-			_encher(_piso(vazios[k]), 0, tema["chao"], Mundo.Bloco.AR)
+			_encher(_piso(vazios[k]), 0, tema.get("ponte", tema["chao"]), Mundo.Bloco.AR)
 	if planta.caracol:
 		for c in Caracol.degraus(celulas_do_tronco(planta), desce):
 			blocos[c + planta.pe] = tema["degrau"]
@@ -127,6 +129,32 @@ func _encher(c: AABB, folga: int, id: int, so_no_lugar_de := -1) -> void:
 			for z in range(int(c.position.z), int(c.end.z)):
 				if so_no_lugar_de < 0 or blocos[Vector3i(x, y, z)] == so_no_lugar_de:
 					blocos[Vector3i(x, y, z)] = id
+
+# As salas com `quente` são de rocha queimada, com a brasa à vista em manchas do chão e aqui e ali na parede. No ninho a mancha fica na beirada: no meio ela taparia a marca do golpe.
+func _aquecer() -> void:
+	for k in planta.salas.size():
+		var forma := ChaoDaSala.de(planta.salas[k].desenho, planta.salas[k].giro)
+		if not forma.quente:
+			continue
+		var meio := planta.salas[k].onde + forma.tam / 2
+		for c in faixas(planta, k):
+			_encher(c, 1, tema["quente"], tema["parede"])
+			_encher(_piso(c), 0, tema["quente"], tema["chao"])
+			for x in range(int(c.position.x) - 1, int(c.end.x) + 1):
+				for z in range(int(c.position.z) - 1, int(c.end.z) + 1):
+					var calor := _mancha(x / 3.4, z / 3.4) + (0.08 if planta.salas[k].guarda == "mestra" else 0.0)
+					if calor > 0.62 and (planta.salas[k].tipo != "chefe" or Vector2(x - meio.x, z - meio.z).length() > 9.5):
+						for y in range(int(c.position.y) - 1, int(c.position.y) + (3 if posmod(x * 7 + z * 13, 5) == 0 else 0)):
+							if blocos[Vector3i(x, y, z)] == tema["quente"]:
+								blocos[Vector3i(x, y, z)] = tema["brasa"]
+
+# Ruído suave de 0 a 1, sempre o mesmo no mesmo lugar da planta.
+static func _mancha(x: float, z: float) -> float:
+	var i := floori(x)
+	var j := floori(z)
+	var dado := func(a: int, b: int) -> float: return posmod(a * 7349 + b * 9151 + a * b * 31, 1000) / 1000.0
+	var u := smoothstep(0.0, 1.0, x - i)
+	return lerpf(lerpf(dado.call(i, j), dado.call(i + 1, j), u), lerpf(dado.call(i, j + 1), dado.call(i + 1, j + 1), u), smoothstep(0.0, 1.0, z - j))
 
 func _rechear(k: int) -> void:
 	var s := planta.salas[k]

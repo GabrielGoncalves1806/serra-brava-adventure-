@@ -2,7 +2,7 @@ extends RefCounted
 class_name ChaoDaSala
 # O chão de uma sala de forma livre: que células são dela, e em que altura se pisa em cada uma. Só conta, e roda também fora da linha principal.
 # Em data/salas.json, com `solta`: `desenho`, linhas de letras do mesmo tamanho, em que espaço em branco é a pedra do morro; `chao`, opcional, as mesmas linhas com a altura de cada célula,
-# de 0 a 9 e de a (10) a z (35); `alto`, m do chão 0 ao teto; `rampa`, o teto acompanha o chão, e `alto` conta de onde se pisa.
+# de 0 a 9 e de a (10) a z (35); `alto`, m do chão 0 ao teto; `rampa`, o teto acompanha o chão, e `alto` conta de onde se pisa; `quente`, a outra pedra do tema (ver Alvenaria._aquecer).
 
 const FORA := -1
 
@@ -13,6 +13,7 @@ var linhas := PackedStringArray()
 var tam := Vector3i.ZERO         # x, do chão 0 ao teto mais alto, z
 var faixas: Array[AABB] = []     # o ar, em caixas, contando do canto; o pé de cada uma é onde se pisa
 var area := 0                    # células
+var quente := false
 var alto := 0                    # m de onde se pisa ao teto: na rampa, em toda parte; nas outras, do chão 0
 var _chao := PackedInt32Array()
 
@@ -36,6 +37,7 @@ func _init(d: Dictionary, giro: int) -> void:
 	var alturas := girar(PackedStringArray(d["chao"]), giro) if d.has("chao") else PackedStringArray()
 	alto = int(d.get("alto", Alvenaria.alto(d["tipo"])))
 	var rampa: bool = d.get("rampa", false)
+	quente = d.get("quente", false)
 	tam = Vector3i(linhas[0].length(), alto, linhas.size())
 	for z in tam.z:
 		for x in tam.x:

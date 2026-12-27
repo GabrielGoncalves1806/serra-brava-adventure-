@@ -1859,7 +1859,7 @@
     ".........                      ",
     "........                       ",
     ".......                        "]},
-  {"nome": "gelada: ninho", "tipo": "chefe", "tema": "gelada", "solta": true, "alto": 10, "desenho": [
+  {"nome": "gelada: ninho", "tipo": "chefe", "tema": "gelada", "solta": true, "quente": true, "alto": 10, "desenho": [
     "          .......          ",
     "       .............       ",
     "      ...............      ",
@@ -2077,7 +2077,7 @@
     "    ....       ",
     "     ..        ",
     "     ..        "]},
-  {"nome": "gelada: descida", "tipo": "passagem", "tema": "gelada", "solta": true, "alto": 9, "desenho": [
+  {"nome": "gelada: descida", "tipo": "passagem", "tema": "gelada", "solta": true, "quente": true, "alto": 9, "desenho": [
     "                                 ..        ",
     "                                ...        ",
     "........                       ..........  ",
@@ -2110,7 +2110,7 @@
     "0000000000000000000000000000000000000000000",
     "0000000000000000000000000000000000000000000",
     "0000000000000000000000000000000000000000000"]},
-  {"nome": "gelada: poço", "tipo": "passagem", "tema": "gelada", "solta": true, "alto": 17, "desenho": [
+  {"nome": "gelada: poço", "tipo": "passagem", "tema": "gelada", "solta": true, "quente": true, "alto": 17, "desenho": [
     "   .........   ",
     "  ...........  ",
     " ............. ",
@@ -2139,7 +2139,7 @@
     "000000000000000",
     "000000000000000",
     "000000000000000"]},
-  {"nome": "gelada: antessala", "tipo": "passagem", "tema": "gelada", "solta": true, "alto": 11, "desenho": [
+  {"nome": "gelada: antessala", "tipo": "passagem", "tema": "gelada", "solta": true, "quente": true, "alto": 11, "desenho": [
     "   ...   ",
     " .....   ",
     " .....   ",
@@ -2180,7 +2180,7 @@
     ".........",
     " ..      ",
     " ..      "]},
-  {"nome": "gelada: pata da descida", "tipo": "tesouro", "tema": "gelada", "solta": true, "alto": 4, "desenho": [
+  {"nome": "gelada: pata da descida", "tipo": "tesouro", "tema": "gelada", "solta": true, "quente": true, "alto": 4, "desenho": [
     "...   ",
     "....  ",
     "..... ",

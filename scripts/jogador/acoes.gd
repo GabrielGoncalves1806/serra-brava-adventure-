@@ -12,6 +12,9 @@ const BLOCOS := {
 	Mundo.Bloco.RUINA: ["rocha", &"pedra", 1],
 	Mundo.Bloco.NEVE: ["neve", &"", 0],  # derrete na mão
 	Mundo.Bloco.LAMA: ["terra", &"barro", 1],
+	Mundo.Bloco.GELO: ["pedra", &"", 0],  # derrete também
+	Mundo.Bloco.BRASA: ["pedra", &"pedra", 1],
+	Mundo.Bloco.QUEIMADA: ["pedra", &"pedra", 1],
 	Mundo.Bloco.TABUA: ["tabua", &"bloco_tabua", 1],
 	Mundo.Bloco.LISA: ["tabua", &"tabua_lisa", 1],
 	Mundo.Bloco.TRONCO: ["tabua", &"bloco_tronco", 1],

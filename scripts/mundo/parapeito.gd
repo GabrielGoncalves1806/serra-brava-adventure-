@@ -19,9 +19,11 @@ static func bracos(v: PackedByteArray) -> Array:
 static func molde(v: PackedByteArray) -> Molde:
 	var embaixo := Telhas._la(v, Vector3i.DOWN) == Formas.PARAPEITO
 	var lados := bracos(v)
-	return Molde.pronto(["parapeito", embaixo, lados], _fazer.bind(embaixo, lados))
+	var pisa := [] if embaixo else range(4).filter(func(s: int) -> bool: return not lados.has(s) and MalhaChunk._tapa(Telhas._la(v, LADOS[s] + Vector3i.DOWN)))
+	return Molde.pronto(["parapeito", embaixo, lados, pisa], _fazer.bind(embaixo, lados, pisa))
 
-static func _fazer(de_cima: bool, lados: Array) -> Molde:
+# pisa = os lados em que há chão: ali o pé da grade encosta na beirada dele.
+static func _fazer(de_cima: bool, lados: Array, pisa: Array) -> Molde:
 	var m := Molde.new()
 	if de_cima:
 		_ponta(m, Vector3(0.5, 0, 0.5), 0.17, Vector3(0.53, 0.86, 0.48), 0.0)
@@ -33,6 +35,9 @@ static func _fazer(de_cima: bool, lados: Array) -> Molde:
 		m.caixa(Vector3(0.5, 0.15, 0.5) + d * 0.25, d.abs() * 0.5 + pro_lado * 0.5 + Vector3.UP * 0.3, _cor(1))
 		m.caixa(Vector3(0.5, 0.36, 0.5) + d * 0.25, d.abs() * 0.5 + pro_lado * 0.26 + Vector3.UP * 0.12, _cor(0))
 		_ponta(m, Vector3(0.5, 0.3, 0.5) + d * 0.34 + pro_lado * 0.08, 0.09, Vector3(0.5, 0.74, 0.5) + d * 0.36, 0.0)
+	for s: int in pisa:
+		var d := Vector3(LADOS[s])
+		m.caixa(Vector3(0.5, 0.06, 0.5) + d * 0.36, d.abs() * 0.28 + Vector3(d.z, 0, d.x).abs() + Vector3.UP * 0.12, _cor(2))
 	return m
 
 # Um cristal de quatro lados, do pé até o topo; raio 0 em cima = bico.

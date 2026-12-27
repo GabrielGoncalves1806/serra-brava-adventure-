@@ -15,6 +15,9 @@ const int MINERIO_DE = 5;
 const int MINERIO_ATE = 7;
 const int TABUA = 11;  // daqui pra cima, a camada tem o número do bloco
 const int CARVAO = 13;
+const int BRASA = 19;
+const int QUEIMADA = 20;  // o desenho da brasa, sem o fogo
+const vec3 COR_BRASA = vec3(1.0, 0.45, 0.10);
 const int ABERTO = 64;  // MalhaChunk.ABERTO
 const int MINERIO_CAMADA = 8;  // cobre; estanho e ferro vêm depois
 const vec3 COR_GRAMA = vec3(0.435, 0.620, 0.298);
@@ -24,6 +27,7 @@ varying vec3 verde;  // a da grama que escorre na borda
 varying vec2 folha;
 varying flat float camada;
 varying float claro;
+varying flat float fogo;
 
 float sorte(ivec2 p) {
 	uint n = uint(p.x) * 374761393u + uint(p.y) * 668265263u;
@@ -49,6 +53,7 @@ void vertex() {
 	tinta = COLOR.rgb * tom;
 	verde = tinta;
 	camada = 3.0;
+	fogo = 0.0;
 	if (id <= TERRA_ATE) {
 		verde = COR_GRAMA * textureLod(tintas, lugar.xz / LADO, 0.0).rgb * 2.0 * tom;
 		if (em_cima) {
@@ -68,13 +73,17 @@ void vertex() {
 	} else if ((id >= MINERIO_DE && id <= MINERIO_ATE) || id == CARVAO) {
 		camada = float(id == CARVAO ? id : MINERIO_CAMADA + id - MINERIO_DE);
 	} else if (id >= TABUA) {
-		camada = float(id);
+		camada = float(min(id, BRASA));
+		if (id == BRASA) {
+			fogo = 0.85 + 0.15 * sin(TIME * 1.7 + lugar.x * 0.6 + lugar.z * 0.8);
+		}
 	}
 }
 
 void fragment() {
 	vec4 desenho = texture(camadas, vec3(folha, camada));
 	ALBEDO = pra_linear(min(mix(tinta, verde, desenho.a) * desenho.rgb * 1.992, 1.0));
+	EMISSION = pra_linear(COR_BRASA) * (desenho.a * fogo);
 	AO = claro;
 	AO_LIGHT_AFFECT = 0.0;
 }

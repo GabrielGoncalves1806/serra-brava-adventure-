@@ -145,6 +145,17 @@ def telha(z=161):    # fiadas de 4: cada uma faz sombra na de baixo, e as telhas
 def parede(z=169):    # tábua larga, em pé, de tons claros parecidos
     col=X//8; tom=sorte(col,0,z); f=.95+.10*tom+.05*(mancha(48,z+1,6)-.5)+grao(z,.018)
     no=(sorte(col,Y//32,z+2)>.8)&(np.abs(X%8-4)<1)&(np.abs(Y%32-18)<2); return media(degraus(np.where(X%8==0,.83,np.where(no,.86,f)),40))
+def gelo(z=177):    # placas grandes e lisas, com reflexo na diagonal, o fundo azul que aparece aqui e ali, e trinca branca que nasce e some
+    q,b,ox,oy=cacos(3,4,z,3,.9); fina,c,_,_=cacos(4,5,z+20,9,.9); abre=mancha(6,z+9)
+    f=.95+.09*sorte(q,1,z)+(ox*.5+oy)*.035-.17*liso(.48,.80,mancha(5,z+7))
+    risco=(X+Y+(mancha(4,z+3)-.5)*10)%64; f=f+np.where((risco<5)|((risco>8)&(risco<10)),.075,0)*(mancha(5,z+5)>.44)
+    f=np.where((b<1.)&(abre>.40),1.17,np.where((b<2.)&(abre>.40),f-.05,f)); f=np.where((c<.8)&(abre<.36),np.maximum(f+.13,1.08),f)
+    f=degraus(f+grao(z,.012),36); azul=np.clip(1.0-f,0,1)[...,None]
+    return media(cor3(f)*(1+azul*np.array([-1.1,-.15,.30])))
+def brasa(z=185):    # rocha queimada, em placas; no fundo da rachadura a pedra ainda é fogo (é o alfa que diz quanto)
+    q,b,ox,oy=cacos(7,8,z,5,.95); f=degraus(.86+.24*sorte(q,1,z)+oy*.10+grao(z,.05),18); vivo=liso(.40,.62,mancha(5,z+3))
+    a=np.where(b<1.1,1.,np.where(b<2.,.55,np.where(b<3.,.16,0)))*vivo; a=np.maximum(a,(sorte(X,Y,z+4)>.994)*.6)
+    return media(np.where(b<2.,f*.72,f)),degraus(a,6)
 chao=terra(41); desce=16-(Y%16)-.5; pe=sorte(X,Y//16,3); vizinho=np.minimum(anda(pe,1,0),anda(pe,-1,0))    # a grama escorre em tufos
 ate=2.2+np.floor(np.clip(pe*.6+mancha(32,4)*.5,0,1)*4.6)+(pe>vizinho+.45); e=(desce<ate)*1.
 folha=media(grama(33))*(1.06-.045*desce)[...,None]*np.where((ate-desce<1)&(pe>.4),1.12,1.)[...,None]
@@ -154,5 +165,5 @@ onda=.55*mancha(9,5)+.45*mancha(18,6)
 saida=[camada(grama(33),np.ones((N,N))),camada(chao),camada(chao*sombra*(1-e[...,None])+folha*.97*e[...,None],e),camada(pedra()),camada(ruina()),
     camada(n,brilho),camada(l,agua),camada(onda),    # 7 é a onda da água
     pele(89),pele(97),pele(105),    # 8 a 10, na ordem do Mundo.Bloco: cobre, estanho, ferro
-    camada(tabua()),camada(tijolo()),pele(113),viga(),camada(barro()),camada(telha()),camada(parede())]    # 11 em diante, o número do Mundo.Bloco; 14 é a madeira e a pedra lisas do Vigamento, 16 a telha, 17 a tábua em pé
+    camada(tabua()),camada(tijolo()),pele(113),viga(),camada(barro()),camada(telha()),camada(parede()),camada(gelo()),camada(*brasa())]    # 11 em diante, o número do Mundo.Bloco; 14 é a madeira e a pedra lisas do Vigamento, 16 a telha, 17 a tábua em pé, 18 o gelo, 19 a brasa
 Image.fromarray(np.vstack(saida)).save(SAIDA,optimize=True); print(VERSAO,len(saida),'camadas em',SAIDA)
