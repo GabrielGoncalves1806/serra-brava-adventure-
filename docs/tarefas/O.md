@@ -286,3 +286,23 @@ Pode mexer: `scripts/ui/corpo_na_mochila.gd`, `scripts/ui/corpo_na_mochila.gd.ui
 Pronto quando: os testes passam, e a foto no PC e no celular é a aprovada.
 Na mão: abra a mochila, toque num acessório duas vezes: ele vai pro lugar dele.
 Não fazer: mudar o baú, a barra ou as outras abas.
+
+## O27 A mochila de viajante: seis lugares a mais
+Escolha do dono (D286, D287): vai no lugar das costas, no lugar da capa, e a mochila passa de 6 por 3 pra 8 por 3. Se faz com 8 peles, 6 cipós e 2 lingotes de cobre, sem mesa.
+- Os seis valem como mochila em tudo: o que se pega, a receita, o Guardar nos baús, o desmaio.
+- Tirou, trocou pela capa, largou no chão ou pôs no baú: o que está neles passa pros outros lugares. Não coube tudo, ela não sai, e o jogo diz por quê. Nada some nem dobra, de jeito nenhum.
+- No save vão em `bolso`; a partida sem ela grava como antes.
+Ler: CONTRATOS §Inventario, §EscolhaNoDedo e Carreto, §Caminhos.
+Teste: `tests/test_mochila_de_viajante.gd`, `tests/test_lugares_do_corpo.gd`, `tests/test_slots_do_corpo.gd`, `tests/test_de_onde_vem_acessorio.gd`
+Pode mexer: `scripts/itens/inventario.gd`, `scripts/itens/ficha.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/interacao.gd`, `scripts/nucleo/pedidos.gd`, `scripts/sistemas/carreto.gd`, `scripts/sistemas/despensa.gd`, `scripts/sistemas/pegadas.gd`, `scripts/ui/grade_itens.gd`, `scripts/ui/mochila.gd`, `scripts/ui/tela_maquina.gd`, `scripts/ui/tamanhos.gd`, `data/itens.json`, `data/receitas.json`, `data/objetivos.json`, `docs/CONTRATOS.md`
+Pronto quando: os testes passam, e nas fotos do PC e do celular as duas colunas aparecem e somem com ela.
+Na mão: vista a mochila, encha as duas colunas e tente vestir a capa com o resto cheio.
+Não fazer: outra mochila, ou guardar coisa dentro do item.
+
+## O28 A mochila de viajante no boneco
+O desenho aprovado (`M41-mochila-concept.jpg`, a 1): couro, manta enrolada, cabaça de um lado e corda do outro. A mochilinha de sempre some quando ela está nas costas.
+Ler: CONTRATOS §Enfeites, §Vestuario.
+Teste: `tests/test_mochila_de_viajante.gd`
+Pode mexer: `scripts/jogador/enfeites.gd`, `scripts/jogador/vestuario.gd`, `scripts/jogador/boneco.gd`, `scripts/jogador/pose_de_rolar.gd`, `assets/modelos/mochila_de_viajante.glb`, `assets/modelos/mochila_de_viajante.glb.import`, `assets/modelos/enfeite_mochila_de_viajante.glb`, `assets/modelos/enfeite_mochila_de_viajante.glb.import`, `assets/icones/mochila_de_viajante.png`, `assets/icones/mochila_de_viajante.png.import`, `referencia/modelos/mochila_de_viajante.json`, `referencia/modelos/enfeite_mochila_de_viajante.json`, `docs/CONTRATOS.md`
+Pronto quando: os testes passam, e nas fotos ela não fura casaco nem armadura nenhuma, andando, correndo, rolando, dormindo e no corpo caído.
+Não fazer: mudar os outros acessórios.

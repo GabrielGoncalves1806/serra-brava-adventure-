@@ -4,7 +4,7 @@ extends RefCounted
 const LUZES := [&"lampiao", &"lanterna_do_rei"]
 const DO_CINTO := [&"ima_de_cobre", &"coracao_de_pedra", &"pe_de_coelho"]
 const DELES := {
-	&"bota_de_mola": [Inventario.BOTA], &"nadadeira": [Inventario.BOTA], &"capa_de_morcego": [Inventario.COSTAS], &"colar_de_presas": [Inventario.PESCOCO], &"chapeu_de_pena": [Inventario.CABECA],
+	&"bota_de_mola": [Inventario.BOTA], &"nadadeira": [Inventario.BOTA], &"capa_de_morcego": [Inventario.COSTAS], &"mochila_de_viajante": [Inventario.COSTAS], &"colar_de_presas": [Inventario.PESCOCO], &"chapeu_de_pena": [Inventario.CABECA],
 	&"luva_de_arqueiro": [Inventario.LUVA], &"garra_de_escalada": [Inventario.LUVA], &"ima_de_cobre": Inventario.CINTO, &"coracao_de_pedra": Inventario.CINTO, &"pe_de_coelho": Inventario.CINTO}
 
 func _certo(lista: Array, extra: Variant = "") -> bool:
@@ -28,7 +28,7 @@ func _como_antes(corpo: Array) -> Array:
 
 func test_cada_um_so_entra_no_seu() -> bool:
 	var inv := Inventario.do_jogador()
-	var certo := [inv.slots.size() == 39, Inventario.ACESSORIOS.size() == 9]
+	var certo := [inv.slots.size() == 45, Inventario.ACESSORIOS.size() == 9]
 	for id: String in Dados.itens:
 		if Dados.item(StringName(id)).has("acessorio"):
 			certo.append(DELES.has(StringName(id)))  # acessório novo tem que ter lugar

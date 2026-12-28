@@ -20,7 +20,7 @@ func _quadros(n: int) -> void:
 
 func test_so_o_do_jogador_tem_e_o_que_se_pega_nao_cai_la() -> bool:
 	var inv := Inventario.do_jogador()
-	var certo: bool = Inventario.new().slots.size() == 24 and Bau.new().slots.slots.size() == 24 and inv.slots.size() == 39
+	var certo: bool = Inventario.new().slots.size() == 24 and Bau.new().slots.slots.size() == 24 and inv.slots.size() == 45
 	certo = certo and inv.adicionar(&"tocha", 99 * 27) == 99 and _ve(inv, S, &"", 0) and not inv.cabe(&"tocha", 1)
 	# o que está no corpo não é material: não conta, não some numa receita
 	inv = Inventario.do_jogador()
