@@ -277,7 +277,7 @@ Pronto quando: os testes passam, e as duas partidas dele abrem com a mesma soma 
 Não fazer: mudar o que acessório nenhum faz, a armadura em peças, ou a mochila das costas.
 
 ## O26 O corpo na mochila
-A tela que o dono aprovou por foto (D281): o boneco no meio e os lugares em volta, cada um na altura da parte do corpo. Em cima pescoço, casaco e costas; à esquerda 2ª mão, luva e anel; à direita capacete, colete, calça e bota; embaixo o cinto. Vida, fome e fôlego deitam embaixo da barra, e o "Jogar fora", no celular, vai embaixo deles.
+A tela que o dono aprovou por foto (D281): o boneco no meio e os lugares em volta, cada um na altura da parte do corpo. Em cima pescoço, casaco e costas; à esquerda 2ª mão, luva e anel; à direita capacete, colete, calça e bota; embaixo o cinto. Vida, fome e fôlego deitam embaixo da barra, e o "Jogar fora", no celular, vai embaixo deles. O "Guardar nos baús" fica ali também, na outra ponta (D287): sempre no mesmo lugar, com a mochila das costas ou sem.
 - Até a armadura virar três peças, ela inteira vai no colete. Vestida, o capacete e a calça mostram a parte dela, e tocar num lugar vazio diz o que vai ali.
 - Cabe em tela mais estreita que a dele, e com recorte de câmera maior.
 Ler: CONTRATOS §Inventario, §Tamanhos, §EscolhaNoDedo.
