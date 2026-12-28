@@ -60,7 +60,9 @@ func salvar() -> Error:
 func retrato() -> Dictionary:
 	var sistemas := {}
 	for no in get_tree().get_nodes_in_group("persistente"):
-		sistemas[String(no.id_save())] = no.salvar()
+		var dele: Dictionary = no.salvar()
+		if not dele.is_empty() or not no.is_in_group("so_se_tem"):  # quem nunca recebeu visita grava igual a sempre
+			sistemas[String(no.id_save())] = dele
 	return {"versao": COM_MAR if _saiu_de_casa(sistemas) else VERSAO, "mapa": Mundo.ATE - Mundo.DE, "jogo": do_jogo, "nome": nome, "semente": Jogo.semente, "sistemas": sistemas}
 
 # A próxima ilha a abrir é a de um amigo, que veio pela rede. d: o retrato(), já passado por JSON. Daqui até acabar_visita(), nada se escreve no disco.
@@ -99,6 +101,8 @@ static func fora_de_casa(sistemas: Dictionary) -> Array:
 	onde.append_array(sistemas.get("barcos", {}).get("lista", []).map(func(b: Array) -> Array: return [b[0], 0, b[1]]))
 	onde.append_array(sistemas.get("tocas", {}).get("faltando", []).map(func(t: Array) -> Array: return [t[0] + Mundo.MEIO, t[1], t[2] + Mundo.MEIO]))
 	onde.append_array(sistemas.get("caidos", {}).get("lista", []).map(func(c: Array) -> Array: return [c[0] + Mundo.MEIO, c[1], c[2] + Mundo.MEIO]))
+	for v: Dictionary in sistemas.get("visitantes", {}).get("lista", []):
+		onde.append(v["jogador"]["pos"])
 	var cama: Array = sistemas.get("sono", {}).get("cama", [])
 	if cama.size() == 3:
 		onde.append([cama[0] + Mundo.MEIO, cama[1], cama[2] + Mundo.MEIO])

@@ -6,13 +6,13 @@ const PASSEIO := [&"espada_cobre", &"tocha"]  # na barra, enquanto a visita é s
 const CASACO := &"casaco"
 
 # O retrato de agora, sem o que é de quem hospeda: a mochila, a vida e a cama dele não viajam.
-# mochila: a dele, se ele já tem uma nesta ilha.
-static func retrato(mochila: Inventario = null) -> Dictionary:
+# O que é dele, se ele já esteve aqui, vai no lugar.
+static func retrato(numero := "") -> Dictionary:
 	var d := Salvar.retrato()
 	var sistemas: Dictionary = d["sistemas"]
-	sistemas["jogador"] = _quem_chega(mochila if mochila != null else emprestada())
-	for dele: String in ["status", "sono"]:
-		sistemas.erase(dele)
+	for de_alguem: String in ["status", "sono", "visitantes"]:  # o número dos outros não sai daqui: com ele se pega a mochila
+		sistemas.erase(de_alguem)
+	sistemas.merge(_quem_chega(numero), true)
 	if sistemas.has("barcos"):
 		sistemas["barcos"]["a_bordo"] = -1
 	return d
@@ -26,11 +26,14 @@ static func emprestada() -> Inventario:
 	mochila.slots[Inventario.CASACO] = {"id": CASACO, "n": 1}
 	return mochila
 
-# No formato do save.
-static func _quem_chega(mochila: Inventario) -> Dictionary:
-	var p := chegada()
-	return {"pos": [p.x, p.y, p.z], "olhar": [0.0, 0.0], "camera": CameraRig.Modo.TERCEIRA, "inventario": mochila.salvar(), "corpo": mochila.salvar_corpo(),
-		"barra": mochila.salvar_barra(), "lugares": mochila.salvar_lugares(), "bolso": mochila.salvar_bolso(), "selecionado": 0, "estamina": Jogador.FOLEGO}
+# No formato do save. Quem volta aparece onde estava, se ainda dá pra ficar em pé lá.
+static func _quem_chega(numero: String) -> Dictionary:
+	var dele := Jogo.visitantes.sistemas_de(numero)
+	var estava: Variant = Jogo.visitantes.de(numero)["pos"]
+	if estava == null or not Sono._cabe(Vector3i((estava as Vector3 + Vector3.UP * 0.05).floor())):
+		var p := chegada()
+		dele["jogador"]["pos"] = [p.x, p.y, p.z]
+	return dele
 
 # Em pé, pertinho de quem hospeda. Sem lugar livre, ou com ele no barco ou sem ninguém jogando aqui, no centro da ilha.
 static func chegada() -> Vector3:

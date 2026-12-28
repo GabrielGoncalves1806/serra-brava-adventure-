@@ -132,6 +132,10 @@ func vestir_como(d: Dictionary) -> void:
 func segunda() -> StringName:
 	return ChamaViva.ITEM if _com_fogo else inventario.no(Inventario.SEGUNDA)
 
+# O último lugar que chegou, sem o atraso do desenho.
+func onde_esta() -> Vector3:
+	return _pacotes[-1]["p"] if not _pacotes.is_empty() else corpo.position
+
 # O corpo veste o que a mochila de verdade diz.
 func revestir() -> void:
 	boneco.equipar(mao(), segunda())

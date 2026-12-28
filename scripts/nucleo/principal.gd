@@ -106,6 +106,8 @@ func _ready() -> void:
 	Jogo.jogador = jogador
 	Jogo.pessoas.append(jogador)
 	Jogo.inventario = jogador.inventario
+	Jogo.visitantes = Visitantes.new()
+	add_child(Jogo.visitantes)
 	add_child(Faro.new(jogador))
 	Jogo.fauna = Fauna.new()
 	Jogo.fauna.montar(visao.mundo, objetos)
@@ -411,6 +413,7 @@ func _exit_tree() -> void:
 	Jogo.caidos = null
 	Jogo.arquipelago = null
 	Jogo.sono = null
+	Jogo.visitantes = null
 	Jogo.travessia = null
 	Jogo.portais = null
 	Jogo.fabrica = null

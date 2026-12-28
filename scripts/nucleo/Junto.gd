@@ -156,6 +156,9 @@ func sair() -> void:
 		return
 	set_process(false)
 	_anuncio.parar()
+	for id: int in gente if estado == Estado.HOSPEDA else {}:  # fechou com gente dentro: o que é deles fica guardado
+		if id != 1:
+			mochilas.saiu(id)
 	estado = Estado.FORA
 	_rede().auth_callback = Callable()
 	_rede().multiplayer_peer = OfflineMultiplayerPeer.new()  # o de quem nunca ligou
@@ -253,24 +256,34 @@ func _quem_e(id: int, d: Dictionary) -> void:
 	if not _na_porta.has(id) or _na_porta[id].has("nome") or _saindo.has(id):
 		return
 	if not (d.get("versao") is String and d.get("nome") is String and d.get("numero") is String) \
-			or typeof(d.get("protocolo")) != TYPE_INT or d["protocolo"] != PROTOCOLO or d["versao"] != Salvar.do_jogo:
+			or typeof(d.get("protocolo")) != TYPE_INT or d["numero"] == "" or d["protocolo"] != PROTOCOLO or d["versao"] != Salvar.do_jogo:
 		_recusar(id, VERSAO_OUTRA)
 		return
 	var nome := limpo(d["nome"])
 	_na_porta[id].merge({"nome": nome if nome != "" else "Visitante", "numero": String(d["numero"]).left(32), "forte": d.get("forte") is bool and d["forte"]})
 	if _tirados.has(_na_porta[id]["numero"]):
 		_recusar(id, TIRARAM)
-	elif gente.size() >= cabem:
+	elif gente.size() - int(_com_o_numero(_na_porta[id]["numero"]) != 0) >= cabem:
 		_recusar(id, CHEIA)
 	else:
 		_rede().send_auth(id, var_to_bytes({"sim": true}))
 		_rede().complete_auth(id)
+
+# Quem está na ilha com este número, sem contar quem hospeda; 0 = ninguém.
+func _com_o_numero(numero: String) -> int:
+	for id: int in gente:
+		if id != 1 and gente[id]["numero"] == numero:
+			return id
+	return 0
 
 # ---- dentro
 
 func _chegou(id: int) -> void:
 	_ouvi[id] = Time.get_ticks_msec()
 	if estado == Estado.HOSPEDA:
+		var antes := _com_o_numero(_na_porta[id]["numero"])
+		if antes != 0:  # caiu e voltou antes de se dar por falta dele: o de antes já não é ninguém
+			_soltar(antes)
 		gente[id] = {"nome": _na_porta[id]["nome"], "numero": _na_porta[id]["numero"], "forte": _na_porta[id]["forte"]}
 		_na_porta.erase(id)
 		_acertar_pausa()
@@ -285,8 +298,8 @@ func _foi(id: int) -> void:
 		return
 	var nome: String = gente[id]["nome"]
 	var caiu := _calados.has(id)
-	corpos.tirar(id)
 	mochilas.saiu(id)
+	corpos.tirar(id)
 	for lista: Dictionary in [gente, _ouvi, _calados, _saindo]:
 		lista.erase(id)
 	_acertar_pausa()

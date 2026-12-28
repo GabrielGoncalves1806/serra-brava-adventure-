@@ -53,7 +53,8 @@ static func sem_lugar(semente: int, sistemas: Dictionary) -> Array[String]:
 	var parado := sistemas.duplicate()
 	parado.erase("jogador")
 	parado.erase("barcos")
-	var passando: Array = Salvar.fora_de_casa({"jogador": sistemas.get("jogador", {}), "barcos": sistemas.get("barcos", {})})
+	parado.erase("visitantes")
+	var passando: Array = Salvar.fora_de_casa({"jogador": sistemas.get("jogador", {}), "barcos": sistemas.get("barcos", {}), "visitantes": sistemas.get("visitantes", {})})
 	for info in Ilhas.lista(semente):
 		if not info["id"] in Ilhas.NOVAS or info["id"] in sistemas.get("arquipelago", {}).get("novas", []):
 			continue
