@@ -4,7 +4,7 @@ class_name Opcoes
 
 const PADRAO := {"geral": 0.8, "efeitos": 1.0, "musica": 0.6, "sensibilidade": 1.0, "inverter_y": false, "campo_visao": 60.0,
 	"qualidade": -1, "mostrar_fps": false, "modo_toque": 0, "inclina_camera": true, "botoes": {}, "minimapa": true, "numero_do_golpe": true, "dicas": true,
-	"teclas": {}, "botoes_do_controle": {}, "fogo_reduzido": false,
+	"teclas": {}, "botoes_do_controle": {}, "fogo_reduzido": false, "nome_junto": "", "numero_junto": "",
 	"resolucao": -1.0, "sombra_do_sol": -1, "sombra_das_tochas": -1, "distancia": -1}  # qualidade -1 = pelo aparelho; toque 0 = split, 1 = touch
 const CANAIS := {"geral": &"Master", "efeitos": &"Efeitos", "musica": &"Musica"}
 
