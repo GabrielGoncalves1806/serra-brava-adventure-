@@ -928,6 +928,19 @@
     "desc": "De couro. Com ela na mão, mire no eixo do moinho e prenda"
   },
   {
+    "id": "quadro_forca",
+    "saida": "quadro_forca",
+    "qtd": 1,
+    "custo": {
+      "tabua": 4,
+      "lingote_cobre": 2,
+      "engrenagem": 1
+    },
+    "estacao": "workshop",
+    "exige": null,
+    "desc": "Preso no fio, mostra quanta energia se gera e se usa, e liga e desliga cada tipo de máquina"
+  },
+  {
     "id": "mesa_pedreiro",
     "saida": "mesa_pedreiro",
     "qtd": 1,

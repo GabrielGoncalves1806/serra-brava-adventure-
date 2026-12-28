@@ -90,7 +90,9 @@ func recalcular(todas: Array, fontes: Array) -> void:
 		if not _redes.has(e.celula) and (_eletrica(e) or _fios.has(e.celula)):
 			_juntar(e, em)
 	for e: Estrutura in fontes:
-		_redes[e.celula].gera += e.forca()
+		var dela: Rede = _redes[e.celula]
+		dela.dando[e] = e.forca()
+		dela.gera += e.forca()
 	_regar(todas, em)
 
 func _juntar(primeira: Estrutura, em: Dictionary) -> void:

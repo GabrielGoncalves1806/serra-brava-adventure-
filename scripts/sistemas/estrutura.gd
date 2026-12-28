@@ -22,6 +22,8 @@ const ESTRUTURAS := {
 		"caixa": Vector3(1.9, 1.5, 1.3), "fio": Vector3(-0.37, 1.61, 0), "fonte": 4, "peca": "maquina"},
 	"moinho": {"nome": "moinho de vento", "vida": 14, "base": Vector3i(5, 10, 5), "ferramenta": "axe", "solta": {"moinho": 1},
 		"caixa": Vector3(3.9, 9.6, 3.9), "fio": Vector3(-1.98, 2.98, 0), "fonte": 0, "peca": "moinho"},  # a força são as pás: TorreDoMoinho.forca
+	"quadro_forca": {"nome": "quadro de força", "vida": 6, "altura": 2, "ferramenta": "axe", "solta": {"quadro_forca": 1},
+		"caixa": Vector3(1, 1.8, 1), "fio": Vector3(0, 2.03, -0.33)},
 	"poste": {"nome": "poste", "vida": 6, "altura": 3, "ferramenta": "axe", "solta": {"poste": 1},
 		"caixa": Vector3(.5, 3, .5), "fio": Vector3(0, 3, 0)},
 	"serraria": {"nome": "serraria", "vida": 10, "base": Vector3i(2, 2, 2), "ferramenta": "axe", "solta": {"serraria": 1},
@@ -167,6 +169,8 @@ func _visual() -> void:
 		_malha.add_child(FunilVivo.new(self))
 	elif tipo == "filtro":
 		_malha.add_child(FiltroVivo.new(self))
+	elif tipo == "quadro_forca":
+		_malha.add_child(QuadroVivo.new(self))
 	if dados().has("corre"):
 		add_child(Carga.new(self))
 	_malha.transform = pose(StringName(tipo), giro)
@@ -234,6 +238,8 @@ func texto_acao() -> String:
 		return "Colher " + cultura if crescimento() >= 1.0 else ""
 	if tipo == "cama":
 		return "Dormir"
+	if tipo == "quadro_forca":
+		return "Abrir quadro de força"
 	if dados().has("parede"):
 		return "Pegar " + String(dados()["nome"])
 	if dados().has("estacao"):
@@ -264,7 +270,9 @@ func interagir(quem: Node = null) -> void:
 		return
 	if quem != null and quem != Jogo.jogador:
 		return
-	if dados().has("peca"):
+	if tipo == "quadro_forca":
+		Eventos.quadro_aberto.emit(self)
+	elif dados().has("peca"):
 		Eventos.peca_aberta.emit(self)
 	elif dados().has("estacao"):
 		Eventos.estacao_aberta.emit(StringName(dados()["estacao"]))

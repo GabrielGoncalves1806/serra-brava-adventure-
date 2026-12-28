@@ -44,7 +44,7 @@ const MATERIAL := {
 	"arbusto": "folha", "arvore": "madeira", "cerca": "madeira", "oficina": "madeira", "fornalha": "pedra", "fornalha_eletrica": "pedra", "fogueira": "pedra", "canteiro": "terra",
 	"roda_agua": "madeira", "poste": "madeira", "serraria": "madeira", "bau": "madeira", "cama": "madeira", "calha": "madeira",
 	"mesa_pedreiro": "madeira", "fundacao": "pedra", "piso": "madeira", "piso_escada": "madeira", "parede": "madeira", "parede_porta": "madeira", "porta": "madeira", "parede_janela": "madeira", "telhado": "madeira",
-	"quebrador": "madeira", "colocador": "madeira", "funil": "madeira", "filtro": "metal", "moinho": "madeira", "gerador": "metal", "bomba": "metal", "esteira": "metal",
+	"quebrador": "madeira", "colocador": "madeira", "funil": "madeira", "filtro": "metal", "moinho": "madeira", "quadro_forca": "metal", "gerador": "metal", "bomba": "metal", "esteira": "metal",
 	"veio_cobre": "metal", "veio_estanho": "metal", "veio_ferro": "metal", "veio_carvao": "pedra",
 	"tocha": "madeira", "escada_corda": "madeira", "lampiao": "metal", "pote_vagalume": "metal", "pote_borboleta": "metal", "cristal_luz": "metal",
 	"trofeu_ogro": "madeira", "trofeu_rei_da_mina": "madeira", "trofeu_aranha_rainha": "madeira", "trofeu_dragao": "madeira", "trofeu_coelho": "madeira", "trofeu_cervo": "madeira",

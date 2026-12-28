@@ -88,6 +88,15 @@ func escolher(e: Estrutura, que: StringName) -> String:
 		(Jogo.fabrica.peca(Jogo.construcao.em(p["celula"])) as Filtro).escolhido = p["que"]
 		return "")
 
+# A chave de um grupo no quadro de força: todas daquele tipo que estão na rede dele. "" ou o motivo.
+func desligar(quadro: Estrutura, tipo: String, sim: bool) -> String:
+	return Pedidos.aplicar({"tipo": &"desligar", "quem": jogador, "item": jogador.mao(), "celula": quadro.celula, "que": tipo, "sim": sim}, func(p: Dictionary) -> String:
+		var rede := Jogo.fabrica.energia.rede(Jogo.construcao.em(p["celula"]))
+		for e: Estrutura in (rede.dentro if rede != null else []):
+			if e.tipo == p["que"]:
+				Jogo.fabrica.desligar(e, p["sim"])
+		return "")
+
 # Gasta um kit elétrico da mochila e deixa a fornalha elétrica pra sempre.
 func melhorar(e: Estrutura) -> String:
 	return Pedidos.aplicar({"tipo": &"melhorar", "quem": jogador, "item": jogador.mao(), "celula": e.celula}, _eletrificar)

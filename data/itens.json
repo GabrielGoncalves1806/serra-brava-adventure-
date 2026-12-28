@@ -338,6 +338,10 @@
     "n": "Moinho de vento",
     "place": 1
   },
+  "quadro_forca": {
+    "n": "Quadro de força",
+    "place": 1
+  },
   "pa_moinho": {
     "n": "Pá de moinho"
   },

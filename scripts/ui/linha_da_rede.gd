@@ -2,6 +2,8 @@ extends Label
 class_name LinhaDaRede
 # Mirando em poste, fonte ou máquina: o que a rede dela gera e usa, sem abrir nada.
 
+const SEM_FIO := "Leve um fio até ele, e ele mostra a rede inteira"
+
 var _jogador: Jogador
 
 func _init(dono: Jogador) -> void:
@@ -24,6 +26,10 @@ static func de(e: Estrutura) -> String:
 	var m := Jogo.fabrica.peca(e) as Moinho
 	if m != null and (m.pas == 0 or m.problema != ""):
 		return m.problema if m.problema != "" else "Sem pás ele não gira. Prenda uma no eixo"
+	if r == null and e.tipo == "quadro_forca":
+		return SEM_FIO
+	if e.desligada:
+		return "Chave desligada no quadro de força"
 	return r.texto() if r != null else ""
 
 func _process(_dt: float) -> void:

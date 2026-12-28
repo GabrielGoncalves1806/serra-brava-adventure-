@@ -14,6 +14,9 @@ static var usando := false  # o último toque foi no controle? As dicas mudam de
 
 static var escuta := Callable()  # quem está esperando um botão pra trocar (TelaControles): recebe o código dele, e nada mais acontece
 
+static var direcional := Callable()  # a tela que anda com o direcional (TelaQuadro): recebe Vector2i.UP, DOWN, LEFT ou RIGHT
+const DIRECIONAL := {JOY_BUTTON_DPAD_UP: Vector2i.UP, JOY_BUTTON_DPAD_DOWN: Vector2i.DOWN, JOY_BUTTON_DPAD_LEFT: Vector2i.LEFT, JOY_BUTTON_DPAD_RIGHT: Vector2i.RIGHT}
+
 var _qual := 0
 var _parado := 0.0  # segundos sem mexer no controle
 var _apertados: Dictionary = {}  # botão -> evento que ele virou, pra soltar o mesmo
@@ -87,7 +90,9 @@ func _botao(b: int, apertou: bool) -> void:
 				_por_no_cursor(solta)
 			Input.parse_input_event(solta)
 		return
-	if b == JOY_BUTTON_START or _no_menu() and b == JOY_BUTTON_B:
+	if _no_menu() and direcional.is_valid() and DIRECIONAL.has(b):
+		direcional.call(DIRECIONAL[b])
+	elif b == JOY_BUTTON_START or _no_menu() and b == JOY_BUTTON_B:
 		_pedir(b, "ui_cancel")
 	elif _no_menu() and b in [JOY_BUTTON_A, JOY_BUTTON_X]:
 		var clique := InputEventMouseButton.new()
@@ -159,15 +164,18 @@ func _parar_de_correr() -> void:
 func _mover_cursor(quanto: Vector2) -> void:
 	if quanto == Vector2.ZERO:
 		return
-	var antes := get_viewport().get_mouse_position()
-	var pra := (antes + quanto).clamp(Vector2.ZERO, get_viewport().get_visible_rect().size - Vector2.ONE)
-	get_viewport().warp_mouse(pra)
+	por_cursor(get_viewport(), get_viewport().get_mouse_position() + quanto, _apertados.get(JOY_BUTTON_A) is InputEventMouseButton)  # apertado, arrasta barra de volume
+
+static func por_cursor(tela: Viewport, onde: Vector2, arrasta := false) -> void:
+	var antes := tela.get_mouse_position()
+	var pra := onde.clamp(Vector2.ZERO, tela.get_visible_rect().size - Vector2.ONE)
+	tela.warp_mouse(pra)
 	var e := InputEventMouseMotion.new()
-	var escala := get_viewport().get_final_transform()  # o evento fala em pixels da janela
+	var escala := tela.get_final_transform()  # o evento fala em pixels da janela
 	e.position = escala * pra
 	e.global_position = e.position
 	e.relative = escala.basis_xform(pra - antes)
-	e.button_mask = MOUSE_BUTTON_MASK_LEFT if _apertados.get(JOY_BUTTON_A) is InputEventMouseButton else 0  # arrastar barra de volume
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT if arrasta else 0
 	Input.parse_input_event(e)
 
 func _rolar(quanto: float, dt: float) -> void:
