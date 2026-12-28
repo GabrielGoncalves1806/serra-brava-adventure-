@@ -92,9 +92,10 @@ func test_quem_hospeda_some_e_o_visitante_volta_pro_menu() -> bool:
 	var dois := Dois.new()
 	var p := _abrir(777)
 	var certo := [dois.hospedar()]
+	var montou := [false]
+	Junto.montou.connect(func(_id: int) -> void: montou[0] = true, CONNECT_ONE_SHOT)
 	dois.abrir("visita_e_cai")
-	certo.append(await dois.ate(func() -> bool: return Junto.gente.size() == 2))
-	await dois.passar(6.0)
+	certo.append(await dois.ate(func() -> bool: return montou[0], 45.0))
 	Junto.sair()
 	var dele: Dictionary = await dois.contou(30.0)
 	certo.append(dele.get("no_menu") == true and dele.get("recado") == Junto.FECHOU and dele.get("mando") == true and dele.get("arquivos") == 0.0)
