@@ -65,6 +65,7 @@ var _novidade := ""  # o que dizer assim que a partida abrir
 var _perto := 0.0
 var _colada := false
 var barco: Barco             # o que ele está remando, ou null
+var quebras := 0             # muda a cada golpe desses
 var _golpe := 0.0         # o de quebrar e cortar: 1 no começo, 0 no fim
 var _dir := Vector3.ZERO
 var _correndo := false
@@ -84,6 +85,14 @@ func montar(mundo: Mundo) -> void:
 	boneco.pesca = pesca
 	boneco.acessorios = acessorios
 	boneco.males.de = status.males
+	for no: Node in [_tocha, _rastro]:
+		add_child(no)
+	for luz: Light3D in _tocha.get_children():
+		luz.light_cull_mask &= ~MaoDePerto.CAMADA
+	_montar_tela()
+
+# O que só existe pra quem joga nesta máquina: a câmera, a mira, as mãos da 1ª pessoa e o save.
+func _montar_tela() -> void:
 	de_perto.males.de = status.males
 	de_perto.na_beira.de = status.males
 	esquerda.defesa = boneco.defesa
@@ -92,13 +101,11 @@ func montar(mundo: Mundo) -> void:
 	de_perto.vara = boneco.vara
 	esquerda.tiro = boneco.tiro
 	esquerda.do_arco = de_perto
-	for no: Node in [camera_rig, contorno, rachadura, sombra, _tocha, fiacao, _rastro]:
+	for no: Node in [camera_rig, contorno, rachadura, sombra, fiacao]:
 		add_child(no)
 	esquerda.scale.x = -1.0
 	for no: Node in [de_perto, esquerda]:
 		camera_rig.camera.add_child(no)
-	for luz: Light3D in _tocha.get_children():
-		luz.light_cull_mask &= ~MaoDePerto.CAMADA
 	camera_rig.seguir(corpo.position + OLHOS, 1.0)
 	Eventos.inventario_mudou.connect(_ao_mudar_mao)
 	add_to_group("persistente")
@@ -402,6 +409,7 @@ func _agir(dt: float) -> void:
 	elif _espera_golpe <= 0 and Input.is_action_pressed("quebrar") and mao() == &"enxada" and alvo.get("normal") == Vector3i.UP:
 		_espera_golpe = ENTRE_GOLPES
 		_golpe = 1.0
+		quebras += 1
 		problema = interacao.arar()
 	elif _espera_golpe <= 0 and Input.is_action_pressed("quebrar") and interacao.da_pra_semear():
 		_espera_golpe = ENTRE_GOLPES
@@ -412,6 +420,7 @@ func _agir(dt: float) -> void:
 	elif _espera_golpe <= 0 and Input.is_action_pressed("quebrar"):
 		_espera_golpe = ENTRE_GOLPES
 		_golpe = 1.0
+		quebras += 1
 		problema = acoes.golpear(alvo, self)
 	elif mao() == Fiacao.FIO and Input.is_action_just_pressed("colocar"):
 		problema = fiacao.clicar()

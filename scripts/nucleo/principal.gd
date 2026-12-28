@@ -232,7 +232,7 @@ func _ready() -> void:
 	elif Aquecimento.precisa():
 		jogador.camera_rig.camera.add_child(Aquecimento.new())
 	Salvar.automatico = DisplayServer.get_name() != "headless"
-	Junto.montei()
+	Junto.montei(self)
 
 # Começou esta parte: diz à tela e deixa ela se desenhar. Se acabou de se desenhar, segue: no PC a maioria dos passos leva menos que um quadro.
 func _parte(qual: String, de: float, ate: float) -> void:
@@ -417,6 +417,7 @@ func _exit_tree() -> void:
 	Jogo.mapa = null
 	Jogo.pomar = null
 	Jogo.pausar(false)
+	Junto.corpos.descer()
 	Junto.sair()  # a ilha aberta fecha com a partida, e quem visita vai embora
 	Salvar.acabar_visita()  # a ilha saiu da cena: se era a de um amigo, volta a valer a minha
 

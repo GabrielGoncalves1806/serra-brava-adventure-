@@ -30,6 +30,7 @@ const FECHOU := "Quem hospedava fechou a ilha"
 var estado := Estado.FORA
 var cabem := MAX
 var ilha := IlhaNaRede.new()  # a ilha, indo e chegando
+var corpos := CorposNaRede.new()  # e quem anda nela
 var recado := ""             # por que a última visita acabou, pro menu dizer
 var gente := {}              # id -> {nome, numero}. 1 é quem hospeda. Só quem já entrou
 var chama_ms := 6000         # quanto se espera alguém atender
@@ -54,6 +55,8 @@ func _ready() -> void:
 	set_process(false)
 	ilha.name = "Ilha"
 	add_child(ilha)
+	corpos.name = "Corpos"
+	add_child(corpos)
 	var m := _rede()
 	m.server_relay = false  # ninguém fala por cima de quem hospeda
 	m.auth_timeout = 0.0    # quem conta o tempo na porta é isto aqui
@@ -153,6 +156,8 @@ func sair() -> void:
 		lista.clear()
 	_montada = false
 	ilha.esquecer()
+	for id: int in corpos.amigos.keys():
+		corpos.tirar(id)
 	_acertar_pausa()
 
 # Põe alguém pra fora: ele fica sabendo, e não volta enquanto a ilha estiver aberta.
@@ -180,8 +185,9 @@ func _acabar(motivo: String) -> void:
 		recado = motivo
 		acabou.emit(motivo)
 
-# Visitando: a ilha está de pé aqui. Antes disto ela se monta com o jogo parado, como qualquer partida.
-func montei() -> void:
+# A ilha está de pé aqui, minha ou do amigo. Visitando, antes disto ela se monta com o jogo parado, como qualquer partida.
+func montei(p: Principal) -> void:
+	corpos.subir(p)
 	_montada = estado == Estado.VISITA
 	_acertar_pausa()
 	if _montada:
@@ -191,6 +197,7 @@ func montei() -> void:
 func _montei() -> void:
 	var id := _rede().get_remote_sender_id()
 	if estado == Estado.HOSPEDA and gente.has(id):
+		corpos.contar_roupas(id)
 		montou.emit(id)
 
 # Só com mais alguém aqui o menu deixa de parar o mundo.
@@ -262,6 +269,7 @@ func _foi(id: int) -> void:
 		return
 	var nome: String = gente[id]["nome"]
 	var caiu := _calados.has(id)
+	corpos.tirar(id)
 	for lista: Dictionary in [gente, _ouvi, _calados, _saindo]:
 		lista.erase(id)
 	_acertar_pausa()
@@ -281,6 +289,7 @@ func _estao(nomes: Dictionary) -> void:
 		if not nomes.has(id):
 			var nome: String = gente[id]["nome"]
 			gente.erase(id)
+			corpos.tirar(id)
 			saiu.emit(id, "%s saiu da ilha" % nome)
 	for id: Variant in nomes:
 		if id is int and nomes[id] is String and not gente.has(id):
@@ -322,6 +331,8 @@ func _process(_dt: float) -> void:
 		return
 	if estado == Estado.HOSPEDA:
 		ilha.passar(agora)
+	if gente.size() > 1:
+		corpos.passar(agora)
 	for id: int in _na_porta.keys():
 		if not _saindo.has(id) and agora - int(_na_porta[id]["desde"]) > APRESENTA_MS:
 			_soltar(id)
