@@ -37,6 +37,8 @@ func test_um_cumpre_e_vale_pros_dois() -> bool:
 	certo.append(await dois.ate(func() -> bool: return Jogo.concluidos.has("ferramentas")))
 	certo.append(Jogo.receitas.has("machado1") and avisos.any(func(s: String) -> bool: return s.begins_with("Receita")) and acabaram == ["ferramentas"])
 	# o que ela veste conta; a mesa que ela abre ensina; o que ela inventa, não
+	certo.append(not pr.feito("vestiu:casaco"))  # o casaco dela é emprestado, até alguém fazer um
+	pr.marcar("fabricou:casaco")
 	certo.append(await dois.ate(func() -> bool: return pr.feito("vestiu:casaco") and Jogo.descobertas.visto(&"mesa_pedreiro")))
 	certo.append(await dois.ate(func() -> bool: return dois.pronto()))
 	certo.append(not pr.feito("fabricou:espada_cobre"))  # a que ela trouxe é emprestada
@@ -50,7 +52,7 @@ func test_um_cumpre_e_vale_pros_dois() -> bool:
 	var dele: Dictionary = await dois.contou()
 	var aqui := Outro._a_jornada()
 	certo.append(aqui == dele.get("jornada"))
-	certo.append(dele.get("dica_dele") == false and dele.get("seguia") == "" and dele.get("acabaram") == ["ferramentas", "fogo"])
+	certo.append(dele.get("dica_dele") == false and dele.get("seguia") == "" and dele.get("acabaram") == ["ferramentas", "casaco", "fogo"])
 	certo.append(dele.get("avisos", []).any(func(s: String) -> bool: return s.begins_with("Receita")))
 	# o que ela segue e a dica que leu ficam guardados pra ela, e não mexem no que eu sigo
 	certo.append(pr.seguindo() == "" and dele.get("segue") != "")
