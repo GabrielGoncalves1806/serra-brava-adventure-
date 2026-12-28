@@ -61,6 +61,12 @@ func _por_todos(manda: Callable, menos := 0) -> void:
 		if pra != Junto.eu() and pra != menos:
 			manda.call(pra)
 
+# Hospedando: a ilha dele está de pé, e ele diz onde está por aqui, com garantia de chegada. As posições de depois podem se perder, e o que ele pedir logo em seguida já acha o boneco.
+func nascer(id: int, d: Dictionary) -> void:
+	var a := _amigo(id)
+	if a != null:
+		a.chegou(d)
+
 # De quem é este corpo: o que veio de um visitante é dele, diga ele o que disser.
 func _de_quem(id: int) -> int:
 	return multiplayer.get_remote_sender_id() if Junto.estado == Junto.Estado.HOSPEDA else id

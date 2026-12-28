@@ -200,13 +200,14 @@ func montei(p: Principal) -> void:
 	_acertar_pausa()
 	if _montada:
 		_ver_se_parei(Time.get_ticks_msec())  # montar demora, e não é ter dormido: se fecharem a ilha agora, o motivo é esse
-		_montei.rpc_id(1)
+		_montei.rpc_id(1, Amigo.retratar(Jogo.jogador))
 		conferencia.comecar()
 
 @rpc("any_peer", "call_remote", "reliable", 0)
-func _montei() -> void:
+func _montei(onde: Dictionary) -> void:
 	var id := _rede().get_remote_sender_id()
 	if estado == Estado.HOSPEDA and gente.has(id):
+		corpos.nascer(id, onde)
 		corpos.contar_roupas(id)
 		montou.emit(id)
 

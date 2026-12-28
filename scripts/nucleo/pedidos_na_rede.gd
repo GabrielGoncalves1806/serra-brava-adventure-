@@ -30,7 +30,7 @@ func _peco(n: int, d: Dictionary) -> void:
 	if Junto.estado != Junto.Estado.HOSPEDA or not Junto.gente.has(id) or n <= int(_ja.get(id, 0)):
 		return
 	_ja[id] = n  # todo número novo conta e tem resposta, até o recusado: é por ele que se sabe se ainda há pedido no ar
-	_respondo.rpc_id(id, n, atender(d, Junto.corpos.amigos[id]) if Junto.corpos.amigos.has(id) else CHEGANDO)  # onde ele está chega por um canal que perde pacote
+	_respondo.rpc_id(id, n, atender(d, Junto.corpos.amigos[id]) if Junto.corpos.amigos.has(id) else CHEGANDO)  # antes de a ilha dele ficar de pé
 
 func atender(d: Dictionary, quem: Amigo) -> String:
 	var pedido := Traducao.da_rede(d, quem)
