@@ -57,6 +57,69 @@ func visita_duas_vezes() -> void:
 	viu["entrou_de_novo"] = viu["conectou"]
 	viu["conectou"] = true
 
+# Entra, pede a ilha e monta. Devolve null se não deu.
+func _montar() -> Principal:
+	Junto.entrar("127.0.0.1", int(ordem["porta"]))
+	if not await ate(func() -> bool: return viu["conectou"]):
+		return null
+	var veio := [false]
+	Junto.ilha.chegou.connect(func(deu: bool) -> void: veio[0] = deu, CONNECT_ONE_SHOT)
+	Junto.ilha.pedir()
+	if not await ate(func() -> bool: return veio[0]):
+		return null
+	var p: Principal = load("res://scenes/principal.tscn").instantiate()
+	get_tree().root.add_child(p)
+	await get_tree().process_frame
+	return p
+
+func _arquivos() -> int:
+	return DirAccess.get_files_at(Salvar.pasta).size() if DirAccess.dir_exists_absolute(Salvar.pasta) else 0
+
+# Recebe, confere, e depois deixa passar dias inteiros à toa: nada pode mudar sozinho aqui.
+func visita_a_ilha() -> void:
+	const Resumo := preload("res://tests/resumo_da_ilha.gd")
+	var p := await _montar()
+	if p == null:
+		return
+	viu["montou"] = Resumo.tirar(p)
+	var j := Jogo.jogador
+	viu["ferro"] = Jogo.inventario.contar(&"ferro")
+	viu["vida"] = roundf(j.status.vida)
+	viu["longe"] = j.corpo.position.distance_to(Jogo.mundo.comeco())
+	viu["mando"] = Jogo.mando
+	viu["em_rede"] = Jogo.em_rede
+	Junto.ilha.acertar_hora = false
+	Salvar.automatico = true
+	for dia in 4:
+		Jogo.tempo += 240.0
+		for i in 60:
+			j.corpo.position += Vector3(0.05, 0, 0)
+			await get_tree().physics_frame
+	Salvar.salvar()
+	viu["bichos"] = Jogo.fauna.bichos.size()
+	viu["depois"] = Resumo.tirar(p)
+	viu["arquivos"] = _arquivos()
+	p.free()
+
+func visita_a_hora() -> void:
+	var p := await _montar()
+	if p == null:
+		return
+	await get_tree().create_timer(_fica()).timeout
+	viu["tempo"] = Jogo.tempo
+	p.free()
+
+func visita_e_cai() -> void:
+	var p := await _montar()
+	if p == null:
+		return
+	get_tree().current_scene = p  # é ela que dá lugar ao menu
+	await ate(func() -> bool: return get_tree().current_scene is Menu, 20.0)
+	viu["no_menu"] = get_tree().current_scene is Menu
+	viu["recado"] = Junto.recado
+	viu["mando"] = Jogo.mando
+	viu["arquivos"] = _arquivos()
+
 # Abre a ilha e espera; quem manda parar é quem chamou, matando.
 func hospeda() -> void:
 	Junto.hospedar(int(ordem["porta"]))

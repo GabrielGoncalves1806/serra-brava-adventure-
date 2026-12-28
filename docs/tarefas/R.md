@@ -235,8 +235,8 @@ Fazer:
 ## R10b Receber a ilha
 Ler: CONTRATOS §Persistência, §Autoloads.
 Teste: `tests/test_receber_a_ilha.gd`
-Pode mexer: `scripts/nucleo/Junto.gd`, `scripts/nucleo/principal.gd`, `scripts/ui/carregando.gd`, e uma linha (`Jogo.mando`) em cada sistema que decide
-Fazer: quem entra recebe a semente e o retrato, e monta com a tela de carregar de sempre. Visitando, não anda nada que decide: fauna, tocas, redutos, covil, dungeons, máquinas, água, renascer, crescer, item no chão, ilha nova. A hora vem de quem hospeda.
+Pode mexer: `scripts/nucleo/visita.gd`, `scripts/nucleo/ilha_na_rede.gd`, `scripts/nucleo/Junto.gd`, `scripts/nucleo/principal.gd`, `docs/CONTRATOS.md`, e uma linha (`Jogo.mando`) em `berco`, `ravinas`, `arquipelago`, `objetos`, `drop`, `salas_vivas`, `progressao`, `descobertas` e `jogador`
+Fazer: quem entra recebe a semente e o retrato, e monta com a tela de carregar de sempre. Visitando, não anda nada que decide: fauna, tocas, redutos, covil, dungeons, máquinas, água, renascer, crescer, item no chão, ilha nova. A hora vem de quem hospeda. A mochila, a vida e a cama de quem hospeda não viajam: quem chega aparece do lado dele, com a mochila de passeio. Caiu a conexão: volta pro menu, com o motivo.
 Pronto quando: blocos, objetos, construções e dungeons iguais nos dois; dez minutos depois, o visitante não mudou nada sozinho.
 
 ## R10c Conferir a ilha

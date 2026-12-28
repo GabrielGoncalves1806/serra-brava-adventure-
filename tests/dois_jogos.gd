@@ -53,6 +53,7 @@ func contou(segundos := 20.0) -> Dictionary:
 func matar() -> void:
 	if rodando():
 		OS.kill(pid)
+		pid = -1
 
 # Como o celular com a tela apagada: o processo para, e depois volta de onde estava.
 func congelar(sim: bool) -> void:
