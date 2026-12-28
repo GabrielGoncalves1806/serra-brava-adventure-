@@ -344,9 +344,11 @@ func _encher_baus() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_save"):
-		if Salvar.salvar() == OK:
+		if not Jogo.mando:
+			Eventos.aviso.emit("Esta ilha é do seu amigo: quem salva é ele")
+		elif Salvar.salvar() == OK:
 			Eventos.aviso.emit("Jogo salvo")
-	elif event.is_action_pressed("ui_load"):
+	elif event.is_action_pressed("ui_load") and Jogo.mando and not Jogo.em_rede:  # com gente na ilha, voltar no tempo deixaria cada um num mundo
 		Eventos.aviso.emit("Jogo carregado" if Salvar.carregar() else "Não tem save pra carregar")
 
 # q: um dos Qualidade.NIVEIS
@@ -402,6 +404,8 @@ func _exit_tree() -> void:
 	Jogo.mapa = null
 	Jogo.pomar = null
 	Jogo.pausar(false)
+	Junto.sair()  # a ilha aberta fecha com a partida, e quem visita vai embora
+	Salvar.acabar_visita()  # a ilha saiu da cena: se era a de um amigo, volta a valer a minha
 
 func _luz() -> void:
 	_sol = DirectionalLight3D.new()

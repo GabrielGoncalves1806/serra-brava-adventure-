@@ -14,6 +14,8 @@ var automatico := false  # Principal liga; sem janela (testes) fica desligado
 var do_jogo := String(ProjectSettings.get_setting("application/config/version", ""))  # quem faz o APK carimba; "" no projeto
 var _bloqueado := false  # save de versão mais nova: não sobrescrever
 var _desde_o_ultimo := 0.0
+var _visita := {}  # o retrato da ilha de um amigo, enquanto se está nela
+var _era := []     # caminho e nome da minha, pra depois
 
 func _ready() -> void:
 	if DisplayServer.get_name() == "headless":
@@ -33,26 +35,56 @@ func _notification(o_que: int) -> void:
 
 func salvar() -> Error:
 	_desde_o_ultimo = 0.0
+	if not Jogo.mando:  # a ilha é de um amigo: quem salva é ele, e aqui não se escreve nada
+		return OK
 	if Carregando.atual != null:  # a partida ainda está pela metade: não pode entrar por cima da boa
 		return ERR_BUSY
 	if _bloqueado:
 		Eventos.aviso.emit("Save de outra versão: não vou sobrescrever")
 		return ERR_UNAUTHORIZED
-	var sistemas := {}
-	for no in get_tree().get_nodes_in_group("persistente"):
-		sistemas[String(no.id_save())] = no.salvar()
+	var tudo := JSON.stringify(retrato())
 	# grava ao lado e só depois troca: se cair a luz no meio, o save antigo continua inteiro
 	var tmp := caminho.get_basename() + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		Eventos.aviso.emit("Não consegui salvar")
 		return FileAccess.get_open_error()
-	var gravou := f.store_string(JSON.stringify({"versao": COM_MAR if _saiu_de_casa(sistemas) else VERSAO, "mapa": Mundo.ATE - Mundo.DE, "jogo": do_jogo, "nome": nome, "semente": Jogo.semente, "sistemas": sistemas}))
+	var gravou := f.store_string(tudo)
 	f.close()
 	if not gravou:
 		Eventos.aviso.emit("Não consegui salvar")
 		return ERR_FILE_CANT_WRITE
 	return DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(caminho))
+
+# A partida inteira, como está agora: o que vai pro arquivo, e pra quem chega na ilha.
+func retrato() -> Dictionary:
+	var sistemas := {}
+	for no in get_tree().get_nodes_in_group("persistente"):
+		sistemas[String(no.id_save())] = no.salvar()
+	return {"versao": COM_MAR if _saiu_de_casa(sistemas) else VERSAO, "mapa": Mundo.ATE - Mundo.DE, "jogo": do_jogo, "nome": nome, "semente": Jogo.semente, "sistemas": sistemas}
+
+# A próxima ilha a abrir é a de um amigo, que veio pela rede. d: o retrato(), já passado por JSON. Daqui até acabar_visita(), nada se escreve no disco.
+func receber(d: Dictionary) -> void:
+	if _era.is_empty():
+		_era = [caminho, nome]
+	Jogo.mando = false
+	_visita = d
+	caminho = ""
+	nome = _nome_de(d)
+	_bloqueado = false
+	Jogo.semente = int(d["semente"])
+	Jogo.tempo = 0.0
+
+# Com a ilha do amigo ainda na cena não faz nada: senão o autosave gravaria ela por cima da minha. A Principal chama ao sair.
+func acabar_visita() -> void:
+	if Jogo.mando or Jogo.jogador != null:
+		return
+	caminho = _era[0]
+	nome = _era[1]
+	_era = []
+	_visita = {}
+	Jogo.semente = 0
+	Jogo.mando = true
 
 # Tem bloco, construção, item no chão, planta, barco, corpo ou gente fora da ilha de casa?
 static func _saiu_de_casa(sistemas: Dictionary) -> bool:
@@ -93,6 +125,8 @@ func fora_do_arquivo(semente: int) -> Array:
 
 # Tudo que ela guarda, se tem algo fora de casa; {} = não tem, ou não é desta ilha.
 func sistemas_do_arquivo(semente: int) -> Dictionary:
+	if not Jogo.mando:
+		return _visita["sistemas"] if int(_visita["semente"]) == semente and int(_visita["versao"]) == COM_MAR else {}
 	if not FileAccess.file_exists(caminho) or not FileAccess.get_file_as_string(caminho).contains("\"versao\":%d" % COM_MAR):
 		return {}
 	var d := _decifrar(caminho)
@@ -158,6 +192,7 @@ func partidas() -> Array[Dictionary]:
 
 # Mundo novo, num arquivo que ainda não existe. Só grava quando o jogo salvar.
 func comecar(novo_nome: String, semente: int) -> void:
+	acabar_visita()
 	DirAccess.make_dir_recursive_absolute(pasta)
 	var n := 1
 	while FileAccess.file_exists("%s/ilha_%d.json" % [pasta, n]):
@@ -170,6 +205,7 @@ func comecar(novo_nome: String, semente: int) -> void:
 
 # Aponta pra partida; quem lê o resto é carregar(), com o mundo montado.
 func abrir(qual: String) -> bool:
+	acabar_visita()
 	var d := _decifrar(qual)
 	if d.is_empty() or not int(d["versao"]) in ABRE:
 		return false
@@ -181,6 +217,8 @@ func abrir(qual: String) -> bool:
 
 # Vai pra lixeira do sistema, pra dar pra buscar se foi sem querer.
 func apagar(qual: String) -> void:
+	if not Jogo.mando:
+		return
 	var inteiro := ProjectSettings.globalize_path(qual)
 	if DisplayServer.get_name() == "headless" or OS.move_to_trash(inteiro) != OK:
 		DirAccess.remove_absolute(inteiro)
@@ -199,6 +237,8 @@ func _decifrar(qual: String) -> Dictionary:
 
 func _ler() -> Dictionary:
 	_bloqueado = false
+	if not Jogo.mando:
+		return _visita
 	var d := _decifrar(caminho)
 	if d.is_empty():
 		if FileAccess.file_exists(caminho):
@@ -209,11 +249,15 @@ func _ler() -> Dictionary:
 	return d
 
 func _guardar_copia(fim: String) -> void:
+	if not Jogo.mando:
+		return
 	DirAccess.rename_absolute(ProjectSettings.globalize_path(caminho),
 		ProjectSettings.globalize_path("%s_%s.json" % [caminho.get_basename(), fim]))
 
 # Outra versão do jogo gravou esta partida: guarda como estava. Não termina em .json, então não entra na lista.
 func _copiar_como_estava(fim: String) -> void:
+	if not Jogo.mando:
+		return
 	var pra := ProjectSettings.globalize_path(caminho.get_basename() + fim)
 	# copia ao lado e só depois troca: se o jogo morrer no meio, a cópia que já existia continua inteira
 	if DirAccess.copy_absolute(ProjectSettings.globalize_path(caminho), pra + ".tmp") != OK or DirAccess.rename_absolute(pra + ".tmp", pra) != OK:

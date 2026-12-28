@@ -29,7 +29,8 @@ var portais: Portais
 var concluidos: Array = []  # ids de objetivos; quem escreve é a Progressao
 var receitas: Dictionary = {}  # as que a pessoa já conhece: id -> true; quem escreve é a Descobertas
 var pausado := false  # um menu está aberto
-var em_rede := false
+var em_rede := false   # tem mais alguém na ilha: menu aberto não para o mundo
+var mando := true      # o mundo é decidido nesta máquina: sozinho e hospedando. Visitando, ela só mostra
 
 # A fauna mede distância no chão, sem considerar a altura.
 func mais_perto(p: Vector3) -> Pessoa:
