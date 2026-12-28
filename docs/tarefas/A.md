@@ -276,3 +276,16 @@ Fazer:
 - A névoa, a luz e a cor do chão já são as de lá. Quem atravessa larga o que estava fazendo, não apanha no caminho e nenhum aperto vale.
 Pronto quando: pras cinco ilhas, sem nenhuma levantada antes, chão, árvore e mato estão de pé no primeiro quadro em que a tela abre, a luz de cada coluna é a de lá, e ninguém cai.
 Não fazer: mudar onde acorda quem desmaia.
+
+## A28 O portal
+Pedido do dono, em 27/12/2026. Ele escolheu o desenho (a engrenagem gigante, com pistão, vapor, a tampa que abre e o painel da alavanca) e o preço.
+Ler: CONTRATOS §Fabrica, §Energia, §Construcao, §Travessia.
+Teste: `tests/test_portal_modelo.gd`, `tests/test_portal.gd`, `tests/test_forca.gd`, `tests/test_som_de_tudo.gd`, `tests/test_icones.gd`, `tests/test_paridade.gd`
+Pode mexer: `scripts/sistemas/portal.gd`, `scripts/sistemas/portais.gd`, `scripts/sistemas/portal_vivo.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/construcao.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/pecas.gd`, `scripts/sistemas/sons.gd`, `scripts/mundo/obras.gd`, `scripts/mundo/lascas.gd`, `scripts/nucleo/pedidos.gd`, `scripts/nucleo/principal.gd`, `scripts/nucleo/Jogo.gd`, `scripts/nucleo/Eventos.gd`, `data/itens.json`, `data/receitas.json`, os modelos `portal` e `portal_leve`, o ícone, `docs/CONTRATOS.md`
+Fazer:
+- Construção de 3 x 3 x 1. Cada um: 12 lingotes de ferro, 10 engrenagens, 2 motores e 8 cristais, na oficina.
+- Ligado usa 6. Pra ir de um a outro, os dois ligados e força em pelo menos um. Com pouca força funciona igual, e a tampa abre mais devagar.
+- As engrenagens giram encaixadas, pela conta dos dentes; a manivela leva o pistão; a tampa abre como uma lente; a alavanca, o ponteiro e a plaquinha dizem o que há.
+- Sai-se na frente do outro, em pé. Tapado, do lado; tudo tapado, não se vai, e ele diz por quê. Dentro de dungeon não se põe.
+- Na Leve, até 2.700 triângulos com tudo aberto.
+Não fazer: texto que sugira o final do jogo; ir andando pra dentro dele.

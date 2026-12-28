@@ -4,7 +4,7 @@ extends RefCounted
 const Y := Mundo.NIVEL_AGUA + 1
 const DIA := 240.0
 const DA := {"roda_agua": 6, "gerador": 4}
-const USA := {"serraria": 3, "fornalha_eletrica": 2, "quebrador": 1, "colocador": 1, "filtro": 1, "bomba": 1, "esteira": 0, "triturador": 4}
+const USA := {"serraria": 3, "fornalha_eletrica": 2, "quebrador": 1, "colocador": 1, "filtro": 1, "bomba": 1, "esteira": 0, "triturador": 4, "portal": 6}
 
 var c: Construcao
 var f: Fabrica
