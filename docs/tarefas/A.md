@@ -248,3 +248,20 @@ Fazer:
 - No cartão da receita e na quest, sem apontar pra nada: uma linha pra cada ingrediente que falta e que só se ganha lutando. Pedra e cobre um bicho também solta, mas não é lá que se busca, e ali não aparece.
 Pronto quando: tudo que bicho, mini chefe e dungeon dão responde; nenhuma pista entrega nome; cabe na ficha do celular.
 Não fazer: peixe e vaga-lume (já têm caderno), troféu (a cabeça já diz de quem é), marcar no mapa onde o bicho mora.
+
+## A26 O triturador, que às vezes dobra o minério
+Pedido do dono, em 27/12/2026: uma invenção cara, com chance de duplicar o minério. Ele escolheu o desenho (os dois rolos dentados que se encaixam, o elevador de canecas, a roleta com a fatia "x2" e o sino que toca no dobro), o preço, a força e a chance.
+Ler: CONTRATOS §Fabrica, §Energia, §Maquina, §Quadro de força, §Origem.
+Teste: `tests/test_triturador.gd`, `tests/test_triturador_no_jogo.gd`, `tests/test_farm_leve.gd`, `tests/test_forca.gd`, `tests/test_caminhos.gd`, `tests/test_paridade.gd`, `tests/test_som_de_tudo.gd`, `tests/test_icones.gd`, `tests/test_arrumacao.gd`
+Pode mexer: `scripts/sistemas/triturador.gd`, `scripts/sistemas/triturador_vivo.gd`, `scripts/ui/roleta.gd`, `scripts/sistemas/maquina.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/pecas.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/sons.gd`, `scripts/mundo/obras.gd`, `scripts/mundo/modelos.gd`, `scripts/mundo/lascas.gd`, `scripts/ui/tela_maquina.gd`, `scripts/ui/linha_da_rede.gd`, `scripts/ui/dicas.gd`, `data/itens.json`, `data/receitas.json`, `data/objetivos.json`, os modelos `triturador`, `triturador_leve` e `minerio_moido`, os ícones da máquina e dos três triturados, os sons `triturador` e `sino`, `docs/CONTRATOS.md`
+Fazer:
+- Entra minério de cobre, estanho ou ferro, um por vez; sai o triturado, que é item novo, funde igual ao minério (dois por lingote, nas duas fornalhas) e não entra de novo no triturador.
+- A chance vem do que sobra na rede, já descontado ele: 1 em 4 com sobra zero, subindo por igual até 1 em 2 com 4 ou mais. Faltou força, anda devagar como as outras, com 1 em 4. Usa 4.
+- O ponteiro é o sorteio: a cada minério ele gira e para num ponto da volta. A fatia "x2" é do tamanho da chance; parou nela, saiu em dobro, toca o sino e saem faíscas. O sorteio do minério de agora vai no save: fechar e abrir não troca a sorte.
+- A chance vai escrita na tela da máquina, do lado da mesma roleta, com o que falta sobrar pra ela subir; e na linha de quem mira.
+- Linha inteira sozinha: esteira, triturador, fornalha elétrica, baú. Quadro de força, chave e save são os de toda máquina.
+- Save de antes: a fornalha que estava no meio de um lingote continua nele.
+- Preço: 6 lingotes de ferro, 4 engrenagens, 2 motores e 1 coração de golem, na oficina. Quest na Tecnologia, que está cheia: a do gerador e a da fornalha elétrica viram uma só, e o lugar fica pra ela, no fim da corrente.
+- Desenho: rolos, pinhão, canecas, ponteiro e sino andam só com a conta e só à vista. Na Leve, até 1.500 triângulos, contando as doze canecas.
+Pronto quando: em mil minérios, em cada ponta da chance, a sobra bate com ela; a linha inteira anda sozinha; os testes passam.
+Não fazer: triturar outra coisa, melhoria da máquina, chance que muda com ferramenta ou acessório.

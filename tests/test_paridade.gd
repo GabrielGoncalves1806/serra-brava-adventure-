@@ -81,12 +81,12 @@ const UMA_DE_CADA := {"machado3": 1, "picareta3": 1, "machado4": 1, "picareta4":
 	"fio_cobre": 6, "poste": 4, "esteira": 10, "bau": 2, "gerador": 1, "bomba": 1, "calha": 8, "kit_eletrico": 2,
 	"espada_cobre": 1, "espada_bronze": 1, "espada_ferro": 1, "escudo_madeira": 1, "escudo_ferro": 1, "armadura_ferro": 1}
 const PRO_QUE_VEM := {"cobre": 20, "ferro": 24}  # ainda não existe: dez e doze lingotes, com sobra
-const FABRICA_GRANDE := {"serraria": 1, "esteira": 20, "fio_cobre": 10}
+const FABRICA_GRANDE := {"serraria": 1, "esteira": 20, "fio_cobre": 10, "triturador": 1}
 
 func _gastar(id: String, n: int, sobra: Dictionary, cru: Dictionary) -> void:
 	var receita: Variant = null
 	for r: Dictionary in Dados.receitas():
-		if r["saida"] == id:
+		if r["saida"] == id and receita == null:  # a primeira: o lingote de minério triturado vem depois
 			receita = r
 	if receita == null:
 		cru[id] = cru.get(id, 0) + n

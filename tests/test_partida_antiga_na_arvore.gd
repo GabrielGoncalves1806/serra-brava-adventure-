@@ -49,7 +49,7 @@ func _mochila(d: Dictionary) -> Array:
 
 # Cada ponto da fila velha: o que ela tinha fechado aparece fechado na árvore.
 const DA_FILA := {"obj_00": ["ferramentas"], "obj_01": ["fogo"], "obj_02": ["horta"], "obj_03": [], "obj_04": ["pedra", "cobre"], "obj_05": ["oficina"], "obj_06": ["bronze", "ferro"],
-	"obj_07": ["pecas"], "obj_08": ["roda"], "obj_09": ["esteira"], "obj_10": ["gerador", "eletrica"]}
+	"obj_07": ["pecas"], "obj_08": ["roda"], "obj_09": ["esteira"], "obj_10": ["eletrica"]}
 
 func test_em_cada_ponto_da_fila() -> bool:
 	var antiga: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/jornada_antiga.json"))
