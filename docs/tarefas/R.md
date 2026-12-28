@@ -387,8 +387,9 @@ Fazer: cada mecanismo com o robô de `tests/robo_de_dungeon.gd`, um em cada jogo
 Uma tarefa por chefe.
 Pode mexer: o arquivo do chefe e os dele (carrinho; teia, ovos e cuspe; colunas, sopro e voo)
 Fazer: `golpe_atual`, fúria, `Ritmo` e o que é só de cada um. O `Ritmo` sorteia só em quem hospeda.
-**A vida cresce com a quantidade de jogadores (D304).** Vale pros três e pro ogro, o Slime-rei e o cavaleiro. O número sai de medida, com um, dois e três robôs em cada um: a luta a dois dura mais ou menos o mesmo que sozinho, e não o dobro. Sozinho, a vida é a de hoje, sem mudar nada. Se alguém entra, sai ou cai no meio, a parte da vida que já se tirou continua tirada.
-Decidir antes: conta quem está na luta, ou quem está na ilha? (a coordenadora está perguntando)
+**A vida cresce com a quantidade de jogadores (D304).** Vale pros três e pro ogro, o Slime-rei e o cavaleiro. O número sai de medida, com um, dois e três robôs em cada um: a luta a dois dura mais ou menos o mesmo que sozinho, e não o dobro. Sozinho, a vida é a de hoje, sem mudar nada.
+Quem conta (D306): nas dungeons, quem está **dentro da dungeon**, e não quem está na ilha. Nos de fora (ogro, Slime-rei e cavaleiro), quem está na luta quando ela começa.
+A conta se faz quando o chefe acorda. Quem chega ou sai depois não muda a vida dele no meio da luta: senão, entrar e sair viraria um jeito de curar ou de enfraquecer o chefe.
 Prova: dois robôs vencem, e um vence depois de o outro cair.
 
 ## Entrega 6: fábrica junto
@@ -416,6 +417,25 @@ A coordenadora pergunta, uma por vez. A próxima é a 4, antes da entrega 2.
 4. **Mochila.** "Quando o teu amigo sai, as coisas dele ficam guardadas na tua ilha até ele voltar, ou vão com ele pra ilha dele?" Sugestão: ficam na tua ilha. Se fossem com ele, uma ilha encheria a outra. Quer dizer que na primeira vez ele chega de mão vazia. Antes da entrega 2.
 5. **Tesouro.** "O baú do chefe: um só, e vocês dividem, ou um pra cada?" Sugestão: um só, como todo baú do jogo. Antes da entrega 5.
 6. **Porta.** Respondida em 28/12: quem está na mesma Wi-Fi, com a mesma versão, entra direto (D299).
+
+## Jeito pvp de bases, a conversar
+Uso que o dono quer (28/12/2026): cada um com a sua base num canto da ilha, farmando chefe sozinho ou fazendo acordo pra ir junto. **Não é tarefa ainda**: está aqui pra nenhuma decisão das entregas fechar essa porta sem querer.
+
+**O que já serviria, com as entregas como estão:**
+- O fogo amigo ligado (R15b), com escudo, armadura, arco e males valendo entre pessoas.
+- Cada um com a sua mochila, a sua cama e o seu lugar guardados (R17, R16a), e quem desmaia deixa metade das pilhas no corpo, que qualquer um pega.
+- A ilha é grande, tem outras em volta, e chefe se chama de novo pelo altar. Um só dentro da dungeon enfrenta o chefe no tamanho de um (D306).
+
+**O que faltaria, ou atrapalharia:**
+- **Dono.** Não existe tranca nem dono de nada: qualquer um abre o baú, colhe a horta, desliga a fábrica e usa o portal do outro.
+- **Casa.** Tudo que se constrói se quebra, com qualquer um batendo. O único lugar protegido é a dungeon, pelo `Selo`; o jeito dela (`Mundo.selado`) é um começo pra proteger uma base.
+- **Portal.** Os de todos aparecem na lista de todos: dá pra sair dentro da base do outro, trocar o nome do portal dele ou desligá-lo.
+- **Esconder-se.** O mapa que um viu, os dois veem, o amigo aparece no mapa (R16c), e a plaquinha com o nome se vê através de parede.
+- **Jornada e receitas.** Contadas pra ilha, um rival avança e aprende receita com o que o outro faz. Contar por pessoa mexe nos 53 avisos que hoje não dizem quem fez. Convém decidir isto **antes da R16b**, junto com a pergunta 1.
+- **Dungeon.** Chave, porta aberta, vitória e baú são da ilha: quem chega depois encontra tudo feito.
+- **Noite.** Só passa quando todos deitam: um rival segura a noite do outro.
+- **Quem não está.** Com quem hospeda sozinho na ilha, a base do outro fica sem defesa. E o outro não joga quando a ilha está fechada.
+- **Quem hospeda.** O jogo confia nele e em cada aparelho sobre o próprio corpo: serve entre amigos, e não contra quem quer trapacear.
 
 # Etapa 3: internet (fora do M42)
 
