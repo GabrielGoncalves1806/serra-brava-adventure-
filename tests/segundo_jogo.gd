@@ -137,6 +137,26 @@ func visita_e_anda() -> void:
 		viu["erro"] = a.corpo.position.distance_to(a._pacotes[-1]["p"])
 	p.free()
 
+# Dá voltas em quem hospeda, batendo, rolando e pulando: pra foto, filme e medida.
+func visita_e_roda() -> void:
+	var p := await _montar()
+	if p == null:
+		return
+	var j := Jogo.jogador
+	var limite := Time.get_ticks_msec() + int(_fica() * 1000.0)
+	var n := 0
+	while Time.get_ticks_msec() < limite and viu["acabou"] == "":
+		n += 1
+		j.camera_rig._yaw = wrapf(n * 0.018, -PI, PI)
+		Input.action_press("mover_frente")
+		for par: Array in [["correr", 240, 150], ["quebrar", 50, 6], ["rolar", 170, 4], ["pular", 110, 5]]:
+			if n % int(par[1]) < int(par[2]):
+				Input.action_press(par[0])
+			else:
+				Input.action_release(par[0])
+		await get_tree().physics_frame
+	p.free()
+
 # Abre a ilha e espera; quem manda parar é quem chamou, matando.
 func hospeda() -> void:
 	Junto.hospedar(int(ordem["porta"]))
