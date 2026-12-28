@@ -52,6 +52,8 @@ func _andar(quantas: int) -> void:
 		_cuidar(_agora.pop_back())
 
 func _acordar(p: Vector3i) -> void:
+	if not Jogo.mando:  # visitando ela não anda: vem pronta
+		return
 	for q: Vector3i in [p, p + Vector3i.UP, p + Vector3i.DOWN, p + LADOS[0], p + LADOS[1], p + LADOS[2], p + LADOS[3]]:
 		if _mundo.agua(q) > 0:
 			_fila[q] = true

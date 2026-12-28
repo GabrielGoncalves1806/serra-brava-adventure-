@@ -120,6 +120,8 @@ func _golpear_bloco(p: Vector3i, face: Vector3i, item: StringName) -> String:
 	Sons.golpe(_som(id), meio, quebrou, golpes, _dano)
 	if quebrou:
 		_dano = 0.0
+		if not Jogo.mando:  # quem tira o bloco é quem hospeda
+			return ""
 		mundo.definir_bloco(p, Mundo.Bloco.AR)
 		if dele[2] > 0:
 			Jogo.drops.soltar(dele[1], dele[2], Vector3(p) + Vector3(0.5, 0.3, 0.5))
@@ -247,7 +249,10 @@ func _aplicar_pedido(pedido: Dictionary) -> String:
 	var face: Vector3i = pedido["face"]
 	if pedido["tipo"] == &"quebrar":
 		return _golpear_bloco(celula, face, item)
-	return _colocar(celula, item, autor, pedido["giro"], face, pedido.get("na_fila", false))
+	var problema := _colocar(celula, item, autor, pedido["giro"], face, pedido.get("na_fila", false))
+	if problema == "" and SOLTOS.has(item):
+		pedido["previu"] = posto
+	return problema
 
 func _erguer(item: StringName, p: Vector3i, dir: int, autor: Jogador) -> String:
 	var problema: String = Jogo.construcao.pode_colocar(item, p, dir)
@@ -285,7 +290,7 @@ func _colocar(mirado: Vector3i, item: StringName, autor: Jogador, giro: int, fac
 		mirado_posto = mirado if onde["bloco"] == Formas.TELHA and posto != p else posto
 		mundo.definir_bloco(posto, onde["bloco"])
 		Sons.tocar("colocar", Vector3(posto) + Vector3.ONE * 0.5)
-		if item not in [&"terra", &"barro"]:
+		if item not in [&"terra", &"barro"] and Jogo.mando:
 			Eventos.fez.emit("ergueu", 1)
 			var parte := Formas.parte(SOLTOS[item])
 			if parte != "":

@@ -157,7 +157,7 @@ func _erguer(id: StringName, p: Vector3i, dir: int) -> void:
 
 # Tocha e lampião caem quando somem com o que segura eles.
 func _ao_mudar_bloco(p: Vector3i) -> void:
-	if _mundo.apoia(p):
+	if not Jogo.mando or _mundo.apoia(p):  # visitando, quem hospeda diz o que caiu
 		return
 	for d: Vector3i in LADOS + [Vector3i.UP]:
 		var e := em(p + d)

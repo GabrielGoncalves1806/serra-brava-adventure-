@@ -161,10 +161,10 @@ func _arrumar(pedido: Dictionary) -> String:
 	var sobra := mochila.devolver_preso()
 	if sobra.is_empty():
 		return ""
-	if pedido["como"] == &"guardar_o_preso" or quem is Amigo or not Jogo.mando:  # até o item no chão valer pros dois (R14b), o do amigo não cai: fica com ele
+	if pedido["como"] == &"guardar_o_preso":
 		mochila.preso = sobra
 		mochila.avisar()
-	else:
+	elif Jogo.mando:  # visitando, quem põe no chão é quem hospeda
 		Jogo.drops.soltar(sobra["id"], sobra["n"], quem.corpo.position + Vector3.UP, ATRASO_LARGADO)
 	return ""
 
@@ -256,6 +256,8 @@ func _passar(pedido: Dictionary) -> String:
 	return "" if n > 0 else "Mochila cheia"
 
 static func jogar_na_frente(quem: Jogador, id: StringName, n: int) -> void:
+	if not Jogo.mando:  # quem põe no chão é quem hospeda
+		return
 	var frente := quem.camera_rig.direcao(Vector2(0, -1))
 	var onde := quem.corpo.position + Vector3(0, 1.0, 0)
 	if not quem.corpo.mundo.solido(Vector3i((onde + frente).floor())):

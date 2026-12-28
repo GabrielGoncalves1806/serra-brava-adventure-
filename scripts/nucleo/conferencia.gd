@@ -73,9 +73,10 @@ func _ver(id: int, fila: Array) -> void:
 	var c: Vector2i = um[0]
 	if Jogo.mundo.tem_blocos(c) and soma(Jogo.mundo, c) != um[1]:  # ilha que aqui ainda não se levantou, não há com que comparar
 		_certo.rpc_id(id, c, Jogo.mundo.quadrado(c.x * Mundo.CHUNK, c.y * Mundo.CHUNK, Mundo.CHUNK).compress(FileAccess.COMPRESSION_ZSTD))
+		Junto.mudancas.contar_a_corrente(id, c)
 
-# O pedaço como ele é na ilha de quem hospeda: troca só os blocos que diferem.
-@rpc("authority", "call_remote", "reliable", 2)
+# O pedaço como ele é na ilha de quem hospeda: troca só os blocos que diferem. No mesmo canal do que muda, senão um pedaço velho chegaria por cima do novo.
+@rpc("authority", "call_remote", "reliable", 0)
 func _certo(c: Vector2i, bytes: PackedByteArray) -> void:
 	if Jogo.mundo == null or Jogo.mando or bytes.size() > TAMANHO * 2:
 		return
@@ -88,6 +89,6 @@ func _certo(c: Vector2i, bytes: PackedByteArray) -> void:
 		if daqui[i] != de_la[i]:
 			Jogo.mundo.definir_bloco(Vector3i(c.x * Mundo.CHUNK + i % Mundo.CHUNK, i / (Mundo.CHUNK * Mundo.CHUNK), c.y * Mundo.CHUNK + i / Mundo.CHUNK % Mundo.CHUNK), de_la[i])
 
-@rpc("authority", "call_remote", "reliable", 2)
+@rpc("authority", "call_remote", "reliable", 0)
 func _conferido() -> void:
 	acabou.emit(trocados)

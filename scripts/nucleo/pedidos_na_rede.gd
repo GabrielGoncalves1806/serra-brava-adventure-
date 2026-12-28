@@ -32,6 +32,10 @@ func mandar(pedido: Dictionary, executar: Callable) -> String:
 		var problema := Pedidos.atender(pedido, executar)
 		if problema != "":
 			return problema
+		if pedido.has("previu"):
+			d["previu"] = pedido["previu"]
+	d["onde"] = Jogo.jogador.corpo.position  # as posições vão por um canal que perde e atrasa: o alcance se mede de onde ele pediu
+	d["olha"] = Vector2(Jogo.jogador.camera_rig._yaw, Jogo.jogador.camera_rig._pitch)
 	ultimo += 1
 	_peco.rpc_id(1, ultimo, d)
 	return ""
@@ -45,11 +49,31 @@ func _peco(n: int, d: Dictionary) -> void:
 	_ja[id] = n  # todo número novo conta e tem resposta, até o recusado: é por ele que se sabe se ainda há pedido no ar
 	_respondo.rpc_id(id, n, atender(d, Junto.corpos.amigos[id]) if Junto.corpos.amigos.has(id) else CHEGANDO)  # antes de a ilha dele ficar de pé
 
+# Enquanto o pedido se atende, o boneco dele fica onde ele diz que estava ao pedir, se dava pra ele estar lá; senão, no último lugar que se sabe. Depois volta: na tela ele segue liso, e o que chegou de mais novo não anda pra trás.
 func atender(d: Dictionary, quem: Amigo) -> String:
+	var era := quem.corpo.position
+	var olhava := Vector2(quem.camera_rig._yaw, quem.camera_rig._pitch)
+	var onde: Variant = d.get("onde")
+	var olha: Variant = d.get("olha")
+	if onde is Vector3 and (onde as Vector3).is_finite():
+		quem.corpo.position = onde if quem.pode_estar(onde) else quem.onde_esta()
+	if olha is Vector2 and (olha as Vector2).is_finite():
+		quem.camera_rig._yaw = olha.x
+		quem.camera_rig._pitch = olha.y
+	var motivo := _atender(d, quem)
+	quem.corpo.position = era
+	quem.camera_rig._yaw = olhava.x
+	quem.camera_rig._pitch = olhava.y
+	return motivo
+
+func _atender(d: Dictionary, quem: Amigo) -> String:
 	var pedido := Traducao.da_rede(d, quem)
 	if pedido.is_empty():
 		return "Pedido inválido"
 	var faz := Pedidos.quem_faz(pedido, quem)
+	var previu: Variant = pedido.get("previu")
+	if previu != null:  # deu certo, deu errado ou caiu noutro lugar: ele fica com o que há lá de verdade
+		Junto.mudancas.contar_de_novo(quem.id, previu)
 	return Pedidos.aplicar(pedido, faz) if faz.is_valid() else Pedidos.SO_PASSEIO
 
 @rpc("authority", "call_remote", "reliable", 0)

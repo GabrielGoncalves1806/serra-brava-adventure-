@@ -36,7 +36,7 @@ const PRECISA := {
 }
 # E os que podem vir ou não.
 const PODE := {
-	&"colocar": {"na_fila": TYPE_BOOL},
+	&"colocar": {"na_fila": TYPE_BOOL, "previu": CELULA},  # previu = onde quem visita já pôs o bloco na tela dele
 	&"largar": {"do_mouse": TYPE_BOOL, "tudo": TYPE_BOOL},
 	&"portal": {"pra": CELULA, "nome": TYPE_STRING, "ligar": TYPE_BOOL},
 	&"levar": {"celula": CELULA},

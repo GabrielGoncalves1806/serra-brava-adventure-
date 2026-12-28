@@ -296,6 +296,23 @@ func por_agua(p: Vector3i, forca: int, bomba := false) -> void:
 	_trocar(i, p, Bloco.AR if forca == 0 else Bloco.AGUA)
 	agua_mudou.emit(p)
 
+# O que quem hospeda diz que há nesta célula: o bloco e, se é água que corre, a força dela como em `corrente`.
+func por_de_fora(i: int, id: int, forca: int) -> void:
+	var p := lugar(i)
+	var era := bloco(p)
+	if i < 0 or not dentro(p) or id < 0 or id > 255 or era == id and corrente.get(i, 0) == forca:
+		return
+	if forca == 0:
+		corrente.erase(i)
+	else:
+		corrente[i] = forca
+	if era != id:
+		_trocar(i, p, id)
+	if era in [Bloco.AR, Bloco.AGUA] and id in [Bloco.AR, Bloco.AGUA]:
+		agua_mudou.emit(p)
+	else:
+		Eventos.bloco_mudou.emit(p)
+
 func solido(p: Vector3i) -> bool:
 	var id := bloco(p)
 	return id != Bloco.AR and id != Bloco.AGUA

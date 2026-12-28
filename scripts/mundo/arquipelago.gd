@@ -216,6 +216,13 @@ func rascunho(x: int, z: int) -> int:
 		return _rascunhos[info["id"]].ponto(dentro.x, dentro.y)
 	return 0
 
+# A ilha em que este lugar fica, se ela ainda não está de pé aqui; "" = não falta nenhuma.
+func por_levantar(p: Vector3i) -> String:
+	for info in Ilhas.lista(_semente):
+		if not prontas.has(info["id"]) and Rect2i(info["origem"], Vector2i.ONE * int(info["lado"])).has_point(Vector2i(p.x, p.z)):
+			return info["id"]
+	return ""
+
 # A partida vai abrir: o que ela tem fora de casa precisa de chão antes. Quem chama é o Salvar.
 func preparar(sistemas: Dictionary) -> void:
 	for info in _citadas(Salvar.fora_de_casa(sistemas)):

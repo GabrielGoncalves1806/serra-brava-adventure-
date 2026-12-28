@@ -9,6 +9,7 @@ const TONA := Mundo.NIVEL_AGUA + 0.5  # onde não dá pé fica aqui, à mão de 
 const ALCANCA := 2.4     # fincada na parede, a mão vai um pouco mais longe que o ímã
 const SOLTA_S := 25.0    # fincada fora do alcance da mão, fica isto e cai
 
+var numero := 0           # quem dá é o Drops de quem hospeda, e vale nos dois aparelhos
 var id: StringName
 var n := 1
 var atraso := 0.0
@@ -19,6 +20,8 @@ var _visual: NoChao
 var fincado := false      # flecha: fica no lugar e do jeito em que bateu
 var _em := Vector3i.ZERO  # no que ela está presa
 var _solta_em := SOLTA_S
+var _dir := Vector3.ZERO  # de ponta pra onde ela fincou
+var _acerta := Vector3.INF  # visitando: onde quem hospeda diz que ele está
 var raridade := ""       # de bicho: brilha da cor dela (Saque.COR) até alguém pegar
 
 func configurar(novo_id: StringName, quantos: int, atraso_coleta: float) -> void:
@@ -38,6 +41,7 @@ func realcar(qual: String) -> void:
 func fincar(dir: Vector3, em: Vector3i) -> void:
 	fincado = true
 	_em = em
+	_dir = dir
 	_visual.prender(Transform3D(Flecha.virada(dir), dir * Flecha.CRAVA), Transform3D(Basis(), Vector3.DOWN * Flecha.TAMANHO))
 
 # Volta a ser um item como os outros, e cai.
@@ -69,7 +73,8 @@ func _process(dt: float) -> void:
 	_visual.passar(dt, _queda > 1.5)
 
 func _physics_process(dt: float) -> void:
-	if not Jogo.mando:  # quem pega, e o que estraga, é quem hospeda que diz
+	if not Jogo.mando:  # quem pega, e o que estraga, é quem hospeda que diz: aqui ele só cai e boia
+		_so_cair(dt)
 		return
 	atraso = maxf(0, atraso - dt)
 	_idade += dt
@@ -77,7 +82,7 @@ func _physics_process(dt: float) -> void:
 		queue_free()
 		return
 	if atraso <= 0:
-		var pessoas: Array[Pessoa] = Jogo.sem_amigos().duplicate()
+		var pessoas: Array[Pessoa] = Jogo.pessoas.duplicate()
 		if is_instance_valid(Jogo.jogador) and not pessoas.has(Jogo.jogador):
 			pessoas.append(Jogo.jogador)
 		var melhor: Jogador = null
@@ -96,7 +101,7 @@ func _physics_process(dt: float) -> void:
 			var falta := melhor.corpo.position + Vector3(0, 0.6, 0) - position
 			position += falta.normalized() * minf((VELOCIDADE_IMA + maxf(0.0, falta.length() - RAIO_IMA)) * dt, falta.length())
 			if falta.length() < 0.4:
-				_coletar(melhor.inventario, melhor == Jogo.jogador)
+				_coletar(melhor)
 			return
 	if fincado:
 		if _presa(dt):
@@ -117,14 +122,39 @@ func _alcanca(quem: Jogador, falta: Vector3) -> bool:
 			return false
 	return true
 
-func _coletar(mochila: Inventario, local: bool) -> void:
-	var sobra: int = mochila.adicionar(id, n)
-	if sobra < n and local:
-		Sons.tocar("pegar")
-		Eventos.aviso.emit("+%d %s" % [n - sobra, Dados.nome(id)])
+func _coletar(quem: Jogador) -> void:
+	var sobra: int = quem.inventario.adicionar(id, n)
+	if sobra < n:
+		if quem == Jogo.jogador:
+			dizer_que_peguei(id, n - sobra)
+		if get_parent() is Drops:
+			(get_parent() as Drops).pegaram.emit(self, quem, n - sobra)
 	n = sobra
 	if n <= 0:
 		queue_free()
+
+static func dizer_que_peguei(o_que: StringName, quantos: int) -> void:
+	Sons.tocar("pegar")
+	Eventos.aviso.emit("+%d %s" % [quantos, Dados.nome(o_que)])
+
+func _so_cair(dt: float) -> void:
+	if _acerta != Vector3.INF:
+		position = position.move_toward(_acerta, 12.0 * dt)
+		if position.is_equal_approx(_acerta):
+			_acerta = Vector3.INF
+			_queda = 0.0
+		return
+	if fincado:
+		if _presa(dt):
+			return
+		soltar()
+	_boiar(dt)
+	_cair(dt)
+
+# Visitando: ele está ali, e não aqui. Pouca diferença não se nota, e deixa estar.
+func acertar(onde: Vector3) -> void:
+	if position.distance_to(onde) > 0.5:
+		_acerta = onde
 
 # A corrente carrega até onde ela acaba.
 func _boiar(dt: float) -> void:

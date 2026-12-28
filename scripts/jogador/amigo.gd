@@ -7,6 +7,8 @@ const ATRASO_MS := 150       # quanto atrás do outro aparelho ele se desenha: c
 const GUARDA := 32           # pacotes
 const RELOGIO := 0.02        # ms por pacote que o acerto dos relógios pode subir: dois aparelhos não contam o segundo igual
 const PULO := 22.0           # m/s: andou mais que isto num quadro, a rede falhou
+const ANDA_ATE := Vector2(12.0, 30.0)  # m/s, no plano e caindo: mais depressa que isto ninguém vai
+const ATRASA_ATE := 1.0      # s sem notícia dele que ainda se dá de desconto
 const LONGE := 6.0           # m: e daqui pra cima foi portal, desmaio ou barco, e aparece lá de uma vez
 const ASSENTA := 8.0         # por segundo, quanto do tranco some
 const QUEBRA_S := 0.35       # o golpe de quebrar, como em Jogador._agir
@@ -17,6 +19,7 @@ var id := 0
 var verdadeira := false      # em quem hospeda: a mochila dele é a de verdade, e o que ele veste sai dela
 var _com_fogo := false       # leva o fogo da geleira na segunda mão
 var _pacotes: Array[Dictionary] = []
+var _soube_em := 0           # quando chegou o último
 var _acerto := 0.0           # o relógio daqui menos o de lá
 var _alvo := Vector3.INF     # onde a rede diz que ele está
 var _tranco := Vector3.ZERO  # e quanto ainda falta desmanchar da última falha
@@ -26,7 +29,8 @@ var _passadas_dele := 0
 
 func _montar_tela() -> void:
 	status.local = false
-	for no: Node in [contorno, rachadura, sombra, fiacao, de_perto, esquerda]:
+	add_child(rachadura)
+	for no: Node in [contorno, sombra, fiacao, de_perto, esquerda]:
 		no.queue_free()
 
 # A câmera dele nunca entra na cena: só guarda pra onde ele olha, que a fauna, o que se larga e o barco perguntam.
@@ -68,6 +72,8 @@ static func retratar(j: Jogador) -> Dictionary:
 	if j.barco != null and Jogo.barcos != null:
 		d["barco"] = Jogo.barcos.lista.find(j.barco)
 	d["q"] = j.quebras
+	if j.acoes.rachado() > 0.0:
+		d["racha"] = [j.acoes.rachando(), j.acoes.rachado()]
 	if j.golpe.ativo():
 		d["golpe"] = [j.golpe.numero, String(j.golpe.item), j.golpe.jeito, j.golpe.dura]
 	if j.rolamento.ativo():
@@ -99,6 +105,7 @@ func chegou(d: Dictionary, agora := Time.get_ticks_msec()) -> void:
 		return
 	if _pacotes.is_empty():  # antes disto ele não está em lugar nenhum
 		corpo.position = d["p"]
+	_soube_em = agora
 	var falta := float(agora - int(d["t"]))
 	_acerto = falta if _pacotes.is_empty() else minf(falta, _acerto + RELOGIO)
 	_pacotes.append(d)
@@ -135,6 +142,12 @@ func segunda() -> StringName:
 # O último lugar que chegou, sem o atraso do desenho.
 func onde_esta() -> Vector3:
 	return _pacotes[-1]["p"] if not _pacotes.is_empty() else corpo.position
+
+# Daqui do que se sabe dele, ele pode estar neste lugar agora? Conta o que se anda desde a última notícia, e um pouco mais.
+func pode_estar(onde: Vector3, agora := Time.get_ticks_msec()) -> bool:
+	var ha := clampf((agora - _soube_em) / 1000.0, 0.0, ATRASA_ATE) + ATRASO_MS / 1000.0
+	var falta := onde - onde_esta()
+	return Vector2(falta.x, falta.z).length() <= Pedidos.FOLGA + ANDA_ATE.x * ha and absf(falta.y) <= Pedidos.FOLGA + ANDA_ATE.y * ha
 
 # O corpo veste o que a mochila de verdade diz.
 func revestir() -> void:
@@ -256,6 +269,11 @@ func _fazer(d: Dictionary, dt: float) -> void:
 	if e is Array and e.size() == 2 and e[0] is int and e[1] is int and e[1] in Escudo.Defesa.values():
 		escudo.defesa = e[1]
 		escudo.numero = e[0]
+	var f: Variant = d.get("racha")
+	if f is Array and f.size() == 2 and f[0] is Vector3i and f[1] is float and Mundo.dentro(f[0]):
+		rachadura.mostrar(corpo.mundo, f[0], f[1])
+	else:
+		rachadura.visible = false
 	_no_barco(d.get("barco"))
 
 func _por_males(b: int, d: Dictionary) -> void:

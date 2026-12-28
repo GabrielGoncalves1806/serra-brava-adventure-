@@ -1,15 +1,20 @@
 extends RefCounted
 class_name Pedidos
 
-const SO_PASSEIO := "Na ilha do amigo, por enquanto, só dá pra passear"
+const SO_PASSEIO := "Isto ainda não dá pra fazer na ilha do amigo"
 const FOLGA := 1.0  # m a mais pro amigo: quem hospeda o vê 0,15 s atrás de onde ele já está
 
-static var viaja: Array[StringName] = [&"arrumar", &"levar", &"comer"]  # os que já valem na ilha do amigo. Abre um a cada tarefa da rede
-const NA_HORA := [&"arrumar", &"levar"]  # quem visita faz a mesma conta na mochila dele, sem esperar a resposta
+static var viaja: Array[StringName] = [&"arrumar", &"levar", &"comer", &"quebrar", &"colocar", &"largar"]  # os que já valem na ilha do amigo. Abre um a cada tarefa da rede
+const NA_HORA := [&"arrumar", &"levar", &"quebrar", &"colocar", &"largar"]  # quem visita faz a mesma conta aqui, sem esperar a resposta. O bloco que quebra é a exceção: some quando quem hospeda tirar
 
-# Este pedido já vale na ilha do amigo? Do `levar`, por enquanto, só de um lugar da mochila pra outro.
+# Este pedido já vale na ilha do amigo? Do `levar`, por enquanto, só da mochila pra ela mesma ou pro chão; do `colocar`, só bloco.
 static func vale_la(pedido: Dictionary) -> bool:
-	return pedido.get("tipo") in viaja and (pedido["tipo"] != &"levar" or pedido.has("de") and pedido.has("pra") and pedido["de"].has("slot") and pedido["pra"].has("slot"))
+	match pedido.get("tipo"):
+		&"levar":
+			return &"levar" in viaja and pedido.has("de") and pedido.has("pra") and pedido["de"].has("slot") and (pedido["pra"].has("slot") or pedido["pra"].has("chao"))
+		&"colocar":
+			return &"colocar" in viaja and Acoes.SOLTOS.has(pedido.get("item"))
+	return pedido.get("tipo") in viaja
 
 # Sozinho e hospedando, o pedido é atendido na hora. A validação fica no mesmo lugar.
 static func aplicar(pedido: Dictionary, executar: Callable) -> String:
@@ -103,6 +108,8 @@ static func atender(pedido: Dictionary, executar: Callable) -> String:
 		if tipo == &"arar" and face != Vector3i.UP:
 			return "Só dá pra plantar na terra"
 		if not Mundo.dentro(celula):
+			return "Pedido inválido"
+		if tipo == &"colocar" and (typeof(pedido.get("giro", 0)) != TYPE_INT or pedido.get("giro", 0) < 0 or pedido.get("giro", 0) > 255):  # vira número de bloco
 			return "Pedido inválido"
 		if tipo == &"colocar" and not Mundo.dentro(celula + face):
 			return "Longe demais"

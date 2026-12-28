@@ -33,7 +33,7 @@ var pausado := false  # um menu está aberto
 var em_rede := false   # tem mais alguém na ilha: menu aberto não para o mundo
 var mando := true      # o mundo é decidido nesta máquina: sozinho e hospedando. Visitando, ela só mostra
 
-# As pessoas que a ilha já sente. O amigo está em `pessoas`, mas até a tarefa de cada um os bichos (R15a), os itens no chão (R14b), a noite (R16a), o mapa (R16c) e as salas das dungeons (R22a) passam sem ele.
+# As pessoas que a ilha já sente. O amigo está em `pessoas`, mas até a tarefa de cada um os bichos (R15a), a noite (R16a), o mapa (R16c) e as salas das dungeons (R22a) passam sem ele.
 func sem_amigos() -> Array[Pessoa]:
 	return pessoas.filter(func(p: Variant) -> bool: return not p is Amigo) if em_rede else pessoas
 
