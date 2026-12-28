@@ -46,13 +46,11 @@ func test_tudo_cabe_e_nada_encosta() -> bool:
 		for i in m.slots.size():
 			pecas["lugar %d" % i] = _caixa(m.slots[i])
 			certo.append(m.slots[i].is_visible_in_tree() and m.slots[i].size.x >= MINIMO and is_equal_approx(m.slots[i].size.x, m.slots[i].size.y))
-		var dobrada: bool = _caixa(m.slots[Inventario.BARRA - 1]).position.y > _caixa(m.slots[0]).position.y
-		if not dobrada:  # o Guardar nos baús mora embaixo da barra, à direita da ajuda (D287)
-			certo.append(pecas["guardar"].position.y > _caixa(m.slots[0]).end.y and pecas["guardar"].position.x >= pecas["ajuda"].end.x)
+		certo.append(pecas["guardar"].position.y > _caixa(m.slots[0]).end.y and pecas["guardar"].position.x >= pecas["ajuda"].end.x)  # o Guardar nos baús mora embaixo da barra, à direita da ajuda (D287)
 		if caso[0]:
 			var fora: Slot = m.find_children("*", "Slot", true, false).filter(func(s: Slot) -> bool: return s.lugar.has("chao"))[0]
 			pecas["jogar fora"] = _caixa(fora)
-			certo.append(dobrada or pecas["guardar"].position.x - _caixa(fora).end.x > 200.0)  # longe um do outro
+			certo.append(pecas["guardar"].position.x - _caixa(fora).end.x > 200.0)  # longe um do outro
 			certo.append(_caixa(fora).position.y > _caixa(m.slots[Inventario.BARRA - 1]).end.y)  # embaixo da barra
 			for i in range(Inventario.TAMANHO, m.slots.size()):  # e nunca do lado de um lugar do corpo
 				certo.append(_caixa(fora).position.x > _caixa(m.slots[i]).end.x)

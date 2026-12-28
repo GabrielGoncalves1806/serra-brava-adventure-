@@ -120,7 +120,7 @@ func test_tirar_passa_o_que_tem_ou_nao_deixa() -> bool:
 # Vinte mil mexidas ao acaso entre mochila, corpo, bolso e baú: a soma não muda, pilha não passa do limite, e sem ela não fica nada no bolso.
 func test_mexida_ao_acaso_nunca_perde_nem_dobra() -> bool:
 	var sorte := RandomNumberGenerator.new()
-	for semente in 8:
+	for semente in 9:
 		sorte.seed = semente
 		var inv := _vestida(semente * 3)
 		var bau := Inventario.new()
@@ -141,9 +141,8 @@ func test_mexida_ao_acaso_nunca_perde_nem_dobra() -> bool:
 				5: bau.levar(b, inv, k, sorte.randi_range(1, 99))
 				6: bau.passar(b, inv)
 			if inv.preso != null and sorte.randf() < 0.2:
-				inv.preso = null if inv.adicionar(inv.preso["id"], inv.preso["n"]) == 0 else inv.preso
-				if inv.preso != null:
-					return _certo([false], "a mochila encheu no meio: o teste precisa de mais folga")
+				var sobra := inv.devolver_preso()  # fechou a tela; o que não coube cairia no chão: aqui, fica na mão
+				inv.preso = null if sobra.is_empty() else sobra
 			var bom := _soma([inv, bau]) == antes and (inv.usa(ELA) or Inventario.BOLSO.all(func(q: int) -> bool: return inv.slots[q] == null))
 			for q in inv.slots.size():
 				bom = bom and (inv.slots[q] == null or inv.slots[q]["n"] > 0 and inv.slots[q]["n"] <= Inventario.limite(q, inv.no(q)))
