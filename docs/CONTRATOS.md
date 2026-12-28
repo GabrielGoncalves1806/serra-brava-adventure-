@@ -520,7 +520,7 @@ O que faz o chefe não se decorar. `ritmo` em `ESPECIES`: `segura` (golpes que �
     func proximo(ordem: Array) -> String        # olhar não gasta
     func dar(golpe, qual, furia) -> void        # vai bater este: gasta, e muda os tempos do golpe, que tem que ser uma cópia
     func comecar(com := "") -> void; func parar() -> void   # luta ou fase nova, com o golpe que abre; e perdeu o combo
-Campos que ele põe no golpe: `segura` (s a mais parado no alto: `Ataque.segurando()`, com o corpo encolhido, a mancha parada e o "!" pulsando; depois ainda sobram a `trava` e 0,12 s) e `emenda` (não é o último do combo: descansa 0,3 s, e o `PontoFraco` não abre). O aviso de cada golpe do combo é inteiro.
+Campos que ele põe no golpe: `segura` (s a mais parado no alto: `Ataque.segurando()`, com o corpo encolhido, e a mancha parada e o "!" piscando em amarelo; depois ainda sobram a `trava` e 0,12 s) e `emenda` (não é o último do combo: descansa 0,3 s, e o `PontoFraco` não abre). O aviso de cada golpe do combo é inteiro.
 
 ## ChaoEmChamas (`sistemas/chao_em_chamas.gd`, Node3D); `tests/test_chao_em_chamas.gd` segura
     static func acender(pai, mundo, onde, raio) -> ChaoEmChamas   # null = não é chão livre, ou fecharia a saída de alguém

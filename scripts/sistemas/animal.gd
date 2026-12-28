@@ -817,8 +817,9 @@ func _segurar(dt: float) -> void:
 		return
 	if antes == 0.0:
 		Sons.tocar("estica", corpo.position)
-	var treme := sin(Time.get_ticks_msec() * 0.055) * 0.025
-	_modelo.scale = Vector3.ONE.lerp(Vector3(1.1 - treme, 0.86 + treme, 1.1 - treme), _encolhe)
+	var treme := sin(Time.get_ticks_msec() * 0.045)
+	_modelo.scale = Vector3.ONE.lerp(Vector3(1.17 - treme * 0.03, 0.77 + treme * 0.03, 1.17 - treme * 0.03), _encolhe)
+	_modelo.rotation.z += treme * 0.06 * _encolhe
 
 func _animar(dt: float) -> void:
 	var cai := _tombo()

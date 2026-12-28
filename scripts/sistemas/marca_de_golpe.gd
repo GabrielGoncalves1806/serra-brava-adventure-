@@ -4,6 +4,7 @@ class_name MarcaDeGolpe
 
 const COR := Color("#ff7a1f")
 const DE_PERTO := 3.2    # m da câmera em que tem o tamanho certo; mais longe, cresce pra não sumir no celular
+const SEGURA := Color("#ffe02e")  # segurando: ainda não
 const PRESA := Color("#fff6df")  # a mira travou: é agora
 
 static var _tintas: Array[TintaLisa] = []
@@ -27,10 +28,10 @@ func _init(altura: float) -> void:
 		_pecas.append(m)
 		add_child(m)
 
-# [enquanto mira, com a mira travada]
+# [enquanto mira, com a mira travada, segurando]
 static func tintas() -> Array[TintaLisa]:
 	if _tintas.is_empty():
-		for cor: Color in [COR, PRESA]:
+		for cor: Color in [COR, PRESA, SEGURA]:
 			var t := TintaLisa.new(cor, {"por_cima": true})
 			t.render_priority = 10
 			_tintas.append(t)
@@ -42,8 +43,8 @@ func passar(ataque: Ataque) -> void:
 		return
 	var presa := ataque.preso()
 	for m in _pecas:
-		m.material_override = tintas()[1 if presa else 0]
+		m.material_override = tintas()[2 if ataque.segurando() else 1 if presa else 0]
 	var camera := get_viewport().get_camera_3d()
 	var longe := clampf(camera.global_position.distance_to(global_position) / DE_PERTO, 1.0, maximo) if camera != null else 1.0
-	var pulsa := 1.0 + 0.22 * sin(Time.get_ticks_msec() * 0.03) if ataque.segurando() else 1.0  # ainda não
+	var pulsa := 1.0 + 0.3 * sin(Time.get_ticks_msec() * 0.03) if ataque.segurando() else 1.0  # ainda não
 	scale = Vector3.ONE * longe * pulsa * (1.45 if presa else smoothstep(0.0, 0.12, ataque.p) * (1.0 + 0.3 * sin(minf(1.0, ataque.p / 0.25) * PI)))

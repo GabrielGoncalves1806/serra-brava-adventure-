@@ -12,6 +12,7 @@ uniform float meio_arco = 2.0;  // rad
 uniform float meia_largura = 1.0;
 uniform float p = 0.0;          // 0 a 1, quanto do aviso já foi
 uniform float presa = 0.0;      // 1 = a mira travou
+uniform float segura = 0.0;     // mais que 0 = ele parou no alto, segurando: pisca em amarelo
 varying vec2 chao;
 
 void vertex() {
@@ -54,6 +55,7 @@ void fragment() {
 		float beirada = 1.0 - smoothstep(0.1, 0.16, dentro);
 		float enche = 1.0 - smoothstep(p - 0.03, p, cheio);
 		ALBEDO = mix(vec3(1.0, 0.36, 0.06), vec3(0.86, 0.04, 0.03), presa);
+		ALBEDO = mix(ALBEDO, vec3(1.0, 0.8, 0.05), segura);
 		ALPHA = max(beirada * 0.95, 0.2 + enche * mix(0.34, 0.42, presa));
 	}
 }

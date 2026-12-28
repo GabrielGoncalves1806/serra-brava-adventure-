@@ -67,6 +67,7 @@ func passar(ataque: Ataque) -> void:
 	if racha:
 		_tinta.set_shader_parameter("forma", 3)
 	_tinta.set_shader_parameter("rumo", Vector2(ataque.rumo.x, ataque.rumo.z))
+	_tinta.set_shader_parameter("segura", 0.65 + 0.35 * sin(Time.get_ticks_msec() * 0.03) if ataque.segurando() else 0.0)
 	_tinta.set_shader_parameter("p", 1.0 if ataque.fase == Ataque.Fase.BATE else ataque.p)
 	_tinta.set_shader_parameter("presa", 1.0 if ataque.preso() or ataque.fase == Ataque.Fase.BATE else 0.0)
 
