@@ -191,6 +191,7 @@ func montei(p: Principal) -> void:
 	_montada = estado == Estado.VISITA
 	_acertar_pausa()
 	if _montada:
+		_ver_se_parei(Time.get_ticks_msec())  # montar demora, e não é ter dormido: se fecharem a ilha agora, o motivo é esse
 		_montei.rpc_id(1)
 
 @rpc("any_peer", "call_remote", "reliable", 0)
@@ -214,7 +215,7 @@ func _bateu_na_porta(id: int) -> void:
 	if estado == Estado.HOSPEDA:
 		_na_porta[id] = {"desde": Time.get_ticks_msec()}
 	else:
-		_rede().send_auth(id, var_to_bytes({"protocolo": PROTOCOLO, "versao": Salvar.do_jogo, "nome": meu_nome(), "numero": meu_numero()}))
+		_rede().send_auth(id, var_to_bytes({"protocolo": PROTOCOLO, "versao": Salvar.do_jogo, "nome": meu_nome(), "numero": meu_numero(), "forte": not OS.has_feature("mobile")}))
 
 # O ENet só desiste de alguém depois de cai_ms: um celular que apagou a tela por uns segundos volta de onde estava.
 func _segurar(id: int) -> void:
@@ -241,7 +242,7 @@ func _quem_e(id: int, d: Dictionary) -> void:
 		_recusar(id, VERSAO_OUTRA)
 		return
 	var nome := limpo(d["nome"])
-	_na_porta[id].merge({"nome": nome if nome != "" else "Visitante", "numero": String(d["numero"]).left(32)})
+	_na_porta[id].merge({"nome": nome if nome != "" else "Visitante", "numero": String(d["numero"]).left(32), "forte": d.get("forte") is bool and d["forte"]})
 	if _tirados.has(_na_porta[id]["numero"]):
 		_recusar(id, TIRARAM)
 	elif gente.size() >= cabem:
@@ -255,7 +256,7 @@ func _quem_e(id: int, d: Dictionary) -> void:
 func _chegou(id: int) -> void:
 	_ouvi[id] = Time.get_ticks_msec()
 	if estado == Estado.HOSPEDA:
-		gente[id] = {"nome": _na_porta[id]["nome"], "numero": _na_porta[id]["numero"]}
+		gente[id] = {"nome": _na_porta[id]["nome"], "numero": _na_porta[id]["numero"], "forte": _na_porta[id]["forte"]}
 		_na_porta.erase(id)
 		_acertar_pausa()
 		_dizer_quem_esta()
@@ -305,6 +306,10 @@ func _voce_sai() -> void:
 func _vivo() -> void:
 	ouvi(_rede().get_remote_sender_id())
 
+# Parou de responder, e ainda não caiu?
+func calado(id: int) -> bool:
+	return _calados.has(id)
+
 # Chegou alguma coisa desta pessoa.
 func ouvi(id: int) -> void:
 	_ouvi[id] = Time.get_ticks_msec()
@@ -313,18 +318,10 @@ func ouvi(id: int) -> void:
 
 func _process(_dt: float) -> void:
 	var agora := Time.get_ticks_msec()
-	var parado := agora - _antes
-	_antes = agora
+	_ver_se_parei(agora)
 	_anuncio.passar(agora)
 	if estado == Estado.FORA:
 		return
-	if parado > 1000:  # quem parou fui eu (a tela apagou, ou um quadro comprido): o silêncio não é dos outros
-		for id: int in _ouvi:
-			_ouvi[id] += parado
-		for id: int in _saindo:
-			_saindo[id] += parado
-		for id: int in _na_porta:
-			_na_porta[id]["desde"] += parado
 	if estado == Estado.CHAMA:
 		if agora > _limite:
 			_acabar(NAO_ACHEI)
@@ -354,6 +351,19 @@ func _process(_dt: float) -> void:
 		elif ha >= cala_ms and not _calados.has(id):
 			_calados[id] = true
 			calou.emit(id, true)
+
+# Se quem parou fui eu (a tela apagou, ou um quadro comprido), o silêncio não é dos outros.
+func _ver_se_parei(agora: int) -> void:
+	var parado := agora - _antes
+	_antes = agora
+	if parado <= 1000:
+		return
+	for id: int in _ouvi:
+		_ouvi[id] += parado
+	for id: int in _saindo:
+		_saindo[id] += parado
+	for id: int in _na_porta:
+		_na_porta[id]["desde"] += parado
 
 func _soltar(id: int) -> void:
 	_na_porta.erase(id)

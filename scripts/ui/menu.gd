@@ -12,6 +12,8 @@ var _novo := VBoxContainer.new()
 var _partidas := VBoxContainer.new()
 var _lista := VBoxContainer.new()
 var _nome := LineEdit.new()
+var junto := TelaJunto.new()  # no meio da tela, e não na coluna
+var _coluna := VBoxContainer.new()
 
 func _ready() -> void:
 	Opcoes.carregar()
@@ -23,7 +25,7 @@ func _ready() -> void:
 	margem.set_anchors_preset(Control.PRESET_LEFT_WIDE)
 	margem.add_theme_constant_override("margin_left", 80)
 	add_child(margem)
-	var coluna := VBoxContainer.new()
+	var coluna := _coluna
 	coluna.alignment = BoxContainer.ALIGNMENT_CENTER
 	coluna.custom_minimum_size.x = LARGURA
 	coluna.add_theme_constant_override("separation", 26)
@@ -36,28 +38,43 @@ func _ready() -> void:
 		pagina.custom_minimum_size.x = maxf(pagina.custom_minimum_size.x, LARGURA)
 		pagina.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN  # o logo é mais largo que os botões
 		coluna.add_child(pagina)
+	add_child(junto)
+	junto.voltou.connect(_mostrar.bind(_inicio))
+	junto.pronta.connect(_entrar)
 	var musica := Musica.new()
 	musica._falta = 1.0
 	add_child(musica)
 	add_child(Controle.new())
 	_mostrar(_inicio)
+	if Junto.recado != "":  # uma visita acabou sem ele pedir
+		_jogar_junto(Junto.recado)
+		Junto.recado = ""
 	capa.abrir()
 
 func _notification(oque: int) -> void:
 	if Toque.voltou(oque):
-		if _inicio.visible:
+		if junto.visible:
+			junto.sair()
+		elif _inicio.visible:
 			get_tree().quit()
 		else:
 			_mostrar(_inicio)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and not _inicio.visible:
-		if opcoes.visible:
+		if junto.visible:
+			junto.sair()
+		elif opcoes.visible:
 			opcoes.fechar()
 		else:
 			_mostrar(_inicio)
 
+func _jogar_junto(dizer := "") -> void:
+	_mostrar(junto)
+	junto.abrir(dizer)
+
 func _mostrar(pagina: Control) -> void:
+	_coluna.visible = pagina != junto
 	for p: Control in [_inicio, _novo, _partidas, opcoes]:
 		p.visible = p == pagina
 	capa.encolher(pagina == opcoes)
@@ -78,6 +95,7 @@ func _montar_inicio() -> void:
 	_inicio.add_child(botao("Novo mundo", _mostrar.bind(_novo)))
 	if not Salvar.partidas().is_empty():
 		_inicio.add_child(botao("Partidas", _mostrar.bind(_partidas)))
+	_inicio.add_child(botao("Jogar com um amigo", _jogar_junto))
 	_inicio.add_child(botao("Opções", _mostrar.bind(opcoes)))
 	_inicio.add_child(botao("Sair", get_tree().quit))
 

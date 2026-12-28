@@ -3,7 +3,7 @@ class_name Anuncio
 # Achar a ilha sozinho na rede de casa: quem hospeda grita quem é a cada segundo, quem procura escuta. Do jeito do Hesper.
 # Vai o nome da ilha e o de quem hospeda, e mais nada de ninguém: o endereço, quem escuta já vê de onde veio.
 
-const PORTA := 24571
+static var porta_de_sempre := 24571 if DisplayServer.get_name() != "headless" else 20000 + OS.get_process_id() % 40000  # cada teste na sua: vários rodam juntos
 const CADA_MS := 1000
 const SOME_MS := 3500        # parou de gritar: sai da lista
 const REDES_MS := 10000      # a cada tanto olha de novo em que rede está: o celular pode ter trocado
@@ -13,21 +13,21 @@ const LISTA_ATE := 16        # ilhas; mais que isto é barulho
 var achadas := {}            # endereço -> {ilha, quem, n, cabem, versao, porta, forte, visto}
 var so_aqui := DisplayServer.get_name() == "headless"  # teste nunca grita na rede de verdade
 var _udp: PacketPeerUDP
-var _porta := PORTA
+var _porta := 0
 var _diz := Callable()       # () -> Dictionary; inválido = está escutando
 var _para: Array[String] = []
 var _grita_em := 0
 var _redes_em := 0
 
 # diz: o que gritar agora, chamado a cada vez, porque a conta de gente muda.
-func gritar(diz: Callable, porta := PORTA) -> void:
+func gritar(diz: Callable, porta := Anuncio.porta_de_sempre) -> void:
 	parar()
 	_porta = porta
 	_diz = diz
 	_udp = PacketPeerUDP.new()
 	_udp.set_broadcast_enabled(true)
 
-func escutar(porta := PORTA) -> Error:
+func escutar(porta := Anuncio.porta_de_sempre) -> Error:
 	parar()
 	_udp = PacketPeerUDP.new()
 	_udp.set_broadcast_enabled(true)  # no Android é isto que faz o Wi-Fi entregar o que é pra todos

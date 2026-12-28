@@ -3,6 +3,8 @@ class_name CorposNaRede
 # Cada um manda onde o seu corpo está e o que faz, umas 15 vezes por segundo; daqui saem os bonecos dos outros. Quem hospeda repassa a uns o que veio dos outros.
 # Mora em Junto.corpos: o mesmo lugar nos dois jogos.
 
+signal mudou                  # apareceu ou sumiu um boneco
+
 const CADA_MS := 66
 
 var palco: Principal          # a ilha em que se anda, com tudo de pé; null = nenhuma
@@ -27,6 +29,7 @@ func tirar(id: int) -> void:
 		if is_instance_valid(amigos[id]):
 			amigos[id].queue_free()
 		amigos.erase(id)
+		mudou.emit()
 
 # Alguém novo montou a ilha: ele ainda não sabe o que os outros vestem.
 func contar_roupas(id: int) -> void:
@@ -91,6 +94,7 @@ func _amigo(id: int) -> Amigo:
 		a.montar(Jogo.mundo)
 		palco.add_child(a)
 		amigos[id] = a
+		mudou.emit()
 		if _roupas.has(id):
 			a.vestir_como(_roupas[id])
 	return amigos[id]
