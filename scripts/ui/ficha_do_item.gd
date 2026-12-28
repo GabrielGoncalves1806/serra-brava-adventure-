@@ -11,6 +11,7 @@ const FOLGA := 20.0    # no dedo: quanto passa dos lados do que ela cobre
 var sobre: Control     # no dedo: o que ela cobre
 var item: StringName = &""
 var _usa: StringName = &""
+var _vem := []         # Origem.linhas do item: muda quando a pessoa vence quem solta
 var _coluna := VBoxContainer.new()
 var _jogador: Jogador
 
@@ -55,10 +56,12 @@ func _apontado() -> StringName:
 func mostrar(id: StringName) -> void:
 	var usa := Ficha.em_uso(id, _jogador)
 	visible = id != &""
-	if id == item and usa == _usa:
+	var vem := Origem.linhas(id)
+	if id == item and usa == _usa and vem == _vem:
 		return
 	item = id
 	_usa = usa
+	_vem = vem
 	for c in _coluna.get_children():
 		_coluna.remove_child(c)
 		c.queue_free()
@@ -91,6 +94,13 @@ func mostrar(id: StringName) -> void:
 	var serve := Ficha.serve(id)
 	if serve != "":
 		_texto(serve, 14, Color(Estilo.CREME, 0.8), largura)
+	if not vem.is_empty():
+		_texto("De onde vem" if Origem.so_de_briga(id) else "Também vem", 13, Estilo.FRACO, largura)
+	for l: Dictionary in vem:
+		if l["quanto"] == "":
+			_texto(l["texto"], 14, Estilo.OURO, largura)
+		else:
+			_linha({"nome": l["texto"], "texto": l["quanto"], "valor": 0.0, "menor": false}, &"", largura)
 
 func _texto(oque: String, tamanho: int, cor: Color, largura: float) -> void:
 	var l := Jornada.texto(oque, Tamanhos.letra(tamanho), cor)

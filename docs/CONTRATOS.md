@@ -691,6 +691,12 @@ Os números de um item pra quem joga. `Ficha` só lê: `Regua`, `Acoes`, `Golpe.
 `FichaDoItem.new(jogador)` numa tela (CanvasLayer) segue o cursor em cima de qualquer `Slot` que pega item; no dedo, cobre `sobre` enquanto há item preso. `FichaDoItem.tira(id, jogador, letra)` é a mesma coisa numa linha, pra pôr em qualquer lugar; null = item sem número.
 `Ficha.nivel(id)` é o degrau (`tier`), 0 pra quem não tem. `MarcaDeNivel.por(desenho, id)` põe a plaquinha no canto de um `TextureRect`; `MarcaDeNivel.tracar(em, onde, n)` é pra quem desenha na mão. Desenho de item em tela nova chama uma das duas.
 Tipo novo = um caso em `tipo()` e outro em `numeros()`, e a parte do `test_ficha.gd` que prova o número no jogo. Nome curto: no dedo, a linha inteira tem 240 pontos.
+## Origem (`itens/origem.gd`, tudo estático); `tests/test_origem.gd` segura
+O Diário ao contrário: de quem vem o que se ganha lutando. Lê `Animal.ESPECIES`, `data/masmorras.json` e `data/saque.json`; coisa nova ali já aparece aqui. Bicho ou dungeon que solta alguma coisa precisa de `pista`: o lugar ou o jeito, nunca o nome, até 90 letras, começando em "De" ou "Do".
+    static func linhas(id) -> Array          # [{texto, quanto}]: até três que a pessoa já venceu, e a pista de um que falta (`quanto` vazio)
+    static func frase(id) -> String          # o mesmo numa frase, pra receita e quest
+    static func so_de_briga(id) -> bool      # não se acha, não se cava, não se planta, e nenhuma receita faz sem coisa de bicho. Na receita e na quest, só estes aparecem
+
 ## Rolamento (`jogador/rolamento.gd`, RefCounted), em `Jogador.rolamento`
 O desvio: um aperto, uns 3 m em `DURA` (0,5 s) pra onde se anda, ou pra trás. Custa `CUSTO` (4,5) de fôlego.
     var p: float                  # 0 a 1; 1 = acabou

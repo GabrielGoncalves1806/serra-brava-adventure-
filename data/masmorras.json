@@ -22,6 +22,7 @@
   },
   "mina": {
     "nome": "Mina antiga",
+    "pista": "De um baú atrás de uma porta grande, onde alguém cavou antes de você",
     "tema": "mina",
     "chaves": 2,
     "galho": [2, 3],
@@ -53,6 +54,7 @@
   },
   "arvore_oca": {
     "nome": "Árvore oca",
+    "pista": "De um baú debaixo de teia e raiz, no meio do mato da ilha grande",
     "tema": "mata",
     "nasce": {"ilha": "grande", "alvo": "terreiro da mata", "raio": 150, "bioma": "mata", "degraus": [0, 44], "basta": -90},
     "cresce": {
@@ -84,6 +86,7 @@
   },
   "gelada": {
     "nome": "Geleira do dragão",
+    "pista": "De um baú que o frio guarda, debaixo do pico mais alto que existe",
     "nasce": {"ilha": "grande", "alvo": "pico", "raio": 110, "bioma": "serra", "degraus": [0, 32], "basta": -70},
     "frio": true,
     "tema": "gelada",

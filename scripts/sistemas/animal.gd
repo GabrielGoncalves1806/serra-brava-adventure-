@@ -39,19 +39,20 @@ const COCHILA_DE := 30.0     # m de quem está mais perto
 const COCHILA_BEIRA := 8.0   # m fora da tela
 const COCHILA_OLHA := 0.25   # s
 # passeio e corrida em m/s; arisco = foge do jogador; carne = quantas solta; olho: ver Atencao; golpe: ver Ataque; firme = golpe forte não interrompe o dele; raros = {item: chance}: ver Raros
+# pista = de onde vem o que ele solta, pra quem ainda não o venceu: o lugar ou o jeito dele, nunca o nome (ver Origem)
 const ESPECIES := {
-	"coelho": {"raros": {"semente_milho": .06, "pe_de_coelho": .02}, "arisco": true, "passeio": 1.45, "corrida": 4.2, "carne": 1, "pele": 1, "caixa": Vector3(.45, .6, .65), "pulo": .14},
-	"cervo": {"raros": {"muda_mata": .08}, "arisco": true, "passeio": 1.45, "corrida": 5.3, "carne": 2, "pele": 2, "caixa": Vector3(.8, 1.8, 1.4), "pulo": .05},
-	"javali": {"raros": {"remedio": .06}, "arisco": false, "passeio": 1.15, "corrida": 3.7, "carne": 1, "pele": 1, "caixa": Vector3(.8, 1.05, 1.4), "pulo": .03, "firme": true,
+	"coelho": {"pista": "De quem mora no capim e some aos pulos antes de você chegar perto", "raros": {"semente_milho": .06, "pe_de_coelho": .02}, "arisco": true, "passeio": 1.45, "corrida": 4.2, "carne": 1, "pele": 1, "caixa": Vector3(.45, .6, .65), "pulo": .14},
+	"cervo": {"pista": "De quem carrega galhos na cabeça, e dispara ao menor barulho", "raros": {"muda_mata": .08}, "arisco": true, "passeio": 1.45, "corrida": 5.3, "carne": 2, "pele": 2, "caixa": Vector3(.8, 1.8, 1.4), "pulo": .05},
+	"javali": {"pista": "De quem fuça o chão do mato, e abaixa a cabeça antes de vir", "raros": {"remedio": .06}, "arisco": false, "passeio": 1.15, "corrida": 3.7, "carne": 1, "pele": 1, "caixa": Vector3(.8, 1.05, 1.4), "pulo": .03, "firme": true,
 		"olho": {"ve": 9.0, "abre": 170.0, "ouve": 4.0, "tolera": 4.0, "pavio": 1.5, "larga": 11.0, "persegue": 14.0, "cansa": 12.0, "procura": 2.0, "insiste": 0.0, "som": "ronca"},
 		"golpe": {"dano": 10.0, "de": 2.2, "avisa": .8, "bate": .2, "descansa": 1.0, "folga": .3, "alcance": 2.4, "arco": 110.0, "avanca": .9, "jeito": "chifrada", "som": "bufa"}},
-	"lobo": {"raros": {"casaco": .03, "colar_de_presas": .04}, "arisco": false, "passeio": 1.6, "corrida": 4.6, "carne": 1, "pele": 2, "caixa": Vector3(.6, 1.15, 1.5), "pulo": .05,
+	"lobo": {"pista": "De quem canta pra lua, e nunca anda sozinho", "raros": {"casaco": .03, "colar_de_presas": .04}, "arisco": false, "passeio": 1.6, "corrida": 4.6, "carne": 1, "pele": 2, "caixa": Vector3(.6, 1.15, 1.5), "pulo": .05,
 		"olho": {"ve": 12.0, "abre": 200.0, "ouve": 5.0, "tolera": 5.5, "pavio": 1.5, "larga": 22.0, "persegue": 45.0, "cansa": 40.0, "procura": 7.0, "insiste": 0.0, "cacador": true, "som": "ameaca",
 			"de_noite": {"ve": 14.0, "tolera": 8.0, "pavio": 1.1, "insiste": 5.0}},
 		"golpe": {"dano": 9.0, "de": 2.6, "avisa": .65, "bate": .18, "descansa": .6, "folga": .6, "alcance": 2.7, "largura": 1.0, "avanca": 1.9, "jeito": "bote", "som": "rosna"}},
 	# coleira = m de casa em que larga a briga; cura_s = s pra sarar inteiro
 	# corpo = largura e altura do que bate em parede; pesado = não é empurrado; chefe = o nome na BarraDeLuta; golpes, sequencia, furia e coleira: ver Ogro
-	"ogro": {"raros": {"espada_ferro": .05}, "chefe": "Ogro da serra", "arisco": false, "passeio": 1.3, "corrida": 3.3, "carne": 4, "pele": 3, "solta": {"couro_ogro": 4, "muda_pinheiro": 1}, "caixa": Vector3(1.9, 3.0, 1.6), "corpo": Vector2(1.3, 2.9), "pulo": 0.0, "firme": true, "pesado": true,
+	"ogro": {"pista": "De quem acendeu aquela fumaça lá no alto da serra", "raros": {"espada_ferro": .05}, "chefe": "Ogro da serra", "arisco": false, "passeio": 1.3, "corrida": 3.3, "carne": 4, "pele": 3, "solta": {"couro_ogro": 4, "muda_pinheiro": 1}, "caixa": Vector3(1.9, 3.0, 1.6), "corpo": Vector2(1.3, 2.9), "pulo": 0.0, "firme": true, "pesado": true,
 		"olho": {"ve": 15.0, "abre": 200.0, "ouve": 6.0, "alto": 2.3, "tolera": 9.0, "pavio": 2.0, "larga": 24.0, "persegue": 30.0, "cansa": 30.0, "procura": 5.0, "insiste": 0.0, "som": "resmunga"},
 		"golpes": {
 			"porretada": {"esmaga": true, "dano": 34.0, "de": 3.1, "avisa": 1.15, "trava": .32, "bate": .2, "descansa": 1.9, "folga": .3, "raio": 1.5, "longe": 2.5, "altura": 3.5, "vem": 2.4, "jeito": "porretada", "som": "ergue", "dor": "golpe_bicho"},
@@ -61,7 +62,7 @@ const ESPECIES := {
 		"furia": {"abaixo": .5, "avisa": .75, "descansa": .8, "corrida": 4.0},
 		"coleira": 22.0, "cura_s": 25.0},
 	# o chefe da mina, num carrinho: ver ReiDaMina. A vida e o ponto fraco dele estão em data/masmorras.json
-	"rei_da_mina": {"chefe": "Rei da mina", "arisco": false, "passeio": 1.2, "corrida": 3.6, "carne": 0, "pele": 0, "caixa": Vector3(1.9, 2.9, 2.4), "corpo": Vector2(1.5, 2.6), "pulo": 0.0, "firme": true, "pesado": true,
+	"rei_da_mina": {"pista": "De quem dá as ordens debaixo da terra sem descer do carrinho", "chefe": "Rei da mina", "arisco": false, "passeio": 1.2, "corrida": 3.6, "carne": 0, "pele": 0, "caixa": Vector3(1.9, 2.9, 2.4), "corpo": Vector2(1.5, 2.6), "pulo": 0.0, "firme": true, "pesado": true,
 		"olho": {"ve": 30.0, "abre": 300.0, "ouve": 12.0, "alto": 2.3, "tolera": 12.0, "pavio": 1.0, "larga": 60.0, "persegue": 60.0, "cansa": 9999.0, "procura": 5.0, "insiste": 1.0, "som": "rei_ri"},
 		"golpes": {
 			"picaretada": {"dano": 26.0, "de": 3.3, "avisa": .95, "trava": .28, "bate": .2, "descansa": 1.0, "folga": .35, "raio": 1.45, "longe": 2.6, "altura": 3.0, "vem": 2.0, "jeito": "picaretada", "som": "ergue", "dor": "golpe_bicho"},
@@ -71,7 +72,7 @@ const ESPECIES := {
 		"sequencia": ["disparada", "picaretada", "dinamite"],
 		"furia": {"abaixo": .5, "avisa": .85, "descansa": .9, "corrida": 4.3, "sequencia": ["volta", "disparada", "picaretada", "dinamite"]}},
 	# o chefe da geleira: ver Dragao. O que derruba ele é o teto; a vida e o ponto fraco estão em data/masmorras.json
-	"dragao": {"chefe": "Dragão da geleira", "arisco": false, "passeio": 1.4, "corrida": 3.4, "carne": 0, "pele": 0, "caixa": Vector3(2.6, 4.7, 3.4), "corpo": Vector2(2.2, 3.2), "pulo": 0.0, "firme": true, "pesado": true,
+	"dragao": {"pista": "De quem dorme atrás de muito gelo, com o peito quente", "chefe": "Dragão da geleira", "arisco": false, "passeio": 1.4, "corrida": 3.4, "carne": 0, "pele": 0, "caixa": Vector3(2.6, 4.7, 3.4), "corpo": Vector2(2.2, 3.2), "pulo": 0.0, "firme": true, "pesado": true,
 		"olho": {"ve": 30.0, "abre": 300.0, "ouve": 12.0, "alto": 3.6, "tolera": 13.0, "pavio": 1.2, "larga": 60.0, "persegue": 60.0, "cansa": 9999.0, "procura": 5.0, "insiste": 1.0, "som": "dragao_rosna"},
 		"golpes": {
 			"sopro": {"dano": 27.0, "de": 40.0, "avisa": 1.5, "trava": .4, "bate": 1.25, "descansa": 1.3, "folga": .5, "alcance": 17.0, "largura": 2.4, "altura": 4.0, "vem": 1.3, "jeito": "sopro", "som": "dragao_puxa", "dor": "golpe_bicho"},
@@ -82,7 +83,7 @@ const ESPECIES := {
 		"sequencia": ["sopro", "mordida", "sopro", "rabada"],
 		"furia": {"abaixo": .5, "avisa": .85, "descansa": .9, "corrida": 4.0, "sequencia": ["voo", "sopro", "rabada", "sopro", "mordida"]}},
 	# a chefe da árvore oca: ver Rainha. O que derruba ela são os cabos da teia; a vida e o ponto fraco estão em data/masmorras.json
-	"aranha_rainha": {"chefe": "Aranha-rainha", "arisco": false, "passeio": 1.4, "corrida": 3.7, "carne": 0, "pele": 0, "caixa": Vector3(2.5, 2.4, 3.3), "corpo": Vector2(1.9, 1.8), "pulo": 0.0, "firme": true, "pesado": true,
+	"aranha_rainha": {"pista": "De quem borda o escuro, dentro do maior tronco da ilha grande", "chefe": "Aranha-rainha", "arisco": false, "passeio": 1.4, "corrida": 3.7, "carne": 0, "pele": 0, "caixa": Vector3(2.5, 2.4, 3.3), "corpo": Vector2(1.9, 1.8), "pulo": 0.0, "firme": true, "pesado": true,
 		"olho": {"ve": 30.0, "abre": 360.0, "ouve": 12.0, "alto": 1.4, "tolera": 13.0, "pavio": 1.0, "larga": 60.0, "persegue": 60.0, "cansa": 9999.0, "procura": 5.0, "insiste": 1.0, "som": "chia"},
 		"golpes": {
 			"mergulho": {"esmaga": true, "dano": 30.0, "de": 40.0, "avisa": 1.25, "trava": .4, "bate": .5, "descansa": 1.1, "folga": .5, "raio": 2.0, "longe": 0.0, "altura": 6.0, "vem": .3, "jeito": "mergulho", "som": "rainha_chia", "dor": "golpe_bicho"},
@@ -97,41 +98,41 @@ const ESPECIES := {
 		"golpes": {
 			"bote": {"dano": 4.0, "de": 2.1, "avisa": .75, "bate": .2, "descansa": .7, "folga": 1.0, "alcance": 2.2, "largura": .8, "avanca": 1.4, "jeito": "bote", "som": "chia"}}},
 	# sorteia = solta uma destas, e só; golpes = um por arma: ver Goblin; grita = flechado, chama o bando (os outros vêm sozinhos); de_longe = o golpe em quem está onde ele não chega
-	"goblin": {"raros": {"lingote_cobre": .08, "cristal": .03, "luva_de_arqueiro": .03}, "grita": true, "de_longe": {"dano": 5.0, "de": 15.0, "avisa": .9, "bate": .3, "descansa": .7, "folga": 1.6, "alcance": 17.0, "largura": .5, "altura": 9.0, "vem": 1.0, "jeito": "paulada", "som": "atica", "dor": "golpe_pedra"}, "arisco": false, "passeio": 1.5, "corrida": 4.7, "carne": 0, "pele": 0, "sorteia": ["carvao_pedra", "carvao_pedra", "cobre", "tocha", "cipo"], "caixa": Vector3(.75, 1.25, .75), "corpo": Vector2(.5, 1.15), "pulo": 0.0,
+	"goblin": {"pista": "De quem ri no escuro da caverna, em bando, sentado no minério", "raros": {"lingote_cobre": .08, "cristal": .03, "luva_de_arqueiro": .03}, "grita": true, "de_longe": {"dano": 5.0, "de": 15.0, "avisa": .9, "bate": .3, "descansa": .7, "folga": 1.6, "alcance": 17.0, "largura": .5, "altura": 9.0, "vem": 1.0, "jeito": "paulada", "som": "atica", "dor": "golpe_pedra"}, "arisco": false, "passeio": 1.5, "corrida": 4.7, "carne": 0, "pele": 0, "sorteia": ["carvao_pedra", "carvao_pedra", "cobre", "tocha", "cipo"], "caixa": Vector3(.75, 1.25, .75), "corpo": Vector2(.5, 1.15), "pulo": 0.0,
 		"olho": {"ve": 12.0, "abre": 210.0, "ouve": 5.0, "tolera": 6.0, "pavio": 1.3, "larga": 18.0, "persegue": 26.0, "cansa": 25.0, "procura": 5.0, "insiste": 4.0, "cacador": true, "som": "risada"},
 		"golpes": {
 			"faca": {"dano": 6.0, "de": 3.3, "avisa": .6, "bate": .2, "descansa": .5, "folga": 1.3, "alcance": 3.2, "largura": .9, "avanca": 2.3, "jeito": "facada", "som": "atica", "dor": "lamina"},
 			"porrete": {"dano": 9.0, "de": 2.1, "avisa": .85, "bate": .18, "descansa": .85, "folga": 1.5, "alcance": 2.2, "arco": 110.0, "avanca": .7, "jeito": "paulada", "som": "atica", "dor": "golpe_bicho"}}},
 	# a queda é da copa: `longe` muda a cada vez; ver Aranha
-	"aranha": {"raros": {"arco": .05, "garra_de_escalada": .05}, "arisco": false, "passeio": 1.6, "corrida": 4.4, "carne": 0, "pele": 0, "solta": {"teia": 2}, "caixa": Vector3(.95, .85, 1.0), "corpo": Vector2(.7, .8), "pulo": 0.0,
+	"aranha": {"pista": "De quem espera na copa das árvores, pendurado num fio", "raros": {"arco": .05, "garra_de_escalada": .05}, "arisco": false, "passeio": 1.6, "corrida": 4.4, "carne": 0, "pele": 0, "solta": {"teia": 2}, "caixa": Vector3(.95, .85, 1.0), "corpo": Vector2(.7, .8), "pulo": 0.0,
 		"olho": {"ve": 10.0, "abre": 240.0, "ouve": 5.0, "alto": .6, "tolera": 5.0, "pavio": 1.3, "larga": 13.0, "persegue": 15.0, "cansa": 16.0, "procura": 3.0, "insiste": 3.0, "som": "chia"},
 		"golpes": {
 			"queda": {"dano": 8.0, "de": 0.0, "avisa": 1.3, "trava": .4, "bate": .32, "descansa": 1.1, "folga": .8, "raio": 1.1, "longe": 0.0, "altura": 6.0, "vem": .2, "jeito": "queda", "som": "chia"},
 			"bote": {"dano": 7.0, "de": 2.5, "avisa": .65, "bate": .2, "descansa": .6, "folga": .5, "alcance": 2.6, "largura": .9, "avanca": 1.7, "jeito": "bote", "som": "chia"}}},
-	"sapo": {"raros": {"curativo": .10, "cristal": .03, "nadadeira": .08}, "arisco": false, "passeio": 1.6, "corrida": 3.4, "carne": 1, "pele": 0, "solta": {"gosma": 1}, "caixa": Vector3(1.25, 1.25, 1.3), "corpo": Vector2(.9, 1.2), "pulo": 0.0,
+	"sapo": {"pista": "De quem boia no pântano só com os olhos de fora", "raros": {"curativo": .10, "cristal": .03, "nadadeira": .08}, "arisco": false, "passeio": 1.6, "corrida": 3.4, "carne": 1, "pele": 0, "solta": {"gosma": 1}, "caixa": Vector3(1.25, 1.25, 1.3), "corpo": Vector2(.9, 1.2), "pulo": 0.0,
 		"olho": {"ve": 11.0, "abre": 280.0, "ouve": 6.0, "alto": 1.0, "tolera": 6.5, "pavio": 1.4, "larga": 15.0, "persegue": 14.0, "cansa": 18.0, "procura": 3.0, "insiste": 3.5, "som": "coaxa"},
 		"golpes": {
 			"lingua": {"dano": 6.0, "de": 7.5, "avisa": 1.0, "trava": .35, "bate": .26, "descansa": .85, "folga": 1.2, "alcance": 8.0, "largura": .5, "altura": 6.5, "vem": .8, "jeito": "lingua", "som": "incha", "dor": "estala"},
 			"barrigada": {"dano": 10.0, "de": 2.6, "avisa": .95, "trava": .3, "bate": .34, "descansa": 1.0, "folga": .7, "raio": 1.3, "longe": 1.35, "altura": 2.0, "vem": .8, "avanca": 1.2, "jeito": "barrigada", "som": "incha", "dor": "golpe_bicho"}}},
 	# fraco por carne no chão: ver Raposa
-	"raposa": {"raros": {"chapeu_de_pena": .04, "lingote_cobre": .06, "cristal": .02}, "arisco": true, "passeio": 1.5, "corrida": 5.6, "carne": 0, "pele": 2, "caixa": Vector3(.5, .75, 1.05), "pulo": .05},
+	"raposa": {"pista": "De quem rouba a carne que você largou no chão", "raros": {"chapeu_de_pena": .04, "lingote_cobre": .06, "cristal": .02}, "arisco": true, "passeio": 1.5, "corrida": 5.6, "carne": 0, "pele": 2, "caixa": Vector3(.5, .75, 1.05), "pulo": .05},
 	# a marrada joga longe: ver Cabra
-	"cabra": {"raros": {"garra_de_escalada": .04, "lingote_ferro": .05, "cristal": .02}, "arisco": false, "passeio": 1.2, "corrida": 4.0, "carne": 2, "pele": 1, "caixa": Vector3(.75, 1.25, 1.3), "pulo": .05, "firme": true,
+	"cabra": {"pista": "De quem raspa o casco na pedra da serra quando chega visita", "raros": {"garra_de_escalada": .04, "lingote_ferro": .05, "cristal": .02}, "arisco": false, "passeio": 1.2, "corrida": 4.0, "carne": 2, "pele": 1, "caixa": Vector3(.75, 1.25, 1.3), "pulo": .05, "firme": true,
 		"olho": {"ve": 9.0, "abre": 260.0, "ouve": 4.0, "tolera": 4.2, "pavio": 1.7, "larga": 12.0, "persegue": 13.0, "cansa": 12.0, "procura": 2.0, "insiste": 0.0, "som": "cabra"},
 		"golpe": {"dano": 8.0, "de": 4.4, "avisa": 1.1, "trava": .25, "bate": .40, "descansa": 1.1, "folga": 1.1, "alcance": 4.6, "largura": 1.1, "avanca": 3.8, "jeito": "marrada", "som": "cabra_raspa", "dor": "golpe_bicho"}},
 	# o baú que não é baú: ver Mimico. Solta o que um baú teria
-	"mimico": {"nome": "Mímico", "raros": {"ima_de_cobre": .10, "cristal": .10}, "arisco": false, "passeio": 1.2, "corrida": 3.1, "carne": 0, "pele": 0, "solta": {"lingote_cobre": 2, "tocha": 3}, "sorteia": ["bronze", "lingote_ferro", "remedio", "flecha_cobre"], "caixa": Vector3(.95, .8, .8), "corpo": Vector2(.8, .75), "pulo": 0.0, "firme": true,
+	"mimico": {"pista": "De um baú de caverna que range antes de alguém abrir", "nome": "Mímico", "raros": {"ima_de_cobre": .10, "cristal": .10}, "arisco": false, "passeio": 1.2, "corrida": 3.1, "carne": 0, "pele": 0, "solta": {"lingote_cobre": 2, "tocha": 3}, "sorteia": ["bronze", "lingote_ferro", "remedio", "flecha_cobre"], "caixa": Vector3(.95, .8, .8), "corpo": Vector2(.8, .75), "pulo": 0.0, "firme": true,
 		"olho": {"ve": 9.0, "abre": 300.0, "ouve": 5.0, "alto": .6, "tolera": 6.0, "pavio": .8, "larga": 11.0, "persegue": 11.0, "cansa": 14.0, "procura": 3.0, "insiste": 2.0, "som": "mimico_range"},
 		"golpe": {"dano": 10.0, "de": 2.4, "avisa": .85, "trava": .22, "bate": .30, "descansa": 1.0, "folga": .6, "alcance": 2.6, "largura": 1.1, "avanca": 1.7, "jeito": "dentada", "som": "mimico_abre", "dor": "mordida"}},
 	# vira = em quantos de quem ele se divide: ver Slime. sorteia = o que ele tinha engolido
-	"slime": {"raros": {"bota_de_mola": .04, "lingote_cobre": .08, "cristal": .02}, "vira": {"slimezinho": 2}, "arisco": false, "passeio": .95, "corrida": 2.3, "carne": 0, "pele": 0, "sorteia": ["graveto", "graveto", "pedra", "cipo", "carvao_pedra"], "caixa": Vector3(1.05, .85, 1.05), "corpo": Vector2(.8, .8), "pulo": 0.0,
+	"slime": {"pista": "De quem anda quicando pelo campo, com o almoço à mostra na barriga", "raros": {"bota_de_mola": .04, "lingote_cobre": .08, "cristal": .02}, "vira": {"slimezinho": 2}, "arisco": false, "passeio": .95, "corrida": 2.3, "carne": 0, "pele": 0, "sorteia": ["graveto", "graveto", "pedra", "cipo", "carvao_pedra"], "caixa": Vector3(1.05, .85, 1.05), "corpo": Vector2(.8, .8), "pulo": 0.0,
 		"olho": {"ve": 8.0, "abre": 200.0, "ouve": 4.0, "alto": .5, "tolera": 3.8, "pavio": 1.5, "larga": 11.0, "persegue": 12.0, "cansa": 14.0, "procura": 2.0, "insiste": 0.0, "som": "borbulha"},
 		"golpe": {"dano": 7.0, "de": 2.5, "avisa": .85, "trava": .22, "bate": .36, "descansa": .95, "folga": .8, "alcance": 2.7, "largura": 1.0, "altura": 1.6, "avanca": 1.9, "jeito": "esborracha", "som": "gosma_aperta", "dor": "ploft"}},
-	"slimezinho": {"de": "slime", "tamanho": .58, "vida": 5.0, "arisco": false, "passeio": 1.0, "corrida": 2.6, "carne": 0, "pele": 0, "sorteia": ["gosma", "gosma", "graveto"], "caixa": Vector3(.65, .55, .65), "corpo": Vector2(.5, .48), "pulo": 0.0,
+	"slimezinho": {"pista": "De cada metade que sobra quando o que quica no campo se parte", "de": "slime", "tamanho": .58, "vida": 5.0, "arisco": false, "passeio": 1.0, "corrida": 2.6, "carne": 0, "pele": 0, "sorteia": ["gosma", "gosma", "graveto"], "caixa": Vector3(.65, .55, .65), "corpo": Vector2(.5, .48), "pulo": 0.0,
 		"olho": {"ve": 8.0, "abre": 200.0, "ouve": 4.0, "alto": .3, "tolera": 3.0, "pavio": 1.5, "larga": 9.0, "persegue": 10.0, "cansa": 12.0, "procura": 2.0, "insiste": 0.0, "som": "borbulha"},
 		"golpe": {"dano": 4.0, "de": 2.0, "avisa": .75, "trava": .2, "bate": .3, "descansa": .8, "folga": 1.0, "alcance": 2.1, "largura": .8, "altura": 1.3, "avanca": 1.5, "jeito": "esborracha", "som": "gosma_aperta", "dor": "ploft"}},
 	# mini chefe: ver SlimeRei. pula = [menos, mais] m que o pulão alcança; so_dele = sai na primeira vitória, e `depois` é a chance nas outras
-	"slime_rei": {"chefe": "Slime rei", "nome": "Slime rei", "raros": {"espada_ferro": .08}, "tamanho": [1.75, 3.0], "perde": .2, "so_dele": "trampolim", "depois": .35, "arisco": false, "passeio": 1.1, "corrida": 3.0, "carne": 0, "pele": 0, "solta": {"gosma": 5, "lingote_cobre": 3}, "caixa": Vector3(3.0, 2.3, 3.0), "corpo": Vector2(1.9, 1.9), "pulo": 0.0, "firme": true, "pesado": true,
+	"slime_rei": {"pista": "De quem juntou as poças roxas num canto do campo, e usa coroa", "chefe": "Slime rei", "nome": "Slime rei", "raros": {"espada_ferro": .08}, "tamanho": [1.75, 3.0], "perde": .2, "so_dele": "trampolim", "depois": .35, "arisco": false, "passeio": 1.1, "corrida": 3.0, "carne": 0, "pele": 0, "solta": {"gosma": 5, "lingote_cobre": 3}, "caixa": Vector3(3.0, 2.3, 3.0), "corpo": Vector2(1.9, 1.9), "pulo": 0.0, "firme": true, "pesado": true,
 		"olho": {"ve": 13.0, "abre": 220.0, "ouve": 5.0, "alto": 1.4, "tolera": 7.5, "pavio": 2.0, "larga": 22.0, "persegue": 26.0, "cansa": 30.0, "procura": 4.0, "insiste": 0.0, "som": "slime_rei_ronca"},
 		"golpes": {
 			"pulao": {"esmaga": true, "dano": 24.0, "de": 9.5, "pula": [2.2, 9.0], "avisa": 1.2, "trava": .38, "bate": .72, "descansa": 1.9, "folga": .35, "raio": 1.9, "longe": 9.0, "altura": 3.0, "vem": .8, "jeito": "pulao", "som": "slime_rei_aperta", "dor": "golpe_bicho"},
@@ -140,7 +141,7 @@ const ESPECIES := {
 		"furia": {"abaixo": .45, "avisa": .8, "descansa": .85, "sequencia": ["pulao", "empurrao", "pulao"]},
 		"coleira": 24.0, "cura_s": 22.0},
 	# mini chefe que não morre: ver Cavaleiro. De frente, só com a guarda aberta
-	"cavaleiro": {"chefe": "Cavaleiro esquecido", "nome": "Cavaleiro esquecido", "raros": {"espada_ferro": .10}, "so_dele": "escudo_do_cavaleiro", "depois": .0, "arisco": false, "passeio": 1.3, "corrida": 2.7, "carne": 0, "pele": 0, "solta": {"lingote_ferro": 2, "curativo": 1}, "caixa": Vector3(.95, 1.95, .95), "corpo": Vector2(.6, 1.85), "pulo": 0.0, "firme": true, "pesado": true,
+	"cavaleiro": {"pista": "De um velho na fogueira, perto de uma ruína, que só quer uma boa luta", "chefe": "Cavaleiro esquecido", "nome": "Cavaleiro esquecido", "raros": {"espada_ferro": .10}, "so_dele": "escudo_do_cavaleiro", "depois": .0, "arisco": false, "passeio": 1.3, "corrida": 2.7, "carne": 0, "pele": 0, "solta": {"lingote_ferro": 2, "curativo": 1}, "caixa": Vector3(.95, 1.95, .95), "corpo": Vector2(.6, 1.85), "pulo": 0.0, "firme": true, "pesado": true,
 		"olho": {"ve": 11.0, "abre": 230.0, "ouve": 4.0, "alto": 1.6, "tolera": 4.0, "pavio": 2.6, "larga": 20.0, "persegue": 20.0, "cansa": 30.0, "procura": 3.0, "insiste": 0.0, "som": "cavaleiro_chama"},
 		"golpes": {
 			"corte": {"dano": 15.0, "de": 2.7, "avisa": .90, "trava": .24, "bate": .28, "descansa": 1.5, "folga": .55, "alcance": 3.1, "arco": 130.0, "altura": 1.9, "vem": 1.1, "avanca": .8, "jeito": "corte", "som": "cavaleiro_ergue", "dor": "lamina"},
@@ -149,11 +150,11 @@ const ESPECIES := {
 		"furia": {"abaixo": .4, "avisa": .85, "sequencia": ["trombada", "corte", "corte"]},
 		"coleira": 20.0, "cura_s": 20.0},
 	# voa: ver Morcego
-	"morcego": {"raros": {"cristal": .04, "capa_de_morcego": .04}, "arisco": false, "passeio": 2.2, "corrida": 5.2, "carne": 0, "pele": 0, "solta": {"adubo": 1}, "caixa": Vector3(.95, .8, .95), "corpo": Vector2(.6, .55), "pulo": 0.0,
+	"morcego": {"pista": "De quem dorme de cabeça pra baixo no teto da caverna", "raros": {"cristal": .04, "capa_de_morcego": .04}, "arisco": false, "passeio": 2.2, "corrida": 5.2, "carne": 0, "pele": 0, "solta": {"adubo": 1}, "caixa": Vector3(.95, .8, .95), "corpo": Vector2(.6, .55), "pulo": 0.0,
 		"olho": {"ve": 13.0, "abre": 360.0, "ouve": 3.0, "alto": .3, "tolera": 7.0, "pavio": 1.2, "larga": 17.0, "persegue": 26.0, "cansa": 18.0, "procura": 4.0, "insiste": 2.4, "som": "guincha"},
 		"golpe": {"dano": 5.0, "de": 3.5, "avisa": .85, "trava": .3, "bate": .32, "descansa": 1.15, "folga": 1.1, "alcance": 3.9, "largura": .8, "altura": 2.6, "vem": .25, "avanca": 3.4, "jeito": "mergulho", "som": "guincha", "dor": "mordida"}},
 	# casca = quanto cada ferramenta machuca, pelo id ou pelo `tool` dela; resto = tudo o mais: ver Golem
-	"golem": {"raros": {"cristal": .12}, "casca": {"pick": 4.0, "malho_da_mina": 1.0, "resto": .16}, "arisco": false, "passeio": 1.5, "corrida": 1.9, "carne": 0, "pele": 0, "solta": {"pedra": 4, "coracao_golem": 1}, "caixa": Vector3(1.4, 1.6, 1.2), "corpo": Vector2(.96, 1.5), "pulo": 0.0, "firme": true, "pesado": true,
+	"golem": {"pista": "Do peito de quem se finge de pedra, no fundo da caverna", "raros": {"cristal": .12}, "casca": {"pick": 4.0, "malho_da_mina": 1.0, "resto": .16}, "arisco": false, "passeio": 1.5, "corrida": 1.9, "carne": 0, "pele": 0, "solta": {"pedra": 4, "coracao_golem": 1}, "caixa": Vector3(1.4, 1.6, 1.2), "corpo": Vector2(.96, 1.5), "pulo": 0.0, "firme": true, "pesado": true,
 		"olho": {"ve": 14.0, "abre": 300.0, "ouve": 7.0, "alto": 1.3, "tolera": 8.0, "pavio": .8, "larga": 17.0, "persegue": 20.0, "cansa": 25.0, "procura": 4.0, "insiste": 1.5, "som": "raspa"},
 		"golpes": {
 			"soco": {"dano": 22.0, "de": 2.5, "avisa": 1.25, "trava": .35, "bate": .22, "descansa": 2.2, "folga": .5, "raio": 1.35, "longe": 1.65, "altura": 2.2, "vem": 1.2, "jeito": "soco", "som": "raspa", "dor": "golpe_bicho"},

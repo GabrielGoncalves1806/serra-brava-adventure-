@@ -91,6 +91,7 @@ func _do_aberto(n: Dictionary, feito: bool) -> void:
 		var falta := Jornada.materiais(n, Tamanhos.lado(24), Tamanhos.letra(15))
 		if falta != null:
 			_coluna.add_child(falta)
+			_de_onde_vem(Progressao.leva(Jogo.progressao.receita_de_agora(n)))
 			var faz := FichaDoItem.tira(StringName(Jogo.progressao.receita_de_agora(n)["saida"]), Jogo.jogador, 14)
 			if faz != null:
 				_coluna.add_child(faz)
@@ -109,6 +110,17 @@ func _do_aberto(n: Dictionary, feito: bool) -> void:
 		for d: Dictionary in depois:
 			linha.add_child(_quadrinho(d, d["ramo"] != n["ramo"], Tamanhos.lado(32 if depois.size() < 4 else 22)))
 		_no_pe("Depois vem", linha)
+
+# Do que falta e só se ganha lutando, de quem vem. O nome da coisa não: quem nunca a viu descobre depois.
+func _de_onde_vem(leva: Dictionary) -> void:
+	for id: String in leva:
+		if Jogo.inventario.contar(StringName(id)) >= int(leva[id]) or not Origem.so_de_briga(StringName(id)):
+			continue
+		var linha := HBoxContainer.new()
+		linha.add_theme_constant_override("separation", 8)
+		linha.add_child(_figura(id, Tamanhos.lado(20)))
+		linha.add_child(Jornada.texto(Origem.frase(StringName(id)), Tamanhos.letra(14), Estilo.OURO))
+		_coluna.add_child(linha)
 
 func _no_pe(titulo: String, oque: Control) -> void:
 	var lado := VBoxContainer.new()

@@ -9,6 +9,7 @@ signal pedido(receita: Dictionary)
 var receita: Dictionary
 var botao := Button.new()
 var motivo := Label.new()
+var origem := Label.new()  # de quem vem o que falta, do que só se ganha lutando
 var _materiais: Dictionary = {}  # id -> Label
 var _numeros := MarginContainer.new()  # os do que ela faz, com seta pro que ele usa hoje
 var _perto_de := &"?"
@@ -54,6 +55,10 @@ func _init(r: Dictionary) -> void:
 	motivo.modulate = Color("#ffb4a2")
 	motivo.add_theme_font_size_override("font_size", 20 if Toque.usando else 16)
 	meio.add_child(motivo)
+	origem.modulate = Estilo.OURO
+	origem.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	origem.add_theme_font_size_override("font_size", 18 if Toque.usando else 15)
+	meio.add_child(origem)
 	linha.add_child(meio)
 	botao.text = "Fabricar"
 	botao.focus_mode = Control.FOCUS_NONE
@@ -101,11 +106,17 @@ func _por_numeros() -> void:
 
 func atualizar(inv: Inventario, estacoes: Array) -> void:
 	_por_numeros()
+	var vem: Array[String] = []
 	for id: String in _materiais:
 		var tem := inv.contar(StringName(id))
 		var precisa := int(receita["custo"][id])
 		_materiais[id].text = "%d/%d %s" % [tem, precisa, Dados.nome(StringName(id))]
 		_materiais[id].modulate = Color.WHITE if tem >= precisa else Color("#ff8a75")
+		if tem < precisa and Origem.so_de_briga(StringName(id)):
+			var frase := Origem.frase(StringName(id))
+			vem.append("%s: %s" % [Dados.nome(StringName(id)), "d" + frase.substr(1) if frase.begins_with("De ") or frase.begins_with("Do ") else frase])
+	origem.text = "\n".join(vem)
+	origem.visible = not vem.is_empty()
 	motivo.text = Craft.motivo(receita, inv, estacoes)
 	motivo.visible = motivo.text != ""
 	botao.disabled = motivo.visible
