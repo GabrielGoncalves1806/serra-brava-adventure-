@@ -88,6 +88,7 @@ func test_cada_lugar_na_altura_da_parte_do_corpo() -> bool:
 				var r := _caixa(s[lado[k]])
 				certo.append(r.position.x >= b.end.x if lado[0] == Inventario.CABECA else r.end.x <= b.position.x)
 				certo.append(k == 0 or r.position.y >= _caixa(s[lado[k - 1]]).end.y)
+				certo.append(lado[k] == Inventario.BOTA or r.position.y >= b.position.y and r.end.y <= b.end.y + 1.0)  # do lado dele, e não da fila do alto
 		for fila: Array in [[Inventario.PESCOCO, Inventario.CASACO, Inventario.COSTAS], Inventario.CINTO]:
 			for k in 3:
 				var r := _caixa(s[fila[k]])
@@ -139,3 +140,78 @@ func test_o_lugar_vazio_se_explica() -> bool:
 		_fechar()
 	raiz.size = era
 	return _certo(certo)
+
+# Com o comando de verdade de cada jeito: os dez vão pro lugar deles, voltam, e trocam com o que estava. A soma nunca muda.
+func test_veste_tira_e_troca_nos_quatro_jeitos() -> bool:
+	var raiz: Window = Engine.get_main_loop().root
+	var era := raiz.size
+	var certo := []
+	for jeito: String in ["mouse", "controle", "split", "touch"]:
+		await _abrir(jeito in ["split", "touch"], Vector2i(1600, 720) if jeito in ["split", "touch"] else Vector2i(1280, 720))
+		Opcoes.mudar("modo_toque", int(jeito == "touch"))
+		Jogo.concluidos = Dados.objetivos_arr.map(func(n: Dictionary) -> String: return n["id"])
+		var inv := j.inventario
+		var ids := Dados.itens.keys().filter(func(id: String) -> bool: return Dados.item(StringName(id)).has("acessorio")).map(func(id: String) -> StringName: return StringName(id))
+		for id: StringName in ids:
+			for i in inv.slots.size():
+				inv.slots[i] = null
+			inv.slots[15] = {"id": id, "n": 1}
+			inv.slots[16] = {"id": &"pedra", "n": 9}
+			Eventos.inventario_mudou.emit()
+			await _quadros(2)
+			await _manda(jeito, p.mochila.slots[15])
+			var onde: int = Inventario.lugar_de(id)
+			certo.append(inv.no(onde) == id and inv.slots[15] == null and inv.preso == null)
+			await _manda(jeito, p.mochila.slots[onde])
+			certo.append(inv.contar(id) == 1 and inv.slots[onde] == null and inv.contar(&"pedra") == 9 and inv.preso == null)
+			if certo.has(false):
+				print(jeito, " ", id, ": ", inv.slots, inv.preso)
+				_fechar()
+				raiz.size = era
+				return false
+		for i in inv.slots.size():
+			inv.slots[i] = null
+		inv.slots[Inventario.LUVA] = {"id": &"luva_de_arqueiro", "n": 1}
+		inv.slots[15] = {"id": &"garra_de_escalada", "n": 1}
+		Eventos.inventario_mudou.emit()
+		await _quadros(2)
+		await _manda(jeito, p.mochila.slots[15])
+		certo.append(inv.no(Inventario.LUVA) == &"garra_de_escalada" and inv.no(15) == &"luva_de_arqueiro")
+		p.mochila.fechar()
+		await _quadros(2)
+		certo.append(inv.preso == null and inv.contar(&"luva_de_arqueiro") == 1 and j.boneco.enfeites.a_vista() == ([&"garra_de_escalada"] as Array[StringName]))
+		_fechar()
+		Controle.usando = false
+		Opcoes.mudar("modo_toque", 0)
+	raiz.size = era
+	return _certo(certo)
+
+# Mandar pro outro lado: Shift + clique, A duas vezes, ou dois toques.
+func _manda(jeito: String, s: Slot) -> void:
+	var raiz: Window = Engine.get_main_loop().root
+	var onde: Vector2 = raiz.get_final_transform() * _caixa(s).get_center()
+	if jeito == "controle":
+		Controle.por_cursor(s.get_viewport(), _caixa(s).get_center())
+		await _quadros(2)
+	elif jeito == "mouse":
+		var m := InputEventMouseMotion.new()
+		m.position = onde
+		Input.parse_input_event(m)
+	for k in 2 if jeito == "mouse" else 4:
+		var e: InputEvent
+		match jeito:
+			"mouse":
+				e = InputEventMouseButton.new()
+				e.button_index = MOUSE_BUTTON_LEFT
+				e.shift_pressed = true
+				e.position = onde
+			"controle":
+				e = InputEventJoypadButton.new()
+				e.button_index = JOY_BUTTON_A
+			_:
+				e = InputEventScreenTouch.new()
+				e.position = onde
+		e.pressed = k % 2 == 0
+		Input.parse_input_event(e)
+		await _quadros(2)
+	await _quadros(26)  # o próximo não conta como o segundo de dois
