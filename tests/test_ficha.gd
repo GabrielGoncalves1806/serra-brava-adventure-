@@ -256,6 +256,17 @@ func test_no_dedo_aparece_com_o_item_marcado_e_cabe() -> bool:
 	_fechar()
 	return certo
 
+# Ele gosta de descobrir: a frase dá a pista, e nunca o nome do que talvez ainda não achou.
+func test_a_frase_nao_entrega_segredo() -> bool:
+	var certo := true
+	for id: String in Dados.itens:
+		var frase := Ficha.curta(StringName(id)).to_lower()
+		for segredo: String in ["dragão", "rainha", "rei da mina", "sineta", "trompa", "isca", "ogro", "golem", "mímico", "goblin", "portal", "outono", "cânion", "ravina"]:
+			if frase.contains(segredo) and not Dados.nome(StringName(id)).to_lower().contains(segredo):
+				print(id, ": entrega ", segredo, ": ", frase)
+				certo = false
+	return certo
+
 func test_no_mouse_segue_o_slot_apontado_e_some_com_item_preso() -> bool:
 	await _abrir()
 	var certo := []

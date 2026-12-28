@@ -99,3 +99,11 @@ Pode mexer: `data/itens.json`, `data/etiquetas.json`, `data/objetivos.json`, `sc
 Pronto quando: os testes passam, com a soma igual antes e depois; e paridade, caminhos e arrumacao seguem verdes.
 Na mão: jogue pedra e madeira num baú, encha a mochila e aperte Guardar nos baús. Abra o baú e aperte Organizar.
 Não fazer: filtro, receita ou oficina usando etiqueta; mostrar etiqueta na tela; organizar a mochila.
+
+## Q13 A frase curta não entrega segredo
+A frase de cada item diz pra que serve, sem dar o nome de chefe, bicho ou coisa que a pessoa talvez ainda não tenha achado. Item que já leva o nome dele pode.
+Teste: `tests/test_ficha.gd`
+Pode mexer: `data/itens.json`
+Pronto quando: os testes passam.
+Na mão: no celular, toque num cristal: a ficha dá a pista, e não a resposta.
+Não fazer: mudar receita, quest ou o de onde vem.
