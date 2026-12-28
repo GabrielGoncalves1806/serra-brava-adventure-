@@ -416,12 +416,12 @@ Prova: a farm de `tests/campo_da_farm.gd` cinco minutos: o que saiu é igual.
 Dois robôs meia hora misturando tudo, com quedas e congelamentos ao acaso, e a conta dos itens no fim. Quem hospeda sem jogador nenhum, pra saber o que falta. Mede no aparelho do dono, com o ok dele, hospedando e visitando.
 
 ## As perguntas do dono
-A coordenadora pergunta, uma por vez. A próxima é a 4, antes da entrega 2.
+A coordenadora pergunta, uma por vez. Faltam a 1 e a 2, antes da entrega 3.
 
 1. **Missão.** "Quando o teu amigo cumpre uma missão na tua ilha, ela conta pros dois?" Sugestão: conta pros dois. O que um aprende a fabricar, o outro também aprende. Antes da entrega 3.
 2. **Prêmio.** "A missão que dá prêmio: o prêmio inteiro vai pra cada um que está na ilha, ou é um só pra dividir?" Sugestão: inteiro pra cada um. Antes da entrega 3.
 3. **Golpe.** Respondida em 28/12: é opção de quem hospeda, e começa desligada (D303, D305). Ver R15b.
-4. **Mochila.** "Quando o teu amigo sai, as coisas dele ficam guardadas na tua ilha até ele voltar, ou vão com ele pra ilha dele?" Sugestão: ficam na tua ilha. Se fossem com ele, uma ilha encheria a outra. Quer dizer que na primeira vez ele chega de mão vazia. Antes da entrega 2.
+4. **Mochila.** Respondida em 28/12: as coisas do amigo ficam na ilha de quem hospeda (D308). O personagem é de cada ilha, e nada passa de uma pra outra: ninguém fica forte num mundo só seu pra depois amassar o outro. Ver R17.
 5. **Tesouro.** Respondida em 28/12: o baú do chefe é um pra cada, com a sorte de cada um (D307). Ver R22a.
 6. **Porta.** Respondida em 28/12: quem está na mesma Wi-Fi, com a mesma versão, entra direto (D299).
 
@@ -442,6 +442,7 @@ Uso que o dono quer (28/12/2026): cada um com a sua base num canto da ilha, farm
 - **Dungeon.** Chave, porta aberta e vitória são da ilha: quem chega depois encontra tudo feito. O baú do chefe já é um pra cada (D307), mas só de quem estava lá.
 - **Noite.** Só passa quando todos deitam: um rival segura a noite do outro.
 - **Quem não está.** Com quem hospeda sozinho na ilha, a base do outro fica sem defesa. E o outro não joga quando a ilha está fechada.
+- **Ficar forte sozinho.** Quem hospeda pode abrir a própria ilha sem ninguém e se armar enquanto o outro não está. Um jeito seria uma opção de "só abre com os dois".
 - **Quem hospeda.** O jogo confia nele e em cada aparelho sobre o próprio corpo: serve entre amigos, e não contra quem quer trapacear.
 
 # Etapa 3: internet (fora do M42)
