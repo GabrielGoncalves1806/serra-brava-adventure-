@@ -39,6 +39,7 @@ var itens := ItensNaRede.new()  # e o que está no chão
 var coisas := CoisasNaRede.new()  # e o que está fincado
 var conta := ContaNaRede.new()  # e o que se ouve, se lê e se vê voar por causa disso
 var noite := NoiteNaRede.new()  # e a noite, que passa quando todos deitam
+var jornada := JornadaNaRede.new()  # e as missões e as receitas, que são da ilha
 var recado := ""             # por que a última visita acabou, pro menu dizer
 var gente := {}              # id -> {nome, numero}. 1 é quem hospeda. Só quem já entrou
 var chama_ms := 6000         # quanto se espera alguém atender
@@ -81,6 +82,8 @@ func _ready() -> void:
 	add_child(conta)
 	noite.name = "Noite"
 	add_child(noite)
+	jornada.name = "Jornada"
+	add_child(jornada)
 	var m := _rede()
 	m.server_relay = false  # ninguém fala por cima de quem hospeda
 	m.auth_timeout = 0.0    # quem conta o tempo na porta é isto aqui
@@ -189,6 +192,7 @@ func sair() -> void:
 	mudancas.esquecer()
 	itens.esquecer()
 	coisas.esquecer()
+	jornada.esquecer()
 	for id: int in corpos.amigos.keys():
 		corpos.tirar(id)
 	_acertar_pausa()
@@ -229,6 +233,7 @@ func montei(p: Principal) -> void:
 		itens.montou()
 		coisas.montou()
 		_montei.rpc_id(1, Amigo.retratar(Jogo.jogador))
+		jornada.montou()
 		conferencia.comecar()
 
 @rpc("any_peer", "call_remote", "reliable", 0)
@@ -325,6 +330,7 @@ func _foi(id: int) -> void:
 	mudancas.saiu(id)
 	itens.saiu(id)
 	coisas.saiu(id)
+	jornada.saiu(id)
 	corpos.tirar(id)
 	for lista: Dictionary in [gente, _ouvi, _calados, _saindo]:
 		lista.erase(id)
@@ -388,6 +394,7 @@ func _process(_dt: float) -> void:
 		conferencia.passar()
 		mudancas.passar(agora)
 		coisas.passar(agora)
+		jornada.passar(agora)
 		itens.passar(agora)
 		mochilas.passar(agora)
 	for id: int in _na_porta.keys():

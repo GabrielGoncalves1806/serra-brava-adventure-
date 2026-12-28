@@ -292,8 +292,7 @@ func interagir(quem: Node = null) -> void:
 	if tipo == "canteiro":
 		if crescimento() >= 1.0:
 			colher()
-			if quem == null or quem == Jogo.jogador:
-				Eventos.fez.emit("colheu", 1)
+			Eventos.fez.emit("colheu", 1)
 		return
 	if tipo == "esteira":
 		_pegar_de_cima(quem as Jogador if quem != null else Jogo.jogador)

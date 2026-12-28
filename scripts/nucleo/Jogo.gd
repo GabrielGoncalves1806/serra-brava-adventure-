@@ -13,6 +13,7 @@ var fauna: Fauna
 var bichinhos: Bichinhos
 var flechas: Flechas
 var progressao: Progressao
+var descobertas: Descobertas
 var mapa: Mapa
 var pomar: Pomar
 var covil: Covil

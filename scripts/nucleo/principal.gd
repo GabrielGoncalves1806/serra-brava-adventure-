@@ -161,7 +161,8 @@ func _ready() -> void:
 	Jogo.progressao = Progressao.new()  # por último entre quem salva: deduz pelo que os outros carregaram
 	add_child(Jogo.progressao)
 	add_child(Pegadas.new())
-	add_child(Descobertas.new())  # depois da jornada: na partida antiga, é ela que diz o que já aparecia
+	Jogo.descobertas = Descobertas.new()
+	add_child(Jogo.descobertas)  # depois da jornada: na partida antiga, é ela que diz o que já aparecia
 	await _parte("partida", 0.5, 0.6)
 	fachos = Fachos.new()
 	add_child(fachos)
@@ -420,6 +421,7 @@ func _exit_tree() -> void:
 	Jogo.portais = null
 	Jogo.fabrica = null
 	Jogo.progressao = null
+	Jogo.descobertas = null
 	Jogo.mapa = null
 	Jogo.pomar = null
 	Jogo.pausar(false)

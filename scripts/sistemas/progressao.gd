@@ -4,6 +4,7 @@ class_name Progressao
 # Condição: "fabricou:machado1"; "a|b" = tanto faz qual; "matou:goblin*3" = três vezes.
 
 const COM_O_QUE := {"parede": "bloco_tabua", "telha": "telha", "escada": "escada_tabua", "janela": "janela"}  # "ergueu:parede" vale com qualquer material; a receita que se mostra é esta
+const DICA := "dica:"  # a dica que já apareceu: é de cada um, e não da ilha
 
 var _feitos: Dictionary = {}   # condição -> true
 var _conta: Dictionary = {}    # a que pede mais de uma vez, sem o "*3" -> quantas já foram
@@ -42,9 +43,14 @@ static func _alternativas(condicao: String) -> Array:
 
 func marcar(condicao: String, quantos := 1) -> void:
 	var nova := not _feitos.has(condicao)
-	_feitos[condicao] = true
-	if not Jogo.mando:  # a jornada é da ilha, e quem conta é quem hospeda: aqui só não se repete a dica
+	if not Jogo.mando:  # a jornada é da ilha, e quem conta é quem hospeda. A dica é de cada um
+		var dele := JornadaNaRede.so_ele_sabe(condicao)
+		if nova and (dele or condicao.begins_with(DICA)):
+			_feitos[condicao] = true
+			if dele:
+				Junto.jornada.contar(condicao)
 		return
+	_feitos[condicao] = true
 	var mudou := nova
 	var novos := []
 	for n: Dictionary in _onde.get(condicao, []):
@@ -201,6 +207,46 @@ func carregar(d: Dictionary) -> void:
 	if antiga:
 		Jogo.concluidos = Caminhos.com_o_tronco(Jogo.concluidos)
 	Eventos.jornada_mudou.emit()
+
+# Alguma missão pede isto?
+static func pedem(condicao: String) -> bool:
+	return _onde.has(condicao)
+
+# ---- com um amigo na ilha
+
+# O que é de todos.
+func da_ilha() -> Dictionary:
+	return {"feitos": _feitos.keys().filter(func(c: String) -> bool: return not c.begins_with(DICA)), "concluidos": Jogo.concluidos, "conta": _conta, "rodada": _rodada, "vezes": _vezes}
+
+# E o que é de quem joga aqui: a missão que segue e as dicas que já leu.
+func da_pessoa() -> Dictionary:
+	return {"seguindo": _seguindo, "ramo": _ramo, "dicas": _feitos.keys().filter(func(c: String) -> bool: return c.begins_with(DICA))}
+
+# Vem de fora, e vai pro arquivo de quem hospeda. {} = nada que preste.
+static func da_pessoa_conferida(d: Variant) -> Dictionary:
+	if not (d is Dictionary and d.get("seguindo") is String and d.get("ramo") is String and d.get("dicas") is Array):
+		return {}
+	var dicas: Array = d["dicas"].filter(func(c: Variant) -> bool: return c is String and c.begins_with(DICA) and c.length() <= 32).slice(0, 64)
+	return {"seguindo": d["seguindo"] if not Caminhos.no(d["seguindo"]).is_empty() else "", "ramo": d["ramo"] if Caminhos.RAMOS.has(d["ramo"]) else Caminhos.TRONCO, "dicas": dicas}
+
+# A jornada desta ilha, no formato do save, com o que é de quem chega no lugar do que é de quem hospeda.
+static func pra_quem_chega(salva: Dictionary, dele: Dictionary) -> Dictionary:
+	var feitos: Array = salva["feitos"].filter(func(c: String) -> bool: return not c.begins_with(DICA)) + dele.get("dicas", [])
+	return salva.merged({"feitos": feitos, "seguindo": dele.get("seguindo", ""), "ramo": dele.get("ramo", Caminhos.TRONCO)}, true)
+
+# Visitando: a jornada andou na ilha de quem hospeda.
+func por_de_fora(novo: Dictionary, acabaram: Array) -> void:
+	for c: String in novo["feitos"]:
+		_feitos[c] = true
+	_conta.merge(novo["conta"], true)
+	_rodada.merge(novo["rodada"], true)
+	_vezes.merge(novo["vezes"], true)
+	Jogo.concluidos = Jogo.concluidos + novo["concluidos"].filter(func(id: String) -> bool: return not Jogo.concluidos.has(id) and not Caminhos.no(id).is_empty())
+	if acabaram.has(_seguindo):
+		_seguindo = ""
+	Eventos.jornada_mudou.emit()
+	for id: String in acabaram:
+		Eventos.objetivo_concluido.emit(id)
 
 static func _inteiros(d: Dictionary) -> Dictionary:
 	var r := {}

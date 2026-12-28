@@ -1,6 +1,6 @@
 extends Node
 class_name Pegadas
-# Conta pra jornada onde a pessoa desta máquina já pisou, e o que ela veste. Olha de segundo em segundo.
+# Conta pra jornada onde a pessoa desta máquina já pisou, e o que ela veste. Olha de segundo em segundo. Visitando, também: quem hospeda fica sabendo por JornadaNaRede.
 
 const A_CADA_S := 1.0
 const DENTRO := 3.0   # metros de rocha em cima: já entrou na caverna

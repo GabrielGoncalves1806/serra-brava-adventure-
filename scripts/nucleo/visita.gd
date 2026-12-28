@@ -13,6 +13,8 @@ static func retrato(numero := "") -> Dictionary:
 	for de_alguem: String in ["status", "sono", "visitantes"]:  # o número dos outros não sai daqui: com ele se pega a mochila
 		sistemas.erase(de_alguem)
 	sistemas.merge(_quem_chega(numero), true)
+	if sistemas.has("progressao"):
+		sistemas["progressao"] = Progressao.pra_quem_chega(sistemas["progressao"], Jogo.visitantes.de(numero)["jornada"])
 	if Jogo.objetos != null and sistemas.has("objetos"):
 		sistemas["objetos"]["feridos"] = Jogo.objetos.feridos()
 	if Jogo.drops != null and sistemas.has("drops"):
@@ -60,6 +62,6 @@ static func so_mostrar(p: Principal) -> void:
 		no.set_physics_process(false)
 		no.set_process(false)
 	for no in p.get_children():
-		if no is Agua or no is Lago or no is Pegadas:
+		if no is Agua or no is Lago:
 			no.set_physics_process(false)
 			no.set_process(false)

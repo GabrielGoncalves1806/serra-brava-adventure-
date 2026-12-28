@@ -5,7 +5,7 @@ class_name Visitantes
 
 const MUITO := 100000.0  # s ou pontos: daí pra cima não é conta do jogo
 
-var gente := {}  # número -> {nome, mochila: Inventario, pos: Vector3 ou null, olhar, selecionado, estamina, lampiao, status, sono}
+var gente := {}  # número -> {nome, mochila: Inventario, pos: Vector3 ou null, olhar, selecionado, estamina, lampiao, status, sono, jornada}
 
 func _ready() -> void:
 	add_to_group("persistente")
@@ -14,7 +14,7 @@ func _ready() -> void:
 # O que é desta pessoa aqui. Na primeira vez, a mochila emprestada.
 func de(numero: String) -> Dictionary:
 	if not gente.has(numero):
-		gente[numero] = {"nome": "", "mochila": Visita.emprestada(), "pos": null, "olhar": Vector2.ZERO, "selecionado": 0, "estamina": Jogador.FOLEGO, "lampiao": true, "status": {}, "sono": {}}
+		gente[numero] = {"nome": "", "mochila": Visita.emprestada(), "pos": null, "olhar": Vector2.ZERO, "selecionado": 0, "estamina": Jogador.FOLEGO, "lampiao": true, "status": {}, "sono": {}, "jornada": {}}
 	return gente[numero]
 
 # Onde ele está e pra onde olha, como se vê daqui.
@@ -29,7 +29,7 @@ func olhar_pra(id: int) -> void:
 	dele["selecionado"] = a.selecionado
 	dele["lampiao"] = a.lampiao.aceso
 
-# O que só o aparelho dele sabe: fome, frio, males, fôlego, cama. Vem de fora, e vai pro arquivo de quem hospeda: só passa número no tamanho certo e nome conhecido.
+# O que só o aparelho dele sabe: fome, frio, males, fôlego, cama, a missão que segue e as dicas que já leu. Vem de fora, e vai pro arquivo de quem hospeda: só passa número no tamanho certo e nome conhecido.
 func anotar(numero: String, d: Dictionary) -> void:
 	var dele := de(numero)
 	dele["estamina"] = _numero(d.get("estamina"), Jogador.FOLEGO)
@@ -52,6 +52,7 @@ func anotar(numero: String, d: Dictionary) -> void:
 			males["veio"] = String(veio["males"]["veio"]).left(16)
 		status["males"] = males
 	dele["status"] = status
+	dele["jornada"] = Progressao.da_pessoa_conferida(d.get("jornada"))
 	var cama: Variant = d["sono"].get("cama") if d.get("sono") is Dictionary else null
 	dele["sono"] = {}
 	if cama is Array and cama.size() == 3 and cama.all(func(x: Variant) -> bool: return (x is int or x is float) and is_finite(x) and absf(x) < 4096.0):
@@ -77,7 +78,7 @@ func salvar() -> Dictionary:
 		for id: int in Junto.corpos.amigos:
 			olhar_pra(id)
 	var lista := gente.keys().filter(func(n: String) -> bool: return gente[n]["pos"] != null).map(func(n: String) -> Dictionary:
-		return {"numero": n, "nome": gente[n]["nome"]}.merged(sistemas_de(n)))
+		return {"numero": n, "nome": gente[n]["nome"], "jornada": gente[n]["jornada"]}.merged(sistemas_de(n)))
 	return {"lista": lista} if not lista.is_empty() else {}
 
 func carregar(d: Dictionary) -> void:
@@ -91,4 +92,4 @@ func carregar(d: Dictionary) -> void:
 		m.carregar_corpo(j.get("lugares", j.get("corpo")))
 		m.carregar_bolso(j.get("bolso", []))
 		dele.merge({"nome": v.get("nome", ""), "mochila": m, "pos": Vector3(j["pos"][0], j["pos"][1], j["pos"][2]), "olhar": Vector2(j["olhar"][0], j["olhar"][1]), "selecionado": int(j["selecionado"]),
-			"estamina": j["estamina"], "lampiao": j.get("lampiao", true), "status": v.get("status", {}), "sono": v.get("sono", {})}, true)
+			"estamina": j["estamina"], "lampiao": j.get("lampiao", true), "status": v.get("status", {}), "sono": v.get("sono", {}), "jornada": Progressao.da_pessoa_conferida(v.get("jornada"))}, true)

@@ -16,7 +16,10 @@ func _enter_tree() -> void:
 	Jogo.receitas = {}
 	Eventos.inventario_mudou.connect(_olhar)
 	Eventos.estacao_aberta.connect(func(estacao: StringName) -> void:  # a mesa de outra pessoa também ensina
-		_ver([MESAS.get(String(estacao), "")]))
+		if Jogo.mando:
+			usou(String(estacao))
+		else:
+			Junto.jornada.usei_a_mesa(String(estacao)))
 
 static func todas() -> Dictionary:
 	var ids := {}
@@ -38,10 +41,27 @@ func visto(id: StringName) -> bool:
 
 func _olhar() -> void:
 	if Jogo.inventario != null and Jogo.mando:
-		_ver(_na_mochila())
+		olhar(Jogo.inventario)
 
-func _na_mochila() -> Array:
-	return (Jogo.inventario.slots + [Jogo.inventario.preso]).filter(func(s: Variant) -> bool: return s != null) \
+# O que há nesta mochila, minha ou de quem visita, ensina a ilha toda. menos: o que foi emprestado, que ninguém achou nem fez.
+func olhar(mochila: Inventario, menos := []) -> void:
+	_ver(_na_mochila(mochila).filter(func(id: String) -> bool: return not menos.has(StringName(id)) or mochila.contar(StringName(id)) > 1))
+
+func usou(estacao: String) -> void:
+	_ver([MESAS.get(estacao, "")])
+
+# Visitando: a ilha aprendeu estas.
+func por_de_fora(ids: Array) -> void:
+	var novas := ids.filter(func(id: String) -> bool: return not Jogo.receitas.has(id) and todas().has(id))
+	if novas.is_empty():
+		return
+	for id: String in novas:
+		Jogo.receitas[id] = true
+	Eventos.receitas_novas.emit(novas)
+	Eventos.aviso.emit(frase(novas))
+
+func _na_mochila(mochila: Inventario) -> Array:
+	return (mochila.slots + [mochila.preso]).filter(func(s: Variant) -> bool: return s != null) \
 		.map(func(s: Dictionary) -> String: return String(s["id"]))
 
 func _ver(ids: Array, avisa := true) -> void:
@@ -109,7 +129,7 @@ func carregar(d: Dictionary) -> void:
 		_ver(d["vistos"], false)
 	else:
 		_lembrar()
-	_ver(_na_mochila(), false)
+	_ver(_na_mochila(Jogo.inventario), false)
 
 # Partida de quando objetivo travava receita: tudo o que a pessoa já via continua à vista, e o que ela já teve conta como visto.
 func _lembrar() -> void:

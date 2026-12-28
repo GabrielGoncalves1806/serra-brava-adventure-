@@ -40,7 +40,7 @@ func saiu(id: int) -> void:
 func passar(agora: int) -> void:
 	if Junto.visitando() and agora >= _conto_em and Junto.corpos.palco != null:
 		_conto_em = agora + CONTA_MS
-		_estou.rpc_id(1, {"status": Jogo.jogador.status.salvar(), "estamina": Jogo.jogador.estamina, "sono": Jogo.sono.salvar()})
+		_estou.rpc_id(1, {"status": Jogo.jogador.status.salvar(), "estamina": Jogo.jogador.estamina, "sono": Jogo.sono.salvar(), "jornada": Jogo.progressao.da_pessoa()})
 	if Jogo.visitantes == null or Junto.estado != Junto.Estado.HOSPEDA or _deve.is_empty() and agora < _olha_em:
 		return
 	var todos := agora >= _olha_em
@@ -53,6 +53,8 @@ func passar(agora: int) -> void:
 		var mudou: bool = agora_tem != _mandei.get(id, [])
 		if mudou:
 			_mandei[id] = agora_tem
+			if Jogo.descobertas != null:
+				Jogo.descobertas.olhar(de(id), Visita.PASSEIO + [Visita.CASACO])
 			Junto.corpos.amigos[id].revestir()
 			Junto.corpos.contar_roupa_de(id)
 		if mudou or _deve.has(id):
