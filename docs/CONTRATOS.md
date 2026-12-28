@@ -896,7 +896,8 @@ No dedo o item nunca sai do lugar enquanto está marcado, e `Inventario.preso` n
     Carreto.levar(pedido) -> String      # o pedido `&"levar"`: `de`, `pra`, `que`, `n` e, com baú ou máquina, `celula`. Quem chama é `Interacao.levar`
 Um lugar é `{"slot": i}` (mochila ou corpo), `{"bau": i}`, `{"maquina": onde}` (com `"sai": true` dali só se tira; com `"so_mostra": true`, como no filtro, só se escolhe) ou `{"chao": true}`. Tela nova que pega item: preencha `Slot.lugar` e crie a dela. Dois toques emitem o `clicado` com Shift do próprio slot; no controle, A duas vezes faz o mesmo.
 
-## Inventario (`itens/inventario.gd`, RefCounted)
+## Inventario (`itens/inventario.gd`) e LugaresDoInventario (`itens/lugares_do_inventario.gd`, RefCounted)
+O `Inventario` estende o outro, e é sempre por ele que se chama. Pegar, largar, juntar e trocar moram nele; os lugares, o que se veste e como o corpo vai no save, no de baixo.
     const TAMANHO := 26   # do jogador: 0..7 (`BARRA`) são a barra rápida, 8..25 a mochila
     const BAU := 24       # do baú, sem barra: `new()` nasce assim
     var cabem: int        # quantos guardam coisa neste; depois deles vêm os do corpo
