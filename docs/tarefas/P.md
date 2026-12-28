@@ -49,3 +49,11 @@ Pode mexer: `scripts/sistemas/despensa.gd`, `scripts/itens/craft.gd`, `scripts/s
 Pronto quando: os testes passam, e craft, mochila no dedo e paridade seguem verdes.
 Na mão: guarde madeira num baú do lado da mesa e fabrique sem pegar. Perto de um baú de ruína fechado, ele não conta; abra uma vez, e conta.
 Não fazer: mudar preço, puxar de máquina, ensinar o quadro do objetivo a contar baú.
+
+## P7 Espera entre poções
+Remédio e curativo têm uma espera só pros dois: 20 s depois do remédio, 10 s depois do curativo. Tentar antes não gasta e diz quanto falta. O ícone escurece e vai clareando em volta (barra, mochila e botão de comer no toque). Conta com o jogo andando, vai no save, e dormir ou desmaiar zera. Comida e prato não têm espera.
+Teste: `tests/test_espera_da_pocao.gd`
+Pode mexer: `scripts/sistemas/status.gd`, `scripts/jogador/jogador.gd`, `scripts/ui/slot.gd`, `scripts/ui/relogio_de_espera.gd`, `scripts/ui/barra.gd`, `scripts/ui/grade_itens.gd`, `scripts/ui/desenho_toque.gd`, `scripts/ui/toque.gd`, `scripts/itens/ficha.gd`
+Pronto quando: os testes passam, e status, comida, mochila e toque seguem verdes.
+Na mão: beba um remédio e tente o curativo: não gasta, avisa o tempo, e o desenho dos dois vai clareando.
+Não fazer: espera em comida ou prato, mudar quanto cada um cura.

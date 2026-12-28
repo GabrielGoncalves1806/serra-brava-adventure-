@@ -628,7 +628,7 @@ Conta na jornada: `pescou` (peixe, nunca lixo) e `pescou:<id>`.
 `CadernoDePesca` (`ui/caderno_de_pesca.gd`): no Diário, um cartão por água.
 
 ## Pratos (`sistemas/pratos.gd`, tudo estático) e o efeito, no `Status`; `tests/test_pratos.gd`, `tests/test_prato_na_tela.gd` seguram
-Comida de fogueira que, além de encher, faz um bem por um tempo. `Pratos.PRATOS[id] = {efeito, quanto, dura, nome, ficha}`; a fome que ela enche continua em `Status.COMIDA`. Comida não cura: `"vida"` ali é só do remédio e do curativo (na hora) e do que está cru (faz mal); sozinha, a vida volta com a fome em `Status.FOME_CHEIA` (80) ou mais, ponto que a barra marca.
+Comida de fogueira que, além de encher, faz um bem por um tempo. `Pratos.PRATOS[id] = {efeito, quanto, dura, nome, ficha}`; a fome que ela enche continua em `Status.COMIDA`. Comida não cura: `"vida"` ali é só do remédio e do curativo (na hora) e do que está cru (faz mal); sozinha, a vida volta com a fome em `Status.FOME_CHEIA` (80) ou mais, ponto que a barra marca. Remédio e curativo têm `"espera"` em `COMIDA` (20 e 10 s), uma só pros dois: `Status.espera` é o que falta (vai no save, dormir e desmaiar zeram) e `Status.falta_da(id)`, de 0 a 1, é o que `Slot.esperar` e o botão do toque desenham (`RelogioDeEspera`); `tests/test_espera_da_pocao.gd` segura.
     static func e_prato(id) -> bool; static func dura(id) -> float; static func nome(id) -> String; static func frase(id) -> String   # "Mais fôlego por 5 min"
     var prato: StringName; var prato_por: float                  # Status: qual, e quantos segundos faltam. &"" = nenhum
     func da(efeito: String, sem := 1.0) -> float                 # Status: por quanto multiplicar agora; `sem` = o que vale sem ele

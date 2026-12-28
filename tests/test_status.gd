@@ -35,6 +35,7 @@ func test_comer_enche_a_fome_e_nao_cura() -> bool:
 		s.fome = 20.0
 		s.vida = 30.0
 		s.prato = &""
+		s.espera = 0.0  # a espera entre poções é de test_espera_da_pocao
 		if s.comer(StringName(caso[0])) != "" or s.fome != minf(100.0, 20.0 + caso[1]) or s.vida != 30.0 + caso[2]:
 			print(caso, " deu fome ", s.fome, " e vida ", s.vida)
 			certo = false
