@@ -36,10 +36,11 @@ func test_a_lista_de_antes_abre_no_mesmo_lugar() -> bool:
 			certo.append(inv.slots[agora] == {"id": StringName(antes[i][0]), "n": antes[i][1]})
 		certo.append(inv.preso == null and inv.slots[7] == null)
 		certo.append(inv.slots[6] == ({"id": StringName(antes[24][0]), "n": 9} if com_mao else null))
-		# e daí em diante é a forma nova: gravar e abrir de novo não empurra mais nada
+		# gravar e abrir de novo não empurra nada, e a lista de sempre não muda de forma: a versão de antes ainda a abre
+		inv.slots[7] = {"id": &"tocha", "n": 4}
 		var outro := Inventario.do_jogador()
-		outro.carregar(JSON.parse_string(JSON.stringify(inv.salvar())))
-		certo.append(inv.salvar().size() == 26 and outro.slots == inv.slots)
+		outro.carregar(JSON.parse_string(JSON.stringify(inv.salvar())), JSON.parse_string(JSON.stringify(inv.salvar_barra())))
+		certo.append(outro.slots == inv.slots and JSON.stringify(inv.salvar()) == JSON.stringify(antes.slice(0, 24)))
 	return _certo(certo)
 
 func test_o_bau_nao_muda() -> bool:
@@ -65,6 +66,10 @@ func test_o_corpo_e_o_lugar_escolhido_voltam() -> bool:
 		inv.no(Inventario.ARMADURA) == &"armadura_couro", inv.no(Inventario.ACESSORIOS[0]) == &"bota_de_mola", inv.no(Inventario.ACESSORIOS[1]) == &"",
 		inv.no(Inventario.ACESSORIOS[2]) == &"garra_de_escalada", j.selecionado == 5, String(j.mao()) == d["inventario"][5][0]]
 	var outra: Dictionary = JSON.parse_string(JSON.stringify(j.salvar()))
+	certo.append(not outra.has("barra"))  # vazios, a partida grava como antes
+	inv.slots[6] = {"id": &"tocha", "n": 3}
+	j.carregar(JSON.parse_string(JSON.stringify(j.salvar())))
+	certo.append(j.inventario.slots[6] == {"id": &"tocha", "n": 3} and j.inventario.slots[7] == null)
 	certo.append(outra["corpo"] == JSON.parse_string(JSON.stringify(d["corpo"])))
 	p.free()
 	return _certo(certo)
@@ -76,7 +81,7 @@ func test_cheia_e_com_a_mao_ocupada_nao_perde() -> bool:
 		inv.slots[i] = {"id": &"terra", "n": 99}
 	inv.preso = {"id": &"pedra", "n": 40}
 	var novo := Inventario.do_jogador()
-	novo.carregar(JSON.parse_string(JSON.stringify(inv.salvar())))
+	novo.carregar(JSON.parse_string(JSON.stringify(inv.salvar())), JSON.parse_string(JSON.stringify(inv.salvar_barra())))
 	return _certo([novo.slots == inv.slots, novo.preso == {"id": &"pedra", "n": 40}])
 
 func test_7_e_8_escolhem_e_a_volta_e_de_oito() -> bool:

@@ -85,7 +85,7 @@ Não fazer: mudar o clique do mouse, a barra, etiqueta, organizar.
 A barra rápida vai de seis pra oito, no PC e no celular, nos quatro jeitos, com as teclas 7 e 8. A mochila continua com dezoito. Partida de antes abre com tudo no mesmo lugar e os dois novos vazios no fim da barra.
 Ler: CONTRATOS §Inventario, §Tamanhos, §Teclas, §Toque.
 Teste: `tests/test_barra_de_oito.gd`
-Pode mexer: `project.godot`, `scripts/itens/inventario.gd`, `scripts/nucleo/pedidos.gd`, `scripts/nucleo/comandos.gd`, `scripts/nucleo/teclas.gd`, `scripts/sistemas/despensa.gd`, `scripts/ui/tamanhos.gd`, `scripts/ui/lugares_toque.gd`, `scripts/ui/toque.gd`, `scripts/ui/barra.gd`, `scripts/ui/grade_itens.gd`, `scripts/ui/mochila.gd`, `scripts/ui/tela_maquina.gd`, `scripts/ui/abas_da_jornada.gd`
+Pode mexer: `project.godot`, `scripts/itens/inventario.gd`, `scripts/jogador/jogador.gd`, `scripts/nucleo/pedidos.gd`, `scripts/nucleo/comandos.gd`, `scripts/nucleo/teclas.gd`, `scripts/sistemas/despensa.gd`, `scripts/ui/tamanhos.gd`, `scripts/ui/lugares_toque.gd`, `scripts/ui/toque.gd`, `scripts/ui/barra.gd`, `scripts/ui/grade_itens.gd`, `scripts/ui/mochila.gd`, `scripts/ui/tela_maquina.gd`, `scripts/ui/abas_da_jornada.gd`
 Pronto quando: os testes passam; a partida dele e uma cheia, feita na versão do celular (`bfdfce7`), abrem na nova sem perder, dobrar nem mudar item de lugar; e a barra não encosta em botão nenhum, nem nos que a pessoa arrumou.
 Na mão: abra tua partida: os seis de sempre estão onde estavam, e há dois lugares vazios à direita. Aperte 7 e 8.
 Não fazer: lugar novo no corpo, mudar o que entra em cada lugar.

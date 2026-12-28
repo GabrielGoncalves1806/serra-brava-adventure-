@@ -924,7 +924,7 @@ Um lugar é `{"slot": i}` (mochila ou corpo), `{"bau": i}`, `{"maquina": onde}` 
     func passar(i: int, pra: Inventario) -> void      # o slot inteiro pra outro inventário
     func organizar() -> void                          # junta as pilhas e ordena por `Dados.ordem`; o corpo não entra
     func devolver_preso() -> Dictionary               # o que não coube, ou {}
-No save, a lista da mochila com 24 (ou 25, com o que estava na mão) é de quando a barra tinha seis: `carregar` abre os dois lugares novos vazios no fim da barra, e o resto fica na mesma ordem. Mudar `BARRA` ou `TAMANHO` de novo pede outra conversão ali.
+No save, `inventario` continua com os 24 de quando a barra tinha seis (e o que estava na mão no fim), e o 7º e o 8º vão na chave `barra` do jogador, só quando têm alguma coisa: a versão de antes ainda abre a partida. Lugar novo na barra ou na mochila segue a mesma regra.
 Lugar novo no corpo: a constante no fim, `do_jogador()`, `limite`, `lugar_de` e `VESTE` aqui; o nome em `Mochila._coluna_do_corpo` (no PC, quatro de um lado do boneco e três do outro; no celular, duas colunas de quatro, e está cheia) e o desenho apagado em `GradeItens.VAZIOS`; e o que aparece em `Boneco.vestir`. Save, desmaio, retrato e corpo caído vêm sozinhos: no save velho o lugar abre vazio.
 
 ## Craft (`itens/craft.gd`)
