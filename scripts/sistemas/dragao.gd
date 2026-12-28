@@ -272,6 +272,7 @@ func _mirar_de_cima(antes: int) -> Vector3:
 	return Vector3.ZERO
 
 const CHAMAS_EM := [0.5, 0.9]   # do caminho do sopro: entre um fogo e o outro se passa
+const ATRAS_DA_COLUNA := 2.1    # m do meio dela
 const CHAMAS_LONGE := 4.5       # m dele: perto do peito, quem vai bater não encontra fogo
 
 # Onde o fogo bateu, o chão continua queimando.
@@ -280,7 +281,12 @@ func _deixar_chamas() -> void:
 	for quanto: float in CHAMAS_EM if golpe_atual == "sopro" else [1.0]:
 		var longe := ate * quanto
 		if golpe_atual == "cospe" and _parou_em == INF or longe >= CHAMAS_LONGE:
-			ChaoEmChamas.acender(get_parent(), corpo.mundo, Vector3(ataque._de.x, _embaixo().y, ataque._de.z) + ataque.rumo * longe, ataque.golpe["chamas"])
+			_acender(longe)
+	if golpe_atual == "sopro" and _parou_em < INF:  # e dá a volta na coluna: ali atrás se escapa do jato, mas não se fica
+		_acender(_parou_em + GROSSO + ATRAS_DA_COLUNA)
+
+func _acender(longe: float) -> void:
+	ChaoEmChamas.acender(get_parent(), corpo.mundo, Vector3(ataque._de.x, _embaixo().y, ataque._de.z) + ataque.rumo * longe, ataque.golpe["chamas"])
 
 func _acabou() -> void:
 	if ataque.golpe.has("chamas"):

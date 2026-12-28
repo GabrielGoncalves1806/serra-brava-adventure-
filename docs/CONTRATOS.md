@@ -525,7 +525,7 @@ Campos que ele põe no golpe: `segura` (s a mais parado no alto: `Ataque.seguran
 ## ChaoEmChamas (`sistemas/chao_em_chamas.gd`, Node3D); `tests/test_chao_em_chamas.gd` segura
     static func acender(pai, mundo, onde, raio) -> ChaoEmChamas   # null = não é chão livre, ou fecharia a saída de alguém
     static func acesos(mundo) -> Array; static func tem_saida(mundo, p, fogos) -> bool
-Golpe com `chamas` (raio em m) deixa um: a dinamite onde estoura, o sopro em dois pontos do caminho, o cuspe onde bate. Meio segundo só de borda, 3,5 s ao todo, no máximo três. Quem entra pega fogo (§Males); rolando se passa. Dois desenhos cada, sem luz.
+Golpe com `chamas` (raio em m) deixa um: a dinamite onde estoura, o sopro em dois pontos do caminho e, se uma coluna o segura, também atrás dela, o cuspe onde bate. Meio segundo só de borda, 3,5 s ao todo, no máximo três. Quem entra pega fogo (§Males); rolando se passa. Dois desenhos cada, sem luz.
 
 ## Ogro (`sistemas/ogro.gd`, extends Animal), Covil (`sistemas/covil.gd`, Node3D, em `Jogo.covil`) e BarraDeLuta (`ui/barra_de_luta.gd`)
 O grandão da serra: um por ilha. **Todos os números da luta moram na linha `ogro` de `Animal.ESPECIES`** (golpes, ordem, fúria, coleira, o que solta); a vida, em `constantes.json` (`animais_vida`); quando volta e onde mora, nas constantes do `Covil`.
