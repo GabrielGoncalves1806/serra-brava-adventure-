@@ -602,6 +602,8 @@ func apanhar(dano: float, de: Vector3, forca := 1.0, rende := true) -> void:
 				Eventos.fez.emit("venceu", 1)
 			Raros.soltar(self)
 		morreu.emit(self)
+		if _vivo != null:
+			_plantar_quem_sumiu(_deve)
 		_cair(_longe_de(de))
 		queue_free()
 	elif dados()["arisco"]:
@@ -858,11 +860,15 @@ static func hora_da_pose(longe: float, a_vista: bool, quadro: int, vez: int, qui
 func no_mundo() -> Transform3D:
 	return Transform3D(Basis.from_euler(_modelo.rotation).scaled(_modelo.scale), position)
 
+# Fora da tela a pose não se faz. Quem volta a aparecer, ou morre lá, põe os pés no lugar antes: quem nunca apareceu não tem lugar nenhum pra eles.
+func _plantar_quem_sumiu(dt: float) -> void:
+	if _pose_em == Vector3.INF or dt > POSE_SUMIU_S or _pose_em.distance_to(position) > maxf(1.5, dt * 14.0):
+		_vivo.plantar(no_mundo(), _chao_em)
+		_pose_em = position
+
 func _animar_vivo(dt: float) -> void:
 	var onde := no_mundo()
-	if _pose_em == Vector3.INF or dt > POSE_SUMIU_S or _pose_em.distance_to(position) > maxf(1.5, dt * 14.0):
-		_vivo.plantar(onde, _chao_em)
-		_pose_em = position
+	_plantar_quem_sumiu(dt)
 	var anda := (position - _pose_em) / maxf(dt, 0.001)
 	_pose_em = position
 	_deve = 0.0
