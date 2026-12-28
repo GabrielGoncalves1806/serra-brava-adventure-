@@ -75,6 +75,10 @@ const VAI_E_VOLTA := ["", "Aperte {quebrar} e ele vai, bate e volta. O que estiv
 	"Mire e toque em Jogar: ele vai, bate e volta. O que estiver no caminho vem junto", "Toque onde quer acertar: ele vai, bate e volta. O que estiver no caminho vem junto"]
 # com um troféu na mão, até pendurar o primeiro
 const TROFEU := ["", "Mire numa parede e aperte {colocar} pra pendurar", "Mire numa parede e aperte {colocar} pra pendurar", "Mire numa parede e toque em Colocar", "Toque numa parede pra pendurar"]
+# com a primeira máquina que age na célula da frente na mão
+const DE_FRENTE: Array[StringName] = [&"quebrador", &"colocador", &"funil"]
+const MAQUINA := ["", "Ela trabalha no bloco da frente. {girar_peca} gira, {colocar} coloca", "Ela trabalha no bloco da frente. {girar_peca} gira, {colocar} coloca",
+	"Ela trabalha no bloco da frente. A seta gira, Colocar põe", "Ela trabalha no bloco da frente. A seta gira, e um toque no chão põe"]
 const COZINHAR := "Com o que você tem dá pra cozinhar um prato aqui: %s. Ele faz um bem por uns minutos"
 const CAMA := "Com 3 peles dá pra fazer uma cama. Dormir pula a noite"
 const PRAIA := 102.0  # m do meio da ilha de casa
@@ -194,6 +198,8 @@ func _qual() -> String:
 		return _nas_palavras_de(VAI_E_VOLTA)
 	if Trofeus.tem(jogador.mao()) and not Jogo.progressao.feito("pendurou"):
 		return _nas_palavras_de(TROFEU)
+	if jogador.mao() in DE_FRENTE and not DE_FRENTE.any(func(id: StringName) -> bool: return Jogo.progressao.feito("construiu:" + id)):
+		return _nas_palavras_de(MAQUINA)
 	if _falta_cozinhar():
 		return COZINHAR % Dados.nome(StringName(_da_pra_cozinhar()))
 	if _falta_pescar():

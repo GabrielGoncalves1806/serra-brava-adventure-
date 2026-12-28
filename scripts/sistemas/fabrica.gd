@@ -122,6 +122,8 @@ func _ao_entrar(e: Estrutura) -> void:
 			_pecas[e.celula] = Esteira.new(e.giro)
 		"quebrador":
 			_pecas[e.celula] = Quebrador.new(e.celula, e.giro)
+		"colocador":
+			_pecas[e.celula] = Colocador.new(e.celula, e.giro)
 		"funil":
 			_pecas[e.celula] = Funil.new(e.celula, e.giro)
 		"filtro":

@@ -838,6 +838,20 @@
     "desc": "Esteira que separa: o item que você escolher segue em frente, e o resto sai pro lado"
   },
   {
+    "id": "colocador",
+    "saida": "colocador",
+    "qtd": 1,
+    "custo": {
+      "tabua": 6,
+      "engrenagem": 2,
+      "bronze": 1,
+      "cipo": 3
+    },
+    "estacao": "workshop",
+    "exige": null,
+    "desc": "Com energia, põe na frente dele o que tiver dentro: muda na terra, semente no canteiro ou bloco"
+  },
+  {
     "id": "bomba",
     "saida": "bomba",
     "qtd": 1,

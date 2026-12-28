@@ -23,7 +23,8 @@ const GIRAM := {
 # Peças do primeiro GLB que só aparecem com ela trabalhando (o começo do nome).
 const ACENDEM := {"gerador": ["lampada"], "fornalha": ["brasas", "lingua"], "fornalha_eletrica": ["resistencia", "lampada"]}
 # As que têm mais de uma peça viva: o começo do nome de cada uma. Quem mexe nelas é o nó da própria máquina.
-const VIVAS := {"quebrador": ["braco_", "roda1_", "roda2_", "roda3_", "luz_"], "funil": ["fole_", "roda1_", "roda2_", "luz_"], "filtro": ["porta_", "roda1_"]}
+const VIVAS := {"quebrador": ["braco_", "roda1_", "roda2_", "roda3_", "luz_"], "funil": ["fole_", "roda1_", "roda2_", "luz_"], "filtro": ["porta_", "roda1_"],
+	"colocador": ["lanca_", "pinca_", "garra_d_", "garra_e_", "roda1_", "roda2_", "luz_"]}
 const TERRA_MOLHADA := {"terra_escura": "#33200f", "terra_solta": "#472c1a", "terra_clara": "#593a24"}
 
 static var _prontas: Dictionary = {}

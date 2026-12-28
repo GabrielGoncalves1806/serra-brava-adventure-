@@ -37,6 +37,8 @@ const ESTRUTURAS := {
 		"caixa": Vector3(.9, 1.15, .9), "na_beira": true, "fio": Vector3(0, 1.38, 0), "usa": true},
 	"quebrador": {"nome": "quebrador", "vida": 8, "altura": 1, "ferramenta": "axe", "solta": {"quebrador": 1},
 		"caixa": Vector3(.95, 1.1, 1), "fio": Vector3(-0.42, 2.03, -0.42), "mastro": true, "usa": true, "peca": "quebrador"},
+	"colocador": {"nome": "colocador", "vida": 8, "altura": 2, "ferramenta": "axe", "solta": {"colocador": 1},
+		"caixa": Vector3(.95, 1.9, 1), "fio": Vector3(-0.42, 2.03, -0.42), "mastro": true, "usa": true, "peca": "colocador"},
 	"calha": {"nome": "calha", "vida": 3, "ferramenta": "axe", "solta": {"calha": 1}, "caixa": Vector3(1, .32, 1)},
 	"tocha": {"nome": "tocha", "vida": 1, "ferramenta": "axe", "solta": {"tocha": 1}, "caixa": Vector3(.35, .75, .35), "parede": true},
 	"lampiao": {"nome": "lampião", "vida": 1, "ferramenta": "axe", "solta": {"lampiao": 1}, "caixa": Vector3(.4, .6, .4), "parede": true},
@@ -149,6 +151,8 @@ func _visual() -> void:
 		_malha.add_child(Engenho.new(self))  # gira junto com ela
 	if tipo == "quebrador":
 		_malha.add_child(QuebradorVivo.new(self))
+	elif tipo == "colocador":
+		_malha.add_child(ColocadorVivo.new(self))
 	elif tipo == "funil":
 		_malha.add_child(FunilVivo.new(self))
 	elif tipo == "filtro":
