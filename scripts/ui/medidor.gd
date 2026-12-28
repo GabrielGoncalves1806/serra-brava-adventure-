@@ -4,6 +4,20 @@ class_name Medidor
 
 const ACABANDO := 0.25
 
+var marca := -1.0  # de 0 a 1: um risco neste ponto da barra; -1 = sem
+
+# O ponto que importa nesta barra (na fome, de onde a vida volta a subir).
+func marcar(onde: float) -> void:
+	marca = onde
+	queue_redraw()
+
+func _draw() -> void:
+	if marca < 0.0:
+		return
+	var x := roundf(size.x * marca)
+	draw_rect(Rect2(x - 2.0, -2.0, 4.0, size.y + 4.0), Color(0, 0, 0, 0.55))
+	draw_rect(Rect2(x - 1.0, -2.0, 2.0, size.y + 4.0), Color(1, 1, 1, 0.9))
+
 func _init(icone: Texture2D, cor: Color, tamanho := Vector2(190, 18)) -> void:
 	custom_minimum_size = tamanho
 	show_percentage = false

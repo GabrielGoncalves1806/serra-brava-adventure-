@@ -152,13 +152,19 @@ static func compara(n: Dictionary, outro: StringName) -> int:
 			return 1 if (n["valor"] < o["valor"]) == n["menor"] else -1
 	return 0
 
+# O que a comida faz, e como se come.
+static func _da_comida(id: StringName) -> String:
+	var cura: int = Status.COMIDA[String(id)].get("vida", 0)
+	var faz := "Crua, faz mal: asse antes" if cura < 0 else "Cura %d na hora" % cura if cura > 0 else "Enche a fome"
+	return faz + (". Na mão, toque pra usar" if Toque.usando else Teclas.dizer(". Na mão, {quebrar}"))
+
 # Pra que serve, numa frase: a da receita, ou a do que ele é.
 static func serve(id: StringName) -> String:
 	var item := Dados.item(id)
 	if Maquina.queima(id) > 0:
 		return "Queima na fornalha e no gerador" + ("" if id == &"madeira" else ", por %d madeiras" % int(Maquina.queima(id)))
 	if item.has("food"):
-		return "Comida: ponha na mão pra comer" if Toque.usando else Teclas.dizer("Comida: {quebrar} com ela na mão")
+		return _da_comida(id)
 	if item.has("serve"):
 		return item["serve"]
 	if item.has("seed"):

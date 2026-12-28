@@ -12,27 +12,30 @@ var prato_por := 0.0   # s que ainda dura
 const ESFRIA_S := 60.0   # sem nada, de cheio a zero
 const DANO_DO_FRIO := 2.0
 
+const FOME_CHEIA := 80.0     # daqui pra cima a vida volta sozinha; a barra de fome marca este ponto
+const SARA_DE_BARRIGA_CHEIA := 0.6  # de vida por segundo
 const SARA_DORMINDO := 0.4  # de vida por segundo
 const FOME_DE_QUEM_ACORDA := 8.0  # dormir não leva ninguém abaixo disto
 
+# Comer enche a fome. Curar na hora é só do remédio e do curativo; o que está cru faz mal.
 const COMIDA := {
-	"assada": {"fome": 45, "vida": 20},
-	"milho": {"fome": 30, "vida": 7},
-	"batata": {"fome": 24, "vida": 5},
-	"cenoura": {"fome": 18, "vida": 4},
-	"fruta": {"fome": 12, "vida": 3},
-	"cogumelo": {"fome": 14, "vida": 2},
+	"assada": {"fome": 45},
+	"milho": {"fome": 30},
+	"batata": {"fome": 24},
+	"cenoura": {"fome": 18},
+	"fruta": {"fome": 12},
+	"cogumelo": {"fome": 14},
 	"remedio": {"fome": 0, "vida": 60},
 	"curativo": {"fome": 0, "vida": 30},
 	"carne": {"fome": 15, "vida": -8},
 	"peixe": {"fome": 10, "vida": -2},
-	"peixe_assado": {"fome": 30, "vida": 14},
-	"figo_cacto": {"fome": 14, "vida": 4},
-	"espeto_cogumelo": {"fome": 50, "vida": 8},
-	"ensopado": {"fome": 75, "vida": 20},
-	"moqueca": {"fome": 70, "vida": 20},
-	"torta_fruta": {"fome": 85, "vida": 12},
-	"figo_em_calda": {"fome": 60, "vida": 12},
+	"peixe_assado": {"fome": 30},
+	"figo_cacto": {"fome": 14},
+	"espeto_cogumelo": {"fome": 50},
+	"ensopado": {"fome": 75},
+	"moqueca": {"fome": 70},
+	"torta_fruta": {"fome": 85},
+	"figo_em_calda": {"fome": 60},
 }
 
 func _ready() -> void:
@@ -68,8 +71,8 @@ func passar(dt: float) -> void:
 	_gastar_prato(dt)
 	if fome == 0.0:
 		vida -= Dados.const_("dano_sem_comida_s") * dt
-	elif fome > 50.0:
-		vida += 0.6 * dt
+	elif fome >= FOME_CHEIA:
+		vida += SARA_DE_BARRIGA_CHEIA * dt
 	vida = clamp(vida, 0.0, 100.0)
 
 # O que o prato faz agora: por quanto se multiplica, ou `sem` se não é ele.
@@ -102,16 +105,22 @@ func sentir(dt: float, frio: bool, tocha: bool, fogo: bool, casaco: bool) -> voi
 			vida = maxf(0.0, vida - DANO_DO_FRIO * dt)
 	calor = clampf(calor, 0.0, 100.0)
 
+# Só leva à boca o que faz alguma coisa agora: matar fome, curar ou dar o efeito do prato.
 func comer(id: StringName) -> String:
-	var pelo_efeito := Pratos.e_prato(id) and (id != prato or prato_por < Pratos.dura(id) / 2.0)
-	if vida > 95.0 and fome > 95.0 and not pelo_efeito:
-		return "Tá de bucho cheio"
 	var chave := String(id)
 	if not COMIDA.has(chave):
 		return "Isso não é comida"
 	var c: Dictionary = COMIDA[chave]
+	var cura: int = c.get("vida", 0)
+	var enche: bool = c["fome"] > 0 and fome <= 95.0
+	var sara: bool = cura > 0 and vida <= 95.0
+	var pelo_efeito := Pratos.e_prato(id) and (id != prato or prato_por < Pratos.dura(id) / 2.0)
+	if not enche and not sara and not pelo_efeito:
+		if c["fome"] == 0:
+			return "Tá com a vida inteira"
+		return "Tá de bucho cheio" + (". A vida volta sozinha" if vida <= 95.0 else "")
 	fome = clamp(fome + c["fome"], 0.0, 100.0)
-	vida = clamp(vida + c["vida"], 0.0, 100.0)
+	vida = clamp(vida + cura, 0.0, 100.0)
 	if Pratos.e_prato(id):
 		prato = id
 		prato_por = Pratos.dura(id)

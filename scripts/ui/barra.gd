@@ -103,6 +103,7 @@ func montar(dono: Jogador) -> void:
 		m.position = Vector2(48 + recuo, y)
 		y += 30
 		add_child(m)
+	_barra_fome.marcar(Status.FOME_CHEIA / _barra_fome.max_value)
 	_prato = PratoNaTela.new(jogador.status)
 	add_child(_prato)
 	add_child(painel)

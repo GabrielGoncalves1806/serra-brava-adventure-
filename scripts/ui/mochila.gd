@@ -38,6 +38,7 @@ var ficha: FichaDoItem
 
 func montar(dono: Jogador) -> void:
 	jogador = dono
+	_medidores[1].marcar(Status.FOME_CHEIA / _medidores[1].max_value)
 	layer = 3
 	visible = false
 	process_mode = Node.PROCESS_MODE_ALWAYS
