@@ -32,7 +32,7 @@ func _contar() -> void:
 	f.close()
 	DirAccess.rename_absolute(ordem["saida"] + ".tmp", ordem["saida"])
 
-func ate(serve: Callable, segundos := 15.0) -> bool:
+func ate(serve: Callable, segundos := 40.0) -> bool:
 	var limite := Time.get_ticks_msec() + int(segundos * 1000.0)
 	while Time.get_ticks_msec() < limite and not serve.call():
 		await get_tree().process_frame
@@ -43,11 +43,11 @@ func _fica() -> float:
 
 # ---- roteiros
 
-# Entra, fica um pouco e sai pela porta.
+# Entra, fica até dizerem que pode ir (dois_jogos.dispensar) e sai pela porta.
 func visita() -> void:
 	Junto.entrar(ordem.get("onde", "127.0.0.1"), int(ordem["porta"]))
 	if await ate(func() -> bool: return viu["conectou"] or viu["acabou"] != ""):
-		await ate(func() -> bool: return viu["acabou"] != "", _fica())
+		await ate(func() -> bool: return viu["acabou"] != "" or FileAccess.file_exists(ordem["saida"] + ".sai"), _fica())
 	Junto.sair()
 
 # Tiraram ele, e ele tenta de novo.
@@ -108,7 +108,7 @@ func visita_a_hora() -> void:
 	var p := await _montar()
 	if p == null:
 		return
-	await get_tree().create_timer(_fica()).timeout
+	await ate(func() -> bool: return absf(Jogo.tempo - float(ordem["hora"])) < 4.0)
 	viu["tempo"] = Jogo.tempo
 	p.free()
 
@@ -129,10 +129,12 @@ func visita_e_anda() -> void:
 	var p := await _montar()
 	if p == null:
 		return
+	await ate(func() -> bool: return Junto.corpos.amigos.size() == 1)
 	var parado := Jogo.jogador.corpo.position
 	Input.action_press("mover_frente")
-	await get_tree().create_timer(_fica()).timeout
+	await ate(func() -> bool: return parado.distance_to(Jogo.jogador.corpo.position) > 6.0, 20.0)
 	Input.action_release("mover_frente")
+	await get_tree().create_timer(_fica()).timeout  # quem hospeda o desenha um pouco atrás
 	viu["andei"] = parado.distance_to(Jogo.jogador.corpo.position)
 	viu["viu_amigo"] = Junto.corpos.amigos.size()
 	for a: Amigo in Junto.corpos.amigos.values():
@@ -140,6 +142,19 @@ func visita_e_anda() -> void:
 		viu["nome_dele"] = a.nome
 		viu["erro"] = a.corpo.position.distance_to(a._pacotes[-1]["p"])
 	p.free()
+
+# Engasga assim que entra, como um celular montando a ilha, e olha se o ENet passou a jogar fora o que não tem garantia.
+func visita_e_engasga() -> void:
+	Junto.conectou.connect(func() -> void: OS.delay_msec(1500), CONNECT_ONE_SHOT)
+	Junto.entrar("127.0.0.1", int(ordem["porta"]))
+	await ate(func() -> bool: return viu["conectou"])
+	var menor := 32.0  # de 32 posições, quantas saem
+	var fim := Time.get_ticks_msec() + 2500
+	while Time.get_ticks_msec() < fim and Junto.visitando():
+		menor = minf(menor, Junto._peer.get_peer(1).get_statistic(ENetPacketPeer.PEER_PACKET_THROTTLE))
+		await get_tree().process_frame
+	viu["menor"] = menor
+	Junto.sair()
 
 # Dá voltas em quem hospeda, batendo, rolando e pulando: pra foto, filme e medida.
 func visita_e_roda() -> void:
@@ -190,24 +205,26 @@ func visita_torta() -> void:
 
 # Cava do lado dele, trocando de mão e batendo no mesmo quadro, e depois pede o que não pode.
 func visita_e_cava() -> void:
-	Junto.corpos._manda_em = Time.get_ticks_msec() + 600000  # ainda não diz onde está
+	var respostas := []
+	Junto.pedidos.respondeu.connect(func(_n: int, motivo: String) -> void: respostas.append(motivo))
+	# assim que entra, antes de a ilha dele ficar de pé: nada se faz, mas a resposta vem
+	Junto.conectou.connect(func() -> void:
+		Junto.pedidos.ultimo += 1
+		Junto.pedidos._peco.rpc_id(1, Junto.pedidos.ultimo, {"tipo": "quebrar", "item": "tocha", "celula": Vector3i(128, 30, 128), "face": Vector3i.UP}), CONNECT_ONE_SHOT)
+	Junto.corpos._manda_em = Time.get_ticks_msec() + 600000  # e como se todas as posições se perdessem: ele só diz onde está ao montar
 	var p := await _montar()
 	if p == null:
 		return
 	var j := Jogo.jogador
-	var respostas := []
-	Junto.pedidos.respondeu.connect(func(_n: int, motivo: String) -> void: respostas.append(motivo))
+	await ate(func() -> bool: return respostas.size() == 1)
+	viu["cedo"] = respostas[0] if respostas.size() == 1 else str(respostas)
 	var pede := func(pedido: Callable) -> String:
 		var antes := respostas.size()
 		var deu: String = pedido.call()
 		if deu != "":
 			return deu
-		await ate(func() -> bool: return respostas.size() > antes, 5.0)
+		await ate(func() -> bool: return respostas.size() > antes)
 		return respostas[-1] if respostas.size() > antes else "sem resposta"
-	# quem hospeda ainda não tem o boneco dele: nada se faz, mas a resposta vem
-	viu["cedo"] = await pede.call(func() -> String: return j.acoes.golpear({"bloco": Vector3i(j.corpo.position.floor()) + Vector3i.DOWN, "normal": Vector3i.UP, "objeto": null}, j))
-	Junto.corpos._manda_em = 0
-	await get_tree().create_timer(0.5).timeout
 	var pe := Vector3i(j.corpo.position.floor())
 	var chao := Vector3i.MIN
 	for lado: Vector3i in [Vector3i.RIGHT, Vector3i.LEFT, Vector3i.FORWARD, Vector3i.BACK, Vector3i(2, 0, 0), Vector3i(0, 0, 2)]:
@@ -230,19 +247,19 @@ func visita_e_cava() -> void:
 	var antes := respostas.size()
 	for i in 20:
 		Junto.pedidos._peco.rpc_id(1, Junto.pedidos.ultimo, fundo)
-	await get_tree().create_timer(1.0).timeout
-	viu["repetidos"] = respostas.size() - antes
 	viu["torto"] = await pede.call(func() -> String:
 		Junto.pedidos.ultimo += 1
 		Junto.pedidos._peco.rpc_id(1, Junto.pedidos.ultimo, {"tipo": "quebrar", "item": "tocha", "celula": "aqui"})
 		return "")
+	viu["repetidos"] = respostas.size() - antes - 1  # os pedidos chegam na ordem: com a resposta do torto, os repetidos já passaram
 	viu["pediu"] = Junto.pedidos.ultimo
 	p.free()
 	viu["depois_de_sair"] = Junto.pedidos.ultimo
 
-# Abre a ilha e espera; quem manda parar é quem chamou, matando.
+# Abre a ilha, espera alguém entrar e fica mais um pouco; quem manda parar antes é quem chamou, matando.
 func hospeda() -> void:
 	Junto.hospedar(int(ordem["porta"]))
+	await ate(func() -> bool: return Junto.gente.size() == 2, 60.0)
 	await get_tree().create_timer(_fica()).timeout
 	Junto.sair()
 

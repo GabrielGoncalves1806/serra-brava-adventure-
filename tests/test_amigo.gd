@@ -177,8 +177,8 @@ func test_um_ve_o_outro_andar() -> bool:
 	j.inventario.slots[0] = {"id": &"picareta2", "n": 1}
 	j.selecionar(0)
 	var certo := [dois.hospedar()]
-	dois.abrir("visita_e_anda", {"nome": "Ana", "fica": 4})
-	certo.append(await dois.ate(func() -> bool: return Junto.corpos.amigos.size() == 1, 45.0))
+	dois.abrir("visita_e_anda", {"nome": "Ana", "fica": 1.5})
+	certo.append(await dois.ate(func() -> bool: return Junto.corpos.amigos.size() == 1))
 	var de := Vector3.INF
 	var andou := 0.0
 	var mao: StringName = &""
@@ -191,10 +191,10 @@ func test_um_ve_o_outro_andar() -> bool:
 			mao = a.mao()
 		OS.delay_msec(4)
 		await Engine.get_main_loop().process_frame
-	var dele: Dictionary = await dois.contou(30.0)
+	var dele: Dictionary = await dois.contou()
 	certo.append(andou > 3.0 and mao == &"espada_cobre")
 	certo.append(dele.get("viu_amigo") == 1.0 and dele.get("mao_dele") == "picareta2" and dele.get("nome_dele") == Junto.meu_nome() and dele.get("erro", 99.0) < 1.0)
-	certo.append(await dois.ate(func() -> bool: return Junto.corpos.amigos.is_empty(), 5.0))
+	certo.append(await dois.ate(func() -> bool: return Junto.corpos.amigos.is_empty()))
 	if certo.has(false):
 		print("andar: ", certo, " andou ", andou, " mão ", mao, " ", dele.keys(), " ", dele.get("viu_amigo"), dele.get("mao_dele"), dele.get("erro"), dele.get("acabou"))
 	dois.fechar()

@@ -53,7 +53,7 @@ func test_a_ilha_chega_igual_e_fica_como_chegou() -> bool:
 	p.process_mode = Node.PROCESS_MODE_DISABLED  # aqui o tempo para: a comparação é com o que foi mandado
 	await dois.passar(0.2)
 	var aqui := Resumo.tirar(p)
-	var dele: Dictionary = await dois.contou(60.0)
+	var dele: Dictionary = await dois.contou()
 	var montou: Dictionary = dele.get("montou", {})
 	var depois: Dictionary = dele.get("depois", {})
 	certo.append(not montou.is_empty() and not depois.is_empty())
@@ -75,12 +75,12 @@ func test_a_hora_e_a_de_quem_hospeda() -> bool:
 	var dois := Dois.new()
 	var p := _abrir(777)
 	var certo := [dois.hospedar()]
-	dois.abrir("visita_a_hora", {"fica": 5})
+	dois.abrir("visita_a_hora", {"hora": 1234})
 	certo.append(await dois.ate(func() -> bool: return Junto.gente.size() == 2))
 	await dois.ate(func() -> bool:
 		Jogo.tempo = 1234.0
-		return Junto.gente.size() == 1, 40.0)
-	var dele: Dictionary = await dois.contou(30.0)
+		return Junto.gente.size() == 1)
+	var dele: Dictionary = await dois.contou()
 	certo.append(absf(float(dele.get("tempo", 0.0)) - 1234.0) < 4.0)
 	if certo.has(false):
 		print("hora: ", certo, dele)
@@ -95,9 +95,9 @@ func test_quem_hospeda_some_e_o_visitante_volta_pro_menu() -> bool:
 	var montou := [false]
 	Junto.montou.connect(func(_id: int) -> void: montou[0] = true, CONNECT_ONE_SHOT)
 	dois.abrir("visita_e_cai")
-	certo.append(await dois.ate(func() -> bool: return montou[0], 45.0))
+	certo.append(await dois.ate(func() -> bool: return montou[0]))
 	Junto.sair()
-	var dele: Dictionary = await dois.contou(30.0)
+	var dele: Dictionary = await dois.contou()
 	certo.append(dele.get("no_menu") == true and dele.get("recado") == Junto.FECHOU and dele.get("mando") == true and dele.get("arquivos") == 0.0)
 	if certo.has(false):
 		print("some: ", certo, dele)

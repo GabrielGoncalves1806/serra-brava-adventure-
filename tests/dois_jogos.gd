@@ -3,7 +3,7 @@ extends RefCounted
 # O que ele faz é um roteiro de tests/segundo_jogo.gd; o que ele viu volta num arquivo. O relógio é o de verdade: a conexão conta segundos, não quadros.
 
 const CENA := "res://tests/segundo_jogo.tscn"
-const VIVE_S := 90  # s: daí em diante ele morre sozinho, mesmo que ninguém o feche
+const VIVE_S := 150  # s: daí em diante ele morre sozinho, mesmo que ninguém o feche
 
 var porta := randi_range(25000, 60000)
 var pid := -1
@@ -27,8 +27,8 @@ func hospedar() -> bool:
 		porta = randi_range(25000, 60000)
 	return false
 
-# Espera até `serve` dizer que sim, ou passar o tempo. Devolve se deu.
-func ate(serve: Callable, segundos := 20.0) -> bool:
+# Espera até `serve` dizer que sim, ou passar o tempo. Devolve se deu. O tempo é só o de desistir: com o Mac cheio, abrir o outro jogo ou um quadro só pode demorar segundos.
+func ate(serve: Callable, segundos := 45.0) -> bool:
 	var limite := Time.get_ticks_msec() + int(segundos * 1000.0)
 	while Time.get_ticks_msec() < limite:
 		if serve.call():
@@ -44,10 +44,14 @@ func rodando() -> bool:
 	return pid > 0 and OS.is_process_running(pid)
 
 # O que ele escreveu ao acabar; {} = não acabou, ou quebrou no meio.
-func contou(segundos := 20.0) -> Dictionary:
+func contou(segundos := 60.0) -> Dictionary:
 	await ate(func() -> bool: return FileAccess.file_exists(_saida), segundos)
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(_saida)) if FileAccess.file_exists(_saida) else null
 	return d if d is Dictionary else {}
+
+# Quem está só de visita pode ir embora, pela porta.
+func dispensar() -> void:
+	FileAccess.open(_saida + ".sai", FileAccess.WRITE).close()
 
 # Some sem avisar, como quem ficou sem bateria.
 func matar() -> void:
@@ -64,5 +68,6 @@ func fechar() -> void:
 		congelar(false)
 		matar()
 	Junto.sair()
-	if FileAccess.file_exists(_saida):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(_saida))
+	for arquivo: String in [_saida, _saida + ".sai"]:
+		if FileAccess.file_exists(arquivo):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(arquivo))

@@ -118,9 +118,9 @@ func test_o_amigo_cava_de_verdade() -> bool:
 	var certo := [dois.hospedar()]
 	var antes := Jogo.mundo.blocos.duplicate()
 	dois.abrir("visita_e_cava", {"nome": "Ana", "viaja": "quebrar"})
-	certo.append(await dois.ate(func() -> bool: return Junto.corpos.amigos.size() == 1, 45.0))
+	certo.append(await dois.ate(func() -> bool: return Junto.corpos.amigos.size() == 1))
 	certo.append(Jogo.pessoas.size() == 2)
-	var dele: Dictionary = await dois.contou(40.0)
+	var dele: Dictionary = await dois.contou()
 	var c: Array = dele.get("chao", [0, 0, 0])
 	var chao := Vector3i(int(c[0]), int(c[1]), int(c[2]))
 	certo.append(antes[Mundo.indice(chao)] != Mundo.Bloco.AR and Jogo.mundo.bloco(chao) == Mundo.Bloco.AR)
@@ -129,7 +129,7 @@ func test_o_amigo_cava_de_verdade() -> bool:
 	certo.append(dele.get("longe") == "Longe demais" and dele.get("fechado") == Pedidos.SO_PASSEIO and dele.get("repetidos") == 0.0 and dele.get("torto") == "Pedido inválido")
 	# e de novo na ilha, a conta dele recomeça junto com a de quem hospeda
 	certo.append(dele.get("cedo") == PedidosNaRede.CHEGANDO and dele.get("pediu", 0.0) > 5.0 and dele.get("depois_de_sair") == 0.0)
-	certo.append(await dois.ate(func() -> bool: return Jogo.pessoas.size() == 1, 5.0))
+	certo.append(await dois.ate(func() -> bool: return Jogo.pessoas.size() == 1))
 	if certo.has(false):
 		dele.erase("entrou")
 		print("cava: ", certo, dele)

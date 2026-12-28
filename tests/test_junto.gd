@@ -21,6 +21,7 @@ func _comecar() -> void:
 
 func _entrou(id: int) -> void:
 	_viu["entrou"].append(id)
+	_viu["ao_entrar"] = [Jogo.em_rede, Junto.gente.size(), Junto.gente[id]["nome"], Junto.gente[id].get("numero", "").length()]  # na hora: ele pode já ter saído quando o teste olhar
 
 func _saiu(_id: int, motivo: String) -> void:
 	_viu["saiu"].append(motivo)
@@ -43,9 +44,9 @@ func _acabar(certo: Array, dele := {}) -> bool:
 
 # O outro jogo leva um segundo e pouco pra abrir: tenta de novo até ele atender.
 func _entrar_quando_abrir() -> bool:
-	Junto.chama_ms = 500
-	for vez in 30:
-		if Junto.entrar("127.0.0.1", _dois.porta) == OK and await _dois.ate(func() -> bool: return Junto.visitando(), 0.6):
+	Junto.chama_ms = 2500
+	for vez in 12:
+		if Junto.entrar("127.0.0.1", _dois.porta) == OK and await _dois.ate(func() -> bool: return Junto.visitando(), 2.7):
 			_viu["acabou"].clear()
 			return true
 	return false
@@ -57,13 +58,23 @@ func test_sozinho_nada_liga() -> bool:
 func test_entra_e_sai() -> bool:
 	_comecar()
 	var certo := [_dois.hospedar(), not Jogo.em_rede]
-	_dois.abrir("visita", {"nome": "Zé da Ilha", "fica": 0.4})
+	_dois.abrir("visita", {"nome": "Zé da Ilha", "fica": 60})
 	certo.append(await _dois.ate(func() -> bool: return _viu["entrou"].size() == 1))
-	certo.append(Jogo.em_rede and Junto.gente.size() == 2 and Junto.gente.values()[1]["nome"] == "Zé da Ilha" and Junto.gente.values()[1]["numero"].length() == 16)
+	_dois.dispensar()
+	certo.append(_viu.get("ao_entrar") == [true, 2, "Zé da Ilha", 16])
 	var dele: Dictionary = await _dois.contou()
-	certo.append(await _dois.ate(func() -> bool: return _viu["saiu"] == ["Zé da Ilha saiu da ilha"], 5.0))
+	certo.append(await _dois.ate(func() -> bool: return _viu["saiu"] == ["Zé da Ilha saiu da ilha"]))
 	certo.append(not Jogo.em_rede and Junto.gente.size() == 1 and Junto.estado == Junto.Estado.HOSPEDA)
 	certo.append(dele.get("conectou") == true and dele.get("acabou") == "" and dele.get("entrou", []).size() == 1)
+	return _acabar(certo, dele)
+
+# Aparelho lento engasgando na chegada não faz as posições dele se perderem na saída.
+func test_quem_engasga_nao_perde_posicao() -> bool:
+	_comecar()
+	var certo := [_dois.hospedar()]
+	_dois.abrir("visita_e_engasga")
+	var dele: Dictionary = await _dois.contou()
+	certo.append(dele.get("conectou") == true and dele.get("menor") == 32.0)
 	return _acabar(certo, dele)
 
 func test_versao_diferente_nao_entra() -> bool:
@@ -92,7 +103,7 @@ func test_quem_e_tirado_fica_sabendo_e_nao_volta() -> bool:
 	Junto.tirar(1)  # a si mesmo não
 	if _viu["entrou"].size() == 1:
 		Junto.tirar(_viu["entrou"][0])
-	certo.append(await _dois.ate(func() -> bool: return _viu["saiu"].size() == 1 and Junto.gente.size() == 1, 5.0))
+	certo.append(await _dois.ate(func() -> bool: return _viu["saiu"].size() == 1 and Junto.gente.size() == 1))
 	var dele: Dictionary = await _dois.contou()
 	certo.append(dele.get("entrou_de_novo") == false and dele.get("primeira") == Junto.TIRARAM and dele.get("acabou") == Junto.TIRARAM)
 	certo.append(_viu["entrou"].size() == 1 and Junto.estado == Junto.Estado.HOSPEDA)
@@ -100,9 +111,9 @@ func test_quem_e_tirado_fica_sabendo_e_nao_volta() -> bool:
 
 func test_quem_hospeda_fecha_a_ilha() -> bool:
 	_comecar()
-	_dois.abrir("hospeda", {"fica": 4})
+	_dois.abrir("hospeda", {"fica": 0.5})
 	var certo := [await _entrar_quando_abrir()]
-	certo.append(await _dois.ate(func() -> bool: return _viu["acabou"] == [Junto.FECHOU], 10.0))
+	certo.append(await _dois.ate(func() -> bool: return _viu["acabou"] == [Junto.FECHOU]))
 	return _acabar(certo)
 
 func test_sair_da_partida_fecha_a_ilha() -> bool:
@@ -126,7 +137,7 @@ func test_ninguem_atende() -> bool:
 	_comecar()
 	Junto.chama_ms = 1000
 	var certo := [Junto.entrar("127.0.0.1", _dois.porta) == OK]
-	certo.append(await _dois.ate(func() -> bool: return _viu["acabou"] == [Junto.NAO_ACHEI], 7.0))
+	certo.append(await _dois.ate(func() -> bool: return _viu["acabou"] == [Junto.NAO_ACHEI]))
 	certo.append(not Junto.ligado() and not Junto.is_processing())
 	return _acabar(certo)
 
