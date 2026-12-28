@@ -2,7 +2,7 @@ extends RefCounted
 # O peso das máquinas novas (tarefa A20): quem faz sombra é pouco, e o miúdo some de longe.
 
 const Campo := preload("res://tests/campo_da_farm.gd")
-const COM_SOMBRA := {"quebrador": 3, "colocador": 3, "funil": 2, "filtro": 3}  # corpo, braço e ferramenta; corpo, lança e coisa; corpo e fole; corpo, porta e o que passa em cima
+const COM_SOMBRA := {"quebrador": 3, "colocador": 3, "funil": 2, "filtro": 3, "composteira": 3}  # corpo, braço e ferramenta; corpo, lança e coisa; corpo e fole; corpo, porta e o que passa em cima; corpo, tambor e pedra
 
 func test_so_o_grande_faz_sombra_e_o_miudo_some_de_longe() -> bool:
 	var campo := Campo.new()
@@ -20,6 +20,8 @@ func test_so_o_grande_faz_sombra_e_o_miudo_some_de_longe() -> bool:
 		elif peca is Filtro:
 			peca.escolhido = &"madeira"
 			peca.inserir(&"madeira", 1)
+		elif peca is Composteira:
+			peca.inserir(&"cipo", 5)
 		for i in 20:
 			await Engine.get_main_loop().process_frame
 		var fazem := 0

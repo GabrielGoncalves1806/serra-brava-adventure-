@@ -98,3 +98,17 @@ Fazer:
 - Os textos da ficha, da quest do morcego e do colocador falam de árvore também.
 Pronto quando: os testes passam; em 12 dias a farm de uma árvore rende mais com adubo, e nunca mais que uma árvore a cada dia e meio.
 Não fazer: o segundo adubo, a composteira, crescer na hora.
+
+## X8 A composteira: o que sobra da planta vira composto
+Pedido do dono, em 27/12/2026. Ele escolheu o desenho: o tambor deitado que uma pedra na corda gira. O que sai é o composto, mais fraco que o adubo de morcego.
+Ler: CONTRATOS §Fabrica, §Braco (as máquinas da farm), §Pomar, §Construcao.
+Teste: `tests/test_composteira.gd`, `tests/test_composteira_no_jogo.gd`, `tests/test_farm_leve.gd`, `tests/test_caminhos.gd`, `tests/test_paridade.gd`, `tests/test_som_de_tudo.gd`, `tests/test_icones.gd`
+Pode mexer: `scripts/sistemas/composteira.gd`, `scripts/sistemas/composteira_viva.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/emendas.gd`, `scripts/sistemas/sons.gd`, `scripts/mundo/obras.gd`, `scripts/mundo/lascas.gd`, `scripts/ui/painel_dentro.gd`, `scripts/ui/dicas.gd`, `data/itens.json`, `data/receitas.json`, `data/objetivos.json`, os modelos `composteira`, `composteira_leve` e `composto`, os ícones dos dois, `docs/CONTRATOS.md`
+Fazer:
+- Entra muda (as sete), cipó e semente (as três). Uma planta vira um `composto` em meio dia (120 s). Até 20 plantas, de 5 tipos, e até 20 compostos; cheia de composto, ela espera.
+- Sem energia. Recebe da esteira e do funil, e a esteira que sai dela leva só o composto. Anda longe e dormindo, e o save guarda o meio do caminho.
+- `composto`: `aduba` 0,25. Vale onde o de morcego vale, e na gruazinha o de morcego vai primeiro.
+- O desenho lê a conta: a altura da pedra é quanto falta. O tambor dá uma volta inteira a cada quarto do caminho e sempre para com a janela na frente; o verde de dentro abaixa enquanto a terra sobe; o monte na bica diz que tem composto pra tirar. Para longe da câmera, e volta no lugar certo.
+- Receita à mão, sem bronze: 8 madeiras, 4 pedras e 4 cipós. Quest na aba Terra, depois do pomar, que a Tecnologia está cheia. Dica com a primeira na mão.
+Pronto quando: os testes passam; a farm de uma árvore com ela rende mais em 12 dias, menos que com adubo de morcego; e um robô põe, enche e tira nos quatro jeitos.
+Não fazer: energia, manivela que acelera, planta com uso (flor, cogumelo, comida) virar composto.
