@@ -1,7 +1,11 @@
 extends RefCounted
 # Os troféus (tarefa X5): de quem vêm, onde se penduram, e o que o Diário mostra.
 
+const Dungeon := preload("res://tests/dungeon_de_teste.gd")
+const DAS_DUNGEONS := {"mina": "trofeu_rei_da_mina", "arvore_oca": "trofeu_aranha_rainha", "gelada": "trofeu_dragao"}
 const P := Vector3i(128, 45, 128)
+var t := Dungeon.new()
+var _avisos := []
 var p: Principal
 var j: Jogador
 
@@ -78,6 +82,115 @@ func test_o_chefe_deixa_o_dele_ao_cair() -> bool:
 		a.apanhar(99999.0, Vector3.ZERO)
 		certo.append(Jogo.drops.get_children().any(func(d: Node) -> bool: return d is Drop and d.id == StringName("trofeu_" + e)) and Trofeus.ganhou("trofeu_" + e))
 	_fechar()
+	return _certo(certo)
+
+func _entrar(qual: String, salvo := {}, jornada := {}) -> void:
+	Jogo.progressao = Progressao.new()
+	Engine.get_main_loop().root.add_child(Jogo.progressao)
+	Jogo.progressao.carregar(jornada)
+	_avisos = []
+	Eventos.aviso.connect(_ouvir)
+	var d := t.montar(5, 0, salvo, qual)
+	d.estado.abertas[d.planta.portas_de(Planta.CHEFE)[0]] = true
+
+func _sair() -> void:
+	Eventos.aviso.disconnect(_ouvir)
+	t.limpar()
+	Jogo.progressao.free()
+	Jogo.progressao = null
+
+func _ouvir(texto: String) -> void:
+	_avisos.append(texto)
+
+# Os troféus que estão no chão.
+func _no_chao() -> Array:
+	return Jogo.drops.lista().filter(func(d: Drop) -> bool: return Trofeus.tem(d.id) and not d.is_queued_for_deletion())
+
+func _derrubar() -> void:
+	t.ir(t.dentro(Planta.CHEFE))
+	var a: Animal = t.d.vivas.salas[Planta.CHEFE].bichos[0]
+	a.ponto.aberto = true
+	a.apanhar(99999.0, t.j.corpo.position)
+	t.olhar()
+
+# O chefe que mora na dungeon, vencido no salão dele (tarefa O22): lá a espécie se chama chefe_<dungeon>.
+func test_o_chefe_da_dungeon_deixa_o_dele_no_salao() -> bool:
+	var certo := []
+	for qual: String in DAS_DUNGEONS:
+		_entrar(qual)
+		_derrubar()
+		var caiu := _no_chao()
+		certo.append_array([t.d.estado.vitorias == 1, caiu.size() == 1 and caiu[0].id == StringName(DAS_DUNGEONS[qual]) and t.d.sala_em(caiu[0].position) == Planta.CHEFE,
+			Trofeus.ganhou(DAS_DUNGEONS[qual]), _avisos.any(func(a: String) -> bool: return a.begins_with("Pra pendurar na parede"))])
+		for k in 5:
+			t.olhar()
+		certo.append(_no_chao().size() == 1)
+		_sair()
+	return _certo(certo)
+
+# Quem venceu antes de o chefe dar troféu acha o dele no meio do salão, uma vez só, mesmo salvando e abrindo de novo.
+func test_quem_ja_venceu_acha_o_dele_uma_vez_so() -> bool:
+	var certo := []
+	for qual: String in DAS_DUNGEONS:
+		_entrar(qual)
+		_derrubar()
+		var velho := t.salvo()
+		_sair()
+		_entrar(qual, velho)   # a jornada não sabe de troféu nenhum, e o do chão não veio
+		t.olhar()
+		certo.append(_no_chao().is_empty())   # da entrada, nada
+		t.ir(t.dentro(Planta.CHEFE))
+		for k in 5:
+			t.olhar()
+		var achou := _no_chao()
+		certo.append_array([achou.size() == 1 and achou[0].id == StringName(DAS_DUNGEONS[qual]) and t.d.sala_em(achou[0].position) == Planta.CHEFE and not t.mundo.cheio(achou[0].position),
+			_avisos.any(func(a: String) -> bool: return a.begins_with("Pra pendurar na parede")), t.d.estado.vitorias == 1])
+		var novo := t.salvo()
+		var jornada: Dictionary = JSON.parse_string(JSON.stringify(Jogo.progressao.salvar()))
+		_sair()
+		_entrar(qual, novo, jornada)
+		t.ir(t.dentro(Planta.CHEFE))
+		certo.append(_no_chao().is_empty())
+		_sair()
+	return _certo(certo)
+
+# Abrindo a partida, o save se lê aos poucos: enquanto a tela de carregar está na frente, a jornada pode não ter chegado.
+func test_com_a_partida_pela_metade_nao_da_outro() -> bool:
+	_entrar("mina")
+	_derrubar()
+	var velho := t.salvo()
+	_sair()
+	_entrar("mina", velho)
+	Carregando.atual = Carregando.new()
+	t.ir(t.dentro(Planta.CHEFE))
+	var certo := [_no_chao().is_empty()]
+	Carregando.atual.free()
+	Carregando.atual = null
+	t.olhar()
+	certo.append(_no_chao().size() == 1)
+	_sair()
+	return _certo(certo)
+
+# Com o chefe chamado de volta no salão, ninguém ganha um antes da briga; e o Guarda das dungeons de prova, que é um ogro com outro nome, não dá o do Ogro da serra.
+func test_nem_antes_da_revanche_nem_do_guarda() -> bool:
+	_entrar("mina")
+	_derrubar()
+	var velho := t.salvo()
+	_sair()
+	_entrar("mina", velho)
+	t.d.estado.chamado = true
+	t.d.estado.feitas.erase(Planta.CHEFE)
+	t.ir(t.dentro(Planta.CHEFE))
+	var certo := [t.d.vivas.salas[Planta.CHEFE].bichos.size() == 1, _no_chao().is_empty()]
+	_derrubar()
+	t.olhar()
+	certo.append_array([t.d.estado.vitorias == 2, _no_chao().size() == 1])
+	_sair()
+	_entrar("prova")
+	_derrubar()
+	t.olhar()
+	certo.append_array([t.d.estado.vitorias == 1, _no_chao().is_empty()])
+	_sair()
 	return _certo(certo)
 
 func test_pendura_na_parede_olhando_pra_fora_e_so_nela() -> bool:

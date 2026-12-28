@@ -237,3 +237,14 @@ Pode mexer: `scripts/jogador/arco.gd`, `scripts/jogador/pose_de_arco.gd`, `scrip
 Fazer: a flecha da mão gira pro dedo, e a que sai aparece saindo do arco. Pra esquerda, pra cima e pra baixo o arco acompanha metade do caminho; pra direita ele fica, senão tapa o alvo.
 Pronto quando: os testes passam, e nas fotos a flecha aponta pro anel da mira.
 Não fazer: mexer no caminho da flecha, no dano ou na ajuda da mira.
+
+## O22 O chefe da dungeon deixa o troféu
+Os três chefes de dungeon nunca davam o deles: lá a espécie se chama `chefe_<dungeon>`, e o troféu se procurava pelo nome do bicho. O teste chamava pelo nome do bicho, e não via.
+Ler: CONTRATOS §Trofeus.
+Teste: `tests/test_trofeus.gd`
+Pode mexer: `scripts/sistemas/trofeus.gd`, `scripts/sistemas/salas_vivas.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Rei da mina, Aranha-rainha e Dragão dão o deles na primeira vitória, e depois de vez em quando, como os outros chefes.
+- Quem já venceu (D239) acha o dele no meio do salão ao entrar lá, com o mesmo aviso, uma vez só. Com o chefe chamado de volta, só depois da briga.
+Pronto quando: os testes passam, e nas fotos ele está no chão do salão e na parede.
+Não fazer: mudar o Guarda da ruína, que só existe nas dungeons de prova e não dá troféu.
