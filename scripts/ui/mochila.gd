@@ -144,9 +144,8 @@ func _aba_inventario() -> Control:
 	guardar.pressed.connect(_guardar_nos_baus)
 	guardar.focus_mode = Control.FOCUS_NONE
 	guardar.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	guardar.size_flags_vertical = Control.SIZE_SHRINK_END | Control.SIZE_EXPAND
-	guardar.custom_minimum_size.y = 72
-	_grade.canto.add_child(Tamanhos.botao(guardar))
+	guardar.custom_minimum_size = Vector2(186 if Toque.usando else 146, 72)
+	Tamanhos.botao(guardar)
 	_grade.add_child(_fila_dos_medidores())
 	_dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_dica.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -154,14 +153,19 @@ func _aba_inventario() -> Control:
 	_dica.custom_minimum_size.y = 46
 	_dica.add_theme_font_size_override("font_size", Tamanhos.letra(16))
 	_dica.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var pe := HBoxContainer.new()
+	pe.add_theme_constant_override("separation", 16)
 	if Toque.usando:
-		var pe := HBoxContainer.new()
-		pe.add_theme_constant_override("separation", 16)
 		pe.add_child(CorpoNaMochila.casa("Jogar fora", _chao(lado), PERIGO))
-		pe.add_child(_dica)
-		_grade.add_child(pe)
-	else:
-		_grade.add_child(_dica)
+	pe.add_child(_dica)
+	if Tamanhos.barra_em_linha() == Inventario.BARRA:  # na outra ponta do Jogar fora, sempre no mesmo lugar
+		guardar.size_flags_vertical = Control.SIZE_SHRINK_END
+		pe.add_child(guardar)
+	else:  # tela estreita: do lado da barra dobrada, onde sobra
+		guardar.size_flags_vertical = Control.SIZE_SHRINK_END | Control.SIZE_EXPAND
+		guardar.custom_minimum_size.x = 0
+		_grade.canto.add_child(guardar)
+	_grade.add_child(pe)
 	aba.add_child(_grade)
 	return aba
 
