@@ -67,4 +67,12 @@ func receber(golpe_dele: Dictionary, _de_onde: Vector3) -> Escudo.Defesa:
 # O que o golpe deixa em quem levou, se ele deixa alguma coisa (Males).
 func _marcar(golpe_dele: Dictionary) -> void:
 	if golpe_dele.has("mal"):
-		status.males.pegar(StringName(golpe_dele["mal"]))
+		pegar_mal(StringName(golpe_dele["mal"]))
+
+# Fogo, lentidão ou veneno, venha do golpe ou do chão: a armadura segura a parte dela.
+func pegar_mal(qual: StringName) -> void:
+	status.males.pegar(qual, segura_mal(Males.geral(qual)))
+
+# De 0 a 1.
+func segura_mal(_qual: StringName) -> float:
+	return 0.0

@@ -25,10 +25,12 @@ func olhar() -> void:
 		_fez("vestiu:casaco")
 	if j.lampiao.tem():
 		_fez("vestiu:lampiao")
-	var armadura := j.inventario.no(Inventario.ARMADURA)
-	if armadura != &"":
-		_fez("vestiu:armadura")
-		_fez("vestiu:" + armadura)
+	for qual: String in Armadura.CONJUNTOS:
+		var pecas := j.inventario.pecas_de(qual)
+		if pecas > 0:
+			_fez("vestiu:armadura")
+		if pecas == 3:
+			_fez("vestiu:armadura_" + qual)
 	var acessorios := j.inventario.acessorios().size()
 	if acessorios > 0:
 		_fez("vestiu:acessorio")

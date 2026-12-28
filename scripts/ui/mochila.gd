@@ -311,11 +311,10 @@ func _atualizar() -> void:
 	if not visible:
 		return
 	_grade.atualizar()
-	_corpo.mostrar_armadura(jogador.inventario.no(Inventario.ARMADURA))
 	guardar.text = "Guardar nos baús" + Tamanhos.tecla_de_arrumar()
 	_dica.text = AJUDA_TOQUE if Toque.usando else Teclas.dizer(AJUDA)
 	_retrato.vestir(jogador.mao(), jogador.segunda(), jogador.vestido(), jogador.inventario.veste(), jogador.lampiao.aceso)
-	_retrato.dizer(jogador.inventario.defesa())
+	_retrato.dizer(jogador.inventario.defesa(), jogador.inventario.conjunto())
 	_medidores[2].max_value = jogador.estamina_max
 	for par: Array in [[0, jogador.status.vida], [1, jogador.status.fome], [2, jogador.estamina]]:
 		_medidores[par[0]].value = par[1]

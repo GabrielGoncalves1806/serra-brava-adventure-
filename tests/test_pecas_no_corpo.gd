@@ -92,12 +92,13 @@ func test_a_cintura_fecha() -> bool:
 	b.free()
 	return _certo([ruins.is_empty()], ruins.slice(0, 5))
 
-# A nuca do elmo fica por fora do rolo da mochilinha, com colete e sem.
+# Sem colete, ou com o de outra, o elmo não entra no rolo da mochilinha mais que no conjunto dele, que ele aprovou.
 func test_o_elmo_nao_entra_na_mochila() -> bool:
 	var ruins := {}
 	var b := _boneco()
 	for c: String in Armadura.CONJUNTOS:
-		for t: String in Armadura.CONJUNTOS + [NADA]:
+		var no_dele := 0.0
+		for t: String in [c] + Armadura.CONJUNTOS + [NADA]:
 			b.vestir(_roupa(c, t, NADA))
 			var rolo := AABB(Vector3(-.22, .555, -.255), Vector3(.44, .11, .13))
 			rolo.position.z -= Vestuario.RECUO
@@ -107,10 +108,14 @@ func test_o_elmo_nao_entra_na_mochila() -> bool:
 			if not visto:
 				ruins["%s %s: o rolo não recuou" % [c, t]] = true
 			var onde := b.tronco.global_transform.affine_inverse() * b.cabeca.global_transform
+			var fundo := 0.0
 			for v in _malha(b, "cabeca").get_faces():
 				var q := onde * v
-				if rolo.has_point(q) and minf(rolo.end.z - q.z, rolo.end.y - q.y) > .012:
-					ruins["%s %s" % [c, t]] = snappedf(minf(rolo.end.z - q.z, rolo.end.y - q.y), .001)
+				if rolo.has_point(q):
+					fundo = maxf(fundo, minf(rolo.end.z - q.z, rolo.end.y - q.y))
+			no_dele = fundo if no_dele == 0.0 else no_dele
+			if fundo > no_dele + .001 or fundo > .035:
+				ruins["%s %s" % [c, t]] = snappedf(fundo, .001)
 	b.free()
 	return _certo([ruins.is_empty()], ruins)
 

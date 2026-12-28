@@ -2,9 +2,9 @@ extends VBoxContainer
 class_name GradeItens
 # A mochila do jogador: a grade em cima e a barra rápida separada embaixo. Cuida dos cliques; quem usa diz o que o Shift faz.
 
-const VAZIOS := {Inventario.CASACO: &"casaco", Inventario.SEGUNDA: &"tocha", Inventario.ARMADURA: &"armadura_couro", Inventario.CINTO[0]: &"lampiao", Inventario.CINTO[1]: &"pe_de_coelho", Inventario.CINTO[2]: &"coracao_de_pedra",
+const VAZIOS := {Inventario.CASACO: &"casaco", Inventario.SEGUNDA: &"tocha", Inventario.ARMADURA: &"colete_couro", Inventario.CINTO[0]: &"lampiao", Inventario.CINTO[1]: &"pe_de_coelho", Inventario.CINTO[2]: &"coracao_de_pedra",
 	Inventario.BOTA: &"bota_de_mola", Inventario.COSTAS: &"capa_de_morcego", Inventario.PESCOCO: &"colar_de_presas", Inventario.LUVA: &"luva_de_arqueiro",
-	Inventario.CABECA: &"ui_elmo", Inventario.ANEL: &"ui_anel", Inventario.CALCA: &"ui_calca"}  # o desenho apagado de cada um
+	Inventario.CABECA: &"capacete_couro", Inventario.ANEL: &"ui_anel", Inventario.CALCA: &"calca_couro"}  # o desenho apagado de cada um
 
 const COLUNAS := 6  # da mochila; a barra é mais larga, e com a das costas ela fica do mesmo tanto
 const DO_BOLSO := Color("#ffd9a0")

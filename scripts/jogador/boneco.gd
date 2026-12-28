@@ -130,7 +130,7 @@ func agasalhar(sim: bool) -> void:
 # O que aparece no corpo além do casaco (Inventario.veste): {lugar: id}.
 func vestir(veste: Dictionary) -> void:
 	cinto.por(veste.get("cintura", &""))
-	vestes.por(veste.get("armadura", &""))
+	vestes.por(veste)
 	cinto.pendurar(_com_casaco, vestes.id)
 	_acessorios = veste.keys().filter(func(lugar: String) -> bool: return lugar.begins_with("acessorio")).map(func(lugar: String) -> StringName: return StringName(veste[lugar]))
 	enfeites.por(_acessorios, _com_casaco, vestes.id)

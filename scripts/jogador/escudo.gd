@@ -100,12 +100,16 @@ func receber(golpe: Dictionary, de: Vector3) -> Defesa:
 
 func _segurar(golpe: Dictionary, dano: float) -> Defesa:
 	if golpe.get("esmaga", false):
-		return _abrir(dano)
+		if _quem.inventario.pecas_de("ferro") < 3 or _quem.estamina <= 0.0:
+			return _abrir(dano)
+		_quem.estamina = 0.0
+		passou = dano * Armadura.ESMAGA
+		return Defesa.SEGUROU
 	if _ha <= Dados.item(_quem.segunda()).get("apara", APARA_S) and _fora >= DESCANSA_S and _aperto - _ha <= NOVO_S:
 		passou = 0.0
 		return Defesa.APAROU
 	var dele := Dados.item(_quem.segunda())
-	var custa: float = dano * dele["cansa"] * _quem.status.da("luta")
+	var custa: float = dano * dele["cansa"] * _quem.status.da("luta") * Armadura.escudo_cansa(_quem.inventario)
 	if custa > _quem.estamina:
 		return _abrir(dano * ABERTA)
 	_quem.estamina -= custa

@@ -21,7 +21,7 @@ func preso() -> bool:
 func grudar(por: float) -> void:
 	resta = maxf(resta, por)
 	_batida = false
-	_quem.status.males.pegar(&"teia")
+	_quem.pegar_mal(&"teia")
 	_golpe = _quem.golpe.numero
 	_quem.rolamento.parar()
 	Sons.tocar("estica", _quem.corpo.position)

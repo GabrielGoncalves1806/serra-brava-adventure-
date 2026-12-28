@@ -97,7 +97,7 @@ func passar(dt: float) -> void:
 	if queima():
 		for quem: Pessoa in Jogo.pessoas:
 			if is_instance_valid(quem) and quem.corpo != null and _longe(quem.corpo.position) < raio and absf(quem.corpo.position.y - position.y) < ALTO and not quem.intocavel():
-				quem.status.males.pegar(&"fogo")
+				quem.pegar_mal(&"fogo")
 	var vivo := minf(smoothstep(0.0, ACENDE_S, _ha), smoothstep(0.0, APAGA_S, DURA_S - _ha))
 	_chamas.scale = Vector3(1.0, maxf(0.01, vivo), 1.0)
 	_brasa.scale = Vector3(raio, 1.0, raio) * Vector3(vivo if _ha > ACENDE_S else 1.0, 1.0, vivo if _ha > ACENDE_S else 1.0)

@@ -3,34 +3,30 @@ class_name CorpoNaMochila
 # O boneco no meio e os lugares do corpo em volta, cada um na altura da parte dele. Cinco lugares de largura por cinco de altura, com o boneco nos nove do meio.
 
 const LINHA := 4
-const ELMO := Rect2(36, 0, 60, 58)  # onde o elmo fica no ícone das armaduras: até elas virarem três peças, é o que o Capacete mostra
-const DA_ARMADURA := 0.6            # quanto se vê a parte dela no Capacete e na Calça; vazio é menos
 
 # Lugar do inventário -> o nome, e o que ele diz quando está vazio.
 const LUGARES := {
 	Inventario.CASACO: ["Casaco", "Casaco: o que segura o frio da serra"],
 	Inventario.SEGUNDA: ["2ª mão", "2ª mão: tocha, lampião ou escudo"],
 	Inventario.CINTURA: ["", "Cinto: o lampião, e o que se pendura"],
-	Inventario.ARMADURA: ["Colete", "Colete: a armadura inteira vai aqui"],
+	Inventario.ARMADURA: ["Colete", "Colete: por cima do casaco"],
 	Inventario.BOTA: ["Bota", "Bota especial: a que muda o jeito de andar"],
 	Inventario.COSTAS: ["Costas", "Costas: o que se leva nelas"],
 	Inventario.PESCOCO: ["Pescoço", "Pescoço: um colar"],
-	Inventario.CABECA: ["Capacete", "Capacete: já vem com a armadura. Chapéu também vai aqui"],
+	Inventario.CABECA: ["Capacete", "Capacete, ou chapéu"],
 	Inventario.LUVA: ["Luva", "Luva: a que muda o jeito de usar as mãos"],
 	Inventario.ANEL: ["Anel", "Anel: nenhum, por enquanto"],
 	Inventario.CINTO[1]: ["", "Cinto: o lampião, e o que se pendura"],
 	Inventario.CINTO[2]: ["", "Cinto: o lampião, e o que se pendura"],
-	Inventario.CALCA: ["Calça", "Calça: já vem com a armadura, e com a bota comum"],
+	Inventario.CALCA: ["Calça", "Calça: já vem com a bota comum"],
 }
 
 var _slots := {}
 var _vao := Tamanhos.folga(10, 6)
-var _elmo := AtlasTexture.new()
 
 func _init(grade: GradeItens, retrato: Retrato, lado: int) -> void:
 	add_theme_constant_override("separation", LINHA)
 	size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	_elmo.region = ELMO
 	for i in range(Inventario.CASACO, Inventario.CALCA + 1):  # na ordem do inventário
 		_slots[i] = grade.novo_slot(lado)
 		_slots[i].diz = LUGARES[i][1]
@@ -50,18 +46,6 @@ func _init(grade: GradeItens, retrato: Retrato, lado: int) -> void:
 	baixo.add_child(_vazio(Vector2(lado, 0)))
 	baixo.add_child(_do(Inventario.BOTA))
 	add_child(baixo)
-
-# Vestida, a armadura é também o capacete e a calça.
-func mostrar_armadura(id: StringName) -> void:
-	if id == &"":
-		return
-	_elmo.atlas = Dados.icone(id)
-	for i: int in [Inventario.CABECA, Inventario.CALCA]:
-		var s: Slot = _slots[i]
-		if s.item == &"":
-			if i == Inventario.CABECA:
-				s.trocar_desenho(_elmo)
-			s.apagar(DA_ARMADURA)
 
 func _do(i: int) -> Control:
 	return casa(LUGARES[i][0], _slots[i])

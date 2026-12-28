@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://birmw3npy0b3s"
-path="res://.godot/imported/ui_calca.png-06e6a83ee6d06578cb45533ca47f4699.ctex"
+uid="uid://beg1bmpogvc3k"
+path="res://.godot/imported/calca_ogro.png-b52ad934fce770efca45fd2214210f0b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icones/ui_calca.png"
-dest_files=["res://.godot/imported/ui_calca.png-06e6a83ee6d06578cb45533ca47f4699.ctex"]
+source_file="res://assets/icones/calca_ogro.png"
+dest_files=["res://.godot/imported/calca_ogro.png-b52ad934fce770efca45fd2214210f0b.ctex"]
 
 [params]
 

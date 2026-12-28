@@ -55,10 +55,10 @@ func _enquadrar(camera: Camera3D) -> void:
 	camera.keep_aspect = Camera3D.KEEP_WIDTH if estreito else Camera3D.KEEP_HEIGHT
 	camera.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(LENTE / 2.0)) * PROPORCAO)) if estreito else LENTE
 
-# De 0 a 1; 0 = sem armadura.
-func dizer(defesa: float) -> void:
+# defesa: de 0 a 1; 0 = sem armadura. conjunto: a armadura que está completa, ou "".
+func dizer(defesa: float, conjunto := "") -> void:
 	_defesa.visible = defesa > 0.0
-	_defesa.text = "Defesa " + Ficha.por_extenso(defesa * 100.0) + "%"
+	_defesa.text = "Defesa " + Ficha.por_extenso(defesa * 100.0) + "%" + ("" if conjunto == "" else "\nConjunto de " + conjunto)
 
 func vestir(mao: StringName, segunda: StringName, casaco: bool, veste := {}, aceso := true) -> void:
 	_boneco.equipar(mao, segunda)

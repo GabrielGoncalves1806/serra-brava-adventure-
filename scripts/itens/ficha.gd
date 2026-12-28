@@ -5,8 +5,9 @@ class_name Ficha
 const DUREZAS := {"pick": {"pedra": &"pedra", "carvao": &"carvao_pedra", "cobre": &"cobre", "estanho": &"estanho", "ferro": &"ferro", "cristal": &"cristal"}, "axe": {"arvore": &"madeira"}}  # dureza -> desenho
 const NOME_DA_DUREZA := {"arvore": "Árvore"}  # as outras se chamam como o que soltam
 const ARMAS := ["sword", "spear"]
+const CONTRA := {"couro": "Lentidão", "ferro": "Cansaço no escudo", "ogro": "Veneno", "escama": "Fogo"}  # o que cada peça desta armadura diminui
 
-# O que se compara com o quê: "arma", "pick", "axe", "shield", "armor", "casaco", "luz", "arco", "flecha", "gancho", "prato", "bumerangue", ou "" pra quem não tem número.
+# O que se compara com o quê: "arma", "pick", "axe", "shield", "armor", "capacete", "colete", "calca", "casaco", "luz", "arco", "flecha", "gancho", "prato", "bumerangue", ou "" pra quem não tem número.
 static func tipo(id: StringName) -> String:
 	var tool: String = Dados.item(id).get("tool", "")
 	if tool in ARMAS:
@@ -23,6 +24,8 @@ static func tipo(id: StringName) -> String:
 		return "bumerangue"
 	if tool == "rod":
 		return "vara"
+	if Armadura.peca(id) != "":  # só se compara com a do mesmo lugar
+		return Armadura.peca(id)
 	return "casaco" if id == &"casaco" else (tool if tool in ["pick", "axe", "shield", "armor", "gancho"] else "")
 
 # O degrau dela entre as do mesmo tipo; 0 = não tem degrau (lança, enxada, material).
@@ -73,6 +76,10 @@ static func numeros(id: StringName) -> Array[Dictionary]:
 			lista.append(_um("Segura", item["defende"] * 100.0, "%"))
 			lista.append(_um("Do lobo", aguenta(id, Animal.ESPECIES["lobo"]["golpe"]), " mordidas"))
 			lista.append(_um("Do ogro", aguenta(id, Animal.ESPECIES["ogro"]["golpes"]["porretada"]), " porretadas"))
+		"capacete", "colete", "calca":
+			lista.append(_um("Segura", item["defende"] * 100.0, "%"))
+			lista.append(_um("As três", Armadura.do_conjunto(item["conjunto"]) * 100.0, "%"))
+			lista.append({"nome": CONTRA[item["conjunto"]], "valor": 1.0, "texto": "1/6 menos" if item["conjunto"] == "ferro" else "1/3 menos", "menor": false})
 		"casaco":
 			lista.append({"nome": "Frio", "valor": 1.0, "texto": "segura todo", "menor": false})
 			lista.append({"nome": "Golpe", "valor": 0.0, "texto": "não segura", "menor": false})
@@ -133,7 +140,7 @@ static func em_uso(id: StringName, quem: Jogador) -> StringName:
 	if qual in ["", "acessorio", "prato"] or quem == null:  # um não faz o que o outro faz
 		return &""
 	var usa := &""
-	for candidato: StringName in [quem.inventario.no(Inventario.ARMADURA), quem.mao(), quem.segunda()]:
+	for candidato: StringName in [quem.inventario.no(Inventario.CABECA), quem.inventario.no(Inventario.ARMADURA), quem.inventario.no(Inventario.CALCA), quem.mao(), quem.segunda()]:
 		if usa == &"" and tipo(candidato) == qual:
 			usa = candidato
 	if usa == &"":

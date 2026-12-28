@@ -11,7 +11,7 @@ const PILHA := 99
 const CASACO := 26
 const SEGUNDA := 27  # a segunda mão
 const CINTURA := 28  # o primeiro do cinto
-const ARMADURA := 29  # por cima do casaco. É o colete: até a armadura virar três peças, ela vai inteira aqui
+const ARMADURA := 29  # o colete, por cima do casaco. A inteira de antes também vai aqui
 const BOTA := 30     # a especial; a comum vem com a calça
 const COSTAS := 31
 const PESCOCO := 32
@@ -19,7 +19,8 @@ const CABECA := 33
 const LUVA := 34
 const ANEL := 35     # nada vai aqui ainda
 const CINTO: Array[int] = [CINTURA, 36, 37]
-const CALCA := 38    # nem aqui: vem com a armadura
+const CALCA := 38
+const DA_ARMADURA := {"capacete": CABECA, "colete": ARMADURA, "calca": CALCA}
 const ACESSORIOS: Array[int] = [BOTA, COSTAS, PESCOCO, CABECA, LUVA, ANEL, CINTURA, 36, 37]  # onde se veste acessório; dois iguais não somam
 const DE_ANTES: Array[int] = [BOTA, COSTAS, PESCOCO]  # até 28/12/2026 eram só estes, e qualquer acessório ia em qualquer um
 const BOLSO: Array[int] = [39, 40, 41, 42, 43, 44]  # os seis que a mochila das costas dá: enquanto ela está vestida, valem como mochila
@@ -53,7 +54,7 @@ static func lugares_de(id: StringName) -> Array:
 	if id in Lampiao.DA_CINTURA:
 		return CINTO
 	if _e(id, "armor"):
-		return [ARMADURA]
+		return [DA_ARMADURA.get(Armadura.peca(id), ARMADURA)]
 	return [SEGUNDA] if _e(id, "shield") else ([CASACO] if id == &"casaco" else [])
 
 # O primeiro deles, ou -1.
@@ -77,15 +78,17 @@ func bolso_aberto() -> bool:
 func guardam() -> Array:
 	return range(cabem) + (BOLSO if bolso_aberto() else [])
 
-# O que os outros veem nela, além do casaco: {"cintura": a luz, "armadura": id, "acessorio1": id, ...}. Vai assim no save de quem desmaiou.
+# O que os outros veem nela, além do casaco: {"cintura": a luz, "capacete": id, "armadura": o colete, "calca": id, "acessorio1": id, ...}. Vai assim no save de quem desmaiou.
 func veste() -> Dictionary:
 	var tem := {}
 	if luz_da_cintura() != &"":
 		tem["cintura"] = luz_da_cintura()
-	if no(ARMADURA) != &"":
-		tem["armadura"] = no(ARMADURA)
-	for id in acessorios():
-		tem["acessorio%d" % (tem.size() - int(tem.has("cintura")) - int(tem.has("armadura")) + 1)] = id
+	for par: Array in [["capacete", CABECA], ["armadura", ARMADURA], ["calca", CALCA]]:
+		if Armadura.de(no(par[1])) != "":
+			tem[par[0]] = no(par[1])
+	var usados := acessorios()
+	for k in usados.size():
+		tem["acessorio%d" % (k + 1)] = usados[k]
 	return tem
 
 # Os que ela veste, na ordem dos lugares.
@@ -117,9 +120,27 @@ func na_mao() -> StringName:
 			return id
 	return &""
 
-# Quanto de cada golpe de bicho fica na armadura vestida, e do que passa, no coração de pedra. De 0 a 1.
+# Quantas das três peças desta armadura estão no corpo (Armadura.CONJUNTOS). A inteira de antes vale pelas três.
+func pecas_de(qual: String) -> int:
+	var n := 0
+	for i: int in DA_ARMADURA.values():
+		if slots.size() > i and slots[i] != null and Armadura.de(no(i)) == qual:
+			n += 3 if Armadura.inteira(no(i)) else 1
+	return mini(n, 3)
+
+# A armadura que está completa, ou "".
+func conjunto() -> String:
+	for qual: String in Armadura.CONJUNTOS:
+		if pecas_de(qual) == 3:
+			return qual
+	return ""
+
+# Quanto de cada golpe de bicho fica nas peças da armadura, somadas, e do que passa, no coração de pedra. De 0 a 1.
 func defesa() -> float:
-	return 1.0 - (1.0 - Dados.item(no(ARMADURA)).get("defende", 0.0)) * (1.0 - (Acessorios.CORACAO_SEGURA if usa(&"coracao_de_pedra") else 0.0))
+	var veste := 0.0
+	for i: int in DA_ARMADURA.values():
+		veste += Dados.item(no(i)).get("defende", 0.0)
+	return 1.0 - (1.0 - minf(veste, Armadura.TETO)) * (1.0 - (Acessorios.CORACAO_SEGURA if usa(&"coracao_de_pedra") else 0.0))
 
 # O id do que está no slot, ou &"".
 func no(i: int) -> StringName:
@@ -200,4 +221,5 @@ func salvar_bolso() -> Array:
 func carregar_bolso(lista: Array) -> void:
 	for k in mini(lista.size(), BOLSO.size()):
 		slots[BOLSO[k]] = null if lista[k] == null else {"id": StringName(lista[k][0]), "n": int(lista[k][1])}
+	Armadura.repartir(self)  # é a última parte da mochila a chegar
 	avisar()

@@ -197,7 +197,7 @@ func _physics_process(dt: float) -> void:
 		status.males.tirar(&"fogo")
 		Sons.tocar("apaga_lanterna", corpo.position)
 	if corpo.no_chao and Males.na_lama(corpo.mundo, corpo.position):
-		status.males.pegar(&"lama")
+		pegar_mal(&"lama")
 	rolamento.ouvir(_dir, dt)
 	escudo.ouvir(dt)
 	var nadando := Nado.nadando(self)
@@ -526,6 +526,9 @@ func receber(golpe_dele: Dictionary, de: Vector3) -> Escudo.Defesa:
 		pesca.parar()
 		_marcar(golpe_dele)
 	return deu
+
+func segura_mal(qual: StringName) -> float:
+	return Armadura.segura(inventario, qual)
 
 func id_save() -> StringName:
 	return &"jogador"

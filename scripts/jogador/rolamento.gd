@@ -32,7 +32,7 @@ func ofegante() -> bool:
 	return ativo() or _parado < OFEGA_S
 
 func custo() -> float:
-	return CUSTO * _quem.status.da("luta") * _quem.status.males.rola()
+	return CUSTO * _quem.status.da("luta") * _quem.status.males.rola() * Armadura.rola(_quem.inventario)
 
 func pode() -> bool:
 	return _quem.estamina >= custo() and not _quem.corpo.na_agua() and not _quem.teia.preso()

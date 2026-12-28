@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bcwoqtb3f5w5c"
-path="res://.godot/imported/ui_elmo.png-c5cb6a80c68305cee62acd6430d43827.ctex"
+uid="uid://bpdd1wyl0d6k7"
+path="res://.godot/imported/calca_escama.png-1b475795f46381d518810ef6c76cdc81.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icones/ui_elmo.png"
-dest_files=["res://.godot/imported/ui_elmo.png-c5cb6a80c68305cee62acd6430d43827.ctex"]
+source_file="res://assets/icones/calca_escama.png"
+dest_files=["res://.godot/imported/calca_escama.png-1b475795f46381d518810ef6c76cdc81.ctex"]
 
 [params]
 

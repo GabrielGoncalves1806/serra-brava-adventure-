@@ -107,12 +107,6 @@ func numerar(n: int) -> void:
 	add_child(_numero)
 
 # Vazio: outro desenho no lugar do apagado, e quanto dele se vê.
-func trocar_desenho(qual: Texture2D) -> void:
-	_icone.texture = qual
-
-func apagar(quanto_se_ve: float) -> void:
-	_icone.modulate.a = quanto_se_ve
-
 # vazio = o item que mora ali quando tem, pra aparecer apagado
 func mostrar(novo: Variant, destacado: bool, vazio: StringName = &"") -> void:
 	item = &"" if novo == null else novo["id"]

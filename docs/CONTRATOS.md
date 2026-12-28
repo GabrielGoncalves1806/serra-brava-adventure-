@@ -373,7 +373,7 @@ Dorme até a primeira vitória. Depois aceita o `invocador` e chama o chefe de n
     EstadoDaMasmorra: chamado; pronto_em (Jogo.tempo); falta() -> float; motivo_do_altar(mochila) -> String; cai_o_raro(vitoria, semente) -> bool
 `bandos` ({peça: [bando, ...]}) diz quem mora em cada peça da planta livre, no lugar de `inimigos`; `do_teto` ([espécie]) faz uma sim, outra não, esperar pendurada. Porta com `custa` maior que 1 tem um fecho por chave, que acende (`PortaDeMasmorra.fechos_acesos()`).
 `voltam_em` (dias) e `de_volta` ({id: n}), na dungeon: quando os inimigos das salas de luta voltam (`Moradores.voltaram`), e o que o bando que voltou deixa. A hora está em `EstadoDaMasmorra.limpas`; sala em que se construiu não os recebe, e a grade não desce pra eles.
-O que o chefe solta toda vez (`chefe.solta`) paga o invocador seguinte; o raro dá pra uma peça inteira: na geleira, 5 escamas, uma armadura.
+O que o chefe solta toda vez (`chefe.solta`) paga o invocador seguinte; o raro dá pra uma peça inteira: na geleira, 5 escamas, as três peças da armadura.
 A sorte do raro sai da ilha e do número da vitória: salvar e abrir não muda. Quem desmaia na revanche perde o invocador, e a espera não recomeça. Salvo no meio, o chefe volta inteiro e o invocador continua gasto.
 
 ## PlantaNaTela (`ui/planta_na_tela.gd`) e ChavesNaTela (`ui/chaves_na_tela.gd`); `tests/test_planta_na_tela.gd` segura
@@ -693,7 +693,7 @@ Vida da pessoa: 100. Golpes que pegam, com a sequência da espada. Arma ou bicho
 - Mini chefe (slime rei, 260, e os filhotes): uns 45 s com cobre. Cavaleiro (150): uns 42 s com cobre e 27 com bronze, porque metade dos golpes bate no escudo.
 - Chefe (ogro, 580): uns 70 s com bronze, 105 com cobre, 47 com ferro.
 - Pancadas que a pessoa aguenta: comum, 10 ou mais (goblin 6 e 9, aranha 7 e 8, sapo 6 e 10, slime 7 e 4, lobo 9, javali 10); chefe, 3 ou mais (20 a 34). Quem avisa mais dói mais. Parada, ela cai em uns 25 s com um lobo, 12 com três, 10 com o ogro.
-- Armadura (`tool` = `armor`, `defende` em `data/itens.json`): couro 0,2; ferro 0,35; ogro 0,5; escama 0,62, que é o teto. Pancadas que se aguenta sem nada, de couro, ferro, ogro e escama: mordida de lobo 12, 14, 18, 23 e 30; porrete de goblin o mesmo; porretada do ogro 3, 4, 5, 6 e 8. Cada uma ganha ao menos uma pancada da anterior em todo golpe.
+- Armadura (`tool` = `armor`, `defende` em `data/itens.json`), as três peças somadas: couro 0,2; ferro 0,35; ogro 0,5; escama 0,62, que é o teto (§Armadura). Pancadas que se aguenta sem nada, de couro, ferro, ogro e escama: mordida de lobo 12, 14, 18, 23 e 30; porrete de goblin o mesmo; porretada do ogro 3, 4, 5, 6 e 8. Cada uma ganha ao menos uma pancada da anterior em todo golpe.
 - A armadura desconta em `Jogador.receber`, do que o escudo deixou passar (`Escudo.passou`). Fome, frio, afogamento e `ferir` direto não passam por ela. Não gasta.
 - `esquenta` (`Brasa`, em `Jogador.brasa`; `tests/test_brasa.gd` segura): em brasa, no quarto golpe seguido que pega, o dano da arma se multiplica por ele, ela clareia `Fogo.NA_LAMINA` e troca pelo desenho em `Brasa.QUENTE`. Fria, a presa perde da espada de ferro; em brasa, ganha por uns 40%.
 - Acessório: o coração de pedra segura 20% do que passou pela armadura (com a de escama, 69,6%), e o colar de presas dá 30% a mais em quem está com menos da metade da vida.
@@ -857,13 +857,24 @@ A luz que se carrega é uma só (`Jogador._tocha`), sem sombra: lampião na mão
 
 O que vai na cintura está em `Lampiao.DA_CINTURA`. Com a Lanterna do rei acesa, o `Faro` (`jogador/faro.gd`) mostra o minério em volta através da pedra, o da parede e o veio do chão, uma camada de blocos por passo.
 
+## Armadura (`itens/armadura.gd`, tudo estático); `tests/test_armadura_em_pecas.gd`, `tests/test_conjunto.gd` e `tests/test_armadura_antiga.gd` seguram
+Capacete, colete e calça com bota (que vão em `Inventario.CABECA`, `ARMADURA` e `CALCA`), de quatro armaduras. Os números de cada peça moram em `data/itens.json`: `peca`, `conjunto` e `defende`.
+Cada peça tira um terço do mal da armadura dela, e as três tiram tudo: couro, lentidão; ogro, veneno; escama, fogo. No ferro, um sexto do que o escudo cansa. As três juntas dão um jeito de lutar: couro rola por dois terços do fôlego (`ROLA`); com ferro, golpe que `esmaga` não abre a guarda, passa a metade e gasta o fôlego todo (`ESMAGA`); com ogro, 15% a mais em bicho (`BATE`); escama não tem outro.
+    static func de(id) -> String; static func peca(id) -> String   # "couro"; "capacete", "colete", "calca". "" = não é
+    static func inteira(id) -> bool                 # `armadura_x`, de partida de antes de 28/12/2026: não se faz mais, e vale pelas três
+    static func repartir(inv) -> void               # troca cada inteira pelas três peças, se couberem todas; senão ela fica como está
+    static func repartida(id) -> Array              # o mesmo pro que não tem conta de lugar: o chão e o corpo de quem desmaiou
+    static func segura(inv, mal) -> float; rola(inv); escudo_cansa(inv); bate(inv)   # quem sente o efeito pergunta aqui
+Quem chama `repartir`: o fim de `carregar` (baú) e de `carregar_bolso` (a mochila de quem joga e a de quem visitou), e `devolver_preso`, ao fechar a mochila. O que está dentro de máquina ou em cima de esteira fica inteiro até chegar numa mochila.
+
 ## Vestuario (`jogador/vestuario.gd`, RefCounted), em `Boneco.vestes`: a armadura no corpo; `tests/test_vestuario.gd` segura
     var id: StringName                       # a que ele veste; &"" = nenhuma. Quem troca é `Boneco.vestir`
     static func pecas(item: StringName) -> Dictionary   # {junta: {malha, pivo}} do que ela põe, sem o corpo
     func tirar(sim: bool) -> void            # na cama ela sai do corpo, e volta
     func seguir() -> void                    # depois da pose pronta: a ombreira vai atrás do braço
-O item `armadura_x` se veste com `assets/modelos/veste_x.glb`: um grupo por junta (`tronco`, `cabeca`, `ombreira_e/d`, `ante_e/d`, `coxa_e/d`, `canela_e/d`), na medida do `Boneco`. Cada um vira uma malha só com o pedaço do corpo que cobre; só as ombreiras são desenho a mais. `armadura_x.glb` é o item: elmo e peito num manequim.
-Armadura nova: a linha em `data/itens.json` (`armor`, `tier`, `defende`), a receita, os dois GLB e o ícone; a ficha, o slot e o save vêm sozinhos.
+Cada junta veste a peça do lugar dela (`Vestuario.PECA`): capacete, a cabeça; colete, tronco, ombreiras e antebraços; calça, coxas e canelas. Sem colete, a calça traz o cinto dela (`COS`), e de elmo o rolo da mochilinha sai da nuca. `Vestuario.solta(id)` é a peça sozinha: o item no chão e o ícone.
+O desenho de cada armadura é `assets/modelos/veste_x.glb`: um grupo por junta (`tronco`, `cabeca`, `ombreira_e/d`, `ante_e/d`, `coxa_e/d`, `canela_e/d`), na medida do `Boneco`. Cada um vira uma malha só com o pedaço do corpo que cobre; só as ombreiras são desenho a mais. `armadura_x.glb` é a inteira de antes no chão.
+Armadura nova: as três linhas em `data/itens.json` (`armor`, `tier`, `peca`, `conjunto`, `defende`), as três receitas, o `veste_x.glb`, `COS`, os ícones, `Armadura.CONJUNTOS` e `Ficha.CONTRA`; a ficha, o slot e o save vêm sozinhos.
 - Elmo fechado atrás e dos lados: o cabelo some com ela, e o teste olha dali. O que se reconhece de longe mora na cabeça e nos ombros, que a mochila tapa as costas; ela recua `RECUO`.
 - O que cobre a perna vai em `coxa`, nunca no `tronco`: saia presa no tronco a coxa fura. Espinho vai em `ombreira`, que segue só `SEGUE` do braço, ou nas costas do antebraço: do lado de fora ele fura o escudo.
 - O tronco passa por cima do casaco (0,25 de meia largura, 0,17 de meia grossura), e o lampião pendura em `Cinto.COM_ARMADURA`.
@@ -894,11 +905,11 @@ Item com cabo (`MaoDePerto.JEITO`) é segurado na pose `fechada`; o que não tem
 
 ## Males (`jogador/males.gd`, RefCounted), em `Status.males`; `tests/test_males.gd` segura
 O que um golpe deixa em quem leva: `fogo`, `lento` e `veneno`. Golpe com `mal`, em `Animal.ESPECIES`, deixa sozinho, por `Pessoa.receber`; o que o escudo segura ou apara não deixa.
-    func pegar(qual) -> void                    # um dos três, ou de onde vem a lentidão (`gelo`, `teia`, `lama`): de novo, só recomeça o tempo
+    func pegar(qual, segura := 0.0) -> void                    # um dos três, ou de onde vem a lentidão (`gelo`, `teia`, `lama`): de novo, só recomeça o tempo
     func tem(qual) -> bool; func falta(qual) -> float   # 1 = agora, 0 = acabou, pro relógio
     func tirar(qual); func limpar(); func soltar(de_onde); func esquentar()
     func anda() -> float; func rola() -> float  # por quanto se multiplicam a velocidade e o fôlego de rolar
-Fogo: 3 por segundo, 4 s, e só a água apaga. Lentidão: 3 s; a do gelo passa perto do fogo, a da teia batendo, a da lama saindo da beira da poça. Veneno: 1 por segundo, 10 s, a vida não volta sozinha, para em 5, e o curativo tira. Nada disto passa pela armadura.
+Fogo: 3 por segundo, 4 s, e só a água apaga. Lentidão: 3 s; a do gelo passa perto do fogo, a da teia batendo, a da lama saindo da beira da poça. Veneno: 1 por segundo, 10 s, a vida não volta sozinha, para em 5, e o curativo tira. O dano deles não passa pela armadura; o tempo, sim: `Pessoa.pegar_mal` desconta o que as peças seguram (§Armadura).
 Na tela, `MalesNaTela` (`ui/males_na_tela.gd`): um redondo por mal, do lado da vida, com o `RelogioDeEspera` ao contrário: a parte colorida é o que falta.
 No corpo, `MalesNoCorpo` (`jogador/males_no_corpo.gd`), em `Boneco.males`, `MaoDePerto.males` (antebraço) e `MaoDePerto.na_beira` (a beira de baixo da tela, na 1ª pessoa): um desenho por mal em cada um, sem luz nem sombra; `de` é o `Males` de quem é o corpo, null em boneco que só enfeita.
 Quem limpa: dormir e desmaiar. No save, `males`, dentro do `status`; a versão de antes não lê, e abre.
@@ -952,8 +963,9 @@ O `Inventario` estende o outro, e é sempre por ele que se chama. Pegar, largar,
     static func do_jogador() -> Inventario    # 45 slots; baú usa `new()`, com 24
     static func limite(i: int, id: StringName) -> int   # quantos deste item cabem no slot `i` vazio; 0 = não é dali
     static func lugares_de(id: StringName) -> Array; static func lugar_de(id: StringName) -> int   # os lugares do corpo que são deste item, e o primeiro deles ou -1. Shift + clique veste no livre; acessório com o lugar ocupado por outro troca
-    func veste() -> Dictionary         # o que aparece no boneco além do casaco: {"cintura": id, "armadura": id, "acessorio1": id, ...}; é o que vai pro `Boneco.vestir`, o `Retrato` e o `Caidos.deixar`
-    func defesa() -> float             # quanto de cada golpe de bicho fica na armadura vestida e no coração de pedra, de 0 a 1
+    func veste() -> Dictionary         # o que aparece no boneco além do casaco: {"cintura": id, "capacete": id, "armadura": o colete, "calca": id, "acessorio1": id, ...}; é o que vai pro `Boneco.vestir`, o `Retrato` e o `Caidos.deixar`
+    func defesa() -> float             # quanto de cada golpe de bicho fica nas peças vestidas, somadas até `Armadura.TETO`, e no coração de pedra, de 0 a 1
+    func pecas_de(qual: String) -> int; func conjunto() -> String   # quantas das três desta armadura estão no corpo; e a que está completa, ou ""
     func no(i: int) -> StringName      # o id do slot, ou &""
     func salvar_lugares() -> Array     # chave `lugares`: o corpo inteiro. Só vai no save quando é diferente do `corpo`
     func salvar_corpo() -> Array       # chave `corpo`, com a forma de até 28/12/2026 (casaco, 2ª mão, luz, armadura e três acessórios quaisquer): a versão de antes ainda abre

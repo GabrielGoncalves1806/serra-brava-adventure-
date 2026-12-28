@@ -148,7 +148,7 @@ func fabricar(receita: Dictionary) -> String:
 # Mexer na própria mochila. como: "clique" e "direito" (num slot), "fileira" (o Shift + clique), "mover" (o de `slot` com o de `pra`),
 # "devolver" (o do mouse volta pra ela, e o que não coube cai no pé) e "guardar_o_preso" (o mesmo, e o que não coube segue no mouse). "" ou o motivo.
 func arrumar(como: StringName, slot := 0, pra := 0) -> String:
-	if como in [&"devolver", &"guardar_o_preso"] and jogador.inventario.preso == null:
+	if como in [&"devolver", &"guardar_o_preso"] and jogador.inventario.preso == null and not Armadura.tem_inteira(jogador.inventario):
 		return ""
 	return Pedidos.aplicar({"tipo": &"arrumar", "quem": jogador, "item": jogador.mao(), "como": como, "slot": slot, "pra": pra}, _arrumar)
 

@@ -115,12 +115,26 @@ func test_no_chao_no_corpo_caido_e_na_partida_inteira() -> bool:
 	j.carregar(d)
 	var certo := [j.inventario.conjunto() == "couro", _inteiras(j.inventario) == 0, j.inventario.contar(&"colete_ferro") == 1, j.boneco.vestes.id == &"colete_couro"]
 	Jogo.drops.carregar(_ida_e_volta({"itens": [["armadura_ogro", 1, 130.0, 60.0, 130.0], ["pedra", 3, 130.0, 60.0, 131.0]]}))
-	var no_chao := Jogo.drops.lista().map(func(x: Drop) -> StringName: return x.id)
+	var no_chao := Jogo.drops.lista().map(func(x: Drop) -> String: return x.id)
 	no_chao.sort()
-	certo.append(no_chao == [&"calca_ogro", &"capacete_ogro", &"colete_ogro", &"pedra"])
+	certo.append(no_chao == ["calca_ogro", "capacete_ogro", "colete_ogro", "pedra"])
 	Jogo.caidos.carregar(_ida_e_volta({"lista": [[3.0, 40.0, 3.0, 0.0, true, [["armadura_escama", 1], ["madeira", 5]], {"armadura": "armadura_escama"}]]}))
 	var c: Caido = Jogo.caidos.lista[0]
 	certo.append(c.tem == [{"id": &"capacete_escama", "n": 1}, {"id": &"colete_escama", "n": 1}, {"id": &"calca_escama", "n": 1}, {"id": &"madeira", "n": 5}] and c._boneco.vestes.id == &"armadura_escama")
 	p.free()
 	Jogo.pausar(false)
 	return _certo(certo, [no_chao, c])
+
+# A de quem já visitou a ilha também, na partida de quem hospeda: vestida, e guardada na mochila das costas.
+func test_na_mochila_de_quem_visitou() -> bool:
+	var era := Inventario.do_jogador()
+	era.slots[Inventario.ARMADURA] = {"id": &"armadura_ogro", "n": 1}
+	era.slots[Inventario.COSTAS] = {"id": Inventario.DAS_COSTAS, "n": 1}
+	era.slots[Inventario.BOLSO[2]] = {"id": &"armadura_couro", "n": 1}
+	var v := Visitantes.new()
+	v.carregar(_ida_e_volta({"lista": [{"numero": "77", "nome": "Ana", "jogador": {"pos": [1.0, 2.0, 3.0], "olhar": [0.0, 0.0], "selecionado": 0, "estamina": 14.0,
+		"inventario": era.salvar(), "barra": era.salvar_barra(), "corpo": era.salvar_corpo(), "lugares": era.salvar_lugares(), "bolso": era.salvar_bolso()}}]}))
+	var m: Inventario = v.gente["77"]["mochila"]
+	var certo := [m.conjunto() == "ogro", _inteiras(m) == 0, _tem(m) == _tem(era), m.usa(Inventario.DAS_COSTAS), m.calada]
+	v.free()
+	return _certo(certo, m.slots)

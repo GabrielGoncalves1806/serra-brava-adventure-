@@ -51,6 +51,8 @@ static func item(id: StringName) -> ArrayMesh:
 		return Bloquinho.malha(id)
 	if Carpintaria.desenha(id):
 		return Carpintaria.solta(id)
+	if Armadura.peca(id) != "":
+		return Vestuario.solta(id)
 	if id == &"moinho":
 		return Obras.moinho_inteiro()
 	if id == &"portal":  # aberto: com a tampa junto, uma coisa entra na outra

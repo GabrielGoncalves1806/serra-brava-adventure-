@@ -656,7 +656,39 @@
     "tags": ["roupa/armadura"],
     "tool": "armor",
     "tier": 1,
+    "conjunto": "couro",
+    "serve": "As três peças numa só, de antes de ela se separar. Feche a mochila com dois lugares vazios, e ela vira as três",
     "defende": 0.2
+  },
+  "capacete_couro": {
+    "n": "Capacete de couro",
+    "curta": "Segura 4%. Contra lentidão",
+    "tags": ["roupa/armadura"],
+    "tool": "armor",
+    "tier": 1,
+    "peca": "capacete",
+    "conjunto": "couro",
+    "defende": 0.04
+  },
+  "colete_couro": {
+    "n": "Colete de couro",
+    "curta": "Segura 10%. Contra lentidão",
+    "tags": ["roupa/armadura"],
+    "tool": "armor",
+    "tier": 1,
+    "peca": "colete",
+    "conjunto": "couro",
+    "defende": 0.1
+  },
+  "calca_couro": {
+    "n": "Calça de couro",
+    "curta": "Segura 6%. Contra lentidão",
+    "tags": ["roupa/armadura"],
+    "tool": "armor",
+    "tier": 1,
+    "peca": "calca",
+    "conjunto": "couro",
+    "defende": 0.06
   },
   "armadura_ferro": {
     "n": "Armadura de ferro",
@@ -664,7 +696,39 @@
     "tags": ["roupa/armadura"],
     "tool": "armor",
     "tier": 2,
+    "conjunto": "ferro",
+    "serve": "As três peças numa só, de antes de ela se separar. Feche a mochila com dois lugares vazios, e ela vira as três",
     "defende": 0.35
+  },
+  "capacete_ferro": {
+    "n": "Capacete de ferro",
+    "curta": "Segura 7%. Pra quem usa escudo",
+    "tags": ["roupa/armadura"],
+    "tool": "armor",
+    "tier": 2,
+    "peca": "capacete",
+    "conjunto": "ferro",
+    "defende": 0.07
+  },
+  "colete_ferro": {
+    "n": "Colete de ferro",
+    "curta": "Segura 17%. Pra quem usa escudo",
+    "tags": ["roupa/armadura"],
+    "tool": "armor",
+    "tier": 2,
+    "peca": "colete",
+    "conjunto": "ferro",
+    "defende": 0.17
+  },
+  "calca_ferro": {
+    "n": "Calça de ferro",
+    "curta": "Segura 11%. Pra quem usa escudo",
+    "tags": ["roupa/armadura"],
+    "tool": "armor",
+    "tier": 2,
+    "peca": "calca",
+    "conjunto": "ferro",
+    "defende": 0.11
   },
   "armadura_ogro": {
     "n": "Armadura de ogro",
@@ -672,7 +736,39 @@
     "tags": ["roupa/armadura"],
     "tool": "armor",
     "tier": 3,
+    "conjunto": "ogro",
+    "serve": "As três peças numa só, de antes de ela se separar. Feche a mochila com dois lugares vazios, e ela vira as três",
     "defende": 0.5
+  },
+  "capacete_ogro": {
+    "n": "Capacete de ogro",
+    "curta": "Segura 10%. Contra veneno",
+    "tags": ["roupa/armadura"],
+    "tool": "armor",
+    "tier": 3,
+    "peca": "capacete",
+    "conjunto": "ogro",
+    "defende": 0.1
+  },
+  "colete_ogro": {
+    "n": "Colete de ogro",
+    "curta": "Segura 25%. Contra veneno",
+    "tags": ["roupa/armadura"],
+    "tool": "armor",
+    "tier": 3,
+    "peca": "colete",
+    "conjunto": "ogro",
+    "defende": 0.25
+  },
+  "calca_ogro": {
+    "n": "Calça de ogro",
+    "curta": "Segura 15%. Contra veneno",
+    "tags": ["roupa/armadura"],
+    "tool": "armor",
+    "tier": 3,
+    "peca": "calca",
+    "conjunto": "ogro",
+    "defende": 0.15
   },
   "armadura_escama": {
     "n": "Armadura de escama",
@@ -680,7 +776,39 @@
     "tags": ["roupa/armadura"],
     "tool": "armor",
     "tier": 4,
+    "conjunto": "escama",
+    "serve": "As três peças numa só, de antes de ela se separar. Feche a mochila com dois lugares vazios, e ela vira as três",
     "defende": 0.62
+  },
+  "capacete_escama": {
+    "n": "Capacete de escama",
+    "curta": "Segura 12%. Contra fogo",
+    "tags": ["roupa/armadura"],
+    "tool": "armor",
+    "tier": 4,
+    "peca": "capacete",
+    "conjunto": "escama",
+    "defende": 0.12
+  },
+  "colete_escama": {
+    "n": "Colete de escama",
+    "curta": "Segura 31%. Contra fogo",
+    "tags": ["roupa/armadura"],
+    "tool": "armor",
+    "tier": 4,
+    "peca": "colete",
+    "conjunto": "escama",
+    "defende": 0.31
+  },
+  "calca_escama": {
+    "n": "Calça de escama",
+    "curta": "Segura 19%. Contra fogo",
+    "tags": ["roupa/armadura"],
+    "tool": "armor",
+    "tier": 4,
+    "peca": "calca",
+    "conjunto": "escama",
+    "defende": 0.19
   },
   "mesa_pedreiro": {
     "n": "Mesa de pedreiro",

@@ -215,9 +215,9 @@ func test_no_jogo_no_retrato_e_no_corpo_de_quem_desmaiou() -> bool:
 	var certo := [j.boneco.vestes.id == &"armadura_ogro", p.mochila._retrato._boneco.vestes.id == &"armadura_ogro"]
 	p.mochila.fechar()
 	j.renascer()
-	certo.append(Jogo.caidos.lista[0]._boneco.vestes.id == &"armadura_ogro" and j.boneco.vestes.id == &"armadura_ogro")
+	certo.append(Jogo.caidos.lista[0]._boneco.vestes.id == &"colete_ogro" and j.boneco.vestes.id == &"colete_ogro")  # fechou a mochila: a inteira de antes virou as três
 	Jogo.caidos.carregar(JSON.parse_string(JSON.stringify(Jogo.caidos.salvar())))
-	certo.append(Jogo.caidos.lista[0]._boneco.vestes.id == &"armadura_ogro")
+	certo.append(Jogo.caidos.lista[0]._boneco.vestes.id == &"colete_ogro")
 	j.inventario.slots[Inventario.ARMADURA] = null
 	Eventos.inventario_mudou.emit()
 	certo.append(j.boneco.vestes.id == &"")

@@ -15,12 +15,18 @@ const ROLA := 1.5       # quanto cansa rolar
 var resta := {}         # mal -> s
 var veio := &""         # de onde é a lentidão de agora
 
-# qual = um dos três, ou de onde vem a lentidão
-func pegar(qual: StringName) -> void:
+# qual = um dos três, ou de onde vem a lentidão. segura: do tempo dele, o que fica na armadura; 1 = não pega
+func pegar(qual: StringName, segura := 0.0) -> void:
+	if segura >= 1.0:
+		return
 	if qual in LENTIDAO:
 		veio = qual
 		qual = &"lento"
-	resta[qual] = MALES[qual]["dura"]
+	resta[qual] = MALES[qual]["dura"] * (1.0 - segura)
+
+# O nome dele em MALES: a do gelo, a da teia e a da lama são todas lentidão.
+static func geral(qual: StringName) -> StringName:
+	return &"lento" if qual in LENTIDAO else qual
 
 func tem(qual: StringName) -> bool:
 	return resta.has(qual)

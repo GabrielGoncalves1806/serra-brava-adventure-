@@ -261,54 +261,154 @@
     "desc": "Segura quase tudo e cansa bem menos que o de madeira"
   },
   {
-    "id": "armadura_couro",
-    "saida": "armadura_couro",
+    "id": "capacete_couro",
+    "saida": "capacete_couro",
     "qtd": 1,
     "custo": {
-      "pele": 6,
-      "cipo": 4
+      "pele": 3,
+      "cipo": 1
     },
     "estacao": "",
     "exige": null,
-    "desc": "Vista no lugar da armadura, por cima do casaco. Um quinto de cada golpe de bicho fica nela"
+    "desc": "No corpo, a lentidão passa um terço mais depressa. As três de couro: nada deixa você lento, e rolar cansa um terço menos"
   },
   {
-    "id": "armadura_ferro",
-    "saida": "armadura_ferro",
+    "id": "colete_couro",
+    "saida": "colete_couro",
     "qtd": 1,
     "custo": {
-      "lingote_ferro": 8,
-      "pele": 2
+      "pele": 5,
+      "cipo": 2
     },
     "estacao": "",
     "exige": null,
-    "desc": "Chapa e rebite. Um terço de cada golpe de bicho fica nela"
+    "desc": "No corpo, a lentidão passa um terço mais depressa. As três de couro: nada deixa você lento, e rolar cansa um terço menos"
   },
   {
-    "id": "armadura_ogro",
-    "saida": "armadura_ogro",
+    "id": "calca_couro",
+    "saida": "calca_couro",
     "qtd": 1,
     "custo": {
-      "couro_ogro": 4,
-      "pele": 2,
-      "cipo": 4
+      "pele": 4,
+      "cipo": 2
     },
     "estacao": "",
     "exige": null,
-    "desc": "Do couro que só o ogro tem: um ogro dá pra uma. Metade de cada golpe de bicho fica nela"
+    "desc": "No corpo, a lentidão passa um terço mais depressa. As três de couro: nada deixa você lento, e rolar cansa um terço menos"
   },
   {
-    "id": "armadura_escama",
-    "saida": "armadura_escama",
+    "id": "capacete_ferro",
+    "saida": "capacete_ferro",
     "qtd": 1,
     "custo": {
-      "escama_dragao": 5,
       "lingote_ferro": 4,
+      "pele": 1
+    },
+    "estacao": "",
+    "exige": null,
+    "desc": "No corpo, segurar com o escudo cansa um sexto menos. As três de ferro: o escudo aguenta até a pancada que esmaga"
+  },
+  {
+    "id": "colete_ferro",
+    "saida": "colete_ferro",
+    "qtd": 1,
+    "custo": {
+      "lingote_ferro": 7,
       "pele": 2
     },
     "estacao": "",
     "exige": null,
-    "desc": "Das escamas que o dragão da geleira às vezes deixa. Mais da metade de cada golpe de bicho fica nela"
+    "desc": "No corpo, segurar com o escudo cansa um sexto menos. As três de ferro: o escudo aguenta até a pancada que esmaga"
+  },
+  {
+    "id": "calca_ferro",
+    "saida": "calca_ferro",
+    "qtd": 1,
+    "custo": {
+      "lingote_ferro": 5,
+      "pele": 1
+    },
+    "estacao": "",
+    "exige": null,
+    "desc": "No corpo, segurar com o escudo cansa um sexto menos. As três de ferro: o escudo aguenta até a pancada que esmaga"
+  },
+  {
+    "id": "capacete_ogro",
+    "saida": "capacete_ogro",
+    "qtd": 1,
+    "custo": {
+      "couro_ogro": 1,
+      "pele": 1,
+      "cipo": 1
+    },
+    "estacao": "",
+    "exige": null,
+    "desc": "No corpo, o veneno passa um terço mais depressa. As três de ogro: veneno não pega, e você bate 15% mais forte"
+  },
+  {
+    "id": "colete_ogro",
+    "saida": "colete_ogro",
+    "qtd": 1,
+    "custo": {
+      "couro_ogro": 3,
+      "pele": 2,
+      "cipo": 2
+    },
+    "estacao": "",
+    "exige": null,
+    "desc": "No corpo, o veneno passa um terço mais depressa. As três de ogro: veneno não pega, e você bate 15% mais forte"
+  },
+  {
+    "id": "calca_ogro",
+    "saida": "calca_ogro",
+    "qtd": 1,
+    "custo": {
+      "couro_ogro": 2,
+      "pele": 2,
+      "cipo": 2
+    },
+    "estacao": "",
+    "exige": null,
+    "desc": "No corpo, o veneno passa um terço mais depressa. As três de ogro: veneno não pega, e você bate 15% mais forte"
+  },
+  {
+    "id": "capacete_escama",
+    "saida": "capacete_escama",
+    "qtd": 1,
+    "custo": {
+      "escama_dragao": 1,
+      "lingote_ferro": 2,
+      "pele": 1
+    },
+    "estacao": "",
+    "exige": null,
+    "desc": "No corpo, o fogo apaga um terço mais depressa. As três de escama: fogo não pega em você"
+  },
+  {
+    "id": "colete_escama",
+    "saida": "colete_escama",
+    "qtd": 1,
+    "custo": {
+      "escama_dragao": 2,
+      "lingote_ferro": 3,
+      "pele": 1
+    },
+    "estacao": "",
+    "exige": null,
+    "desc": "No corpo, o fogo apaga um terço mais depressa. As três de escama: fogo não pega em você"
+  },
+  {
+    "id": "calca_escama",
+    "saida": "calca_escama",
+    "qtd": 1,
+    "custo": {
+      "escama_dragao": 2,
+      "lingote_ferro": 3,
+      "pele": 1
+    },
+    "estacao": "",
+    "exige": null,
+    "desc": "No corpo, o fogo apaga um terço mais depressa. As três de escama: fogo não pega em você"
   },
   {
     "id": "tocha",

@@ -84,22 +84,22 @@ func test_segura_a_parte_dela_de_todo_golpe() -> bool:
 	_fechar()
 	return _certo(certo)
 
-# Primeiro o escudo, e do que passou nele, a armadura.
+# Primeiro o escudo, e do que passou nele, a armadura. (De ogro: a de ferro mexe no próprio escudo, em test_conjunto.)
 func test_com_escudo_vale_o_que_ele_deixou_passar() -> bool:
 	await _abrir()
 	var certo := []
-	_por(A, &"armadura_ferro")
+	_por(A, &"armadura_ogro")
 	_por(Inventario.SEGUNDA, &"escudo_madeira")
 	j.camera_rig._yaw = 0.0
 	j.escudo.erguido = true
 	j.escudo._ha = 1.0
 	j.estamina = j.estamina_max
-	certo.append(is_equal_approx(_leva({"dano": 10.0}), 10.0 * 0.2 * 0.65))
+	certo.append(is_equal_approx(_leva({"dano": 10.0}), 10.0 * 0.2 * 0.5))
 	j.escudo.erguido = true
-	certo.append(is_equal_approx(_leva({"dano": 10.0}, Vector3.BACK), 6.5))  # pelas costas
+	certo.append(is_equal_approx(_leva({"dano": 10.0}, Vector3.BACK), 5.0))  # pelas costas
 	j.escudo.erguido = true
 	j.estamina = j.estamina_max
-	certo.append(is_equal_approx(_leva({"dano": 34.0, "esmaga": true}), 34.0 * 0.65) and not j.escudo.erguido)
+	certo.append(is_equal_approx(_leva({"dano": 34.0, "esmaga": true}), 34.0 * 0.5) and not j.escudo.erguido)
 	j.escudo.erguido = true  # aparado não dói nada
 	j.escudo._ha = 0.1
 	j.escudo._fora = 9.0
@@ -140,7 +140,7 @@ func test_save_novo_e_antigo() -> bool:
 	var d: Dictionary = JSON.parse_string(JSON.stringify(j.salvar()))
 	_por(A, &"")
 	j.carregar(d)
-	var certo := [j.inventario.slots[A] == {"id": &"armadura_ogro", "n": 1}, j.inventario.no(Inventario.CINTURA) == &""]
+	var certo := [j.inventario.conjunto() == "ogro" and j.inventario.no(A) == &"colete_ogro", j.inventario.no(Inventario.CINTURA) == &""]
 	d["corpo"] = [["casaco", 1], ["escudo_ferro", 1], ["lampiao", 1]]  # de antes da armadura
 	j.carregar(d)
 	certo.append(j.inventario.slots[A] == null and j.inventario.no(Inventario.CINTURA) == &"lampiao" and j.vestido())

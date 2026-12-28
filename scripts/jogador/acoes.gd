@@ -212,7 +212,7 @@ func cabe(p: Vector3i, bloco: int, autor: Jogador) -> String:
 static func acertar(bicho: Animal, dano: float, de: Vector3, forca: float, cansado: bool, autor: Jogador, com: StringName, flecha := false) -> void:
 	if bicho.resvala(de):
 		return
-	dano *= bicho.sofre(com)
+	dano *= bicho.sofre(com) * (Armadura.bate(autor.inventario) if autor != null else 1.0)
 	if bicho.sofre(com) < 1.0:
 		bicho.so_arranhou(de)
 	var morde := autor.acessorios.presas(bicho) if autor != null else 1.0

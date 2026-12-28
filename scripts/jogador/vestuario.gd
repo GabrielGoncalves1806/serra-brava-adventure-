@@ -1,12 +1,28 @@
 extends RefCounted
 class_name Vestuario
-# A armadura no boneco. O GLB dela (assets/modelos/veste_<nome>.glb) tem um grupo por junta, e cada um vira uma malha só com o pedaço do corpo que ele cobre:
+# A armadura no boneco, peça por peça: cada junta veste a do lugar dela. O GLB da armadura (assets/modelos/veste_<nome>.glb) tem um grupo por junta, e cada um vira uma malha só com o pedaço do corpo que ele cobre:
 # de armadura, o boneco desenha quase o mesmo tanto de malhas que sem ela. Todo boneco divide as mesmas.
 
 const RECUO := 0.05      # m que a mochila vai pra trás, pra caber a chapa das costas
 const SEGUE := .4      # a ombreira acompanha o braço só até aqui: presa nele, o espinho entrava na cabeça
 
-var id: StringName = &""           # a que ele veste
+const PECA := {"cabeca": "capacete", "tronco": "armadura", "ombreira": "armadura", "braco": "armadura", "ante": "armadura", "coxa": "calca", "canela": "calca"}  # junta -> o lugar da peça que a cobre (Inventario.veste)
+const COS := {"couro": "#6f4a30", "ferro": "#2f4b86", "ogro": "#c2a266", "escama": "#33262a"}  # o cinto que a calça traz: com colete, quem aparece é o dele
+# Onde cada junta fica no corpo parado, pra peça solta (o item no chão e o ícone).
+const PARADA := {"cabeca": Vector3(0, 1.52, 0), "tronco": Vector3(0, .88, 0), "ombreira_e": Vector3(.285, 1.4, 0), "ombreira_d": Vector3(-.285, 1.4, 0), "ante_e": Vector3(.285, 1.1, 0), "ante_d": Vector3(-.285, 1.1, 0),
+	"coxa_e": Vector3(.11, .88, 0), "coxa_d": Vector3(-.11, .88, 0), "canela_e": Vector3(.11, .45, 0), "canela_d": Vector3(-.11, .45, 0)}
+# O que vai por dentro da peça solta, pra ela não ser oca: o pano, e na calça a bota.
+const PANO := "#4a4038"
+const FORRO := {
+	"capacete": [],
+	"colete": [[.42, .54, .25, 0, .33, 0, "#2f2b2a"]],
+	"calca": [[.38, .1, .22, 0, .04, 0, PANO], [.17, .44, .19, 0.11, -.21, 0, PANO], [.15, .4, .17, 0.11, -.6, 0, PANO], [.18, .15, .2, 0.11, -.78, .005, Boneco.COURO], [.18, .09, .11, 0.11, -.815, .125, Boneco.COURO], [.19, .035, .32, 0.11, -.862, .04, "#231811"],
+		[.17, .44, .19, -0.11, -.21, 0, PANO], [.15, .4, .17, -0.11, -.6, 0, PANO], [.18, .15, .2, -0.11, -.78, .005, Boneco.COURO], [.18, .09, .11, -0.11, -.815, .125, Boneco.COURO], [.19, .035, .32, -0.11, -.862, .04, "#231811"]],
+}
+
+
+var id: StringName = &""           # o que cobre o tronco: o colete, ou a inteira de antes
+var _vestida := {}                 # lugar -> id da peça nele
 var _boneco: Boneco
 var _ombreiras: Array[MeshInstance3D] = []  # esquerda, direita
 var _juntas := {}                  # nome no GLB -> nó
@@ -32,13 +48,43 @@ func _init(b: Boneco, caixas: Dictionary, olhos: Array) -> void:
 
 # {junta: {malha, pivo}} do que ela põe em cada uma, sem o corpo.
 static func pecas(item: StringName) -> Dictionary:
-	return Modelos.partes(String(item).replace("armadura", "veste"))
+	return Modelos.partes("veste_" + Armadura.de(item))
 
-# O que não for armadura (de uma partida mais nova que o jogo) não veste nada.
-func por(qual: StringName) -> void:
-	var nova := qual if Dados.item(qual).has("defende") else &""
-	if nova != id:
-		id = nova
+# A peça sozinha, em pé no chão, do mesmo desenho que se veste.
+static func solta(item: StringName) -> ArrayMesh:
+	var chave := "solta %s" % item
+	if not _prontas.has(chave):
+		var lugar: String = {"colete": "armadura"}.get(Armadura.peca(item), Armadura.peca(item))
+		var malhas := []
+		var forro: Array = FORRO[Armadura.peca(item)] + ([_cos(item)] if lugar == "calca" else [])
+		if not forro.is_empty():
+			malhas.append([Malha.voxels(forro), Transform3D(Basis(), PARADA["tronco"])])
+		for junta: String in PARADA:
+			if _lugar(junta) == lugar:
+				malhas.append([pecas(item)[junta]["malha"], Transform3D(Basis(), PARADA[junta])])
+		var caixa: AABB = malhas.map(func(m: Array) -> AABB: return m[1] * (m[0] as ArrayMesh).get_aabb()).reduce(func(a: AABB, b: AABB) -> AABB: return a.merge(b))
+		for m: Array in malhas:
+			m[1] = (m[1] as Transform3D).translated(Vector3(0, -caixa.position.y, 0))
+		_prontas[chave] = juntar(malhas)
+	return _prontas[chave]
+
+static func _lugar(junta: String) -> String:
+	return PECA[junta.trim_suffix("_e").trim_suffix("_d")]
+
+static func _cos(calca: StringName) -> Array:
+	return [.425, .075, .275, 0, .045, 0, COS[Armadura.de(calca)]]
+
+# veste: Inventario.veste(). O que não for armadura (de uma partida mais nova que o jogo) não veste nada.
+func por(veste: Dictionary) -> void:
+	var nova := {}
+	var tronco := StringName(veste.get("armadura", &""))
+	for lugar: String in ["capacete", "armadura", "calca"]:
+		var qual := StringName(veste.get(lugar, tronco if Armadura.inteira(tronco) else &""))
+		if Armadura.de(qual) != "":
+			nova[lugar] = qual
+	if nova != _vestida:
+		_vestida = nova
+		id = nova.get("armadura", &"")
 		_mostrar()
 
 func fechar_olhos(sim: bool) -> void:
@@ -67,20 +113,22 @@ func _mostrar() -> void:
 	for nome: String in _juntas:
 		_mostrar_em(nome)
 	for i in 2:
-		_ombreiras[i].mesh = pecas(id)[["ombreira_e", "ombreira_d"][i]]["malha"] if _veste() != &"" else null
+		_ombreiras[i].mesh = pecas(id)[["ombreira_e", "ombreira_d"][i]]["malha"] if _veste("ombreira") != &"" else null
 	seguir()
 
-func _veste() -> StringName:
-	return &"" if _tirou else id
+# A peça que cobre esta junta, ou &"".
+func _veste(junta: String) -> StringName:
+	return &"" if _tirou else _vestida.get(_lugar(junta), &"")
 
 func _mostrar_em(nome: String) -> void:
-	((_juntas[nome] as Node3D).get_child(0) as MeshInstance3D).mesh = _malha(_veste(), nome)
+	((_juntas[nome] as Node3D).get_child(0) as MeshInstance3D).mesh = _malha(_veste(nome), nome)
 
 func _malha(veste: StringName, nome: String) -> ArrayMesh:
-	var chave := "%s %s %s" % [veste, nome, _dorme and nome == "cabeca" or _sem_mochila and nome == "tronco"]
+	var em_volta := [_veste("cabeca") != &"", _veste("coxa")] if nome == "tronco" and veste == &"" else []
+	var chave := "%s %s %s %s" % [veste, nome, _dorme and nome == "cabeca" or _sem_mochila and nome == "tronco", em_volta]
 	if not _prontas.has(chave):
 		var corpo := Malha.voxels(_corpo(veste, nome))
-		_prontas[chave] = juntar([corpo, pecas(veste)[nome]["malha"]]) if veste != &"" and pecas(veste).has(nome) else corpo
+		_prontas[chave] = juntar([[corpo, Transform3D()], [pecas(veste)[nome]["malha"], Transform3D()]]) if veste != &"" and pecas(veste).has(nome) else corpo
 	return _prontas[chave]
 
 # As caixas do corpo nesta junta. De elmo, sem o cabelo; de couraça, com a mochila mais pra trás.
@@ -88,21 +136,25 @@ func _corpo(veste: StringName, nome: String) -> Array:
 	var caixas: Array = _caixas[_juntas[nome]]
 	if nome == "cabeca":
 		return caixas.filter(func(c: Array) -> bool: return veste == &"" or c[6] != Boneco.CABELO) + _olhos[int(_dorme)]
-	if nome == "tronco" and _sem_mochila:
-		return caixas.filter(func(c: Array) -> bool: return c[5] > -.15)
-	if nome == "tronco" and veste != &"":
-		return caixas.map(func(c: Array) -> Array: return c if c[5] > -.15 else [c[0], c[1], c[2], c[3], c[4], c[5] - RECUO, c[6]])
+	if nome == "tronco":
+		var de_elmo := _veste("cabeca") != &""  # sem colete, só o rolo de cima dela sai da nuca do elmo
+		var recua := func(c: Array) -> bool: return c[5] <= -.15 and (veste != &"" or de_elmo and c[4] > .6)
+		caixas = caixas.filter(func(c: Array) -> bool: return c[5] > -.15) if _sem_mochila else caixas.map(func(c: Array) -> Array: return [c[0], c[1], c[2], c[3], c[4], c[5] - RECUO, c[6]] if recua.call(c) else c)
+		if veste == &"" and _veste("coxa") != &"":
+			return caixas + [_cos(_veste("coxa"))]
 	return caixas
 
-# As superfícies de mesmo material viram uma.
+# [[malha, onde]]: as superfícies de mesmo material viram uma.
 static func juntar(malhas: Array) -> ArrayMesh:
 	var por_material := {}
-	for m: ArrayMesh in malhas:
+	for par: Array in malhas:
+		var m: ArrayMesh = par[0]
+		var onde: Transform3D = par[1]
 		for s in m.get_surface_count():
 			var vem := m.surface_get_arrays(s)
 			var tem: Array = por_material.get_or_add(m.surface_get_material(s), [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedInt32Array()])
 			var de: int = tem[0].size()
-			tem[0].append_array(vem[Mesh.ARRAY_VERTEX])
+			tem[0].append_array(onde * (vem[Mesh.ARRAY_VERTEX] as PackedVector3Array))
 			tem[1].append_array(vem[Mesh.ARRAY_NORMAL])
 			tem[2].append_array(vem[Mesh.ARRAY_COLOR])
 			for i: int in vem[Mesh.ARRAY_INDEX]:

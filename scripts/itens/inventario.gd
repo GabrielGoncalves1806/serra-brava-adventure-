@@ -99,14 +99,14 @@ func gastar_preso(n: int) -> void:
 
 # Fechou a tela: volta pra mochila. Devolve o que não coube, ou {}.
 func devolver_preso() -> Dictionary:
-	if preso == null:
-		return {}
-	var era: Dictionary = preso
+	var era: Dictionary = {} if preso == null else preso
 	preso = null
-	era["n"] = adicionar(era["id"], era["n"])
-	return era if era["n"] > 0 else {}
+	if not era.is_empty():
+		era["n"] = adicionar(era["id"], era["n"])
+	Armadura.repartir(self)
+	return era if era.get("n", 0) > 0 else {}
 
-# Shift + clique: da barra pra mochila, e da mochila pra barra. O que tem lugar no corpo vai pra ele, e o do corpo volta pra mochila. Acessório com o lugar ocupado por outro troca com ele.
+# Shift + clique: da barra pra mochila, e da mochila pra barra. O que tem lugar no corpo vai pra ele, e o do corpo volta pra mochila. Acessório ou peça de armadura com o lugar ocupado troca com o que está lá.
 func trocar_de_fileira(i: int) -> String:
 	return "" if not _existe(i) or slots[i] == null else _mexendo(_trocar_de_fileira.bind(i))
 
@@ -115,7 +115,7 @@ func _trocar_de_fileira(i: int) -> String:
 	if guarda:
 		var dele := lugares_de(no(i))
 		var lugar := _livre_pra(no(i))
-		if lugar < 0 and dele.size() == 1 and Dados.item(no(i)).has("acessorio") and not usa(no(i)):
+		if lugar < 0 and dele.size() == 1 and (Dados.item(no(i)).has("acessorio") or Armadura.peca(no(i)) != "") and no(dele[0]) != no(i) and not usa(no(i)):
 			lugar = dele[0]
 		if lugar >= 0:
 			return _levar(i, self, lugar, PILHA)
@@ -255,6 +255,8 @@ func carregar(lista: Array, barra: Array = []) -> void:
 		var sobra := _encaixar(id, int(lista[cabem][1]), range(cabem))
 		if sobra > 0:  # mochila cheia: continua na mão, e cai no pé dela quando fechar uma tela
 			preso = {"id": id, "n": sobra}
+	if cabem == BAU:  # a mochila ainda espera o corpo e o bolso
+		Armadura.repartir(self)
 	avisar()
 
 # O lugar existe agora? Os da mochila das costas, só com ela.
