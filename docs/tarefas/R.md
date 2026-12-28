@@ -182,7 +182,7 @@ Cada entrega é jogável: o que ainda não vale recusa com uma frase, num lugar 
 | Versões diferentes | dois carimbos: recusa antes de mandar a ilha, com o motivo. O carimbo é o do commit, e não diz qual é o mais velho |
 | Item que some ou dobra | soma de tudo (mochilas, chão, baús, máquinas) antes e depois de uns minutos de disputa, com quedas no meio |
 | Wi-Fi ruim | atraso, perda e pacote fora de ordem de propósito, dentro do `Junto`. De leve em todas; a pesada é a R21 |
-| Pacote torto ou de estranho | tipo e tamanho conferidos, nunca objeto; só entra quem foi aceito (pergunta 6) |
+| Pacote torto ou de estranho | tipo e tamanho conferidos, nunca objeto; só recebe a ilha quem se apresentou com a mesma versão |
 | Mudança que chega enquanto o amigo carrega | fila: o que veio depois do retrato só se aplica com a ilha montada |
 | Jogo sozinho mais pesado | `peso_logica` antes e depois: igual. E nenhuma porta aberta |
 | Roteador que isola os aparelhos | não tem conserto: a tela diz isso depois de uns segundos sem achar ninguém, e oferece o endereço |
@@ -205,8 +205,8 @@ Teste: `tests/test_junto.gd`, com `tests/dois_jogos.gd` e `tests/segundo_jogo.gd
 Pode mexer: `scripts/nucleo/Junto.gd`, `scripts/nucleo/Junto.gd.uid`, `scripts/nucleo/opcoes.gd`, `project.godot`, `docs/CONTRATOS.md`, `tests/test_junto.gd.uid`, `tests/dois_jogos.gd.uid`, `tests/segundo_jogo.gd.uid`
 Fazer:
 - `hospedar()`, `entrar(endereco)`, `sair()`, até 4 pessoas, com sinais de entrou, saiu e acabou (com o motivo). ENet, três canais: mudança do mundo, posição, retrato.
-- Primeiro se apresenta: versão do jogo, nome e número sorteado do aparelho (guardado nas opções). Versão diferente, ilha cheia ou não aceito: recusa com motivo, antes de mandar qualquer coisa.
-- Quem hospeda decide quem entra: `pergunta` ligado, a pessoa espera na porta até `aceitar` ou `recusar`; desligado, entra direto.
+- Primeiro se apresenta: versão do jogo, nome e número sorteado do aparelho (guardado nas opções). Versão diferente, ilha cheia ou tirado: recusa com motivo, antes de mandar qualquer coisa.
+- Mesma rede e mesma versão: entra direto (D299). Quem hospeda pode tirar alguém, que fica sabendo e não volta enquanto a ilha estiver aberta (D300).
 - `Jogo.em_rede` só liga com mais alguém na ilha: ilha aberta e vazia ainda para no menu, como hoje.
 - Sumiu por 3 s: "esperando"; por 30 s: caiu.
 Pronto quando: dois processos se acham, conversam e se soltam; matar qualquer um avisa o outro.
@@ -214,7 +214,7 @@ Não fazer: tela, mundo, porta no roteador.
 
 ## R8b Achar a ilha sozinho
 Teste: `tests/test_anuncio.gd`
-Pode mexer: `scripts/nucleo/anuncio.gd`, `scripts/nucleo/Junto.gd`
+Pode mexer: `scripts/nucleo/anuncio.gd`, `scripts/nucleo/anuncio.gd.uid`, `scripts/nucleo/Junto.gd`, `docs/CONTRATOS.md`, `tests/test_anuncio.gd.uid`
 Fazer: quem hospeda se anuncia a cada segundo na rede local (nome da ilha, nome de quem hospeda, quantos, versão); quem procura monta a lista, e quem parou de anunciar some em 3,5 s. O jeito é o do `lan_discovery.gd` do Hesper, já provado entre o Mac e o Redmi. No Android, escutar também liga o broadcast, senão alguns aparelhos jogam o anúncio fora.
 Não fazer: anunciar endereço, nome do aparelho ou da rede. O endereço quem recebe já sabe.
 
@@ -228,7 +228,7 @@ Precisa do sim dele numa foto antes: duas versões, no PC e no celular.
 Pode mexer: `scripts/ui/menu.gd`, `scripts/ui/tela_junto.gd`, `scripts/ui/pausa.gd`, `scripts/nucleo/opcoes.gd`
 Fazer:
 - Menu: "Jogar com um amigo", com as ilhas achadas na rede, "Entrar por endereço" (guarda o último) e o nome que aparece em cima da cabeça. O nome começa vazio: nunca o do aparelho.
-- Hospedar é de dentro da partida, na pausa: "Abrir pra um amigo", com o endereço pra passar, quem está na ilha e "Fechar". Assim serve pra qualquer partida, e pra sozinha nada muda.
+- Hospedar é de dentro da partida, na pausa: "Abrir pra um amigo", com o endereço pra passar, quem está na ilha, um botão de tirar cada um e "Fechar". Ela fecha também ao sair da partida. Assim serve pra qualquer partida, e pra sozinha nada muda.
 - Junto, a pausa não diz "Pausado", e quem visita lê "Sair da ilha".
 - A lista de ilhas diz qual aparelho aguenta melhor hospedar: o computador na frente do celular.
 
@@ -396,14 +396,14 @@ Prova: a farm de `tests/campo_da_farm.gd` cinco minutos: o que saiu é igual.
 Dois robôs meia hora misturando tudo, com quedas e congelamentos ao acaso, e a conta dos itens no fim. Quem hospeda sem jogador nenhum, pra saber o que falta. Mede no aparelho do dono, com o ok dele, hospedando e visitando.
 
 ## As perguntas do dono
-A coordenadora pergunta, uma por vez. Só a 6 é antes da entrega 1.
+A coordenadora pergunta, uma por vez. A próxima é a 4, antes da entrega 2.
 
 1. **Missão.** "Quando o teu amigo cumpre uma missão na tua ilha, ela conta pros dois?" Sugestão: conta pros dois. O que um aprende a fabricar, o outro também aprende. Antes da entrega 3.
 2. **Prêmio.** "A missão que dá prêmio: o prêmio inteiro vai pra cada um que está na ilha, ou é um só pra dividir?" Sugestão: inteiro pra cada um. Antes da entrega 3.
 3. **Golpe.** "A tua espada machuca o teu amigo?" Sugestão: não. Bate, faz barulho, não tira vida. Antes da entrega 4.
 4. **Mochila.** "Quando o teu amigo sai, as coisas dele ficam guardadas na tua ilha até ele voltar, ou vão com ele pra ilha dele?" Sugestão: ficam na tua ilha. Se fossem com ele, uma ilha encheria a outra. Quer dizer que na primeira vez ele chega de mão vazia. Antes da entrega 2.
 5. **Tesouro.** "O baú do chefe: um só, e vocês dividem, ou um pra cada?" Sugestão: um só, como todo baú do jogo. Antes da entrega 5.
-6. **Porta.** "Quem estiver na tua Wi-Fi e tiver o jogo entra direto, ou tu deixa entrar na primeira vez?" Sugestão: na primeira vez aparece "Fulano quer entrar", e tu aceita; depois ele entra direto. **Antes da entrega 1.**
+6. **Porta.** Respondida em 28/12: quem está na mesma Wi-Fi, com a mesma versão, entra direto (D299).
 
 # Etapa 3: internet (fora do M42)
 
