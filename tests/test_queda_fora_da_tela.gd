@@ -23,24 +23,26 @@ func test_quem_nunca_foi_visto_cai_inteiro() -> bool:
 	await arvore.process_frame
 	var ruins := []
 	var quantos := 0
-	for e: String in Animal.ESPECIES:
-		if e in ["rei_da_mina", "dragao", "aranha_rainha"]:   # moram na dungeon, e têm corpo próprio
+	for e: String in Animal.ESPECIES.keys() + ["chefe_mina"]:
+		if e in ["rei_da_mina", "dragao", "aranha_rainha"]:   # nascem como chefe_<dungeon>; a Rainha e o Dragão têm outra conta, sem `_vivo`
 			continue
 		var a := Jogo.fauna.criar(e, Vector3(P) + Vector3(0.5, 0, -5.5))
 		a.set_physics_process(false)
-		for k in 3:
+		for k in 0 if e == "chefe_mina" else 3:   # ele se anima até fora da tela: só sem nenhum quadro é que não tem os pés no lugar
 			await arvore.process_frame
 		var vivo := a._vivo
 		if vivo == null or a._pose_em != Vector3.INF:
 			Jogo.fauna.sumir(a)
 			continue
 		quantos += 1
+		if a.ponto != null:
+			a.ponto.aberto = true
 		a.apanhar(99999.0, j.corpo.position)
 		for k in 4:
 			await arvore.process_frame
 			for i in vivo._g.size():
 				var g: Transform3D = vivo._g[i]
-				if not g.is_finite() or Vector2(g.origin.x, g.origin.z).length() > 3.5:
+				if not g.is_finite() or Vector2(g.origin.x, g.origin.z).length() > (5.0 if e == "chefe_mina" else 3.5):   # o carrinho dele vai na frente
 					ruins.append("%s: %s em %s" % [e, vivo.osso.find_key(i), g.origin])
 					break
 			if not ruins.is_empty() and ruins[-1].begins_with(e + ":"):
@@ -50,6 +52,6 @@ func test_quem_nunca_foi_visto_cai_inteiro() -> bool:
 		for b: Animal in Jogo.fauna.bichos.duplicate():
 			Jogo.fauna.sumir(b)
 	p.free()
-	if not ruins.is_empty() or quantos < 12:
+	if not ruins.is_empty() or quantos < 19:
 		print("de ", quantos, " bichos, caem errado: ", ruins)
-	return ruins.is_empty() and quantos >= 12
+	return ruins.is_empty() and quantos >= 19

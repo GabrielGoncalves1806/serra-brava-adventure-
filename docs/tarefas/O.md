@@ -256,3 +256,11 @@ Pode mexer: `scripts/sistemas/animal.gd`
 Fazer: antes de cair, ele se planta no lugar, com a mesma regra de quem volta a aparecer.
 Pronto quando: o teste passa com todos, e o `test_dungeon_no_jogo` não solta mais avisos.
 Não fazer: fazer pose fora da tela; mudar a queda de quem está à vista.
+
+## O24 Nada solto ao fechar a partida
+Cada partida aberta deixava nós soltos na memória: no PC, a faixa da mesa que só o celular usa; no celular, o título da mochila, que só o PC usa, e a caixa do meio de `Tamanhos.placa`, trocada por outra e largada.
+Teste: `tests/test_nada_solto.gd`, `tests/test_queda_fora_da_tela.gd`
+Pode mexer: `scripts/ui/oficina.gd`, `scripts/ui/mochila.gd`, `scripts/ui/tamanhos.gd`
+Fazer: cada um só nasce onde é usado. E o Rei da mina entra no teste da queda (O23).
+Pronto quando: os testes passam, no PC e no celular.
+Não fazer: mudar a cara de tela nenhuma.
