@@ -150,16 +150,12 @@ func mostrar(id: StringName) -> void:
 		else:
 			_linha({"nome": l["texto"], "texto": l["quanto"], "valor": 0.0, "menor": false}, &"", largura)
 
-# No dedo: o nome, a primeira frase e, enquanto couber, de onde vem e os números.
+# No dedo: o nome, a frase curta e, enquanto couber, de onde vem e os números.
 func _curta(id: StringName, usa: StringName, vem: Array) -> void:
 	var lado := (_escolha.marcado.size.x if _escolha != null and _escolha.marcado != null else float(Tamanhos.slot(56))) * NO_DEDO
 	var largura := lado - 24.0
 	_texto(Dados.nome(id), 15, Saque.cor(id, Estilo.OURO), largura)
-	var frase := Ficha.serve(id).get_slice(". ", 0)
-	var golpes := Ficha.numeros(id).filter(func(n: Dictionary) -> bool: return n.has("icone") and n["valor"] != INF)
-	if frase == "" and not golpes.is_empty():  # picareta e machado: o primeiro diz o que ela é, e a tabela toda está na oficina
-		frase = "%s em %s golpes" % [golpes[0]["nome"], golpes[0]["texto"]]
-	_no_que_sobra(frase, Color(Estilo.CREME, 0.85), largura)
+	_no_que_sobra(Ficha.curta(id), Color(Estilo.CREME, 0.85), largura)
 	for l: Dictionary in vem.slice(0, 1):
 		_no_que_sobra(l["texto"] if l["quanto"] == "" else "%s: %s" % [l["texto"], l["quanto"]], Estilo.OURO, largura)
 	for n in Ficha.numeros(id):

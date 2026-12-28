@@ -1,18 +1,22 @@
 {
   "graveto": {
     "n": "Graveto",
+    "serve": "Vira ferramenta, flecha e tocha",
     "tags": ["madeira"]
   },
   "cipo": {
     "n": "Cipó",
+    "serve": "Amarra quase tudo que se faz à mão",
     "tags": ["planta/mato"]
   },
   "pedra": {
     "n": "Pedra",
+    "serve": "Vira ferramenta, fornalha e parede",
     "tags": ["pedra"]
   },
   "madeira": {
     "n": "Madeira",
+    "curta": "Vira tábua e casa, e queima na fornalha",
     "tags": ["madeira", "combustivel"],
     "queima": 1
   },
@@ -23,32 +27,39 @@
   },
   "carvao_pedra": {
     "n": "Carvão de pedra",
+    "curta": "Queima por 6 madeiras",
     "tags": ["carvao", "combustivel"],
     "queima": 6
   },
   "terra": {
     "n": "Terra",
+    "serve": "Ponha onde quiser, ou use na composteira",
     "tags": ["bloco/terra"],
     "place": 1
   },
   "cobre": {
     "n": "Minério de cobre",
+    "serve": "Funda na fornalha: vira lingote de cobre",
     "tags": ["minerio/cobre", "metal/cobre"]
   },
   "ferro": {
     "n": "Minério de ferro",
+    "serve": "Funda na fornalha: vira lingote de ferro",
     "tags": ["minerio/ferro", "metal/ferro"]
   },
   "lingote_cobre": {
     "n": "Lingote de cobre",
+    "curta": "Vira ferramenta, espada e fio",
     "tags": ["lingote/cobre", "metal/cobre"]
   },
   "lingote_ferro": {
     "n": "Lingote de ferro",
+    "curta": "Vira ferramenta, armadura e motor",
     "tags": ["lingote/ferro", "metal/ferro"]
   },
   "lingote_estanho": {
     "n": "Lingote de estanho",
+    "curta": "Com cobre, vira bronze",
     "tags": ["lingote/estanho", "metal/estanho"]
   },
   "fruta": {
@@ -93,6 +104,7 @@
   },
   "flor_brejo": {
     "n": "Flor-lanterna",
+    "serve": "Com ela se faz remédio",
     "tags": ["planta/mato"]
   },
   "remedio": {
@@ -107,67 +119,82 @@
   },
   "muda_arvore": {
     "n": "Muda de árvore",
+    "serve": "Plante no chão: vira árvore",
     "tags": ["planta/muda"]
   },
   "muda_mata": {
     "n": "Muda de árvore da mata",
+    "serve": "Plante no chão: vira árvore da mata",
     "tags": ["planta/muda"]
   },
   "muda_pinheiro": {
     "n": "Muda de pinheiro",
+    "serve": "Plante no chão: vira pinheiro",
     "tags": ["planta/muda"]
   },
   "muda_brejo": {
     "n": "Muda de árvore do brejo",
+    "serve": "Plante no chão: vira árvore do brejo",
     "tags": ["planta/muda"]
   },
   "muda_dourada": {
     "n": "Muda dourada",
+    "serve": "Plante no chão: vira árvore de outono",
     "tags": ["planta/muda"]
   },
   "muda_bordo": {
     "n": "Muda de bordo",
+    "serve": "Plante no chão: vira bordo",
     "tags": ["planta/muda"]
   },
   "muda_arbusto": {
     "n": "Muda de arbusto",
+    "serve": "Plante no chão: vira arbusto",
     "tags": ["planta/muda"]
   },
   "pele": {
     "n": "Pele",
+    "curta": "Vira casaco, armadura e cama",
     "tags": ["caca"]
   },
   "couro_ogro": {
     "n": "Couro de ogro",
+    "serve": "Vira a armadura de ogro",
     "tags": ["caca"]
   },
   "teia": {
     "n": "Fio de teia",
+    "serve": "Com ela se faz curativo",
     "tags": ["caca"]
   },
   "adubo": {
     "n": "Adubo de morcego",
+    "curta": "Metade da espera da planta some",
     "tags": ["planta/adubo"],
     "aduba": 0.5,
     "serve": "Espalhe na horta ou numa muda plantada: metade da espera some"
   },
   "composto": {
     "n": "Composto",
+    "curta": "Um quarto da espera da planta some",
     "tags": ["planta/adubo"],
     "aduba": 0.25,
     "serve": "Espalhe na horta ou numa muda plantada: um quarto da espera some"
   },
   "coracao_golem": {
     "n": "Coração de golem",
+    "curta": "Queima por 40 madeiras",
     "tags": ["caca", "combustivel"],
     "queima": 40
   },
   "gosma": {
     "n": "Gosma",
+    "serve": "Vira tocha, remédio e bumerangue",
     "tags": ["caca"]
   },
   "casaco": {
     "n": "Casaco de pele",
+    "curta": "Vestido, a neve não esfria você",
     "tags": ["roupa"]
   },
   "carne": {
@@ -182,6 +209,7 @@
   },
   "lanca": {
     "n": "Lança",
+    "serve": "Acerta de longe, sem chegar perto do bicho",
     "tags": ["arma"],
     "tool": "spear",
     "tier": 1,
@@ -197,11 +225,13 @@
   },
   "flecha": {
     "n": "Flecha de pedra",
+    "curta": "Vai no arco",
     "tags": ["arma/flecha"],
     "flecha": 5
   },
   "flecha_cobre": {
     "n": "Flecha de cobre",
+    "curta": "Vai no arco, e machuca mais",
     "tags": ["arma/flecha"],
     "flecha": 8
   },
@@ -214,18 +244,21 @@
   },
   "tocha": {
     "n": "Tocha",
+    "curta": "Ilumina, na mão ou na 2ª mão",
     "tags": ["luz"],
     "light": 1,
     "quente": 1
   },
   "fogo_de_dragao": {
     "n": "Fogo do dragão",
+    "serve": "Ilumina e esquenta. Não se guarda",
     "tags": ["luz"],
     "light": 1,
     "quente": 1
   },
   "cristal": {
     "n": "Cristal",
+    "serve": "Vira lampião, e peça de portal",
     "tags": ["pedra"]
   },
   "lampiao": {
@@ -240,6 +273,7 @@
   },
   "cerca": {
     "n": "Cerca",
+    "curta": "Fecha um terreno, e se liga sozinha",
     "tags": ["casa"],
     "place": 1
   },
@@ -255,11 +289,13 @@
   },
   "fornalha_eletrica": {
     "n": "Fornalha elétrica",
+    "serve": "Funde com energia, sem lenha",
     "tags": ["maquina"],
     "place": 1
   },
   "ima_de_cobre": {
     "n": "Ímã de cobre",
+    "curta": "Puxa o que está no chão em volta",
     "tags": ["acessorio"],
     "acessorio": "cinto",
     "serve": "Vestido, puxa pra você o que está no chão em volta"
@@ -286,6 +322,7 @@
   },
   "nadadeira": {
     "n": "Nadadeira de sapo",
+    "curta": "Nada mais depressa e cansa menos",
     "tags": ["acessorio"],
     "acessorio": "pe",
     "serve": "Vestida, você nada bem mais depressa e cansa menos",
@@ -299,6 +336,7 @@
   },
   "coracao_de_pedra": {
     "n": "Coração de pedra",
+    "curta": "Segura um quinto de cada golpe de bicho",
     "tags": ["acessorio"],
     "acessorio": "peito",
     "serve": "Vestido, um quinto de cada golpe de bicho fica nele. Pesa um pouco"
@@ -312,6 +350,7 @@
   },
   "colar_de_presas": {
     "n": "Colar de presas",
+    "curta": "Bate mais forte em bicho já ferido",
     "tags": ["acessorio"],
     "acessorio": "pescoco",
     "serve": "Vestido, você bate mais forte em bicho com menos da metade da vida",
@@ -319,6 +358,7 @@
   },
   "pe_de_coelho": {
     "n": "Pé de coelho",
+    "curta": "O drop raro sai o dobro das vezes",
     "tags": ["acessorio"],
     "acessorio": "mochila",
     "serve": "Pendurado em você, o drop raro sai o dobro das vezes",
@@ -326,18 +366,22 @@
   },
   "kit_eletrico": {
     "n": "Kit elétrico",
+    "curta": "Use na fornalha: ela vira elétrica",
     "tags": ["peca"]
   },
   "estanho": {
     "n": "Minério de estanho",
+    "serve": "Funda na fornalha: vira lingote de estanho",
     "tags": ["minerio/estanho", "metal/estanho"]
   },
   "bronze": {
     "n": "Lingote de bronze",
+    "curta": "Vira espada e peça de máquina",
     "tags": ["lingote/bronze"]
   },
   "tabua": {
     "n": "Tábua",
+    "curta": "Vira baú, esteira e máquina",
     "tags": ["madeira"]
   },
   "eixo": {
@@ -346,6 +390,7 @@
   },
   "engrenagem": {
     "n": "Engrenagem",
+    "curta": "Peça de quase toda máquina",
     "tags": ["peca"]
   },
   "correia": {
@@ -354,6 +399,7 @@
   },
   "fio_cobre": {
     "n": "Fio de cobre",
+    "curta": "Liga roda, poste e máquina",
     "tags": ["peca"]
   },
   "motor": {
@@ -377,26 +423,31 @@
   },
   "quebrador": {
     "n": "Quebrador",
+    "curta": "Derruba, minera e colhe o que está na frente",
     "tags": ["maquina"],
     "place": 1
   },
   "funil": {
     "n": "Funil",
+    "curta": "Junta o que está solto e entrega atrás",
     "tags": ["maquina"],
     "place": 1
   },
   "filtro": {
     "n": "Filtro",
+    "curta": "Só o escolhido segue em frente",
     "tags": ["maquina"],
     "place": 1
   },
   "colocador": {
     "n": "Colocador",
+    "curta": "Planta e põe bloco na frente dele",
     "tags": ["maquina"],
     "place": 1
   },
   "composteira": {
     "n": "Composteira",
+    "curta": "Planta que sobra vira composto",
     "tags": ["maquina"],
     "place": 1
   },
@@ -412,6 +463,7 @@
   },
   "oficina": {
     "n": "Oficina mecânica",
+    "curta": "Nela se fazem as peças e as máquinas",
     "tags": ["movel"],
     "place": 1
   },
@@ -432,16 +484,19 @@
   },
   "moinho": {
     "n": "Moinho de vento",
+    "curta": "Com as pás, o vento vira energia",
     "tags": ["maquina/energia"],
     "place": 1
   },
   "quadro_forca": {
     "n": "Quadro de força",
+    "curta": "Mostra a energia e desliga máquinas",
     "tags": ["maquina/energia"],
     "place": 1
   },
   "triturador": {
     "n": "Triturador",
+    "curta": "Mói minério: às vezes sai em dobro",
     "tags": ["maquina"],
     "place": 1
   },
@@ -452,21 +507,25 @@
   },
   "cobre_triturado": {
     "n": "Cobre triturado",
+    "curta": "Funde como o minério: dois por lingote",
     "tags": ["triturado/cobre", "metal/cobre"],
     "serve": "Funde na fornalha como o minério: dois pra cada lingote"
   },
   "estanho_triturado": {
     "n": "Estanho triturado",
+    "curta": "Funde como o minério: dois por lingote",
     "tags": ["triturado/estanho", "metal/estanho"],
     "serve": "Funde na fornalha como o minério: dois pra cada lingote"
   },
   "ferro_triturado": {
     "n": "Ferro triturado",
+    "curta": "Funde como o minério: dois por lingote",
     "tags": ["triturado/ferro", "metal/ferro"],
     "serve": "Funde na fornalha como o minério: dois pra cada lingote"
   },
   "pa_moinho": {
     "n": "Pá de moinho",
+    "curta": "Prenda na torre do moinho",
     "tags": ["peca"]
   },
   "esteira": {
@@ -476,6 +535,7 @@
   },
   "machado1": {
     "n": "Machado primitivo",
+    "serve": "Derruba árvore",
     "tags": ["ferramenta/machado"],
     "tool": "axe",
     "tier": 1,
@@ -483,6 +543,7 @@
   },
   "picareta1": {
     "n": "Picareta primitiva",
+    "serve": "Quebra pedra e minério",
     "tags": ["ferramenta/picareta"],
     "tool": "pick",
     "tier": 1,
@@ -490,6 +551,7 @@
   },
   "machado2": {
     "n": "Machado de pedra",
+    "serve": "Derruba árvore",
     "tags": ["ferramenta/machado"],
     "tool": "axe",
     "tier": 2,
@@ -497,6 +559,7 @@
   },
   "picareta2": {
     "n": "Picareta de pedra",
+    "serve": "Quebra pedra e minério",
     "tags": ["ferramenta/picareta"],
     "tool": "pick",
     "tier": 2,
@@ -504,6 +567,7 @@
   },
   "machado3": {
     "n": "Machado de cobre",
+    "serve": "Derruba árvore",
     "tags": ["ferramenta/machado"],
     "tool": "axe",
     "tier": 3,
@@ -511,6 +575,7 @@
   },
   "picareta3": {
     "n": "Picareta de cobre",
+    "serve": "Quebra pedra e minério",
     "tags": ["ferramenta/picareta"],
     "tool": "pick",
     "tier": 3,
@@ -518,6 +583,7 @@
   },
   "machado4": {
     "n": "Machado de ferro",
+    "serve": "Derruba árvore",
     "tags": ["ferramenta/machado"],
     "tool": "axe",
     "tier": 4,
@@ -525,6 +591,7 @@
   },
   "picareta4": {
     "n": "Picareta de ferro",
+    "serve": "Quebra pedra e minério",
     "tags": ["ferramenta/picareta"],
     "tool": "pick",
     "tier": 4,
@@ -570,6 +637,7 @@
   },
   "escudo_ferro": {
     "n": "Escudo de ferro",
+    "curta": "Segura quase tudo e cansa pouco",
     "tags": ["escudo"],
     "tool": "shield",
     "tier": 2,
@@ -578,6 +646,7 @@
   },
   "armadura_couro": {
     "n": "Armadura de couro",
+    "curta": "Segura um quinto de cada golpe",
     "tags": ["roupa/armadura"],
     "tool": "armor",
     "tier": 1,
@@ -585,6 +654,7 @@
   },
   "armadura_ferro": {
     "n": "Armadura de ferro",
+    "curta": "Segura um terço de cada golpe",
     "tags": ["roupa/armadura"],
     "tool": "armor",
     "tier": 2,
@@ -592,6 +662,7 @@
   },
   "armadura_ogro": {
     "n": "Armadura de ogro",
+    "curta": "Segura metade de cada golpe",
     "tags": ["roupa/armadura"],
     "tool": "armor",
     "tier": 3,
@@ -599,6 +670,7 @@
   },
   "armadura_escama": {
     "n": "Armadura de escama",
+    "curta": "Segura mais da metade de cada golpe",
     "tags": ["roupa/armadura"],
     "tool": "armor",
     "tier": 4,
@@ -606,11 +678,13 @@
   },
   "mesa_pedreiro": {
     "n": "Mesa de pedreiro",
+    "curta": "Corta madeira e pedra em peças de casa",
     "tags": ["movel"],
     "place": 1
   },
   "bloco_tabua": {
     "n": "Bloco de tábua",
+    "curta": "Bloco de parede clara",
     "tags": ["bloco/madeira"],
     "place": 1
   },
@@ -621,36 +695,43 @@
   },
   "fundacao": {
     "n": "Fundação",
+    "serve": "O chão da casa: comece por ela",
     "tags": ["casa"],
     "place": 1
   },
   "piso": {
     "n": "Piso",
+    "serve": "Chão de cima, entre um andar e outro",
     "tags": ["casa"],
     "place": 1
   },
   "piso_escada": {
     "n": "Piso com escada",
+    "serve": "Piso com a escada pra subir",
     "tags": ["casa"],
     "place": 1
   },
   "parede": {
     "n": "Parede",
+    "serve": "Parede inteira da casa",
     "tags": ["casa"],
     "place": 1
   },
   "parede_porta": {
     "n": "Parede com porta",
+    "serve": "Parede com porta que abre",
     "tags": ["casa"],
     "place": 1
   },
   "parede_janela": {
     "n": "Parede com janela",
+    "serve": "Parede com janela",
     "tags": ["casa"],
     "place": 1
   },
   "telhado": {
     "n": "Telhado",
+    "serve": "Cobre a casa",
     "tags": ["casa"],
     "place": 1
   },
@@ -661,16 +742,19 @@
   },
   "telha": {
     "n": "Telha",
+    "curta": "Telhado que se inclina sozinho",
     "tags": ["bloco/madeira"],
     "place": 1
   },
   "tijolo_barro": {
     "n": "Tijolo de barro",
+    "curta": "Bloco de parede vermelha",
     "tags": ["bloco/pedra"],
     "place": 1
   },
   "meio_tabua": {
     "n": "Meio bloco de tábua",
+    "curta": "Meio de altura, em cima ou embaixo",
     "tags": ["bloco/madeira"],
     "place": 1
   },
@@ -721,6 +805,7 @@
   },
   "vidro": {
     "n": "Vidro",
+    "curta": "Deixa a luz entrar na casa",
     "tags": ["bloco/pedra"],
     "place": 1
   },
@@ -736,6 +821,7 @@
   },
   "pilar_madeira": {
     "n": "Pilar de madeira",
+    "curta": "Pilar fino, pra varanda e canto",
     "tags": ["bloco/madeira"],
     "place": 1
   },
@@ -746,6 +832,7 @@
   },
   "viga": {
     "n": "Viga de madeira",
+    "curta": "Sai da parede e se escora no pilar",
     "tags": ["bloco/madeira"],
     "place": 1
   },
@@ -761,15 +848,18 @@
   },
   "barro": {
     "n": "Barro",
+    "serve": "Asse na fornalha: vira tijolo",
     "tags": ["bloco/terra"],
     "place": 1
   },
   "turquesa": {
     "n": "Turquesa",
+    "serve": "Com areia, vira azulejo",
     "tags": ["pedra"]
   },
   "azulejo": {
     "n": "Azulejo",
+    "curta": "Piso com desenho, que se completa",
     "tags": ["bloco/pedra"],
     "place": 1
   },
@@ -780,11 +870,13 @@
   },
   "areia": {
     "n": "Areia",
+    "serve": "Com turquesa, vira azulejo",
     "tags": ["bloco/terra"],
     "place": 1
   },
   "terra_vermelha": {
     "n": "Terra vermelha",
+    "serve": "Ponha onde quiser",
     "tags": ["bloco/terra"],
     "place": 1
   },
@@ -817,6 +909,7 @@
   },
   "cristal_mina": {
     "n": "Cristal da mina",
+    "serve": "Com ele se faz a sineta do rei",
     "tags": ["tesouro"],
     "raridade": "raro"
   },
@@ -843,16 +936,19 @@
   },
   "seda_da_rainha": {
     "n": "Seda da rainha",
+    "serve": "Com ela se faz a isca da rainha",
     "tags": ["tesouro"],
     "raridade": "raro"
   },
   "isca_da_rainha": {
     "n": "Isca da rainha",
+    "curta": "Chama a Aranha-rainha de novo",
     "tags": ["tesouro"],
     "raridade": "raro"
   },
   "lanterna_do_rei": {
     "n": "Lanterna do rei",
+    "curta": "Acesa, mostra o minério perto",
     "tags": ["luz"],
     "light": 1,
     "serve": "Acesa, faz o minério perto brilhar através da pedra",
@@ -860,11 +956,13 @@
   },
   "escama_dragao": {
     "n": "Escama de dragão",
+    "serve": "Vira a armadura de escama",
     "tags": ["tesouro"],
     "raridade": "raro"
   },
   "presa_em_brasa": {
     "n": "Presa em brasa",
+    "curta": "Golpe atrás de golpe, esquenta",
     "tags": ["arma/espada"],
     "tool": "sword",
     "tier": 4,
@@ -878,20 +976,24 @@
   },
   "gelo_antigo": {
     "n": "Gelo antigo",
+    "serve": "Com ele se faz a trompa do dragão",
     "tags": ["tesouro"],
     "raridade": "raro"
   },
   "trompa_do_dragao": {
     "n": "Trompa do dragão",
+    "curta": "Chama o dragão de novo, no altar dele",
     "tags": ["tesouro"],
     "raridade": "raro"
   },
   "borboleta": {
     "n": "Borboleta",
+    "serve": "Guarde num pote, de enfeite",
     "tags": ["enfeite"]
   },
   "vagalume": {
     "n": "Vagalume",
+    "serve": "Guarde num pote, de enfeite",
     "tags": ["enfeite"]
   },
   "pote_borboleta": {
@@ -906,6 +1008,7 @@
   },
   "escudo_do_cavaleiro": {
     "n": "Escudo do cavaleiro",
+    "curta": "Dá mais tempo de aparar o golpe",
     "tags": ["escudo"],
     "tool": "shield",
     "tier": 3,
@@ -917,6 +1020,7 @@
   },
   "trampolim": {
     "n": "Trampolim de gosma",
+    "curta": "Joga quem pisa quatro blocos pra cima",
     "tags": ["viagem"],
     "place": 1,
     "serve": "Posto no chão, joga quem pisa nele quatro blocos pra cima",
@@ -924,12 +1028,14 @@
   },
   "vara_pesca": {
     "n": "Vara de pesca",
+    "curta": "Jogue na água e puxe quando a boia afundar",
     "tags": ["ferramenta/outra"],
     "tool": "rod",
     "tier": 1
   },
   "peixe": {
     "n": "Peixe",
+    "curta": "Cru, faz mal: asse antes",
     "tags": ["comida/crua", "peixe"],
     "food": 1
   },
@@ -1134,6 +1240,7 @@
   },
   "bumerangue": {
     "n": "Bumerangue",
+    "curta": "Vai, bate e volta com o que achar",
     "tags": ["arma/longe"],
     "tool": "boomerang",
     "tier": 1,

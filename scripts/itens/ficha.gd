@@ -158,6 +158,10 @@ static func _da_comida(id: StringName) -> String:
 	var faz := "Crua, faz mal: asse antes" if cura < 0 else "Cura %d na hora, outra só em %d s" % [cura, Status.COMIDA[String(id)]["espera"]] if cura > 0 else "Enche a fome"
 	return faz + (". Na mão, toque pra usar" if Toque.usando else Teclas.dizer(". Na mão, {quebrar}"))
 
+# A mesma, em até 48 letras, pra ficha do dedo: a `curta` do arquivo, ou a primeira frase.
+static func curta(id: StringName) -> String:
+	return Dados.item(id).get("curta", serve(id).get_slice(". ", 0))
+
 # Pra que serve, numa frase: a da receita, ou a do que ele é.
 static func serve(id: StringName) -> String:
 	var item := Dados.item(id)
