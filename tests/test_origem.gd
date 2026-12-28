@@ -200,7 +200,7 @@ func test_a_quest_tambem_diz() -> bool:
 	_fechar()
 	return _certo("falta", Animal.linha("coelho")["pista"] in falta, falta) and _certo("tem", not Animal.linha("coelho")["pista"] in tem, tem)
 
-# Tudo vencido, e nada vencido: a ficha de cada item cabe em cima do boneco, no celular.
+# Tudo vencido, e nada vencido: a ficha de cada item cabe na tela do celular, do lado dele.
 func test_cabe_na_ficha_do_celular() -> bool:
 	await _abrir(true)
 	var certo := true
@@ -216,12 +216,13 @@ func test_cabe_na_ficha_do_celular() -> bool:
 		for id: String in Dados.itens:
 			if Origem.de(StringName(id)).is_empty():
 				continue
-			j.inventario.preso = {"id": StringName(id), "n": 1}
+			j.inventario.slots[9] = {"id": StringName(id), "n": 1}
+			p.mochila._atualizar()
+			p.mochila.escolha.marcar(p.mochila.slots[9])
 			await _quadros(2)
 			var inteira := f.visible and tela.encloses(f.get_global_rect())
 			for l: Label in f.find_children("*", "Label", true, false):
 				inteira = inteira and f.get_global_rect().grow(1).encloses(l.get_global_rect()) and l.get_line_count() == l.get_visible_line_count()
 			certo = _certo("%s, vencido %s" % [id, vencido], inteira, [f.get_global_rect(), _textos(f)]) and certo
-	j.inventario.preso = null
 	_fechar()
 	return certo
