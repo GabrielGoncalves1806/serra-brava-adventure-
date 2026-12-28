@@ -48,6 +48,10 @@ func _physics_process(dt: float) -> void:
 			if not _postos.has(p) and is_instance_valid(quem) and quem.corpo.position.distance_to(Vector3(p)) < BAU_A:
 				_por_bau(p)
 
+# Há um baú de ravina neste lugar, posto ou por pôr?
+func tem_bau(p: Vector3i) -> bool:
+	return _postos.has(p) or _baus.has(p)
+
 func _por_bau(p: Vector3i) -> void:
 	var b: Dictionary = _baus[p]
 	_postos[p] = true

@@ -3,6 +3,7 @@ class_name Bau
 # Guarda qualquer coisa, do mesmo jeito que a mochila.
 
 var slots := Inventario.new()
+var aberto := false  # alguém já abriu: baú do mundo só entra na conta da oficina depois disso (Despensa)
 
 func aceita(id: StringName) -> bool:
 	return slots.cabe(id, 1)
@@ -28,7 +29,11 @@ func conteudo() -> Dictionary:
 	return tudo
 
 func salvar() -> Dictionary:
-	return {"slots": slots.salvar()}
+	var d := {"slots": slots.salvar()}
+	if aberto:
+		d["aberto"] = true
+	return d
 
 func carregar(d: Dictionary) -> void:
 	slots.carregar(d.get("slots", []))
+	aberto = d.get("aberto", false)

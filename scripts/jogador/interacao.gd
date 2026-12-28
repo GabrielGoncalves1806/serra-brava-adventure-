@@ -120,6 +120,16 @@ func _eletrificar(pedido: Dictionary) -> String:
 func mexer_no_bau(e: Estrutura, slot: int, como: StringName) -> String:
 	return Pedidos.aplicar({"tipo": &"bau", "quem": jogador, "item": jogador.mao(), "celula": e.celula, "slot": slot, "como": como}, _passar)
 
+# Abriu o baú: se era do mundo, daqui em diante a oficina pode usar o que tem nele.
+func abrir_bau(e: Estrutura) -> void:
+	Pedidos.aplicar({"tipo": &"abrir", "quem": jogador, "item": jogador.mao(), "celula": e.celula}, func(_p: Dictionary) -> String:
+		(Jogo.fabrica.peca(e) as Bau).aberto = true
+		return "")
+
+# Fabrica com o que está na mochila e nos baús perto. "" = feito.
+func fabricar(receita: Dictionary) -> String:
+	return Pedidos.aplicar({"tipo": &"fabricar", "quem": jogador, "item": jogador.mao(), "receita": receita["id"]}, Despensa.fabricar)
+
 # Joga no chão o que está preso no mouse: tudo ou um.
 func largar_do_mouse(tudo: bool) -> void:
 	Pedidos.aplicar({"tipo": &"largar", "quem": jogador, "item": jogador.mao(), "do_mouse": true, "tudo": tudo}, _aplicar_pedido)

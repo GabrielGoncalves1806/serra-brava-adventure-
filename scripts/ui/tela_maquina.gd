@@ -85,6 +85,8 @@ func montar(dono: Jogador) -> void:
 	Eventos.inventario_mudou.connect(_atualizar)
 
 func abrir(e: Estrutura) -> void:
+	if Jogo.fabrica.peca(e) is Bau:
+		jogador.interacao.abrir_bau(e)
 	_estrutura = e
 	_titulo.text = String(e.dados()["nome"]).capitalize()
 	for c in _miolo.get_children():

@@ -104,20 +104,23 @@ func _por_numeros() -> void:
 	if tira != null:
 		_numeros.add_child(tira)
 
-func atualizar(inv: Inventario, estacoes: Array) -> void:
+func atualizar(inv: Inventario, estacoes: Array, nos_baus: Dictionary = {}) -> void:
 	_por_numeros()
 	var vem: Array[String] = []
 	for id: String in _materiais:
-		var tem := inv.contar(StringName(id))
+		var na_mochila := inv.contar(StringName(id))
+		var tem := Craft.tem(StringName(id), inv, nos_baus)
 		var precisa := int(receita["custo"][id])
 		_materiais[id].text = "%d/%d %s" % [tem, precisa, Dados.nome(StringName(id))]
+		if tem > na_mochila:
+			_materiais[id].text += ("\n" if Toque.usando else " ") + "(%d na mochila, %d no baú)" % [na_mochila, tem - na_mochila]  # no dedo, embaixo: a tela estreita não cresce
 		_materiais[id].modulate = Color.WHITE if tem >= precisa else Color("#ff8a75")
 		if tem < precisa and Origem.so_de_briga(StringName(id)):
 			var frase := Origem.frase(StringName(id))
 			vem.append("%s: %s" % [Dados.nome(StringName(id)), "d" + frase.substr(1) if frase.begins_with("De ") or frase.begins_with("Do ") else frase])
 	origem.text = "\n".join(vem)
 	origem.visible = not vem.is_empty()
-	motivo.text = Craft.motivo(receita, inv, estacoes)
+	motivo.text = Craft.motivo(receita, inv, estacoes, nos_baus)
 	motivo.visible = motivo.text != ""
 	botao.disabled = motivo.visible
 

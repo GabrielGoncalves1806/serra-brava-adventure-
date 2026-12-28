@@ -100,11 +100,12 @@ func _estacoes() -> Array:
 # Só mexe nos textos, sem recriar nada: a rolagem fica onde estava depois de fabricar.
 func atualizar() -> void:
 	var estacoes := _estacoes()
+	var nos_baus := Despensa.contar(Despensa.baus(jogador))
 	_vazio.visible = true
 	for c in cartoes:  # esconde em vez de recriar: a ferramenta que ele já tem sai, e a rolagem não pula
 		c.visible = not Craft.superada(c.receita, jogador.inventario)
 		_vazio.visible = _vazio.visible and not c.visible
-		c.atualizar(jogador.inventario, estacoes)
+		c.atualizar(jogador.inventario, estacoes, nos_baus)
 
 # O que dá pra fazer agora vem primeiro. A ordem só se refaz aqui: fabricando, nada muda de lugar embaixo do dedo.
 func refazer() -> void:
@@ -122,6 +123,7 @@ func refazer() -> void:
 # As que faltam na lista, no fim dela: conheceu uma receita fabricando, com a tela aberta.
 func somar() -> void:
 	var estacoes := _estacoes()
+	var nos_baus := Despensa.contar(Despensa.baus(jogador))
 	var conhecidas := Craft.visiveis(Jogo.receitas, _estacao)
 	var ja := cartoes.map(func(c: CartaoReceita) -> String: return c.receita["id"])
 	var agora: Array[CartaoReceita] = []
@@ -130,7 +132,7 @@ func somar() -> void:
 		if conhecidas.has(r["id"]) and not ja.has(r["id"]) and Mochila._tem_uso(r) and _bate_com_filtro(r):
 			var c := CartaoReceita.new(r)
 			c.pedido.connect(_fabricar.bind(c))
-			(agora if Craft.motivo(r, jogador.inventario, estacoes) == "" else depois).append(c)
+			(agora if Craft.motivo(r, jogador.inventario, estacoes, nos_baus) == "" else depois).append(c)
 	for c: CartaoReceita in agora + depois:
 		_lista.add_child(c)
 		_lista.move_child(c, cartoes.size())
@@ -141,9 +143,10 @@ func somar() -> void:
 	atualizar()
 
 func _fabricar(receita: Dictionary, cartao: CartaoReceita) -> void:
-	if not Craft.fabricar(receita, jogador.inventario, _estacoes()):
+	var problema := jogador.interacao.fabricar(receita)
+	if problema != "":
 		cartao.parar()
-		Eventos.aviso.emit("Não coube na mochila")
+		Eventos.aviso.emit(problema)
 
 func _bate_com_filtro(r: Dictionary) -> bool:
 	if _categoria != "Todos" and Mochila.categoria(r) != _categoria:
