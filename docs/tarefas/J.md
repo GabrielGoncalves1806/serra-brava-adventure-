@@ -246,3 +246,13 @@ Pode mexer: `scripts/mundo/mar_liso.gd`, `scripts/mundo/visao_mundo.gd`, `script
 Fazer: no pedaço que é só mar, a placa fica até a água própria dele aparecer, e sai no mesmo quadro.
 Pronto quando: os testes passam, e na foto quadro a quadro a linha do mar não se mexe quando a ilha chega.
 Não fazer: placa em pedaço que tem terra; mudar a cor ou a onda da água.
+
+## J28 O fosco e o polido num desenho só
+Pedido da coordenadora, pra aliviar a farm no celular. Cada modelo que mistura fosco e polido (94 deles: máquina, veio, baú, espada, armadura, peixe) se desenha duas vezes, e mais duas na sombra, só porque o brilho mora no material. Na qualidade Leve os dois saem iguais, e o segundo desenho é à toa.
+Ler: CONTRATOS §Malha e Modelos, §NoChao.
+Teste: `tests/test_modelo_num_so.gd`
+Pode mexer: `scripts/mundo/malha.gd`, `scripts/mundo/modelos.gd`, `scripts/mundo/modelo.gdshader`, `scripts/itens/no_chao.gd`, `scripts/sistemas/trofeus.gd`, `docs/CONTRATOS.md`
+Fazer: o polido entra na mesma superfície do fosco, marcado na transparência da cor de cada ponto, e quem lê a marca é o shader do PC. O que acende sozinho continua à parte.
+Pronto quando: os testes passam; na Leve a imagem sai igual ponto por ponto; e na Alta o brilho é o mesmo de hoje em metal, cristal, arma na mão, armadura, baú e chefe.
+Na mão: no PC, a espada de ferro brilha na lâmina e não no cabo.
+Não fazer: juntar o que acende; mudar cor, forma ou brilho de nada; mexer em como a máquina se monta, que é a J29.
