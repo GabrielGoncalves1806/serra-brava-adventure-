@@ -35,7 +35,7 @@
     "chefe": {
       "de": "rei_da_mina", "chefe": "Rei da mina", "vida": 300, "solta": {"cristal_mina": 3},
       "ponto": {"forma": "lanterna", "parte": "corpo", "onde": [0, 0.82, 1.24], "raio": 0.36, "dura": 2.3, "batida": 1.55, "depois_de": [], "furia": 0.9, "cor": "#ffc23f",
-        "aviso": "Agora não: espere a lanterna do carrinho abrir, no fim do golpe"}
+        "aviso": "Agora não: espere a lanterna do carrinho abrir, quando ele descansar"}
     },
     "bau_do_chefe": {"comum": 2, "raro": 2, "unico": 1},
     "altar": {"invocador": "sineta_do_rei", "dias": 3, "raro": {"lanterna_do_rei": 1}, "chance": 0.2, "sobe": 0.1},

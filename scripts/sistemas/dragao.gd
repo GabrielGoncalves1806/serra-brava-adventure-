@@ -9,6 +9,7 @@ const FURIA_S := 1.9
 const LARGA_S := 3.0      # correndo atrás de quem não deixa chegar perto: cospe fogo
 const GROSSO := 0.9       # m, meia coluna: o fogo que raspa nela já derrete
 const SOTERRADO := {"avisa": 0.5, "bate": 0.1, "descansa": 5.0, "folga": 0.1, "alcance": 0.0, "jeito": "soterrado", "som": "dragao"}
+const LEVANTA_S := 1.45   # o aviso da rabada de quem se levanta: colado no peito, ainda se sai andando
 const ALTURA := 4.2       # m, voando
 const SOBE := 4.5         # m/s
 const EM_VOLTA := 4.6     # m do meio do ninho: por dentro das colunas
@@ -114,6 +115,7 @@ func proximo() -> String:
 	return ritmo.proximo(ordem)
 
 func _bater(qual: String) -> void:
+	var levanta := golpe_atual == "soterrado"
 	golpe_atual = qual
 	bateu = false
 	_vez += 1
@@ -125,6 +127,8 @@ func _bater(qual: String) -> void:
 			golpe[tempo] *= dados()["furia"][tempo]
 	if qual not in ["cospe", "pouso"]:
 		ritmo.dar(golpe, qual, furia)
+		if levanta and qual == "rabada":
+			golpe["avisa"] = LEVANTA_S
 	else:
 		golpe["longe"] = MIRA_ATE  # o forro da marca é largo: ela anda com a mira
 	ataque.comecar(golpe)
