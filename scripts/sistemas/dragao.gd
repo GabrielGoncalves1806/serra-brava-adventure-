@@ -297,7 +297,8 @@ func _acabou() -> void:
 		for i in 2:
 			Lascas.poeira(corpo.mundo, Mundo.Bloco.PEDRA, onde + Vector3.UP * 0.2, ataque.rumo.rotated(Vector3.UP, i * 2.6 - 1.3))
 	elif golpe_atual == "rabada":
-		for i in 5:
+		for i in 5:  # o rabo levanta o gelo do chão: é ele que gela o pé
+			Lascas.do_bloco(corpo.mundo, Mundo.Bloco.NEVE, corpo.position + ataque.rumo.rotated(Vector3.UP, i * TAU / 5.0) * 4.6 + Vector3.UP * 0.4, ataque.rumo.rotated(Vector3.UP, i * TAU / 5.0) + Vector3.UP * 0.8, true)
 			Lascas.poeira(corpo.mundo, Mundo.Bloco.PEDRA, corpo.position + ataque.rumo.rotated(Vector3.UP, i * TAU / 5.0) * 4.2 + Vector3.UP * 0.2, ataque.rumo.rotated(Vector3.UP, i * TAU / 5.0))
 
 func _cair(_pra: Vector3) -> void:

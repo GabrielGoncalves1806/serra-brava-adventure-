@@ -883,6 +883,7 @@ O que um golpe deixa em quem leva: `fogo`, `lento` e `veneno`. Golpe com `mal`, 
     func anda() -> float; func rola() -> float  # por quanto se multiplicam a velocidade e o fôlego de rolar
 Fogo: 3 por segundo, 4 s, e só a água apaga. Lentidão: 3 s; a do gelo passa perto do fogo, a da teia batendo, a da lama saindo da beira da poça. Veneno: 1 por segundo, 10 s, a vida não volta sozinha, para em 5, e o curativo tira. Nada disto passa pela armadura.
 Na tela, `MalesNaTela` (`ui/males_na_tela.gd`): um redondo por mal, do lado da vida, com o `RelogioDeEspera` ao contrário: a parte colorida é o que falta.
+No corpo, `MalesNoCorpo` (`jogador/males_no_corpo.gd`), em `Boneco.males` e `MaoDePerto.males`: um desenho por mal, sem luz nem sombra; `de` é o `Males` de quem é o corpo, null em boneco que só enfeita.
 Quem limpa: dormir e desmaiar. No save, `males`, dentro do `status`; a versão de antes não lê, e abre.
 
 ## Pessoa (`jogador/pessoa.gd`) e Pedidos (`nucleo/pedidos.gd`)

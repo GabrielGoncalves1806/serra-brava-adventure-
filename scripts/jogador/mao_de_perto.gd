@@ -85,6 +85,7 @@ var tiro: PoseDeArco     # a do boneco
 var do_arco: MaoDePerto  # só na segunda mão: a que segura o arco, com a corda que esta puxa
 var _corda := Corda.new(CAMADA)
 var vara: PoseDePesca    # a do boneco
+var males := MalesNoCorpo.new()  # os mesmos do boneco, no antebraço
 
 func _init() -> void:
 	add_child(_raiz)
@@ -97,6 +98,8 @@ func _init() -> void:
 	_chapa.layers = CAMADA
 	_chapa.transform = Transform3D(Basis(Vector3.LEFT, Vector3.BACK, Vector3.UP), Vector3(.02, 0, .37) - ONDE_O_PULSO)  # o antebraço do boneco, deitado
 	_mao.ante.add_child(_chapa)
+	males.no_braco = true
+	_mao.ante.add_child(males)
 	_item.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_item.layers = CAMADA
 	_pulso.add_child(_item)
@@ -211,6 +214,8 @@ func _trocar() -> void:
 func animar(dt: float, andando: bool, correndo: bool, golpe: float, olhar: Vector2, lente: float) -> void:
 	_pondo = maxf(0.0, _pondo - dt / POR_S)
 	_comendo = maxf(0.0, _comendo - dt / COMER_S)
+	if is_visible_in_tree():
+		males.passar(dt, {"ante": _mao.ante})
 	_troca = maxf(0.0, _troca - dt / TROCA_S)
 	if _quer != _id and _comendo <= 0 and _pondo <= 0:
 		_trocar()

@@ -28,6 +28,7 @@ var _segunda_e_escudo := false
 var _maos: Array[Node3D] = []      # esquerda, direita
 var cinto := Cinto.new()            # o lampião, pendurado
 var enfeites := Enfeites.new(self)  # os acessórios
+var males := MalesNoCorpo.new()    # o fogo, o gelo e o veneno de quem levou
 var acessorios: Acessorios        # o de quem é dono do boneco; null = só carrega
 var _plana := 0.0
 var _escala := 0.0
@@ -94,6 +95,7 @@ func montar() -> void:
 	mao.add_child(corda)
 	_tronco_limpo = caixas[tronco]
 	vestes = Vestuario.new(self, _partes, [aberto, fechado])
+	add_child(males)
 	_costurar()
 
 const PELO := "#8a5a38"
@@ -221,6 +223,8 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, no_ar := fal
 	if barco != null:
 		PoseDeRemar.vestir(self, barco)
 	vestes.seguir()
+	if is_inside_tree():
+		males.passar(dt, {"tronco": tronco, "ante_d": cotovelos[1], "braco_e": bracos[0], "coxa_e": pernas[0], "canela_e": joelhos[0], "canela_d": joelhos[1]})
 	if not deitado:
 		var prumo := (corpo.basis * tronco.basis).inverse() * Vector3.DOWN
 		var bola := cambalhota.encolhe if cambalhota.ativa() else 0.0
