@@ -6,6 +6,7 @@ class_name Ataque
 # dos grandes: raio e longe = um círculo de raio m, caindo a longe m na frente, no fim do golpe; miolo = m em volta dele em que não pega;
 # atropela = m em volta do corpo em que pega enquanto ele corre, a batida inteira, e passa por cima de quem estiver na frente;
 # esmaga = nem escudo segura; trava = s antes de bater em que a mira para; altura = m de diferença de chão; vem = m do chão de onde o golpe sai; dor = o som de quem leva; mal = o que deixa em quem levou (Males.pegar).
+# segura = s a mais parado no alto, no meio do aviso; emenda = não é o último do combo. Quem põe os dois é o Ritmo.
 
 enum Fase { NADA, AVISA, BATE, DESCANSA }
 
@@ -14,6 +15,8 @@ const ALTURA := 1.5       # diferença de chão entre os dois
 const GENTE := 0.3        # meia largura de uma pessoa
 const CAI := 0.7          # em que pedaço do bater o golpe de círculo chega no chão
 const PASSA := 0.2        # e em que o de miolo pega todo mundo em volta
+const SEGURA := 0.7        # do aviso, em que ele para, segurando; depois ainda sobra a trava e SOBRA_S
+const SOBRA_S := 0.12
 const TONTO_S := 1.1      # quanto fica, aparado
 const ENCOSTA := 0.4      # m entre o focinho e o meio da pessoa: batendo, não entra em ninguém
 
@@ -23,6 +26,7 @@ var rumo := Vector3.ZERO  # pra onde bate, no plano
 var golpe: Dictionary
 var acertos := 0
 var tonto := 0.0          # s a mais de guarda aberta: apararam o golpe
+var _segurou := 0.0
 var _folga := 0.0
 var _de := Vector3.ZERO   # de onde bateu: a área não anda com o bicho
 var _ja: Array[Pessoa] = []  # quem este golpe já pegou, ou errou rolando
@@ -42,12 +46,21 @@ func armado() -> bool:
 func preso() -> bool:
 	return fase == Fase.AVISA and (1.0 - p) * golpe["avisa"] <= golpe.get("trava", TRAVA)
 
+# Em que ponto do aviso ele para.
+static func segura_em(qual: Dictionary) -> float:
+	return minf(SEGURA, 1.0 - (qual.get("trava", TRAVA) + SOBRA_S) / qual["avisa"])
+
+# Parado no alto: ia bater, e ainda não.
+func segurando() -> bool:
+	return fase == Fase.AVISA and _segurou < golpe.get("segura", 0.0) and p >= segura_em(golpe)
+
 func pronto() -> bool:
 	return not ativo() and _folga <= 0
 
 func comecar(qual: Dictionary) -> void:
 	golpe = qual
 	tonto = 0.0
+	_segurou = 0.0
 	_ja.clear()
 	_entrar(Fase.AVISA)
 	_mirar()
@@ -85,6 +98,10 @@ func descansar(dt: float) -> void:
 
 # Um passo do golpe; devolve a velocidade do bicho.
 func passo(dt: float) -> Vector3:
+	if segurando():
+		_segurou += dt
+		_mirar()
+		return Vector3.ZERO
 	var dura: float = golpe[["", "avisa", "bate", "descansa"][fase]]
 	if fase == Fase.DESCANSA:
 		dura += tonto

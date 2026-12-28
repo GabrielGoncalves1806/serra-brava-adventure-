@@ -52,7 +52,7 @@ const ESPECIES := {
 		"golpe": {"dano": 9.0, "de": 2.6, "avisa": .65, "bate": .18, "descansa": .6, "folga": .6, "alcance": 2.7, "largura": 1.0, "avanca": 1.9, "jeito": "bote", "som": "rosna"}},
 	# coleira = m de casa em que larga a briga; cura_s = s pra sarar inteiro
 	# corpo = largura e altura do que bate em parede; pesado = não é empurrado; chefe = o nome na BarraDeLuta; golpes, sequencia, furia e coleira: ver Ogro
-	"ogro": {"pista": "De quem acendeu aquela fumaça lá no alto da serra", "raros": {"espada_ferro": .05}, "chefe": "Ogro da serra", "arisco": false, "passeio": 1.3, "corrida": 3.3, "carne": 4, "pele": 3, "solta": {"couro_ogro": 4, "muda_pinheiro": 1}, "caixa": Vector3(1.9, 3.0, 1.6), "corpo": Vector2(1.3, 2.9), "pulo": 0.0, "firme": true, "pesado": true,
+	"ogro": {"ritmo": {}, "pista": "De quem acendeu aquela fumaça lá no alto da serra", "raros": {"espada_ferro": .05}, "chefe": "Ogro da serra", "arisco": false, "passeio": 1.3, "corrida": 3.3, "carne": 4, "pele": 3, "solta": {"couro_ogro": 4, "muda_pinheiro": 1}, "caixa": Vector3(1.9, 3.0, 1.6), "corpo": Vector2(1.3, 2.9), "pulo": 0.0, "firme": true, "pesado": true,
 		"olho": {"ve": 15.0, "abre": 200.0, "ouve": 6.0, "alto": 2.3, "tolera": 9.0, "pavio": 2.0, "larga": 24.0, "persegue": 30.0, "cansa": 30.0, "procura": 5.0, "insiste": 0.0, "som": "resmunga"},
 		"golpes": {
 			"porretada": {"esmaga": true, "dano": 34.0, "de": 3.1, "avisa": 1.15, "trava": .32, "bate": .2, "descansa": 1.9, "folga": .3, "raio": 1.5, "longe": 2.5, "altura": 3.5, "vem": 2.4, "jeito": "porretada", "som": "ergue", "dor": "golpe_bicho"},
@@ -62,7 +62,7 @@ const ESPECIES := {
 		"furia": {"abaixo": .5, "avisa": .75, "descansa": .8, "corrida": 4.0},
 		"coleira": 22.0, "cura_s": 25.0},
 	# o chefe da mina, num carrinho: ver ReiDaMina. A vida e o ponto fraco dele estão em data/masmorras.json
-	"rei_da_mina": {"pista": "De quem dá as ordens debaixo da terra sem descer do carrinho", "chefe": "Rei da mina", "arisco": false, "passeio": 1.2, "corrida": 3.6, "carne": 0, "pele": 0, "caixa": Vector3(1.9, 2.9, 2.4), "corpo": Vector2(1.5, 2.6), "pulo": 0.0, "firme": true, "pesado": true,
+	"rei_da_mina": {"ritmo": {"segura": ["picaretada", "disparada"], "combo": [2, 3], "sozinho": ["volta"]}, "pista": "De quem dá as ordens debaixo da terra sem descer do carrinho", "chefe": "Rei da mina", "arisco": false, "passeio": 1.2, "corrida": 3.6, "carne": 0, "pele": 0, "caixa": Vector3(1.9, 2.9, 2.4), "corpo": Vector2(1.5, 2.6), "pulo": 0.0, "firme": true, "pesado": true,
 		"olho": {"ve": 30.0, "abre": 300.0, "ouve": 12.0, "alto": 2.3, "tolera": 12.0, "pavio": 1.0, "larga": 60.0, "persegue": 60.0, "cansa": 9999.0, "procura": 5.0, "insiste": 1.0, "som": "rei_ri"},
 		"golpes": {
 			"picaretada": {"dano": 26.0, "de": 3.3, "avisa": .95, "trava": .28, "bate": .2, "descansa": 1.0, "folga": .35, "raio": 1.45, "longe": 2.6, "altura": 3.0, "vem": 2.0, "jeito": "picaretada", "som": "ergue", "dor": "golpe_bicho"},
@@ -72,7 +72,7 @@ const ESPECIES := {
 		"sequencia": ["disparada", "picaretada", "dinamite"],
 		"furia": {"abaixo": .5, "avisa": .85, "descansa": .9, "corrida": 4.3, "sequencia": ["volta", "disparada", "picaretada", "dinamite"]}},
 	# o chefe da geleira: ver Dragao. O que derruba ele é o teto; a vida e o ponto fraco estão em data/masmorras.json
-	"dragao": {"pista": "De quem dorme atrás de muito gelo, com o peito quente", "chefe": "Dragão da geleira", "arisco": false, "passeio": 1.4, "corrida": 3.4, "carne": 0, "pele": 0, "caixa": Vector3(2.6, 4.7, 3.4), "corpo": Vector2(2.2, 3.2), "pulo": 0.0, "firme": true, "pesado": true,
+	"dragao": {"ritmo": {"segura": ["sopro", "mordida", "rabada"], "combo": [2, 3], "sozinho": ["voo"]}, "pista": "De quem dorme atrás de muito gelo, com o peito quente", "chefe": "Dragão da geleira", "arisco": false, "passeio": 1.4, "corrida": 3.4, "carne": 0, "pele": 0, "caixa": Vector3(2.6, 4.7, 3.4), "corpo": Vector2(2.2, 3.2), "pulo": 0.0, "firme": true, "pesado": true,
 		"olho": {"ve": 30.0, "abre": 300.0, "ouve": 12.0, "alto": 3.6, "tolera": 13.0, "pavio": 1.2, "larga": 60.0, "persegue": 60.0, "cansa": 9999.0, "procura": 5.0, "insiste": 1.0, "som": "dragao_rosna"},
 		"golpes": {
 			"sopro": {"mal": "fogo", "dano": 27.0, "de": 40.0, "avisa": 1.5, "trava": .4, "bate": 1.25, "descansa": 1.3, "folga": .5, "alcance": 17.0, "largura": 2.4, "altura": 4.0, "vem": 1.3, "jeito": "sopro", "som": "dragao_puxa", "dor": "golpe_bicho"},
@@ -83,7 +83,7 @@ const ESPECIES := {
 		"sequencia": ["sopro", "mordida", "sopro", "rabada"],
 		"furia": {"abaixo": .5, "avisa": .85, "descansa": .9, "corrida": 4.0, "sequencia": ["voo", "sopro", "rabada", "sopro", "mordida"]}},
 	# a chefe da árvore oca: ver Rainha. O que derruba ela são os cabos da teia; a vida e o ponto fraco estão em data/masmorras.json
-	"aranha_rainha": {"pista": "De quem borda o escuro, dentro do maior tronco da ilha grande", "chefe": "Aranha-rainha", "arisco": false, "passeio": 1.4, "corrida": 3.7, "carne": 0, "pele": 0, "caixa": Vector3(2.5, 2.4, 3.3), "corpo": Vector2(1.9, 1.8), "pulo": 0.0, "firme": true, "pesado": true,
+	"aranha_rainha": {"ritmo": {"segura": ["mergulho", "bote", "varrida"], "combo": [2, 3]}, "pista": "De quem borda o escuro, dentro do maior tronco da ilha grande", "chefe": "Aranha-rainha", "arisco": false, "passeio": 1.4, "corrida": 3.7, "carne": 0, "pele": 0, "caixa": Vector3(2.5, 2.4, 3.3), "corpo": Vector2(1.9, 1.8), "pulo": 0.0, "firme": true, "pesado": true,
 		"olho": {"ve": 30.0, "abre": 360.0, "ouve": 12.0, "alto": 1.4, "tolera": 13.0, "pavio": 1.0, "larga": 60.0, "persegue": 60.0, "cansa": 9999.0, "procura": 5.0, "insiste": 1.0, "som": "chia"},
 		"golpes": {
 			"mergulho": {"esmaga": true, "dano": 30.0, "de": 40.0, "avisa": 1.25, "trava": .4, "bate": .5, "descansa": 1.1, "folga": .5, "raio": 2.0, "longe": 0.0, "altura": 6.0, "vem": .3, "jeito": "mergulho", "som": "rainha_chia", "dor": "golpe_bicho"},
@@ -182,6 +182,8 @@ var _pensa_em := 0.0
 var _brabo := 0.0
 var ataque := Ataque.new(self)
 var ponto: PontoFraco    # só o chefe de dungeon tem: fora dele, golpe nenhum tira vida
+var ritmo: Ritmo         # só o chefe que não se decora tem
+var _encolhe := 0.0      # 1 = segurando o golpe no alto
 var _marca: MarcaDeGolpe
 var _tontura: Tontura
 var _olhos: OlhosNoEscuro
@@ -278,6 +280,8 @@ func configurar(nova: String, onde: Vector3, da_fauna: Fauna, mundo: Mundo) -> v
 		add_child(_marca)
 		_tontura = Tontura.new(caixa_dele.y)
 		add_child(_tontura)
+	if dados().has("ritmo"):
+		ritmo = Ritmo.new(dados()["ritmo"], hash([fauna.sorte.state, especie]))
 	if especie == "lobo":
 		_olhos = OlhosNoEscuro.new()
 		_junta("cabeca").add_child(_olhos)
@@ -796,12 +800,25 @@ func _process(dt: float) -> void:
 	_treme = maxf(0.0, _treme - dt)
 	_inclina = maxf(0.0, _inclina - dt / INCLINA_S)
 	_animar(dt)
+	if ritmo != null:
+		_segurar(dt)
 	if _marca != null:
 		_marca.passar(ataque)
 		_tontura.passar(ataque, _modelo, dt)
 	if _olhos != null:
 		_olhos.passar(atencao)
 	_piscar(dt)
+
+# Segurando o golpe no alto, o corpo inteiro se encolhe e treme: é o que diz que ainda não é agora.
+func _segurar(dt: float) -> void:
+	var antes := _encolhe
+	_encolhe = move_toward(_encolhe, 1.0 if vida > 0 and ataque.segurando() else 0.0, dt / 0.12)
+	if antes == 0.0 and _encolhe == 0.0:
+		return
+	if antes == 0.0:
+		Sons.tocar("estica", corpo.position)
+	var treme := sin(Time.get_ticks_msec() * 0.055) * 0.025
+	_modelo.scale = Vector3.ONE.lerp(Vector3(1.1 - treme, 0.86 + treme, 1.1 - treme), _encolhe)
 
 func _animar(dt: float) -> void:
 	var cai := _tombo()

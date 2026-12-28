@@ -45,4 +45,5 @@ func passar(ataque: Ataque) -> void:
 		m.material_override = tintas()[1 if presa else 0]
 	var camera := get_viewport().get_camera_3d()
 	var longe := clampf(camera.global_position.distance_to(global_position) / DE_PERTO, 1.0, maximo) if camera != null else 1.0
-	scale = Vector3.ONE * longe * (1.45 if presa else smoothstep(0.0, 0.12, ataque.p) * (1.0 + 0.3 * sin(minf(1.0, ataque.p / 0.25) * PI)))
+	var pulsa := 1.0 + 0.22 * sin(Time.get_ticks_msec() * 0.03) if ataque.segurando() else 1.0  # ainda não
+	scale = Vector3.ONE * longe * pulsa * (1.45 if presa else smoothstep(0.0, 0.12, ataque.p) * (1.0 + 0.3 * sin(minf(1.0, ataque.p / 0.25) * PI)))

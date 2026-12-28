@@ -1,6 +1,6 @@
 extends Animal
 class_name ReiDaMina
-# O goblin de coroa que manda na mina, dentro de um carrinho blindado. Bate sempre na mesma ordem, e usa a sala: dispara em linha reta até bater em alguma coisa,
+# O goblin de coroa que manda na mina, dentro de um carrinho blindado. A ordem dos golpes, os que ele segura e o combo são do Ritmo. Ele usa a sala: dispara em linha reta até bater em alguma coisa,
 # joga dinamite em quem está longe e, da metade da vida em diante, dá a volta no trilho. O ponto fraco é a lanterna do carrinho, que se abre no fim de cada golpe,
 # e fica aberta por mais tempo quando ele bate de frente numa pedra. Os números moram em ESPECIES e em data/masmorras.json.
 
@@ -53,6 +53,7 @@ func apanhar(dano: float, de: Vector3, forca := 1.0, rende := true) -> void:
 	if vida > 0 and not furia and vida < vida_cheia() * dados()["furia"]["abaixo"]:
 		furia = true
 		_vez = 0
+		ritmo.comecar("volta")
 
 func _investir() -> Vector3:
 	var pessoa := Jogo.mais_perto(corpo.position)
@@ -64,6 +65,7 @@ func _investir() -> Vector3:
 		_era = Atencao.Fase.BRAVO
 		_vez = 0
 		_atras = 0.0
+		ritmo.comecar("volta" if furia else "")
 		_rir(RISO_S)
 	if furia and _vez == 0 and _atras == 0.0 and _riso < -1.0:
 		_rir(FURIA_S)
@@ -81,10 +83,10 @@ func _investir() -> Vector3:
 		return Vector3.ZERO
 	return _encara * (dados()["furia"]["corrida"] if furia else dados()["corrida"])
 
-# O golpe da vez, na ordem de sempre.
+# O golpe da vez, do sorteio.
 func proximo() -> String:
 	var ordem: Array = dados()["furia"]["sequencia"] if furia else dados()["sequencia"]
-	var qual: String = ordem[_vez % ordem.size()]
+	var qual := ritmo.proximo(ordem)
 	return "disparada" if qual == "volta" and (_volta().is_empty() or _atras > TRILHO_S) else qual
 
 func _bater(qual: String) -> void:
@@ -96,6 +98,7 @@ func _bater(qual: String) -> void:
 	if furia:
 		for tempo: String in ["avisa", "descansa"]:
 			golpe[tempo] *= dados()["furia"][tempo]
+	ritmo.dar(golpe, qual, furia)
 	if qual == "volta":
 		golpe["bate"] = _comprimento() / NO_TRILHO
 		_acender_trilho()
@@ -195,6 +198,9 @@ func _jogar(n: int) -> void:
 func _acabou() -> void:
 	if golpe_atual == "dinamite":
 		return
+	if bateu:  # na pedra: perde o combo
+		ataque.golpe.erase("emenda")
+		ritmo.parar()
 	var onde: Vector3 = corpo.position + ataque.rumo * (ataque.golpe["longe"] if golpe_atual == "picaretada" else 1.4)
 	if golpe_atual == "picaretada":
 		Sons.tocar("porretada", onde)

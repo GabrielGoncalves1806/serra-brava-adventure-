@@ -75,6 +75,7 @@ func apanhar(dano: float, de: Vector3, forca := 1.0, rende := true) -> void:
 	if vida > 0 and not furia and vida < vida_cheia() * dados()["furia"]["abaixo"]:
 		furia = true
 		_vez = 0
+		ritmo.comecar("voo")
 
 func _investir() -> Vector3:
 	var pessoa := Jogo.mais_perto(corpo.position)
@@ -86,6 +87,7 @@ func _investir() -> Vector3:
 		_era = Atencao.Fase.BRAVO
 		_vez = 0
 		_atras = 0.0
+		ritmo.comecar("voo" if furia else "")
 		_rugir(RUGE_S)
 	if furia and _vez == 0 and _atras == 0.0 and _ruge < -1.0:
 		_rugir(FURIA_S)
@@ -106,10 +108,10 @@ func _investir() -> Vector3:
 		return Vector3.ZERO
 	return _encara * (dados()["furia"]["corrida"] if furia else dados()["corrida"])
 
-# O golpe da vez, na ordem de sempre.
+# O golpe da vez, do sorteio (Ritmo).
 func proximo() -> String:
 	var ordem: Array = dados()["furia"]["sequencia"] if furia else dados()["sequencia"]
-	return ordem[_vez % ordem.size()]
+	return ritmo.proximo(ordem)
 
 func _bater(qual: String) -> void:
 	golpe_atual = qual
@@ -121,7 +123,9 @@ func _bater(qual: String) -> void:
 	if furia:
 		for tempo: String in ["avisa", "descansa"]:
 			golpe[tempo] *= dados()["furia"][tempo]
-	if qual in ["cospe", "pouso"]:
+	if qual not in ["cospe", "pouso"]:
+		ritmo.dar(golpe, qual, furia)
+	else:
 		golpe["longe"] = MIRA_ATE  # o forro da marca é largo: ela anda com a mira
 	ataque.comecar(golpe)
 	_chao.comecar(self, _embaixo())
@@ -183,6 +187,7 @@ func soterrar() -> void:
 	if vida <= 0:
 		return
 	golpe_atual = "soterrado"
+	ritmo.parar()
 	_ruge = 0.0
 	bateu = voando
 	if voando:
@@ -199,6 +204,7 @@ func _embaixo() -> Vector3:
 
 func _decolar() -> void:
 	_vez += 1
+	ritmo.dar({}, "voo", true)
 	_atras = 0.0
 	voando = true
 	_alto = 0.0

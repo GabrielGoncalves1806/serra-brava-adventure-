@@ -1,7 +1,7 @@
 extends Animal
 class_name Ogro
-# O grandão da serra. Mora num lugar só, bate sempre na mesma ordem e avisa tudo no chão.
-# Na linha dele em ESPECIES: golpes = os três, com os campos de Ataque; sequencia = a ordem dos de perto; investida: perto = m em que ainda não
+# O grandão da serra. Mora num lugar só, bate numa ordem sorteada (Ritmo) e avisa tudo no chão.
+# Na linha dele em ESPECIES: golpes = os três, com os campos de Ataque; sequencia = quanto sai de cada um dos de perto; investida: perto = m em que ainda não
 # vem, a_cada = s; furia = abaixo de que parte da vida, e por quanto os tempos se multiplicam; coleira e cura_s.
 
 const URRO_S := 1.25
@@ -17,7 +17,6 @@ var golpe_atual := ""
 var furia := false
 var fogo := Vector3.INF    # pra onde se vira quando senta
 var voltando := false      # largou a briga: só para em casa
-var _vez := 0
 var _urro := 0.0
 var _investe_em := 0.0
 var _era := Atencao.Fase.CALMO
@@ -113,7 +112,7 @@ func apanhar(dano: float, de: Vector3, forca := 1.0, rende := true) -> void:
 		else:
 			_urro = -1000.0  # termina o golpe, e urra depois
 
-# Bravo: urra, chega perto e bate na ordem de sempre. Quem se afasta leva a investida.
+# Bravo: urra, chega perto e bate o que sair no sorteio. Quem se afasta leva a investida.
 func _investir() -> Vector3:
 	var pessoa := Jogo.mais_perto(corpo.position)
 	if pessoa == null:
@@ -122,7 +121,7 @@ func _investir() -> Vector3:
 	_encara = falta.normalized()
 	if _era != Atencao.Fase.BRAVO:  # começou agora
 		_era = Atencao.Fase.BRAVO
-		_vez = 0
+		ritmo.comecar()
 		_investe_em = 0.0
 		_urrar(URRO_S)
 	if _urro < -900.0:
@@ -137,21 +136,21 @@ func _investir() -> Vector3:
 		_bater("investida")
 		return Vector3.ZERO
 	var sequencia: Array = dados()["furia"].get("sequencia", dados()["sequencia"]) if furia else dados()["sequencia"]
-	var qual: String = sequencia[_vez % sequencia.size()]
+	var qual := ritmo.proximo(sequencia)
 	if falta.length() < golpes[qual]["de"]:
 		if alcanca:
-			_vez += 1
 			_bater(qual)
 		return Vector3.ZERO
 	return falta.normalized() * (dados()["furia"]["corrida"] if furia else dados()["corrida"]) * (FLECHADO if _alvejado > 0 else 1.0)
 
 func _bater(qual: String) -> void:
 	golpe_atual = qual
-	var golpe: Dictionary = dados()["golpes"][qual]
+	var golpe: Dictionary = dados()["golpes"][qual].duplicate()
 	if furia:
-		golpe = golpe.duplicate()
 		for tempo: String in ["avisa", "descansa"]:
 			golpe[tempo] *= dados()["furia"][tempo]
+	if qual != "investida" or qual in dados()["furia"].get("sequencia", []):
+		ritmo.dar(golpe, qual, furia)
 	ataque.comecar(golpe)
 	_chao.comecar(self)
 

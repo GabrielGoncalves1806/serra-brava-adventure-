@@ -136,6 +136,8 @@ func passo(dt: float) -> void:
 			_fechar()
 
 func _serve(golpe: Dictionary) -> bool:
+	if golpe.has("emenda"):  # no meio do combo, não
+		return false
 	var quais: Array = dados().get("depois_de", [])
 	return quais.is_empty() or golpe.get("jeito") in quais
 

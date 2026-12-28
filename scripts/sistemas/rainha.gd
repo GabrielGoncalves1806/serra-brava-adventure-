@@ -34,7 +34,6 @@ var filhotes: Array[Animal] = []
 var _tocos: Array[AmarraDaRainha] = []   # os seis do ninho
 var _com_cabo: Array[AmarraDaRainha] = []
 var _rodada := 0
-var _vez := 0
 var _golpes_no_chao := 0
 var _no_chao_ha := 0.0
 var _ameaca := 0.0
@@ -141,6 +140,7 @@ func caida() -> bool:
 func _virar_de_costas() -> void:
 	modo = Modo.CHAO
 	golpe_atual = "queda"
+	ritmo.parar()
 	_ameaca = 0.0
 	ataque.derrubar(QUEDA)
 	ponto.abrir()
@@ -236,7 +236,7 @@ func apanhar(dano: float, de: Vector3, forca := 1.0, rende := true) -> void:
 		_largar_tudo()
 	elif not furia and vida < vida_cheia() * dados()["furia"]["abaixo"]:
 		furia = true
-		_vez = 0
+		ritmo.comecar()
 		_espera = 0.0
 
 func _investir() -> Vector3:
@@ -266,8 +266,7 @@ func _investir() -> Vector3:
 
 func _atacar_do_alto(pessoa: Pessoa) -> void:
 	var ordem: Array = dados()["furia"]["sequencia"] if furia else dados()["sequencia"]
-	var qual: String = ordem[_vez % ordem.size()]
-	_vez += 1
+	var qual := ritmo.proximo(ordem)
 	_bater("cuspe" if qual == "mergulho" and not _da_pra_pular(pessoa) else qual)
 	if golpe_atual == "mergulho":
 		modo = Modo.MERGULHA
@@ -315,6 +314,7 @@ func _bater(qual: String) -> void:
 	if furia:
 		for tempo: String in ["avisa", "descansa"]:
 			golpe[tempo] *= dados()["furia"][tempo]
+	ritmo.dar(golpe, qual, furia)
 	if golpe.has("longe") and qual != "varrida":
 		golpe["longe"] = MIRA_ATE    # o forro da marca é largo: ela anda com a mira
 	ataque.comecar(golpe)

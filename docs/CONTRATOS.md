@@ -515,6 +515,13 @@ Golpe com `atropela` pega em volta do corpo enquanto ele corre, e passa por cima
 Inimigo novo = a linha em `ESPECIES` com `golpe` (os campos estão no topo de `ataque.gd`) e com `olho` (§Atencao), que quando fica bravo chama `_investir()`: chega perto, espera a vez no bando (`_tem_vez`), rodeia (`_rodear`) e começa o golpe.
 O aviso tem no mínimo 0,5 s. A pose é um `_jeito(fase, p)` novo no `corpo_de_*.gd` dele (quatro patas), e o "!" (`marca_de_golpe.gd`) vem sozinho.
 
+## Ritmo (`sistemas/ritmo.gd`, RefCounted), em `Animal.ritmo` (null em quem não tem `ritmo` na linha dele); `tests/test_ritmo.gd` segura
+O que faz o chefe não se decorar. `ritmo` em `ESPECIES`: `segura` (golpes que às vezes seguram), `combo` ([menos, mais] golpes emendados na fúria), `sozinho` (fora de combo, e nunca dois seguidos). `sequencia` e `furia.sequencia` dizem só quanto sai de cada um.
+    func proximo(ordem: Array) -> String        # olhar não gasta
+    func dar(golpe, qual, furia) -> void        # vai bater este: gasta, e muda os tempos do golpe, que tem que ser uma cópia
+    func comecar(com := "") -> void; func parar() -> void   # luta ou fase nova, com o golpe que abre; e perdeu o combo
+Campos que ele põe no golpe: `segura` (s a mais parado no alto: `Ataque.segurando()`, com o corpo encolhido, a mancha parada e o "!" pulsando; depois ainda sobram a `trava` e 0,12 s) e `emenda` (não é o último do combo: descansa 0,3 s, e o `PontoFraco` não abre). O aviso de cada golpe do combo é inteiro.
+
 ## Ogro (`sistemas/ogro.gd`, extends Animal), Covil (`sistemas/covil.gd`, Node3D, em `Jogo.covil`) e BarraDeLuta (`ui/barra_de_luta.gd`)
 O grandão da serra: um por ilha. **Todos os números da luta moram na linha `ogro` de `Animal.ESPECIES`** (golpes, ordem, fúria, coleira, o que solta); a vida, em `constantes.json` (`animais_vida`); quando volta e onde mora, nas constantes do `Covil`.
     var golpe_atual: String                     # `porretada`, `varrida` ou `investida`: o de agora, ou o último
@@ -528,7 +535,7 @@ O corpo é o `CorpoDeOgro` (§Bipede), numa pele só; gerador: `referencia/model
 O `Covil` escolhe o lugar pelo `Terreno`, então a ilha dá sempre o mesmo, a 58 a 96 m do meio, longe de caverna, ruína e obra. Vai no save contado de `Mundo.MEIO`. Derrotado, volta em `Covil.DIAS`. Ele só existe com alguém a menos de 74 m. Lobo não entra a menos de 24 m de lá.
 
 ## ReiDaMina (`sistemas/rei_da_mina.gd`, extends Animal), CorpoDoRei (extends Bipede) e QuedaDoRei; `tests/test_rei_da_mina.gd` e `tests/test_corpo_do_rei.gd` seguram
-O chefe da mina. A ordem dos golpes está em `sequencia` e em `furia.sequencia`, na linha dele em `ESPECIES`; a vida e a lanterna, em `data/masmorras.json`. A `volta` corre a linha da sala dele, de um `F` ao outro; sala sem trilho, ele dispara no lugar. Quem não deixa chegar perto leva dinamite depois de `LARGA_S`.
+O chefe da mina. A ordem dos golpes é sorteada (§Ritmo); batendo na pedra ele perde o combo e abre a lanterna; a vida e a lanterna, em `data/masmorras.json`. A `volta` corre a linha da sala dele, de um `F` ao outro; sala sem trilho, ele dispara no lugar. Quem não deixa chegar perto leva dinamite depois de `LARGA_S`.
 Ele e o carrinho são uma pele só: o osso `corpo` é o carrinho, e é nele que a lanterna se prende, então o giro dele em cada golpe não muda sem mudar a mira de quem luta. A conta do Bipede é feita no fundo do carrinho parado, e no fim tudo que é dele acompanha o carrinho.
     CorpoDoRei: bateu, bravo: bool; jogou()   # a esquerda arremessa, no meio do que estiver fazendo
     var solto: Array[Transform3D]                # vencido: onde estão o carrinho, ele e a coroa. Vazio = cada um no seu lugar
