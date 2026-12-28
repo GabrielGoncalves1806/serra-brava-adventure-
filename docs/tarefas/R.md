@@ -288,6 +288,7 @@ Fazer: visitando, todo pedido volta com "Na ilha do amigo, por enquanto, só dá
 Teste: `tests/test_queda.gd`
 Pode mexer: `scripts/nucleo/Junto.gd`, `scripts/ui/tela_junto.gd`
 Fazer: os dois jeitos de sair e os três de sumir (matou, congelou, perdeu a rede), dos dois lados. O amigo some da ilha com aviso; quem visita volta pro menu com o motivo; quem hospeda segue jogando sem engasgo.
+Anotado, e pode ficar: com quem hospeda travado mais da metade do tempo, o aviso de quem caiu diz "saiu da ilha", e não "a conexão caiu". O ENet desiste pelo relógio, e o `Junto` só conta o tempo em que estava acordado.
 
 ## Entrega 2: construir junto
 
