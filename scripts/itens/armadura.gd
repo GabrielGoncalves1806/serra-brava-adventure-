@@ -28,9 +28,17 @@ static func as_tres(qual: String) -> Array[StringName]:
 		ids.append(StringName(p + "_" + qual))
 	return ids
 
-# O que está no chão ou num corpo, sem conta de lugar: a inteira já sai em três.
 static func repartida(id: StringName) -> Array[StringName]:
 	return as_tres(de(id)) if inteira(id) else ([id] as Array[StringName])
+
+# Ao abrir a partida, o que está no chão ou num corpo, sem conta de lugar, já sai em três. A ilha de um amigo chega como está nele: lugar e número têm que ser os mesmos nos dois lados.
+static func do_arquivo(id: StringName) -> Array[StringName]:
+	return repartida(id) if Jogo.mando else ([id] as Array[StringName])
+
+# O mesmo pra um baú ou uma mochila que acabou de ser lida.
+static func ao_abrir(inv: LugaresDoInventario) -> void:
+	if Jogo.mando:
+		repartir(inv)
 
 static func tem_inteira(inv: LugaresDoInventario) -> bool:
 	return inv.slots.any(func(s: Variant) -> bool: return s != null and inteira(s["id"]))

@@ -256,7 +256,7 @@ func carregar(lista: Array, barra: Array = []) -> void:
 		if sobra > 0:  # mochila cheia: continua na mão, e cai no pé dela quando fechar uma tela
 			preso = {"id": id, "n": sobra}
 	if cabem == BAU:  # a mochila ainda espera o corpo e o bolso
-		Armadura.repartir(self)
+		Armadura.ao_abrir(self)
 	avisar()
 
 # O lugar existe agora? Os da mochila das costas, só com ela.

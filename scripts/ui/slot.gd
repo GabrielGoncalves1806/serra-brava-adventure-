@@ -106,7 +106,6 @@ func numerar(n: int) -> void:
 	_numero.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_numero)
 
-# Vazio: outro desenho no lugar do apagado, e quanto dele se vê.
 # vazio = o item que mora ali quando tem, pra aparecer apagado
 func mostrar(novo: Variant, destacado: bool, vazio: StringName = &"") -> void:
 	item = &"" if novo == null else novo["id"]

@@ -79,7 +79,7 @@ func carregar(d: Dictionary) -> void:
 	for i: Array in d.get("lista", []):
 		var tem := []
 		for s: Array in i[5]:
-			for id in Armadura.repartida(StringName(s[0])):
+			for id in Armadura.do_arquivo(StringName(s[0])):
 				tem.append({"id": id, "n": int(s[1])})
 		var c := _por(tem, i[4], i[6] if i.size() > 6 else {})
 		c.position = Vector3(i[0] + Mundo.MEIO, i[1], i[2] + Mundo.MEIO)

@@ -221,5 +221,5 @@ func salvar_bolso() -> Array:
 func carregar_bolso(lista: Array) -> void:
 	for k in mini(lista.size(), BOLSO.size()):
 		slots[BOLSO[k]] = null if lista[k] == null else {"id": StringName(lista[k][0]), "n": int(lista[k][1])}
-	Armadura.repartir(self)  # é a última parte da mochila a chegar
+	Armadura.ao_abrir(self)  # é a última parte da mochila a chegar
 	avisar()

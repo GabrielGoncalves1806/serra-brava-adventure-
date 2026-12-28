@@ -138,3 +138,30 @@ func test_na_mochila_de_quem_visitou() -> bool:
 	var certo := [m.conjunto() == "ogro", _inteiras(m) == 0, _tem(m) == _tem(era), m.usa(Inventario.DAS_COSTAS), m.calada]
 	v.free()
 	return _certo(certo, m.slots)
+
+# A ilha de um amigo chega como está nele. No chão: pedra, uma inteira, pele, e cada item com o mesmo número nos dois lados. Baú e corpo caído: cada coisa no mesmo lugar.
+func test_a_ilha_do_amigo_chega_como_esta_nele() -> bool:
+	var p: Principal = load("res://scenes/principal.tscn").instantiate()
+	Engine.get_main_loop().root.add_child(p)
+	Jogo.fauna.set_physics_process(false)
+	for d in Jogo.drops.lista():
+		d.free()
+	for id: StringName in [&"pedra", &"armadura_ferro", &"pele"]:
+		Jogo.drops.soltar(id, 1, Vector3(130, 60, 130))
+	var daqui := Jogo.drops.lista().map(func(d: Drop) -> Array: return [d.numero, String(d.id)])
+	var veio: Dictionary = _ida_e_volta(Visita.retrato()["sistemas"]["drops"])
+	Jogo.mando = false
+	var la := Drops.new()
+	la.carregar(veio)
+	var lista := la.lista().map(func(d: Drop) -> Array: return [d.numero, String(d.id)])
+	var certo := [daqui.size() == 3, lista == daqui]
+	la.free()
+	var bau := Bau.new()
+	bau.carregar(_ida_e_volta({"slots": [["pedra", 5], ["armadura_escama", 1], null, null, ["pele", 3]]}))
+	certo.append(bau.slots.no(1) == &"armadura_escama" and bau.slots.slots[2] == null and bau.slots.no(4) == &"pele")
+	Jogo.caidos.carregar(_ida_e_volta({"lista": [[3.0, 40.0, 3.0, 0.0, true, [["armadura_escama", 1], ["madeira", 5]], {}]]}))
+	certo.append(Jogo.caidos.lista[0].tem == [{"id": &"armadura_escama", "n": 1}, {"id": &"madeira", "n": 5}])
+	Jogo.mando = true
+	p.free()
+	Jogo.pausar(false)
+	return _certo(certo, [daqui, lista])

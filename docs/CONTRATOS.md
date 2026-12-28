@@ -863,9 +863,10 @@ Cada peça tira um terço do mal da armadura dela, e as três tiram tudo: couro,
     static func de(id) -> String; static func peca(id) -> String   # "couro"; "capacete", "colete", "calca". "" = não é
     static func inteira(id) -> bool                 # `armadura_x`, de partida de antes de 28/12/2026: não se faz mais, e vale pelas três
     static func repartir(inv) -> void               # troca cada inteira pelas três peças, se couberem todas; senão ela fica como está
-    static func repartida(id) -> Array              # o mesmo pro que não tem conta de lugar: o chão e o corpo de quem desmaiou
+    static func ao_abrir(inv) -> void; do_arquivo(id) -> Array   # o que chama quem lê a partida: baú e mochila; o chão e o corpo de quem desmaiou. Na ilha de um amigo não fazem nada: ela fica como está em quem hospeda
+    static func repartida(id) -> Array              # os ids dela em três, ou ela mesma
     static func segura(inv, mal) -> float; rola(inv); escudo_cansa(inv); bate(inv)   # quem sente o efeito pergunta aqui
-Quem chama `repartir`: o fim de `carregar` (baú) e de `carregar_bolso` (a mochila de quem joga e a de quem visitou), e `devolver_preso`, ao fechar a mochila. O que está dentro de máquina ou em cima de esteira fica inteiro até chegar numa mochila.
+A inteira se reparte no fim de `carregar` (baú) e de `carregar_bolso` (a mochila de quem joga e a de quem visitou), e em `devolver_preso`, ao fechar a mochila, que roda igual nos dois lados. O que está dentro de máquina ou em cima de esteira fica inteiro até chegar numa mochila.
 
 ## Vestuario (`jogador/vestuario.gd`, RefCounted), em `Boneco.vestes`: a armadura no corpo; `tests/test_vestuario.gd` segura
     var id: StringName                       # a que ele veste; &"" = nenhuma. Quem troca é `Boneco.vestir`
