@@ -66,3 +66,17 @@ Pode mexer: `project.godot`, `scripts/nucleo/controle.gd`, `scripts/nucleo/princ
 Fazer: dá pra jogar inteiro no controle. Onde o mouse é solto (menus, mochila e visão de cima), o controle move o cursor e o A clica. As dicas mostram o botão de quem está jogando.
 Na mão: do menu até a fogueira acesa sem encostar no teclado.
 Não fazer: trocar botões, vibração, ícone de cada marca de controle.
+
+## Q10 A mochila no dedo: marcar, trocar, dividir e mandar
+Hoje, no celular, cada toque tira o item do lugar e deixa ele pendurado, e a ficha tapa o boneco. Passa a ser marca: o item fica no lugar até o gesto terminar, e aí anda de uma vez.
+- **Toque** marca na hora e mostra a ficha flutuando do lado. **Toque em outro lugar:** vazio recebe, igual junta, diferente troca. No mesmo, ou fora, desmarca.
+- **Segurar** enche uma barrinha com o número subindo; soltar marca só aquela parte, que vai pro próximo toque. Parte em cima de item diferente não troca: avisa e segue marcada.
+- **Dois toques** fazem o que o Shift + clique faz. **Arrastar** continua valendo, e soltar fora não faz nada.
+- A ficha nunca tapa o boneco, o item nem o dedo, escolhe onde cobre menos lugares, e um toque nela a esconde sem desmarcar.
+- Vale na mochila, no corpo, no baú, na fornalha e nas máquinas. O mouse não muda. No controle, que não tem Shift, A duas vezes no mesmo item manda pro outro lado.
+Ler: CONTRATOS §Inventario, §Ficha, §Pessoa e Pedidos, §EscolhaNoDedo e Carreto.
+Teste: `tests/test_toque_na_mochila.gd`
+Pode mexer: `scripts/ui/escolha_no_dedo.gd`, `scripts/ui/escolha_no_dedo.gd.uid`, `scripts/sistemas/carreto.gd`, `scripts/sistemas/carreto.gd.uid`, `scripts/ui/slot.gd`, `scripts/ui/grade_itens.gd`, `scripts/ui/mochila.gd`, `scripts/ui/tela_maquina.gd`, `scripts/ui/painel_fornalha.gd`, `scripts/ui/painel_dentro.gd`, `scripts/ui/ficha_do_item.gd`, `scripts/itens/inventario.gd`, `scripts/nucleo/pedidos.gd`, `scripts/jogador/interacao.gd`
+Pronto quando: os testes passam, com a soma de tudo (mochila, corpo, mão, baú, máquina e chão) igual antes e depois de qualquer gesto; e item_no_mouse, slots_do_corpo, ficha, tela_fornalha e mochila_no_dedo seguem verdes.
+Na mão: no celular, toque numa espada e depois no machado: trocam. Segure uma pilha de pedra, solte no meio e toque num lugar vazio.
+Não fazer: mudar o clique do mouse, a barra, etiqueta, organizar.

@@ -690,7 +690,7 @@ Os números de um item pra quem joga. `Ficha` só lê: `Regua`, `Acoes`, `Golpe.
     static func compara(n: Dictionary, outro: StringName) -> int   # 1 melhor, -1 pior, 0 igual
     static func aguenta(id, golpe: Dictionary) -> int    # quantos golpes destes derrubam quem veste esta armadura (&"" = nenhuma)
     static func serve(id) -> String
-`FichaDoItem.new(jogador)` numa tela (CanvasLayer) segue o cursor em cima de qualquer `Slot` que pega item; no dedo, cobre `sobre` enquanto há item preso. `FichaDoItem.tira(id, jogador, letra)` é a mesma coisa numa linha, pra pôr em qualquer lugar; null = item sem número.
+`FichaDoItem.new(jogador)` numa tela (CanvasLayer) segue o cursor em cima de qualquer `Slot` que pega item; no dedo, `seguir(escolha, boneco)`: flutua do lado do item marcado, sem tapar o boneco, o item nem o dedo, onde cobre menos lugares, e um toque nela a esconde. `FichaDoItem.tira(id, jogador, letra)` é a mesma coisa numa linha, pra pôr em qualquer lugar; null = item sem número.
 `Ficha.nivel(id)` é o degrau (`tier`), 0 pra quem não tem. `MarcaDeNivel.por(desenho, id)` põe a plaquinha no canto de um `TextureRect`; `MarcaDeNivel.tracar(em, onde, n)` é pra quem desenha na mão. Desenho de item em tela nova chama uma das duas.
 Tipo novo = um caso em `tipo()` e outro em `numeros()`, e a parte do `test_ficha.gd` que prova o número no jogo. Nome curto: no dedo, a linha inteira tem 240 pontos.
 ## Origem (`itens/origem.gd`, tudo estático); `tests/test_origem.gd` segura
@@ -885,6 +885,15 @@ O corpo de quem desmaiou aparece nos três (minimapa, mapa e facho) por `Caidos.
     func texto_acao() -> String     # "" = nada a fazer agora
     func interagir(quem: Node) -> void   # null = o jogador desta máquina
 
+## EscolhaNoDedo (`ui/escolha_no_dedo.gd`, uma por tela, só com `Toque.usando`) e Carreto (`sistemas/carreto.gd`, tudo estático); `tests/test_toque_na_mochila.gd` segura
+No dedo o item nunca sai do lugar enquanto está marcado, e `Inventario.preso` não entra na história: o gesto só decide, e no fim o `Carreto` leva tudo de uma vez. Por isso gesto interrompido não tem o que devolver.
+    EscolhaNoDedo.new(levar: Callable)   # (de: Slot, pra: Slot, n: int) -> String; n 0 = a pilha inteira
+    var marcado: Slot; var quantos: int  # a parte dividida, 0 = tudo
+    func marcar(s: Slot, n := 0); func limpar()   # `limpar` ao fechar a tela e ao trocar de aba
+    signal disse(texto)                  # por que não deu
+    Carreto.levar(pedido) -> String      # o pedido `&"levar"`: `de`, `pra`, `que`, `n` e, com baú ou máquina, `celula`. Quem chama é `Interacao.levar`
+Um lugar é `{"slot": i}` (mochila ou corpo), `{"bau": i}`, `{"maquina": onde}` (com `"sai": true` dali só se tira; com `"so_mostra": true`, como no filtro, só se escolhe) ou `{"chao": true}`. Tela nova que pega item: preencha `Slot.lugar` e crie a dela. Dois toques emitem o `clicado` com Shift do próprio slot; no controle, A duas vezes faz o mesmo.
+
 ## Inventario (`itens/inventario.gd`, RefCounted)
     const TAMANHO := 24   # 0..5 são a barra rápida
     const PILHA := 99     # ferramenta não empilha
@@ -904,6 +913,8 @@ O corpo de quem desmaiou aparece nos três (minimapa, mapa e facho) por `Caidos.
     func contar(id: StringName) -> int
     func cabe(id: StringName, n: int) -> bool
     func mover(de: int, para: int) -> void
+    func levar(i: int, pra: Inventario, k: int, n: int) -> String   # até `n` do slot `i` pro slot `k` de `pra`, de uma vez: vazio recebe, igual junta, diferente troca (só a pilha inteira). "" ou o motivo
+    func gastar(i: int, n: int) -> void               # tira `n` do slot
     var preso: Variant    # null ou {id, n}: a pilha na ponta do mouse
     func clicar(i: int, direito := false, onde: Inventario = self) -> void   # slot `i` de `onde`
     func trocar_de_fileira(i: int) -> void            # barra <-> mochila

@@ -221,7 +221,7 @@ func _inteira(f: Control, onde: String) -> bool:
 		print(onde, ": não coube, ", f.get_global_rect())
 	return certo
 
-func test_no_dedo_aparece_com_o_item_na_mao_e_cabe() -> bool:
+func test_no_dedo_aparece_com_o_item_marcado_e_cabe() -> bool:
 	await _abrir(true)
 	var certo := true
 	p.mochila.abrir()
@@ -229,23 +229,20 @@ func test_no_dedo_aparece_com_o_item_na_mao_e_cabe() -> bool:
 	certo = not p.mochila.ficha.visible
 	j.inventario.slots[1] = {"id": &"espada_cobre", "n": 1}
 	for id: String in Dados.itens:
-		j.inventario.preso = null  # a recompensa da jornada pode ter caído no lugar vazio
 		j.inventario.slots[0] = {"id": StringName(id), "n": 1}
 		p.mochila._atualizar()
-		p.mochila.slots[0].clicado.emit(false, false)
+		p.mochila.escolha.marcar(p.mochila.slots[0])
 		await _quadros(2)
 		var f := p.mochila.ficha
 		if not f.visible or f.item != StringName(id) or not _inteira(f, id):
 			print(id, ": a ficha não apareceu direito, ", f.visible, " ", f.item)
 			certo = false
-		for s: Slot in p.mochila.slots:
-			if f.get_global_rect().intersects(s.get_global_rect().grow(-2)):
-				print(id, ": a ficha tapa um slot")
-				certo = false
-				break
-		p.mochila.slots[0].clicado.emit(false, false)
+		if f.get_global_rect().intersects(p.mochila.slots[0].get_global_rect()) or f.get_global_rect().intersects(p.mochila._retrato.get_global_rect()):
+			print(id, ": a ficha tapa o item ou o boneco")
+			certo = false
+		p.mochila.escolha.limpar()
 	await _quadros(2)
-	certo = certo and not p.mochila.ficha.visible  # largou: volta o boneco
+	certo = certo and not p.mochila.ficha.visible  # desmarcou: some
 	_fechar()
 	return certo
 
@@ -257,7 +254,7 @@ func test_no_mouse_segue_o_slot_apontado_e_some_com_item_preso() -> bool:
 	await _quadros(2)
 	j.inventario.slots[7] = {"id": &"picareta4", "n": 1}
 	p.mochila._atualizar()
-	certo.append(p.tela_maquina._tira == null)  # criada e nunca posta na tela, sobra na memória
+	certo.append(p.mochila.escolha == null and p.tela_maquina.escolha == null)  # marcar é só do dedo
 	certo.append(p.mochila.slots[7].item == &"picareta4" and p.mochila.slots[7].tooltip_text == "")
 	for id: String in Dados.itens:
 		f.mostrar(StringName(id))
@@ -291,12 +288,14 @@ func test_a_oficina_e_o_bau_no_dedo_mostram_os_numeros() -> bool:
 	Jogo.fabrica.peca(bau).inserir(&"espada_ferro", 1)
 	Eventos.peca_aberta.emit(bau)
 	await _quadros(2)
-	certo.append(p.tela_maquina._estado.visible and not p.tela_maquina._tira.visible)
-	p.tela_maquina.dentro[0].clicado.emit(false, false)
+	var f := p.tela_maquina.ficha
+	certo.append(not f.visible)
+	p.tela_maquina.escolha.marcar(p.tela_maquina.dentro[0])
 	await _quadros(2)
-	certo.append(p.tela_maquina._tira.visible and not p.tela_maquina._estado.visible and _inteira(p.tela_maquina._tira, "baú"))
-	p.tela_maquina.dentro[0].clicado.emit(false, false)
-	certo.append(p.tela_maquina._estado.visible)
+	certo.append(f.visible and f.item == &"espada_ferro" and _inteira(f, "baú"))
+	p.tela_maquina.escolha.limpar()
+	await _quadros(2)
+	certo.append(not f.visible)
 	_fechar()
 	return _certo(certo)
 
