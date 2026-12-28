@@ -46,11 +46,10 @@ func test_nunca_falta_mar_nem_tem_dois() -> bool:
 	v.montar(SEMENTE, false)
 	v._paralelo = true
 	v.ver_ate(80.0)
-	Jogo.jogador = null
-	var quem := Pessoa.new()
-	quem.corpo = CorpoVoxel.new()
-	quem.corpo.mundo = v.mundo
-	quem.add_child(quem.corpo)
+	var era := Jogo.jogador
+	var quem := Jogador.new()  # o chão e o mar se montam em volta de quem joga nesta máquina
+	quem.montar(v.mundo)
+	Jogo.jogador = quem
 	quem.corpo.position = Vector3(262, 33, 176)  # no mar, do lado dela
 	Jogo.pessoas.append(quem)
 	v._process(0.0)
@@ -75,6 +74,7 @@ func test_nunca_falta_mar_nem_tem_dois() -> bool:
 	v._process(0.0)
 	certo.append(_errados(v).is_empty())
 	Jogo.pessoas.erase(quem)
+	Jogo.jogador = era
 	quem.free()
 	v._exit_tree()  # fora da cena ninguém espera as contas que ficaram no meio
 	v.free()
