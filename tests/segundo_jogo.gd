@@ -40,6 +40,10 @@ func ate(serve: Callable, segundos := 40.0) -> bool:
 		await get_tree().process_frame
 	return serve.call()
 
+# Diz a quem hospeda que acabou a parte daqui (dois_jogos.pronto).
+func _pronto() -> void:
+	FileAccess.open(ordem["saida"] + ".pronto", FileAccess.WRITE).close()
+
 func _fica() -> float:
 	return float(ordem.get("fica", "1"))
 
@@ -301,6 +305,8 @@ func visita_e_arruma() -> void:
 				i.arrumar(&"guardar_o_preso")
 		if vez % 5 == 0:
 			await get_tree().process_frame
+	await _assentar()
+	_pronto()
 	await ate(func() -> bool: return Jogo.inventario.contar(&"carvao_pedra") > 0)  # a última coisa que quem hospeda põe
 	await _assentar()
 	viu["tem"] = MochilasNaRede.retratar(Jogo.inventario)
@@ -375,6 +381,98 @@ func visita_e_come() -> void:
 	await _assentar()
 	viu["fome_recusada"] = j.status.fome
 	viu["tem"] = MochilasNaRede.retratar(Jogo.inventario)
+	p.free()
+
+# Cava e põe bloco de tudo que é jeito, inclusive onde não pode, e no fim conta como a ilha ficou aqui.
+func visita_e_mexe_nos_blocos() -> void:
+	var p := await _com_a_mochila()
+	if p == null:
+		return
+	var j := Jogo.jogador
+	var a := j.acoes
+	var b := Vector3i(int(ordem["x"]), int(ordem["y"]), int(ordem["z"]))
+	j._pular_pra(Vector3(b) + Vector3(0.5, 0, 0.5))
+	j.set_physics_process(false)
+	var respostas := {}
+	Junto.pedidos.respondeu.connect(func(n: int, motivo: String) -> void: respostas[n] = motivo)
+	var tudo := func() -> void: await ate(func() -> bool: return Junto.pedidos.respondido == Junto.pedidos.ultimo)
+	await ate(func() -> bool: return Junto.corpos.amigos.size() == 1)
+	await ate(func() -> bool: return Jogo.inventario.contar(&"flecha") > 0)  # quem hospeda já o vê aqui
+	# uma fileira de cinco, sem esperar resposta: cada um encosta no que acabou de pôr
+	j.selecionar(4)
+	viu["fila"] = [a.colocar({"bloco": b + Vector3i(2, -1, 0), "normal": Vector3i.UP, "objeto": null}, j)]
+	for k in 4:
+		viu["fila"].append(a.por_na_fila(a.posto, Vector3i(0, 0, 1), j.mao(), a.jeito_posto, j))
+	viu["na_hora"] = range(5).all(func(k: int) -> bool: return Jogo.mundo.bloco(b + Vector3i(2, 0, k)) == Mundo.Bloco.TIJOLO)
+	await tudo.call()
+	# onde tem alguém que só quem hospeda vê: aqui parece que deu, e volta atrás
+	viu["em_cima"] = a.colocar({"bloco": b + Vector3i(-2, -1, 0), "normal": Vector3i.UP, "objeto": null}, j)
+	viu["parecia"] = Jogo.mundo.bloco(b + Vector3i(-2, 0, 0)) == Mundo.Bloco.TIJOLO
+	var n := Junto.pedidos.ultimo
+	await tudo.call()
+	viu["recusou"] = respostas.get(n, "")
+	await ate(func() -> bool: return Jogo.mundo.bloco(b + Vector3i(-2, 0, 0)) == Mundo.Bloco.AR)
+	viu["voltou"] = Jogo.mundo.bloco(b + Vector3i(-2, 0, 0)) == Mundo.Bloco.AR
+	# o mesmo bloco que quem hospeda também está cavando
+	j.selecionar(1)
+	var chao := b + Vector3i(0, -1, 2)
+	for k in 30:
+		if Jogo.mundo.bloco(chao) == Mundo.Bloco.AR:
+			break
+		a.golpear({"bloco": chao, "normal": Vector3i.UP, "objeto": null}, j)
+		await tudo.call()
+	viu["cavou"] = Jogo.mundo.bloco(chao) == Mundo.Bloco.AR
+	j.interacao.arrumar(&"mover", 1, 20)  # acabei
+	await ate(func() -> bool: return Jogo.inventario.contar(&"carvao_pedra") > 0)
+	await _assentar()
+	viu["blocos"] = str(hash(Jogo.mundo.blocos))
+	viu["corrente"] = _corrente()
+	viu["respostas"] = str(respostas)
+	viu["tijolos"] = Jogo.inventario.contar(&"tijolo_pedra")
+	viu["tem"] = MochilasNaRede.retratar(Jogo.inventario)
+	p.free()
+
+static func _corrente() -> String:
+	var quais := Jogo.mundo.corrente.keys()
+	quais.sort()
+	return str(hash(quais.map(func(i: int) -> Array: return [i, Jogo.mundo.corrente[i]]))) + "/" + str(quais.size())
+
+# Fica parado no meio de um monte de coisa que cai, disputa com quem hospeda e depois larga umas de volta.
+func visita_e_cata() -> void:
+	var p := await _com_a_mochila()
+	if p == null:
+		return
+	var j := Jogo.jogador
+	j._pular_pra(Vector3(float(ordem["x"]), float(ordem["y"]), float(ordem["z"])))
+	j.set_physics_process(false)
+	_pronto()
+	var vistos := {}
+	var avisos := []
+	Eventos.aviso.connect(func(texto: String) -> void: avisos.append(texto))
+	await ate(func() -> bool:
+		for d in Jogo.drops.lista():
+			vistos[d.numero] = true
+		return Jogo.inventario.contar(&"carvao_pedra") > 0)
+	await _assentar()
+	viu["vistos"] = vistos.size()
+	viu["avisos"] = avisos.filter(func(t: String) -> bool: return t.begins_with("+")).size()
+	viu["ferro"] = Jogo.inventario.contar(&"ferro")
+	viu["tem"] = MochilasNaRede.retratar(Jogo.inventario)
+	# agora larga três, um por um, virado pro outro lado
+	var respostas := []
+	Junto.pedidos.respondeu.connect(func(_n: int, motivo: String) -> void: respostas.append(motivo))
+	j.selecionar(6)
+	j.camera_rig._yaw = float(ordem["yaw"])
+	for k in 3:
+		j.interacao.largar()
+	viu["na_mao"] = Jogo.inventario.contar(&"tijolo_pedra")
+	await _assentar()
+	viu["largou"] = respostas
+	viu["ficou"] = Jogo.inventario.contar(&"tijolo_pedra")
+	j._pular_pra(j.corpo.position + Vector3(0, 0, -3.5))  # senão pega de volta
+	await ate(func() -> bool: return Jogo.drops.lista().filter(func(d: Drop) -> bool: return d.id == &"tijolo_pedra").size() == 3)
+	await get_tree().create_timer(1.0).timeout  # caem
+	viu["no_chao"] = Jogo.drops.lista().map(func(d: Drop) -> Array: return [d.numero, String(d.id), d.n, d.position.x, d.position.y, d.position.z, d.fincado, d.raridade])
 	p.free()
 
 # Abre a ilha, espera alguém entrar e fica mais um pouco; quem manda parar antes é quem chamou, matando.

@@ -73,6 +73,7 @@ func test_quem_hospeda_confere() -> bool:
 	var chao := Vector3i(j.corpo.position.floor()) + Vector3i(2, -1, 0)
 	var d := {"tipo": "quebrar", "item": "tocha", "celula": chao, "face": Vector3i.UP}
 	var era := Jogo.mundo.bloco(chao)
+	Pedidos.viaja.clear()
 	var certo := [Junto.pedidos.atender(d, a) == Pedidos.SO_PASSEIO and a.acoes.rachado() == 0.0]
 	Pedidos.viaja.assign([&"quebrar"])
 	certo.append(Junto.pedidos.atender(d.merged({"item": "espada_ferro"}, true), a) == "Item errado")
@@ -81,13 +82,23 @@ func test_quem_hospeda_confere() -> bool:
 	certo.append(Junto.pedidos.atender(d, a) == "" and a.acoes.rachado() > 0.0)
 	a._pular_pra(Vector3(chao) + Vector3(0.5, 0.5, 0.5) + Vector3(0, -1.0, Jogador.ALCANCE + 1.2))
 	certo.append(Junto.pedidos.atender(d, a) == "Longe demais")
+	# ele diz de onde pediu: um pouco adiante do que se sabe, vale; do outro lado da ilha, não. E o boneco não sai do lugar por isso
+	var agora := Time.get_ticks_msec()
+	var sabido := a.corpo.position
+	a.chegou({"t": agora, "p": sabido, "g": 0.0, "b": 0, "v": 100, "q": 0, "m": Vector2(0.5, 0.0)}, agora)
+	var ali := Vector3(chao) + Vector3(0.5, 0.5, 0.5) + Vector3(0, -1.0, Jogador.ALCANCE - 0.5)
+	var racha := a.acoes.rachado()
+	certo.append(Junto.pedidos.atender(d.merged({"onde": ali, "olha": Vector2(2.0, 0.1)}), a) == "" and a.acoes.rachado() > racha and a.corpo.position == sabido and a.onde_esta() == sabido)
+	a.chegou({"t": agora + 1, "p": sabido + Vector3(0, 0, 40), "g": 0.0, "b": 0, "v": 100, "q": 0, "m": Vector2(0.5, 0.0)}, agora)
+	racha = a.acoes.rachado()
+	certo.append(Junto.pedidos.atender(d.merged({"onde": ali}), a) == "Longe demais" and a.acoes.rachado() == racha)
 	certo.append(Jogo.mundo.bloco(chao) == era and j.acoes.rachado() == 0.0)  # e a rachadura dele não é a minha
 	if certo.has(false):
 		print("confere: ", certo)
 	_fechar(p)
 	return not certo.has(false)
 
-# Até a tarefa de cada um, a noite, o que está no chão e os bichos passam sem ele; e ninguém constrói em cima dele.
+# Até a tarefa de cada um, a noite e os bichos passam sem ele; e ninguém constrói em cima dele.
 func test_ele_ocupa_lugar_e_mais_nada() -> bool:
 	var p := _abrir()
 	var j := Jogo.jogador
@@ -102,7 +113,7 @@ func test_ele_ocupa_lugar_e_mais_nada() -> bool:
 	Jogo.drops.soltar(&"pedra", 1, longe + Vector3.UP * 0.5)
 	for i in 90:
 		await Engine.get_main_loop().physics_frame
-	certo.append(Jogo.drops.get_child_count() == 1 and a.inventario.contar(&"pedra") == 0)
+	certo.append(Jogo.drops.get_child_count() == 0 and a.inventario.contar(&"pedra") == 1)  # o que está no chão ele já pega (R14b)
 	certo.append(j.acoes.cabe(Vector3i(longe.floor()), Mundo.Bloco.TERRA, j) == "Tem alguém em cima")
 	Jogo.fauna.a_vista(longe + Vector3(0, 0, 30))  # pergunta pra onde cada um olha, e ele não tem câmera na cena
 	a.receber({"dano": 30.0, "mal": "fogo"}, j.corpo.position)

@@ -7,6 +7,7 @@ const VIVE_S := 150  # s: daí em diante ele morre sozinho, mesmo que ninguém o
 
 var porta := randi_range(25000, 60000)
 var pid := -1
+var passo_ms := 2  # entre um quadro e outro daqui; 16 = no passo do relógio de verdade, que é o do outro jogo
 var _saida := "user://segundo_jogo_%d_%d.json" % [OS.get_process_id(), randi()]
 
 # com: o que o roteiro precisa saber, tudo texto ou número
@@ -33,7 +34,7 @@ func ate(serve: Callable, segundos := 45.0) -> bool:
 	while Time.get_ticks_msec() < limite:
 		if serve.call():
 			return true
-		OS.delay_msec(2)
+		OS.delay_msec(passo_ms)
 		await Engine.get_main_loop().process_frame
 	return serve.call()
 
@@ -53,6 +54,10 @@ func contou(segundos := 60.0) -> Dictionary:
 func dispensar() -> void:
 	FileAccess.open(_saida + ".sai", FileAccess.WRITE).close()
 
+# Ele fez a parte dele e espera (segundo_jogo._pronto).
+func pronto() -> bool:
+	return FileAccess.file_exists(_saida + ".pronto")
+
 # Some sem avisar, como quem ficou sem bateria.
 func matar() -> void:
 	if rodando():
@@ -68,6 +73,6 @@ func fechar() -> void:
 		congelar(false)
 		matar()
 	Junto.sair()
-	for arquivo: String in [_saida, _saida + ".sai"]:
+	for arquivo: String in [_saida, _saida + ".sai", _saida + ".pronto"]:
 		if FileAccess.file_exists(arquivo):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(arquivo))

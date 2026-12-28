@@ -69,12 +69,14 @@ func test_mil_mexidas_e_as_duas_iguais() -> bool:
 			devia["ferro"] += coube
 			if vez % 3 == 0 and m.remover(&"terra", 1):
 				devia["terra"] -= 1
+		certo.append(await dois.ate(func() -> bool: return dois.pronto()))
 		# abre lugar e põe o carvão: é o sinal de que quem hospeda já não mexe
 		var sai := m.contar(&"tabua")
 		m.remover(&"tabua", sai)
 		devia["tabua"] -= sai
 		if devia["tabua"] == 0:
 			devia.erase("tabua")
+		certo.append(await dois.ate(func() -> bool: return Jogo.drops.lista().is_empty()))  # o que caiu de mochila cheia ele pega de volta
 		certo.append(sai > 0 and m.adicionar(&"carvao_pedra", 1) == 0)
 		devia["carvao_pedra"] = 1
 		var dele: Dictionary = await dois.contou()
@@ -153,7 +155,7 @@ func _amigo(p: Principal) -> Amigo:
 func _arruma(a: Amigo, como: String, slot := 0, pra := 0) -> String:
 	return Junto.pedidos.atender({"tipo": "arrumar", "item": "x", "como": como, "slot": slot, "pra": pra}, a)
 
-# Até o item no chão valer pros dois, o que não coube fica no mouse dele. O de quem joga aqui cai no pé, como sempre.
+# O que não coube cai no pé de quem fechou a tela, seja quem for.
 func test_mochila_cheia_ao_fechar() -> bool:
 	var p := _abrir()
 	var j := Jogo.jogador
@@ -164,10 +166,10 @@ func test_mochila_cheia_ao_fechar() -> bool:
 		for i in Inventario.TAMANHO:
 			m.slots[i] = {"id": &"tabua", "n": 99}
 		m.preso = {"id": &"pedra", "n": 7}
-	certo.append(_arruma(a, "devolver") == "" and a.inventario.preso == {"id": &"pedra", "n": 7} and Jogo.drops.get_child_count() == 0)
-	certo.append(_arruma(a, "guardar_o_preso") == "" and a.inventario.preso == {"id": &"pedra", "n": 7})
-	certo.append(j.interacao.arrumar(&"guardar_o_preso") == "" and j.inventario.preso != null and Jogo.drops.get_child_count() == 0)
-	certo.append(j.interacao.arrumar(&"devolver") == "" and j.inventario.preso == null and Jogo.drops.get_child_count() == 1)
+	certo.append(_arruma(a, "guardar_o_preso") == "" and a.inventario.preso == {"id": &"pedra", "n": 7} and Jogo.drops.get_child_count() == 0)
+	certo.append(_arruma(a, "devolver") == "" and a.inventario.preso == null and Jogo.drops.get_child_count() == 1)
+	certo.append(j.interacao.arrumar(&"guardar_o_preso") == "" and j.inventario.preso != null and Jogo.drops.get_child_count() == 1)
+	certo.append(j.interacao.arrumar(&"devolver") == "" and j.inventario.preso == null and Jogo.drops.get_child_count() == 2)
 	for torto: Array in [["clique", -1, 0], ["clique", 999, 0], ["mover", 0, 999], ["sumir", 0, 0]]:
 		certo.append(_arruma(a, torto[0], torto[1], torto[2]) == "Pedido inválido")
 	if certo.has(false):

@@ -303,7 +303,7 @@ Teste: `tests/test_mochila_verdadeira.gd`
 Pode mexer: `scripts/itens/inventario.gd`, `scripts/itens/lugares_do_inventario.gd`, `scripts/ui/grade_itens.gd`, `scripts/ui/slot.gd`, `scripts/ui/mochila.gd`, `scripts/ui/tela_maquina.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/interacao.gd`, `scripts/jogador/amigo.gd`, `scripts/sistemas/status.gd`, `scripts/sistemas/carreto.gd`, `docs/CONTRATOS.md`, e em `scripts/nucleo/`: `mochilas_na_rede`, `pedidos`, `pedidos_na_rede`, `traducao`, `corpos_na_rede`, `ilha_na_rede`, `visita`, `Junto`
 Fazer: os 5 lugares que mexem sem pedido passam a pedir (`arrumar`, `comer`). Na tela do amigo a mudança aparece na hora; se quem hospeda negar, volta ao que ele tem. Item no mouse conta como dele se cair ou desmaiar.
 - Depois de cada pedido, e quando muda por outro motivo, a verdadeira vai inteira, com o número do último pedido atendido. Com outro no ar, quem visita a ignora: a que vem atrás é que vale.
-- Fechar a tela com a mochila cheia: até a R14b, o que não coube segue no mouse dele.
+- Fechar a tela com a mochila cheia: o que não coube cai no pé dele, e quem o põe no chão é quem hospeda (desde a R14b).
 - Comer: a fome só muda quando chega o "sim", e até lá não se morde de novo.
 - A emprestada nasce uma vez por pessoa (pelo número dela) enquanto a ilha está aberta.
 Prova: mil mexidas ao acaso nos dois, com quedas: as duas mochilas iguais, e a soma não muda.
@@ -318,12 +318,17 @@ Fazer: um sistema `visitantes` no save de quem hospeda: mochila, corpo, bolso, v
 Prova: sai, fecha, abre, volta: igual. As partidas do dono abrem e gravam sem uma letra diferente.
 
 ## R12b Bloco e água
-Pode mexer: `scripts/mundo/mundo.gd`, `scripts/jogador/acoes.gd`, `scripts/sistemas/agua.gd`, `scripts/nucleo/Junto.gd`
+Teste: `tests/test_blocos_na_rede.gd`
+Pode mexer: `scripts/mundo/mundo.gd`, `scripts/mundo/arquipelago.gd`, `scripts/jogador/acoes.gd`, `scripts/jogador/amigo.gd`, `scripts/sistemas/agua.gd`, `scripts/sistemas/construcao.gd`, `docs/CONTRATOS.md`, e em `scripts/nucleo/`: `mudancas_na_rede`, `conferencia`, `pedidos`, `pedidos_na_rede`, `traducao`, `ilha_na_rede`, `Junto`
 Fazer: quebrar, colocar, fila e rachadura de cada um (hoje `Acoes` guarda uma só, e cada `Amigo` tem a sua). A água só anda em quem hospeda, e vai em pacotes.
+- Vai o que há na célula agora, e não o que aconteceu: chegar duas vezes não estraga. O que muda enquanto o amigo carrega, ou numa ilha que no aparelho dele ainda não nasceu, espera.
+- Colocar aparece na hora na tela dele, e a célula volta ao que é se quem hospeda recusar. O bloco que quebra só some quando quem hospeda tirar.
+- O pedido leva de onde foi feito e pra onde se olhava: as posições podem chegar depois dele.
 Prova: os dois no mesmo bloco, e uma vala que enche: mundos iguais.
 
 ## R14b Item no chão
-Pode mexer: `scripts/itens/drop.gd`, `scripts/itens/drops.gd`, `scripts/nucleo/Junto.gd`
+Teste: `tests/test_itens_na_rede.gd`
+Pode mexer: `scripts/itens/drop.gd`, `scripts/itens/drops.gd`, `scripts/jogador/interacao.gd`, `docs/CONTRATOS.md`, e em `scripts/nucleo/`: `itens_na_rede`, `ilha_na_rede`, `visita`, `pedidos`, `Jogo`, `Junto`
 Fazer: número em cada item; a queda e o balanço cada um desenha o seu; quem pegou é quem hospeda que diz. Flecha fincada e brilho de raro também.
 Prova: 50 itens disputados: a soma dá 50.
 
@@ -351,9 +356,15 @@ Pode mexer: `scripts/nucleo/Jogo.gd`, `scripts/sistemas/sono.gd`, `scripts/ui/co
 Fazer: a noite passa quando todos deitam; o escuro e o clarear aparecem nos dois; de manhã o amigo recebe o retrato do que andou. Cada um tem a sua cama. Alguém cai dormindo: os outros não ficam presos.
 
 ## R16b Jornada, receitas e avisos
-Decidir antes: perguntas 1 e 2.
-Pode mexer: `scripts/sistemas/progressao.gd`, `scripts/itens/descobertas.gd`, `scripts/sistemas/pegadas.gd`, `scripts/mundo/cogumelo_gigante.gd`, `scripts/mundo/ponte_de_corda.gd`
+Pode mexer: `scripts/sistemas/progressao.gd`, `scripts/itens/descobertas.gd`, `scripts/sistemas/pegadas.gd`, `scripts/mundo/cogumelo_gigante.gd`, `scripts/mundo/ponte_de_corda.gd`, `scripts/nucleo/visitantes.gd`, as telas da Jornada, e o que a foto escolhida pedir
 Fazer: a conta é uma, em quem hospeda; o que cada um segue na tela é de cada um. Ver, pisar e vestir contam de qualquer pessoa.
+- A conta é uma só, em quem hospeda: a missão que um cumpre vale pros dois, e a receita que um aprende o outro também aprende (D315).
+- **O prêmio se resgata** (D317, D318; vale também pra quem joga sozinho). Cumprida a missão, ele espera na ficha dela, na Jornada, com um botão; não vai mais sozinho pra mochila.
+- É por pessoa: cada um que estava na ilha na hora resgata o seu, inteiro. Quem hospeda guarda o que cada um tem a resgatar, o do visitante em `Visitantes`. Resgatar é um pedido que viaja, e duas vezes não dá dois.
+- Não coube na mochila: segue esperando, e diz por quê. A sobra que caía no pé (`Progressao._premiar`) acaba.
+- Partida antiga: missão já cumprida já deu o prêmio, e não dá de novo. Prova com as duas ilhas do dono.
+- Prêmio esperando se vê: aviso na hora e sinal na aba, no dedo, no mouse e no controle.
+- A tela vai a ele em foto, com duas versões, antes do código: fazer no fim da entrega 2, e perguntar pela caixa.
 
 ## R16c Mapa e marcadores
 Pode mexer: `scripts/sistemas/mapa.gd`, `scripts/ui/desenho_mapa.gd`, `scripts/sistemas/fachos.gd`
@@ -440,10 +451,10 @@ Prova: a farm de `tests/campo_da_farm.gd` cinco minutos: o que saiu é igual.
 Dois robôs meia hora misturando tudo, com quedas e congelamentos ao acaso, e a conta dos itens no fim. Quem hospeda sem jogador nenhum, pra saber o que falta. Mede no aparelho do dono, com o ok dele, hospedando e visitando.
 
 ## As perguntas do dono
-A coordenadora pergunta, uma por vez. Faltam a 1 e a 2, antes da entrega 3, e a 7 e a 8, antes da entrega 5.
+A coordenadora pergunta, uma por vez. Faltam a 7 e a 8, antes da entrega 5.
 
-1. **Missão.** "Quando o teu amigo cumpre uma missão na tua ilha, ela conta pros dois?" Sugestão: conta pros dois. O que um aprende a fabricar, o outro também aprende. Antes da entrega 3.
-2. **Prêmio.** "A missão que dá prêmio: o prêmio inteiro vai pra cada um que está na ilha, ou é um só pra dividir?" Sugestão: inteiro pra cada um. Antes da entrega 3.
+1. **Missão.** Respondida em 28/12: a missão que um cumpre conta pros dois, e a receita que um aprende o outro também aprende (D315). É a conta única em quem hospeda. Ver R16b.
+2. **Prêmio.** Respondida em 28/12: inteiro pra cada um, e cada um resgata o seu na Jornada (D317, D318). Ver R16b.
 3. **Golpe.** Respondida em 28/12: é opção de quem hospeda, e começa desligada (D303, D305). Ver R15b.
 4. **Mochila.** Respondida em 28/12: as coisas do amigo ficam na ilha de quem hospeda (D308). O personagem é de cada ilha, e nada passa de uma pra outra: ninguém fica forte num mundo só seu pra depois amassar o outro. Ver R17.
 5. **Tesouro.** Respondida em 28/12: o baú do chefe é um pra cada, com a sorte de cada um (D307). Ver R22a.
