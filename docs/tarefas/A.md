@@ -222,3 +222,16 @@ Fazer:
 - Leve: moinho inteiro, com oito pás, em até 4,5 mil triângulos e duas peças de desenho, com a mesma silhueta (o rascunho tinha 28 mil).
 - Quest na Tecnologia, e dica com a primeira pá na mão.
 Não fazer: vento que muda de força, quadro de força.
+
+## A24 O quadro de força
+O dono aprovou o desenho ("Tá ótimo, faz assim"): o móvel de latão com ponteiro e três luzes, uma barra só em cima, e uma lista só que rola.
+Ler: CONTRATOS §Fabrica, §Energia, §Construcao, §Tamanhos, §Qualidade.
+Teste: `tests/test_quadro.gd`, `tests/test_paridade.gd`, `tests/test_som_de_tudo.gd`, `tests/test_icones.gd`
+Pode mexer: `scripts/ui/tela_quadro.gd`, `scripts/ui/linha_do_quadro.gd`, `scripts/ui/barra_de_forca.gd`, `scripts/ui/linha_da_rede.gd`, `scripts/sistemas/quadro_vivo.gd`, `scripts/sistemas/rede.gd`, `scripts/sistemas/energia.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/sons.gd`, `scripts/mundo/obras.gd`, `scripts/mundo/lascas.gd`, `scripts/jogador/interacao.gd`, `scripts/nucleo/pedidos.gd`, `scripts/nucleo/Eventos.gd`, `scripts/nucleo/controle.gd`, `scripts/nucleo/principal.gd`, `data/itens.json`, `data/receitas.json`, `referencia/modelos/quadro_forca.json`, `referencia/modelos/quadro_forca_leve.json`, `assets/modelos/quadro_forca.glb`, `assets/modelos/quadro_forca_leve.glb`, `assets/icones/quadro_forca.png`
+Fazer:
+- Construção de uma célula, duas de altura, encostada atrás. Prende no fio como um poste, não gasta nada, e é barata. O ponteiro grande e as três luzes se leem de longe: verde com folga, amarelo a partir de 85% de uso, vermelho faltando. Sem energia nenhuma, tudo apagado.
+- Usar abre a tela. Em cima, uma barra só: a moldura é o que se gera, o uso enche por dentro, e o que falta sai pra fora em vermelho. Embaixo, uma lista só: quem dá, quem usa, do maior pro menor, e o desligado no fim, por tipo, com quantos são. Esteira não entra: não gasta.
+- A chave desliga o grupo inteiro (`Fabrica.desligar`). Só em quem usa e no gerador: desligar vento e água não economiza nada. Ligar e desligar não troca ninguém de lugar com a tela aberta.
+- A lista rola com o dedo e com a roda. No controle, o direcional leva o cursor de chave em chave, e a lista vai atrás.
+- Quadro sem fio diz o que falta.
+Não fazer: ligar e desligar máquina por máquina, gráfico no tempo.
