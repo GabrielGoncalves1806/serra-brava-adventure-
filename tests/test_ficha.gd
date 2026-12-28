@@ -242,6 +242,11 @@ func test_no_dedo_aparece_com_o_item_marcado_e_cabe() -> bool:
 		if frase == "" or frase.length() > 48 or ditas.is_empty():
 			print(id, ": sem a frase inteira de pra que serve: ", frase)
 			certo = false
+		if not Origem.so_de_briga(StringName(id)):  # o que se acha por aí não conta de que bicho também vem: sozinho, fica esquisito
+			for l: Dictionary in Origem.linhas(StringName(id)):
+				if f.find_children("*", "Label", true, false).any(func(x: Label) -> bool: return x.text.begins_with(l["texto"])):
+					print(id, ": diz de quem também vem")
+					certo = false
 		if f.get_global_rect().intersects(p.mochila.slots[0].get_global_rect()) or f.get_global_rect().intersects(p.mochila._retrato.get_global_rect()):
 			print(id, ": a ficha tapa o item ou o boneco")
 			certo = false

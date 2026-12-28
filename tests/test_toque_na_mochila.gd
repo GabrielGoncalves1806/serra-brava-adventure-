@@ -104,6 +104,9 @@ func _soma(dentro: Array = []) -> Dictionary:
 			conta.call(id, tem[id])
 	for d in Jogo.drops.lista():
 		conta.call(d.id, d.n)
+	for c: Caido in Jogo.caidos.lista:
+		for s: Dictionary in c.tem:
+			conta.call(s["id"], s["n"])
 	return tudo
 
 func _certo(lista: Array) -> bool:
@@ -340,6 +343,46 @@ func test_gesto_interrompido_nao_perde_nada() -> bool:
 	await _dedo(ali, false)
 	certo.append(_ve(9, &"pedra", 40) and inv.preso == null and p.tela_maquina.escolha.marcado == null)
 	_fechar()
+	return _certo(certo)
+
+# Desmaiou no meio do gesto: metade fica no corpo caído, como sempre, e a outra metade continua sendo dele. A soma é a mesma na hora e depois de terminar o gesto.
+func test_desmaiar_com_o_item_marcado() -> bool:
+	var certo := []
+	for onde: String in ["mochila", "baú"]:
+		for gesto: String in ["marcado", "dividido", "segurando", "arrastando"]:
+			await _abrir()
+			_poe({9: [&"pedra", 40], 10: [&"madeira", 6], 11: [&"machado1", 1]})
+			var bau := _construir(&"bau")
+			var antes := _soma([bau])
+			if onde == "mochila":
+				p.mochila.abrir()
+			else:
+				Eventos.peca_aberta.emit(bau)
+			await _quadros(3)
+			var s: Array[Slot] = p.mochila.slots if onde == "mochila" else p.tela_maquina.mochila
+			var pra: Slot = s[14] if onde == "mochila" else p.tela_maquina.dentro[5]
+			var e: EscolhaNoDedo = p.mochila.escolha if onde == "mochila" else p.tela_maquina.escolha
+			await _dedo(_meio(s[9]), true)
+			if gesto in ["dividido", "segurando"]:
+				await _quadros(95)
+			elif gesto == "arrastando":
+				await _anda(_meio(s[9]), _meio(pra))
+			if gesto in ["marcado", "dividido"]:
+				await _dedo(_meio(s[9]), false)
+			j.renascer()
+			await _quadros(3)
+			var na_hora := _soma([bau]) == antes and Jogo.caidos.lista.size() == 1 and inv.contar(&"pedra") == 20
+			var cabe := e.marcado == null or e.quantos < e.marcado.quanto + int(gesto == "segurando")  # não promete mais do que sobrou
+			if gesto in ["marcado", "dividido"]:
+				await _leva_pra(pra)
+			else:
+				await _dedo(_meio(s[9]) if gesto == "segurando" else _meio(pra), false)
+			await _toca(pra)
+			var depois := _soma([bau]) == antes and inv.preso == null
+			if not (na_hora and cabe and depois):
+				print(onde, ", ", gesto, ": ", [na_hora, cabe, depois], antes, _soma([bau]))
+			certo.append(na_hora and cabe and depois)
+			_fechar()
 	return _certo(certo)
 
 # Mil gestos ao acaso, com dedo de verdade: a soma não muda e nenhuma pilha passa do limite.
