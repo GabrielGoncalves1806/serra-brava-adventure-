@@ -216,3 +216,15 @@ Pode mexer: `scripts/jogador/linha_de_pesca.gd`
 Fazer: voltando, a linha prende no focinho do peixe, tirado do próprio modelo; no peixe-lanterna, na boca, e não na luz; no lixo, no alto: cano da bota, cabeça do patinho, rolha da garrafa.
 Pronto quando: o teste passa com os quinze nas duas visões, e na foto a linha encosta neles.
 Não fazer: mexer nos modelos.
+
+## O20 A flecha crava no tronco, e não ao lado dele
+Dito pelo dono em 27/12/2026: "a flecha bate na hitbox das árvores e não na árvore em si". Ela parava na caixa da árvore, de 1 m de lado, e o tronco tem uns 60 cm. O contrário também acontecia: galho e tronco torto saem da célula, e ali ela atravessava a madeira. O mesmo com pedra, arbusto, móvel, máquina e moinho, com o bumerangue e com o fio da rainha. A pedra do goblin e a teia não usam esta conta.
+Ler: CONTRATOS §Mira, §Flechas, §Bumerangue.
+Teste: `tests/test_flecha_no_tronco.gd`, `tests/test_bumerangue.gd`
+Pode mexer: `scripts/jogador/encosto.gd`, `scripts/jogador/encosto.gd.uid`, `scripts/jogador/mira.gd`, `scripts/jogador/arco.gd`, `scripts/jogador/puxao.gd`, `scripts/jogador/bumerangue.gd`, `scripts/sistemas/flechas.gd`, `scripts/mundo/modelos.gd`, `scripts/mundo/folhagem.gd`, `scripts/mundo/objeto_mundo.gd`, `tests/test_flecha_no_tronco.gd.uid`, `docs/CONTRATOS.md`
+Fazer:
+- O que voa encosta no desenho: na árvore, só tronco, raiz e galho; no resto, o que se vê. Onde não tem nada, passa.
+- Pela folha se passa. No meio da copa, onde o tronco estaria, a flecha para com metade de fora: senão ela atravessava a árvore comum inteira.
+- Na peça que gira, bate e cai.
+Pronto quando: os testes passam, e na foto a flecha está na madeira.
+Não fazer: mexer na caixa. O machado, o corpo e a mira de colher usam ela.

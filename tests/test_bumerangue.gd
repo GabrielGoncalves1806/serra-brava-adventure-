@@ -140,6 +140,19 @@ func _planta(tipo: String, onde: Vector3i) -> void:
 	o.fincar(Jogo.mundo)
 	Jogo.mundo.add_child(o)
 
+# Na árvore ele bate no tronco, e não na caixa em volta dela (tarefa O20).
+func test_passa_do_lado_do_tronco_e_bate_nele() -> bool:
+	var longes := []
+	for lado: float in [0.0, 0.48]:
+		await _abrir()
+		_planta("arvore_mata", CHAO + Vector3i(5, 0, 0))
+		j._pular_pra(Vector3(CHAO) + Vector3(0.5, 0, 0.5 + lado))
+		_olha(0.0)
+		j._physics_process(DT)
+		longes.append(_joga()[1])
+		_fechar()
+	return _certo([longes[0] > 4.3 and longes[0] < 5.0, longes[1] > 9.0], longes)
+
 func test_segurando_sai_de_novo_e_trocar_de_item_nao_perde() -> bool:
 	await _abrir()
 	Input.action_press("quebrar")
