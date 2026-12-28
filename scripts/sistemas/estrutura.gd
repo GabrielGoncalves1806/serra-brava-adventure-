@@ -271,7 +271,7 @@ func texto_acao() -> String:
 	if tipo == "canteiro":
 		return "Colher " + cultura if crescimento() >= 1.0 else ""
 	if tipo == "cama":
-		return "Dormir"
+		return "Levantar" if Jogo.jogador != null and Jogo.jogador.dormindo else "Dormir"
 	if tipo == "quadro_forca":
 		return "Abrir quadro de força"
 	if tipo == "portal":

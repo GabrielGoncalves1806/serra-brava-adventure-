@@ -169,6 +169,8 @@ func _physics_process(dt: float) -> void:
 		brasa.passar(dt)
 	if dormindo and not Jogo.pausado and Input.is_action_just_pressed("interagir"):
 		Jogo.sono.levantar(self)
+		if not dormindo:  # o mesmo aperto, com a cama ainda na mira, o deitava de novo
+			return
 	if dormindo and Jogo.sono.apagou():  # some o botão da cama
 		alvo = {}
 		contorno.mostrar(alvo)

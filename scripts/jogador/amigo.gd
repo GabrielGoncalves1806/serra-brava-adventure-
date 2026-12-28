@@ -235,6 +235,7 @@ func _fazer(d: Dictionary, dt: float) -> void:
 	status.vida = clampf(d["v"], 0.0, 100.0)
 	corpo.no_chao = b & NO_AR == 0
 	dormindo = b & DORME != 0
+	leito.origin = d["p"]
 	escudo.erguido = b & ESCUDO != 0
 	acessorios._planando = b & PLANA != 0
 	acessorios._agarrado = b & AGARRA != 0

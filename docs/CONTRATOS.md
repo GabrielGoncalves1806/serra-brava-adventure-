@@ -29,7 +29,7 @@ No `project.godot` o caminho leva `*` na frente; sem ele o nome não vira global
   `Junto.itens` (`ItensNaRede`, `nucleo/itens_na_rede.gd`; `tests/test_itens_na_rede.gd` segura): cada `Drop` tem um `numero`, dado por `Drops.soltar`. Visitando, `soltar` não solta nada: o que cai vem de quem hospeda, por `por`.
   `Junto.coisas` (`CoisasNaRede`, `nucleo/coisas_na_rede.gd`; `tests/test_coisas_na_rede.gd` segura): objeto do mundo, construção e muda, pela célula: vai como a coisa está agora. **O que muda numa coisa sem ela nascer nem sumir emite `Eventos.coisa_mudou(ela)`, e o estado novo entra em `Objetos.estado`, `Construcao._linha` ou `Pomar.linha`, e no `por_de_fora` de cada um.** Visitando, `golpear` treme e lasca, mas nada cai: fica por um fio até quem hospeda dizer.
   `Junto.conta` (`ContaNaRede`, `nucleo/conta_na_rede.gd`; `tests/test_conta_na_rede.gd` segura): aviso, som sem lugar e página de quem fez são `Junto.conta.aviso(quem, texto)`, `som_pra(quem, nome)` e `pagina(quem, n)`, e nunca `if quem == Jogo.jogador`. Som novo com lugar, que outro deva ouvir, entra em `SONS`.
-  O amigo está em `Jogo.pessoas`, e ocupa lugar. O que ainda não é pra senti-lo usa `Jogo.sem_amigos()`: bicho, sono, mapa e salas de dungeon, cada um até a sua tarefa em `docs/tarefas/R.md`. A `camera_rig` dele nunca entra na cena: só o `_yaw`, o `_pitch` e a `direcao` valem.
+  O amigo está em `Jogo.pessoas`, e ocupa lugar. O que ainda não é pra senti-lo usa `Jogo.sem_amigos()`: bicho, mapa e salas de dungeon, cada um até a sua tarefa em `docs/tarefas/R.md`. A `camera_rig` dele nunca entra na cena: só o `_yaw`, o `_pitch` e a `direcao` valem.
   Telas (`tests/test_tela_junto.gd` segura): `TelaJunto` (`ui/tela_junto.gd`, no menu: `abrir(dizer)`, sinais `voltou` e `pronta`), `IlhaAberta` (`ui/ilha_aberta.gd`, na `Pausa`) e `GenteNaIlha` (`ui/gente_na_ilha.gd`, os avisos). Campo de texto que pode ficar embaixo do teclado do celular usa `TelaJunto.fugir_do_teclado`.
 
 ## Persistência
@@ -1119,6 +1119,7 @@ Sistema novo que conta tempo: guarde a hora em `Jogo.tempo` e nada mais precisa.
     func onde_acordar() -> Dictionary        # {onde, aviso} de quem desmaiou; sem `onde`, no centro da ilha; {} = nunca usou cama
     func ao_lado(e: Estrutura) -> Vector3    # onde ficar em pé encostado nela; INF = tapada
 A noite só passa com todas as `Jogo.pessoas` com `dormindo`; passa em pedaços, com a tela escura, e salva no fim. `Pessoa.leito` é onde ela está deitada; o corpo continua em pé do lado. No save, a cama vai contada de `Mundo.MEIO`.
+Com amigo na ilha, quem decide é o `Sono` de quem hospeda: `Junto.noite` (`NoiteNaRede`, `nucleo/noite_na_rede.gd`; `tests/test_noite_na_rede.gd` segura) manda a cada um deitar e a fase da noite, e o `Sono` de lá acompanha por `por_de_fora`. Quem parou de responder não segura a noite. O que a noite muda chega como sempre, por `Junto.coisas`, `mudancas` e `itens`.
 `Cortina` (`ui/cortina.gd`) é a tela escura, com a lua, e segura o que se aperta enquanto ela dura; `PoseDeDormir` deita o boneco no `leito`, pelas medidas do `cama.glb`.
 `Fauna.amanhecer()`: some o lobo que só veio pela noite. `Status.dormir(segundos)`: a fome cai o mesmo, com um piso, e a vida volta um pouco.
 

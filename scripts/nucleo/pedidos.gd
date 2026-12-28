@@ -7,7 +7,7 @@ const FOLGA := 1.0  # m a mais pro amigo: quem hospeda o vê 0,15 s atrás de on
 static var viaja: Array[StringName] = [&"arrumar", &"levar", &"comer", &"quebrar", &"colocar", &"largar", &"golpear", &"peca", &"interagir", &"arar", &"semear", &"fabricar"]  # os que já valem na ilha do amigo. Abre um a cada tarefa da rede
 const NA_HORA := [&"arrumar", &"levar", &"quebrar", &"colocar", &"largar", &"golpear", &"peca"]  # quem visita faz a mesma conta aqui, sem esperar a resposta. O que quebra, cai ou se ergue é a exceção: espera quem hospeda
 
-# Este pedido já vale na ilha do amigo? Do `levar`, por enquanto, só da mochila pra ela mesma ou pro chão; bicho, dungeon, cama, máquina e baú, ainda não.
+# Este pedido já vale na ilha do amigo? Do `levar`, por enquanto, só da mochila pra ela mesma ou pro chão; bicho, dungeon, máquina e baú, ainda não.
 static func vale_la(pedido: Dictionary) -> bool:
 	match pedido.get("tipo"):
 		&"levar":
@@ -23,7 +23,7 @@ static func _coisa_vale(tipo: StringName, alvo: Dictionary) -> bool:
 	if tipo != &"interagir" or not no is Estrutura:
 		return true
 	var e := no as Estrutura
-	return e.tipo in ["canteiro", "parede_porta"] or e is Porta or e.dados().has("parede")
+	return e.tipo in ["canteiro", "parede_porta", "cama"] or e is Porta or e.dados().has("parede")
 
 # Sozinho e hospedando, o pedido é atendido na hora. A validação fica no mesmo lugar.
 static func aplicar(pedido: Dictionary, executar: Callable) -> String:

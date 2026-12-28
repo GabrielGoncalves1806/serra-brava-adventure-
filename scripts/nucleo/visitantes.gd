@@ -24,7 +24,7 @@ func olhar_pra(id: int) -> void:
 		return
 	var dele := de(Junto.gente[id]["numero"])
 	dele["nome"] = Junto.gente[id]["nome"]
-	dele["pos"] = a.onde_esta()
+	dele["pos"] = Jogo.sono.de_pe(a)
 	dele["olhar"] = Vector2(a.camera_rig._yaw, a.camera_rig._pitch)
 	dele["selecionado"] = a.selecionado
 	dele["lampiao"] = a.lampiao.aceso

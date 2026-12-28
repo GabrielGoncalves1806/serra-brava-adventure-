@@ -38,6 +38,7 @@ var mudancas := MudancasNaRede.new()  # e o que mudou nos blocos e na água
 var itens := ItensNaRede.new()  # e o que está no chão
 var coisas := CoisasNaRede.new()  # e o que está fincado
 var conta := ContaNaRede.new()  # e o que se ouve, se lê e se vê voar por causa disso
+var noite := NoiteNaRede.new()  # e a noite, que passa quando todos deitam
 var recado := ""             # por que a última visita acabou, pro menu dizer
 var gente := {}              # id -> {nome, numero}. 1 é quem hospeda. Só quem já entrou
 var chama_ms := 6000         # quanto se espera alguém atender
@@ -78,6 +79,8 @@ func _ready() -> void:
 	add_child(coisas)
 	conta.name = "Conta"
 	add_child(conta)
+	noite.name = "Noite"
+	add_child(noite)
 	var m := _rede()
 	m.server_relay = false  # ninguém fala por cima de quem hospeda
 	m.auth_timeout = 0.0    # quem conta o tempo na porta é isto aqui
@@ -235,6 +238,8 @@ func _montei(onde: Dictionary) -> void:
 		corpos.nascer(id, onde)
 		corpos.contar_roupas(id)
 		mochilas.deve(id)
+		if Jogo.sono.apagou():
+			noite.contar_a(id, Jogo.sono.fase, Jogo.sono.falta())
 		montou.emit(id)
 
 # Só com mais alguém aqui o menu deixa de parar o mundo.

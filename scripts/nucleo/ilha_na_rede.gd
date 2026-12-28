@@ -69,5 +69,5 @@ func passar(agora: int) -> void:
 
 @rpc("authority", "call_remote", "reliable", 0)
 func _hora(tempo: float) -> void:
-	if acertar_hora and not Jogo.mando and is_finite(tempo) and absf(tempo - Jogo.tempo) > FOLGA_S:
+	if acertar_hora and not Jogo.mando and (Jogo.sono == null or not Jogo.sono.apagou()) and is_finite(tempo) and absf(tempo - Jogo.tempo) > FOLGA_S:
 		Jogo.tempo = tempo
