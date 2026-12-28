@@ -179,3 +179,9 @@ Fazer:
 - Na pinça vai a próxima coisa a ser posta; o caixote mostra o resto do que tem dentro, e esvazia junto.
 - A tela tem quatro lugares. Receita na oficina, com bronze, engrenagem e cipó. Quests: colocar um e ver plantar, e a floresta sem fim, que junta funil, filtro e dez replantadas sozinhas. As duas da A18 entram nela: a aba tem lugar pra 6 por 3.
 - Dica com a primeira máquina de frente na mão: pra onde ela olha, e como girar.
+
+## A20 Máquina que não pesa
+Vinte máquinas novas somavam uns 500 desenhos por quadro no modo do celular: cada engrenagem, corda e muda do caixote fazia sombra e se desenhava de qualquer distância.
+Teste: `tests/test_farm_leve.gd`
+Pode mexer: `scripts/mundo/obras.gd`, `scripts/sistemas/quebrador_vivo.gd`, `scripts/sistemas/colocador_vivo.gd`, `scripts/sistemas/funil_vivo.gd`, `scripts/sistemas/filtro_vivo.gd`
+Fazer: peça miúda não faz sombra e some a 30 m. O corpo, o braço, a ferramenta, a lança e o que ela carrega continuam com sombra.
