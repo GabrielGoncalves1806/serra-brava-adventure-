@@ -83,3 +83,18 @@ Fazer:
 - Contra um bicho só, mais devagar que a espada de cobre; e o arco segue sendo quem acerta de mais longe.
 Pronto quando: o teste passa, a luta medida fica entre a espada e o arco, e um robô joga e traz nos quatro jeitos.
 Não fazer: gasto, bumerangue melhor, dois no ar.
+
+## X7 O adubo na árvore e na gruazinha
+Pedido do dono, em 27/12/2026: o adubo de morcego também em árvore, e a gruazinha adubando sozinha. Vem aí um segundo adubo, mais fraco: o de morcego é o melhor.
+Ler: CONTRATOS §Pomar, §Braco, §Morcego (o adubar do canteiro).
+Teste: `tests/test_adubo.gd`, `tests/test_plantacao.gd`, `tests/test_mudas.gd`, `tests/test_colocador.gd`, `tests/test_farm_sozinha.gd`
+Pode mexer: `scripts/mundo/pomar.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/construcao.gd`, `scripts/sistemas/colocador.gd`, `scripts/jogador/interacao.gd`, `scripts/jogador/jogador.gd`, `scripts/ui/toque.gd`, `scripts/ui/toque_direto.gd`, `scripts/itens/ficha.gd`, `data/itens.json`, `data/objetivos.json`, `data/receitas.json`, `docs/CONTRATOS.md`
+Fazer:
+- Quanto da espera um adubo tira está no campo `aduba` do item: 0,5 no de morcego.
+- Na mão, vale em canteiro, muda e árvore nova que alguém plantou, com a mesma regra. Em árvore da ilha, não. Já crescida, esperando espaço ou selada: diz por quê e não gasta.
+- Na gruazinha: vazio na frente, planta; crescendo, aduba, uma vez por planta, e o melhor adubo primeiro; no ponto, espera. A que já foi adubada na mão conta como adubada.
+- Adubo sobrando dentro dela não segura a muda que vem atrás na esteira: com a frente vazia e nada pra plantar, ela aceita adubo além do limite.
+- O save lembra quem já foi adubado. Partida antiga abre igual.
+- Os textos da ficha, da quest do morcego e do colocador falam de árvore também.
+Pronto quando: os testes passam; em 12 dias a farm de uma árvore rende mais com adubo, e nunca mais que uma árvore a cada dia e meio.
+Não fazer: o segundo adubo, a composteira, crescer na hora.
