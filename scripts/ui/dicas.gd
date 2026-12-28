@@ -86,7 +86,7 @@ const PRENDER := ["", "Mire no eixo do moinho, lá no alto, e aperte {colocar} p
 const COMPOSTEIRA := "Muda, cipó e semente que sobram viram composto nela, devagar. Ele aduba a horta e a árvore"
 # e com o primeiro triturador
 const TRITURADOR := "Ponha ele entre o minério e a fornalha. Quanto mais força sobrar na rede, mais vezes o minério sai em dobro"
-# e com o primeiro portal
+# e com um portal, até atravessar pela primeira vez
 const PORTAL := "São precisos dois: de um se sai no outro, em qualquer ilha. Basta um deles ter energia"
 const COZINHAR := "Com o que você tem dá pra cozinhar um prato aqui: %s. Ele faz um bem por uns minutos"
 const CAMA := "Com 3 peles dá pra fazer uma cama. Dormir pula a noite"
@@ -215,7 +215,7 @@ func _qual() -> String:
 		return COMPOSTEIRA
 	if jogador.mao() == &"triturador" and not Jogo.progressao.feito("construiu:triturador"):
 		return TRITURADOR
-	if jogador.mao() == &"portal" and not Jogo.progressao.feito("construiu:portal*2"):
+	if jogador.mao() == &"portal" and not Jogo.progressao.feito("usou:portal"):
 		return PORTAL
 	if _falta_cozinhar():
 		return COZINHAR % Dados.nome(StringName(_da_pra_cozinhar()))
