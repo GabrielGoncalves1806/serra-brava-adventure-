@@ -106,6 +106,11 @@ func _process(dt: float) -> void:
 	_moitas.passar(dt, _areia.emitting)
 	_folhas.passar(dt, ao_ar_livre and _bioma == Terreno.Bioma.OUTONO)
 
+# Pulou longe: o ar já é o de lá, sem passar devagar de um pro outro.
+func chegar() -> void:
+	_chegou = false
+	passar(0.0)
+
 func passar(dt: float) -> void:
 	var j := Jogo.jogador
 	if j == null or j.corpo == null:

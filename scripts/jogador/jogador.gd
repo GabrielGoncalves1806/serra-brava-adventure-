@@ -249,6 +249,26 @@ func desembarcar(onde: Vector3) -> void:
 	boneco.corpo.transform = Transform3D.IDENTITY
 	_pular_pra(onde)
 
+# Do outro lado de uma vez, sem nada do que estava fazendo. Quem chama é a Travessia, com a tela coberta. olhar = pra que lado ele fica virado.
+# Na 3ª pessoa a câmera chega de frente pra ele: às costas fica o que ele atravessou, e taparia tudo.
+func atravessar(onde: Vector3, olhar: float) -> void:
+	golpe.parar()
+	arco.parar()
+	bumerangue.parar()
+	pesca.parar()
+	puxao.parar()
+	rolamento.parar()
+	escudo.largar()
+	acessorios.soltar()
+	_golpe = 0.0
+	alvo = {}
+	contorno.mostrar(alvo)
+	if barco != null:
+		desembarcar(onde)
+	_pular_pra(onde)
+	camera_rig._yaw = olhar if camera_rig.modo == CameraRig.Modo.PRIMEIRA else wrapf(olhar + PI, -PI, PI)
+	boneco.rotation.y = olhar + PI
+
 # A física anda a 60 Hz e a tela não: desenha o ponto entre os dois últimos passos.
 func _process(dt: float) -> void:
 	var onde := _de.lerp(corpo.position, Engine.get_physics_interpolation_fraction())
@@ -479,7 +499,7 @@ func arrastar(quanto: Vector3) -> bool:
 	return barco == null and super(quanto)
 
 func intocavel() -> bool:
-	return rolamento.ileso() or dormindo and Jogo.sono.apagou()
+	return rolamento.ileso() or dormindo and Jogo.sono.apagou() or Jogo.travessia != null and Jogo.travessia.ativa()
 
 # Primeiro o escudo, e do que passou nele, a armadura. Com o escudo erguido, o que raspa nele não pisca a tela nem geme: quem fala é ele.
 func receber(golpe_dele: Dictionary, de: Vector3) -> Escudo.Defesa:

@@ -195,6 +195,9 @@ func _ready() -> void:
 	desenhar_com(Qualidade.agora())
 	Eventos.qualidade_mudou.connect(func() -> void: desenhar_com(Qualidade.agora()))
 	add_child(Cortina.new())  # depois das telas e do toque: dormindo, segura o que se aperta
+	Jogo.travessia = Travessia.new()
+	Jogo.travessia.montar(self)
+	add_child(Jogo.travessia)
 	add_child(Controle.new())  # por último: recebe o botão antes de todo mundo
 	while _aos_poucos and not Jogo.arquipelago.levantou():  # as ilhas em que esta partida tem alguma coisa
 		await _quadro()
@@ -254,14 +257,25 @@ func _fora(conta: Callable) -> Variant:
 
 # Chão, árvore, mato, enfeite de caverna e mapa até onde a vista alcança: sem isto o morro da frente brotava com a pessoa já jogando.
 func encher_em_volta() -> void:
-	var quem: Array[Node] = [visao, objetos, relva, Jogo.mapa]
-	quem.append_array(get_children().filter(func(n: Node) -> bool: return n is Grutas))
+	var quem := quem_monta()
 	for no in quem:
 		no._process(0.0)
 	while not quem.all(func(no: Node) -> bool: return no.montado()):
 		for no in quem:
 			no._process(0.0)
 		await _parte("chao", 0.85, 0.9)
+
+# Quem se monta em volta de quem joga, e diz quando acabou.
+func quem_monta() -> Array[Node]:
+	var quem: Array[Node] = [visao, objetos, relva, Jogo.mapa]
+	quem.append_array(get_children().filter(func(n: Node) -> bool: return n is Grutas))
+	return quem
+
+# Quem joga foi parar longe de uma vez: a câmera, o ar e a luz já são de lá.
+func mudou_de_lugar() -> void:
+	jogador.camera_rig.seguir(jogador.corpo.position + Jogador.OLHOS, 1.0)
+	_clima.chegar()
+	_process(0.0)
 
 # Está tudo de pé. No OpenGL o motor prepara cada desenho na primeira vez que ele aparece, e o quadro espera: então, ainda atrás da tela, o mundo aparece por partes, e depois os efeitos, um por quadro. Aí começa tudo junto.
 func _abrir_a_cortina() -> void:
@@ -374,6 +388,7 @@ func _exit_tree() -> void:
 	Jogo.caidos = null
 	Jogo.arquipelago = null
 	Jogo.sono = null
+	Jogo.travessia = null
 	Jogo.fabrica = null
 	Jogo.progressao = null
 	Jogo.mapa = null

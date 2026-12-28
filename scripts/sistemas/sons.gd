@@ -30,7 +30,7 @@ const LISTA := {
 	"cavaleiro": [2, 0, 0.06, 45], "cavaleiro_chama": [1, 1, 0.05, 55], "cavaleiro_ergue": [1, 1, 0.05, 50], "cavaleiro_ombro": [1, 2, 0.05, 50], "cavaleiro_rende": [1, 0, 0.0, 50],
 	"pegar": [1, -9, 0.10, 20], "colocar": [1, -2, 0.08, 25], "comer": [1, -4, 0.08, 20], "ferido": [1, -4, 0.06, 20],
 	"fabricar": [1, -4, 0.04, 20], "fio": [1, -4, 0.08, 25], "pa_encaixa": [1, 1, 0.06, 35], "sino": [1, -3, 0.03, 34], "objetivo": [1, -4, 0.0, 20], "raro": [1, -2, 0.0, 30], "dourado": [1, -3, 0.05, 32],
-	"alavanca": [1, 0, 0.05, 35], "arca": [1, -2, 0.03, 30], "trancada": [1, -2, 0.05, 30], "destranca": [1, -1, 0.03, 35], "porta_sobe": [1, 0, 0.04, 40], "porta_grande": [1, 2, 0.0, 70],
+	"alavanca": [1, 0, 0.05, 35], "travessia": [1, -4, 0.0, 60], "arca": [1, -2, 0.03, 30], "trancada": [1, -2, 0.05, 30], "destranca": [1, -1, 0.03, 35], "porta_sobe": [1, 0, 0.04, 40], "porta_grande": [1, 2, 0.0, 70],
 	"grade_desce": [1, 1, 0.04, 45], "grade_sobe": [1, -2, 0.04, 40], "sala_feita": [1, -3, 0.0, 30], "chave": [1, -2, 0.0, 30],
 	"selo": [2, -1, 0.04, 30], "selo_cai": [1, 2, 0.0, 80], "olho_abre": [1, 3, 0.0, 60], "olho_fecha": [1, -2, 0.04, 40], "altar_chama": [1, 2, 0.0, 60],
 	"vagonete": [1, 0, 0.05, 40], "batida_de_ferro": [1, 1, 0.05, 50], "acende_lanterna": [1, -2, 0.05, 30], "apaga_lanterna": [1, -3, 0.05, 30],
