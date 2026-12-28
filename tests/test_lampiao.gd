@@ -37,7 +37,7 @@ func _certo(certo: Array) -> bool:
 		print("   ", certo)
 	return not certo.has(false)
 
-func test_na_cintura_so_entra_um_lampiao() -> bool:
+func test_na_cintura_entra_um_lampiao() -> bool:
 	var inv := Inventario.do_jogador()
 	var entram := []
 	for id: String in Dados.itens:
@@ -49,7 +49,8 @@ func test_na_cintura_so_entra_um_lampiao() -> bool:
 	inv.slots[L] = null
 	inv.preso = {"id": &"lampiao", "n": 3}
 	inv.clicar(L)
-	var certo := [entram == ["lampiao", "lanterna_do_rei"], inv.slots[L] == {"id": &"lampiao", "n": 1}, inv.preso["n"] == 2, inv.contar(&"lampiao") == 0, inv.veste() == {"cintura": &"lampiao"}]
+	entram.sort()
+	var certo := [entram == ["coracao_de_pedra", "ima_de_cobre", "lampiao", "lanterna_do_rei", "pe_de_coelho"], inv.slots[L] == {"id": &"lampiao", "n": 1}, inv.preso["n"] == 2, inv.contar(&"lampiao") == 0, inv.veste() == {"cintura": &"lampiao"}]
 	inv.clicar(L)  # já tem um
 	certo.append(inv.preso["n"] == 2 and inv.slots[L]["n"] == 1)
 	return _certo(certo) and Bau.new().slots.slots.size() == Inventario.BAU

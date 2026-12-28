@@ -264,3 +264,25 @@ Pode mexer: `scripts/ui/oficina.gd`, `scripts/ui/mochila.gd`, `scripts/ui/tamanh
 Fazer: cada um só nasce onde é usado. E o Rei da mina entra no teste da queda (O23).
 Pronto quando: os testes passam, no PC e no celular.
 Não fazer: mudar a cara de tela nenhuma.
+
+## O25 Cada acessório no seu lugar do corpo
+Pedido do dono (D255): os três lugares em que cabia qualquer acessório viram lugares com nome. Cinto, com três: lampião, ímã, coração de pedra e pé de coelho, em qualquer ordem. Costas: a capa. Pescoço: o colar. Luva: a de arqueiro ou a garra. Bota especial: a de mola ou a nadadeira. Capacete: o chapéu de pena. Anel e calça ainda não têm o que receber.
+- Shift + clique, dois toques e A duas vezes vestem no lugar certo; com outro já lá, trocam.
+- A partida de antes, com três quaisquer, abre com cada um no seu lugar. O que não tem (duas botas) vai pra mochila; com ela cheia, fica onde estava até ter lugar. Nada some.
+- A partida gravada agora ainda abre na versão de antes, sem embaralhar: `corpo` continua com a forma de lá, e a lista inteira vai em `lugares`.
+Ler: CONTRATOS §Inventario, §Enfeites, §Lampiao.
+Teste: `tests/test_lugares_do_corpo.gd`, `tests/test_acessorios.gd`, `tests/test_slots_do_corpo.gd`, `tests/test_lampiao.gd`
+Pode mexer: `scripts/itens/inventario.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/boneco.gd`, `scripts/jogador/lampiao.gd`, `scripts/jogador/faro.gd`, `scripts/sistemas/pegadas.gd`, `scripts/ui/grade_itens.gd`, `data/objetivos.json`, `data/receitas.json`, `docs/CONTRATOS.md`
+Pronto quando: os testes passam, e as duas partidas dele abrem com a mesma soma de itens.
+Não fazer: mudar o que acessório nenhum faz, a armadura em peças, ou a mochila das costas.
+
+## O26 O corpo na mochila
+A tela que o dono aprovou por foto (D281): o boneco no meio e os lugares em volta, cada um na altura da parte do corpo. Em cima pescoço, casaco e costas; à esquerda 2ª mão, luva e anel; à direita capacete, colete, calça e bota; embaixo o cinto. Vida, fome e fôlego deitam embaixo da barra, e o "Jogar fora", no celular, vai embaixo deles.
+- Até a armadura virar três peças, ela inteira vai no colete. Vestida, o capacete e a calça mostram a parte dela, e tocar num lugar vazio diz o que vai ali.
+- Cabe em tela mais estreita que a dele, e com recorte de câmera maior.
+Ler: CONTRATOS §Inventario, §Tamanhos, §EscolhaNoDedo.
+Teste: `tests/test_corpo_na_mochila.gd`, `tests/test_toque_na_mochila.gd`
+Pode mexer: `scripts/ui/corpo_na_mochila.gd`, `scripts/ui/corpo_na_mochila.gd.uid`, `scripts/ui/mochila.gd`, `scripts/ui/grade_itens.gd`, `scripts/ui/retrato.gd`, `scripts/ui/tamanhos.gd`, `scripts/ui/slot.gd`, `scripts/ui/escolha_no_dedo.gd`, `assets/icones/ui_elmo.png`, `assets/icones/ui_calca.png`, `assets/icones/ui_anel.png`, `docs/CONTRATOS.md`
+Pronto quando: os testes passam, e a foto no PC e no celular é a aprovada.
+Na mão: abra a mochila, toque num acessório duas vezes: ele vai pro lugar dele.
+Não fazer: mudar o baú, a barra ou as outras abas.

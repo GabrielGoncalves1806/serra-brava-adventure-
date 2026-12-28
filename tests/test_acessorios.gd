@@ -1,7 +1,7 @@
 extends RefCounted
-# Os três lugares de acessório (tarefa O1): o que entra neles, save novo e antigo, desmaio, o desenho no boneco, e o ímã.
+# Os acessórios (tarefa O1): shift, save novo e antigo, desmaio, o desenho no boneco, e o ímã. O que entra em cada lugar está em test_lugares_do_corpo.
 
-const LUGARES: Array[int] = [30, 31, 32]
+const LUGARES: Array[int] = Inventario.CINTO  # os do ímã
 const IMA := &"ima_de_cobre"
 
 var p: Principal
@@ -31,21 +31,6 @@ func _certo(lista: Array, extra: Variant = "") -> bool:
 		print("   ", lista, " ", extra)
 	return not lista.has(false)
 
-func test_so_entra_acessorio_e_qualquer_um_em_qualquer_lugar() -> bool:
-	var inv := Inventario.do_jogador()
-	var certo := [Inventario.ACESSORIOS == LUGARES, inv.slots.size() == 33]
-	for i in LUGARES:
-		var entram := []
-		for id: String in Dados.itens:
-			inv.preso = {"id": StringName(id), "n": 1}
-			inv.slots[i] = null
-			inv.clicar(i)
-			if inv.slots[i] != null:
-				entram.append(id)
-		certo.append(entram == Dados.itens.keys().filter(func(id: String) -> bool: return Dados.item(StringName(id)).has("acessorio")) and entram.has("ima_de_cobre"))
-	certo.append(Inventario.pilha(IMA) == 1 and inv.contar(IMA) == 0)
-	return _certo(certo)
-
 func test_shift_veste_no_primeiro_livre_e_nao_veste_dois_iguais() -> bool:
 	var inv := Inventario.do_jogador()
 	inv.slots[8] = {"id": IMA, "n": 1}
@@ -56,7 +41,7 @@ func test_shift_veste_no_primeiro_livre_e_nao_veste_dois_iguais() -> bool:
 	certo.append(inv.slots[LUGARES[1]] == null and inv.no(0) == IMA)
 	inv.trocar_de_fileira(LUGARES[0])
 	certo.append(not inv.usa(IMA) and inv.contar(IMA) == 2)  # na mochila não vale
-	inv.slots[LUGARES[0]] = {"id": &"pedra", "n": 1}  # o primeiro ocupado: vai pro segundo
+	inv.slots[LUGARES[0]] = {"id": &"lampiao", "n": 1}  # o primeiro ocupado: vai pro segundo
 	inv.trocar_de_fileira(0)
 	certo.append(inv.no(LUGARES[1]) == IMA)
 	return _certo(certo)
@@ -68,9 +53,10 @@ func test_save_novo_e_antigo() -> bool:
 	_por(LUGARES[2], &"")
 	j.carregar(d)
 	var certo := [j.inventario.slots[LUGARES[2]] == {"id": IMA, "n": 1}, j.inventario.slots[LUGARES[0]] == null]
+	d.erase("lugares")
 	d["corpo"] = [["casaco", 1], null, ["lampiao", 1], ["armadura_ferro", 1]]  # de antes dos acessórios
 	j.carregar(d)
-	certo.append(LUGARES.all(func(i: int) -> bool: return j.inventario.slots[i] == null) and j.inventario.no(Inventario.ARMADURA) == &"armadura_ferro")
+	certo.append(Inventario.ACESSORIOS.all(func(i: int) -> bool: return j.inventario.slots[i] == null or i == Inventario.CINTURA) and j.inventario.no(Inventario.ARMADURA) == &"armadura_ferro")
 	certo.append(JSON.parse_string(JSON.stringify(j.salvar()))["corpo"] == JSON.parse_string('[["casaco",1],null,["lampiao",1],["armadura_ferro",1]]'))
 	_fechar()
 	return _certo(certo)
@@ -168,7 +154,7 @@ func test_a_ficha_e_a_receita() -> bool:
 	certo.append(Craft.superada(r[0], inv))
 	return _certo(certo)
 
-func test_na_mochila_os_tres_lugares_se_acham_no_mouse_e_no_dedo() -> bool:
+func test_na_mochila_os_lugares_do_cinto_se_acham_no_mouse_e_no_dedo() -> bool:
 	var certo := []
 	for dedo: bool in [false, true]:
 		Toque.usando = dedo
@@ -184,7 +170,7 @@ func test_na_mochila_os_tres_lugares_se_acham_no_mouse_e_no_dedo() -> bool:
 		var caixas: Array = LUGARES.map(func(i: int) -> Rect2: return p.mochila.slots[i].get_global_rect())
 		for k in 3:
 			certo.append(p.mochila.slots[LUGARES[k]].is_visible_in_tree() and tela.encloses(caixas[k]))
-			for i in LUGARES[0]:
+			for i in Inventario.TAMANHO:
 				certo.append(not caixas[k].intersects(p.mochila.slots[i].get_global_rect()))
 		_fechar()
 		Toque.usando = false
