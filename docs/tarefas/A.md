@@ -289,3 +289,13 @@ Fazer:
 - Sai-se na frente do outro, em pé. Tapado, do lado; tudo tapado, não se vai, e ele diz por quê. Dentro de dungeon não se põe.
 - Na Leve, até 2.700 triângulos com tudo aberto.
 Não fazer: texto que sugira o final do jogo; ir andando pra dentro dele.
+
+## A29 O nome e a lista
+Ler: CONTRATOS §Portal, §Tamanhos, §Pedidos.
+Teste: `tests/test_portal_na_tela.gd`, `tests/test_portal_viagem.gd`, `tests/test_mochila_no_dedo.gd`
+Pode mexer: `scripts/ui/tela_portal.gd`, `scripts/ui/nome_do_portal.gd`, `scripts/ui/linha_do_portal.gd`, `scripts/jogador/acoes.gd`, `scripts/nucleo/principal.gd`
+Fazer:
+- Colocou, pede o nome, já com um pelo lugar e oito prontos: no controle e no dedo ninguém digita se não quiser. Dá pra trocar depois.
+- Usar abre a lista dos outros: nome, ilha, distância e se dá pra ir. O da plaquinha vem primeiro. Apertar atravessa. A alavanca fica ali.
+Pronto quando: ida e volta entre casa, duas ilhas e uma caverna, com save no meio, nos quatro jeitos.
+Não fazer: apagar portal pela lista.
