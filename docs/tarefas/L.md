@@ -1998,3 +1998,13 @@ Fazer:
 - A coluna continua segurando o sopro, mas ninguém mora atrás dela: o fogo dá a volta e pega no chão ali, com a borda à vista meio segundo antes de queimar.
 Pronto quando: os testes passam, e na medida ele acerta mais vezes sem ficar impossível.
 Não fazer: dano.
+
+## L151 O dragão se levanta varrendo
+Medido na L150: ele foi de 2 pra 4 pancadas em quem luta mais ou menos, e o alvo é de 8 a 12. O que faltava era preço em ficar no peito dele até o último segundo: com a rabada na hora de levantar, são 8, sem mudar dano.
+Ler: CONTRATOS §Dragao, §Ritmo.
+Teste: `tests/test_dragao.gd`
+Pode mexer: `scripts/sistemas/dragao.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Derrubado pelo teto, o primeiro golpe dele de pé é a rabada, quase na hora em que a escama fecha, com o aviso inteiro e a mancha no chão: quem sai quando a escama fecha escapa andando.
+Pronto quando: os testes passam.
+Não fazer: dano, nem mais tempo ou menos tempo de escama aberta.

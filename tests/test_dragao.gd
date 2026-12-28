@@ -275,6 +275,28 @@ func test_atras_da_coluna_nao_se_mora() -> bool:
 	t.limpar()
 	return _deu(certo)
 
+# Do teto caído ele se levanta varrendo. Quem fica no peito leva; quem sai andando quando a escama fecha, não.
+func test_ele_se_levanta_varrendo() -> bool:
+	var certo := []
+	for sai: bool in [false, true]:
+		t.montar_salao()
+		t.por_dragao(Vector3.ZERO)
+		t.por_pessoa(Vector3(0, 0, 3))
+		t.dragao.soterrar()
+		certo.append(t.passar(8.0, func() -> bool: return not t.dragao.ponto.aberto) < INF)
+		var demorou := t.passar(3.0, func() -> bool: return t.dragao.ataque.fase == Ataque.Fase.AVISA)
+		certo.append_array([demorou < 0.4, t.dragao.golpe_atual == "rabada", t.dragao.ataque.golpe["avisa"] >= 1.0])
+		var ha := 0.0
+		while t.dragao.ataque.armado() and ha < 3.0:
+			ha += 1.0 / 60.0
+			if sai and ha > 0.4:  # reage como gente, e anda pra longe dele
+				var pra := (t.j.corpo.position - t.dragao.corpo.position) * Vector3(1, 0, 1)
+				t.j.corpo.position += pra.normalized() * 4.2 / 60.0
+			t.passar(1.0 / 60.0)
+		certo.append((t.j.status.vida == 100.0) == sai)
+		t.limpar()
+	return _deu(certo)
+
 # ---------- a segunda fase (tarefa L127) ----------
 # Já voando, com a pessoa onde se quer; o dragão em cima do meio do ninho.
 func _no_ar(pessoa: Vector3) -> void:
