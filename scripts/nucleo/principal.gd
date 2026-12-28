@@ -233,6 +233,7 @@ func _ready() -> void:
 		jogador.camera_rig.camera.add_child(Aquecimento.new())
 	Salvar.automatico = DisplayServer.get_name() != "headless"
 	Junto.montei(self)
+	add_child(GenteNaIlha.new())
 
 # Começou esta parte: diz à tela e deixa ela se desenhar. Se acabou de se desenhar, segue: no PC a maioria dos passos leva menos que um quadro.
 func _parte(qual: String, de: float, ate: float) -> void:

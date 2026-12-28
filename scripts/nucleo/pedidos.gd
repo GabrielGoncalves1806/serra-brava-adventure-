@@ -1,8 +1,12 @@
 extends RefCounted
 class_name Pedidos
 
-# No solo o pedido é atendido na hora. A validação fica no mesmo lugar.
+const SO_PASSEIO := "Na ilha do amigo, por enquanto, só dá pra passear"
+
+# Sozinho e hospedando, o pedido é atendido na hora. A validação fica no mesmo lugar.
 static func aplicar(pedido: Dictionary, executar: Callable) -> String:
+	if not Jogo.mando:  # a ilha é de outro: enquanto o pedido não viaja, nenhum vale
+		return SO_PASSEIO
 	var quem: Variant = pedido.get("quem")
 	if not is_instance_valid(quem) or not quem is Jogador or quem.corpo == null:
 		return "Jogador inválido"
