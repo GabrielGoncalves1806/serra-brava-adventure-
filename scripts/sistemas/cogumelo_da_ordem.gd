@@ -108,7 +108,7 @@ func passar(dt: float) -> void:
 	_mostrar()
 
 func _tem_gente() -> bool:
-	return Jogo.pessoas.any(func(p: Pessoa) -> bool: return is_instance_valid(p) and p.corpo != null and masmorra.sala_em(p.corpo.position + Vector3.UP * 0.5) == sala)
+	return Jogo.sem_amigos().any(func(p: Pessoa) -> bool: return is_instance_valid(p) and p.corpo != null and masmorra.sala_em(p.corpo.position + Vector3.UP * 0.5) == sala)
 
 func _mostrar() -> void:
 	_claro.visible = aceso()

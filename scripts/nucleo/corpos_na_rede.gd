@@ -27,6 +27,7 @@ func tirar(id: int) -> void:
 	_roupas.erase(id)
 	if amigos.has(id):
 		if is_instance_valid(amigos[id]):
+			Jogo.pessoas.erase(amigos[id])
 			amigos[id].queue_free()
 		amigos.erase(id)
 		mudou.emit()
@@ -43,12 +44,16 @@ func passar(agora: int) -> void:
 	if palco == null or not is_instance_valid(Jogo.jogador) or agora < _manda_em:
 		return
 	_manda_em = agora + CADA_MS
+	contar_o_que_visto()
+	var d := Amigo.retratar(Jogo.jogador)
+	_por_todos(func(pra: int) -> void: _corpo.rpc_id(pra, Junto.eu(), d))
+
+# O que visto e seguro, se mudou desde a última vez.
+func contar_o_que_visto() -> void:
 	var veste := Amigo.vestido_de(Jogo.jogador)
 	if veste != _minha:
 		_minha = veste
 		_por_todos(func(pra: int) -> void: _vestiu.rpc_id(pra, Junto.eu(), veste))
-	var d := Amigo.retratar(Jogo.jogador)
-	_por_todos(func(pra: int) -> void: _corpo.rpc_id(pra, Junto.eu(), d))
 
 # Visitando, só se fala com quem hospeda.
 func _por_todos(manda: Callable, menos := 0) -> void:
@@ -94,6 +99,7 @@ func _amigo(id: int) -> Amigo:
 		a.montar(Jogo.mundo)
 		palco.add_child(a)
 		amigos[id] = a
+		Jogo.pessoas.append(a)
 		mudou.emit()
 		if _roupas.has(id):
 			a.vestir_como(_roupas[id])

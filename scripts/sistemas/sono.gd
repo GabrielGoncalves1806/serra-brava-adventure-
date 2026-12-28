@@ -107,7 +107,7 @@ func _ir(nova: Fase) -> void:
 	_ha = 0.0
 
 func _gente() -> Array:
-	return Jogo.pessoas.filter(func(x: Variant) -> bool: return is_instance_valid(x) and not x.is_queued_for_deletion())
+	return Jogo.sem_amigos().filter(func(x: Variant) -> bool: return is_instance_valid(x) and not x.is_queued_for_deletion())
 
 func _todos_deitados() -> bool:
 	var gente := _gente()

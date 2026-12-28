@@ -2,11 +2,14 @@ extends RefCounted
 class_name Pedidos
 
 const SO_PASSEIO := "Na ilha do amigo, por enquanto, só dá pra passear"
+const FOLGA := 1.0  # m a mais pro amigo: quem hospeda o vê 0,15 s atrás de onde ele já está
+
+static var viaja: Array[StringName] = []  # os que já valem na ilha do amigo. Abre um a cada tarefa da rede
 
 # Sozinho e hospedando, o pedido é atendido na hora. A validação fica no mesmo lugar.
 static func aplicar(pedido: Dictionary, executar: Callable) -> String:
-	if not Jogo.mando:  # a ilha é de outro: enquanto o pedido não viaja, nenhum vale
-		return SO_PASSEIO
+	if not Jogo.mando:  # a ilha é de outro: quem atende é quem hospeda
+		return Junto.pedidos.mandar(pedido) if pedido.get("tipo") in viaja else SO_PASSEIO
 	var quem: Variant = pedido.get("quem")
 	if not is_instance_valid(quem) or not quem is Jogador or quem.corpo == null:
 		return "Jogador inválido"
@@ -27,12 +30,12 @@ static func aplicar(pedido: Dictionary, executar: Callable) -> String:
 		var bau: Estrutura = Jogo.construcao.em(pedido["celula"]) if typeof(pedido.get("celula")) == TYPE_VECTOR3I else null
 		if bau == null or not Jogo.fabrica.peca(bau) is Bau:
 			return "Pedido inválido"
-		if bau.position.distance_to(quem.corpo.position) > Interacao.ALCANCE + 1.0 + bau.pra_encostar():
+		if bau.position.distance_to(quem.corpo.position) > Interacao.ALCANCE + 1.0 + _folga(quem) + bau.pra_encostar():
 			return "Longe demais"
 		return String(executar.call(pedido))
 	if tipo == &"atirar":
 		var de: Variant = pedido.get("de")
-		if not Arco.e_arco(pedido["item"]) or typeof(de) != TYPE_VECTOR3 or not de.is_finite() or de.distance_to(quem.corpo.position) > 4.0 \
+		if not Arco.e_arco(pedido["item"]) or typeof(de) != TYPE_VECTOR3 or not de.is_finite() or de.distance_to(quem.corpo.position) > 4.0 + _folga(quem) \
 				or not Dados.item(pedido.get("flecha", &"")).has("flecha") or pedido.get("forca", 0.0) <= 0.0 or pedido["forca"] > 1.0:
 			return "Pedido inválido"
 		return String(executar.call(pedido))
@@ -40,7 +43,7 @@ static func aplicar(pedido: Dictionary, executar: Callable) -> String:
 		var onde: Variant = pedido.get("onde")
 		if not Pesca.e_vara(pedido["item"]) or typeof(onde) != TYPE_VECTOR3 or not onde.is_finite() or not (Peixes.PEIXES.has(pedido.get("presa")) or Peixes.DIZ.has(pedido.get("presa"))):
 			return "Pedido inválido"
-		if onde.distance_to(quem.corpo.position) > Pesca.LONGE + 1.0:
+		if onde.distance_to(quem.corpo.position) > Pesca.LONGE + 1.0 + _folga(quem):
 			return "Longe demais"
 		return String(executar.call(pedido))
 	if tipo == &"marcador":
@@ -50,14 +53,14 @@ static func aplicar(pedido: Dictionary, executar: Callable) -> String:
 	if tipo == &"peca":
 		if typeof(pedido.get("celula")) != TYPE_VECTOR3I or not Peca.e_peca(pedido["item"]):
 			return "Pedido inválido"
-		if (Vector3(pedido["celula"]) + Vector3.ONE * 1.5).distance_to(quem.corpo.position) > Encaixe.ALCANCE + 3.0:
+		if (Vector3(pedido["celula"]) + Vector3.ONE * 1.5).distance_to(quem.corpo.position) > Encaixe.ALCANCE + 3.0 + _folga(quem):
 			return "Longe demais"
 		return String(executar.call(pedido))
 	if tipo == &"desligar":
 		var quadro: Estrutura = Jogo.construcao.em(pedido["celula"]) if typeof(pedido.get("celula")) == TYPE_VECTOR3I else null
 		if quadro == null or quadro.tipo != "quadro_forca" or not Rede.tem_chave(pedido.get("que", "")) or typeof(pedido.get("sim")) != TYPE_BOOL:
 			return "Pedido inválido"
-		return String(executar.call(pedido)) if quadro.position.distance_to(quem.corpo.position) <= Interacao.ALCANCE + 1.0 else "Longe demais"
+		return String(executar.call(pedido)) if quadro.position.distance_to(quem.corpo.position) <= Interacao.ALCANCE + 1.0 + _folga(quem) else "Longe demais"
 	if tipo == &"portal":
 		return _conferir_portal(pedido, quem, executar)
 	if tipo in [&"guardar", &"retirar", &"bau", &"melhorar", &"escolher"]:
@@ -72,7 +75,7 @@ static func aplicar(pedido: Dictionary, executar: Callable) -> String:
 				return "Pedido inválido"
 		elif tipo != &"melhorar" and (typeof(pedido.get("que")) != TYPE_STRING_NAME or int(pedido.get("n", 0)) < 1 or pedido.get("onde") not in [&"", &"entra", &"fogo", &"sai"]):
 			return "Pedido inválido"
-		var ate := Moinho.LONGE if tipo == &"guardar" and e is TorreDoMoinho else Interacao.ALCANCE + 1.0 + e.pra_encostar()
+		var ate := Moinho.LONGE + _folga(quem) if tipo == &"guardar" and e is TorreDoMoinho else Interacao.ALCANCE + 1.0 + _folga(quem) + e.pra_encostar()
 		if e.position.distance_to(quem.corpo.position) > ate:
 			return "Longe demais"
 		return String(executar.call(pedido))
@@ -90,29 +93,40 @@ static func aplicar(pedido: Dictionary, executar: Callable) -> String:
 			return "Pedido inválido"
 		if tipo == &"colocar" and not Mundo.dentro(celula + face):
 			return "Longe demais"
-		if (Vector3(celula) + Vector3.ONE * 0.5).distance_to(quem.corpo.position + Vector3.UP) > Jogador.ALCANCE:
+		if (Vector3(celula) + Vector3.ONE * 0.5).distance_to(quem.corpo.position + Vector3.UP) > Jogador.ALCANCE + _folga(quem):
 			return "Longe demais"
 	elif tipo == &"golpear" and alvo.has("bicho"):
 		var bicho: Animal = alvo["bicho"]
 		if not is_instance_valid(bicho) or bicho.is_queued_for_deletion():
 			return "Pedido inválido"
 		var falta: Vector3 = bicho.corpo.position - quem.corpo.position
-		if Vector2(falta.x, falta.z).length() - bicho.corpo.largura / 2.0 > Acoes.alcance_em_bicho(pedido["item"]):
+		if Vector2(falta.x, falta.z).length() - bicho.corpo.largura / 2.0 > Acoes.alcance_em_bicho(pedido["item"]) + _folga(quem):
 			return "Longe demais"
 	elif tipo in [&"golpear", &"semear"]:
 		if not is_instance_valid(alvo.get("objeto")) or typeof(celula) != TYPE_VECTOR3I or not Mundo.dentro(celula):
 			return "Pedido inválido"
-		if (Vector3(celula) + Vector3.ONE * 0.5).distance_to(quem.corpo.position + Vector3.UP) > Jogador.ALCANCE:
+		if (Vector3(celula) + Vector3.ONE * 0.5).distance_to(quem.corpo.position + Vector3.UP) > Jogador.ALCANCE + _folga(quem):
 			return "Longe demais"
 	else:
 		var objeto: Node3D = alvo.get("objeto")
 		if not is_instance_valid(objeto) or objeto.is_queued_for_deletion():
 			return "Pedido inválido"
 		var alcanca: bool = Barcos.alcanca(quem, objeto) if objeto is Barco else Caidos.alcanca(quem, objeto) if objeto is Caido \
-			else objeto.position.distance_to(quem.corpo.position) < Interacao.ALCANCE
+			else objeto.position.distance_to(quem.corpo.position) < Interacao.ALCANCE + _folga(quem)
 		if not alcanca:
 			return "Longe demais"
 	return String(executar.call(pedido))
+
+static func _folga(quem: Jogador) -> float:
+	return FOLGA if quem is Amigo else 0.0
+
+# Hospedando: quem executa o pedido que veio pela rede. Inválido = este ainda não vale.
+static func quem_faz(tipo: StringName, quem: Jogador) -> Callable:
+	if tipo not in viaja:
+		return Callable()
+	if tipo in [&"quebrar", &"colocar", &"golpear", &"peca"]:
+		return quem.acoes._aplicar_pedido
+	return quem.interacao._aplicar_pedido if tipo in [&"interagir", &"largar", &"arar", &"semear"] else Callable()
 
 # Dentro da mochila de quem pede não há o que alcançar; baú e máquina têm que existir e estar perto.
 static func _conferir_carreto(pedido: Dictionary, quem: Jogador, executar: Callable) -> String:
@@ -124,7 +138,7 @@ static func _conferir_carreto(pedido: Dictionary, quem: Jogador, executar: Calla
 		var lugar: Variant = pedido.get(ponta)
 		if typeof(lugar) != TYPE_DICTIONARY or not Carreto.existe(lugar, quem.inventario, peca, ponta == "pra"):
 			return "Pedido inválido"
-	if peca != null and e.position.distance_to(quem.corpo.position) > Interacao.ALCANCE + 1.0 + e.pra_encostar():
+	if peca != null and e.position.distance_to(quem.corpo.position) > Interacao.ALCANCE + 1.0 + _folga(quem) + e.pra_encostar():
 		return "Longe demais"
 	return String(executar.call(pedido))
 
@@ -148,7 +162,7 @@ static func _conferir_fio(pedido: Dictionary, quem: Jogador, executar: Callable)
 			return "Pedido inválido"
 	if pedido["item"] != Fiacao.FIO:
 		return "Item errado"
-	if Jogo.construcao.em(pedido["ate"]).position.distance_to(quem.corpo.position) > Jogador.ALCANCE + 1.0:
+	if Jogo.construcao.em(pedido["ate"]).position.distance_to(quem.corpo.position) > Jogador.ALCANCE + 1.0 + _folga(quem):
 		return "Longe demais"
 	return String(executar.call(pedido))
 
@@ -165,6 +179,6 @@ static func _conferir_portal(pedido: Dictionary, quem: Jogador, executar: Callab
 			return "Falta o nome"
 	elif pedido.get("como") != &"chave" or typeof(pedido.get("ligar")) != TYPE_BOOL:
 		return "Pedido inválido"
-	if e.position.distance_to(quem.corpo.position) > Interacao.ALCANCE + 1.0 + e.pra_encostar():
+	if e.position.distance_to(quem.corpo.position) > Interacao.ALCANCE + 1.0 + _folga(quem) + e.pra_encostar():
 		return "Longe demais"
 	return String(executar.call(pedido))

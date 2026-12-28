@@ -24,9 +24,23 @@ var _passadas_dele := 0
 
 func _montar_tela() -> void:
 	status.local = false
-	camera_rig.queue_free()  # nunca entra na cena
 	for no: Node in [contorno, rachadura, sombra, fiacao, de_perto, esquerda]:
 		no.queue_free()
+
+# A câmera dele nunca entra na cena: só guarda pra onde ele olha, que a fauna, o que se larga e o barco perguntam.
+func _notification(o: int) -> void:
+	if o == NOTIFICATION_PREDELETE and is_instance_valid(camera_rig):
+		camera_rig.free()
+
+# O golpe chega nele no aparelho dele, e não neste boneco. Até a R15b, bicho nenhum o machuca.
+func ferir(_dano: float) -> void:
+	pass
+
+func receber(_golpe_dele: Dictionary, _de_onde: Vector3) -> Escudo.Defesa:
+	return Escudo.Defesa.PASSOU
+
+func arrastar(_quanto: Vector3) -> bool:
+	return false
 
 # ---- o que vai pela rede
 
@@ -38,7 +52,7 @@ static func retratar(j: Jogador) -> Dictionary:
 			[FOGO, j.status.males.tem(&"fogo")], [LENTO, j.status.males.tem(&"lento")], [VENENO, j.status.males.tem(&"veneno")]]:
 		b |= par[0] if par[1] else 0
 	var onde := j.leito.origin if j.dormindo else j.corpo.position
-	var d := {"t": Time.get_ticks_msec(), "p": onde, "g": j.leito.basis.get_euler().y if j.dormindo else j.boneco.rotation.y, "b": b, "v": roundi(j.status.vida)}
+	var d := {"t": Time.get_ticks_msec(), "p": onde, "g": j.leito.basis.get_euler().y if j.dormindo else j.boneco.rotation.y, "b": b, "v": roundi(j.status.vida), "m": Vector2(j.camera_rig._yaw, j.camera_rig._pitch)}
 	if j.barco != null and Jogo.barcos != null:
 		d["barco"] = Jogo.barcos.lista.find(j.barco)
 	d["q"] = j.quebras
@@ -66,11 +80,13 @@ static func vestido_de(j: Jogador) -> Dictionary:
 
 # Um pacote de lá. Torto ou atrasado, fica de fora.
 func chegou(d: Dictionary, agora := Time.get_ticks_msec()) -> void:
-	if not (d.get("t") is int and d.get("p") is Vector3 and d.get("g") is float and d.get("b") is int and d.get("v") is int and d.get("q") is int) \
-			or not (d["p"] as Vector3).is_finite() or not is_finite(d["g"]):
+	if not (d.get("t") is int and d.get("p") is Vector3 and d.get("g") is float and d.get("b") is int and d.get("v") is int and d.get("q") is int and d.get("m") is Vector2) \
+			or not (d["p"] as Vector3).is_finite() or not is_finite(d["g"]) or not (d["m"] as Vector2).is_finite():
 		return
 	if not _pacotes.is_empty() and d["t"] <= _pacotes[-1]["t"]:
 		return
+	if _pacotes.is_empty():  # antes disto ele não está em lugar nenhum
+		corpo.position = d["p"]
 	var falta := float(agora - int(d["t"]))
 	_acerto = falta if _pacotes.is_empty() else minf(falta, _acerto + RELOGIO)
 	_pacotes.append(d)
@@ -169,6 +185,8 @@ func _fazer(d: Dictionary, dt: float) -> void:
 		return
 	_agora = d
 	var b: int = d["b"]
+	camera_rig._yaw = d["m"].x
+	camera_rig._pitch = d["m"].y
 	status.vida = clampf(d["v"], 0.0, 100.0)
 	corpo.no_chao = b & NO_AR == 0
 	dormindo = b & DORME != 0

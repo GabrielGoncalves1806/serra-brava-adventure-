@@ -14,7 +14,7 @@ enum Estado { FORA, HOSPEDA, CHAMA, VISITA }
 
 const PORTA := 24570
 const MAX := 4               # pessoas, com quem hospeda
-const PROTOCOLO := 1         # muda quando a conversa muda, mesmo na mesma versão do jogo
+const PROTOCOLO := 2         # muda quando a conversa muda, mesmo na mesma versão do jogo
 const CANAIS := 3            # 0 = o que mudou no mundo, 1 = onde cada um está, 2 = a ilha inteira
 const NOME_ATE := 16
 const APRESENTA_MS := 5000   # na porta sem dizer quem é, vai embora
@@ -32,6 +32,7 @@ var cabem := MAX
 var ilha := IlhaNaRede.new()  # a ilha, indo e chegando
 var corpos := CorposNaRede.new()  # e quem anda nela
 var conferencia := Conferencia.new()  # os blocos dos dois lados são os mesmos?
+var pedidos := PedidosNaRede.new()  # e o que quem visita quer fazer nela
 var recado := ""             # por que a última visita acabou, pro menu dizer
 var gente := {}              # id -> {nome, numero}. 1 é quem hospeda. Só quem já entrou
 var chama_ms := 6000         # quanto se espera alguém atender
@@ -60,6 +61,8 @@ func _ready() -> void:
 	add_child(corpos)
 	conferencia.name = "Conferencia"
 	add_child(conferencia)
+	pedidos.name = "Pedidos"
+	add_child(pedidos)
 	var m := _rede()
 	m.server_relay = false  # ninguém fala por cima de quem hospeda
 	m.auth_timeout = 0.0    # quem conta o tempo na porta é isto aqui
@@ -160,6 +163,7 @@ func sair() -> void:
 	_montada = false
 	ilha.esquecer()
 	conferencia.esquecer()
+	pedidos.esquecer()
 	for id: int in corpos.amigos.keys():
 		corpos.tirar(id)
 	_acertar_pausa()

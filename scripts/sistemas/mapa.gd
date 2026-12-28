@@ -98,7 +98,7 @@ func terminar() -> void:
 	_pintar(INF)
 
 func _olhar() -> void:
-	var gente: Array[Pessoa] = Jogo.pessoas.duplicate()
+	var gente: Array[Pessoa] = Jogo.sem_amigos().duplicate()
 	if is_instance_valid(Jogo.jogador) and not gente.has(Jogo.jogador):
 		gente.append(Jogo.jogador)
 	for pessoa: Pessoa in gente:

@@ -77,7 +77,7 @@ func _physics_process(dt: float) -> void:
 		queue_free()
 		return
 	if atraso <= 0:
-		var pessoas: Array[Pessoa] = Jogo.pessoas.duplicate()
+		var pessoas: Array[Pessoa] = Jogo.sem_amigos().duplicate()
 		if is_instance_valid(Jogo.jogador) and not pessoas.has(Jogo.jogador):
 			pessoas.append(Jogo.jogador)
 		var melhor: Jogador = null

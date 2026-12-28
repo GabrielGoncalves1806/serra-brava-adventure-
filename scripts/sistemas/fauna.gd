@@ -201,7 +201,7 @@ func _pessoa_para_nascer() -> Pessoa:
 
 func _gente() -> Array[Pessoa]:
 	var validas: Array[Pessoa] = []
-	for pessoa: Pessoa in Jogo.pessoas:
+	for pessoa: Pessoa in Jogo.sem_amigos():
 		if is_instance_valid(pessoa) and not pessoa.is_queued_for_deletion() and pessoa.corpo != null:
 			validas.append(pessoa)
 	if validas.is_empty() and Jogo.mais_perto(Vector3.ZERO) != null:

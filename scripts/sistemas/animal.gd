@@ -374,7 +374,7 @@ func _cochilar(dt: float) -> bool:
 func _pode_cochilar() -> bool:
 	if atencao.fase != Atencao.Fase.CALMO or vida < vida_cheia() or ataque.ativo() or _some > 0 or _empurrao > 0 or _brabo > 0 or not corpo.no_chao:
 		return false
-	if get("voltando") == true or Jogo.pessoas.size() > 1:  # de outra pessoa não se sabe pra onde ela olha
+	if get("voltando") == true or Jogo.sem_amigos().size() > 1:  # de outra pessoa não se sabe pra onde ela olha
 		return false
 	var pessoa := Jogo.mais_perto(corpo.position)
 	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null

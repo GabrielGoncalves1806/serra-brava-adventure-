@@ -201,7 +201,7 @@ func _plano(quem: Node3D, de: Vector3) -> Vector3:
 
 func _gente() -> Array[Pessoa]:
 	var todos: Array[Pessoa] = []
-	for pessoa: Pessoa in Jogo.pessoas + [Jogo.jogador]:
+	for pessoa: Pessoa in Jogo.sem_amigos() + [Jogo.jogador]:
 		if is_instance_valid(pessoa) and not pessoa.is_queued_for_deletion() and pessoa.corpo != null and not todos.has(pessoa):
 			todos.append(pessoa)
 	return todos

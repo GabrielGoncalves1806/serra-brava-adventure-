@@ -85,7 +85,7 @@ func _physics_process(dt: float) -> void:
 	olhar()
 
 func _gente() -> Array:
-	return Jogo.pessoas.filter(func(p: Pessoa) -> bool: return is_instance_valid(p) and p.corpo != null)
+	return Jogo.sem_amigos().filter(func(p: Pessoa) -> bool: return is_instance_valid(p) and p.corpo != null)
 
 func olhar() -> void:
 	var onde := {}   # sala -> quem está nela
