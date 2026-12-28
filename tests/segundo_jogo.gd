@@ -684,6 +684,48 @@ func _usar_a_cama(celula: String) -> void:
 	await ate(func() -> bool: return Junto.pedidos.respondido == Junto.pedidos.ultimo)
 	await get_tree().create_timer(0.3).timeout
 
+# Fabrica com o que ganhou, veste, abre uma mesa, mente um pouco e segue uma missão só dela.
+func visita_e_aprende() -> void:
+	var avisos := []
+	var acabaram := []
+	Eventos.aviso.connect(func(texto: String) -> void: avisos.append(texto))
+	Eventos.objetivo_concluido.connect(func(id: String) -> void: acabaram.append(id))
+	var p := await _montar()
+	if p == null:
+		return
+	var j := Jogo.jogador
+	j.set_physics_process(false)
+	viu["dica_dele"] = Jogo.progressao.feito("dica:jornada")
+	viu["seguia"] = Jogo.progressao.seguindo()
+	await ate(func() -> bool: return Jogo.receitas.has("machado1") and Jogo.receitas.has("picareta1") and Jogo.inventario.contar(&"carvao_pedra") > 0)
+	for qual: String in ["machado1", "picareta1"]:
+		j.interacao.fabricar(Dados.receitas().filter(func(r: Dictionary) -> bool: return r["id"] == qual)[0])
+	await _assentar()
+	await ate(func() -> bool: return acabaram.has("ferramentas"))
+	Eventos.estacao_aberta.emit(&"mason")
+	Jogo.pausar(false)
+	for mentira: String in ["matou:ogro", "vestiu:coisa_que_nao_existe", "dica:arco"]:
+		Junto.jornada._fiz.rpc_id(1, mentira)
+	Jogo.progressao.marcar("dica:arco")
+	var outra := Dados.objetivos().filter(func(n: Dictionary) -> bool: return n["ramo"] != Caminhos.TRONCO and Caminhos.estado(n, Jogo.concluidos) == Caminhos.Estado.ABERTO)
+	Jogo.progressao.seguir(outra[0]["id"] if not outra.is_empty() else "")
+	viu["segue"] = Jogo.progressao.seguindo()
+	await get_tree().create_timer(MochilasNaRede.CONTA_MS / 1000.0 + 0.5).timeout  # é de tanto em tanto que ela conta
+	_pronto()
+	await ate(func() -> bool: return Jogo.inventario.contar(&"assada") > 0)
+	await get_tree().create_timer(0.5).timeout
+	viu["acabaram"] = acabaram
+	viu["avisos"] = avisos
+	viu["jornada"] = _a_jornada()
+	p.free()
+
+# A da ilha, sem a ordem em que cada coisa foi anotada.
+static func _a_jornada() -> Dictionary:
+	var d: Dictionary = JSON.parse_string(JSON.stringify(JornadaNaRede._como_esta()))
+	for nome: String in JornadaNaRede.LISTAS:
+		d[nome].sort()
+	return d
+
 # O que está fincado na ilha, sem a ordem nem a hora em que cada coisa foi anotada.
 static func _como_esta() -> Dictionary:
 	var o: Dictionary = Jogo.objetos.salvar()

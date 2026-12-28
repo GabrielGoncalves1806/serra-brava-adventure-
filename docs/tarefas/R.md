@@ -364,16 +364,24 @@ Fazer: a noite passa quando todos deitam; o escuro e o clarear aparecem nos dois
 - Quem parou de responder não segura a noite. Quem cai deitado volta em pé, do lado da cama.
 - O clima não precisa de nada: neve, névoa e luz saem do lugar e da hora, que já são os mesmos.
 
-## R16b Jornada, receitas e avisos
-Pode mexer: `scripts/sistemas/progressao.gd`, `scripts/itens/descobertas.gd`, `scripts/sistemas/pegadas.gd`, `scripts/mundo/cogumelo_gigante.gd`, `scripts/mundo/ponte_de_corda.gd`, `scripts/nucleo/visitantes.gd`, as telas da Jornada, e o que a foto escolhida pedir
-Fazer: a conta é uma, em quem hospeda; o que cada um segue na tela é de cada um. Ver, pisar e vestir contam de qualquer pessoa.
-- A conta é uma só, em quem hospeda: a missão que um cumpre vale pros dois, e a receita que um aprende o outro também aprende (D315).
-- **O prêmio se resgata** (D317, D318; vale também pra quem joga sozinho). Cumprida a missão, ele espera na ficha dela, na Jornada, com um botão; não vai mais sozinho pra mochila.
+## R16b Jornada e receitas
+Teste: `tests/test_jornada_na_rede.gd`
+Pode mexer: `scripts/sistemas/progressao.gd`, `scripts/itens/descobertas.gd`, `scripts/sistemas/pegadas.gd`, `scripts/sistemas/estrutura.gd`, `docs/CONTRATOS.md`, e em `scripts/nucleo/`: `jornada_na_rede`, `visitantes`, `visita`, `mochilas_na_rede`, `ilha_na_rede`, `principal`, `Jogo`, `Junto`
+Fazer: a conta é uma, em quem hospeda: a missão que um cumpre vale pros dois, e a receita que um aprende o outro também aprende (D315). O que cada um segue na tela é de cada um. Ver, pisar e vestir contam de qualquer pessoa.
+- O que quem visita vê, pisa, veste, come e atravessa só o aparelho dele sabe: ele conta, e quem hospeda só aceita o que está nessa lista e alguma missão pede. O resto quem hospeda vê acontecer.
+- O que está na mochila dele ensina receita, menos o que veio emprestado: ninguém achou nem fez.
+- A missão que ele segue e as dicas que já leu ficam guardadas com as coisas dele.
+- O que conta só de quem joga aqui (barco, portal, bumerangue, pesca, vaga-lume, escudo) passa a contar de qualquer um na tarefa de cada um.
+
+## R16d O prêmio se resgata
+Teste: `tests/test_premio.gd`
+Pode mexer: `scripts/sistemas/progressao.gd`, `scripts/nucleo/pedidos.gd`, `scripts/nucleo/traducao.gd`, `scripts/nucleo/visitantes.gd`, `scripts/nucleo/jornada_na_rede.gd`, `scripts/jogador/interacao.gd`, as telas da Jornada, `scripts/ui/mochila.gd`, `scripts/ui/painel_objetivo.gd`, `docs/CONTRATOS.md`
+Fazer: (D317, D318; vale também pra quem joga sozinho) cumprida a missão, o prêmio espera na Jornada; não vai mais sozinho pra mochila.
 - É por pessoa: cada um que estava na ilha na hora resgata o seu, inteiro. Quem hospeda guarda o que cada um tem a resgatar, o do visitante em `Visitantes`. Resgatar é um pedido que viaja, e duas vezes não dá dois.
 - Não coube na mochila: segue esperando, e diz por quê. A sobra que caía no pé (`Progressao._premiar`) acaba.
 - Partida antiga: missão já cumprida já deu o prêmio, e não dá de novo. Prova com as duas ilhas do dono.
 - Prêmio esperando se vê: aviso na hora e sinal na aba, no dedo, no mouse e no controle.
-- A tela vai a ele em foto, com duas versões, antes do código: fazer no fim da entrega 2, e perguntar pela caixa.
+- A tela é a que ele escolher na foto: `M42/concept_premio`.
 
 ## R16c Mapa e marcadores
 Pode mexer: `scripts/sistemas/mapa.gd`, `scripts/ui/desenho_mapa.gd`, `scripts/sistemas/fachos.gd`
