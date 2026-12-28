@@ -251,7 +251,8 @@ Pode mexer: `scripts/nucleo/conferencia.gd`, `scripts/nucleo/Junto.gd`, `docs/CO
 Fazer: com a ilha de pé, quem chega manda a soma de cada pedaço de 16 x 16, aos poucos; quem hospeda devolve inteiro o que não bate, e só os blocos que diferem são trocados. Ilha que se levanta depois também entra. Só blocos: os objetos saíram iguais.
 
 ## R10d O que hospedar custa
-Pode mexer: `scripts/mundo/perto_primeiro.gd`, `scripts/mundo/visao_mundo.gd`, `scripts/mundo/relva.gd`, `scripts/mundo/grutas.gd`, `scripts/sistemas/masmorras.gd`
+Teste: `tests/test_desenha_so_aqui.gd`
+Pode mexer: `scripts/mundo/perto_primeiro.gd`, `scripts/mundo/visao_mundo.gd`, `scripts/mundo/relva.gd`, `scripts/mundo/grutas.gd`, `scripts/mundo/objetos.gd`, `scripts/sistemas/masmorras.gd`, `docs/CONTRATOS.md`
 Fazer: medir no Mac, na Leve: sozinho, hospedando com o amigo perto, e com ele longe. Desenhar só em volta de quem joga nesta máquina; o que o mundo precisa pra decidir continua em volta de todos.
 Pronto quando: sozinho dá o mesmo de hoje, e o custo do amigo longe está escrito aqui, em ms por quadro.
 
@@ -383,6 +384,7 @@ Fazer: o estado inteiro a cada mudança. A grade desce com quem está dentro; qu
 - Quem sorteia e guarda é quem hospeda, no save dele: quem caiu da conexão, ou saiu, acha o seu quando voltar.
 - O que sai vai direto pra mochila de quem abriu, e não pro chão, como hoje: no chão o outro veria e pegaria. O que não couber espera no baú.
 - O troféu também é um por pessoa.
+- Decidir antes: o raro que cai na revanche e os baús de sala (perguntas 7 e 8).
 - Sozinho não muda: o sorteio de quem hospeda é o mesmo de hoje, e a partida sem visitante grava igual.
 Prova: dois vencem, os dois abrem, e cada um só vê o seu; um cai antes de abrir, a ilha fecha e abre de novo, e o dele está lá; abrir duas vezes não dá dois.
 
@@ -396,7 +398,7 @@ Pode mexer: o arquivo do chefe e os dele (carrinho; teia, ovos e cuspe; colunas,
 Fazer: `golpe_atual`, fúria, `Ritmo` e o que é só de cada um. O `Ritmo` sorteia só em quem hospeda.
 **A vida cresce com a quantidade de jogadores (D304).** Vale pros três e pro ogro, o Slime-rei e o cavaleiro. O número sai de medida, com um, dois e três robôs em cada um: a luta a dois dura mais ou menos o mesmo que sozinho, e não o dobro. Sozinho, a vida é a de hoje, sem mudar nada.
 Quem conta (D306): nas dungeons, quem está **dentro da dungeon**, e não quem está na ilha. Nos de fora (ogro, Slime-rei e cavaleiro), quem está na luta quando ela começa.
-A conta se faz quando o chefe acorda. Quem chega ou sai depois não muda a vida dele no meio da luta: senão, entrar e sair viraria um jeito de curar ou de enfraquecer o chefe.
+A conta se faz quando o chefe acorda, e não muda no meio (D309). Quem chega ou sai depois não muda a vida dele no meio da luta: senão, entrar e sair viraria um jeito de curar ou de enfraquecer o chefe.
 Prova: dois robôs vencem, e um vence depois de o outro cair.
 
 ## Entrega 6: fábrica junto
@@ -416,7 +418,7 @@ Prova: a farm de `tests/campo_da_farm.gd` cinco minutos: o que saiu é igual.
 Dois robôs meia hora misturando tudo, com quedas e congelamentos ao acaso, e a conta dos itens no fim. Quem hospeda sem jogador nenhum, pra saber o que falta. Mede no aparelho do dono, com o ok dele, hospedando e visitando.
 
 ## As perguntas do dono
-A coordenadora pergunta, uma por vez. Faltam a 1 e a 2, antes da entrega 3.
+A coordenadora pergunta, uma por vez. Faltam a 1 e a 2, antes da entrega 3, e a 7 e a 8, antes da entrega 5.
 
 1. **Missão.** "Quando o teu amigo cumpre uma missão na tua ilha, ela conta pros dois?" Sugestão: conta pros dois. O que um aprende a fabricar, o outro também aprende. Antes da entrega 3.
 2. **Prêmio.** "A missão que dá prêmio: o prêmio inteiro vai pra cada um que está na ilha, ou é um só pra dividir?" Sugestão: inteiro pra cada um. Antes da entrega 3.
@@ -424,6 +426,8 @@ A coordenadora pergunta, uma por vez. Faltam a 1 e a 2, antes da entrega 3.
 4. **Mochila.** Respondida em 28/12: as coisas do amigo ficam na ilha de quem hospeda (D308). O personagem é de cada ilha, e nada passa de uma pra outra: ninguém fica forte num mundo só seu pra depois amassar o outro. Ver R17.
 5. **Tesouro.** Respondida em 28/12: o baú do chefe é um pra cada, com a sorte de cada um (D307). Ver R22a.
 6. **Porta.** Respondida em 28/12: quem está na mesma Wi-Fi, com a mesma versão, entra direto (D299).
+7. **Raro da revanche.** "Quando vocês vencem o chefe de novo e ele solta aquele item raro, é um só no chão, ou cada um tem a sua chance de ganhar o seu?" Sugestão: cada um a sua, igual ao baú do chefe. Antes da entrega 5.
+8. **Baús de sala.** "Os outros baús da dungeon, sem ser o do chefe: um só, e quem abrir primeiro pega, ou um pra cada?" Sugestão: um só, como todo baú do jogo; o do chefe é que é o prêmio. Antes da entrega 5.
 
 ## Jeito pvp de bases, a conversar
 Uso que o dono quer (28/12/2026): cada um com a sua base num canto da ilha, farmando chefe sozinho ou fazendo acordo pra ir junto. **Não é tarefa ainda**: está aqui pra nenhuma decisão das entregas fechar essa porta sem querer.
