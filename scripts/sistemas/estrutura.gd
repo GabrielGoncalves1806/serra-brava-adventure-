@@ -1,7 +1,7 @@
 extends ObjetoMundo
 class_name Estrutura
 # O que o jogador constrói. Algumas são estação de fabricar.
-# base = células que ocupa; fio = onde o fio prende, a partir da posição; fonte = dá energia; usa = precisa dela;
+# base = células que ocupa; fio = onde o fio prende, a partir da posição; fonte = quanta força dá; usa = quanta gasta (0 = só precisa estar ligada);
 # peca = o que guarda dentro, na Fabrica; corre = leva item em cima, e passa energia por contato; mastro = o conector só aparece quando tem fio; sem_fio = o que dizer a quem tenta prender um
 
 const ESTRUTURAS := {
@@ -11,34 +11,34 @@ const ESTRUTURAS := {
 	"fornalha": {"nome": "fornalha", "vida": 6, "altura": 2, "ferramenta": "axe", "solta": {"fornalha": 1},
 		"caixa": Vector3(1, 1.4, 1), "peca": "maquina", "sem_fio": "Fornalha a lenha não usa fio. Com um kit elétrico ela passa a usar"},
 	"fornalha_eletrica": {"nome": "fornalha elétrica", "vida": 6, "altura": 2, "ferramenta": "axe", "solta": {"fornalha_eletrica": 1},
-		"caixa": Vector3(1, 1.4, 1), "fio": Vector3(-0.42, 2.03, -0.42), "mastro": true, "usa": true, "peca": "maquina"},
+		"caixa": Vector3(1, 1.4, 1), "fio": Vector3(-0.42, 2.03, -0.42), "mastro": true, "usa": 2, "peca": "maquina"},
 	"oficina": {"nome": "oficina", "vida": 6, "altura": 2, "ferramenta": "axe", "solta": {"oficina": 1},
 		"caixa": Vector3(1, .9, 1), "estacao": "workshop", "alcance": 5.0},
 	"mesa_pedreiro": {"nome": "mesa de pedreiro", "vida": 6, "altura": 1, "ferramenta": "axe", "solta": {"mesa_pedreiro": 1},
 		"caixa": Vector3(1, 1.05, .8), "estacao": "mason", "alcance": 6.0},
 	"roda_agua": {"nome": "roda d’água", "vida": 10, "base": Vector3i(3, 3, 1), "ferramenta": "axe", "solta": {"roda_agua": 1},
-		"caixa": Vector3(2.7, 2.7, .9), "na_agua": true, "fio": Vector3(0, 1.92, 0.65), "fonte": true},
+		"caixa": Vector3(2.7, 2.7, .9), "na_agua": true, "fio": Vector3(0, 1.92, 0.65), "fonte": 6},
 	"gerador": {"nome": "gerador", "vida": 10, "base": Vector3i(2, 2, 2), "ferramenta": "axe", "solta": {"gerador": 1},
-		"caixa": Vector3(1.9, 1.5, 1.3), "fio": Vector3(-0.37, 1.61, 0), "fonte": true, "peca": "maquina"},
+		"caixa": Vector3(1.9, 1.5, 1.3), "fio": Vector3(-0.37, 1.61, 0), "fonte": 4, "peca": "maquina"},
 	"poste": {"nome": "poste", "vida": 6, "altura": 3, "ferramenta": "axe", "solta": {"poste": 1},
 		"caixa": Vector3(.5, 3, .5), "fio": Vector3(0, 3, 0)},
 	"serraria": {"nome": "serraria", "vida": 10, "base": Vector3i(2, 2, 2), "ferramenta": "axe", "solta": {"serraria": 1},
-		"caixa": Vector3(1.9, 1.5, 1.7), "fio": Vector3(-0.78, 2.03, -0.88), "usa": true, "peca": "maquina"},
+		"caixa": Vector3(1.9, 1.5, 1.7), "fio": Vector3(-0.78, 2.03, -0.88), "usa": 3, "peca": "maquina"},
 	"bau": {"nome": "baú", "vida": 6, "altura": 1, "ferramenta": "axe", "solta": {"bau": 1},
 		"caixa": Vector3(.9, .75, .7), "peca": "bau"},
 	"cama": {"nome": "cama", "vida": 6, "base": Vector3i(1, 1, 2), "ferramenta": "axe", "solta": {"cama": 1}, "caixa": Vector3(.96, .7, 1.92)},
 	"esteira": {"nome": "esteira", "vida": 4, "ferramenta": "axe", "solta": {"esteira": 1},
-		"caixa": Vector3(.9, .4, 1), "fio": Vector3(-0.46, 2.03, -0.46), "mastro": true, "usa": true, "peca": "esteira", "corre": true},
+		"caixa": Vector3(.9, .4, 1), "fio": Vector3(-0.46, 2.03, -0.46), "mastro": true, "usa": 0, "peca": "esteira", "corre": true},
 	"filtro": {"nome": "filtro", "vida": 5, "ferramenta": "axe", "solta": {"filtro": 1},
-		"caixa": Vector3(1, 1.5, 1), "fio": Vector3(-0.46, 2.03, -0.46), "mastro": true, "usa": true, "peca": "filtro", "corre": true},
+		"caixa": Vector3(1, 1.5, 1), "fio": Vector3(-0.46, 2.03, -0.46), "mastro": true, "usa": 1, "peca": "filtro", "corre": true},
 	"funil": {"nome": "funil", "vida": 6, "altura": 1, "ferramenta": "axe", "solta": {"funil": 1},
 		"caixa": Vector3(.8, .95, 1), "peca": "funil", "sem_fio": "O funil não usa energia: ele puxa no fôlego"},
 	"bomba": {"nome": "bomba", "vida": 6, "altura": 1, "ferramenta": "axe", "solta": {"bomba": 1},
-		"caixa": Vector3(.9, 1.15, .9), "na_beira": true, "fio": Vector3(0, 1.38, 0), "usa": true},
+		"caixa": Vector3(.9, 1.15, .9), "na_beira": true, "fio": Vector3(0, 1.38, 0), "usa": 1},
 	"quebrador": {"nome": "quebrador", "vida": 8, "altura": 1, "ferramenta": "axe", "solta": {"quebrador": 1},
-		"caixa": Vector3(.95, 1.1, 1), "fio": Vector3(-0.42, 2.03, -0.42), "mastro": true, "usa": true, "peca": "quebrador"},
+		"caixa": Vector3(.95, 1.1, 1), "fio": Vector3(-0.42, 2.03, -0.42), "mastro": true, "usa": 1, "peca": "quebrador"},
 	"colocador": {"nome": "colocador", "vida": 8, "altura": 2, "ferramenta": "axe", "solta": {"colocador": 1},
-		"caixa": Vector3(.95, 1.9, 1), "fio": Vector3(-0.42, 2.03, -0.42), "mastro": true, "usa": true, "peca": "colocador"},
+		"caixa": Vector3(.95, 1.9, 1), "fio": Vector3(-0.42, 2.03, -0.42), "mastro": true, "usa": 1, "peca": "colocador"},
 	"calha": {"nome": "calha", "vida": 3, "ferramenta": "axe", "solta": {"calha": 1}, "caixa": Vector3(1, .32, 1)},
 	"tocha": {"nome": "tocha", "vida": 1, "ferramenta": "axe", "solta": {"tocha": 1}, "caixa": Vector3(.35, .75, .35), "parede": true},
 	"lampiao": {"nome": "lampião", "vida": 1, "ferramenta": "axe", "solta": {"lampiao": 1}, "caixa": Vector3(.4, .6, .4), "parede": true},
@@ -84,6 +84,7 @@ const ESTRUTURAS := {
 const LUZ_FORA := 0.25  # m: da chama da tocha presa até onde a luz nasce, pra longe da parede
 
 var giro := 0  # quartos de volta
+var desligada := false  # a chave dela, no quadro de força
 var fogo: Fogo
 var _malha := MeshInstance3D.new()
 const KIT := &"kit_eletrico"
@@ -100,6 +101,13 @@ var _estagio := 0  # 1 = broto, 2 = meio, 3 = pronta
 
 func dados() -> Dictionary:
 	return ESTRUTURAS[tipo]
+
+# Quanta força ela dá e quanta usa, ligada.
+func forca() -> int:
+	return dados().get("fonte", 0)
+
+func gasto() -> int:
+	return 0 if desligada else dados().get("usa", 0)
 
 # Como o modelo fica dentro da célula. dir 4 a 7 = preso na parede daquele lado, inclinado pra fora.
 static func pose(id: StringName, dir: int) -> Transform3D:

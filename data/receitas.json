@@ -899,7 +899,7 @@
     },
     "estacao": "workshop",
     "exige": null,
-    "desc": "Queima madeira ou carvão e dá energia em qualquer lugar, longe do rio"
+    "desc": "Dá energia em qualquer lugar, longe do rio. Uma madeira dura um dia inteiro, e o carvão, bem mais"
   },
   {
     "id": "mesa_pedreiro",

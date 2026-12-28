@@ -1,0 +1,30 @@
+extends Label
+class_name LinhaDaRede
+# Mirando em poste, fonte ou máquina: o que a rede dela gera e usa, sem abrir nada.
+
+var _jogador: Jogador
+
+func _init(dono: Jogador) -> void:
+	_jogador = dono
+	visible = false
+	add_to_group("so_jogando")
+	var fundo := Estilo.caixa(Color("#2a1c12d0"), Color.TRANSPARENT, 0, 8)
+	fundo.set_content_margin_all(4)
+	fundo.content_margin_left = 12
+	fundo.content_margin_right = 12
+	add_theme_stylebox_override("normal", fundo)
+	add_theme_font_size_override("font_size", 20 if Toque.usando else 16)
+	Estilo.contorno(self)
+
+# "" = não é de rede nenhuma, ou é só uma esteira.
+static func de(e: Estrutura) -> String:
+	if e == null or Jogo.fabrica == null or not (e.dados().has("fio") or e.dados().has("fonte")) or e.dados().get("usa") == 0:
+		return ""
+	var r := Jogo.fabrica.energia.rede(e)
+	return r.texto() if r != null else ""
+
+func _process(_dt: float) -> void:
+	var texto := de(_jogador.alvo.get("objeto") as Estrutura) if not Jogo.pausado else ""
+	visible = texto != ""
+	if texto != "" and texto != text:
+		text = texto

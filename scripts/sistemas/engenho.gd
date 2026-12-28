@@ -83,7 +83,7 @@ func _process(dt: float) -> void:
 		_po.emitting = trabalha
 	if _fumaca != null:
 		_fumaca.soltar_fumaca(trabalha)
-	_embalo = move_toward(_embalo, 1.0 if trabalha else 0.0, dt * 0.8)
+	_embalo = move_toward(_embalo, maxf(0.25, Jogo.fabrica.quanto(_dona)) if trabalha else 0.0, dt * 0.8)
 	if _som != null:  # pega embalo e perde junto com o que gira
 		_som.stream_paused = _embalo <= 0
 		_som.pitch_scale = SOM[_dona.tipo][3] * lerpf(0.55, 1.0, _embalo)

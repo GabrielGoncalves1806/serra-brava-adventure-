@@ -87,7 +87,7 @@ func apanhar_do_chao() -> void:
 	for d in Jogo.drops.lista():
 		var c := Vector3i(d.position.floor())
 		var e: Variant = _pecas.get(c)
-		if e is Esteira and e.item == &"" and _fabrica.energia.energizado(_construcao.em(c)):
+		if e is Esteira and e.item == &"" and _fabrica.quanto(_construcao.em(c)) > 0.0:
 			e.inserir(d.id, 1)
 			d.n -= 1
 			if d.n <= 0:

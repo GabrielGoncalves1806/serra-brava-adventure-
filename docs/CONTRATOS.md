@@ -1036,8 +1036,11 @@ Com a tela de uma máquina aberta o mundo para, mas a `TelaMaquina` continua cha
     func ligar(a: Estrutura, b: Estrutura) -> void
     func soltar(a: Estrutura, b: Estrutura) -> bool         # tinha fio?
     func recalcular(todas: Array, fontes: Array) -> void    # só quando algo entra, sai, liga ou muda de estado
-    func energizado(e: Estrutura) -> bool
+    func energizado(e: Estrutura) -> bool                   # a rede dela gera alguma coisa
+    func rede(e: Estrutura) -> Rede                         # null = não está ligada em nada
     func molhado(e: Estrutura) -> bool
+`Rede` (`sistemas/rede.gd`): `gera`, `usa` (inteiros), `dentro` (quem está nela) e `passo()`, de 0 a 1. Faltou força, tudo na rede anda mais devagar, na proporção, e nada desliga. A conta é pelo que está ligado, trabalhando ou não. Quem dá tem `fonte` em `ESTRUTURAS` (roda 6, gerador 4), quem gasta tem `usa` (serraria 3, fornalha elétrica 2, o resto 1; esteira 0 = só precisa de energia): quem pergunta usa `e.forca()` e `e.gasto()`. `tests/test_forca.gd` segura.
+`Fabrica.quanto(e)` diz a que passo ela anda (0 = parada), e `Fabrica.desligar(e, sim)` é a chave: `e.desligada` para e sai da conta, mas o fio passa por ela; vai no save. `LinhaDaRede.de(e)` é a linha de quem mira.
 Fonte → fio → máquina. Sem "raio mágico". Tem ponta de fio quem tem `fio` (Vector3, a partir da posição) em `ESTRUTURAS`. Esteira passa energia por contato. Quem não pode ter fio e merece explicação leva `sem_fio` (o recado).
 
 ## Maquina (`sistemas/maquina.gd`, RefCounted), Bau (`sistemas/bau.gd`) e Esteira (`sistemas/esteira.gd`)
@@ -1046,7 +1049,7 @@ Os três têm: `aceita(id) -> bool`, `inserir(id, n) -> int` (a sobra), `tirar(i
     Fornalhas (`Maquina.FORNALHAS`): `fornalha` queima, `fornalha_eletrica` pede fio e funde na metade do tempo (`fundir_segundos`). Três lugares, &"entra", &"fogo" e &"sai":
              func lugar(onde) -> Dictionary; `aceita`, `inserir` e `tirar` levam `onde` no fim. Sem ele, como a esteira faz, o que queima vai pro fogo e o resto pra entrada.
              static func queima(id) -> float   # `queima` em data/itens.json, em madeiras: madeira 1, carvao 4, carvao_pedra 6
-             LENHA_S = 8 (uma madeira na fornalha), QUEIMA_S = 20 (no gerador); resta e cheio (segundos de fogo), feito() (0..1), fazendo() -> StringName
+             LENHA_S = 8 (uma madeira na fornalha), QUEIMA_S = 240, um dia (no gerador); resta e cheio (segundos de fogo), feito() (0..1), fazendo() -> StringName
              O fogo só gasta enquanto funde. Na elétrica, madeira que chega vira carvão, e carvão que chega pela esteira passa direto pro `sai`.
     Esteira: var item: StringName, var andou: float (0..1), var dir: Vector3i. Um item por segmento.
 ## Braco (`sistemas/braco.gd`, RefCounted), Quebrador, Colocador, Funil e Filtro (`sistemas/`); `tests/test_quebrador.gd`, `test_colocador.gd`, `test_funil_e_filtro.gd` e `test_farm_sozinha.gd` seguram

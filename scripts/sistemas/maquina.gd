@@ -4,7 +4,7 @@ class_name Maquina
 
 const CABE := 30         # de cada ingrediente
 const CABE_PRONTO := 40  # somando tudo que já saiu
-const QUEIMA_S := 20.0   # quanto dura uma madeira no gerador
+const QUEIMA_S := 240.0  # quanto dura uma madeira no gerador: um dia
 const LENHA_S := 8.0     # e na fornalha
 const FORNALHAS := ["fornalha", "fornalha_eletrica"]
 const PINGO := 0.0001    # erro de soma, pra uma madeira dar exatamente a conta dela

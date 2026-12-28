@@ -86,6 +86,7 @@ func montar(dono: Jogador) -> void:
 	_por(_mira, Control.PRESET_CENTER, 0)
 	_por(_vida, Control.PRESET_CENTER, 34)
 	_por(acao, Control.PRESET_CENTER, 70)
+	_por(LinhaDaRede.new(dono), Control.PRESET_CENTER, 104)
 	_por(mensagem, Control.PRESET_CENTER_BOTTOM, -72 - lado)
 	_por(_na_mao, Control.PRESET_CENTER_BOTTOM, -42 - lado)
 	_por(moldura, Control.PRESET_CENTER_BOTTOM, -16)

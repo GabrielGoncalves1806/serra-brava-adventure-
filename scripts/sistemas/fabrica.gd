@@ -43,39 +43,54 @@ func passo(dt: float) -> void:
 	if _refazer:
 		_refazer = false
 		energia.recalcular(_construcao.todas(), _construcao.todas().filter(func(e: Estrutura) -> bool:
-			return e.dados().has("fonte") and _construcao.molhada(e) and (peca(e) == null or peca(e).trabalhando)))  # gerador só aceso
+			return e.forca() > 0 and not e.desligada and _construcao.molhada(e) and (peca(e) == null or peca(e).trabalhando)))  # gerador só aceso
 		_fila = _transporte.ordenar()
 		rede_mudou.emit()
 	for c: Vector3i in _pecas:
 		if _pecas[c] is Maquina:
 			var e := _construcao.em(c)
 			var antes: bool = _pecas[c].trabalhando
-			_pecas[c].processar(dt, _pode_andar(e))
+			_processar(_pecas[c], e, dt)
 			if e.dados().has("fonte") and _pecas[c].trabalhando != antes:
 				_refazer = true
 			if _pecas[c].terminou:
 				_contar(_pecas[c])
 		elif _pecas[c] is Braco:
-			_pecas[c].processar(dt, _pode_andar(_construcao.em(c)))
+			_processar(_pecas[c], _construcao.em(c), dt)
 		elif _pecas[c] is Funil and _pecas[c].juntar(dt):
 			_transporte.entregar(c, _pecas[c])
 	for c in _fila:
-		if energia.energizado(_construcao.em(c)):
-			_transporte.levar(c, _pecas[c], dt)
+		var q := quanto(_construcao.em(c))
+		if q > 0.0:
+			_transporte.levar(c, _pecas[c], dt * q)
 	if not _fila.is_empty():
 		_transporte.apanhar_do_chao()
 	for c: Vector3i in energia.molhadas():
 		var e := _construcao.em(c)
 		if e != null and e.cultura != "" and e.crescimento() < 1.0:
-			e.plantado_em -= (IRRIGADA - 1.0) * dt
+			e.plantado_em -= (IRRIGADA - 1.0) * dt * energia.passo_da_agua(c)
 
-# Quem dá energia não precisa receber, nem a fornalha a lenha.
-func _pode_andar(e: Estrutura) -> bool:
-	return not e.dados().has("usa") or energia.energizado(e)
+# A que passo ela anda: 0 = parada, 1 = cheia. Quem dá energia não precisa receber, nem a fornalha a lenha.
+func quanto(e: Estrutura) -> float:
+	if e.desligada:
+		return 0.0
+	if not e.dados().has("usa"):
+		return 1.0
+	var r := energia.rede(e)
+	return r.passo() if r != null else 0.0
+
+func _processar(p: RefCounted, e: Estrutura, dt: float) -> void:
+	var q := quanto(e)
+	p.processar(dt * q, q > 0.0)
+
+# A chave dela, no quadro de força. Desligada, para e sai da conta, mas o fio continua passando por ela.
+func desligar(e: Estrutura, sim: bool) -> void:
+	e.desligada = sim
+	_refazer = true
 
 # Por que a máquina está parada; "" = trabalhando.
 func motivo(e: Estrutura) -> String:
-	return peca(e).motivo(_pode_andar(e))
+	return "A chave está desligada no quadro de força" if e.desligada else peca(e).motivo(quanto(e) > 0.0)
 
 # Pra jornada.
 func _contar(m: Maquina) -> void:
@@ -109,7 +124,7 @@ func eletrificar(e: Estrutura) -> Dictionary:
 
 func trabalhando(e: Estrutura) -> bool:
 	var p := peca(e)
-	return p.trabalhando if p is Maquina or p is Braco or p is Funil else energia.energizado(e) and _construcao.molhada(e)
+	return p.trabalhando if p is Maquina or p is Braco or p is Funil else quanto(e) > 0.0 and energia.energizado(e) and _construcao.molhada(e)
 
 func _ao_entrar(e: Estrutura) -> void:
 	_refazer = true
@@ -149,7 +164,8 @@ func salvar() -> Dictionary:
 	var pecas: Array = []
 	for c: Vector3i in _pecas:
 		pecas.append([c.x, c.y, c.z, _pecas[c].salvar()])
-	return {"fios": energia.fios().map(func(f: Array) -> Array: return [f[0].x, f[0].y, f[0].z, f[1].x, f[1].y, f[1].z]), "pecas": pecas}
+	return {"fios": energia.fios().map(func(f: Array) -> Array: return [f[0].x, f[0].y, f[0].z, f[1].x, f[1].y, f[1].z]), "pecas": pecas,
+		"desligadas": _construcao.todas().filter(func(e: Estrutura) -> bool: return e.desligada).map(func(e: Estrutura) -> Array: return [e.celula.x, e.celula.y, e.celula.z])}
 
 func carregar(d: Dictionary) -> void:
 	energia.limpar()
@@ -158,6 +174,10 @@ func carregar(d: Dictionary) -> void:
 		var b := _construcao.em(Vector3i(int(f[3]), int(f[4]), int(f[5])))
 		if a != null and b != null:
 			energia.ligar(a, b)
+	for p: Array in d.get("desligadas", []):
+		var e := _construcao.em(Vector3i(int(p[0]), int(p[1]), int(p[2])))
+		if e != null:
+			e.desligada = true
 	var antigas: Array[Estrutura] = []
 	for p: Array in d.get("pecas", []):
 		var c := Vector3i(int(p[0]), int(p[1]), int(p[2]))

@@ -297,7 +297,15 @@ func _mostrar_tira() -> void:
 	numeros.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_tira.add_child(numeros)
 
+# O estado dela e, em quem é de rede, quanto usa ou dá e a conta de todos.
 func _recado() -> String:
+	var rede := Jogo.fabrica.energia.rede(_estrutura)
+	if rede == null or rede.gera == 0:
+		return _estado_dela()
+	var dela := "dá %d" % _estrutura.forca() if _estrutura.dados().has("fonte") else "usa %d" % _estrutura.gasto()
+	return "%s · %s · %s" % [_estado_dela(), dela, rede.texto()]
+
+func _estado_dela() -> String:
 	var parada := Jogo.fabrica.motivo(_estrutura)
 	if parada != "":
 		return parada
