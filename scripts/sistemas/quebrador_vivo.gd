@@ -1,4 +1,4 @@
-extends Node3D
+extends MaquinaViva
 class_name QuebradorVivo
 # O que se mexe no quebrador: o braço com a ferramenta, as engrenagens, a lâmpada e o motor. Só lê a conta.
 
@@ -12,7 +12,6 @@ const RODAS := [["roda1_", Vector3(0.437, 0.8, 0), 0.25], ["roda2_", Vector3(0.4
 const SOM := ["motor", -17.0, 14.0, 1.25]
 
 var ferramenta := MeshInstance3D.new()
-var _dona: Estrutura
 var _braco := MeshInstance3D.new()
 var _rodas: Array[MeshInstance3D] = []
 var _luz := MeshInstance3D.new()
@@ -49,9 +48,16 @@ static func angulo(parte: float, bate: float) -> float:
 		return ARMADO
 	return lerpf(ARMADO, bate, pow(minf(1.0, (parte - 0.84) / 0.16), 2.0)) if parte < 1.0 else bate
 
+# O braço agora, em graus.
+func grau() -> float:
+	return _em
+
 func _process(dt: float) -> void:
 	var q := Jogo.fabrica.peca(_dona) as Quebrador if Jogo.fabrica != null else null
 	if q == null:
+		return
+	if not a_vista():
+		_som.stream_paused = true
 		return
 	ferramenta.visible = q.ferramenta != &""
 	if ferramenta.visible:

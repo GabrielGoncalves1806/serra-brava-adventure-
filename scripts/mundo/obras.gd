@@ -51,9 +51,9 @@ static func _partes_da_obra(id: StringName) -> Array:
 # A obra sem a peça que gira, e só ela: {malha, pivo, eixo, voltas}.
 static func fixa(id: StringName) -> ArrayMesh:
 	if VIVAS.has(String(id)):
-		var parada := "parada " + id
+		var parada := "parada " + _modelo(id)
 		if not _prontas.has(parada):
-			_prontas[parada] = Modelos._juntar([[String(id), Transform3D(), {}, func(peca: String) -> bool:
+			_prontas[parada] = Modelos._juntar([[_modelo(id), Transform3D(), {}, func(peca: String) -> bool:
 				return not VIVAS[String(id)].any(func(comeco: String) -> bool: return peca.begins_with(comeco))]])
 		return _prontas[parada]
 	if not GIRAM.has(String(id)) and not ACENDEM.has(String(id)):
@@ -69,11 +69,15 @@ static func fixa(id: StringName) -> ArrayMesh:
 		_prontas[chave] = Modelos._juntar(pecas)
 	return _prontas[chave]
 
+# Na qualidade Leve, a versão magra dela: a mesma silhueta com menos da metade dos triângulos.
+static func _modelo(id: StringName) -> String:
+	return String(id) + ("_leve" if Qualidade.nivel() == Qualidade.LEVE else "")
+
 # Uma das peças vivas, contada a partir do ponto em que ela gira.
 static func viva(id: StringName, comeco: String, pivo: Vector3) -> ArrayMesh:
-	var chave := "viva %s %s" % [id, comeco]
+	var chave := "viva %s %s %s" % [_modelo(id), comeco, pivo]
 	if not _prontas.has(chave):
-		_prontas[chave] = Modelos._juntar([[String(id), Transform3D(Basis(), -pivo), {}, func(peca: String) -> bool: return peca.begins_with(comeco)]])
+		_prontas[chave] = Modelos._juntar([[_modelo(id), Transform3D(Basis(), -pivo), {}, func(peca: String) -> bool: return peca.begins_with(comeco)]])
 	return _prontas[chave]
 
 const MIUDO_ATE := 30.0       # m

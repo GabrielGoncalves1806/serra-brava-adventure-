@@ -1,4 +1,4 @@
-extends Node3D
+extends MaquinaViva
 class_name ColocadorVivo
 # O que se mexe na gruazinha: a lança, a corda, a pinça com a coisa da vez, o guincho, a lanterna e o que se vê no caixote. Só lê a conta.
 
@@ -14,6 +14,7 @@ const DEPRESSA := 2.2   # idas por segundo, no máximo
 const ABRE := 20.0
 const TAMANHO := {"muda": 0.70, "bloco": 0.36, "semente": 0.30}
 const LUGARES: Array[Vector3] = [Vector3(-0.11, 0.33, 0.13), Vector3(0.11, 0.33, 0.29), Vector3(0.12, 0.33, 0.12), Vector3(-0.12, 0.33, 0.30), Vector3(0.0, 0.42, 0.21), Vector3(0.0, 0.33, 0.21)]
+const NA_LEVE := 3         # e quantas aparecem na qualidade Leve
 const POR_LUGAR := 4.0  # quantas cada uma que se vê vale
 const SOM := ["roda", -15.0, 12.0, 1.5]
 
@@ -22,7 +23,6 @@ static var _de_corda: StandardMaterial3D
 var coisa := MeshInstance3D.new()
 var luz := MeshInstance3D.new()
 var estoque: Array[MeshInstance3D] = []
-var _dona: Estrutura
 var _lanca := MeshInstance3D.new()
 var _pinca := Node3D.new()
 var _garras: Array[MeshInstance3D] = []
@@ -98,6 +98,10 @@ func _process(dt: float) -> void:
 	var k := Jogo.fabrica.peca(_dona) as Colocador
 	if k == null:
 		return
+	if not a_vista():
+		_postos = k.postos  # o que pôs sem ninguém ver não se repete depois
+		_som.stream_paused = true
+		return
 	luz.visible = Jogo.fabrica.energia.energizado(_dona)
 	if _postos >= 0 and k.postos != _postos:
 		_vazia = true
@@ -164,6 +168,8 @@ func _no_caixote(k: Colocador) -> void:
 		var n: int = k.tem[id] - int(coisa.visible and id == k.na_pinca())
 		for i in ceili(n / POR_LUGAR):
 			lista.append(id)
+	if Qualidade.nivel() == Qualidade.LEVE:
+		lista = lista.slice(0, NA_LEVE)
 	for i in estoque.size():
 		estoque[i].visible = i < lista.size()
 		if estoque[i].visible:

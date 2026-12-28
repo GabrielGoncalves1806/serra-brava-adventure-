@@ -1,4 +1,4 @@
-extends Node3D
+extends MaquinaViva
 class_name FiltroVivo
 # O que se mexe no filtro: a portinhola, que desce na frente do que não é pra seguir, e o item escolhido no visor. Só lê a conta.
 
@@ -10,7 +10,6 @@ const RODA := Vector3(0.21, 0.8, 0.475)
 const NO_VISOR := 0.33
 
 var visores: Array[MeshInstance3D] = []  # o da frente e o de trás
-var _dona: Estrutura
 var _porta := MeshInstance3D.new()
 var _roda := MeshInstance3D.new()
 var _alto := SOBE
@@ -37,7 +36,7 @@ func fechada() -> bool:
 
 func _process(dt: float) -> void:
 	var f := Jogo.fabrica.peca(_dona) as Filtro if Jogo.fabrica != null else null
-	if f == null:
+	if f == null or not a_vista():
 		return
 	for v in visores:
 		v.visible = f.escolhido != &""
