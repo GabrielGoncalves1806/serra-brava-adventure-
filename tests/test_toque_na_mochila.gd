@@ -351,7 +351,7 @@ func test_desmaiar_com_o_item_marcado() -> bool:
 	for onde: String in ["mochila", "baú"]:
 		for gesto: String in ["marcado", "dividido", "segurando", "arrastando"]:
 			await _abrir()
-			_poe({9: [&"pedra", 40], 10: [&"madeira", 6], 11: [&"machado1", 1]})
+			_poe({6: [&"terra", 10], 7: [&"cobre", 8], 9: [&"pedra", 40], 10: [&"madeira", 6], 11: [&"machado1", 1]})
 			var bau := _construir(&"bau")
 			var antes := _soma([bau])
 			if onde == "mochila":
@@ -372,6 +372,10 @@ func test_desmaiar_com_o_item_marcado() -> bool:
 			j.renascer()
 			await _quadros(3)
 			var na_hora := _soma([bau]) == antes and Jogo.caidos.lista.size() == 1 and inv.contar(&"pedra") == 20
+			var no_corpo := {}
+			for t: Dictionary in Jogo.caidos.lista[0].tem:
+				no_corpo[t["id"]] = t["n"]
+			na_hora = na_hora and no_corpo == {&"pedra": 20, &"madeira": 3, &"terra": 5, &"cobre": 4}  # o 7º e o 8º da barra também
 			var cabe := e.marcado == null or e.quantos < e.marcado.quanto + int(gesto == "segurando")  # não promete mais do que sobrou
 			if gesto in ["marcado", "dividido"]:
 				await _leva_pra(pra)
@@ -379,6 +383,12 @@ func test_desmaiar_com_o_item_marcado() -> bool:
 				await _dedo(_meio(s[9]) if gesto == "segurando" else _meio(pra), false)
 			await _toca(pra)
 			var depois := _soma([bau]) == antes and inv.preso == null
+			e.marcar(s[6])
+			if onde == "mochila":
+				p.mochila.fechar()
+			else:
+				p.tela_maquina.fechar()
+			depois = depois and e.marcado == null and e.quantos == 0 and _soma([bau]) == antes  # fechou: nada fica marcado
 			if not (na_hora and cabe and depois):
 				print(onde, ", ", gesto, ": ", [na_hora, cabe, depois], antes, _soma([bau]))
 			certo.append(na_hora and cabe and depois)
