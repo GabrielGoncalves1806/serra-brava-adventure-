@@ -167,3 +167,15 @@ Fazer:
 - Filtro: vale como esteira pra tudo (energia por contato, emenda, item que passa por cima). A tela tem um lugar: o item que segue em frente. Escolher não gasta o item; clicar de mão vazia limpa. O escolhido aparece no visor, dos dois lados, e a portinhola vira conforme o que passa.
 - Receitas na oficina, com engrenagem. Quests na Tecnologia: o funil, o filtro, e a farm que se sustenta.
 Não fazer: colocador, que espera o dono escolher a forma.
+
+## A19 O colocador no jogo: a gruazinha
+O dono escolheu a forma: a gruazinha (concept C).
+Ler: CONTRATOS §Construcao, §Fabrica, §Braco.
+Teste: `tests/test_colocador_no_jogo.gd`, `tests/test_paridade.gd`, `tests/test_som_de_tudo.gd`, `tests/test_icones.gd`, `tests/test_arrumacao.gd`
+Pode mexer: `scripts/sistemas/estrutura.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/colocador.gd`, `scripts/sistemas/colocador_vivo.gd`, `scripts/sistemas/emendas.gd`, `scripts/sistemas/sons.gd`, `scripts/mundo/obras.gd`, `scripts/mundo/lascas.gd`, `scripts/ui/painel_dentro.gd`, `scripts/ui/dicas.gd`, `data/itens.json`, `data/receitas.json`, `data/objetivos.json`, modelo e ícone
+Fazer:
+- Uma célula no chão, duas de altura, com frente. Pede energia, e a lanterna acende só com ela.
+- A lança desce, a corda desenrola, a pinça abre e solta, e volta vazia. Parada, a lança fica quase em pé e nada dela passa da própria célula: a árvore cresce ali na frente.
+- Na pinça vai a próxima coisa a ser posta; o caixote mostra o resto do que tem dentro, e esvazia junto.
+- A tela tem quatro lugares. Receita na oficina, com bronze, engrenagem e cipó. Quests: colocar um e ver plantar, e a floresta sem fim, que junta funil, filtro e dez replantadas sozinhas. As duas da A18 entram nela: a aba tem lugar pra 6 por 3.
+- Dica com a primeira máquina de frente na mão: pra onde ela olha, e como girar.
