@@ -20,8 +20,8 @@ func _quadros(n: int) -> void:
 
 func test_so_o_do_jogador_tem_e_o_que_se_pega_nao_cai_la() -> bool:
 	var inv := Inventario.do_jogador()
-	var certo: bool = Inventario.new().slots.size() == 24 and Bau.new().slots.slots.size() == 24 and inv.slots.size() == 31
-	certo = certo and inv.adicionar(&"tocha", 99 * 25) == 99 and _ve(inv, S, &"", 0) and not inv.cabe(&"tocha", 1)
+	var certo: bool = Inventario.new().slots.size() == 24 and Bau.new().slots.slots.size() == 24 and inv.slots.size() == 33
+	certo = certo and inv.adicionar(&"tocha", 99 * 27) == 99 and _ve(inv, S, &"", 0) and not inv.cabe(&"tocha", 1)
 	# o que está no corpo não é material: não conta, não some numa receita
 	inv = Inventario.do_jogador()
 	inv.slots[S] = {"id": &"tocha", "n": 5}
@@ -105,8 +105,8 @@ func test_save_antigo_abre_vestido_e_inteiro() -> bool:
 	d["inventario"] = lista + [["pedra", 9]]
 	j.carregar(d)
 	var inv := j.inventario
-	var certo := _ve(inv, C, &"casaco", 1) and _ve(inv, 23, &"casaco", 1) and _ve(inv, S, &"", 0)
-	certo = certo and _ve(inv, 0, &"machado2", 1) and _ve(inv, 7, &"tocha", 12) and inv.contar(&"pedra") == 9 and j.boneco.agasalho.visible
+	var certo := _ve(inv, C, &"casaco", 1) and _ve(inv, 25, &"casaco", 1) and _ve(inv, S, &"", 0)
+	certo = certo and _ve(inv, 0, &"machado2", 1) and _ve(inv, 9, &"tocha", 12) and inv.contar(&"pedra") == 9 and j.boneco.agasalho.visible
 	d["inventario"][23] = null
 	j.carregar(d)
 	certo = certo and _ve(inv, C, &"", 0) and not j.boneco.agasalho.visible
@@ -213,7 +213,7 @@ func test_na_mochila_veste_a_armadura_e_diz_a_defesa() -> bool:
 		p.mochila.slots[0].clicado.emit(false, false)
 		p.mochila.slots[Inventario.ARMADURA].clicado.emit(false, false)
 		await _quadros(2)
-		certo.append(_ve(p.jogador.inventario, Inventario.ARMADURA, &"armadura_ferro", 1) and p.mochila.slots.size() == 31)
+		certo.append(_ve(p.jogador.inventario, Inventario.ARMADURA, &"armadura_ferro", 1) and p.mochila.slots.size() == 33)
 		certo.append(p.mochila._retrato._defesa.visible and p.mochila._retrato._defesa.text == "Defesa 35%")
 		for i in range(Inventario.TAMANHO, p.mochila.slots.size()):
 			certo.append(p.mochila.slots[i].is_visible_in_tree())

@@ -895,12 +895,14 @@ No dedo o item nunca sai do lugar enquanto está marcado, e `Inventario.preso` n
 Um lugar é `{"slot": i}` (mochila ou corpo), `{"bau": i}`, `{"maquina": onde}` (com `"sai": true` dali só se tira; com `"so_mostra": true`, como no filtro, só se escolhe) ou `{"chao": true}`. Tela nova que pega item: preencha `Slot.lugar` e crie a dela. Dois toques emitem o `clicado` com Shift do próprio slot; no controle, A duas vezes faz o mesmo.
 
 ## Inventario (`itens/inventario.gd`, RefCounted)
-    const TAMANHO := 24   # 0..5 são a barra rápida
+    const TAMANHO := 26   # do jogador: 0..7 (`BARRA`) são a barra rápida, 8..25 a mochila
+    const BAU := 24       # do baú, sem barra: `new()` nasce assim
+    var cabem: int        # quantos guardam coisa neste; depois deles vêm os do corpo
     const PILHA := 99     # ferramenta não empilha
-    const CASACO := 24; const SEGUNDA := 25; const CINTURA := 26; const ARMADURA := 27   # casaco; tocha, lampião ou escudo; lampião; armadura. Só em `do_jogador()`; não contam como mochila (contar, cabe, remover, adicionar)
-    const ACESSORIOS: Array[int] = [28, 29, 30]   # os três dos acessórios (`acessorio` em `data/itens.json`): qualquer um em qualquer lugar
+    const CASACO := 26; const SEGUNDA := 27; const CINTURA := 28; const ARMADURA := 29   # casaco; tocha, lampião ou escudo; lampião; armadura. Só em `do_jogador()`; não contam como mochila (contar, cabe, remover, adicionar)
+    const ACESSORIOS: Array[int] = [30, 31, 32]   # os três dos acessórios (`acessorio` em `data/itens.json`): qualquer um em qualquer lugar
     func usa(id: StringName) -> bool   # este acessório está vestido? Dois iguais valem um
-    static func do_jogador() -> Inventario    # 31 slots; baú usa `new()`, com 24
+    static func do_jogador() -> Inventario    # 33 slots; baú usa `new()`, com 24
     static func limite(i: int, id: StringName) -> int   # quantos deste item cabem no slot `i` vazio; 0 = não é dali
     static func lugar_de(id: StringName) -> int   # o lugar do corpo que é deste item (Shift + clique vai pra ele), ou -1
     func veste() -> Dictionary         # o que aparece no boneco além do casaco: {"cintura": id, "armadura": id, "acessorio1": id, ...}; é o que vai pro `Boneco.vestir`, o `Retrato` e o `Caidos.deixar`
@@ -920,6 +922,7 @@ Um lugar é `{"slot": i}` (mochila ou corpo), `{"bau": i}`, `{"maquina": onde}` 
     func trocar_de_fileira(i: int) -> void            # barra <-> mochila
     func passar(i: int, pra: Inventario) -> void      # o slot inteiro pra outro inventário
     func devolver_preso() -> Dictionary               # o que não coube, ou {}
+No save, a lista da mochila com 24 (ou 25, com o que estava na mão) é de quando a barra tinha seis: `carregar` abre os dois lugares novos vazios no fim da barra, e o resto fica na mesma ordem. Mudar `BARRA` ou `TAMANHO` de novo pede outra conversão ali.
 Lugar novo no corpo: a constante no fim, `do_jogador()`, `limite`, `lugar_de` e `VESTE` aqui; o nome em `Mochila._coluna_do_corpo` (no PC, quatro de um lado do boneco e três do outro; no celular, duas colunas de quatro, e está cheia) e o desenho apagado em `GradeItens.VAZIOS`; e o que aparece em `Boneco.vestir`. Save, desmaio, retrato e corpo caído vêm sozinhos: no save velho o lugar abre vazio.
 
 ## Craft (`itens/craft.gd`)
@@ -1176,8 +1179,10 @@ As medidas das telas de mexer com a mão. No PC devolvem o número que recebem; 
     const ALVO := 84.0   # 9 mm no aparelho do dono
     static func letra(pc: int) -> int
     static func lado(pc: int) -> int                      # ícone
-    static func slot(pc: int) -> int                      # doze deitados cabem na largura
-    static func slot_da_mochila(pc: int) -> int           # oito deitados, com o boneco no meio e as abas do lado; nunca maior que `slot`
+    static func slot(pc: int) -> int                      # catorze deitados cabem na largura: a barra e seis do baú
+    static func barra_em_linha() -> int                   # quantos da barra por linha, nas telas de mexer: 8, ou 4 em tela estreita
+    static func da_barra(tela: Vector2) -> int            # o lado de cada lugar da barra de jogar, no dedo
+    static func slot_da_mochila(pc: int) -> int           # dez deitados, com o boneco no meio e as abas do lado; nunca maior que `slot`
     static func botao(b: Button, largura := ALVO) -> Button
     static func placa(dona: Node, cheio := false) -> PanelContainer   # a placa da tela; `cheio` estica até `Toque.recuo()`
 `PainelFornalha.new(maquina)` (`ui/painel_fornalha.gd`): os lugares da fornalha dentro da `TelaMaquina`; `lugares[onde]` são os slots, um pra cada coisa diferente que houver.
@@ -1186,10 +1191,10 @@ Lista que rola: tudo que está dentro de um `ScrollContainer` e recebe toque (ca
 
 ## Teclas (`nucleo/teclas.gd`; `tests/test_teclas.gd` segura)
 O padrão, que a pessoa troca nas opções:
-WASD mover · Espaço pular/nadar · Shift correr · C rolar · clique esq. quebrar/usar item · clique dir. colocar, ou defender com arma, ferramenta ou nada na mão e o escudo no braço · E interagir · Tab inventário · 1–6 e scroll barra · Shift+scroll zoom (3ª) · V câmera · M mapa · J jornada · Q largar item · L acende e apaga o lampião da cintura · R gira a construção · F5 salvar · F6 carregar · Esc fechar/pausar
+WASD mover · Espaço pular/nadar · Shift correr · C rolar · clique esq. quebrar/usar item · clique dir. colocar, ou defender com arma, ferramenta ou nada na mão e o escudo no braço · E interagir · Tab inventário · 1–8 e scroll barra · Shift+scroll zoom (3ª) · V câmera · M mapa · J jornada · Q largar item · L acende e apaga o lampião da cintura · R gira a construção · F5 salvar · F6 carregar · Esc fechar/pausar
 
 Controle: analógico esq. mover (apertar = correr) · analógico dir. olhar (apertar = câmera) · RT quebrar/usar · LT colocar ou defender, como o clique dir. · A interagir, ou pular se não tem com quê · B largar · X rolar, ou girar a construção se há uma na mão · Y mochila · LB/RB barra · direcional ↑↓ zoom, ← mapa, → lampião · Back jornada · Start pausar.
-Nos menus: analógico esq. move o cursor, A clica, X clica com o direito, B fecha, analógico dir. rola, e na Jornada LB/RB trocam de aba (no teclado, 1–6).
+Nos menus: analógico esq. move o cursor, A clica, X clica com o direito, B fecha, analógico dir. rola, e na Jornada LB/RB trocam de aba (no teclado, 1–8).
 `nucleo/controle.gd` traduz botão pra ação; só o que se lê a cada quadro (mover, e RT e LT quando são de bater e colocar) está no InputMap. Tem que ser o último nó da cena.
 
     Teclas.da(acao, controle := false) -> int       # o código; NENHUMA só em "defender", que então usa a de colocar

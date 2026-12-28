@@ -1,7 +1,7 @@
 extends RefCounted
 # De onde cada acessório vem, e o que apresenta os três lugares (tarefa O4).
 
-const LUGAR := 28
+const LUGAR := Inventario.ACESSORIOS[0]
 const FEITOS := ["chapeu_de_pena", "bota_de_mola", "coracao_de_pedra", "ima_de_cobre"]
 const SOLTOS := {"coelho": "pe_de_coelho", "lobo": "colar_de_presas", "goblin": "luva_de_arqueiro", "morcego": "capa_de_morcego", "sapo": "nadadeira", "aranha": "garra_de_escalada"}
 

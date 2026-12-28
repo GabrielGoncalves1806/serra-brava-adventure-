@@ -224,6 +224,7 @@ func test_o_botao_novo_nao_encosta_em_nada_nem_na_arrumacao_antiga() -> bool:
 				if rodada == 1:  # alguém já mora bem ali
 					LugaresToque.arrumar(modo, "rolar", fabrica["defender"].get_center() - fabrica["rolar"].get_center(), 1.0)
 				elif rodada > 1:
+					Toque.editando = true  # arrumando, nada se mexe sozinho
 					for nome: String in fabrica:
 						if nome == "defender":
 							continue
@@ -231,6 +232,7 @@ func test_o_botao_novo_nao_encosta_em_nada_nem_na_arrumacao_antiga() -> bool:
 						LugaresToque.arrumar(modo, nome, Vector2(sorte.randf_range(-260, 160), sorte.randf_range(-260, 160)), sorte.randf_range(0.7, 1.5))
 						if LugaresToque.bate(nome, tela, modo):  # o editor não deixaria
 							Opcoes.mudar("botoes", antes)
+				Toque.editando = false
 				var lugares := LugaresToque.todos(tela, modo)
 				var meu: Rect2 = lugares["defender"]
 				if LugaresToque.bate("defender", tela, modo) or not Rect2(Vector2.ZERO, tela).encloses(meu):

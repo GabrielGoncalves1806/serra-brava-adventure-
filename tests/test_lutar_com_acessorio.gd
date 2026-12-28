@@ -2,7 +2,7 @@ extends RefCounted
 # Os acessórios de luta e de sorte (tarefa O3): coração de pedra, luva de arqueiro, colar de presas e pé de coelho.
 
 const DT := 1.0 / 60.0
-const LUGAR := 28
+const LUGAR := Inventario.ACESSORIOS[0]
 
 var p: Principal
 var j: Jogador

@@ -1,7 +1,7 @@
 extends RefCounted
 # Os três lugares de acessório (tarefa O1): o que entra neles, save novo e antigo, desmaio, o desenho no boneco, e o ímã.
 
-const LUGARES: Array[int] = [28, 29, 30]
+const LUGARES: Array[int] = [30, 31, 32]
 const IMA := &"ima_de_cobre"
 
 var p: Principal
@@ -33,7 +33,7 @@ func _certo(lista: Array, extra: Variant = "") -> bool:
 
 func test_so_entra_acessorio_e_qualquer_um_em_qualquer_lugar() -> bool:
 	var inv := Inventario.do_jogador()
-	var certo := [Inventario.ACESSORIOS == LUGARES, inv.slots.size() == 31]
+	var certo := [Inventario.ACESSORIOS == LUGARES, inv.slots.size() == 33]
 	for i in LUGARES:
 		var entram := []
 		for id: String in Dados.itens:

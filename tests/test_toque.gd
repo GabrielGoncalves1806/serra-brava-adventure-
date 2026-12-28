@@ -141,7 +141,7 @@ func test_botoes_nao_se_encostam() -> bool:
 				if a.get_center().distance_to(b.get_center()) < (a.size.x + b.size.x) / 2.0:
 					print(tela, " ", nomes[i], " encosta em ", nomes[k])
 					certo = false
-			var barra := Rect2(tela.x / 2.0 - 270.0, tela.y - 118.0, 540.0, 102.0)
+			var barra := LugaresToque.barra(tela)
 			if a.intersects(barra):
 				print(tela, " ", nomes[i], " em cima da barra")
 				certo = false

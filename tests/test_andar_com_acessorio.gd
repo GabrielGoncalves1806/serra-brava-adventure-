@@ -3,7 +3,7 @@ extends RefCounted
 
 const DT := 1.0 / 60.0
 const CHAO := Vector3i(128, 40, 128)
-const LUGAR := 28
+const LUGAR := Inventario.ACESSORIOS[0]
 
 var p: Principal
 var j: Jogador

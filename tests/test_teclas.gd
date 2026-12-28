@@ -71,7 +71,7 @@ func _inteiro() -> bool:
 func test_o_padrao_e_o_de_sempre() -> bool:
 	_limpar()
 	var certo := [_inteiro(), Teclas.da("rolar") == KEY_C, Teclas.da("mapa") == KEY_M, Teclas.da("jornada") == KEY_J, Teclas.da("girar_peca") == KEY_R,
-		Teclas.da("barra_6") == KEY_6, Teclas.da("quebrar") == -MOUSE_BUTTON_LEFT, Teclas.da("rolar", true) == JOY_BUTTON_X, Teclas.da("defender") == Teclas.NENHUMA]
+		Teclas.da("barra_6") == KEY_6 and Teclas.da("barra_7") == KEY_7 and Teclas.da("barra_8") == KEY_8, Teclas.da("quebrar") == -MOUSE_BUTTON_LEFT, Teclas.da("rolar", true) == JOY_BUTTON_X, Teclas.da("defender") == Teclas.NENHUMA]
 	for acao: String in Teclas.todas():
 		if acao != "defender":
 			certo.append(InputMap.has_action(acao) and Teclas.da(acao) != Teclas.NENHUMA)

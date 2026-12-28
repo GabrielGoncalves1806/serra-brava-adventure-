@@ -30,7 +30,7 @@ func test_estacao_longe_e_perto() -> bool:
 
 func test_mochila_cheia_nao_consome_nada() -> bool:
 	var inv := Inventario.new()
-	for i in Inventario.TAMANHO - 1:
+	for i in Inventario.BAU - 1:
 		inv.slots[i] = {"id": &"terra", "n": 99}
 	inv.slots[23] = {"id": &"madeira", "n": 99}
 	return not Craft.fabricar(_receita("graveto"), inv) and inv.contar(&"madeira") == 99

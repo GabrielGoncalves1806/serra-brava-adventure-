@@ -113,6 +113,7 @@ func test_nao_chove_recompensa_e_a_arvore_fica_no_save() -> bool:
 	await _quadros(90)  # as pegadas olham de segundo em segundo
 	Eventos.aviso.disconnect(ouvir)
 	var antes := _mochila(d)
+	antes = antes.slice(0, 6) + [null, null] + antes.slice(6)  # os dois lugares novos da barra
 	var agora: Array = JSON.parse_string(JSON.stringify(Jogo.inventario.salvar())) as Array
 	var certo := [agora.slice(0, antes.size()) == antes, avisos.is_empty(), Jogo.concluidos.size() >= 4]
 	var feito := Jogo.concluidos.duplicate()

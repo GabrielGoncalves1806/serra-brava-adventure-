@@ -41,13 +41,13 @@ func test_direito_divide_e_larga_um() -> bool:
 func test_shift_troca_de_fileira() -> bool:
 	var inv := _inv({0: [&"pedra", 10], 8: [&"pedra", 95], 9: [&"madeira", 3]})
 	inv.trocar_de_fileira(0)
-	var certo := _ve(inv, 0, &"", 0) and _ve(inv, 8, &"pedra", 99) and _ve(inv, 6, &"pedra", 6)
+	var certo := _ve(inv, 0, &"", 0) and _ve(inv, 8, &"pedra", 99) and _ve(inv, 10, &"pedra", 6)
 	inv.trocar_de_fileira(9)
 	certo = certo and _ve(inv, 0, &"madeira", 3) and _ve(inv, 9, &"", 0)
-	for i in range(1, 6):
+	for i in range(1, 8):
 		inv.slots[i] = {"id": &"machado1", "n": 1}
-	inv.trocar_de_fileira(6)  # barra cheia: fica onde está
-	return certo and _ve(inv, 6, &"pedra", 6)
+	inv.trocar_de_fileira(10)  # barra cheia: fica onde está
+	return certo and _ve(inv, 10, &"pedra", 6)
 
 func test_entre_mochila_e_bau() -> bool:
 	var inv := _inv({0: [&"pedra", 10]})
@@ -61,7 +61,7 @@ func test_entre_mochila_e_bau() -> bool:
 	certo = certo and bau.contar(&"pedra") == 0 and inv.contar(&"pedra") == 11
 	# não coube tudo: o resto fica
 	var cheio := Inventario.new()
-	for i in Inventario.TAMANHO:
+	for i in Inventario.BAU:
 		cheio.slots[i] = {"id": &"terra", "n": 99}
 	cheio.slots[3]["n"] = 97
 	var outro := _inv({2: [&"terra", 5]})

@@ -194,7 +194,7 @@ func test_bau_guarda_e_devolve() -> bool:
 	var b := Bau.new()
 	var certo := b.inserir(&"pedra", 200) == 0 and b.inserir(&"machado1", 2) == 0 and b.conteudo() == {&"pedra": 200, &"machado1": 2}
 	certo = certo and b.tirar(&"pedra", 50) == 50 and b.tirar(&"machado1", 9) == 2 and b.tirar(&"cobre", 1) == 0
-	certo = certo and b.inserir(&"terra", 99 * 30) == 99 * 30 - 99 * (Inventario.TAMANHO - 2) and not b.aceita(&"cobre") and b.aceita(&"pedra")
+	certo = certo and b.inserir(&"terra", 99 * 30) == 99 * 30 - 99 * (Inventario.BAU - 2) and not b.aceita(&"cobre") and b.aceita(&"pedra")
 	var d := Bau.new()
 	d.carregar(JSON.parse_string(JSON.stringify(b.salvar())))
 	return certo and d.conteudo() == b.conteudo()

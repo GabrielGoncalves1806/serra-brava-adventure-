@@ -66,7 +66,7 @@ func test_sem_arrumar_nada_muda() -> bool:
 	var touch := LugaresToque.todos(Vector2(1280, 720), 1)
 	for caso: Array in [[split, "agir", Vector2(1156, 584), 168], [split, "pular", Vector2(1006, 509), 112], [split, "rolar", Vector2(888, 474), 112],
 			[split, "quebrar", Vector2(1121, 419), 112], [split, "girar", Vector2(991, 379), 112], [split, "direcional", Vector2(162, 556), 224],
-			[split, "mochila", Vector2(970, 653), 96], [split, "pausa", Vector2(1200, 56), 80], [split, "camera", Vector2(1108, 56), 80],
+			[split, "mochila", Vector2(1014, 653), 96], [split, "pausa", Vector2(1200, 56), 80], [split, "camera", Vector2(1108, 56), 80],
 			[touch, "pular", Vector2(1156, 584), 112], [touch, "rolar", Vector2(1028, 566), 112], [touch, "girar", Vector2(1156, 449), 112]]:
 		var r: Rect2 = caso[0][caso[1]]
 		certo.append(r.get_center().is_equal_approx(caso[2]) and is_equal_approx(r.size.x, caso[3]))
