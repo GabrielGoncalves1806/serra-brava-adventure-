@@ -900,16 +900,19 @@ Um lugar é `{"slot": i}` (mochila ou corpo), `{"bau": i}`, `{"maquina": onde}` 
     const BAU := 24       # do baú, sem barra: `new()` nasce assim
     var cabem: int        # quantos guardam coisa neste; depois deles vêm os do corpo
     const PILHA := 99     # ferramenta não empilha
-    const CASACO := 26; const SEGUNDA := 27; const CINTURA := 28; const ARMADURA := 29   # casaco; tocha, lampião ou escudo; lampião; armadura. Só em `do_jogador()`; não contam como mochila (contar, cabe, remover, adicionar)
-    const ACESSORIOS: Array[int] = [30, 31, 32]   # os três dos acessórios (`acessorio` em `data/itens.json`): qualquer um em qualquer lugar
-    func usa(id: StringName) -> bool   # este acessório está vestido? Dois iguais valem um
-    static func do_jogador() -> Inventario    # 33 slots; baú usa `new()`, com 24
+    const CASACO := 26; SEGUNDA := 27; CINTURA := 28; ARMADURA := 29; BOTA := 30; COSTAS := 31; PESCOCO := 32; CABECA := 33; LUVA := 34; ANEL := 35; CALCA := 38   # o corpo. Só em `do_jogador()`; não contam como mochila (contar, cabe, remover, adicionar)
+    const CINTO: Array[int] = [28, 36, 37]   # três: a luz e os acessórios de cinto, em qualquer ordem. Quem quer a luz pergunta `luz_da_cintura()`, e nunca `no(CINTURA)`
+    const ACESSORIOS: Array[int]   # todos os lugares em que se veste acessório; `DO_CANTO` diz quais são os de cada canto do corpo
+    func usa(id: StringName) -> bool; func acessorios() -> Array[StringName]   # este está vestido? / os que ela veste. Dois iguais valem um
+    static func do_jogador() -> Inventario    # 39 slots; baú usa `new()`, com 24
     static func limite(i: int, id: StringName) -> int   # quantos deste item cabem no slot `i` vazio; 0 = não é dali
-    static func lugar_de(id: StringName) -> int   # o lugar do corpo que é deste item (Shift + clique vai pra ele), ou -1
+    static func lugares_de(id: StringName) -> Array; static func lugar_de(id: StringName) -> int   # os lugares do corpo que são deste item, e o primeiro deles ou -1. Shift + clique veste no livre; acessório com o lugar ocupado por outro troca
     func veste() -> Dictionary         # o que aparece no boneco além do casaco: {"cintura": id, "armadura": id, "acessorio1": id, ...}; é o que vai pro `Boneco.vestir`, o `Retrato` e o `Caidos.deixar`
     func defesa() -> float             # quanto de cada golpe de bicho fica na armadura vestida e no coração de pedra, de 0 a 1
     func no(i: int) -> StringName      # o id do slot, ou &""
-    func salvar_corpo() -> Array; func carregar_corpo(lista: Variant) -> void   # chave `corpo` do jogador; null = save antigo, veste o casaco
+    func salvar_lugares() -> Array     # chave `lugares`: o corpo inteiro. Só vai no save quando é diferente do `corpo`
+    func salvar_corpo() -> Array       # chave `corpo`, com a forma de até 28/12/2026 (casaco, 2ª mão, luz, armadura e três acessórios quaisquer): a versão de antes ainda abre
+    func carregar_corpo(lista: Variant) -> Array[StringName]   # uma ou outra; null = save antigo, veste o casaco. Acessório fora do lugar vai pro dele; sem lugar, pra mochila (são os que devolve), e com ela cheia fica onde couber
     var slots: Array      # null ou {id: StringName, n: int}
     func adicionar(id: StringName, n: int) -> int     # devolve o que NÃO coube
     func remover(id: StringName, n: int) -> bool      # tudo ou nada
@@ -925,7 +928,7 @@ Um lugar é `{"slot": i}` (mochila ou corpo), `{"bau": i}`, `{"maquina": onde}` 
     func organizar() -> void                          # junta as pilhas e ordena por `Dados.ordem`; o corpo não entra
     func devolver_preso() -> Dictionary               # o que não coube, ou {}
 No save, `inventario` continua com os 24 de quando a barra tinha seis (e o que estava na mão no fim), e o 7º e o 8º vão na chave `barra` do jogador, só quando têm alguma coisa: a versão de antes ainda abre a partida. Lugar novo na barra ou na mochila segue a mesma regra.
-Lugar novo no corpo: a constante no fim, `do_jogador()`, `limite`, `lugar_de` e `VESTE` aqui; o nome em `Mochila._coluna_do_corpo` (no PC, quatro de um lado do boneco e três do outro; no celular, duas colunas de quatro, e está cheia) e o desenho apagado em `GradeItens.VAZIOS`; e o que aparece em `Boneco.vestir`. Save, desmaio, retrato e corpo caído vêm sozinhos: no save velho o lugar abre vazio.
+Lugar novo no corpo: a constante no fim, `do_jogador()`, `lugares_de` (e `DO_CANTO` e `ACESSORIOS`, se é de acessório) aqui; o lugar na tela, o nome e o que ele diz vazio em `CorpoNaMochila.LUGARES`; o desenho apagado em `GradeItens.VAZIOS`; e o que aparece em `Boneco.vestir`. Save, desmaio, retrato e corpo caído vêm sozinhos: no save velho o lugar abre vazio.
 
 ## Craft (`itens/craft.gd`)
     static func visiveis(conhecidas: Dictionary, estacao: StringName) -> Array   # de Jogo.receitas, as desta estação; "" = todas

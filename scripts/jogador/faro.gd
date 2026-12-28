@@ -32,7 +32,7 @@ func _init(quem: Jogador) -> void:
 	layers = 1 | Mundo.SEM_SOL
 
 func ligado() -> bool:
-	return _quem.mao() == LANTERNA or _quem.segunda() == LANTERNA or _quem.inventario.no(Inventario.CINTURA) == LANTERNA and _quem.lampiao.aceso
+	return _quem.mao() == LANTERNA or _quem.segunda() == LANTERNA or _quem.inventario.luz_da_cintura() == LANTERNA and _quem.lampiao.aceso
 
 func _physics_process(_dt: float) -> void:
 	passar()

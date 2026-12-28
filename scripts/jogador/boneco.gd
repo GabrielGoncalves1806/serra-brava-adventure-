@@ -127,7 +127,7 @@ func vestir(veste: Dictionary) -> void:
 	cinto.por(veste.get("cintura", &""))
 	vestes.por(veste.get("armadura", &""))
 	cinto.pendurar(_com_casaco, vestes.id)
-	_acessorios = ["acessorio1", "acessorio2", "acessorio3"].map(func(lugar: String) -> StringName: return StringName(veste.get(lugar, "")))
+	_acessorios = veste.keys().filter(func(lugar: String) -> bool: return lugar.begins_with("acessorio")).map(func(lugar: String) -> StringName: return StringName(veste[lugar]))
 	enfeites.por(_acessorios, _com_casaco, vestes.id)
 
 func fechar_olhos(sim: bool) -> void:

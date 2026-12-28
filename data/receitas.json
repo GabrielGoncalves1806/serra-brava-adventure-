@@ -738,7 +738,7 @@
     },
     "estacao": "",
     "exige": null,
-    "desc": "Acessório: vista num dos três lugares do lado do boneco. Você corre mais e cansa menos"
+    "desc": "Acessório: vai na cabeça, na mochila. Você corre mais e cansa menos"
   },
   {
     "id": "ima_de_cobre",
@@ -750,7 +750,7 @@
     },
     "estacao": "workshop",
     "exige": null,
-    "desc": "Acessório: vista num dos três lugares do lado do boneco. O que está no chão em volta vem até você"
+    "desc": "Acessório: vai no cinto, na mochila. O que está no chão em volta vem até você"
   },
   {
     "id": "bota_de_mola",
@@ -763,7 +763,7 @@
     },
     "estacao": "workshop",
     "exige": null,
-    "desc": "Acessório: vista num dos três lugares do lado do boneco. O pulo sobe dois blocos"
+    "desc": "Acessório: vai no pé, na mochila. O pulo sobe dois blocos"
   },
   {
     "id": "coracao_de_pedra",
@@ -776,7 +776,7 @@
     },
     "estacao": "workshop",
     "exige": null,
-    "desc": "Acessório: vista num dos três lugares do lado do boneco. Um quinto de cada golpe fica nele, e pesa um pouco"
+    "desc": "Acessório: vai no cinto, na mochila. Um quinto de cada golpe fica nele, e pesa um pouco"
   },
   {
     "id": "kit_eletrico",

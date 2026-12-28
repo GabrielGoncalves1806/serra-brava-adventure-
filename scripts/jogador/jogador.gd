@@ -61,6 +61,7 @@ var arco := Arco.new(self)
 var pesca := Pesca.new(self)  # a vara, enquanto a linha está fora
 var bumerangue := Bumerangue.new(self)
 var acessorios := Acessorios.new(self)
+var _novidade := ""  # o que dizer assim que a partida abrir
 var _perto := 0.0
 var _colada := false
 var barco: Barco             # o que ele está remando, ou null
@@ -271,6 +272,9 @@ func atravessar(onde: Vector3, olhar: float) -> void:
 
 # A física anda a 60 Hz e a tela não: desenha o ponto entre os dois últimos passos.
 func _process(dt: float) -> void:
+	if _novidade != "" and not Jogo.pausado:  # abrindo a partida, a tela de carregar ainda tapa o aviso
+		Eventos.aviso.emit(_novidade)
+		_novidade = ""
 	var onde := _de.lerp(corpo.position, Engine.get_physics_interpolation_fraction())
 	_mover_boneco(onde, dt)
 	var primeira := camera_rig.modo == CameraRig.Modo.PRIMEIRA
@@ -522,6 +526,8 @@ func salvar() -> Dictionary:
 		"inventario": inventario.salvar(), "corpo": inventario.salvar_corpo(), "selecionado": selecionado, "estamina": estamina}
 	if inventario.salvar_barra() != [null, null]:
 		d["barra"] = inventario.salvar_barra()
+	if inventario.salvar_lugares() != d["corpo"]:  # `corpo` é o que a versão de antes entende
+		d["lugares"] = inventario.salvar_lugares()
 	if not lampiao.aceso:
 		d["lampiao"] = false
 	return d
@@ -538,7 +544,9 @@ func carregar(d: Dictionary) -> void:
 	estamina = d["estamina"]
 	selecionado = int(d["selecionado"])
 	inventario.carregar(d["inventario"], d.get("barra", []))
-	inventario.carregar_corpo(d.get("corpo"))
+	var sairam := inventario.carregar_corpo(d.get("lugares", d.get("corpo")))
+	if not sairam.is_empty():
+		_novidade = "Agora cada acessório tem o seu lugar no corpo. Foi pra mochila: " + ", ".join(sairam.map(func(id: StringName) -> String: return Dados.nome(id).to_lower()))
 	lampiao.acender(d.get("lampiao", true))
 
 # Metade de cada pilha sai da mochila e fica no corpo; ferramenta nunca. [{id, n}]

@@ -9,10 +9,19 @@ const PILHA := 99
 # Só o jogador tem estes, depois dos outros: o que está neles não conta como mochila.
 const CASACO := 26
 const SEGUNDA := 27  # a segunda mão
-const CINTURA := 28  # o lampião
-const ARMADURA := 29  # por cima do casaco
-const ACESSORIOS: Array[int] = [30, 31, 32]  # qualquer acessório em qualquer um; dois iguais não somam
-const VESTE := {"cintura": CINTURA, "armadura": ARMADURA, "acessorio1": 30, "acessorio2": 31, "acessorio3": 32}  # os que só aparecem no corpo; o nome vai no save de quem desmaiou
+const CINTURA := 28  # o primeiro do cinto
+const ARMADURA := 29  # por cima do casaco. É o colete: até a armadura virar três peças, ela vai inteira aqui
+const BOTA := 30     # a especial; a comum vem com a calça
+const COSTAS := 31
+const PESCOCO := 32
+const CABECA := 33
+const LUVA := 34
+const ANEL := 35     # nada vai aqui ainda
+const CINTO: Array[int] = [CINTURA, 36, 37]
+const CALCA := 38    # nem aqui: vem com a armadura
+const ACESSORIOS: Array[int] = [BOTA, COSTAS, PESCOCO, CABECA, LUVA, ANEL, CINTURA, 36, 37]  # onde se veste acessório; dois iguais não somam
+const DE_ANTES: Array[int] = [BOTA, COSTAS, PESCOCO]  # até 28/12/2026 eram só estes, e qualquer acessório ia em qualquer um
+const DO_CANTO := {"pe": [BOTA], "costas": [COSTAS], "pescoco": [PESCOCO], "cabeca": [CABECA], "mao": [LUVA], "anel": [ANEL], "cinto": CINTO, "peito": CINTO, "mochila": CINTO}  # o canto do corpo em que o acessório aparece -> os lugares dele
 
 var slots: Array = []  # null ou {id: StringName, n: int}
 var cabem := BAU       # quantos guardam coisa; depois deles vêm os do corpo
@@ -24,51 +33,76 @@ func _init() -> void:
 static func do_jogador() -> Inventario:
 	var inv := Inventario.new()
 	inv.cabem = TAMANHO
-	inv.slots.resize(ACESSORIOS.back() + 1)
+	inv.slots.resize(CALCA + 1)
 	return inv
 
 # Quantos deste item cabem no slot `i`, se ele estivesse vazio.
 static func limite(i: int, id: StringName) -> int:
-	if i == CASACO:
-		return int(id == &"casaco")
-	if i == CINTURA:
-		return int(id in Lampiao.DA_CINTURA)
-	if i == ARMADURA:
-		return int(_e(id, "armor"))
-	if i in ACESSORIOS:
-		return int(Dados.item(id).has("acessorio"))
-	if i == SEGUNDA and (id == ChamaViva.ITEM or not Dados.item(id).has("light") and not _e(id, "shield")):  # tocha, lampião ou escudo; o fogo da geleira não se guarda
-		return 0
-	return pilha(id)
+	if i == SEGUNDA:  # tocha, lampião ou escudo; o fogo da geleira não se guarda
+		return pilha(id) if _e(id, "shield") or Dados.item(id).has("light") and id != ChamaViva.ITEM else 0
+	return int(i in lugares_de(id)) if i >= CASACO else pilha(id)
 
 static func _e(id: StringName, tool: String) -> bool:
 	return Dados.item(id).get("tool", "") == tool
 
-# O lugar do corpo que é deste item, ou -1. Tocha não tem: ela vai na mão que a pessoa quiser.
-static func lugar_de(id: StringName) -> int:
-	if _e(id, "armor"):
-		return ARMADURA
+# Os lugares do corpo que são deste item. Tocha não tem: ela vai na mão que a pessoa quiser.
+static func lugares_de(id: StringName) -> Array:
 	if Dados.item(id).has("acessorio"):
-		return ACESSORIOS[0]
-	return SEGUNDA if _e(id, "shield") else (CINTURA if id in Lampiao.DA_CINTURA else CASACO if id == &"casaco" else -1)
+		return DO_CANTO.get(Dados.item(id)["acessorio"], [])
+	if id in Lampiao.DA_CINTURA:
+		return CINTO
+	if _e(id, "armor"):
+		return [ARMADURA]
+	return [SEGUNDA] if _e(id, "shield") else ([CASACO] if id == &"casaco" else [])
 
-# O que os outros veem pendurado nela: {lugar: id}.
+# O primeiro deles, ou -1.
+static func lugar_de(id: StringName) -> int:
+	return -1 if lugares_de(id).is_empty() else lugares_de(id)[0]
+
+# O lugar do corpo em que ela veste isto agora, ou -1. Acessório igual ao que já usa, ou uma segunda luz no cinto, não.
+func _livre_pra(id: StringName) -> int:
+	if usa(id) or id in Lampiao.DA_CINTURA and luz_da_cintura() != &"":
+		return -1
+	for i: int in lugares_de(id):
+		if slots.size() > i and slots[i] == null:
+			return i
+	return -1
+
+# O que os outros veem nela, além do casaco: {"cintura": a luz, "armadura": id, "acessorio1": id, ...}. Vai assim no save de quem desmaiou.
 func veste() -> Dictionary:
 	var tem := {}
-	for lugar: String in VESTE:
-		if no(VESTE[lugar]) != &"":
-			tem[lugar] = no(VESTE[lugar])
+	if luz_da_cintura() != &"":
+		tem["cintura"] = luz_da_cintura()
+	if no(ARMADURA) != &"":
+		tem["armadura"] = no(ARMADURA)
+	for id in acessorios():
+		tem["acessorio%d" % (tem.size() - int(tem.has("cintura")) - int(tem.has("armadura")) + 1)] = id
 	return tem
+
+# Os que ela veste, na ordem dos lugares.
+func acessorios() -> Array[StringName]:
+	var tem: Array[StringName] = []
+	for i in ACESSORIOS:
+		if slots.size() > i and Dados.item(no(i)).has("acessorio"):
+			tem.append(no(i))
+	return tem
+
+# A que vai pendurada no cinto, em qualquer dos três, ou &"".
+func luz_da_cintura() -> StringName:
+	for i in CINTO:
+		if slots.size() > i and no(i) in Lampiao.DA_CINTURA:
+			return no(i)
+	return &""
 
 # Este acessório está vestido? Na mochila ele não faz nada.
 func usa(id: StringName) -> bool:
-	return ACESSORIOS.any(func(i: int) -> bool: return slots.size() > i and no(i) == id)
+	return id in acessorios()
 
 # O acessório que se calça na mão, ou &"".
 func na_mao() -> StringName:
-	for i in ACESSORIOS:
-		if Dados.item(no(i)).get("acessorio", "") == "mao":
-			return no(i)
+	for id in acessorios():
+		if Dados.item(id)["acessorio"] == "mao":
+			return id
 	return &""
 
 # Quanto de cada golpe de bicho fica na armadura vestida, e do que passa, no coração de pedra. De 0 a 1.
@@ -139,17 +173,18 @@ func devolver_preso() -> Dictionary:
 	era["n"] = adicionar(era["id"], era["n"])
 	return era if era["n"] > 0 else {}
 
-# Shift + clique: da barra pra mochila, e da mochila pra barra. O que tem lugar no corpo vai pra ele, e o do corpo volta pra mochila.
+# Shift + clique: da barra pra mochila, e da mochila pra barra. O que tem lugar no corpo vai pra ele, e o do corpo volta pra mochila. Acessório com o lugar ocupado por outro troca com ele.
 func trocar_de_fileira(i: int) -> void:
 	if slots[i] == null:
 		return
-	var lugar := lugar_de(no(i))
-	if lugar in ACESSORIOS:  # o primeiro livre; se já veste um igual, nenhum
-		var livres := ACESSORIOS.filter(func(k: int) -> bool: return slots.size() > k and slots[k] == null)
-		lugar = -1 if usa(no(i)) or livres.is_empty() else livres[0]
-	if i < cabem and lugar >= 0 and slots.size() > lugar and slots[lugar] == null:
-		mover(i, lugar)
-		return
+	if i < cabem:
+		var dele := lugares_de(no(i))
+		var lugar := _livre_pra(no(i))
+		if lugar < 0 and dele.size() == 1 and Dados.item(no(i)).has("acessorio") and not usa(no(i)):
+			lugar = dele[0]
+		if lugar >= 0:
+			mover(i, lugar)
+			return
 	var s: Dictionary = slots[i]
 	slots[i] = null
 	var pra := range(BARRA, cabem) if i < BARRA else range(BARRA)
@@ -278,21 +313,59 @@ func carregar(lista: Array, barra: Array = []) -> void:
 	Eventos.inventario_mudou.emit()
 
 # O que está no corpo vai à parte: a lista de cima não muda de forma, e save velho abre. Lugar novo entra no fim: no save velho vem vazio, e vazio nem se grava.
-func salvar_corpo() -> Array:
-	var lista := slots.slice(cabem).map(func(s: Variant) -> Variant: return null if s == null else [String(s["id"]), s["n"]])
-	while lista.size() > SEGUNDA - CASACO + 1 and lista.back() == null:
-		lista.pop_back()
-	return lista
+func salvar_lugares() -> Array:
+	return _sem_o_fim(slots.slice(cabem))
 
-# null = partida de antes destes slots: veste o casaco que estiver na mochila.
-func carregar_corpo(lista: Variant) -> void:
+# O mesmo, como a versão de antes entende: casaco, 2ª mão, luz, armadura e três acessórios quaisquer. O que não cabe nela só vai em `salvar_lugares`.
+func salvar_corpo() -> Array:
+	var lista := slots.slice(cabem, DE_ANTES.back() + 1)
+	lista[CINTURA - cabem] = null
+	var outros := []
+	for i in ACESSORIOS:
+		if slots[i] != null and no(i) in Lampiao.DA_CINTURA:
+			if lista[CINTURA - cabem] == null:
+				lista[CINTURA - cabem] = slots[i]
+		elif slots[i] != null and not i in DE_ANTES:
+			outros.append(slots[i])
+	for i in DE_ANTES:
+		if lista[i - cabem] == null and not outros.is_empty():
+			lista[i - cabem] = outros.pop_front()
+	return _sem_o_fim(lista)
+
+static func _sem_o_fim(lista: Array) -> Array:
+	var nova := _gravar(lista)
+	while nova.size() > SEGUNDA - CASACO + 1 and nova.back() == null:
+		nova.pop_back()
+	return nova
+
+# O que `salvar_lugares` gravou, ou o `corpo` de antes; null = partida de antes destes slots: veste o casaco que estiver na mochila.
+# Acessório que não está num lugar dele vai pro certo; sem lugar, pra mochila, e com ela cheia fica onde couber até ter. Devolve os que foram pra mochila.
+func carregar_corpo(lista: Variant) -> Array[StringName]:
 	for i in range(cabem, slots.size()):
 		var s: Variant = lista[i - cabem] if lista != null and i - cabem < lista.size() else null
 		slots[i] = null if s == null else {"id": StringName(s[0]), "n": int(s[1])}
+	var perdidos: Array[Dictionary] = []
+	for i in ACESSORIOS:
+		if slots[i] != null and limite(i, no(i)) < 1:
+			perdidos.append(slots[i])
+			slots[i] = null
+	var sem_lugar: Array[Dictionary] = []
+	for s in perdidos:
+		if _livre_pra(s["id"]) >= 0:
+			slots[_livre_pra(s["id"])] = s
+		else:
+			sem_lugar.append(s)
+	var sairam: Array[StringName] = []
+	for s in sem_lugar:
+		if adicionar(s["id"], s["n"]) == 0:
+			sairam.append(s["id"])
+		else:
+			slots[ACESSORIOS.filter(func(i: int) -> bool: return slots[i] == null)[0]] = s
 	for i in cabem:
 		if lista == null and slots[CASACO] == null and no(i) == &"casaco":
 			mover(i, CASACO)
 	Eventos.inventario_mudou.emit()
+	return sairam
 
 func _existe(i: int) -> bool:
 	return i >= 0 and i < slots.size()

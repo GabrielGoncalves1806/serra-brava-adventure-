@@ -3,7 +3,7 @@ class_name GradeItens
 # A mochila do jogador: a grade em cima e a barra rápida separada embaixo. Cuida dos cliques; quem usa diz o que o Shift faz.
 
 const VAZIOS := {Inventario.CASACO: &"casaco", Inventario.SEGUNDA: &"tocha", Inventario.CINTURA: &"lampiao", Inventario.ARMADURA: &"armadura_couro",
-	Inventario.ACESSORIOS[0]: &"bota_de_mola", Inventario.ACESSORIOS[1]: &"capa_de_morcego", Inventario.ACESSORIOS[2]: &"garra_de_escalada"}  # o desenho apagado de cada um
+	Inventario.BOTA: &"bota_de_mola", Inventario.COSTAS: &"capa_de_morcego", Inventario.PESCOCO: &"colar_de_presas"}  # o desenho apagado de cada um
 
 const COLUNAS := 6  # da mochila; a barra é mais larga
 
