@@ -10,7 +10,8 @@ Leia só as seções que a tarefa citar. 1 bloco = 1 unidade = 1 m. Y é pra cim
 No `project.godot` o caminho leva `*` na frente; sem ele o nome não vira global.
 - `Eventos` – só sinais:
   `bloco_mudou(p: Vector3i)`, `inventario_mudou()`, `aviso(texto: String)`, `item_fabricado(id: StringName)`, `construido(id: StringName, p: Vector3i)`, `dia_mudou(dia: int)`, `estacao_aberta(estacao: StringName)`, `ferido(dano: float)`, `extraiu(id: StringName)`, `plantou(cultura: String)`, `objetivo_concluido(id: String)`, `jornada_mudou()`, `receitas_novas(ids: Array)`, `peca_aberta(e: Estrutura)`, `automatizou(condicao: String)`, `fez(condicao: String, quantos: int)`, `pagina_lida(n: int)`, `qualidade_mudou()`
-- `Dados` – `item(id: StringName) -> Dictionary`, `receitas() -> Array`, `objetivos() -> Array`, `const_(chave: String) -> Variant`, `nome(id) -> String`, `icone(id) -> Texture2D`
+- `Dados` – `item(id: StringName) -> Dictionary`, `receitas() -> Array`, `objetivos() -> Array`, `const_(chave: String) -> Variant`, `nome(id) -> String`, `icone(id) -> Texture2D`, `tags(id) -> Array[String]` (do geral pro específico), `tem_tag(id, tag) -> bool`, `com_tag(tag) -> Array[StringName]`, `ordem(id) -> int` (a da arrumação por tipo)
+  Todo item de `data/itens.json` tem `tags`, só com as de `data/etiquetas.json`, que está na ordem em que o baú se organiza. A primeira diz o tipo dele. `"minerio/ferro"` vale também `"minerio"`, e só a específica se escreve. `tests/test_etiquetas.gd` segura.
 - `Jogo` – `semente: int`, `mundo: Mundo`, `jogador: Jogador` (o desta máquina), `pessoas: Array[Pessoa]` (todas na ilha), `mais_perto(p: Vector3) -> Pessoa` (no plano, sem altura), `inventario: Inventario`, `drops: Drops`, `construcao: Construcao`, `fauna: Fauna`, `flechas: Flechas`, `tempo: float` (segundos jogados), `concluidos: Array` (ids de objetivo; quem escreve é a `Progressao`), `receitas: Dictionary` (as conhecidas; quem escreve é a `Descobertas`), `progressao: Progressao`, `mapa: Mapa`, `pomar: Pomar`, `sono: Sono`, `pausado: bool` (estou num menu), `em_rede: bool` (menu aberto não para o mundo), `pausar(valor: bool)`
 - `Salvar` – `salvar() -> Error`, `carregar() -> bool`, `partidas() -> Array[Dictionary]`, `comecar(nome: String, semente: int) -> void`, `abrir(qual: String) -> bool`, `apagar(qual: String) -> void`, `do_jogo: String` (versão do jogo, carimbada no APK; partida gravada por outra vira `<nome>.antes` ao carregar)
 
@@ -921,6 +922,7 @@ Um lugar é `{"slot": i}` (mochila ou corpo), `{"bau": i}`, `{"maquina": onde}` 
     func clicar(i: int, direito := false, onde: Inventario = self) -> void   # slot `i` de `onde`
     func trocar_de_fileira(i: int) -> void            # barra <-> mochila
     func passar(i: int, pra: Inventario) -> void      # o slot inteiro pra outro inventário
+    func organizar() -> void                          # junta as pilhas e ordena por `Dados.ordem`; o corpo não entra
     func devolver_preso() -> Dictionary               # o que não coube, ou {}
 No save, a lista da mochila com 24 (ou 25, com o que estava na mão) é de quando a barra tinha seis: `carregar` abre os dois lugares novos vazios no fim da barra, e o resto fica na mesma ordem. Mudar `BARRA` ou `TAMANHO` de novo pede outra conversão ali.
 Lugar novo no corpo: a constante no fim, `do_jogador()`, `limite`, `lugar_de` e `VESTE` aqui; o nome em `Mochila._coluna_do_corpo` (no PC, quatro de um lado do boneco e três do outro; no celular, duas colunas de quatro, e está cheia) e o desenho apagado em `GradeItens.VAZIOS`; e o que aparece em `Boneco.vestir`. Save, desmaio, retrato e corpo caído vêm sozinhos: no save velho o lugar abre vazio.
@@ -1082,6 +1084,7 @@ Fonte → fio → máquina. Sem "raio mágico". Tem ponta de fio quem tem `fio` 
     const ALCANCE := 8.0
     static func baus(quem: Jogador) -> Array[Inventario]      # o que a oficina alcança, o mais perto primeiro
     static func contar(baus: Array[Inventario]) -> Dictionary  # id -> n
+    static func guardar(pedido) -> String                     # `Interacao.guardar_perto()`: da mochila pros baús, só o que eles já têm; a barra e o corpo ficam. Devolve a frase
     static func conta(p: Vector3i, bau: Bau) -> bool          # false = baú do mundo que ninguém abriu
 Só baú (`Bau`): máquina, funil e dungeon ficam de fora. Baú que nasce no mundo se reconhece pelo lugar (ruínas, `Ilha.baus`, `Ravinas`), e passa a contar quando alguém abre (`Bau.aberto`, que vai no save). Lugar novo que ponha baú no mundo tem que entrar em `Despensa._nasceu_no_mundo`.
 

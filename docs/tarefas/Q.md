@@ -89,3 +89,12 @@ Pode mexer: `project.godot`, `scripts/itens/inventario.gd`, `scripts/nucleo/pedi
 Pronto quando: os testes passam; a partida dele e uma cheia, feita na versão do celular (`bfdfce7`), abrem na nova sem perder, dobrar nem mudar item de lugar; e a barra não encosta em botão nenhum, nem nos que a pessoa arrumou.
 Na mão: abra tua partida: os seis de sempre estão onde estavam, e há dois lugares vazios à direita. Aperte 7 e 8.
 Não fazer: lugar novo no corpo, mudar o que entra em cada lugar.
+
+## Q12 Etiquetas, Organizar e Guardar nos baús
+Todo item ganha etiquetas em português, do geral pro específico. No baú, um botão junta as pilhas e põe na ordem por tipo. Na mochila, um botão manda pros baús de perto o que eles já têm, menos a barra e o que está vestido, e diz quanto foi. No PC a tecla é a de girar a construção (R); no controle, a do próximo item (RB). A quest do ogro passa a pedir armadura.
+Ler: CONTRATOS §Autoloads, §Inventario, §Despensa.
+Teste: `tests/test_etiquetas.gd`, `tests/test_organizar_e_guardar.gd`
+Pode mexer: `data/itens.json`, `data/etiquetas.json`, `data/objetivos.json`, `scripts/nucleo/Dados.gd`, `scripts/nucleo/pedidos.gd`, `scripts/itens/inventario.gd`, `scripts/sistemas/despensa.gd`, `scripts/jogador/interacao.gd`, `scripts/ui/grade_itens.gd`, `scripts/ui/mochila.gd`, `scripts/ui/tela_maquina.gd`, `scripts/ui/tamanhos.gd`
+Pronto quando: os testes passam, com a soma igual antes e depois; e paridade, caminhos e arrumacao seguem verdes.
+Na mão: jogue pedra e madeira num baú, encha a mochila e aperte Guardar nos baús. Abra o baú e aperte Organizar.
+Não fazer: filtro, receita ou oficina usando etiqueta; mostrar etiqueta na tela; organizar a mochila.
