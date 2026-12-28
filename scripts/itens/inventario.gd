@@ -1,25 +1,29 @@
 extends RefCounted
 class_name Inventario
 
-const TAMANHO := 24  # 0..5 são a barra rápida
-const BARRA := 6
+const TAMANHO := 26  # do jogador: 0..7 são a barra rápida, e o resto a mochila
+const BARRA := 8
+const BAU := 24      # e do baú, que não tem barra
+const BARRA_DE_ANTES := 6  # até 28/12/2026 a barra tinha seis e a lista do save, 24
 const PILHA := 99
 # Só o jogador tem estes, depois dos outros: o que está neles não conta como mochila.
-const CASACO := 24
-const SEGUNDA := 25  # a segunda mão
-const CINTURA := 26  # o lampião
-const ARMADURA := 27  # por cima do casaco
-const ACESSORIOS: Array[int] = [28, 29, 30]  # qualquer acessório em qualquer um; dois iguais não somam
-const VESTE := {"cintura": CINTURA, "armadura": ARMADURA, "acessorio1": 28, "acessorio2": 29, "acessorio3": 30}  # os que só aparecem no corpo; o nome vai no save de quem desmaiou
+const CASACO := 26
+const SEGUNDA := 27  # a segunda mão
+const CINTURA := 28  # o lampião
+const ARMADURA := 29  # por cima do casaco
+const ACESSORIOS: Array[int] = [30, 31, 32]  # qualquer acessório em qualquer um; dois iguais não somam
+const VESTE := {"cintura": CINTURA, "armadura": ARMADURA, "acessorio1": 30, "acessorio2": 31, "acessorio3": 32}  # os que só aparecem no corpo; o nome vai no save de quem desmaiou
 
 var slots: Array = []  # null ou {id: StringName, n: int}
+var cabem := BAU       # quantos guardam coisa; depois deles vêm os do corpo
 var preso: Variant = null  # {id, n} na ponta do mouse, com uma tela aberta
 
 func _init() -> void:
-	slots.resize(TAMANHO)
+	slots.resize(cabem)
 
 static func do_jogador() -> Inventario:
 	var inv := Inventario.new()
+	inv.cabem = TAMANHO
 	inv.slots.resize(ACESSORIOS.back() + 1)
 	return inv
 
@@ -80,7 +84,7 @@ static func pilha(id: StringName) -> int:
 
 # Devolve o que NÃO coube. Completa pilha existente antes de abrir outra.
 func adicionar(id: StringName, n: int) -> int:
-	return _encaixar(id, n, range(TAMANHO))
+	return _encaixar(id, n, range(cabem))
 
 func _encaixar(id: StringName, n: int, onde: Array) -> int:
 	var resto := n
@@ -143,14 +147,14 @@ func trocar_de_fileira(i: int) -> void:
 	if lugar in ACESSORIOS:  # o primeiro livre; se já veste um igual, nenhum
 		var livres := ACESSORIOS.filter(func(k: int) -> bool: return slots.size() > k and slots[k] == null)
 		lugar = -1 if usa(no(i)) or livres.is_empty() else livres[0]
-	if i < TAMANHO and lugar >= 0 and slots.size() > lugar and slots[lugar] == null:
+	if i < cabem and lugar >= 0 and slots.size() > lugar and slots[lugar] == null:
 		mover(i, lugar)
 		return
 	var s: Dictionary = slots[i]
 	slots[i] = null
-	var pra := range(BARRA, TAMANHO) if i < BARRA else range(BARRA)
-	if i >= TAMANHO:
-		pra = range(BARRA, TAMANHO) + range(BARRA)
+	var pra := range(BARRA, cabem) if i < BARRA else range(BARRA)
+	if i >= cabem:
+		pra = range(BARRA, cabem) + range(BARRA)
 	var sobra := _encaixar(s["id"], s["n"], pra)
 	if sobra > 0:
 		slots[i] = {"id": s["id"], "n": sobra}
@@ -167,7 +171,7 @@ func remover(id: StringName, n: int) -> bool:
 	if contar(id) < n:
 		return false
 	var resto := n
-	for i in range(TAMANHO - 1, -1, -1):
+	for i in range(cabem - 1, -1, -1):
 		if slots[i] != null and slots[i]["id"] == id:
 			var tira := mini(resto, slots[i]["n"])
 			resto -= tira
@@ -179,14 +183,14 @@ func remover(id: StringName, n: int) -> bool:
 
 func contar(id: StringName) -> int:
 	var total := 0
-	for s: Variant in slots.slice(0, TAMANHO):
+	for s: Variant in slots.slice(0, cabem):
 		if s != null and s["id"] == id:
 			total += s["n"]
 	return total
 
 func cabe(id: StringName, n: int) -> bool:
 	var espaco := 0
-	for s: Variant in slots.slice(0, TAMANHO):
+	for s: Variant in slots.slice(0, cabem):
 		if s == null:
 			espaco += pilha(id)
 		elif s["id"] == id:
@@ -222,30 +226,35 @@ func levar(i: int, pra: Inventario, k: int, n: int) -> String:
 
 # O que está no mouse vai no fim da lista: fechar o jogo com a tela aberta não perde nada.
 func salvar() -> Array:
-	return (slots.slice(0, TAMANHO) + ([] if preso == null else [preso])).map(func(s: Variant) -> Variant: return null if s == null else [String(s["id"]), s["n"]])
+	return (slots.slice(0, cabem) + ([] if preso == null else [preso])).map(func(s: Variant) -> Variant: return null if s == null else [String(s["id"]), s["n"]])
 
 func carregar(lista: Array) -> void:
-	for i in TAMANHO:
+	if cabem == TAMANHO and lista.size() in [BAU, BAU + 1]:  # da barra de seis: os dois lugares novos entram vazios no fim dela, e o resto fica na mesma ordem
+		lista = lista.slice(0, BARRA_DE_ANTES) + [null, null] + lista.slice(BARRA_DE_ANTES)
+	for i in cabem:
 		var s: Variant = lista[i] if i < lista.size() else null
 		slots[i] = null if s == null else {"id": StringName(s[0]), "n": int(s[1])}
 	preso = null
-	if lista.size() > TAMANHO:
-		adicionar(StringName(lista[TAMANHO][0]), int(lista[TAMANHO][1]))
+	if lista.size() > cabem:
+		var id := StringName(lista[cabem][0])
+		var sobra := adicionar(id, int(lista[cabem][1]))
+		if sobra > 0:  # mochila cheia: continua na mão, e cai no pé dela quando fechar uma tela
+			preso = {"id": id, "n": sobra}
 	Eventos.inventario_mudou.emit()
 
 # O que está no corpo vai à parte: a lista de cima não muda de forma, e save velho abre. Lugar novo entra no fim: no save velho vem vazio, e vazio nem se grava.
 func salvar_corpo() -> Array:
-	var lista := slots.slice(TAMANHO).map(func(s: Variant) -> Variant: return null if s == null else [String(s["id"]), s["n"]])
-	while lista.size() > SEGUNDA - TAMANHO + 1 and lista.back() == null:
+	var lista := slots.slice(cabem).map(func(s: Variant) -> Variant: return null if s == null else [String(s["id"]), s["n"]])
+	while lista.size() > SEGUNDA - CASACO + 1 and lista.back() == null:
 		lista.pop_back()
 	return lista
 
 # null = partida de antes destes slots: veste o casaco que estiver na mochila.
 func carregar_corpo(lista: Variant) -> void:
-	for i in range(TAMANHO, slots.size()):
-		var s: Variant = lista[i - TAMANHO] if lista != null and i - TAMANHO < lista.size() else null
+	for i in range(cabem, slots.size()):
+		var s: Variant = lista[i - cabem] if lista != null and i - cabem < lista.size() else null
 		slots[i] = null if s == null else {"id": StringName(s[0]), "n": int(s[1])}
-	for i in TAMANHO:
+	for i in cabem:
 		if lista == null and slots[CASACO] == null and no(i) == &"casaco":
 			mover(i, CASACO)
 	Eventos.inventario_mudou.emit()

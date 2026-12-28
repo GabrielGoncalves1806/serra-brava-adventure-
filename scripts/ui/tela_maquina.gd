@@ -149,8 +149,8 @@ func _montar_lado(titulo: String, ids: Array[StringName]) -> void:
 
 func _montar_bau() -> void:
 	var grade := GridContainer.new()
-	grade.columns = Inventario.BARRA * (1 if Toque.usando else 2)
-	for i in Inventario.TAMANHO:
+	grade.columns = 6 if Toque.usando else 12
+	for i in Inventario.BAU:
 		var s := Slot.new(Tamanhos.slot(56), true)
 		s.lugar = {"bau": i}
 		s.clicado.connect(_no_bau.bind(i))

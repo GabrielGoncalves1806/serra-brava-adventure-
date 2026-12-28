@@ -6,7 +6,7 @@ signal quer_mapa  # o botão, pra quem não tem a tecla nem o minimapa
 
 const AJUDA := "Clique pega e larga · Direito divide · Shift+clique troca de lado · {barra} põe na barra"
 const AJUDA_TOQUE := "Toque num item e depois no lugar novo · Segure pra dividir · Dois toques: veste"
-const TAMANHO := Vector2(800, 600)  # no PC
+const TAMANHO := Vector2(960, 600)  # no PC
 const ABAS := [["mochila", "Mochila"], ["oficina", "Oficina"], ["jornada", "Jornada"], ["diario", "Diário"]]  # desenho e nome, na ordem
 
 var jogador: Jogador

@@ -51,7 +51,7 @@ func montar(dono: Jogador) -> void:
 	Medidor.pintar(_vida, Color("#ffd166"))
 	acao.focus_mode = Control.FOCUS_NONE
 	acao.pressed.connect(func() -> void: jogador.interacao.interagir())
-	var lado := 82 if Toque.usando else 64  # o dedo é mais gordo que o mouse
+	var lado := Tamanhos.da_barra(dono.get_viewport().get_visible_rect().size) if Toque.usando else 64  # o dedo é mais gordo que o mouse
 	var linha := HBoxContainer.new()
 	linha.add_theme_constant_override("separation", 6)
 	for i in Inventario.BARRA:

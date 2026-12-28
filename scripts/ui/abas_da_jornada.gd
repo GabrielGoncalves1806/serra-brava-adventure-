@@ -1,7 +1,7 @@
 extends HBoxContainer
 class_name AbasDaJornada
 # As abas da Jornada, em cima do mapa: uma por caminho, com a cor, o desenho e quanto já foi.
-# Clique, dedo, a tecla do lugar na barra (1 a 6) e a do número seguinte nas que sobram, e os botões de trocar de item no controle.
+# Clique, dedo, a tecla do lugar na barra (1 a 8) e a do número seguinte nas que sobram, e os botões de trocar de item no controle.
 
 signal escolheu(ramo: String)
 

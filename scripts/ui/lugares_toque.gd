@@ -7,7 +7,8 @@ const LADOS := {"direcional": 224.0, "agir": 168.0, "quebrar": 112.0, "girar": 1
 const SO_NO_SPLIT := ["agir", "quebrar"]  # no touch quem faz isso é o dedo no mundo
 const TAMANHO := Vector2(0.7, 1.5)
 const FOLGA := 10.0                        # quanto um pode entrar no outro: de fábrica eles quase se tocam
-const NOVOS := ["defender", "lampiao"]     # chegaram depois: não podem cair em cima do que a pessoa já arrumou
+const NOVOS := ["mochila", "defender", "lampiao"]  # não podem cair em cima do que a pessoa já arrumou: a mochila deu lugar à barra de oito, e os outros dois chegaram depois
+const BORDA := 14.0                        # embaixo é do Android
 const USAR := Vector2(230, 68)            # o "Pegar": cresce pra esquerda com o texto
 
 static func todos(tela: Vector2, modo: int) -> Dictionary:
@@ -21,6 +22,8 @@ static func todos(tela: Vector2, modo: int) -> Dictionary:
 		"direcional": Vector2(m + 122, tela.y - 164), "mochila": Vector2(tela.x / 2.0 + 330, tela.y - 67),
 		"pausa": Vector2(tela.x - m - 40, 56), "camera": Vector2(tela.x - m - 132, 56), "lampiao": Vector2(tela.x - m - 40, 148),
 		"mapa": Vector2(m + 82, 226)}  # entre as barras de vida e o direcional
+	if not _arrumou(modo, "mochila"):  # do lado da barra. O número de cima é de quando ela tinha seis: é dele que conta a distância de quem já arrumou
+		meio["mochila"].x = barra(tela).end.x + 58.0
 	var lugares := {}
 	for nome: String in LADOS:
 		if touch and nome in SO_NO_SPLIT:
@@ -28,10 +31,22 @@ static func todos(tela: Vector2, modo: int) -> Dictionary:
 		var a := ajuste(modo, nome)
 		var lado: float = LADOS[nome] * a[1]
 		lugares[nome] = _na_tela(Rect2(meio[nome] + a[0] - Vector2.ONE * lado / 2.0, Vector2.ONE * lado), tela)
-	for nome: String in NOVOS:
-		if not (Opcoes.pegar("botoes") as Dictionary).has("%d:%s" % [modo, nome]):
+	for nome: String in lugares:
+		if _arrumou(modo, nome) and not Toque.editando and _encosta(lugares[nome], barra(tela)):  # arrumado quando a barra tinha seis: dá um passo pro lado
 			lugares[nome] = _vaga(nome, lugares, tela, modo)
-	return lugares
+	var faltam := NOVOS.filter(func(nome: String) -> bool: return not _arrumou(modo, nome))
+	if touch:  # sem os dois grandes, o canto é do escudo: a mochila se ajeita em volta
+		faltam.reverse()
+	var postos := lugares.duplicate()
+	for nome: String in faltam:  # um por um: quem ainda vai procurar lugar não atrapalha o de antes
+		postos.erase(nome)
+	for nome: String in faltam:
+		postos[nome] = lugares[nome]
+		postos[nome] = _vaga(nome, postos, tela, modo)
+	return postos
+
+static func _arrumou(modo: int, nome: String) -> bool:
+	return (Opcoes.pegar("botoes") as Dictionary).has("%d:%s" % [modo, nome])
 
 # O lugar livre mais perto do padrão dele: em tela estreita, ou se já mora alguém ali.
 static func _vaga(nome: String, lugares: Dictionary, tela: Vector2, modo: int) -> Rect2:
@@ -40,7 +55,7 @@ static func _vaga(nome: String, lugares: Dictionary, tela: Vector2, modo: int) -
 	for longe in range(0, 1200, 12):
 		for k in 24 if longe > 0 else 1:
 			var r := _na_tela(Rect2(padrao.position + Vector2.from_angle(TAU * k / 24.0) * longe, padrao.size), tela)
-			if not _ocupado(nome, r, lugares, pegar, tela, 0.0):
+			if r.end.y <= maxf(tela.y - BORDA, padrao.end.y) and not _ocupado(nome, r, lugares, pegar, tela, 0.0):
 				return r
 	return padrao
 
@@ -74,7 +89,9 @@ static func desarrumar(modo: int) -> void:
 	Opcoes.mudar("botoes", novo)
 
 static func barra(tela: Vector2) -> Rect2:
-	return Rect2(tela.x / 2.0 - 270.0, tela.y - 118.0, 540.0, 102.0)
+	var lado := Tamanhos.da_barra(tela)
+	var largura := (lado + 6.0) * Inventario.BARRA + 8.0  # com a folga e a borda da moldura
+	return Rect2((tela.x - largura) / 2.0, tela.y - 34.0 - lado, largura, lado + 18.0)
 
 # Está em cima de outro botão, do "Pegar" ou da barra de itens?
 static func bate(nome: String, tela: Vector2, modo: int) -> bool:

@@ -24,7 +24,7 @@ static func baus(quem: Jogador) -> Array[Inventario]:
 static func contar(baus_perto: Array[Inventario]) -> Dictionary:
 	var tudo := {}
 	for bau in baus_perto:
-		for s: Variant in bau.slots.slice(0, Inventario.TAMANHO):
+		for s: Variant in bau.slots:
 			if s != null:
 				tudo[s["id"]] = tudo.get(s["id"], 0) + s["n"]
 	return tudo

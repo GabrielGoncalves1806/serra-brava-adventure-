@@ -3,18 +3,20 @@ class_name GradeItens
 # A mochila do jogador: a grade em cima e a barra rápida separada embaixo. Cuida dos cliques; quem usa diz o que o Shift faz.
 
 const VAZIOS := {Inventario.CASACO: &"casaco", Inventario.SEGUNDA: &"tocha", Inventario.CINTURA: &"lampiao", Inventario.ARMADURA: &"armadura_couro",
-	28: &"bota_de_mola", 29: &"capa_de_morcego", 30: &"garra_de_escalada"}  # o desenho apagado de cada um
+	Inventario.ACESSORIOS[0]: &"bota_de_mola", Inventario.ACESSORIOS[1]: &"capa_de_morcego", Inventario.ACESSORIOS[2]: &"garra_de_escalada"}  # o desenho apagado de cada um
+
+const COLUNAS := 6  # da mochila; a barra é mais larga
 
 signal rapido(i: int)  # Shift + clique
 
-var slots: Array[Slot] = []  # na ordem do inventário: 0..5 são a barra
+var slots: Array[Slot] = []  # na ordem do inventário: 0..7 são a barra
 var _jogador: Jogador
 
 func _init(dono: Jogador, lado := 64) -> void:
 	_jogador = dono
 	add_theme_constant_override("separation", 8)
-	var barra := _grade()
-	var resto := _grade()
+	var barra := _grade(Tamanhos.barra_em_linha())
+	var resto := _grade(COLUNAS)
 	for i in Inventario.TAMANHO:
 		var s := novo_slot(lado)
 		if i < Inventario.BARRA:
@@ -36,9 +38,9 @@ func novo_slot(lado: int) -> Slot:
 	slots.append(s)
 	return s
 
-func _grade() -> GridContainer:
+func _grade(colunas: int) -> GridContainer:
 	var g := GridContainer.new()
-	g.columns = Inventario.BARRA
+	g.columns = colunas
 	g.add_theme_constant_override("h_separation", 6)
 	g.add_theme_constant_override("v_separation", 6)
 	return g

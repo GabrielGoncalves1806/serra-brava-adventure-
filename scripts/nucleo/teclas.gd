@@ -215,8 +215,8 @@ static func dizer(texto: String) -> String:
 			"andar":
 				n = _juntas(["mover_frente", "mover_esquerda", "mover_tras", "mover_direita"])
 			"barra":
-				n = _juntas(["barra_1", "barra_2", "barra_3", "barra_4", "barra_5", "barra_6"], ", ")
-				n = "1 a 6" if n == "1, 2, 3, 4, 5, 6" else n
+				n = _juntas(range(Inventario.BARRA).map(func(k: int) -> String: return "barra_%d" % (k + 1)), ", ")
+				n = "1 a 8" if n == "1, 2, 3, 4, 5, 6, 7, 8" else n
 			_:
 				n = nome_da(acao.trim_prefix("o "), acao.begins_with("o "))
 		pronto += (grande(n) if pronto == "" or pronto.ends_with(". ") else n) + pedacos[i].get_slice("}", 1)

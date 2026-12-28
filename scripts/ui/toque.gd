@@ -114,7 +114,7 @@ func _em(onde: Vector2) -> String:
 	for nome: String in _nos:
 		if _nos[nome].visible and onde.distance_to(centro(nome)) < _nos[nome].size.x * 0.56:
 			return nome
-	for nome: String in ["usar", "objetivo", "slot0", "slot1", "slot2", "slot3", "slot4", "slot5"]:
+	for nome: String in ["usar", "objetivo"] + range(Inventario.BARRA).map(func(i: int) -> String: return "slot%d" % i):
 		if a_vista(nome) and lugar(nome).grow(3 if nome.begins_with("slot") else 14).has_point(onde):
 			return nome
 	return ""

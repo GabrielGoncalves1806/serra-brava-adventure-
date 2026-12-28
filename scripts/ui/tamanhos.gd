@@ -12,13 +12,22 @@ static func letra(pc: int) -> int:
 static func lado(pc: int) -> int:
 	return roundi(pc * 1.5) if Toque.usando else pc
 
-# Doze slots deitados têm que caber na largura: mochila e baú, um do lado do outro.
+# Catorze slots deitados têm que caber na largura: os oito da barra e, do lado, seis do baú.
 static func slot(pc: int) -> int:
-	return clampi(floori((_largura() - 130.0) / 12.0), SLOT_MIN, SLOT_MAX) if Toque.usando else pc
+	return clampi(floori((_largura() - 130.0) / (6.0 + Inventario.BARRA)), SLOT_MIN, SLOT_MAX) if Toque.usando else pc
 
-# E na mochila, oito: seis dela e dois do corpo, com as abas de um lado e o boneco no meio.
+# E na mochila, dez: a barra e dois do corpo, com as abas de um lado e o boneco no meio. Em tela estreita a barra dobra em duas linhas, e bastam oito.
 static func slot_da_mochila(pc: int) -> int:
-	return clampi(floori((_largura() - 510.0) / 8.0), SLOT_MIN, slot(pc)) if Toque.usando else pc
+	var deitados := 2.0 + (Inventario.BARRA if barra_em_linha() == Inventario.BARRA else 6)
+	return clampi(floori((_largura() - 510.0) / deitados), SLOT_MIN, slot(pc)) if Toque.usando else pc
+
+# Quantos da barra por linha, nas telas de mexer.
+static func barra_em_linha() -> int:
+	return Inventario.BARRA if not Toque.usando or _largura() - 510.0 >= SLOT_MIN * (2.0 + Inventario.BARRA) else 4
+
+# O lado de cada lugar da barra de jogar, no dedo: com oito, a tela estreita aperta um pouco, pra não encostar no direcional.
+static func da_barra(tela: Vector2) -> int:
+	return clampi(roundi(72.0 + (tela.x - 1280.0) / 32.0), 72, 82)
 
 # A da tela, sem a folga dos lados.
 static func _largura() -> float:

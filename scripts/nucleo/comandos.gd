@@ -10,7 +10,7 @@ const ASSUNTOS := [
 	["Andar", ["mover_frente", "mover_tras", "mover_esquerda", "mover_direita", "pular", "correr"]],
 	["Lutar", ["quebrar", "rolar", "defender"]],
 	["Construir", ["colocar", "girar_peca"]],
-	["Mochila", ["interagir", "inventario", "largar", "lampiao", "barra_1", "barra_2", "barra_3", "barra_4", "barra_5", "barra_6"]],
+	["Mochila", ["interagir", "inventario", "largar", "lampiao", "barra_1", "barra_2", "barra_3", "barra_4", "barra_5", "barra_6", "barra_7", "barra_8"]],
 	["Câmera", ["camera"]],
 	["Mapa e jornada", ["mapa", "jornada"]],
 	["Partida", ["ui_save", "ui_load"]],
@@ -21,7 +21,7 @@ const NOMES := {
 	"colocar": "Colocar", "girar_peca": "Girar a construção", "interagir": "Pegar e mexer", "inventario": "Mochila", "largar": "Largar o item",
 	"lampiao": "Lampião da cintura",
 	"barra_1": "Barra, 1º lugar", "barra_2": "Barra, 2º lugar", "barra_3": "Barra, 3º lugar", "barra_4": "Barra, 4º lugar", "barra_5": "Barra, 5º lugar",
-	"barra_6": "Barra, 6º lugar", "camera": "Trocar a visão", "mapa": "Mapa", "jornada": "Jornada",
+	"barra_6": "Barra, 6º lugar", "barra_7": "Barra, 7º lugar", "barra_8": "Barra, 8º lugar", "camera": "Trocar a visão", "mapa": "Mapa", "jornada": "Jornada",
 	"ui_save": "Salvar", "ui_load": "Voltar ao último save",
 }
 
