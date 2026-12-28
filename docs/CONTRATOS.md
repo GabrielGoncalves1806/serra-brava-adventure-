@@ -1030,7 +1030,7 @@ A noite só passa com todas as `Jogo.pessoas` com `dormindo`; passa em pedaços,
 ## Fabrica (`sistemas/fabrica.gd`, Node)
 O único lugar que faz a produção andar: energia, máquina, esteira e irrigação, nesta ordem, a cada passo.
     var energia: Energia
-    func peca(e: Estrutura) -> RefCounted    # Maquina, Bau, Esteira, Filtro, Quebrador, Colocador, Funil ou null
+    func peca(e: Estrutura) -> RefCounted    # Maquina, Bau, Esteira, Filtro, Quebrador, Colocador, Funil, Composteira ou null
     func eletrificar(e: Estrutura) -> Dictionary   # a fornalha a lenha vira elétrica no mesmo lugar; devolve o que estava no fogo
 Salva como `fabrica`: os fios e o conteúdo de cada peça, pela célula. Quebrou, o conteúdo e os fios caem no chão. Fornalha gravada sem `combustivel` é de antes do carvão: se estava numa rede com roda ou gerador, abre elétrica.
 Com a tela de uma máquina aberta o mundo para, mas a `TelaMaquina` continua chamando `passo`.
@@ -1083,6 +1083,10 @@ A construção `quadro_forca` se liga como um poste. `Eventos.quadro_aberto(e)` 
     Interacao.desligar(quadro, tipo, sim) -> String   # a chave do grupo; pedido `desligar`. Só quem tem `Rede.tem_chave(tipo)`
     static func QuadroVivo.luz_de(r: Rede) -> String; static func grau_de(r: Rede) -> float   # a luz e o ponteiro; amarelo a partir de `PERTO` (85%)
 Quem quer liga e desliga em outra coisa usa o mesmo `Fabrica.desligar(e, sim)`. Tela que anda com o direcional do controle põe quem recebe em `Controle.direcional` ao abrir, e tira ao fechar; `Controle.por_cursor(tela, onde)` leva o cursor.
+
+## Composteira (`sistemas/composteira.gd`, RefCounted) e ComposteiraViva; `tests/test_composteira.gd` e `test_composteira_no_jogo.gd` seguram
+Fala a língua das máquinas. Uma planta (`Composteira.serve(id)`: muda, cipó ou semente) vira um `composto` em `LEVA_S`; até `CABE` plantas de `TIPOS` tipos e `CABE_PRONTO` compostos. Não usa energia, e `proximo()` só dá o composto. `feito()` (0 a 1) é a altura da pedra.
+`ComposteiraViva` só lê a conta: `volta(parte)` é quanto o tambor girou, sempre em voltas inteiras, pra janela parar na frente. O modelo sai de `composteira/definitivo.py`, nas simulações.
 
 ## Aquecimento (`nucleo/aquecimento.gd`); `tests/test_aquecimento.gd` segura
 No OpenGL, o motor só prepara o desenho de um material na primeira vez que ele aparece, e o quadro espera: no celular eram de meio a um segundo e meio no meio da luta. A `Principal` põe um `Aquecimento` na câmera ao abrir; vindo do menu, é atrás da tela de carregar, uma tinta a cada dois quadros, o primeiro caso de luz num e os outros três no outro (`aos_poucos`, `quantas()`, `mostrar(k)`), antes de o próprio mundo aparecer. As tintas do mundo montado ele colhe sozinho (`colher_do_mundo(raiz)`), estejam ou não na vista: o motor só prepara o que a câmera vê. Tinta de coisa que só nasce depois entra na lista. Cada tinta da lista aparece uma vez, miúda demais pra se ver, com e sem luz do lado, no sol e no escuro (`Mundo.SEM_SOL`), que são quatro preparos. O motor guarda o preparo no aparelho, então o preço é da primeira abertura depois de instalar.

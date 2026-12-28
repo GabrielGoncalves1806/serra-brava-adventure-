@@ -43,6 +43,8 @@ const ESTRUTURAS := {
 		"caixa": Vector3(.95, 1.1, 1), "fio": Vector3(-0.42, 2.03, -0.42), "mastro": true, "usa": 1, "peca": "quebrador"},
 	"colocador": {"nome": "colocador", "vida": 8, "altura": 2, "ferramenta": "axe", "solta": {"colocador": 1},
 		"caixa": Vector3(.95, 1.9, 1), "fio": Vector3(-0.42, 2.03, -0.42), "mastro": true, "usa": 1, "peca": "colocador"},
+	"composteira": {"nome": "composteira", "vida": 6, "altura": 2, "ferramenta": "axe", "solta": {"composteira": 1},
+		"caixa": Vector3(1, 1.45, 1), "peca": "composteira", "sem_fio": "A composteira não usa energia: quem trabalha é a pedra"},
 	"calha": {"nome": "calha", "vida": 3, "ferramenta": "axe", "solta": {"calha": 1}, "caixa": Vector3(1, .32, 1)},
 	"tocha": {"nome": "tocha", "vida": 1, "ferramenta": "axe", "solta": {"tocha": 1}, "caixa": Vector3(.35, .75, .35), "parede": true},
 	"lampiao": {"nome": "lampião", "vida": 1, "ferramenta": "axe", "solta": {"lampiao": 1}, "caixa": Vector3(.4, .6, .4), "parede": true},
@@ -171,6 +173,8 @@ func _visual() -> void:
 		_malha.add_child(FiltroVivo.new(self))
 	elif tipo == "quadro_forca":
 		_malha.add_child(QuadroVivo.new(self))
+	elif tipo == "composteira":
+		_malha.add_child(ComposteiraViva.new(self))
 	if dados().has("corre"):
 		add_child(Carga.new(self))
 	_malha.transform = pose(StringName(tipo), giro)

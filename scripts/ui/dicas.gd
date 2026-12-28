@@ -82,6 +82,8 @@ const MAQUINA := ["", "Ela trabalha no bloco da frente. {girar_peca} gira, {colo
 # com uma pá de moinho na mão, até prender a primeira
 const PRENDER := ["", "Mire no eixo do moinho, lá no alto, e aperte {colocar} pra prender a pá", "Mire no eixo do moinho, lá no alto, e aperte {colocar} pra prender a pá",
 	"Mire no eixo do moinho, lá no alto, e toque em Prender", "Toque no eixo do moinho, lá no alto, pra prender a pá"]
+# com a primeira composteira na mão
+const COMPOSTEIRA := "Muda, cipó e semente que sobram viram composto nela, devagar. Ele aduba a horta e a árvore"
 const COZINHAR := "Com o que você tem dá pra cozinhar um prato aqui: %s. Ele faz um bem por uns minutos"
 const CAMA := "Com 3 peles dá pra fazer uma cama. Dormir pula a noite"
 const PRAIA := 102.0  # m do meio da ilha de casa
@@ -205,6 +207,8 @@ func _qual() -> String:
 		return _nas_palavras_de(TROFEU)
 	if jogador.mao() in DE_FRENTE and not DE_FRENTE.any(func(id: StringName) -> bool: return Jogo.progressao.feito("construiu:" + id)):
 		return _nas_palavras_de(MAQUINA)
+	if jogador.mao() == &"composteira" and not Jogo.progressao.feito("construiu:composteira"):
+		return COMPOSTEIRA
 	if _falta_cozinhar():
 		return COZINHAR % Dados.nome(StringName(_da_pra_cozinhar()))
 	if _falta_pescar():

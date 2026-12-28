@@ -4,9 +4,9 @@ class_name PainelDentro
 
 signal mexeu(id: StringName, direito: bool, com_shift: bool)  # id = o que está no lugar, ou &""
 
-const TITULO := {"quebrador": "Ferramenta", "funil": "Juntou", "filtro": "Segue em frente", "colocador": "Pra pôr"}
-const APAGADO := {"quebrador": &"machado3", "funil": &"", "filtro": &"muda_arvore", "colocador": &"muda_arvore"}  # o desenho do lugar vazio
-const QUANTOS := {"quebrador": 1, "funil": 4, "filtro": 1, "colocador": Colocador.TIPOS}
+const TITULO := {"quebrador": "Ferramenta", "funil": "Juntou", "filtro": "Segue em frente", "colocador": "Pra pôr", "composteira": "Plantas, e o composto"}
+const APAGADO := {"quebrador": &"machado3", "funil": &"", "filtro": &"muda_arvore", "colocador": &"muda_arvore", "composteira": &"cipo"}  # o desenho do lugar vazio
+const QUANTOS := {"quebrador": 1, "funil": 4, "filtro": 1, "colocador": Colocador.TIPOS, "composteira": Composteira.TIPOS + 1}
 
 var slots: Array[Slot] = []
 var _peca: RefCounted

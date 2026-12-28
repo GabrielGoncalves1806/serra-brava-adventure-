@@ -117,6 +117,11 @@
     "aduba": 0.5,
     "serve": "Espalhe na horta ou numa muda plantada: metade da espera some"
   },
+  "composto": {
+    "n": "Composto",
+    "aduba": 0.25,
+    "serve": "Espalhe na horta ou numa muda plantada: um quarto da espera some"
+  },
   "coracao_golem": {
     "n": "Coração de golem",
     "queima": 40
@@ -308,6 +313,10 @@
   },
   "colocador": {
     "n": "Colocador",
+    "place": 1
+  },
+  "composteira": {
+    "n": "Composteira",
     "place": 1
   },
   "bomba": {

@@ -34,7 +34,7 @@ static func _curva(obras: Construcao, e: Estrutura) -> StringName:
 		var la := obras.em(e.celula + de)
 		return la != null and la.dados().has("corre") and Esteira.DIRECOES[obras.em(e.celula + de).giro] == -de
 	var atras := obras.em(e.celula - frente)
-	if chega.call(-frente) or atras != null and atras.dados().get("peca", "") in ["maquina", "bau", "funil", "filtro", "colocador"]:
+	if chega.call(-frente) or atras != null and atras.dados().get("peca", "") in ["maquina", "bau", "funil", "filtro", "colocador", "composteira"]:
 		return &"esteira"
 	if chega.call(esquerda) == chega.call(-esquerda):
 		return &"esteira"

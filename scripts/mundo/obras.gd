@@ -25,6 +25,7 @@ const GIRAM := {
 const ACENDEM := {"gerador": ["lampada"], "fornalha": ["brasas", "lingua"], "fornalha_eletrica": ["resistencia", "lampada"]}
 # As que têm mais de uma peça viva: o começo do nome de cada uma. Quem mexe nelas é o nó da própria máquina.
 const VIVAS := {"quebrador": ["braco_", "roda1_", "roda2_", "roda3_", "luz_"], "funil": ["fole_", "roda1_", "roda2_", "luz_"], "filtro": ["porta_", "roda1_"],
+	"composteira": ["tambor_", "pedra_", "fio_", "roda1_", "roda2_", "verde_", "terra_", "pronta_"],
 	"colocador": ["lanca_", "pinca_", "garra_d_", "garra_e_", "roda1_", "roda2_", "luz_"], "moinho": [],
 	"quadro_forca": ["ponteiro_", "luz_d_", "luz_l_", "luz_f_"]}
 const PE_DA_PA := 0.4  # m do eixo até onde a pá começa

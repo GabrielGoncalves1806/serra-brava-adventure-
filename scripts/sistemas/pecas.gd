@@ -21,4 +21,6 @@ static func nova(e: Estrutura) -> RefCounted:
 			return Funil.new(e.celula, e.giro)
 		"filtro":
 			return Filtro.new(e.giro)
+		"composteira":
+			return Composteira.new()
 	return null

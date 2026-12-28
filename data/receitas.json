@@ -852,6 +852,20 @@
     "desc": "Com energia, põe na frente dele o que tiver dentro: muda na terra, semente no canteiro ou bloco. Com adubo, aduba o que plantou"
   },
   {
+    "id": "composteira",
+    "saida": "composteira",
+    "qtd": 1,
+    "custo": {
+      "madeira": 8,
+      "pedra": 4,
+      "cipo": 4,
+      "terra": 4
+    },
+    "estacao": "",
+    "exige": null,
+    "desc": "Sem energia, vira em composto a planta que sobra: muda, cipó ou semente. Composto aduba horta e árvore"
+  },
+  {
     "id": "bomba",
     "saida": "bomba",
     "qtd": 1,
