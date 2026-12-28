@@ -163,8 +163,6 @@ static func serve(id: StringName) -> String:
 		return item["serve"]
 	if item.has("seed"):
 		return "Plante num canteiro"
-	if item.has("aduba"):
-		return "Espalhe num canteiro plantado: meia espera a menos"
 	for r: Dictionary in Dados.receitas():
 		if r["saida"] == String(id) and r["desc"] != "":
 			return r["desc"]

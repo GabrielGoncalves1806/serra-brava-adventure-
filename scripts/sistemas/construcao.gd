@@ -309,7 +309,9 @@ func salvar() -> Dictionary:
 	var lista: Array = []
 	for e: Estrutura in _vivas.values():
 		lista.append([e.tipo, e.celula.x, e.celula.y, e.celula.z, e.giro, e.cultura, e.plantado_em])
-		if e.get("aberta") == true:
+		if e.get("aberta") == true or e.adubada:
+			lista[-1].append(e.get("aberta") == true)
+		if e.adubada:
 			lista[-1].append(true)
 	return {"lista": lista}
 
@@ -325,5 +327,6 @@ func carregar(d: Dictionary) -> void:
 			_erguer(StringName(c[0]), Vector3i(int(c[1]), int(c[2]), int(c[3])), int(c[4]))
 			if c.size() > 5 and c[5] != "":
 				em(Vector3i(int(c[1]), int(c[2]), int(c[3]))).plantar(c[5], float(c[6]))
+				em(Vector3i(int(c[1]), int(c[2]), int(c[3]))).adubada = c.size() > 8 and c[8]
 			if c.size() > 7 and c[7]:
 				no_canto(Vector3i(int(c[1]), int(c[2]), int(c[3]))).set("aberta", true)

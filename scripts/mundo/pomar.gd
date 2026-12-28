@@ -16,7 +16,7 @@ const COPA_ATE := 5
 
 var _mundo: Mundo
 var _objetos: Objetos
-var _pes: Dictionary = {}     # Vector3i -> {muda, em (Jogo.tempo em que foi plantada), fase (0 a 2), no: ObjetoMundo}
+var _pes: Dictionary = {}     # Vector3i -> {muda, em (Jogo.tempo em que foi plantada), fase (0 a 2), no: ObjetoMundo, adubada (só se já levou adubo)}
 var _conferir_em := 0.0
 
 func _init(objetos: Objetos) -> void:
@@ -99,6 +99,32 @@ func plantar(muda: StringName, p: Vector3i) -> void:
 	Sons.tocar("golpe_terra", Vector3(p) + Vector3(0.5, 0, 0.5))
 	Eventos.fez.emit("plantou_muda", 1)
 
+func adubada(p: Vector3i) -> bool:
+	return _pes.has(p) and _pes[p].get("adubada", false)
+
+# "" = pode. Árvore da ilha, não: só o que alguém plantou.
+func pode_adubar(p: Vector3i) -> String:
+	if not _pes.has(p):
+		return "Só dá pra adubar o que alguém plantou"
+	if _mundo.selado(p):
+		return Selo.AVISO
+	if _pes[p]["fase"] == 2:
+		return "Já cresceu tudo"
+	return "Já está pronta pra crescer: falta espaço em volta" if Jogo.tempo - _pes[p]["em"] >= _inteiro() else ""
+
+# Um pedaço da espera de uma vez, o `aduba` do item, como no canteiro. "" = adubou.
+func adubar(p: Vector3i, com: StringName) -> String:
+	var problema := pode_adubar(p)
+	if problema != "":
+		return problema
+	_pes[p]["em"] -= _inteiro() * float(Dados.item(com)["aduba"])
+	_pes[p]["adubada"] = true
+	_conferir_em = 0.0  # se já dá pra crescer, cresce à vista
+	var meio := Vector3(p) + Vector3(0.5, 0, 0.5)
+	Lascas.do_objeto(self, "adubo", meio + Vector3(0, 0.35, 0), Vector3.UP, true)
+	Sons.tocar("golpe_terra", meio)
+	return ""
+
 func _mostrar(p: Vector3i, fruta_em := 0.0) -> void:
 	var pe: Dictionary = _pes[p]
 	var o := ObjetoMundo.new()
@@ -120,8 +146,12 @@ func _process(_dt: float) -> void:
 		_conferir_em = Jogo.tempo + CONFERE_S
 		crescer()
 
+# Segundos da muda até a árvore.
+static func _inteiro() -> float:
+	return Objetos.DIAS_PRA_RENASCER * Dados.const_("dia_segundos")
+
 func crescer() -> void:
-	var inteiro: float = Objetos.DIAS_PRA_RENASCER * Dados.const_("dia_segundos")
+	var inteiro := _inteiro()
 	for p: Vector3i in _pes.keys():
 		var pe: Dictionary = _pes[p]
 		var idade: float = (Jogo.tempo - pe["em"]) / inteiro
@@ -151,12 +181,14 @@ func _alguem_perto(p: Vector3i) -> bool:
 func id_save() -> StringName:
 	return &"pomar"
 
-# Cada pé: muda, x, y, z, quando foi plantada, fase, quando a fruta volta.
+# Cada pé: muda, x, y, z, quando foi plantada, fase, quando a fruta volta e, só no que foi adubado, true.
 func salvar() -> Dictionary:
 	var lista: Array = []
 	for p: Vector3i in _pes:
 		var pe: Dictionary = _pes[p]
 		lista.append([String(pe["muda"]), p.x - Mundo.MEIO, p.y, p.z - Mundo.MEIO, pe["em"], pe["fase"], pe["no"].fruta_em])
+		if adubada(p):
+			lista[-1].append(true)
 	return {"lista": lista}
 
 func carregar(d: Dictionary) -> void:
@@ -169,5 +201,5 @@ func carregar(d: Dictionary) -> void:
 			continue
 		var p := Vector3i(int(l[1]) + Mundo.MEIO, int(l[2]), int(l[3]) + Mundo.MEIO)
 		if Mundo.dentro(p):
-			_pes[p] = {"muda": StringName(str(l[0])), "em": float(l[4]), "fase": clampi(int(l[5]), 0, 2)}
+			_pes[p] = {"muda": StringName(str(l[0])), "em": float(l[4]), "fase": clampi(int(l[5]), 0, 2), "adubada": l.size() > 7 and l[7] == true}
 			_mostrar(p, float(l[6]))

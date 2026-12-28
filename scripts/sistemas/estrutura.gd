@@ -90,9 +90,9 @@ const KIT := &"kit_eletrico"
 const EM_PE: Array[StringName] = [&"lampiao", &"pote_vagalume", &"pote_borboleta"]  # o que se pendura na parede sem tombar
 const PES_POR_FILEIRA := {"cenoura": 3, "batata": 2, "milho": 2}
 const MEIO_CRESCIDA := 0.4
-const ADUBO := 0.5  # quanto do tempo de crescer um adubo adianta
 var cultura := ""  # "" = canteiro vazio
 var plantado_em := 0.0
+var adubada := false  # a planta de agora já levou adubo
 var _planta: MeshInstance3D
 var _agua: MeshInstance3D  # a que corre na calha
 var bicas: Array = []      # os lados em que a calha está despejando num lago
@@ -286,6 +286,7 @@ func _pegar_de_cima(autor: Jogador) -> void:
 
 func plantar(nova: String, quando: float) -> void:
 	cultura = nova
+	adubada = false
 	plantado_em = quando
 	if _planta == null:
 		_planta = MeshInstance3D.new()
@@ -293,13 +294,19 @@ func plantar(nova: String, quando: float) -> void:
 	_estagio = 0
 	_mostrar_planta()
 
-# Meia vida da planta de uma vez. "" = adubou.
-func adubar() -> String:
+# "" = pode.
+func pode_adubar() -> String:
 	if cultura == "":
 		return "Plante primeiro, e adube depois"
-	if crescimento() >= 1.0:
-		return "Já está no ponto de colher"
-	plantado_em -= float(Dados.const_("cultura_segundos")[cultura]) * ADUBO
+	return "Já está no ponto de colher" if crescimento() >= 1.0 else ""
+
+# Um pedaço da espera de uma vez, o `aduba` do item. "" = adubou.
+func adubar(com: StringName = &"adubo") -> String:
+	var problema := pode_adubar()
+	if problema != "":
+		return problema
+	plantado_em -= float(Dados.const_("cultura_segundos")[cultura]) * float(Dados.item(com)["aduba"])
+	adubada = true
 	Lascas.do_objeto(get_parent(), "adubo", position + Vector3(0, 0.35, 0), Vector3.UP, true)
 	Sons.tocar("golpe_terra", position)
 	return ""

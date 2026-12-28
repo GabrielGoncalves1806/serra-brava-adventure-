@@ -371,8 +371,7 @@ func _agir(dt: float) -> void:
 		_espera_golpe = ENTRE_GOLPES
 		_golpe = 1.0
 		problema = interacao.arar()
-	elif _espera_golpe <= 0 and Input.is_action_pressed("quebrar") and (Dados.item(mao()).has("seed") or Dados.item(mao()).has("aduba")) \
-			and alvo.get("objeto") is Estrutura and alvo["objeto"].tipo == "canteiro":
+	elif _espera_golpe <= 0 and Input.is_action_pressed("quebrar") and interacao.da_pra_semear():
 		_espera_golpe = ENTRE_GOLPES
 		problema = interacao.semear()
 	elif _espera_golpe <= 0 and Input.is_action_pressed("quebrar") and golpe.e_luta():

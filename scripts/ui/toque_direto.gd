@@ -107,6 +107,8 @@ func _qual(j: Jogador) -> String:
 	var e := j.alvo.get("objeto") as Estrutura
 	if id == Fiacao.FIO and e != null and e.dados().has("fio"):
 		return "colocar"
+	if item.has("aduba") and j.interacao.da_pra_semear():  # antes de recolher a muda
+		return "quebrar"
 	var no := j.interacao.alvo()
 	if no is Barco:  # estar perto não basta: tem que ser em cima dele. E descer é só pelo botão, senão se cai no mar olhando em volta
 		if j.barco == null and (no as Barco).caixa().intersects_ray(j.raio["origem"], j.raio["dir"]) != null:
@@ -122,7 +124,7 @@ func _qual(j: Jogador) -> String:
 		return "interagir"
 	if j.alvo.get("bicho") != null:
 		return "" if item.has("food") or Arco.e_arco(id) else "quebrar"  # arco se segura
-	if (item.has("seed") or item.has("aduba")) and e != null and e.tipo == "canteiro" or id == &"enxada" and j.alvo.get("normal") == Vector3i.UP:
+	if j.interacao.da_pra_semear() or id == &"enxada" and j.alvo.get("normal") == Vector3i.UP:
 		return "quebrar"
 	if Pesca.e_vara(id) or Bumerangue.e_ele(id):
 		return "quebrar"

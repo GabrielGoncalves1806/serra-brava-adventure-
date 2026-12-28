@@ -52,6 +52,17 @@ func arar() -> String:
 func semear() -> String:
 	return _pedir(&"semear", jogador)
 
+# O que está na mão se planta ou se espalha no que está na mira? Semente e adubo no canteiro; adubo também no que alguém plantou.
+func da_pra_semear() -> bool:
+	var item := Dados.item(jogador.mao())
+	var no: Variant = jogador.alvo.get("objeto")
+	if no is Estrutura:
+		return no.tipo == "canteiro" and (item.has("seed") or item.has("aduba"))
+	return item.has("aduba") and _plantada(no)
+
+static func _plantada(no: Variant) -> bool:
+	return no is ObjetoMundo and Jogo.pomar != null and Jogo.pomar.em(no.celula) == no
+
 # Da mochila pra dentro da máquina, e de volta. "" ou o motivo.
 # no_mouse = sai da pilha presa no mouse, ou vai pra ela. onde = o lugar da fornalha (Maquina.lugar); &"" = ela escolhe.
 func guardar(e: Estrutura, que: StringName, n: int, no_mouse := false, onde: StringName = &"") -> String:
@@ -174,11 +185,18 @@ func _aplicar_pedido(pedido: Dictionary) -> String:
 				Jogo.construcao.colocar(&"canteiro", p, 0)
 			return problema
 		&"semear":
-			var canteiro: Estrutura = pedido["alvo"].get("objeto") as Estrutura
+			var aduba: bool = Dados.item(autor.mao()).has("aduba")
+			var no: Variant = pedido["alvo"].get("objeto")
+			if aduba and _plantada(no):
+				var foi: String = Jogo.pomar.adubar(no.celula, autor.mao())
+				if foi == "":
+					autor.tirar_da_mao()
+				return foi
+			var canteiro := no as Estrutura
 			if canteiro == null or canteiro.tipo != "canteiro":
 				return "Não dá pra plantar aqui"
-			if Dados.item(autor.mao()).has("aduba"):
-				var pode := canteiro.adubar()
+			if aduba:
+				var pode := canteiro.adubar(autor.mao())
 				if pode == "":
 					autor.tirar_da_mao()
 				return pode

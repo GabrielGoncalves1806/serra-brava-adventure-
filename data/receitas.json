@@ -849,7 +849,7 @@
     },
     "estacao": "workshop",
     "exige": null,
-    "desc": "Com energia, põe na frente dele o que tiver dentro: muda na terra, semente no canteiro ou bloco"
+    "desc": "Com energia, põe na frente dele o que tiver dentro: muda na terra, semente no canteiro ou bloco. Com adubo, aduba o que plantou"
   },
   {
     "id": "bomba",

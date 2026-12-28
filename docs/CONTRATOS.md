@@ -793,7 +793,7 @@ O da caverna, que voa. Os números estão na linha `morcego` de `Animal.ESPECIES
     var pendurado: bool; var poleiro: Vector3; var preso: float   # preso = s querendo ir e não saindo do lugar
     func ve_luz(pessoa: Pessoa) -> bool         # `Pessoa.alumia()`: luz acesa na mão ou na cintura. Com `cerca`, sempre
 Não usa `CorpoVoxel.mover`: `_voar` anda um eixo por vez contra `_colide_em`, sem gravidade. Quando não vê a pessoa, segue o chão da caverna por `Trilha`, a `SOBE_NO` m dele. Sem luz não enxerga, e larga a briga. Com goblin ou golem em cima da pessoa, os que dormem não acordam.
-`Estrutura.adubar() -> String` ("" = adubou) adianta `ADUBO` da espera do canteiro; o item é quem tem `aduba` em `data/itens.json`.
+`Estrutura.adubar(com := &"adubo") -> String` ("" = adubou) adianta a espera do canteiro; quanto, é o `aduba` do item em `data/itens.json` (0,5 = metade). `pode_adubar()` diz "" ou o motivo, e `adubada` se a planta de agora já levou. Na árvore é o `Pomar`. Adubo novo = um item com `aduba`.
 
 ## Golem (`sistemas/golem.gd`, extends Animal), CorpoDeGolem e QuedaDoGolem; `tests/test_golem.gd` segura
 O corpo é o `CorpoDeGolem` (§Bipede), numa pele só, mas cada pedra é inteira de um osso, e nenhuma dobra. Gerador: `referencia/modelos/golem.py`. Encolhido, cada osso vai pro lugar dele em `CorpoDeGolem.PEDRA`; `dormir(sono, p, respira, olha, dt)` diz quanto. A pedra da pedrada é o osso `pedra`. Na `QuedaDoGolem` cada osso cai sozinho.
@@ -954,6 +954,8 @@ O que alguém plantou. O que nasce com a ilha continua nos `Objetos`, pelo índi
     func plantar(muda: StringName, p: Vector3i) -> void
     func em(p: Vector3i) -> ObjetoMundo; func copa_em(p: Vector3i) -> String
     func crescer() -> void                  # sozinho, a cada 2 s, na ilha toda
+    func pode_adubar(p: Vector3i) -> String; func adubar(p: Vector3i, com: StringName) -> String   # a regra do canteiro; só no que alguém plantou
+    func adubada(p: Vector3i) -> bool       # já levou adubo; vai no save, no fim da linha do pé, só quando é sim
 Fases: `muda_x` (pega com E), `meia_x` (aos 40% do tempo) e a árvore, em `Objetos.DIAS_PRA_RENASCER`. Só a última segura o corpo; ela espera se tem gente ou bicho a 2 m, bloco posto em cima ou `Peca` a 3 blocos (`LONGE_DA_CASA`). Plantada que se corta não renasce.
 Save: `pomar`, com cada pé contado de `Mundo.MEIO`, a fase e quando foi plantado. Árvore nova = uma linha em `MUDAS`, três em `TIPOS`, `muda` na adulta, o item e o GLB `muda_x`.
 `Objetos.em` e `Objetos.copa_em` respondem pelas duas.
@@ -1057,7 +1059,7 @@ Colocador no mundo: `ColocadorVivo`, a gruazinha. `na_pinca()` é o que ela segu
 No filtro, `lado` é por onde o resto sai agora (quem acha é o `Transporte`), e quem escolhe é o pedido `escolher`, com `que`. `corre` na linha de `ESTRUTURAS` = vale como esteira: energia por contato, emenda e `Carga`. No mundo: `FunilVivo` e `FiltroVivo`.
 Quem passa as coisas de uma peça pra outra é `Transporte` (`sistemas/transporte.gd`), por ordem da `Fabrica`.
 No mundo, quem mexe o braço, as engrenagens e a luz é `QuebradorVivo` (`sistemas/quebrador_vivo.gd`): só lê a conta, e `angulo(parte, bate)` cai em `bate` no instante do golpe. Peça viva de um GLB se separa pelo começo do nome: `Obras.VIVAS` e `Obras.viva(id, comeco, pivo)`. Todo desenho vivo herda `MaquinaViva` (`sistemas/maquina_viva.gd`): só anda com `a_vista()`, a menos de 45 m da câmera. Na qualidade Leve entra o modelo `<id>_leve`, de até 1,5 mil triângulos e com os mesmos nomes de peça; peça miúda passa por `Obras.miuda` (sem sombra, some de longe). A tela é o `PainelDentro` (`ui/painel_dentro.gd`): máquina nova de braço = uma linha em `TITULO`, `APAGADO` e `QUANTOS`.
-Colocador: até `TIPOS` coisas, `CABE` de cada; põe a primeira que couber na frente. O que passa de `GUARDA` é o que `proximo()` dá à esteira que sai dele.
+Colocador: até `TIPOS` coisas, `CABE` de cada; põe a primeira que couber na frente. O que passa de `GUARDA` é o que `proximo()` dá à esteira que sai dele. Adubo: com planta crescendo na frente ele vem antes, o melhor primeiro, e uma vez por planta (`adubada`, seja quem for que adubou). Com a frente vazia e nada de plantar dentro, adubo entra além de `CABE`: a muda pode estar atrás dele na esteira.
 
 ## Aquecimento (`nucleo/aquecimento.gd`); `tests/test_aquecimento.gd` segura
 No OpenGL, o motor só prepara o desenho de um material na primeira vez que ele aparece, e o quadro espera: no celular eram de meio a um segundo e meio no meio da luta. A `Principal` põe um `Aquecimento` na câmera ao abrir; vindo do menu, é atrás da tela de carregar, uma tinta a cada dois quadros, o primeiro caso de luz num e os outros três no outro (`aos_poucos`, `quantas()`, `mostrar(k)`), antes de o próprio mundo aparecer. As tintas do mundo montado ele colhe sozinho (`colher_do_mundo(raiz)`), estejam ou não na vista: o motor só prepara o que a câmera vê. Tinta de coisa que só nasce depois entra na lista. Cada tinta da lista aparece uma vez, miúda demais pra se ver, com e sem luz do lado, no sol e no escuro (`Mundo.SEM_SOL`), que são quatro preparos. O motor guarda o preparo no aparelho, então o preço é da primeira abertura depois de instalar.

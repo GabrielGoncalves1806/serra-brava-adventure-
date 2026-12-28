@@ -114,7 +114,8 @@
   },
   "adubo": {
     "n": "Adubo de morcego",
-    "aduba": 1
+    "aduba": 0.5,
+    "serve": "Espalhe na horta ou numa muda plantada: metade da espera some"
   },
   "coracao_golem": {
     "n": "Coração de golem",
