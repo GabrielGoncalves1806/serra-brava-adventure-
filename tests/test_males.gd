@@ -218,6 +218,27 @@ func test_a_lama_mole_e_so_na_beira_da_poca_do_pantano() -> bool:
 	_limpar()
 	return _diz(certo)
 
+# Na ilha de verdade ela existe, e é só a beira: o pântano não vira um atoleiro.
+func test_na_ilha_a_lama_mole_existe_e_e_pouca() -> bool:
+	var certo := []
+	for semente: int in [12345, 777]:
+		var t := Terreno.da(semente)
+		var m := Mundo.new()
+		m.iniciar(Gerador.gerar(semente), {}, t.bioma)
+		var chao := 0
+		var mole := 0
+		for x in range(1, Mundo.TAM.x - 1):
+			for z in range(1, Mundo.TAM.z - 1):
+				var y := t.topo[x + z * Mundo.TAM.x]
+				if t.bioma[x + z * Mundo.TAM.x] == Terreno.Bioma.PANTANO and y > 0:
+					chao += 1
+					mole += int(Males.na_lama(m, Vector3(x + .5, y + 1, z + .5)))
+		certo.append(mole > chao * 0.01 and mole < chao * 0.25)
+		if not certo[-1]:
+			print("   semente ", semente, ": ", mole, " de ", chao)
+		m.free()
+	return _diz(certo)
+
 func test_o_gelo_passa_perto_do_fogo_e_a_teia_nao() -> bool:
 	var s := _novo()
 	s.males.pegar(&"gelo")
