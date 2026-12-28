@@ -12,7 +12,7 @@ Revisto em 24/12/2026, com o levantamento da POC, dos documentos e do código. O
 | **M8 Cavar** | caverna, escuro, veio rico | feito |
 | **Combate e inimigos** (novo) | inimigo que dá medo, espada e armadura | feito |
 | **M9 Ruínas** | dungeons | Combate e inimigos |
-| **Co-op, etapa 2** (novo) | amigos na mesma ilha, pela mesma Wi-Fi | etapa 1 e a primeira lista dele |
+| **Co-op, etapa 2** (novo) | amigos na mesma ilha, pela mesma Wi-Fi | etapa 1 e os chefes novos |
 | **M10 Final** | boss ou outro final, exportar | co-op |
 
 ## M5 Viver (feito em 24/12/2026, tarefas em `tarefas/N.md`)
@@ -212,10 +212,10 @@ Começou de uma frase dele: "um block placer, breaker já me dá acesso a automa
 - [x] (P5) As dicas saíram do meio da tela: ficam no alto, somem sozinhas e se desligam nas Opções.
 - [x] (P6) A oficina gasta também o que está nos baús a até 8 m.
 - [x] (Q10 a Q12) A mochila no dedo: tocar marca e diz pra que o item serve, sem nada flutuando; tocar em outro troca; segurar divide; dois toques mandam pro outro lado. A barra rápida tem oito lugares. Todo item tem etiquetas, o baú se organiza num botão, e outro guarda nos baús de perto o que eles já têm. **Falta o dedo dele no aparelho.**
-- [ ] Debuffs (fogo, lentidão, veneno) e chefes menos fáceis de desviar. **A proposta está escrita e espera o sim dele.**
+- [x] (O25 a O29) Lugares com nome no corpo, em volta do boneco: a armadura de um lado, a mão do outro, pescoço, casaco e costas em cima, e o cinto com três. A mochila de viajante, nas costas, dá seis lugares a mais.
+- [x] (L145 a L151) Fogo, lentidão e veneno, no corpo e na beira da tela da 1ª pessoa; só a água apaga o fogo, e o curativo tira o veneno. Os chefes sorteiam o golpe, às vezes seguram, emendam da metade da vida em diante e deixam o chão em chamas. O dano não subiu: medido, já pesa. **Falta ele dizer se ficou na medida.**
+- [ ] Jogar junto na mesma Wi-Fi, com um dos dois hospedando (a etapa 2 do co-op). **É o próximo.**
 - [ ] Armadura em três peças, com bônus de conjunto e de peça solta.
-- [ ] Lugares com nome no corpo: cinto, costas, pescoço, anel, luva e bota, e uma mochila que dá mais espaço.
-- [ ] Jogar junto na mesma Wi-Fi, com um dos dois hospedando (a etapa 2 do co-op), depois de tudo isso.
 
 ## M10 Final
 **Em aberto (24/12/2026):** vai ter um final, mas ainda não se sabe se é o portal, um boss ou outra coisa. O dono planeja depois, junto com magia. O portal que existe (A28) é de viagem, e nada nele sugere o final.
