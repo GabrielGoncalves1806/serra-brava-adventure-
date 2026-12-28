@@ -1922,3 +1922,18 @@ Fazer:
 - A grade só desce se o corpo inteiro de cada pessoa e de cada bicho está fora das células dela. Senão, espera, como já espera hoje.
 Pronto quando: o teste passa nas três dungeons, e a visita inteira na ilha 777 vai até o fim.
 Não fazer: mudar a planta, a hora de trancar, ou como um corpo se solta de um bloco.
+
+## L145 Fogo, lentidão e veneno: a regra
+Pedido dele (D252, D282, D283): golpe que deixa marca. Três efeitos, só no jogador, e nenhum é sangue.
+Ler: CONTRATOS §Ataque, §Régua do dano.
+Teste: `tests/test_males.gd`
+Pode mexer: `scripts/jogador/males.gd`, `scripts/jogador/males.gd.uid`, `scripts/sistemas/status.gd`, `scripts/jogador/pessoa.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/rolamento.gd`, `scripts/jogador/teia_no_pe.gd`, `scripts/sistemas/frio.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/ataque.gd`, `scripts/itens/ficha.gd`, `tests/test_males.gd.uid`, `docs/CONTRATOS.md`
+Fazer:
+- Fogo: 3 de vida por segundo, 4 s. Só entrar na água apaga; rolar não.
+- Lentidão: anda 40% mais devagar por 3 s, e rolar cansa metade a mais. A do gelo passa perto do fogo; a da teia, batendo nela; a da lama, saindo dela.
+- Veneno: 1 de vida por segundo, 10 s, e a vida não volta sozinha. Nunca mata: para em 5. O curativo tira na hora, também de quem está com a vida cheia, e a ficha dele diz.
+- Pegar de novo só recomeça o tempo. Escudo que segura ou apara livra do efeito.
+- Quem dá: a dinamite do rei e o fogo do dragão (fogo); a rabada do dragão no gelo, o cuspe da rainha e a lama mole, na beira das poças do pântano (lentidão); a aranha e a língua do sapo (veneno).
+- Desmaiar e dormir limpam. Vai no save sem dobrar nem travar, e a versão de antes abre a partida.
+Pronto quando: os testes passam.
+Não fazer: ícone e desenho no corpo (L146, L147), o chão em chamas, resistência de armadura (M40).
