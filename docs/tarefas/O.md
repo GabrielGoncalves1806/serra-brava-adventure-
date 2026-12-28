@@ -306,3 +306,9 @@ Teste: `tests/test_mochila_de_viajante.gd`
 Pode mexer: `scripts/jogador/enfeites.gd`, `scripts/jogador/vestuario.gd`, `scripts/jogador/boneco.gd`, `scripts/jogador/pose_de_rolar.gd`, `assets/modelos/mochila_de_viajante.glb`, `assets/modelos/mochila_de_viajante.glb.import`, `assets/modelos/enfeite_mochila_de_viajante.glb`, `assets/modelos/enfeite_mochila_de_viajante.glb.import`, `assets/icones/mochila_de_viajante.png`, `assets/icones/mochila_de_viajante.png.import`, `referencia/modelos/mochila_de_viajante.json`, `referencia/modelos/enfeite_mochila_de_viajante.json`, `docs/CONTRATOS.md`
 Pronto quando: os testes passam, e nas fotos ela não fura casaco nem armadura nenhuma, andando, correndo, rolando, dormindo e no corpo caído.
 Não fazer: mudar os outros acessórios.
+
+## O29 O inventário em dois arquivos
+Passou de 440 linhas com os lugares do corpo e a mochila das costas. Só muda de lugar: nenhuma assinatura, nenhuma regra.
+Teste: `tests/test_inventario.gd`, `tests/test_lugares_do_corpo.gd`, `tests/test_mochila_de_viajante.gd`
+Pode mexer: `scripts/itens/inventario.gd`, `scripts/itens/lugares_do_inventario.gd`, `scripts/itens/lugares_do_inventario.gd.uid`, `docs/CONTRATOS.md`
+Pronto quando: os testes passam sem mudar nenhum.
