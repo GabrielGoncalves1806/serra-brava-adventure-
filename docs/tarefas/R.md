@@ -375,9 +375,16 @@ Pode mexer: `scripts/sistemas/travessia.gd`, `scripts/sistemas/portais.gd`
 Fazer: atravessa um, e o jogo do outro nem pisca. Quem está no redemoinho não cai, não apanha e não é visto. Se a ilha de lá não está levantada em quem hospeda, levanta antes, aos poucos, com o amigo esperando no redemoinho.
 
 ## R22a Dungeon: salas, portas, chaves, baú e altar
-Decidir antes: pergunta 5.
-Pode mexer: `scripts/sistemas/salas_vivas.gd`, `scripts/sistemas/estado_da_masmorra.gd`, `scripts/sistemas/porta_de_masmorra.gd`, `scripts/sistemas/movel_de_masmorra.gd`, `scripts/sistemas/altar_do_chefe.gd`
+Pode mexer: `scripts/sistemas/salas_vivas.gd`, `scripts/sistemas/estado_da_masmorra.gd`, `scripts/sistemas/porta_de_masmorra.gd`, `scripts/sistemas/movel_de_masmorra.gd`, `scripts/sistemas/altar_do_chefe.gd`, `scripts/sistemas/saque.gd`, `scripts/sistemas/trofeus.gd`. Se passar do tamanho, o baú de cada um vira a R22c
 Fazer: o estado inteiro a cada mudança. A grade desce com quem está dentro; quem ficou de fora vê a luta pela grade; um desmaiou, a briga segue enquanto houver alguém.
+**O baú do chefe é um pra cada (D307).** Palavras dele: "eu abro o baú e pego o meu, não aparece pro meu amigo, e pra ele o baú ainda está fechado".
+- Tem direito quem estava na dungeon quando o chefe caiu, pelo número dele. O mesmo baú guarda o de cada um, com sorteio próprio.
+- Aberto ou fechado é o que cada tela mostra. Quem não estava lá vê o baú fechado, e ele diz por que não abre.
+- Quem sorteia e guarda é quem hospeda, no save dele: quem caiu da conexão, ou saiu, acha o seu quando voltar.
+- O que sai vai direto pra mochila de quem abriu, e não pro chão, como hoje: no chão o outro veria e pegaria. O que não couber espera no baú.
+- O troféu também é um por pessoa.
+- Sozinho não muda: o sorteio de quem hospeda é o mesmo de hoje, e a partida sem visitante grava igual.
+Prova: dois vencem, os dois abrem, e cada um só vê o seu; um cai antes de abrir, a ilha fecha e abre de novo, e o dele está lá; abrir duas vezes não dá dois.
 
 ## R22b O que se mexe lá dentro
 Pode mexer: um por vez, em `scripts/sistemas/`: `vagonete`, `dinamite`, `teia_do_vao`, `cogumelo_da_ordem`, `ponte_de_casulo`, `gelo_do_vao`, `ventania`, `lago_que_congela`, `espelho_de_gelo`, `farol_da_geleira`, `coluna_de_gelo`
@@ -415,7 +422,7 @@ A coordenadora pergunta, uma por vez. A próxima é a 4, antes da entrega 2.
 2. **Prêmio.** "A missão que dá prêmio: o prêmio inteiro vai pra cada um que está na ilha, ou é um só pra dividir?" Sugestão: inteiro pra cada um. Antes da entrega 3.
 3. **Golpe.** Respondida em 28/12: é opção de quem hospeda, e começa desligada (D303, D305). Ver R15b.
 4. **Mochila.** "Quando o teu amigo sai, as coisas dele ficam guardadas na tua ilha até ele voltar, ou vão com ele pra ilha dele?" Sugestão: ficam na tua ilha. Se fossem com ele, uma ilha encheria a outra. Quer dizer que na primeira vez ele chega de mão vazia. Antes da entrega 2.
-5. **Tesouro.** "O baú do chefe: um só, e vocês dividem, ou um pra cada?" Sugestão: um só, como todo baú do jogo. Antes da entrega 5.
+5. **Tesouro.** Respondida em 28/12: o baú do chefe é um pra cada, com a sorte de cada um (D307). Ver R22a.
 6. **Porta.** Respondida em 28/12: quem está na mesma Wi-Fi, com a mesma versão, entra direto (D299).
 
 ## Jeito pvp de bases, a conversar
@@ -432,7 +439,7 @@ Uso que o dono quer (28/12/2026): cada um com a sua base num canto da ilha, farm
 - **Portal.** Os de todos aparecem na lista de todos: dá pra sair dentro da base do outro, trocar o nome do portal dele ou desligá-lo.
 - **Esconder-se.** O mapa que um viu, os dois veem, o amigo aparece no mapa (R16c), e a plaquinha com o nome se vê através de parede.
 - **Jornada e receitas.** Contadas pra ilha, um rival avança e aprende receita com o que o outro faz. Contar por pessoa mexe nos 53 avisos que hoje não dizem quem fez. Convém decidir isto **antes da R16b**, junto com a pergunta 1.
-- **Dungeon.** Chave, porta aberta, vitória e baú são da ilha: quem chega depois encontra tudo feito.
+- **Dungeon.** Chave, porta aberta e vitória são da ilha: quem chega depois encontra tudo feito. O baú do chefe já é um pra cada (D307), mas só de quem estava lá.
 - **Noite.** Só passa quando todos deitam: um rival segura a noite do outro.
 - **Quem não está.** Com quem hospeda sozinho na ilha, a base do outro fica sem defesa. E o outro não joga quando a ilha está fechada.
 - **Quem hospeda.** O jogo confia nele e em cada aparelho sobre o próprio corpo: serve entre amigos, e não contra quem quer trapacear.
