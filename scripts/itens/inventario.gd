@@ -21,6 +21,9 @@ const CINTO: Array[int] = [CINTURA, 36, 37]
 const CALCA := 38    # nem aqui: vem com a armadura
 const ACESSORIOS: Array[int] = [BOTA, COSTAS, PESCOCO, CABECA, LUVA, ANEL, CINTURA, 36, 37]  # onde se veste acessório; dois iguais não somam
 const DE_ANTES: Array[int] = [BOTA, COSTAS, PESCOCO]  # até 28/12/2026 eram só estes, e qualquer acessório ia em qualquer um
+const BOLSO: Array[int] = [39, 40, 41, 42, 43, 44]  # os seis que a mochila das costas dá: enquanto ela está vestida, valem como mochila
+const DAS_COSTAS := &"mochila_de_viajante"
+const NAO_SAI := "Esvazie um pouco antes: o que está na mochila das costas não cabe no resto"
 const DO_CANTO := {"pe": [BOTA], "costas": [COSTAS], "pescoco": [PESCOCO], "cabeca": [CABECA], "mao": [LUVA], "anel": [ANEL], "cinto": CINTO, "peito": CINTO, "mochila": CINTO}  # o canto do corpo em que o acessório aparece -> os lugares dele
 
 var slots: Array = []  # null ou {id: StringName, n: int}
@@ -33,11 +36,13 @@ func _init() -> void:
 static func do_jogador() -> Inventario:
 	var inv := Inventario.new()
 	inv.cabem = TAMANHO
-	inv.slots.resize(CALCA + 1)
+	inv.slots.resize(BOLSO.back() + 1)
 	return inv
 
 # Quantos deste item cabem no slot `i`, se ele estivesse vazio.
 static func limite(i: int, id: StringName) -> int:
+	if i >= BOLSO[0]:
+		return pilha(id)
 	if i == SEGUNDA:  # tocha, lampião ou escudo; o fogo da geleira não se guarda
 		return pilha(id) if _e(id, "shield") or Dados.item(id).has("light") and id != ChamaViva.ITEM else 0
 	return int(i in lugares_de(id)) if i >= CASACO else pilha(id)
@@ -67,6 +72,44 @@ func _livre_pra(id: StringName) -> int:
 		if slots.size() > i and slots[i] == null:
 			return i
 	return -1
+
+# Há os seis lugares da mochila das costas? Com algo neles, mesmo que ela falte, eles aparecem: o que está lá nunca fica escondido.
+func bolso_aberto() -> bool:
+	return slots.size() > BOLSO[0] and (usa(DAS_COSTAS) or BOLSO.any(func(i: int) -> bool: return slots[i] != null))
+
+# Os lugares que guardam coisa agora, na ordem em que enchem.
+func guardam() -> Array:
+	return range(cabem) + (BOLSO if bolso_aberto() else [])
+
+# Mexe por `mexe`, que devolve "" ou o motivo. Se a mochila das costas saiu com coisa dentro, o que estava nela passa pro resto; não coube, tudo volta como era. `outro`: o inventário do outro lado, se há.
+func _mexendo(mexe: Callable, outro: Inventario = null) -> String:
+	if not (usa(DAS_COSTAS) and bolso_aberto()):
+		return mexe.call()
+	var antes := slots.duplicate(true)
+	var na_mao: Variant = preso.duplicate() if preso != null else null
+	var la: Array = outro.slots.duplicate(true) if outro != null and outro != self else []
+	var problema: String = mexe.call()
+	if usa(DAS_COSTAS) or _esvaziar_o_bolso():
+		return problema
+	slots.assign(antes)
+	preso = na_mao
+	if not la.is_empty():
+		outro.slots.assign(la)
+	Eventos.inventario_mudou.emit()
+	return NAO_SAI
+
+func _esvaziar_o_bolso() -> bool:
+	var mudou := false
+	for i in BOLSO:
+		if slots[i] != null:
+			var s: Dictionary = slots[i]
+			slots[i] = null
+			mudou = true
+			if _encaixar(s["id"], s["n"], range(cabem), false) > 0:
+				return false
+	if mudou:
+		Eventos.inventario_mudou.emit()
+	return true
 
 # O que os outros veem nela, além do casaco: {"cintura": a luz, "armadura": id, "acessorio1": id, ...}. Vai assim no save de quem desmaiou.
 func veste() -> Dictionary:
@@ -118,9 +161,9 @@ static func pilha(id: StringName) -> int:
 
 # Devolve o que NÃO coube. Completa pilha existente antes de abrir outra.
 func adicionar(id: StringName, n: int) -> int:
-	return _encaixar(id, n, range(cabem))
+	return _encaixar(id, n, guardam())
 
-func _encaixar(id: StringName, n: int, onde: Array) -> int:
+func _encaixar(id: StringName, n: int, onde: Array, avisa := true) -> int:
 	var resto := n
 	for i: int in onde:
 		if slots[i] != null and slots[i]["id"] == id:
@@ -131,28 +174,34 @@ func _encaixar(id: StringName, n: int, onde: Array) -> int:
 		if resto > 0 and slots[i] == null:
 			slots[i] = {"id": id, "n": mini(resto, pilha(id))}
 			resto -= slots[i]["n"]
-	if resto != n:
+	if resto != n and avisa:
 		Eventos.inventario_mudou.emit()
 	return resto
 
-# Um clique num slot, daqui ou de um baú. Esquerdo pega ou larga tudo; direito pega metade ou larga um.
-func clicar(i: int, direito := false, onde: Inventario = self) -> void:
+# Um clique num slot, daqui ou de um baú. Esquerdo pega ou larga tudo; direito pega metade ou larga um. "" ou por que não deu.
+func clicar(i: int, direito := false, onde: Inventario = self) -> String:
+	if not onde._existe(i):
+		return ""
+	return _mexendo(_clicar.bind(i, direito, onde), onde)
+
+func _clicar(i: int, direito: bool, onde: Inventario) -> String:
 	var s: Variant = onde.slots[i]
 	if preso == null:
 		if s == null:
-			return
+			return ""
 		preso = {"id": s["id"], "n": ceili(s["n"] / 2.0) if direito else s["n"]}
 		onde.gastar(i, preso["n"])
 	elif s == null or s["id"] == preso["id"]:
 		var vai := mini(1 if direito else preso["n"], limite(i, preso["id"]) - (0 if s == null else s["n"]))
 		if vai <= 0:
-			return
+			return ""
 		onde.slots[i] = {"id": preso["id"], "n": vai + (0 if s == null else s["n"])}
 		gastar_preso(vai)
 	elif not direito and preso["n"] <= limite(i, preso["id"]):
 		onde.slots[i] = preso
 		preso = s
 	Eventos.inventario_mudou.emit()
+	return ""
 
 func gastar(i: int, n: int) -> void:
 	slots[i]["n"] -= n
@@ -174,26 +223,29 @@ func devolver_preso() -> Dictionary:
 	return era if era["n"] > 0 else {}
 
 # Shift + clique: da barra pra mochila, e da mochila pra barra. O que tem lugar no corpo vai pra ele, e o do corpo volta pra mochila. Acessório com o lugar ocupado por outro troca com ele.
-func trocar_de_fileira(i: int) -> void:
-	if slots[i] == null:
-		return
-	if i < cabem:
+func trocar_de_fileira(i: int) -> String:
+	return "" if not _existe(i) or slots[i] == null else _mexendo(_trocar_de_fileira.bind(i))
+
+func _trocar_de_fileira(i: int) -> String:
+	var guarda := i < cabem or i in BOLSO
+	if guarda:
 		var dele := lugares_de(no(i))
 		var lugar := _livre_pra(no(i))
 		if lugar < 0 and dele.size() == 1 and Dados.item(no(i)).has("acessorio") and not usa(no(i)):
 			lugar = dele[0]
 		if lugar >= 0:
-			mover(i, lugar)
-			return
+			return _levar(i, self, lugar, PILHA)
 	var s: Dictionary = slots[i]
 	slots[i] = null
-	var pra := range(BARRA, cabem) if i < BARRA else range(BARRA)
-	if i >= cabem:
-		pra = range(BARRA, cabem) + range(BARRA)
+	var fora_da_barra: Array = guardam().slice(BARRA)
+	var pra: Array = fora_da_barra if i < BARRA else range(BARRA)
+	if not guarda:
+		pra = fora_da_barra + range(BARRA)
 	var sobra := _encaixar(s["id"], s["n"], pra)
 	if sobra > 0:
 		slots[i] = {"id": s["id"], "n": sobra}
 	Eventos.inventario_mudou.emit()
+	return ""
 
 # O slot inteiro pra outro inventário; o que não couber fica.
 func passar(i: int, pra: Inventario) -> void:
@@ -226,7 +278,9 @@ func remover(id: StringName, n: int) -> bool:
 	if contar(id) < n:
 		return false
 	var resto := n
-	for i in range(cabem - 1, -1, -1):
+	var quais := guardam()
+	quais.reverse()
+	for i: int in quais:
 		if slots[i] != null and slots[i]["id"] == id:
 			var tira := mini(resto, slots[i]["n"])
 			resto -= tira
@@ -238,14 +292,15 @@ func remover(id: StringName, n: int) -> bool:
 
 func contar(id: StringName) -> int:
 	var total := 0
-	for s: Variant in slots.slice(0, cabem):
-		if s != null and s["id"] == id:
-			total += s["n"]
+	for i: int in guardam():
+		if slots[i] != null and slots[i]["id"] == id:
+			total += slots[i]["n"]
 	return total
 
 func cabe(id: StringName, n: int) -> bool:
 	var espaco := 0
-	for s: Variant in slots.slice(0, cabem):
+	for i: int in guardam():
+		var s: Variant = slots[i]
 		if s == null:
 			espaco += pilha(id)
 		elif s["id"] == id:
@@ -260,6 +315,15 @@ func mover(de: int, para: int) -> void:
 func levar(i: int, pra: Inventario, k: int, n: int) -> String:
 	if not _existe(i) or not pra._existe(k) or slots[i] == null or n < 1 or pra == self and i == k:
 		return "Isso já não está aí"
+	return pra._mexendo(_levar.bind(i, pra, k, n), self) if pra != self and pra.slots.size() > BOLSO[0] else _mexendo(_levar.bind(i, pra, k, n), pra)
+
+# Tira `n` do slot `i`, pra jogar no chão. "" ou o motivo.
+func tirar(i: int, n: int) -> String:
+	return _mexendo(func() -> String:
+		gastar(i, n)
+		return "")
+
+func _levar(i: int, pra: Inventario, k: int, n: int) -> String:
 	var a: Dictionary = slots[i]
 	var b: Variant = pra.slots[k]
 	if b == null or b["id"] == a["id"]:
@@ -307,14 +371,14 @@ func carregar(lista: Array, barra: Array = []) -> void:
 	preso = null
 	if lista.size() > cabem:
 		var id := StringName(lista[cabem][0])
-		var sobra := adicionar(id, int(lista[cabem][1]))
+		var sobra := _encaixar(id, int(lista[cabem][1]), range(cabem))
 		if sobra > 0:  # mochila cheia: continua na mão, e cai no pé dela quando fechar uma tela
 			preso = {"id": id, "n": sobra}
 	Eventos.inventario_mudou.emit()
 
 # O que está no corpo vai à parte: a lista de cima não muda de forma, e save velho abre. Lugar novo entra no fim: no save velho vem vazio, e vazio nem se grava.
 func salvar_lugares() -> Array:
-	return _sem_o_fim(slots.slice(cabem))
+	return _sem_o_fim(slots.slice(cabem, BOLSO[0]))
 
 # O mesmo, como a versão de antes entende: casaco, 2ª mão, luz, armadura e três acessórios quaisquer. O que não cabe nela só vai em `salvar_lugares`.
 func salvar_corpo() -> Array:
@@ -357,7 +421,7 @@ func carregar_corpo(lista: Variant) -> Array[StringName]:
 			sem_lugar.append(s)
 	var sairam: Array[StringName] = []
 	for s in sem_lugar:
-		if adicionar(s["id"], s["n"]) == 0:
+		if _encaixar(s["id"], s["n"], range(cabem)) == 0:
 			sairam.append(s["id"])
 		else:
 			slots[ACESSORIOS.filter(func(i: int) -> bool: return slots[i] == null)[0]] = s
@@ -367,5 +431,15 @@ func carregar_corpo(lista: Variant) -> Array[StringName]:
 	Eventos.inventario_mudou.emit()
 	return sairam
 
+# O que está na mochila das costas; [] = nada.
+func salvar_bolso() -> Array:
+	return _gravar(slots.slice(BOLSO[0])) if BOLSO.any(func(i: int) -> bool: return slots[i] != null) else []
+
+func carregar_bolso(lista: Array) -> void:
+	for k in mini(lista.size(), BOLSO.size()):
+		slots[BOLSO[k]] = null if lista[k] == null else {"id": StringName(lista[k][0]), "n": int(lista[k][1])}
+	Eventos.inventario_mudou.emit()
+
+# O lugar existe agora? Os da mochila das costas, só com ela.
 func _existe(i: int) -> bool:
-	return i >= 0 and i < slots.size()
+	return i >= 0 and i < slots.size() and (i < BOLSO[0] or bolso_aberto())

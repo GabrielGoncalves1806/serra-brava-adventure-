@@ -313,6 +313,12 @@
     "serve": "Segure o pulo no ar: ela abre, e você plana",
     "raridade": "raro"
   },
+  "mochila_de_viajante": {
+    "n": "Mochila de viajante",
+    "tags": ["acessorio"],
+    "acessorio": "costas",
+    "serve": "Vestida, dá seis lugares a mais"
+  },
   "garra_de_escalada": {
     "n": "Garra de escalada",
     "tags": ["acessorio"],

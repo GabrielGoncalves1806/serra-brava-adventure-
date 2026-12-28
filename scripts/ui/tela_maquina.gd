@@ -77,6 +77,7 @@ func montar(dono: Jogador) -> void:
 	_grade = GradeItens.new(dono, Tamanhos.slot(56))
 	_grade.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_grade.rapido.connect(_mandar)
+	_grade.disse.connect(_avisar)
 	mochila = _grade.slots
 	corpo.add_child(_grade)
 	ficha = FichaDoItem.new(dono)

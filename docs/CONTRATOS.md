@@ -845,6 +845,7 @@ Armadura nova: a linha em `data/itens.json` (`armor`, `tier`, `defende`), a rece
     func por(ids: Array, casaco: bool, armadura: StringName) -> void   # quem chama é `Boneco.vestir` e `Boneco.agasalhar`
     func a_vista() -> Array[StringName]; func tirar(sim: bool) -> void  # na cama somem
 Acessório novo: a linha em `data/itens.json` com `acessorio` = o canto do corpo em que aparece (dois do mesmo canto: só o primeiro) e `serve`; de onde ele vem; o GLB e o ícone; o número em `Ficha._do_acessorio`; o desenho em `Enfeites`, com um lugar pra cada camada (camisa, casaco, armadura): `PENDE` se balança num cordão, senão `assets/modelos/enfeite_<id>.glb`, um grupo por junta (`JUNTAS`) ou por peça que se mexe sozinha (`DONA`), na medida do `Boneco`; e quem sente o efeito pergunta `inventario.usa(id)`. Slot, save, desmaio, retrato e corpo caído vêm sozinhos.
+A mochila de viajante toma o lugar da mochilinha que faz parte do corpo (`Vestuario.tirar_mochilinha`), e o que se pendura na mochilinha (`PENDE[id]["na_mochila"]`) passa pro lado dela.
 O da mão (`acessorio` = `mao`, `Inventario.na_mao()`) aparece também na 1ª pessoa: `MaoDePerto.calcar`, que troca a pele da mão (`MaoViva.PELES`); acessório de mão novo pede a dele em `referencia/modelos/mao.py`. Os modelos nascem de um gerador só, com os números lá em cima.
 
 ## MaoViva (`jogador/mao_viva.gd`, Node3D), em `MaoDePerto._mao`: a mão da 1ª pessoa, de pele inteira; `tests/test_mao_viva.gd` segura
@@ -903,8 +904,11 @@ Um lugar é `{"slot": i}` (mochila ou corpo), `{"bau": i}`, `{"maquina": onde}` 
     const CASACO := 26; SEGUNDA := 27; CINTURA := 28; ARMADURA := 29; BOTA := 30; COSTAS := 31; PESCOCO := 32; CABECA := 33; LUVA := 34; ANEL := 35; CALCA := 38   # o corpo. Só em `do_jogador()`; não contam como mochila (contar, cabe, remover, adicionar)
     const CINTO: Array[int] = [28, 36, 37]   # três: a luz e os acessórios de cinto, em qualquer ordem. Quem quer a luz pergunta `luz_da_cintura()`, e nunca `no(CINTURA)`
     const ACESSORIOS: Array[int]   # todos os lugares em que se veste acessório; `DO_CANTO` diz quais são os de cada canto do corpo
+    const BOLSO: Array[int] = [39..44]; const DAS_COSTAS := &"mochila_de_viajante"   # os seis que ela dá, enquanto está vestida
+    func bolso_aberto() -> bool; func guardam() -> Array   # os lugares que guardam coisa agora: a mochila, e os seis se estão abertos. Quem percorre a mochila usa isto, e não `range(cabem)`
+    func tirar(i: int, n: int) -> String   # tira do slot, pra jogar no chão; "" ou o motivo
     func usa(id: StringName) -> bool; func acessorios() -> Array[StringName]   # este está vestido? / os que ela veste. Dois iguais valem um
-    static func do_jogador() -> Inventario    # 39 slots; baú usa `new()`, com 24
+    static func do_jogador() -> Inventario    # 45 slots; baú usa `new()`, com 24
     static func limite(i: int, id: StringName) -> int   # quantos deste item cabem no slot `i` vazio; 0 = não é dali
     static func lugares_de(id: StringName) -> Array; static func lugar_de(id: StringName) -> int   # os lugares do corpo que são deste item, e o primeiro deles ou -1. Shift + clique veste no livre; acessório com o lugar ocupado por outro troca
     func veste() -> Dictionary         # o que aparece no boneco além do casaco: {"cintura": id, "armadura": id, "acessorio1": id, ...}; é o que vai pro `Boneco.vestir`, o `Retrato` e o `Caidos.deixar`
@@ -922,12 +926,14 @@ Um lugar é `{"slot": i}` (mochila ou corpo), `{"bau": i}`, `{"maquina": onde}` 
     func levar(i: int, pra: Inventario, k: int, n: int) -> String   # até `n` do slot `i` pro slot `k` de `pra`, de uma vez: vazio recebe, igual junta, diferente troca (só a pilha inteira). "" ou o motivo
     func gastar(i: int, n: int) -> void               # tira `n` do slot
     var preso: Variant    # null ou {id, n}: a pilha na ponta do mouse
-    func clicar(i: int, direito := false, onde: Inventario = self) -> void   # slot `i` de `onde`
-    func trocar_de_fileira(i: int) -> void            # barra <-> mochila
+    func clicar(i: int, direito := false, onde: Inventario = self) -> String   # slot `i` de `onde`; "" ou por que não deu
+    func trocar_de_fileira(i: int) -> String          # barra <-> mochila; "" ou por que não deu
     func passar(i: int, pra: Inventario) -> void      # o slot inteiro pra outro inventário
+    func salvar_bolso() -> Array; func carregar_bolso(lista: Array) -> void   # chave `bolso`, só quando há algo nos seis
     func organizar() -> void                          # junta as pilhas e ordena por `Dados.ordem`; o corpo não entra
     func devolver_preso() -> Dictionary               # o que não coube, ou {}
 No save, `inventario` continua com os 24 de quando a barra tinha seis (e o que estava na mão no fim), e o 7º e o 8º vão na chave `barra` do jogador, só quando têm alguma coisa: a versão de antes ainda abre a partida. Lugar novo na barra ou na mochila segue a mesma regra.
+Tudo que pode tirar a mochila das costas do lugar (`clicar`, `levar`, `trocar_de_fileira`, `tirar`) passa por `_mexendo`: o que está nos seis vai pro resto, ou nada acontece e a resposta é `NAO_SAI`. Jeito novo de mexer no corpo passa por lá também; `tests/test_mochila_de_viajante.gd` sorteia milhares de mexidas e confere a soma. Coisa nos seis sem ela vestida (save estranho) continua à vista.
 Lugar novo no corpo: a constante no fim, `do_jogador()`, `lugares_de` (e `DO_CANTO` e `ACESSORIOS`, se é de acessório) aqui; o lugar na tela, o nome e o que ele diz vazio em `CorpoNaMochila.LUGARES`; o desenho apagado em `GradeItens.VAZIOS`; e o que aparece em `Boneco.vestir`. Save, desmaio, retrato e corpo caído vêm sozinhos: no save velho o lugar abre vazio.
 
 ## Craft (`itens/craft.gd`)
@@ -1186,9 +1192,8 @@ As medidas das telas de mexer com a mão. No PC devolvem o número que recebem; 
     static func letra(pc: int) -> int
     static func lado(pc: int) -> int                      # ícone
     static func slot(pc: int) -> int                      # catorze deitados cabem na largura: a barra e seis do baú
-    static func barra_em_linha() -> int                   # quantos da barra por linha, nas telas de mexer: 8, ou 4 em tela estreita
     static func da_barra(tela: Vector2) -> int            # o lado de cada lugar da barra de jogar, no dedo
-    static func slot_da_mochila(pc: int) -> int           # treze deitados: a barra e os cinco do corpo, com as abas do lado; nunca maior que `slot`. Com a barra dobrada, onze, e o limite é a altura
+    static func slot_da_mochila(pc: int) -> int           # treze deitados: a barra e os cinco do corpo, com as abas do lado; nunca maior que `slot`.
 `CorpoNaMochila.new(grade, retrato, lado)` (`ui/corpo_na_mochila.gd`): o boneco e os lugares em volta. `LUGARES` tem o nome de cada um e o que ele diz vazio (`Slot.diz`: dica no mouse, linha de ajuda no dedo). `casa(nome, slot)` põe um nome em cima de um lugar.
     static func botao(b: Button, largura := ALVO) -> Button
     static func placa(dona: Node, cheio := false) -> PanelContainer   # a placa da tela; `cheio` estica até `Toque.recuo()`

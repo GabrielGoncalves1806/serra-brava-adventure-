@@ -161,7 +161,7 @@ func _passar(pedido: Dictionary) -> String:
 			&"pro_bau":
 				mochila.passar(pedido["slot"], bau)
 			_:
-				mochila.clicar(pedido["slot"], pedido["como"] == &"direito", bau)
+				return mochila.clicar(pedido["slot"], pedido["como"] == &"direito", bau)
 		return ""
 	var que: StringName = pedido["que"]
 	var preso: Variant = mochila.preso

@@ -528,6 +528,8 @@ func salvar() -> Dictionary:
 		d["barra"] = inventario.salvar_barra()
 	if inventario.salvar_lugares() != d["corpo"]:  # `corpo` é o que a versão de antes entende
 		d["lugares"] = inventario.salvar_lugares()
+	if not inventario.salvar_bolso().is_empty():
+		d["bolso"] = inventario.salvar_bolso()
 	if not lampiao.aceso:
 		d["lampiao"] = false
 	return d
@@ -545,6 +547,7 @@ func carregar(d: Dictionary) -> void:
 	selecionado = int(d["selecionado"])
 	inventario.carregar(d["inventario"], d.get("barra", []))
 	var sairam := inventario.carregar_corpo(d.get("lugares", d.get("corpo")))
+	inventario.carregar_bolso(d.get("bolso", []))
 	if not sairam.is_empty():
 		_novidade = "Agora cada acessório tem o seu lugar no corpo. Foi pra mochila: " + ", ".join(sairam.map(func(id: StringName) -> String: return Dados.nome(id).to_lower()))
 	lampiao.acender(d.get("lampiao", true))

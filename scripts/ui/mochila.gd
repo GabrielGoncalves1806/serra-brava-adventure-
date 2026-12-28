@@ -139,7 +139,8 @@ func _aba_inventario() -> Control:
 	_grade = GradeItens.new(jogador, lado)
 	_corpo = CorpoNaMochila.new(_grade, _retrato, lado)
 	aba.add_child(_corpo)
-	_grade.rapido.connect(func(i: int) -> void: jogador.inventario.trocar_de_fileira(i))
+	_grade.rapido.connect(func(i: int) -> void: _dizer(jogador.inventario.trocar_de_fileira(i)))
+	_grade.disse.connect(_dizer)
 	slots = _grade.slots
 	guardar.pressed.connect(_guardar_nos_baus)
 	guardar.focus_mode = Control.FOCUS_NONE
@@ -158,13 +159,8 @@ func _aba_inventario() -> Control:
 	if Toque.usando:
 		pe.add_child(CorpoNaMochila.casa("Jogar fora", _chao(lado), PERIGO))
 	pe.add_child(_dica)
-	if Tamanhos.barra_em_linha() == Inventario.BARRA:  # na outra ponta do Jogar fora, sempre no mesmo lugar
-		guardar.size_flags_vertical = Control.SIZE_SHRINK_END
-		pe.add_child(guardar)
-	else:  # tela estreita: do lado da barra dobrada, onde sobra
-		guardar.size_flags_vertical = Control.SIZE_SHRINK_END | Control.SIZE_EXPAND
-		guardar.custom_minimum_size.x = 0
-		_grade.canto.add_child(guardar)
+	guardar.size_flags_vertical = Control.SIZE_SHRINK_END  # na outra ponta do Jogar fora, sempre no mesmo lugar
+	pe.add_child(guardar)
 	_grade.add_child(pe)
 	aba.add_child(_grade)
 	return aba
@@ -256,6 +252,10 @@ func _input(event: InputEvent) -> void:
 	elif visible and event.is_action_pressed("ui_cancel"):
 		fechar()
 		get_viewport().set_input_as_handled()
+
+func _dizer(problema: String) -> void:
+	if problema != "":
+		_dica.text = problema
 
 # O que os baús de perto já têm volta pra eles; a frase diz quanto foi.
 func _guardar_nos_baus() -> void:

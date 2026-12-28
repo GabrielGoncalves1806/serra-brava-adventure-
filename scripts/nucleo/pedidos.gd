@@ -61,7 +61,7 @@ static func aplicar(pedido: Dictionary, executar: Callable) -> String:
 		if e == null or Jogo.fabrica.peca(e) == null:
 			return "Pedido inválido"
 		if tipo == &"bau":
-			if not Jogo.fabrica.peca(e) is Bau or int(pedido.get("slot", -1)) < 0 or int(pedido["slot"]) >= (Inventario.TAMANHO if pedido.get("como") == &"pro_bau" else Inventario.BAU):
+			if not Jogo.fabrica.peca(e) is Bau or not int(pedido.get("slot", -1)) in (quem.inventario.guardam() if pedido.get("como") == &"pro_bau" else range(Inventario.BAU)):
 				return "Pedido inválido"
 		elif tipo == &"escolher":
 			if not Jogo.fabrica.peca(e) is Filtro or typeof(pedido.get("que")) != TYPE_STRING_NAME:

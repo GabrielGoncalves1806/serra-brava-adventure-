@@ -37,7 +37,7 @@ static func guardar(pedido: Dictionary) -> String:
 		return "Nenhum baú a menos de %d passos" % int(ALCANCE)
 	var foi := {}
 	var quais := {}
-	for i in range(Inventario.BARRA, mochila.cabem):
+	for i: int in mochila.guardam().slice(Inventario.BARRA):
 		var id := mochila.no(i)
 		for bau in perto:
 			if id == &"" or mochila.slots[i] == null or bau.contar(id) == 0:

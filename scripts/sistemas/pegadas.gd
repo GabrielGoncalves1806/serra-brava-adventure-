@@ -32,6 +32,8 @@ func olhar() -> void:
 	var acessorios := j.inventario.acessorios().size()
 	if acessorios > 0:
 		_fez("vestiu:acessorio")
+	if j.inventario.usa(Inventario.DAS_COSTAS):
+		_fez("vestiu:mochila")
 	if acessorios >= 3:
 		_fez("vestiu:tres_acessorios")
 	if Jogo.mundo.fundo(p + Vector3.UP) >= DENTRO:

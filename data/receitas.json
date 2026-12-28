@@ -729,6 +729,19 @@
     "desc": "Segura o fio no alto, pra levar a energia longe"
   },
   {
+    "id": "mochila_de_viajante",
+    "saida": "mochila_de_viajante",
+    "qtd": 1,
+    "custo": {
+      "pele": 8,
+      "cipo": 6,
+      "lingote_cobre": 2
+    },
+    "estacao": "",
+    "exige": null,
+    "desc": "Acessório: vai nas costas, na mochila. Você carrega seis pilhas a mais"
+  },
+  {
     "id": "chapeu_de_pena",
     "saida": "chapeu_de_pena",
     "qtd": 1,

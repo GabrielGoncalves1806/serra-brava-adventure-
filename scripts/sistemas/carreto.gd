@@ -7,7 +7,7 @@ const CHEIO := "Isso não vai aí, ou já está cheio"
 
 static func existe(lugar: Dictionary, mochila: Inventario, peca: RefCounted, destino: bool) -> bool:
 	if lugar.has("slot"):
-		return typeof(lugar["slot"]) == TYPE_INT and lugar["slot"] >= 0 and lugar["slot"] < mochila.slots.size()
+		return typeof(lugar["slot"]) == TYPE_INT and mochila._existe(lugar["slot"])
 	if lugar.has("bau"):
 		return peca is Bau and typeof(lugar["bau"]) == TYPE_INT and lugar["bau"] >= 0 and lugar["bau"] < (peca as Bau).slots.slots.size()
 	if lugar.has("maquina"):  # do filtro nada se tira: ele só mostra o que se escolheu
@@ -42,9 +42,10 @@ static func _da_grade(grade: Inventario, i: int, pra: Dictionary, pedido: Dictio
 	if _qual(pra) >= 0:
 		return grade.levar(i, _grade(pra, pedido["quem"], peca), _qual(pra), n)
 	if pra.has("chao"):
-		grade.gastar(i, n)
-		Interacao.jogar_na_frente(pedido["quem"], id, n)
-		return ""
+		var problema := grade.tirar(i, n)
+		if problema == "":
+			Interacao.jogar_na_frente(pedido["quem"], id, n)
+		return problema
 	if peca is Filtro:  # só se escolhe: o item fica com a pessoa
 		(peca as Filtro).escolhido = id
 		return ""
