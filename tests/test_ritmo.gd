@@ -154,3 +154,33 @@ func test_a_lanterna_do_rei_so_abre_no_fim_do_combo() -> bool:
 		certo.append(rei.ponto.aberto == caso[2])
 	t.limpar()
 	return _deu(certo)
+
+# Segurando, o corpo encolhe e a mancha e o "!" ficam amarelos; fora disso, tudo como sempre.
+func test_segurar_se_ve_no_corpo_e_no_chao() -> bool:
+	var t := Dungeon.new()
+	var d := t.montar(5, 0, {}, "mina")
+	for k in d.planta.portas.size():
+		d.estado.abertas[k] = true
+	var m := d.miolo(Planta.CHEFE)
+	t.j._pular_pra(Vector3(m.get_center().x, m.position.y, m.get_center().z) + Vector3(0, 0, 9))
+	t.olhar()
+	t.olhar()
+	var rei: ReiDaMina = d.vivas.salas[Planta.CHEFE].bichos[0]
+	var g: Dictionary = rei.dados()["golpes"]["picaretada"].duplicate()
+	g["segura"] = 0.6
+	rei.golpe_atual = "picaretada"
+	rei.ataque.comecar(g)
+	rei._chao.comecar(rei)
+	var baixo := 1.0
+	var certo := []
+	while rei.ataque.fase == Ataque.Fase.AVISA:
+		rei.ataque.passo(DT)
+		rei._segurar(DT)
+		rei._chao.passar(rei.ataque)
+		baixo = minf(baixo, rei._modelo.scale.y)
+		certo.append((rei._chao._tinta.get_shader_parameter("segura") > 0.0) == rei.ataque.segurando())
+	for k in 20:
+		rei._segurar(DT)
+	certo.append_array([baixo < 0.82, rei._modelo.scale.is_equal_approx(Vector3.ONE), MarcaDeGolpe.tintas().size() == 3])
+	t.limpar()
+	return _deu([not certo.has(false)], "encolheu a %.2f" % baixo)
