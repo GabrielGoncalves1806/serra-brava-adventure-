@@ -19,13 +19,13 @@ func _init(dona: Estrutura) -> void:
 	_fole.position = FOLE
 	add_child(_fole)
 	for r: Array in RODAS:
-		var roda := MeshInstance3D.new()
+		var roda := Obras.miuda(MeshInstance3D.new())
 		roda.mesh = Obras.viva(&"funil", r[0], r[1])
 		roda.position = r[1]
 		add_child(roda)
 		_rodas.append(roda)
 	_luz.mesh = Obras.viva(&"funil", "luz_", Vector3.ZERO)
-	_luz.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Obras.miuda(_luz)
 	_luz.visible = false
 	add_child(_luz)
 

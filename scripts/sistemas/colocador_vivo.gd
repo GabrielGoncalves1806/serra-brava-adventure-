@@ -39,17 +39,17 @@ func _init(dona: Estrutura) -> void:
 	_dona = dona
 	_lanca = _peca("lanca_", PE_DA_LANCA)
 	var no := Vector3(0, 1.27, 0.75)
-	_pinca.add_child(_malha(Obras.viva(&"colocador", "pinca_", no)))
+	_pinca.add_child(Obras.miuda(_malha(Obras.viva(&"colocador", "pinca_", no))))
 	for lado: String in ["garra_d_", "garra_e_"]:
-		var g := _malha(Obras.viva(&"colocador", lado, no))
+		var g := Obras.miuda(_malha(Obras.viva(&"colocador", lado, no)))
 		_garras.append(g)
 		_pinca.add_child(g)
 	_pinca.add_child(coisa)
 	add_child(_pinca)
 	for r: Array in RODAS:
-		_rodas.append(_peca(r[0], r[1]))
+		_rodas.append(Obras.miuda(_peca(r[0], r[1])))
 	luz = _peca("luz_", Vector3.ZERO)
-	luz.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Obras.miuda(luz)
 	luz.visible = false
 	for i in 3:
 		var fio := CylinderMesh.new()
@@ -59,10 +59,10 @@ func _init(dona: Estrutura) -> void:
 		fio.radial_segments = 5
 		fio.rings = 0
 		fio.material = _corda()
-		_cordas.append(_malha(fio))
+		_cordas.append(Obras.miuda(_malha(fio)))
 		add_child(_cordas[i])
 	for l in LUGARES:
-		var m := _malha(null)
+		var m := Obras.miuda(_malha(null))
 		m.visible = false
 		estoque.append(m)
 		add_child(m)

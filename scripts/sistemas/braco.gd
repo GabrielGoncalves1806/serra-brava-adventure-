@@ -15,6 +15,7 @@ var _olha_em := 0.0
 func _init(onde: Vector3i, giro: int) -> void:
 	celula = onde
 	dir = Esteira.DIRECOES[giro % 4]
+	_olha_em = OLHA_S * (absi(hash(onde)) % 10) / 10.0  # cada uma no seu compasso: todas batendo no mesmo quadro engasga
 
 func frente() -> Vector3i:
 	return celula + dir

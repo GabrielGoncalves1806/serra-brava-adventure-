@@ -107,6 +107,8 @@ const DE_BLOCO := {
 	Mundo.Bloco.CARVAO: DE_OBJETO["veio_carvao"],
 }
 
+const LONGE := 40.0  # m
+
 static func do_objeto(pai: Node, tipo: String, onde: Vector3, pra_onde: Vector3, quebrou: bool) -> void:
 	_soltar(pai, DE_OBJETO.get(tipo.trim_suffix("_pobre").trim_suffix("_rico"), MADEIRA), onde, pra_onde, quebrou)
 
@@ -120,6 +122,8 @@ static func do_bloco(pai: Node, id: int, onde: Vector3, pra_onde: Vector3, quebr
 static func _soltar(pai: Node, cores: Array, onde: Vector3, pra_onde: Vector3, quebrou: bool) -> void:
 	if pai == null or not pai.is_inside_tree():  # teste sem cena
 		return
+	if is_instance_valid(Jogo.jogador) and Jogo.jogador.corpo != null and Jogo.jogador.corpo.position.distance_to(onde) > LONGE:
+		return  # máquina trabalhando sozinha
 	var p := CPUParticles3D.new()
 	p.position = onde
 	p.one_shot = true

@@ -22,9 +22,10 @@ func _init(dona: Estrutura) -> void:
 	add_child(_porta)
 	_roda.mesh = Obras.viva(&"filtro", "roda1_", RODA)
 	_roda.position = RODA
+	Obras.miuda(_roda)
 	add_child(_roda)
 	for lado: float in [1.0, -1.0]:
-		var v := MeshInstance3D.new()
+		var v := Obras.miuda(MeshInstance3D.new())
 		v.position = VISOR + Vector3(0, 0, 0.09 * lado)
 		v.visible = false
 		v.set_meta("lado", lado)

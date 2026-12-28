@@ -76,6 +76,15 @@ static func viva(id: StringName, comeco: String, pivo: Vector3) -> ArrayMesh:
 		_prontas[chave] = Modelos._juntar([[String(id), Transform3D(Basis(), -pivo), {}, func(peca: String) -> bool: return peca.begins_with(comeco)]])
 	return _prontas[chave]
 
+const MIUDO_ATE := 30.0       # m
+const MIUDO_NA_LEVE := 14.0
+
+# Engrenagem, corda, lâmpada: não faz sombra, e de longe não se desenha.
+static func miuda(m: MeshInstance3D) -> MeshInstance3D:
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.visibility_range_end = MIUDO_NA_LEVE if Qualidade.nivel() == Qualidade.LEVE else MIUDO_ATE
+	return m
+
 # Sem escora quando não tem nada do lado pra ela apoiar.
 static func mastro(com_escora: bool) -> ArrayMesh:
 	if com_escora:

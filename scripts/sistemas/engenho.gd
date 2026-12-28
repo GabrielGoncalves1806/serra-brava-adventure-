@@ -33,6 +33,7 @@ func _init(dona: Estrutura) -> void:
 	if dona.dados().has("fio") and dona.tipo != "poste":  # o do poste já vem no modelo
 		var isolador := MeshInstance3D.new()
 		isolador.mesh = Modelos.malha("isolador")
+		isolador.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		isolador.position = dona.dados()["fio"] - Vector3(0, ALTURA_DO_ISOLADOR, 0)
 		if dona.dados().has("mastro"):
 			_mastro = MeshInstance3D.new()

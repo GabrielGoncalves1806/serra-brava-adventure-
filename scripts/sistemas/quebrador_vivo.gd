@@ -29,13 +29,13 @@ func _init(dona: Estrutura) -> void:
 	ferramenta.visible = false
 	_braco.add_child(ferramenta)
 	for r: Array in RODAS:
-		var roda := MeshInstance3D.new()
+		var roda := Obras.miuda(MeshInstance3D.new())
 		roda.mesh = Obras.viva(&"quebrador", r[0], r[1])
 		roda.position = r[1]
 		add_child(roda)
 		_rodas.append(roda)
 	_luz.mesh = Obras.viva(&"quebrador", "luz_", Vector3.ZERO)
-	_luz.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Obras.miuda(_luz)
 	_luz.visible = false
 	add_child(_luz)
 	_som = Sons.laco(SOM[0], SOM[1], SOM[2])
