@@ -29,8 +29,10 @@ No `project.godot` o caminho leva `*` na frente; sem ele o nome não vira global
   `Junto.itens` (`ItensNaRede`, `nucleo/itens_na_rede.gd`; `tests/test_itens_na_rede.gd` segura): cada `Drop` tem um `numero`, dado por `Drops.soltar`. Visitando, `soltar` não solta nada: o que cai vem de quem hospeda, por `por`.
   `Junto.coisas` (`CoisasNaRede`, `nucleo/coisas_na_rede.gd`; `tests/test_coisas_na_rede.gd` segura): objeto do mundo, construção e muda, pela célula: vai como a coisa está agora. **O que muda numa coisa sem ela nascer nem sumir emite `Eventos.coisa_mudou(ela)`, e o estado novo entra em `Objetos.estado`, `Construcao._linha` ou `Pomar.linha`, e no `por_de_fora` de cada um.** Visitando, `golpear` treme e lasca, mas nada cai: fica por um fio até quem hospeda dizer.
   `Junto.conta` (`ContaNaRede`, `nucleo/conta_na_rede.gd`; `tests/test_conta_na_rede.gd` segura): aviso, som sem lugar e página de quem fez são `Junto.conta.aviso(quem, texto)`, `som_pra(quem, nome)` e `pagina(quem, n)`, e nunca `if quem == Jogo.jogador`. Som novo com lugar, que outro deva ouvir, entra em `SONS`.
+  `Junto.caidos` (`CaidosNaRede`, `nucleo/caidos_na_rede.gd`; `tests/test_desmaio_na_rede.gd` segura): os corpos de quem desmaiou. `Caido.de` é o nome do dono ("" = de quem joga aqui), e `dono` o número dele, que só quem hospeda sabe. **Tela que se abre no meio do jogo entra no grupo `fecha_ao_desmaiar`.**
+  `Junto.mapa` (`MapaNaRede`, `nucleo/mapa_na_rede.gd`; `tests/test_mapa_na_rede.gd` segura): o que cada um descobre e os marcadores são da ilha. Quem revela é o `Mapa`, pra cada uma das `Jogo.pessoas`.
   `Junto.jornada` (`JornadaNaRede`, `nucleo/jornada_na_rede.gd`; `tests/test_jornada_na_rede.gd` segura): a jornada e as receitas são da ilha, e quem conta é quem hospeda; a missão que se segue e as dicas (`dica:`) são de cada um. **Condição nova que só o aparelho da pessoa sabe entra em `SO_ELE_SABE`; a que quem hospeda vê acontecer se emite lá, seja quem for que fez.**
-  O amigo está em `Jogo.pessoas`, e ocupa lugar. O que ainda não é pra senti-lo usa `Jogo.sem_amigos()`: bicho, mapa e salas de dungeon, cada um até a sua tarefa em `docs/tarefas/R.md`. A `camera_rig` dele nunca entra na cena: só o `_yaw`, o `_pitch` e a `direcao` valem.
+  O amigo está em `Jogo.pessoas`, e ocupa lugar. O que ainda não é pra senti-lo usa `Jogo.sem_amigos()`: bicho e salas de dungeon, cada um até a sua tarefa em `docs/tarefas/R.md`. A `camera_rig` dele nunca entra na cena: só o `_yaw`, o `_pitch` e a `direcao` valem.
   Telas (`tests/test_tela_junto.gd` segura): `TelaJunto` (`ui/tela_junto.gd`, no menu: `abrir(dizer)`, sinais `voltou` e `pronta`), `IlhaAberta` (`ui/ilha_aberta.gd`, na `Pausa`) e `GenteNaIlha` (`ui/gente_na_ilha.gd`, os avisos). Campo de texto que pode ficar embaixo do teclado do celular usa `TelaJunto.fugir_do_teclado`.
 
 ## Persistência
@@ -1108,7 +1110,7 @@ O corpo de quem desmaiou, com metade de cada pilha dentro. Um por desmaio, sem p
     signal mudou                             # chegou um, ou um se esvaziou
     Caido: tem; casaco; serve_a(quem) -> bool (cabe algo na mochila dele?); acomodar() (acha onde deitar); conferir() (mexeram em volta?)
 Ele não está em `Mundo.ocupados`: não barra ninguém nem construção. Quem escolhe entre ele, o barco e o que está na mira é `Interacao.alvo`. O que ele veste vem do boneco (`Boneco.vestir(veste)`).
-Save: `{lista: [[x, y, z, giro, casaco, [[id, n]], veste]]}`, com x e z contados de `Mundo.MEIO`.
+Save: `{lista: [[x, y, z, giro, casaco, [[id, n]], veste]]}`, com x e z contados de `Mundo.MEIO`. O de quem visita leva mais dois: o número e o nome dele.
 
 ## Sono (`sistemas/sono.gd`, Node), em `Jogo.sono`
     func adiantar(segundos: float) -> void   # o mundo inteiro anda isto agora, em passos de meia esteira

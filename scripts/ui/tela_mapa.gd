@@ -27,6 +27,7 @@ func montar(dono: Jogador) -> void:
 	layer = 3
 	visible = false
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group("fecha_ao_desmaiar")
 	var fundo := ColorRect.new()
 	fundo.color = Color(0, 0, 0, 0.6)
 	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -240,6 +241,9 @@ func _enfeitar() -> void:
 		var lugar := Vector2(c["lugar"].x, c["lugar"].z)
 		DesenhoMapa.mochila(_por_cima, desenho.na_tela(lugar), 12.0)
 		_escrever(desenho.na_tela(lugar), "%s · %d m" % [c["nome"], roundi(lugar.distance_to(_aqui()))], 1.0)
+	for a in DesenhoMapa.amigos():
+		DesenhoMapa.seta(_por_cima, desenho.na_tela(a["onde"]), a["pra"], 12.0, a["cor"])
+		_escrever(desenho.na_tela(a["onde"]), a["nome"], a["cor"].a)
 	if _lugar != Vector3.INF:
 		_desenhar(_lugar, ficha.nome.text, Mapa.CORES[ficha.cor], true)
 

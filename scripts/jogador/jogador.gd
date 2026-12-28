@@ -61,6 +61,7 @@ var arco := Arco.new(self)
 var pesca := Pesca.new(self)  # a vara, enquanto a linha está fora
 var bumerangue := Bumerangue.new(self)
 var acessorios := Acessorios.new(self)
+var _deixou := false  # ficou alguma coisa no corpo, no último desmaio
 var _novidade := ""  # o que dizer assim que a partida abrir
 var _perto := 0.0
 var _colada := false
@@ -576,10 +577,24 @@ func _separar_metade() -> Array:
 		var n := int(s["n"]) / 2
 		s["n"] -= n
 		fica[s["id"]] = fica.get(s["id"], 0) + n
-	Eventos.inventario_mudou.emit()
+	inventario.avisar()
 	return fica.keys().map(func(id: StringName) -> Dictionary: return {"id": id, "n": fica[id]})
 
+# O pedido de desmaiar: metade do que a pessoa leva fica no corpo dela, onde caiu. Quem visita só faz a conta; o corpo é quem hospeda que põe.
+func _cair(pedido: Dictionary) -> String:
+	var quem: Jogador = pedido["quem"]
+	var fica := quem._separar_metade()
+	quem._deixou = not fica.is_empty()
+	if Jogo.mando:
+		Jogo.caidos.deixar(quem, fica, quem.vestido(), quem.inventario.veste())
+		if Jogo.em_rede:
+			Junto.caidos.contar(quem)
+	return ""
+
 func renascer() -> void:
+	for tela: Node in get_tree().get_nodes_in_group("fecha_ao_desmaiar") if Jogo.em_rede else []:  # com amigo o menu não para o mundo: dá pra desmaiar com um aberto
+		if tela.get("visible"):
+			tela.call("fechar")
 	golpe.parar()
 	arco.parar()
 	bumerangue.parar()
@@ -588,7 +603,10 @@ func renascer() -> void:
 	rolamento.parar()
 	escudo.largar()
 	dormindo = false
-	var caido: Caido = Jogo.caidos.deixar(self, _separar_metade(), vestido(), inventario.veste()) if Jogo.caidos != null and Jogo.mando else null
+	_deixou = false
+	if Jogo.caidos != null:
+		Pedidos.aplicar({"tipo": &"desmaiar", "quem": self, "item": mao()}, _cair)
+	var caiu_em := Jogo.caidos.lista[-1].position if _deixou and Jogo.mando else corpo.position
 	if barco != null:
 		desembarcar(corpo.position)
 	var acorda: Dictionary = Jogo.masmorras.onde_acordar(self) if Jogo.masmorras != null else {}
@@ -602,6 +620,6 @@ func renascer() -> void:
 	status.espera = 0.0
 	status.males.limpar()
 	var aviso: String = acorda.get("aviso", "Você desmaiou e acordou no centro da ilha")
-	if caido != null:
-		aviso += ". " + Jogo.caidos.onde_ficou(caido, corpo.position)
+	if _deixou:
+		aviso += ". " + Jogo.caidos.onde_ficou(caiu_em, corpo.position)
 	Eventos.aviso.emit(aviso)

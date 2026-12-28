@@ -32,6 +32,8 @@ func _quero() -> void:
 	Junto.itens.comecar(id)
 	Junto.coisas.comecar(id)
 	Junto.jornada.comecar(id)
+	Junto.mapa.comecar(id)
+	Junto.caidos.comecar(id)
 	var bytes := inteira.compress(FileAccess.COMPRESSION_ZSTD)
 	var quantos := ceili(bytes.size() / float(PEDACO))
 	for k in quantos:

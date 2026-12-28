@@ -10,7 +10,7 @@ const CASACO := &"casaco"
 static func retrato(numero := "") -> Dictionary:
 	var d := Salvar.retrato()
 	var sistemas: Dictionary = d["sistemas"]
-	for de_alguem: String in ["status", "sono", "visitantes"]:  # o número dos outros não sai daqui: com ele se pega a mochila
+	for de_alguem: String in ["status", "sono", "visitantes", "caidos"]:  # o número dos outros não sai daqui: com ele se pega a mochila
 		sistemas.erase(de_alguem)
 	sistemas.merge(_quem_chega(numero), true)
 	if sistemas.has("progressao"):

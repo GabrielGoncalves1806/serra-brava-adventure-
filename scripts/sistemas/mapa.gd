@@ -60,6 +60,14 @@ func revelar(em: Vector2, raio: float) -> void:
 func _ver(q: Vector2i) -> void:
 	_vistas[q] = true
 	_novas.get_or_add(str(q.y), []).append(q.x)
+	if Jogo.em_rede and Jogo.mando:
+		Junto.mapa.viu(q)
+
+# Visitando: isto já se viu na ilha de quem hospeda.
+func ver_de_fora(q: Vector2i) -> void:
+	if not _vistas.has(q) and _no_mapa((Vector2(q) + Vector2(0.5, 0.5)) * QUADRA + Vector2.ONE * Mundo.MEIO):
+		_ver(q)
+		_enfileirar(q)
 
 # Chegou uma ilha onde o desenho mostrava mar.
 func somar(ilha: Ilha) -> void:
@@ -98,7 +106,7 @@ func terminar() -> void:
 	_pintar(INF)
 
 func _olhar() -> void:
-	var gente: Array[Pessoa] = Jogo.sem_amigos().duplicate()
+	var gente: Array[Pessoa] = Jogo.pessoas.duplicate()
 	if is_instance_valid(Jogo.jogador) and not gente.has(Jogo.jogador):
 		gente.append(Jogo.jogador)
 	for pessoa: Pessoa in gente:
@@ -180,9 +188,25 @@ func _juntar() -> void:
 
 func salvar() -> Dictionary:
 	_juntar()
-	var lista := marcadores.map(func(m: Dictionary) -> Array:
+	return {"visto": _linhas.duplicate(), "marcadores": salvar_marcadores()}
+
+func salvar_marcadores() -> Array:
+	return marcadores.map(func(m: Dictionary) -> Array:
 		return [m["id"], m["nome"], m["cor"], m["a_vista"], [m["lugar"].x - Mundo.MEIO, m["lugar"].y, m["lugar"].z - Mundo.MEIO]])
-	return {"visto": _linhas.duplicate(), "marcadores": lista}
+
+func _carregar_marcadores(lista: Variant) -> void:
+	marcadores.clear()
+	_proximo = 1
+	for m: Variant in lista if lista is Array else []:
+		if m is Array and m.size() == 5 and m[4] is Array and m[4].size() == 3:
+			var lugar := Vector3(float(m[4][0]) + Mundo.MEIO, float(m[4][1]), float(m[4][2]) + Mundo.MEIO)
+			marcadores.append({"id": int(m[0]), "nome": str(m[1]), "cor": clampi(int(m[2]), 0, CORES.size() - 1), "a_vista": bool(m[3]), "lugar": lugar})
+			_proximo = maxi(_proximo, int(m[0]) + 1)
+
+# Visitando: os marcadores são os de quem hospeda.
+func marcadores_de_fora(lista: Array) -> void:
+	_carregar_marcadores(lista)
+	marcou.emit()
 
 func carregar(d: Dictionary) -> void:
 	_vistas.clear()
@@ -192,8 +216,6 @@ func carregar(d: Dictionary) -> void:
 	_fila.clear()
 	_estavam.clear()
 	folhas.limpar()
-	marcadores.clear()
-	_proximo = 1
 	var linhas: Variant = d.get("visto")
 	for z: Variant in linhas if linhas is Dictionary else {}:
 		var pares: Variant = linhas[z]
@@ -204,12 +226,7 @@ func carregar(d: Dictionary) -> void:
 				if not _vistas.has(Vector2i(x, int(z))) and _no_mapa(Vector2(x + 0.5, int(z) + 0.5) * QUADRA + Vector2.ONE * Mundo.MEIO):
 					_ver(Vector2i(x, int(z)))
 	_juntar()  # aqui a tela ainda está carregando
-	var lista: Variant = d.get("marcadores")
-	for m: Variant in lista if lista is Array else []:
-		if m is Array and m.size() == 5 and m[4] is Array and m[4].size() == 3:
-			var lugar := Vector3(float(m[4][0]) + Mundo.MEIO, float(m[4][1]), float(m[4][2]) + Mundo.MEIO)
-			marcadores.append({"id": int(m[0]), "nome": str(m[1]), "cor": clampi(int(m[2]), 0, CORES.size() - 1), "a_vista": bool(m[3]), "lugar": lugar})
-			_proximo = maxi(_proximo, int(m[0]) + 1)
+	_carregar_marcadores(d.get("marcadores"))
 	# o que está perto de quem joga sai do fim da fila, primeiro
 	var aqui := Vector2(quadra(Jogo.jogador.corpo.position.x, Jogo.jogador.corpo.position.z)) if is_instance_valid(Jogo.jogador) else Vector2.ZERO
 	var ordem := _vistas.keys()

@@ -27,7 +27,7 @@ func _ready() -> void:
 	_refazer()
 
 func _todos() -> Array[Dictionary]:
-	return Jogo.mapa.marcadores + Jogo.caidos.marcas()
+	return Jogo.mapa.marcadores + Jogo.caidos.minhas()
 
 func _cor(m: Dictionary) -> Color:
 	return Mapa.CORES[m["cor"]] if m.has("cor") else Caidos.COR

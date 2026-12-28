@@ -33,6 +33,7 @@ const PRECISA := {
 	&"guardar_perto": {},
 	&"arrumar": {"como": NOME, "slot": TYPE_INT, "pra": TYPE_INT},
 	&"comer": {},
+	&"desmaiar": {},
 }
 # E os que podem vir ou não.
 const PODE := {
@@ -94,10 +95,12 @@ static func _do_tipo(valor: Variant, tipo: int) -> Variant:
 		return null
 	return valor
 
-# ["coisa", célula] = o que ocupa lugar no mundo; ["barco", qual]. Bicho ganha número na R15a, e item no chão, na R14b.
+# ["coisa", célula] = o que ocupa lugar no mundo; ["barco", qual]; ["caido", número]. Bicho ganha número na R15a, e item no chão, na R14b.
 static func _da_coisa(no: Variant, celula: Variant) -> Array:
 	if no is Barco:
 		return ["barco", Jogo.barcos.lista.find(no)]
+	if no is Caido:
+		return ["caido", (no as Caido).numero]
 	if no is ObjetoMundo:
 		for p: Variant in [celula, no.celula]:
 			if p is Vector3i and Jogo.mundo.ocupados.get(p) == no:
@@ -109,4 +112,6 @@ static func _a_coisa(d: Variant) -> Node3D:
 		return null
 	if d[0] == "barco" and d[1] is int:
 		return Jogo.barcos.lista[d[1]] if d[1] >= 0 and d[1] < Jogo.barcos.lista.size() else null
+	if d[0] == "caido" and d[1] is int:
+		return Jogo.caidos.com_o_numero(d[1])
 	return Jogo.mundo.ocupados.get(d[1]) as Node3D if d[0] == "coisa" and d[1] is Vector3i else null

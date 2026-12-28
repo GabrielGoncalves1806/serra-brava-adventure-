@@ -4,6 +4,7 @@ class_name Caido
 # Não ocupa célula: ninguém tromba nele, e dá pra construir em volta. A cabeça fica em -Z.
 
 signal esvaziou
+signal mexeu  # saiu do lugar, ou pegaram uma parte
 
 const PONTAS: Array[float] = [-0.75, 0.0, 0.7]  # cabeça, meio e pés: o que precisa caber deitado
 const RECOSTA := 0.8      # rad que ele tomba pra trás, em cima da mochila; 0 = deitado bem de lado
@@ -19,6 +20,9 @@ var tem: Array = []        # [{id: StringName, n: int}]
 var casaco := false
 var veste := {}            # o resto que ele tem no corpo (Inventario.veste): só o desenho
 var outros: Array[Caido] = []
+var numero := 0            # nesta partida aberta: é por ele que o pedido de quem visita diz qual
+var de := ""               # de quem é; "" = de quem joga aqui
+var dono := ""             # o número de quem visita e o deixou (Visitantes); "" = de quem hospeda
 var _mundo: Mundo
 var _boneco := Boneco.new()
 var _altura := 0.0         # y em que ele descansa
@@ -62,7 +66,7 @@ func _process(dt: float) -> void:
 	_mundo.sombrear(self, position + Vector3.UP * 0.5)
 	_boneco.tronco.rotation.x = 0.025 * sin(Jogo.tempo * 1.7)  # respira
 	_confere_em -= dt
-	if _confere_em <= 0.0 and longe < PERTO:
+	if _confere_em <= 0.0 and longe < PERTO and Jogo.mando:
 		_confere_em = CONFERE_A_CADA
 		conferir()
 	var boia := 0.03 * sin(Jogo.tempo * 1.3 + position.x) if _na_agua() else 0.0
@@ -74,6 +78,14 @@ func _process(dt: float) -> void:
 func conferir() -> void:
 	if _pontas(position, rotation.y) != _era:
 		acomodar()
+		mexeu.emit()
+
+# A altura em que ele fica: pode ainda estar descendo até lá.
+func descansa() -> float:
+	return _altura if _altura > 0.0 else position.y
+
+func assentar(y: float) -> void:
+	_altura = y
 
 # O lugar mais perto em que ele cabe deitado inteiro, sem atravessar parede nem ficar pendurado na beirada.
 func acomodar() -> void:
@@ -185,7 +197,7 @@ func serve_a(quem: Jogador) -> bool:
 	return tem.any(func(s: Dictionary) -> bool: return quem.inventario.cabe(s["id"], 1))
 
 func texto_acao() -> String:
-	return "Pegar suas coisas"
+	return "Pegar suas coisas" if de == "" else "Pegar as coisas de %s" % de
 
 func interagir(quem: Jogador) -> void:
 	var pegou := false
@@ -194,11 +206,24 @@ func interagir(quem: Jogador) -> void:
 		pegou = pegou or sobra < s["n"]
 		s["n"] = sobra
 	tem = tem.filter(func(s: Dictionary) -> bool: return s["n"] > 0)
-	if pegou:
+	if pegou and quem is Amigo:
+		Junto.conta.som_pra(quem, "pegar")
+	elif pegou:
 		Sons.tocar("pegar", position)
+	var dele := Jogo.caidos.e_de(self, quem)
 	if not tem.is_empty():
-		Eventos.aviso.emit("Mochila cheia. O resto continua aqui" if pegou else "Mochila cheia. Abra espaço pra pegar suas coisas")
+		_dizer(quem, "Mochila cheia. O resto continua aqui" if pegou else "Mochila cheia. Abra espaço pra pegar " + ("suas coisas" if dele else "estas coisas"))
+		if pegou:
+			mexeu.emit()
 		return
-	Eventos.aviso.emit("Você pegou suas coisas de volta")
+	_dizer(quem, "Você pegou suas coisas de volta" if dele else "Você pegou as coisas de " + Jogo.caidos.nome_do_dono(self))
+	if not dele:
+		Jogo.caidos.avisar_o_dono(self, quem)
 	Lascas.poeira(_mundo, _mundo.bloco(Vector3i(position.floor()) + Vector3i.DOWN), position + Vector3.UP * 0.2, Vector3.UP)
 	esvaziou.emit()
+
+static func _dizer(quem: Jogador, texto: String) -> void:
+	if quem is Amigo:
+		Junto.conta.aviso(quem, texto)
+	else:
+		Eventos.aviso.emit(texto)

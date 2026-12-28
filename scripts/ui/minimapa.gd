@@ -64,11 +64,20 @@ func portais() -> Array[Dictionary]:
 func coisas() -> Array[Dictionary]:
 	var todas: Array[Dictionary] = []
 	var ate := size.x / 2.0 - ARO - 8.0
-	for m in Jogo.caidos.marcas():
+	for m in Jogo.caidos.minhas():
 		var lugar := Vector2(m["lugar"].x, m["lugar"].z)
 		var pra := na_tela(lugar) - size / 2.0
 		todas.append({"onde": size / 2.0 + pra.limit_length(ate), "longe": pra.length() > ate, "metros": roundi(lugar.distance_to(_aqui()))})
 	return todas
+
+# Os amigos: [{onde, longe, pra, cor}]. De longe, ficam na beirada, do lado em que estão.
+func amigos() -> Array[Dictionary]:
+	var ate := size.x / 2.0 - ARO - 7.0
+	var todos: Array[Dictionary] = []
+	for a in DesenhoMapa.amigos():
+		var pra := na_tela(a["onde"]) - size / 2.0
+		todos.append({"onde": (size / 2.0 + pra.limit_length(ate)).snapped(Vector2.ONE * 0.2), "longe": pra.length() > ate, "pra": (a["pra"] as Vector2).snapped(Vector2.ONE * 0.02), "cor": a["cor"]})
+	return todos
 
 func _process(dt: float) -> void:
 	visible = Opcoes.pegar("minimapa") and not Jogo.pausado
@@ -83,7 +92,7 @@ func _process(dt: float) -> void:
 	_folha.visible = dentro == null
 	_folha.modulate = ENTERRADO if _embaixo else Color.WHITE
 	_folha.olhar(_aqui().snapped(Vector2.ONE * 0.1), size.x / METROS)
-	var agora := [_aqui().snapped(Vector2.ONE * 0.1), olhar().snapped(Vector2.ONE * 0.02), size, apertado, Jogo.mapa.marcadores.hash(), Jogo.caidos.marcas().hash(), Portais.no_mapa().hash()]
+	var agora := [_aqui().snapped(Vector2.ONE * 0.1), olhar().snapped(Vector2.ONE * 0.02), size, apertado, Jogo.mapa.marcadores.hash(), Jogo.caidos.minhas().hash(), Portais.no_mapa().hash(), amigos().hash() if Jogo.em_rede else 0]
 	if agora != _antes:
 		_antes = agora
 		_folha.material.set_shader_parameter("meio", size / 2.0)
@@ -113,6 +122,8 @@ func _enfeitar() -> void:
 			var letra := _pra_dentro(c["onde"])
 			_por_cima.draw_string_outline(ThemeDB.fallback_font, letra, "%d m" % c["metros"], HORIZONTAL_ALIGNMENT_CENTER, 60, 13, 5, Color("#2a1c12"))
 			_por_cima.draw_string(ThemeDB.fallback_font, letra, "%d m" % c["metros"], HORIZONTAL_ALIGNMENT_CENTER, 60, 13, Color.WHITE)
+	for a in amigos():
+		DesenhoMapa.seta(_por_cima, a["onde"], a["pra"], 6.0 if a["longe"] else 9.0, a["cor"])
 	DesenhoMapa.seta(_por_cima, meio, olhar(), 10.0)
 
 func _pra_dentro(marca: Vector2) -> Vector2:

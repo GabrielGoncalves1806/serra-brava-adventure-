@@ -45,6 +45,15 @@ static func frente(j: Jogador) -> Vector2:
 	var pra := Basis(Vector3.UP, j.camera_rig._yaw) * Vector3.FORWARD
 	return Vector2(pra.x, pra.z).normalized()
 
+# Os amigos que estão na ilha: [{nome, onde: x e z do mundo, pra: pra onde olha, cor}]. Quem parou de responder fica apagado.
+static func amigos() -> Array[Dictionary]:
+	var lista: Array[Dictionary] = []
+	for id: int in Junto.corpos.amigos:
+		var a: Amigo = Junto.corpos.amigos[id]
+		if is_instance_valid(a) and a.visible:
+			lista.append({"nome": a.nome, "onde": Vector2(a.corpo.position.x, a.corpo.position.z), "pra": frente(a), "cor": Color(DO_AMIGO, 0.45 if Junto.calado(id) else 1.0)})
+	return lista
+
 # A plaquinha de um marcador: um losango da cor dele.
 static func losango(em: CanvasItem, onde: Vector2, raio: float, cor: Color) -> void:
 	for par: Array in [[raio + 2.5, Color(0.08, 0.05, 0.03, cor.a)], [raio, cor]]:
@@ -71,9 +80,11 @@ static func portal(em: CanvasItem, onde: Vector2, raio: float, ligado: bool) -> 
 	if ligado:
 		em.draw_arc(onde, raio * 0.36, 0.3, PI + 0.6, 10, Color("#0d4a45"), raio * 0.2, true)
 
-# Quem joga, virado pra onde olha.
-static func seta(em: CanvasItem, onde: Vector2, pra: Vector2, tamanho: float) -> void:
+const DO_AMIGO := Color("#8fd3ff")
+
+# Quem joga, virado pra onde olha. O amigo é a mesma seta, azul.
+static func seta(em: CanvasItem, onde: Vector2, pra: Vector2, tamanho: float, cor := Color("#fff4dc")) -> void:
 	var lado := pra.orthogonal()
-	for par: Array in [[tamanho + 3.0, Color("#2a1408")], [tamanho, Color("#fff4dc")]]:
+	for par: Array in [[tamanho + 3.0, Color("#2a1408", cor.a)], [tamanho, cor]]:
 		var t: float = par[0]
 		em.draw_colored_polygon(PackedVector2Array([onde + pra * t, onde - pra * t * 0.7 + lado * t * 0.72, onde - pra * t * 0.25, onde - pra * t * 0.7 - lado * t * 0.72]), par[1])

@@ -4,8 +4,8 @@ class_name Pedidos
 const SO_PASSEIO := "Isto ainda não dá pra fazer na ilha do amigo"
 const FOLGA := 1.0  # m a mais pro amigo: quem hospeda o vê 0,15 s atrás de onde ele já está
 
-static var viaja: Array[StringName] = [&"arrumar", &"levar", &"comer", &"quebrar", &"colocar", &"largar", &"golpear", &"peca", &"interagir", &"arar", &"semear", &"fabricar"]  # os que já valem na ilha do amigo. Abre um a cada tarefa da rede
-const NA_HORA := [&"arrumar", &"levar", &"quebrar", &"colocar", &"largar", &"golpear", &"peca"]  # quem visita faz a mesma conta aqui, sem esperar a resposta. O que quebra, cai ou se ergue é a exceção: espera quem hospeda
+static var viaja: Array[StringName] = [&"arrumar", &"levar", &"comer", &"quebrar", &"colocar", &"largar", &"golpear", &"peca", &"interagir", &"arar", &"semear", &"fabricar", &"marcador", &"desmaiar"]  # os que já valem na ilha do amigo. Abre um a cada tarefa da rede
+const NA_HORA := [&"arrumar", &"levar", &"quebrar", &"colocar", &"largar", &"golpear", &"peca", &"desmaiar"]  # quem visita faz a mesma conta aqui, sem esperar a resposta. O que quebra, cai ou se ergue é a exceção: espera quem hospeda
 
 # Este pedido já vale na ilha do amigo? Do `levar`, por enquanto, só da mochila pra ela mesma ou pro chão; bicho, dungeon, máquina e baú, ainda não.
 static func vale_la(pedido: Dictionary) -> bool:
@@ -18,6 +18,8 @@ static func vale_la(pedido: Dictionary) -> bool:
 
 static func _coisa_vale(tipo: StringName, alvo: Dictionary) -> bool:
 	var no: Variant = alvo.get("objeto")
+	if tipo == &"interagir" and no is Caido:
+		return true
 	if alvo.has("bicho") or not no is ObjetoMundo or no is MovelDeMasmorra:
 		return false
 	if tipo != &"interagir" or not no is Estrutura:
@@ -37,10 +39,12 @@ static func atender(pedido: Dictionary, executar: Callable) -> String:
 	if not is_instance_valid(quem) or not quem is Jogador or quem.corpo == null:
 		return "Jogador inválido"
 	var tipo: StringName = pedido.get("tipo", &"")
-	if tipo not in [&"quebrar", &"colocar", &"golpear", &"interagir", &"arar", &"semear", &"largar", &"ligar", &"guardar", &"retirar", &"bau", &"marcador", &"peca", &"melhorar", &"escolher", &"desligar", &"barco", &"atirar", &"pescar", &"portal", &"fabricar", &"abrir", &"levar", &"organizar", &"guardar_perto", &"arrumar", &"comer"]:
+	if tipo not in [&"quebrar", &"colocar", &"golpear", &"interagir", &"arar", &"semear", &"largar", &"ligar", &"guardar", &"retirar", &"bau", &"marcador", &"peca", &"melhorar", &"escolher", &"desligar", &"barco", &"atirar", &"pescar", &"portal", &"fabricar", &"abrir", &"levar", &"organizar", &"guardar_perto", &"arrumar", &"comer", &"desmaiar"]:
 		return "Pedido inválido"
 	if tipo == &"arrumar":  # dentro da própria mochila: não depende do que está na mão
 		return _conferir_arrumacao(pedido, quem, executar)
+	if tipo == &"desmaiar":  # quem sabe da vida de cada um é o aparelho dele
+		return String(executar.call(pedido))
 	if typeof(pedido.get("item")) != TYPE_STRING_NAME or pedido["item"] != quem.mao():
 		return "Item errado"
 	if tipo == &"comer":
@@ -156,6 +160,10 @@ static func quem_faz(pedido: Dictionary, quem: Jogador) -> Callable:
 		return Callable()
 	if tipo in [&"arrumar", &"comer", &"levar", &"fabricar"]:
 		return {&"arrumar": quem.interacao._arrumar, &"comer": quem.interacao._comer, &"levar": Carreto.levar, &"fabricar": Despensa.fabricar}[tipo]
+	if tipo == &"desmaiar":
+		return quem._cair
+	if tipo == &"marcador":
+		return Jogo.mapa._aplicar_pedido
 	if tipo in [&"quebrar", &"colocar", &"golpear", &"peca"]:
 		return quem.acoes._aplicar_pedido
 	return quem.interacao._aplicar_pedido if tipo in [&"interagir", &"largar", &"arar", &"semear"] else Callable()
@@ -185,7 +193,10 @@ static func _conferir_carreto(pedido: Dictionary, quem: Jogador, executar: Calla
 
 # O mapa é um papel: marca de qualquer distância, mas só dentro dele.
 static func _conferir_marcador(pedido: Dictionary, executar: Callable) -> String:
+	const TEM := {"lugar": TYPE_VECTOR3, "nome": TYPE_STRING, "cor": TYPE_INT, "a_vista": TYPE_BOOL}
 	var dados: Dictionary = pedido["dados"]
+	if pedido["como"] not in [&"criar", &"mudar", &"apagar"] or dados.keys().any(func(k: Variant) -> bool: return not TEM.has(k) or typeof(dados[k]) != TEM[k]) or dados.has("lugar") != (pedido["como"] == &"criar"):
+		return "Pedido inválido"
 	if pedido["como"] == &"criar":
 		var lugar: Variant = dados.get("lugar")
 		if typeof(lugar) != TYPE_VECTOR3 or not lugar.is_finite() or not Mundo.dentro(Vector3i(floori(lugar.x), 0, floori(lugar.z))):

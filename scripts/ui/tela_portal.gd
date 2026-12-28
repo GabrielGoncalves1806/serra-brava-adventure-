@@ -24,6 +24,7 @@ func montar(dono: Jogador) -> void:
 	layer = 3
 	visible = false
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group("fecha_ao_desmaiar")
 	var fundo := ColorRect.new()
 	fundo.color = Color(0, 0, 0, 0.5)
 	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
