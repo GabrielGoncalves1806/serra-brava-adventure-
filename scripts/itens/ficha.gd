@@ -155,7 +155,7 @@ static func compara(n: Dictionary, outro: StringName) -> int:
 # O que a comida faz, e como se come.
 static func _da_comida(id: StringName) -> String:
 	var cura: int = Status.COMIDA[String(id)].get("vida", 0)
-	var faz := "Crua, faz mal: asse antes" if cura < 0 else "Cura %d na hora, outra só em %d s" % [cura, Status.COMIDA[String(id)]["espera"]] if cura > 0 else "Enche a fome"
+	var faz := "Crua, faz mal: asse antes" if cura < 0 else "Cura %d%s, outro só em %d s" % [cura, " e tira o veneno" if Status.COMIDA[String(id)].has("tira") else " na hora", Status.COMIDA[String(id)]["espera"]] if cura > 0 else "Enche a fome"
 	return faz + (". Na mão, toque pra usar" if Toque.usando else Teclas.dizer(". Na mão, {quebrar}"))
 
 # A mesma, em até 48 letras, pra ficha do dedo: a `curta` do arquivo, ou a primeira frase.

@@ -67,7 +67,7 @@ const ESPECIES := {
 		"golpes": {
 			"picaretada": {"dano": 26.0, "de": 3.3, "avisa": .95, "trava": .28, "bate": .2, "descansa": 1.0, "folga": .35, "raio": 1.45, "longe": 2.6, "altura": 3.0, "vem": 2.0, "jeito": "picaretada", "som": "ergue", "dor": "golpe_bicho"},
 			"disparada": {"esmaga": true, "dano": 24.0, "de": 40.0, "avisa": 1.15, "trava": .3, "bate": 1.55, "descansa": 1.0, "folga": .4, "alcance": 18.0, "largura": 2.0, "altura": 2.4, "avanca": 18.0, "atropela": 1.1, "jeito": "disparada", "som": "rei_apita", "dor": "golpe_bicho"},
-			"dinamite": {"dano": 22.0, "de": 40.0, "avisa": .75, "bate": 1.75, "descansa": 1.0, "folga": .4, "raio": 2.3, "longe": 0.0, "altura": 2.4, "joga": true, "jeito": "dinamite", "som": "rei_ri", "dor": "golpe_bicho"},
+			"dinamite": {"mal": "fogo", "dano": 22.0, "de": 40.0, "avisa": .75, "bate": 1.75, "descansa": 1.0, "folga": .4, "raio": 2.3, "longe": 0.0, "altura": 2.4, "joga": true, "jeito": "dinamite", "som": "rei_ri", "dor": "golpe_bicho"},
 			"volta": {"esmaga": true, "dano": 28.0, "de": 40.0, "avisa": 1.5, "trava": .3, "bate": 4.0, "descansa": 1.2, "folga": .5, "altura": 2.4, "avanca": 0.0, "atropela": 1.15, "jeito": "disparada", "som": "rei_apita", "dor": "golpe_bicho"}},
 		"sequencia": ["disparada", "picaretada", "dinamite"],
 		"furia": {"abaixo": .5, "avisa": .85, "descansa": .9, "corrida": 4.3, "sequencia": ["volta", "disparada", "picaretada", "dinamite"]}},
@@ -75,10 +75,10 @@ const ESPECIES := {
 	"dragao": {"pista": "De quem dorme atrás de muito gelo, com o peito quente", "chefe": "Dragão da geleira", "arisco": false, "passeio": 1.4, "corrida": 3.4, "carne": 0, "pele": 0, "caixa": Vector3(2.6, 4.7, 3.4), "corpo": Vector2(2.2, 3.2), "pulo": 0.0, "firme": true, "pesado": true,
 		"olho": {"ve": 30.0, "abre": 300.0, "ouve": 12.0, "alto": 3.6, "tolera": 13.0, "pavio": 1.2, "larga": 60.0, "persegue": 60.0, "cansa": 9999.0, "procura": 5.0, "insiste": 1.0, "som": "dragao_rosna"},
 		"golpes": {
-			"sopro": {"dano": 27.0, "de": 40.0, "avisa": 1.5, "trava": .4, "bate": 1.25, "descansa": 1.3, "folga": .5, "alcance": 17.0, "largura": 2.4, "altura": 4.0, "vem": 1.3, "jeito": "sopro", "som": "dragao_puxa", "dor": "golpe_bicho"},
+			"sopro": {"mal": "fogo", "dano": 27.0, "de": 40.0, "avisa": 1.5, "trava": .4, "bate": 1.25, "descansa": 1.3, "folga": .5, "alcance": 17.0, "largura": 2.4, "altura": 4.0, "vem": 1.3, "jeito": "sopro", "som": "dragao_puxa", "dor": "golpe_bicho"},
 			"mordida": {"dano": 30.0, "de": 5.0, "avisa": 1.1, "trava": .3, "bate": .22, "descansa": 1.0, "folga": .4, "raio": 1.6, "longe": 3.7, "altura": 3.5, "vem": 2.2, "jeito": "mordida", "som": "dragao_rosna", "dor": "golpe_bicho"},
-			"rabada": {"dano": 24.0, "de": 4.8, "avisa": 1.2, "trava": .25, "bate": .5, "descansa": 1.1, "folga": .5, "alcance": 5.6, "miolo": .4, "arco": 360.0, "altura": 1.9, "vem": 1.0, "jeito": "rabada", "som": "gira", "dor": "golpe_bicho"},
-			"cospe": {"dano": 20.0, "de": 40.0, "avisa": 1.25, "trava": .4, "bate": .6, "descansa": .4, "folga": .35, "raio": 2.1, "longe": 0.0, "alcance": 14.0, "largura": 1.6, "altura": 9.0, "vem": .3, "jeito": "cospe", "som": "dragao_puxa", "dor": "golpe_bicho"},
+			"rabada": {"mal": "gelo", "dano": 24.0, "de": 4.8, "avisa": 1.2, "trava": .25, "bate": .5, "descansa": 1.1, "folga": .5, "alcance": 5.6, "miolo": .4, "arco": 360.0, "altura": 1.9, "vem": 1.0, "jeito": "rabada", "som": "gira", "dor": "golpe_bicho"},
+			"cospe": {"mal": "fogo", "dano": 20.0, "de": 40.0, "avisa": 1.25, "trava": .4, "bate": .6, "descansa": .4, "folga": .35, "raio": 2.1, "longe": 0.0, "alcance": 14.0, "largura": 1.6, "altura": 9.0, "vem": .3, "jeito": "cospe", "som": "dragao_puxa", "dor": "golpe_bicho"},
 			"pouso": {"esmaga": true, "dano": 34.0, "de": 40.0, "avisa": 1.5, "trava": .45, "bate": .5, "descansa": 1.6, "folga": .6, "raio": 2.7, "longe": 0.0, "altura": 6.0, "vem": .5, "jeito": "pouso", "som": "dragao_asas", "dor": "golpe_bicho"}},
 		"sequencia": ["sopro", "mordida", "sopro", "rabada"],
 		"furia": {"abaixo": .5, "avisa": .85, "descansa": .9, "corrida": 4.0, "sequencia": ["voo", "sopro", "rabada", "sopro", "mordida"]}},
@@ -107,12 +107,12 @@ const ESPECIES := {
 	"aranha": {"pista": "De quem espera na copa das árvores, pendurado num fio", "raros": {"arco": .05, "garra_de_escalada": .05}, "arisco": false, "passeio": 1.6, "corrida": 4.4, "carne": 0, "pele": 0, "solta": {"teia": 2}, "caixa": Vector3(.95, .85, 1.0), "corpo": Vector2(.7, .8), "pulo": 0.0,
 		"olho": {"ve": 10.0, "abre": 240.0, "ouve": 5.0, "alto": .6, "tolera": 5.0, "pavio": 1.3, "larga": 13.0, "persegue": 15.0, "cansa": 16.0, "procura": 3.0, "insiste": 3.0, "som": "chia"},
 		"golpes": {
-			"queda": {"dano": 8.0, "de": 0.0, "avisa": 1.3, "trava": .4, "bate": .32, "descansa": 1.1, "folga": .8, "raio": 1.1, "longe": 0.0, "altura": 6.0, "vem": .2, "jeito": "queda", "som": "chia"},
-			"bote": {"dano": 7.0, "de": 2.5, "avisa": .65, "bate": .2, "descansa": .6, "folga": .5, "alcance": 2.6, "largura": .9, "avanca": 1.7, "jeito": "bote", "som": "chia"}}},
+			"queda": {"mal": "veneno", "dano": 8.0, "de": 0.0, "avisa": 1.3, "trava": .4, "bate": .32, "descansa": 1.1, "folga": .8, "raio": 1.1, "longe": 0.0, "altura": 6.0, "vem": .2, "jeito": "queda", "som": "chia"},
+			"bote": {"mal": "veneno", "dano": 7.0, "de": 2.5, "avisa": .65, "bate": .2, "descansa": .6, "folga": .5, "alcance": 2.6, "largura": .9, "avanca": 1.7, "jeito": "bote", "som": "chia"}}},
 	"sapo": {"pista": "De quem boia no pântano só com os olhos de fora", "raros": {"curativo": .10, "cristal": .03, "nadadeira": .08}, "arisco": false, "passeio": 1.6, "corrida": 3.4, "carne": 1, "pele": 0, "solta": {"gosma": 1}, "caixa": Vector3(1.25, 1.25, 1.3), "corpo": Vector2(.9, 1.2), "pulo": 0.0,
 		"olho": {"ve": 11.0, "abre": 280.0, "ouve": 6.0, "alto": 1.0, "tolera": 6.5, "pavio": 1.4, "larga": 15.0, "persegue": 14.0, "cansa": 18.0, "procura": 3.0, "insiste": 3.5, "som": "coaxa"},
 		"golpes": {
-			"lingua": {"dano": 6.0, "de": 7.5, "avisa": 1.0, "trava": .35, "bate": .26, "descansa": .85, "folga": 1.2, "alcance": 8.0, "largura": .5, "altura": 6.5, "vem": .8, "jeito": "lingua", "som": "incha", "dor": "estala"},
+			"lingua": {"mal": "veneno", "dano": 6.0, "de": 7.5, "avisa": 1.0, "trava": .35, "bate": .26, "descansa": .85, "folga": 1.2, "alcance": 8.0, "largura": .5, "altura": 6.5, "vem": .8, "jeito": "lingua", "som": "incha", "dor": "estala"},
 			"barrigada": {"dano": 10.0, "de": 2.6, "avisa": .95, "trava": .3, "bate": .34, "descansa": 1.0, "folga": .7, "raio": 1.3, "longe": 1.35, "altura": 2.0, "vem": .8, "avanca": 1.2, "jeito": "barrigada", "som": "incha", "dor": "golpe_bicho"}}},
 	# fraco por carne no chão: ver Raposa
 	"raposa": {"pista": "De quem rouba a carne que você largou no chão", "raros": {"chapeu_de_pena": .04, "lingote_cobre": .06, "cristal": .02}, "arisco": true, "passeio": 1.5, "corrida": 5.6, "carne": 0, "pele": 2, "caixa": Vector3(.5, .75, 1.05), "pulo": .05},

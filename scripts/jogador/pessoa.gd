@@ -61,4 +61,10 @@ func ferir(dano: float) -> void:
 # O golpe de um bicho, vindo de `de`. Devolve no que deu: quem tem escudo pode segurar ou aparar.
 func receber(golpe_dele: Dictionary, _de_onde: Vector3) -> Escudo.Defesa:
 	ferir(golpe_dele["dano"])
+	_marcar(golpe_dele)
 	return Escudo.Defesa.PASSOU
+
+# O que o golpe deixa em quem levou, se ele deixa alguma coisa (Males).
+func _marcar(golpe_dele: Dictionary) -> void:
+	if golpe_dele.has("mal"):
+		status.males.pegar(StringName(golpe_dele["mal"]))

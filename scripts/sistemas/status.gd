@@ -10,6 +10,7 @@ var prato := &""       # o último que ele comeu, enquanto faz efeito (Pratos)
 var prato_por := 0.0   # s que ainda dura
 var espera := 0.0      # s até poder usar remédio ou curativo de novo
 var espera_de := 0.0   # de quanto era, pra tela saber quanto já passou
+var males := Males.new()  # fogo, lentidão e veneno
 
 const ESFRIA_S := 60.0   # sem nada, de cheio a zero
 const DANO_DO_FRIO := 2.0
@@ -20,7 +21,7 @@ const SARA_DORMINDO := 0.4  # de vida por segundo
 const FOME_DE_QUEM_ACORDA := 8.0  # dormir não leva ninguém abaixo disto
 
 # Comer enche a fome. Curar na hora é só do remédio e do curativo; o que está cru faz mal.
-# `espera`: quanto se leva pra poder se curar de novo, com qualquer um dos dois.
+# `espera`: quanto se leva pra poder se curar de novo, com qualquer um dos dois. `tira`: o mal (Males) que sai na hora.
 const COMIDA := {
 	"assada": {"fome": 45},
 	"milho": {"fome": 30},
@@ -29,7 +30,7 @@ const COMIDA := {
 	"fruta": {"fome": 12},
 	"cogumelo": {"fome": 14},
 	"remedio": {"fome": 0, "vida": 60, "espera": 20.0},
-	"curativo": {"fome": 0, "vida": 30, "espera": 10.0},
+	"curativo": {"fome": 0, "vida": 30, "espera": 10.0, "tira": &"veneno"},
 	"carne": {"fome": 15, "vida": -8},
 	"peixe": {"fome": 10, "vida": -2},
 	"peixe_assado": {"fome": 30},
@@ -56,6 +57,8 @@ func salvar() -> Dictionary:
 	if espera > 0.0:
 		d["espera"] = espera
 		d["espera_de"] = espera_de
+	if males.algum():
+		d["males"] = males.salvar()
 	return d
 
 func carregar(d: Dictionary) -> void:
@@ -66,6 +69,7 @@ func carregar(d: Dictionary) -> void:
 	prato_por = d.get("prato_por", 0.0)
 	espera = d.get("espera", 0.0)
 	espera_de = d.get("espera_de", 0.0)
+	males.carregar(d.get("males", {}))
 	if not Pratos.e_prato(prato):
 		prato = &""
 
@@ -75,13 +79,14 @@ func _process(dt: float) -> void:
 
 func passar(dt: float) -> void:
 	fome = clamp(fome - Dados.const_("fome_por_s") * da("fome") * dt, 0.0, 100.0)
-	vida += da("sara", 0.0) * dt
+	var sara := 0.0 if males.tem(&"veneno") else 1.0  # envenenada, a vida não volta sozinha
+	vida = males.passar(vida, dt) + da("sara", 0.0) * sara * dt
 	_gastar_prato(dt)
 	espera = maxf(0.0, espera - dt)
 	if fome == 0.0:
 		vida -= Dados.const_("dano_sem_comida_s") * dt
 	elif fome >= FOME_CHEIA:
-		vida += SARA_DE_BARRIGA_CHEIA * dt
+		vida += SARA_DE_BARRIGA_CHEIA * sara * dt
 	vida = clamp(vida, 0.0, 100.0)
 
 # O que o prato faz agora: por quanto se multiplica, ou `sem` se não é ele.
@@ -100,6 +105,7 @@ func dormir(segundos: float) -> void:
 	fome = maxf(minf(fome, FOME_DE_QUEM_ACORDA), fome - Dados.const_("fome_por_s") * segundos)
 	calor = 100.0
 	espera = 0.0
+	males.limpar()
 	_gastar_prato(segundos)
 
 # Quanto ainda falta pra usar este, de 0 a 1; 0 = pode, ou ele não tem espera.
@@ -127,7 +133,8 @@ func comer(id: StringName) -> String:
 	var c: Dictionary = COMIDA[chave]
 	var cura: int = c.get("vida", 0)
 	var enche: bool = c["fome"] > 0 and fome <= 95.0
-	var sara: bool = cura > 0 and vida <= 95.0
+	var limpa: bool = c.has("tira") and males.tem(c["tira"])
+	var sara: bool = cura > 0 and vida <= 95.0 or limpa
 	var pelo_efeito := Pratos.e_prato(id) and (id != prato or prato_por < Pratos.dura(id) / 2.0)
 	if not enche and not sara and not pelo_efeito:
 		if c["fome"] == 0:
@@ -140,6 +147,8 @@ func comer(id: StringName) -> String:
 		espera_de = espera
 	fome = clamp(fome + c["fome"], 0.0, 100.0)
 	vida = clamp(vida + cura, 0.0, 100.0)
+	if limpa:
+		males.tirar(c["tira"])
 	if Pratos.e_prato(id):
 		prato = id
 		prato_por = Pratos.dura(id)

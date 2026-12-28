@@ -21,7 +21,8 @@ static func _gelada(p: Vector3) -> Masmorra:
 # Só do jogador desta máquina, a cada quadro.
 static func passar(j: Jogador, dt: float) -> void:
 	var frio := aqui(j.corpo.position)
-	if not frio and j.status.calor >= 100.0:
+	var gelo_no_pe := j.status.males.tem(&"lento") and j.status.males.veio == &"gelo"
+	if not frio and j.status.calor >= 100.0 and not gelo_no_pe:
 		return
 	var fogo := false
 	if Jogo.construcao != null:
@@ -29,6 +30,8 @@ static func passar(j: Jogador, dt: float) -> void:
 	fogo = fogo or Jogo.covil != null and Jogo.covil.aquece(j.corpo.position) or Jogo.redutos != null and Jogo.redutos.aquece(j.corpo.position)
 	var gelada := _gelada(j.corpo.position)
 	fogo = fogo or gelada != null and gelada.vivas != null and gelada.vivas.moveis.any(func(m: MovelDeMasmorra) -> bool: return m.tipo == "braseiro" and m.position.distance_to(j.corpo.position) <= FORNALHA)
+	if fogo:
+		j.status.males.esquentar()
 	var antes := j.status.calor
 	j.status.sentir(dt, frio, Dados.item(j.mao()).has("quente") or Dados.item(j.segunda()).has("quente"), fogo, j.vestido())
 	if antes >= AVISA_EM and j.status.calor < AVISA_EM:

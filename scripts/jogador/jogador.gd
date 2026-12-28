@@ -183,6 +183,11 @@ func _physics_process(dt: float) -> void:
 	if barco != null:
 		_navegar(dt)
 		return
+	if status.males.tem(&"fogo") and corpo.na_agua():
+		status.males.tirar(&"fogo")
+		Sons.tocar("apaga_lanterna", corpo.position)
+	if corpo.no_chao and Males.na_lama(corpo.mundo, corpo.position):
+		status.males.pegar(&"lama")
 	rolamento.ouvir(_dir, dt)
 	escudo.ouvir(dt)
 	var nadando := Nado.nadando(self)
@@ -197,7 +202,7 @@ func _physics_process(dt: float) -> void:
 		velocidade *= Escudo.LENTO
 	elif arco.puxando():
 		velocidade *= Arco.LENTO
-	velocidade = Nado.passar(self, velocidade, dt) * teia.passar(dt)
+	velocidade = Nado.passar(self, velocidade, dt) * minf(teia.passar(dt), status.males.anda())
 	_de = corpo.position
 	if puxao.passo(dt):
 		acessorios.soltar()
@@ -515,6 +520,7 @@ func receber(golpe_dele: Dictionary, de: Vector3) -> Escudo.Defesa:
 		ferir(doi)
 		arco.abalar()
 		pesca.parar()
+		_marcar(golpe_dele)
 	return deu
 
 func id_save() -> StringName:
@@ -585,6 +591,7 @@ func renascer() -> void:
 	status.calor = 100.0
 	status.prato = &""
 	status.espera = 0.0
+	status.males.limpar()
 	var aviso: String = acorda.get("aviso", "Você desmaiou e acordou no centro da ilha")
 	if caido != null:
 		aviso += ". " + Jogo.caidos.onde_ficou(caido, corpo.position)

@@ -5,7 +5,7 @@ class_name Ataque
 # jeito = a pose, no corpo de cada bicho; som = o do aviso; alcance em m; arco em graus (360 = em volta) ou largura em m (em linha); avanca = m que o corpo anda batendo.
 # dos grandes: raio e longe = um círculo de raio m, caindo a longe m na frente, no fim do golpe; miolo = m em volta dele em que não pega;
 # atropela = m em volta do corpo em que pega enquanto ele corre, a batida inteira, e passa por cima de quem estiver na frente;
-# esmaga = nem escudo segura; trava = s antes de bater em que a mira para; altura = m de diferença de chão; vem = m do chão de onde o golpe sai; dor = o som de quem leva.
+# esmaga = nem escudo segura; trava = s antes de bater em que a mira para; altura = m de diferença de chão; vem = m do chão de onde o golpe sai; dor = o som de quem leva; mal = o que deixa em quem levou (Males.pegar).
 
 enum Fase { NADA, AVISA, BATE, DESCANSA }
 

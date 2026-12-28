@@ -9,6 +9,7 @@ const FOGO_TIRA := 6.0      # vezes mais depressa
 var resta := 0.0
 var _quem: Jogador
 var _golpe := 0
+var _batida := false        # alguém está soltando, e não só o tempo
 var _malha: MeshInstance3D
 
 func _init(quem: Jogador) -> void:
@@ -19,6 +20,8 @@ func preso() -> bool:
 
 func grudar(por: float) -> void:
 	resta = maxf(resta, por)
+	_batida = false
+	_quem.status.males.pegar(&"teia")
 	_golpe = _quem.golpe.numero
 	_quem.rolamento.parar()
 	Sons.tocar("estica", _quem.corpo.position)
@@ -35,10 +38,14 @@ func soltar() -> void:
 # Quanto da velocidade sobra, a cada passo.
 func passar(dt: float) -> float:
 	if resta > 0.0:
+		var com_fogo := _quem.mao() in TeiaDoVao.FOGO or _quem.segunda() in TeiaDoVao.FOGO
 		if _quem.golpe.numero != _golpe:
 			_golpe = _quem.golpe.numero
 			resta -= GOLPE_TIRA
-		resta -= dt * (FOGO_TIRA if _quem.mao() in TeiaDoVao.FOGO or _quem.segunda() in TeiaDoVao.FOGO else 1.0)
+			_batida = true
+		resta -= dt * (FOGO_TIRA if com_fogo else 1.0)
+		if resta <= 0.0 and (_batida or com_fogo):
+			_quem.status.males.soltar(&"teia")
 	if _malha != null:
 		_malha.visible = resta > 0.0
 	return LENTO if resta > 0.0 else 1.0

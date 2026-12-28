@@ -863,6 +863,15 @@ Item com cabo (`MaoDePerto.JEITO`) é segurado na pose `fechada`; o que não tem
     func presas(bicho: Animal) -> float      # quanto o golpe dele machuca mais neste bicho, agora: quem multiplica é `Acoes.acertar`; `tests/test_lutar_com_acessorio.gd` segura os de luta
 `CorpoVoxel.pulo` e `CorpoVoxel.queda_max` são dele. Subir e planar pedem o pulo apertado, e a queda nunca muda de uma vez: a câmera anda com o corpo. As poses são de `PoseDeAcessorio`. Quem plana e chega no chão só pula de novo soltando a tecla. Dentro de dungeon a capa não abre, a garra não crava e a mola sobe só 1,7 m, com aviso (`_em_dungeon`): sem isso se passava o lago da geleira sem o gelo e se pulava o `Parapeito`, que tem 2 blocos. O que separa sala de sala tem que ter 2 de altura ou mais.
 
+## Males (`jogador/males.gd`, RefCounted), em `Status.males`; `tests/test_males.gd` segura
+O que um golpe deixa em quem leva: `fogo`, `lento` e `veneno`. Golpe com `mal`, em `Animal.ESPECIES`, deixa sozinho, por `Pessoa.receber`; o que o escudo segura ou apara não deixa.
+    func pegar(qual) -> void                    # um dos três, ou de onde vem a lentidão (`gelo`, `teia`, `lama`): de novo, só recomeça o tempo
+    func tem(qual) -> bool; func falta(qual) -> float   # 1 = agora, 0 = acabou, pro relógio
+    func tirar(qual); func limpar(); func soltar(de_onde); func esquentar()
+    func anda() -> float; func rola() -> float  # por quanto se multiplicam a velocidade e o fôlego de rolar
+Fogo: 3 por segundo, 4 s, e só a água apaga. Lentidão: 3 s; a do gelo passa perto do fogo, a da teia batendo, a da lama saindo da beira da poça. Veneno: 1 por segundo, 10 s, a vida não volta sozinha, para em 5, e o curativo tira. Nada disto passa pela armadura.
+Quem limpa: dormir e desmaiar. No save, `males`, dentro do `status`; a versão de antes não lê, e abre.
+
 ## Pessoa (`jogador/pessoa.gd`) e Pedidos (`nucleo/pedidos.gd`)
 `Pessoa` é todo boneco de gente: `nome`, `corpo`, `boneco`, `status`, `ocupa(p)`, `ferir(dano)`, `intocavel()` (rolando, `ferir` não tira nada), `receber(golpe, de)` (§Escudo: é por aqui que golpe de bicho chega). `barulho()`: de quantos metros um bicho ouve o que ela faz com as mãos. `Jogador extends Pessoa`: câmera, tecla, mira e mochila.
     static func aplicar(pedido: Dictionary, executar: Callable) -> String   # "" ou o motivo; recusado não executa
