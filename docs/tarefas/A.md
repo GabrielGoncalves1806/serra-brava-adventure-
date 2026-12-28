@@ -309,3 +309,12 @@ Fazer:
 - No mapa, a engrenagem com o nome; no minimapa, só de perto. Desligado aparece apagado. Não é marcador de ninguém.
 - Som da máquina girando, e o da travessia.
 Não fazer: facho de luz no mundo.
+
+## A31 O portal diz quem tem energia, e o destino guardado sai em dois apertos
+Ler: CONTRATOS §Portal, §Quadro de força.
+Teste: `tests/test_portal_na_tela.gd`
+Pode mexer: `scripts/ui/tela_portal.gd`
+Fazer:
+- Sem força em nenhum dos dois lados, a tela diz isso, e pra onde levar o fio. Só do lado de lá, diz que dá pra ir.
+- No controle, a lista abre com o cursor no destino da plaquinha, que é o primeiro: usar, A, e foi.
+Não fazer: atravessar sem abrir a lista.

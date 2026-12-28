@@ -59,7 +59,7 @@ func test_poe_batiza_e_atravessa() -> bool:
 	Portais.de(b).nome = "Lá longe"
 	var g := campo.construir(&"gerador", Vector3i(8, 0, 10))
 	a.interagir(j)
-	certo.append_array([t.visible, t.de_lista.visible, t.linhas.size() == 1])
+	certo.append_array([t.visible, t.de_lista.visible, t.linhas.size() == 1, t.recado.text.contains("Sem energia nenhuma")])
 	t.linhas[0].pressed.emit()  # sem energia: fica na tela, e diz por quê
 	certo.append_array([t.visible, t.recado.text.contains("energia")])
 	(Jogo.fabrica.peca(g) as Maquina).inserir(&"madeira", 20)
@@ -75,6 +75,9 @@ func test_poe_batiza_e_atravessa() -> bool:
 	while Jogo.travessia.ativa():
 		await _quadros(1)
 	certo.append_array([not Jogo.pausado, j.corpo.position.distance_to(b.position) < 2.5])
+	b.interagir(j)  # lá não tem fio: vale a de cá, e a tela diz
+	certo.append(t.recado.text.contains("o outro lado tem"))
+	t.fechar()
 	_fechar()
 	return Campo.certo(certo)
 
@@ -111,13 +114,18 @@ func test_o_direcional_anda_na_lista() -> bool:
 	var a := campo.construir(&"portal", Vector3i(2, 0, 2))
 	for k in 3:
 		campo.construir(&"portal", Vector3i(6 + 5 * k, 0, 2))
+	Portais.de(a).destino = Jogo.portais.lista[2].celula  # nem o primeiro posto, nem o mais perto
+	Controle.usando = true
 	t.abrir(a, false)
-	var certo := [Controle.direcional.is_valid(), t.marcada == 0]
+	await _quadros(3)
+	var certo := [Controle.direcional.is_valid(), t.marcada == 0, t.linhas[0].portal == Jogo.portais.lista[2]]
+	certo.append(t.linhas[0].get_global_rect().has_point(t.get_viewport().get_mouse_position()) or DisplayServer.get_name() == "headless")
 	Controle.direcional.call(Vector2i.DOWN)
 	Controle.direcional.call(Vector2i.DOWN)
 	Controle.direcional.call(Vector2i.DOWN)
 	certo.append(t.marcada == 2)
 	t.fechar()
+	Controle.usando = false
 	certo.append(not Controle.direcional.is_valid())
 	_fechar()
 	return Campo.certo(certo)
