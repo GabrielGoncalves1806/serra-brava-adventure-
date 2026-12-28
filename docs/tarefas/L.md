@@ -1987,3 +1987,14 @@ Fazer:
 - A rabada do dragão levanta lasca de gelo: é de lá que vem a lentidão.
 - Um desenho por efeito na 3ª pessoa e dois na 1ª; sem luz, sem sombra e sem transparência.
 Pronto quando: os testes passam, e na foto do celular dá pra dizer qual é sem olhar o ícone.
+
+## L150 O dragão não dá sossego
+Medido depois da L147 e da L148: rei e rainha acertam 7 e 10 vezes quem luta mais ou menos; o dragão, 2. Subir o dano 20% não mudou nada: ele bate pouco, uma vez a cada 5 s, e a coluna que derruba o teto é também o esconderijo.
+Ler: CONTRATOS §Dragao, §ChaoEmChamas, §Ritmo.
+Teste: `tests/test_dragao.gd`
+Pode mexer: `scripts/sistemas/animal.gd`, `scripts/sistemas/dragao.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Da primeira metade da vida em diante, os tempos são quase os da fúria de hoje: avisa um pouco menos e descansa bem menos. A fúria não fica mais rápida do que já era: o que ela traz é o voo e o combo.
+- A coluna continua segurando o sopro, mas ninguém mora atrás dela: o fogo dá a volta e pega no chão ali, com a borda à vista meio segundo antes de queimar.
+Pronto quando: os testes passam, e na medida ele acerta mais vezes sem ficar impossível.
+Não fazer: dano.

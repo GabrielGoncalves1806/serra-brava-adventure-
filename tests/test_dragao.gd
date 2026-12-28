@@ -253,6 +253,26 @@ func test_todo_aviso_da_tempo() -> bool:
 		var tempo: float = g["avisa"] - 0.4 + (g["bate"] * Ataque.CAI if g.has("raio") else 0.0)  # 0,4 s pra reagir
 		var falta: float = (g["alcance"] - 3.2 if qual == "rabada" else g["raio"] if g.has("raio") else g["largura"] / 2.0) + Ataque.GENTE
 		certo.append(tempo * anda >= falta)
+		certo.append(g["avisa"] * Animal.ESPECIES["dragao"]["furia"]["avisa"] >= 0.9)  # e na fúria nenhum avisa menos que isto
+	return _deu(certo)
+
+# A coluna segura o jato, e quem está atrás não leva nada; mas o fogo dá a volta, e dali a pouco o chão queima quem ficou.
+func test_atras_da_coluna_nao_se_mora() -> bool:
+	t.montar_salao()
+	var c := t.coluna(Vector3(0, 0, 8))
+	var meio := c.meio() - t.no_ninho(Vector3.ZERO)
+	t.por_pessoa(meio + Vector3(0, 0, 2.1))
+	t.por_dragao(meio + Vector3(0, 0, -5.0))
+	t.dragao._bater("sopro")
+	t.passar(6.0, func() -> bool: return t.dragao.ataque.fase == Ataque.Fase.DESCANSA)
+	var ali := ChaoEmChamas.acesos(t.mundo).filter(func(f: ChaoEmChamas) -> bool: return f._longe(t.j.corpo.position) < f.raio)
+	var certo := [t.j.status.vida == 100.0, ali.size() == 1, not t.j.status.males.tem(&"fogo")]
+	if ali.size() == 1:
+		ali[0].passar(ChaoEmChamas.ACENDE_S - 0.05)
+		certo.append(not t.j.status.males.tem(&"fogo"))
+		ali[0].passar(0.1)
+		certo.append(t.j.status.males.tem(&"fogo"))
+	t.limpar()
 	return _deu(certo)
 
 # ---------- a segunda fase (tarefa L127) ----------
