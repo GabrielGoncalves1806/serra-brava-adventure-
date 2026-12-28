@@ -134,6 +134,41 @@ func test_a_pose_e_a_roupa_sao_as_dele() -> bool:
 	_fechar(p)
 	return not certo.has(false)
 
+func test_a_plaquinha_segue_a_cabeca_e_some_quando_deve() -> bool:
+	var p := _abrir()
+	var j := Jogo.jogador
+	var a := _amigo(p)
+	a.nome = "Ana"
+	j.camera_rig._yaw = 0.0
+	await Engine.get_main_loop().process_frame
+	var camera := j.camera_rig.camera
+	var frente := -camera.global_basis.z
+	var poe := func(metros: float, vida := 80) -> Dictionary:
+		a._pacotes.clear()
+		a.chegou(_pacote(1000, camera.global_position + frente * metros - Vector3.UP * 1.6, {"v": vida}), 1000)
+		a.passar(Q, 1200)
+		return NomeDoAmigo.medir(a, camera)
+	var perto: Dictionary = poe.call(6.0)
+	var longe: Dictionary = poe.call(38.0, 20)
+	var certo := [perto.get("nome") == "Ana" and perto.get("vida") == 80.0 and perto.get("tamanho") == 1.0, longe.get("vida") == 20.0 and longe.get("tamanho", 1.0) < 0.7]
+	certo.append(absf(perto["onde"].x - p.get_viewport().get_visible_rect().size.x / 2.0) < 30.0 and perto["onde"].y < longe["onde"].y)
+	certo.append((poe.call(90.0) as Dictionary).is_empty() and (poe.call(-5.0) as Dictionary).is_empty())
+	# com um menu aberto, nenhuma
+	poe.call(6.0)
+	Junto.corpos.amigos[7] = a
+	var placas: NomeDoAmigo = p.find_children("*", "NomeDoAmigo", true, false)[0]
+	placas._process(Q)
+	certo.append(placas.na_tela.size() == 1)
+	Jogo.pausado = true
+	placas._process(Q)
+	certo.append(placas.na_tela.is_empty())
+	Jogo.pausado = false
+	Junto.corpos.amigos.clear()
+	if certo.has(false):
+		print("plaquinha: ", certo, perto, longe)
+	_fechar(p)
+	return not certo.has(false)
+
 # Dois jogos: cada um vê o outro onde ele está, com a roupa dele, e ele some quando sai.
 func test_um_ve_o_outro_andar() -> bool:
 	var dois := Dois.new()

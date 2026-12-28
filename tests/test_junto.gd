@@ -110,7 +110,12 @@ func test_sair_da_partida_fecha_a_ilha() -> bool:
 	Jogo.semente = 777
 	var p: Principal = load("res://scenes/principal.tscn").instantiate()
 	Engine.get_main_loop().root.add_child(p)
-	var certo := [not Junto.ligado(), _dois.hospedar(), Junto.ligado()]
+	# ninguém aqui além de mim: nada disto roda por quadro, nem depois de abrir e fechar a pausa
+	p.pausa.alternar()
+	p.pausa.alternar()
+	var placas: Node = p.find_children("*", "NomeDoAmigo", true, false)[0]
+	var certo := [not Junto.is_processing() and not placas.is_processing() and not p.pausa.ilha.is_processing()]
+	certo.append_array([not Junto.ligado(), _dois.hospedar(), Junto.ligado()])
 	p.free()
 	certo.append(not Junto.ligado() and not Junto.is_processing() and not Jogo.em_rede)
 	Jogo.semente = 0

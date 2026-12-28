@@ -18,6 +18,7 @@ func _ready() -> void:
 	Junto.calou.connect(func(_id: int, sim: bool) -> void: viu["calou"].append(sim))
 	Junto.conectou.connect(func() -> void: viu["conectou"] = true)
 	Junto.acabou.connect(func(motivo: String) -> void: viu["acabou"] = motivo)
+	await get_tree().process_frame  # antes disso a raiz não aceita a ilha
 	await call(ordem["roteiro"])
 	_contar()
 	get_tree().quit()
@@ -115,8 +116,9 @@ func visita_e_cai() -> void:
 		return
 	get_tree().current_scene = p  # é ela que dá lugar ao menu
 	await ate(func() -> bool: return get_tree().current_scene is Menu, 20.0)
-	viu["no_menu"] = get_tree().current_scene is Menu
-	viu["recado"] = Junto.recado
+	var menu := get_tree().current_scene as Menu
+	viu["no_menu"] = menu != null
+	viu["recado"] = menu.junto.recado.text if menu != null and menu.junto.visible else ""  # na tela, e não só guardado
 	viu["mando"] = Jogo.mando
 	viu["arquivos"] = _arquivos()
 
@@ -162,3 +164,12 @@ func hospeda() -> void:
 	Junto.hospedar(int(ordem["porta"]))
 	await get_tree().create_timer(_fica()).timeout
 	Junto.sair()
+
+# O mesmo, com uma ilha de verdade aberta.
+func hospeda_a_ilha() -> void:
+	Jogo.semente = 4321
+	Salvar.nome = "Ilha do Beto"
+	var p: Principal = load("res://scenes/principal.tscn").instantiate()
+	get_tree().root.add_child(p)
+	await hospeda()
+	p.free()
