@@ -21,7 +21,7 @@ static func na_hora(conta: Callable) -> Variant:
 
 # Chamada com a partida já aberta e o mundo inteiro no lugar. fora(conta) roda uma conta que não mexe em nó nenhum; quem quiser esperar por ela em outra linha passa a sua (ver Principal._fora).
 static func nascer(fora: Callable = na_hora) -> void:
-	if not ligado or Jogo.masmorras == null:
+	if not ligado or Jogo.masmorras == null or not Jogo.mando:
 		return
 	for id: String in QUAIS:
 		if _falta(id):

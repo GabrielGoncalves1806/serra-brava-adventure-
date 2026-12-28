@@ -84,7 +84,8 @@ func _physics_process(dt: float) -> void:
 			var falta := Ilhas.ate(info, p)
 			if falta < NAO_PODE_FALTAR:
 				garantir(info["id"])
-				_pisar(info, p, quem)
+				if Jogo.mando:
+					_pisar(info, p, quem)
 			elif falta < (COMECA_A if no_mar else _visao.alcance() if _paralelo else 0.0):  # no PC se enxerga longe: a mais perto já aparece de casa
 				_comecar(info)
 

@@ -28,6 +28,8 @@ const FECHOU := "Quem hospedava fechou a ilha"
 
 var estado := Estado.FORA
 var cabem := MAX
+var ilha := IlhaNaRede.new()  # a ilha, indo e chegando
+var recado := ""             # por que a última visita acabou, pro menu dizer
 var gente := {}              # id -> {nome, numero}. 1 é quem hospeda. Só quem já entrou
 var chama_ms := 6000         # quanto se espera alguém atender
 var cala_ms := 3000          # sem ouvir nada disto, parou de responder
@@ -44,10 +46,13 @@ var _antes := 0              # o relógio no quadro passado
 var _anuncio := Anuncio.new()  # hospedando, grita; procurando, escuta
 var _procura := false
 var _porta := PORTA
+var _montada := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_process(false)
+	ilha.name = "Ilha"
+	add_child(ilha)
 	var m := _rede()
 	m.server_relay = false  # ninguém fala por cima de quem hospeda
 	m.auth_timeout = 0.0    # quem conta o tempo na porta é isto aqui
@@ -144,6 +149,8 @@ func sair() -> void:
 	_peer = null
 	for lista: Dictionary in [gente, _na_porta, _saindo, _tirados, _ouvi, _calados]:
 		lista.clear()
+	_montada = false
+	ilha.esquecer()
 	_acertar_pausa()
 
 # Põe alguém pra fora: ele fica sabendo, e não volta enquanto a ilha estiver aberta.
@@ -168,11 +175,17 @@ func _ligar() -> void:
 func _acabar(motivo: String) -> void:
 	if ligado():
 		sair()
+		recado = motivo
 		acabou.emit(motivo)
 
-# Só com mais alguém aqui o menu deixa de parar o mundo. Visitando, quem liga é quem monta a ilha.
+# Visitando: a ilha está de pé aqui. Antes disto ela se monta com o jogo parado, como qualquer partida.
+func montei() -> void:
+	_montada = estado == Estado.VISITA
+	_acertar_pausa()
+
+# Só com mais alguém aqui o menu deixa de parar o mundo.
 func _acertar_pausa() -> void:
-	var junto := estado == Estado.HOSPEDA and gente.size() > 1
+	var junto := estado == Estado.HOSPEDA and gente.size() > 1 or _montada
 	if Jogo.em_rede != junto:
 		Jogo.em_rede = junto
 		Jogo.pausar(Jogo.pausado)
@@ -296,6 +309,8 @@ func _process(_dt: float) -> void:
 		if agora > _limite:
 			_acabar(NAO_ACHEI)
 		return
+	if estado == Estado.HOSPEDA:
+		ilha.passar(agora)
 	for id: int in _na_porta.keys():
 		if not _saindo.has(id) and agora - int(_na_porta[id]["desde"]) > APRESENTA_MS:
 			_soltar(id)

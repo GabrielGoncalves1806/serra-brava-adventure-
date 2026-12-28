@@ -582,7 +582,7 @@ func renascer() -> void:
 	rolamento.parar()
 	escudo.largar()
 	dormindo = false
-	var caido: Caido = Jogo.caidos.deixar(self, _separar_metade(), vestido(), inventario.veste()) if Jogo.caidos != null else null
+	var caido: Caido = Jogo.caidos.deixar(self, _separar_metade(), vestido(), inventario.veste()) if Jogo.caidos != null and Jogo.mando else null
 	if barco != null:
 		desembarcar(corpo.position)
 	var acorda: Dictionary = Jogo.masmorras.onde_acordar(self) if Jogo.masmorras != null else {}

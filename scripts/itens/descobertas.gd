@@ -37,7 +37,7 @@ func visto(id: StringName) -> bool:
 	return _vistos.has(String(id))
 
 func _olhar() -> void:
-	if Jogo.inventario != null:
+	if Jogo.inventario != null and Jogo.mando:
 		_ver(_na_mochila())
 
 func _na_mochila() -> Array:

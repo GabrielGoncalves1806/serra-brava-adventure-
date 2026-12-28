@@ -69,6 +69,8 @@ func _process(dt: float) -> void:
 	_visual.passar(dt, _queda > 1.5)
 
 func _physics_process(dt: float) -> void:
+	if not Jogo.mando:  # quem pega, e o que estraga, é quem hospeda que diz
+		return
 	atraso = maxf(0, atraso - dt)
 	_idade += dt
 	if _idade >= ESTRAGA.get(id, INF):

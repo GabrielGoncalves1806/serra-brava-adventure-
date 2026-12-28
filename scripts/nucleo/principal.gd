@@ -209,6 +209,9 @@ func _ready() -> void:
 	while _aos_poucos and not Jogo.arquipelago.levantou():  # as ilhas em que esta partida tem alguma coisa
 		await _quadro()
 	await _parte("partida", 0.57, 0.6)
+	if not Jogo.mando:
+		Visita.so_mostrar(self)
+		Junto.acabou.connect(_perdi_a_ilha)
 	var nova := not (await Salvar.carregar_em_passos(_fora, _parte.bind("partida", 0.57, 0.6)))
 	if nova:
 		_encher_baus()
@@ -216,7 +219,7 @@ func _ready() -> void:
 	await Berco.nascer(_fora)
 	await _parte("lugares", 0.72, 0.85)
 	await Jogo.ravinas.nascer(nova, _fora)  # depois das dungeons: elas escolhem primeiro
-	Jogo.arquipelago.aberta = true
+	Jogo.arquipelago.aberta = Jogo.mando  # visitando, dungeon e baú de ilha nova são os que quem hospeda pôs
 	await _parte("chao", 0.85, 0.9)
 	visao.terminar_perto()  # a partida pode ter sido salva longe do começo
 	objetos.terminar_perto()
@@ -227,6 +230,7 @@ func _ready() -> void:
 	elif Aquecimento.precisa():
 		jogador.camera_rig.camera.add_child(Aquecimento.new())
 	Salvar.automatico = DisplayServer.get_name() != "headless"
+	Junto.montei()
 
 # Começou esta parte: diz à tela e deixa ela se desenhar. Se acabou de se desenhar, segue: no PC a maioria dos passos leva menos que um quadro.
 func _parte(qual: String, de: float, ate: float) -> void:
@@ -333,6 +337,13 @@ func _preparar_os_desenhos() -> void:
 		Carregando.atual.parte("efeitos", lerpf(0.9 * _cabe, 1.0, float(feitos) / mostrar.size()), lerpf(0.9 * _cabe, 1.0, minf(1.0, float(feitos + 1) / mostrar.size())))
 	preparo.queue_free()
 	Carregando.preparou()
+
+# Visitando, e a conexão acabou: o menu diz por quê (Junto.recado).
+func _perdi_a_ilha(_motivo: String) -> void:
+	if Carregando.atual != null:
+		Carregando.atual.queue_free()
+	Jogo.pausar(false)
+	get_tree().change_scene_to_file.call_deferred("res://scenes/menu.tscn")
 
 # Os baús das ruínas, só quando a ilha é nova: depois disso eles estão no save, como o jogador deixou.
 func _encher_baus() -> void:

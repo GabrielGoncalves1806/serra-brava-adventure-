@@ -246,7 +246,7 @@ func _process(dt: float) -> void:
 		bosque.atualizar(_chunk(Vector3i(Jogo.jogador.corpo.position.floor())))
 	_soltar_longe()
 	_abrir_visao()
-	if Jogo.tempo >= _checar_em:
+	if Jogo.tempo >= _checar_em and Jogo.mando:
 		_checar_em = Jogo.tempo + 2.0
 		renascer()
 

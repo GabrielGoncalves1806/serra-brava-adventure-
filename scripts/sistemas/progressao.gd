@@ -43,6 +43,8 @@ static func _alternativas(condicao: String) -> Array:
 func marcar(condicao: String, quantos := 1) -> void:
 	var nova := not _feitos.has(condicao)
 	_feitos[condicao] = true
+	if not Jogo.mando:  # a jornada é da ilha, e quem conta é quem hospeda: aqui só não se repete a dica
+		return
 	var mudou := nova
 	var novos := []
 	for n: Dictionary in _onde.get(condicao, []):

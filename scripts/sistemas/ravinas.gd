@@ -144,7 +144,7 @@ func _tem_terra(r: Ravina) -> bool:
 # Com a partida aberta: a da Terra Grande, se ela já está de pé porque alguém tem coisa lá, e a da ilha de casa, em mundo novo.
 # fora: ver Berco.nascer
 func nascer(nova: bool, fora: Callable = Berco.na_hora) -> void:
-	if not Berco.ligado:
+	if not Berco.ligado or not Jogo.mando:
 		return
 	if nova:
 		await _na_casa(fora)

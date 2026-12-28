@@ -98,8 +98,9 @@ func olhar() -> void:
 			onde.get_or_add(sala, []).append(quem)
 			if sala == Planta.ENTRADA and not estado.vistas.has(sala) and quem == Jogo.jogador:
 				Eventos.fez.emit("masmorra:" + masmorra.planta.id, 1)
-			estado.vistas[sala] = true
-			_pegar_chave(sala, quem)
+			if Jogo.mando:
+				estado.vistas[sala] = true
+				_pegar_chave(sala, quem)
 		for k: int in masmorra.em_volta(p):
 			for q: int in [k] + masmorra.planta.a_vista(k):
 				acorda[q] = true
@@ -123,7 +124,8 @@ func olhar() -> void:
 			_forradas[k].visible = acorda.has(k)
 	for k in salas.size():
 		_alumiar(k, clareia.has(k))
-		_cuidar(k, onde.get(k, []), acorda.has(k))
+		if Jogo.mando:
+			_cuidar(k, onde.get(k, []), acorda.has(k))
 
 func _alumiar(sala: int, sim: bool) -> void:
 	for m in moveis:
@@ -183,7 +185,7 @@ func fazer(sala: int) -> void:
 
 # A sala está vencida: a grade sobe e o que ela guardava aparece.
 func _fazer(k: int, quem: Pessoa) -> void:
-	if estado.feitas.has(k):
+	if estado.feitas.has(k) or not Jogo.mando:
 		return
 	estado.feitas[k] = true
 	salas[k].nasceram = false
