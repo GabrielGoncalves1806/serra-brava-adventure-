@@ -305,7 +305,7 @@ Ler: CONTRATOS §Mapa, §Caminhos, §Portal.
 Teste: `tests/test_portal_no_mapa.gd`, `tests/test_minimapa.gd`, `tests/test_tela_mapa.gd`, `tests/test_arrumacao.gd`, `tests/test_arvore_na_tela.gd`, `tests/test_caminhos.gd`, `tests/test_partida_antiga_na_arvore.gd`
 Pode mexer: `scripts/sistemas/portais.gd`, `scripts/sistemas/portal_vivo.gd`, `scripts/sistemas/travessia.gd`, `scripts/sistemas/sons.gd`, `scripts/ui/desenho_mapa.gd`, `scripts/ui/tela_mapa.gd`, `scripts/ui/minimapa.gd`, `scripts/ui/linha_da_rede.gd`, `scripts/ui/dicas.gd`, `data/objetivos.json`, os sons `portal` e `travessia`, `docs/CONTRATOS.md`
 Fazer:
-- Quest na aba Ilhas, depois da baía: quem já remou até duas ilhas sabe o que o portal poupa. Dica com o primeiro na mão.
+- Quest na aba Ilhas, depois da baía: quem já remou até duas ilhas sabe o que o portal poupa. Pede um portal posto e uma travessia, que só se faz com dois: contar os postos valeria o mesmo, quebrado e posto de novo. Dica com ele na mão, até a primeira travessia.
 - No mapa, a engrenagem com o nome; no minimapa, só de perto. Desligado aparece apagado. Não é marcador de ninguém.
 - Som da máquina girando, e o da travessia.
 Não fazer: facho de luz no mundo.
