@@ -12,6 +12,7 @@ var _ombreiras: Array[MeshInstance3D] = []  # esquerda, direita
 var _juntas := {}                  # nome no GLB -> nó
 var _dorme := false                # sem o olho aberto
 var _tirou := false                # deitado, ela sai do corpo
+var _sem_mochila := false          # a das costas (acessório) toma o lugar da mochilinha de sempre
 var _caixas := {}                  # nó -> as caixas do corpo ali
 var _olhos := []                   # as do olho aberto e as do fechado, que não estão nelas
 
@@ -51,6 +52,11 @@ func tirar(sim: bool) -> void:
 		_tirou = sim
 		_mostrar()
 
+func tirar_mochilinha(sim: bool) -> void:
+	if sim != _sem_mochila:
+		_sem_mochila = sim
+		_mostrar_em("tronco")
+
 # Depois da pose pronta: a ombreira vai atrás do braço, pela metade.
 func seguir() -> void:
 	if id != &"":
@@ -71,7 +77,7 @@ func _mostrar_em(nome: String) -> void:
 	((_juntas[nome] as Node3D).get_child(0) as MeshInstance3D).mesh = _malha(_veste(), nome)
 
 func _malha(veste: StringName, nome: String) -> ArrayMesh:
-	var chave := "%s %s %s" % [veste, nome, _dorme and nome == "cabeca"]
+	var chave := "%s %s %s" % [veste, nome, _dorme and nome == "cabeca" or _sem_mochila and nome == "tronco"]
 	if not _prontas.has(chave):
 		var corpo := Malha.voxels(_corpo(veste, nome))
 		_prontas[chave] = juntar([corpo, pecas(veste)[nome]["malha"]]) if veste != &"" and pecas(veste).has(nome) else corpo
@@ -82,6 +88,8 @@ func _corpo(veste: StringName, nome: String) -> Array:
 	var caixas: Array = _caixas[_juntas[nome]]
 	if nome == "cabeca":
 		return caixas.filter(func(c: Array) -> bool: return veste == &"" or c[6] != Boneco.CABELO) + _olhos[int(_dorme)]
+	if nome == "tronco" and _sem_mochila:
+		return caixas.filter(func(c: Array) -> bool: return c[5] > -.15)
 	if nome == "tronco" and veste != &"":
 		return caixas.map(func(c: Array) -> Array: return c if c[5] > -.15 else [c[0], c[1], c[2], c[3], c[4], c[5] - RECUO, c[6]])
 	return caixas

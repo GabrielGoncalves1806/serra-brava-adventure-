@@ -57,6 +57,8 @@ var _com_casaco := false
 var _acessorios := []
 var _levanta := false             # estava deitado até o último quadro
 var vestes: Vestuario             # a armadura, e as malhas do corpo com ela e sem ela
+const DAS_COSTAS := AABB(Vector3(-.26, .04, -.46), Vector3(.52, .68, .4))  # a mochila grande, no tronco: rolando, é ela que encosta no chão
+var _tronco_limpo := AABB()
 var caixas := {}                  # junta -> o tamanho do corpo ali, sem o que ele veste
 var _partes := {}                 # junta -> as caixas dela
 
@@ -90,6 +92,7 @@ func montar() -> void:
 	na_esquerda = _maos[0].get_child(0)
 	ferramenta = mao.get_child(0)
 	mao.add_child(corda)
+	_tronco_limpo = caixas[tronco]
 	vestes = Vestuario.new(self, _partes, [aberto, fechado])
 	_costurar()
 
@@ -129,6 +132,9 @@ func vestir(veste: Dictionary) -> void:
 	cinto.pendurar(_com_casaco, vestes.id)
 	_acessorios = veste.keys().filter(func(lugar: String) -> bool: return lugar.begins_with("acessorio")).map(func(lugar: String) -> StringName: return StringName(veste[lugar]))
 	enfeites.por(_acessorios, _com_casaco, vestes.id)
+	var grande := Inventario.DAS_COSTAS in _acessorios
+	vestes.tirar_mochilinha(grande)
+	caixas[tronco] = _tronco_limpo.merge(DAS_COSTAS) if grande else _tronco_limpo
 
 func fechar_olhos(sim: bool) -> void:
 	vestes.fechar_olhos(sim)

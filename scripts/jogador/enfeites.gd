@@ -5,7 +5,7 @@ class_name Enfeites
 # O que pende do cinto: do lado do lampião, no outro quadril. lugar = o passador, no tronco, sem nada, de casaco e de armadura; alca = altura dela no modelo.
 const PENDE := {
 	&"ima_de_cobre": {"lugar": [Vector3(-.232, .07, .13), Vector3(-.236, .05, .185), Vector3(-.262, .05, .2)], "tam": .46, "alca": .545, "giro": .5},
-	&"pe_de_coelho": {"lugar": [Vector3(-.225, .40, -.17), Vector3(-.262, .40, -.17), Vector3(-.275, .40, -.2)], "tam": .46, "alca": .44, "giro": 2.4},  # do lado da mochila
+	&"pe_de_coelho": {"lugar": [Vector3(-.225, .40, -.17), Vector3(-.262, .40, -.17), Vector3(-.275, .40, -.2)], "tam": .46, "alca": .44, "giro": 2.4, "na_mochila": Vector3(-.262, .58, -.31)},  # do lado da mochila
 }
 # Os outros têm forma própria, em assets/modelos/enfeite_<id>.glb: um grupo por junta, na medida do Boneco. Aqui, quanto cada camada empurra e alarga as peças dele.
 const AFASTA := {
@@ -13,9 +13,10 @@ const AFASTA := {
 	&"chapeu_de_pena": [Vector3.ZERO, Vector3.ZERO, Vector3(.012, 0, 0)],
 	&"coracao_de_pedra": [Vector3.ZERO, Vector3(0, -.03, .032), Vector3(0, -.02, .075)],
 	&"colar_de_presas": [Vector3.ZERO, Vector3(0, -.035, .055), Vector3(0, -.02, .085)],
+	&"mochila_de_viajante": [Vector3.ZERO, Vector3(0, 0, -.005), Vector3(0, 0, -.03)],
 }
 const ALARGA := {
-	&"capa_de_morcego": [1.0, 1.14, 1.14], &"bota_de_mola": [1.0, 1.0, 1.17], &"nadadeira": [1.0, 1.0, 1.17], &"garra_de_escalada": [1.0, 1.04, 1.08], &"luva_de_arqueiro": [1.0, 1.0, 1.04], &"coracao_de_pedra": [1.0, 1.0, 1.06], &"colar_de_presas": [1.0, 1.1, 1.15],
+	&"capa_de_morcego": [1.0, 1.14, 1.14], &"bota_de_mola": [1.0, 1.0, 1.17], &"nadadeira": [1.0, 1.0, 1.17], &"garra_de_escalada": [1.0, 1.04, 1.08], &"luva_de_arqueiro": [1.0, 1.0, 1.04], &"coracao_de_pedra": [1.0, 1.0, 1.06], &"colar_de_presas": [1.0, 1.1, 1.15], &"mochila_de_viajante": [1.0, 1.14, 1.2],
 }
 const SO_SEM_ELMO := {&"chapeu_de_pena": "cabeca"}  # de elmo, só a pena
 const JUNTAS := {"tronco": Vector3(0, .88, 0), "cabeca": Vector3(0, 1.52, 0), "ante_e": Vector3(.285, 1.1, 0), "ante_d": Vector3(-.285, 1.1, 0), "canela_e": Vector3(.11, .45, 0), "canela_d": Vector3(-.11, .45, 0)}
@@ -61,10 +62,17 @@ func por(ids: Array, casaco: bool, armadura: StringName) -> void:
 		if not _nos.has(id):
 			_nos[id] = _montar(id)
 		if PENDE.has(id):
-			(_nos[id]["pende"] as Pendente).position = PENDE[id]["lugar"][camada]
+			(_nos[id]["pende"] as Pendente).position = _onde_pende(id, camada)
 		else:
 			_encaixar(id)
 	tirar(_guardados)
+
+# O que se pendura na mochilinha vai pro lado da grande, que toma o lugar dela.
+func _onde_pende(id: StringName, camada: int) -> Vector3:
+	if PENDE[id].has("na_mochila") and Inventario.DAS_COSTAS in _ids:
+		var larga: float = ALARGA[Inventario.DAS_COSTAS][camada]
+		return PENDE[id]["na_mochila"] * Vector3(larga, 1.0, larga) + AFASTA[Inventario.DAS_COSTAS][camada]
+	return PENDE[id]["lugar"][camada]
 
 func _montar(id: StringName) -> Dictionary:
 	if PENDE.has(id):
