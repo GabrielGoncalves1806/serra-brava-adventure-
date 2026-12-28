@@ -17,31 +17,45 @@ func test_fome_cai_e_so_machuca_no_zero() -> bool:
 	certo = certo and s.fome == 0.0 and is_equal_approx(s.vida, 85.0)
 	s.passar(1000.0)
 	certo = certo and s.vida == 0.0
-	s.fome = 80.0  # bem alimentado se recupera
+	s.fome = 90.0  # de barriga cheia (80 ou mais) se recupera
 	s.vida = 50.0
 	s.passar(10.0)
 	certo = certo and is_equal_approx(s.vida, 56.0)
 	s.free()
 	return certo
 
-func test_comer_segue_a_tabela_e_nao_passa_de_100() -> bool:
+func test_comer_enche_a_fome_e_nao_cura() -> bool:
 	var s := _novo()
 	if s == null:
 		return true
 	var certo := true
-	for caso: Array in [["assada", 45, 20], ["milho", 30, 7], ["batata", 24, 5], ["cenoura", 18, 4], ["fruta", 12, 3], ["carne", 15, -8]]:
-		s.fome = 50.0
-		s.vida = 50.0
-		if s.comer(StringName(caso[0])) != "" or s.fome != 50.0 + caso[1] or s.vida != 50.0 + caso[2]:
+	# comida e prato só enchem; o cru faz mal; remédio e curativo curam na hora
+	for caso: Array in [["assada", 45, 0], ["milho", 30, 0], ["batata", 24, 0], ["cenoura", 18, 0], ["fruta", 12, 0], ["cogumelo", 14, 0], ["figo_cacto", 14, 0],
+			["peixe_assado", 30, 0], ["ensopado", 75, 0], ["espeto_cogumelo", 50, 0], ["carne", 15, -8], ["peixe", 10, -2], ["remedio", 0, 60], ["curativo", 0, 30]]:
+		s.fome = 20.0
+		s.vida = 30.0
+		s.prato = &""
+		if s.comer(StringName(caso[0])) != "" or s.fome != minf(100.0, 20.0 + caso[1]) or s.vida != 30.0 + caso[2]:
 			print(caso, " deu fome ", s.fome, " e vida ", s.vida)
 			certo = false
-	s.fome = 90.0
-	s.vida = 90.0
-	s.comer(&"assada")
-	certo = certo and s.fome == 100.0 and s.vida == 100.0
-	certo = certo and s.comer(&"fruta") != ""  # cheio
-	s.fome = 50.0
-	certo = certo and s.comer(&"pedra") != "" and s.fome == 50.0
+	s.free()
+	return certo
+
+func test_so_se_come_o_que_faz_alguma_coisa() -> bool:
+	var s := _novo()
+	if s == null:
+		return true
+	s.fome = 100.0
+	s.vida = 20.0
+	# de barriga cheia, carne assada não cura: recusa, e não gasta
+	var certo: bool = s.comer(&"assada") == "Tá de bucho cheio. A vida volta sozinha" and s.vida == 20.0
+	certo = certo and s.comer(&"carne") != "" and s.vida == 20.0
+	certo = certo and s.comer(&"curativo") == "" and s.vida == 50.0
+	s.vida = 100.0
+	s.fome = 30.0
+	certo = certo and s.comer(&"remedio") == "Tá com a vida inteira"
+	certo = certo and s.comer(&"assada") == "" and s.fome == 75.0
+	certo = certo and s.comer(&"pedra") == "Isso não é comida" and s.fome == 75.0
 	s.free()
 	return certo
 

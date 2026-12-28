@@ -23,3 +23,12 @@ Pode mexer: `scripts/ui/dicas.gd`, `scripts/ui/barra.gd`, `scripts/ui/jornada.gd
 Fazer: uma dica por vez, que some quando a pessoa faz: andar, catar, fabricar o machado, cortar árvore, fazer fogueira, trocar de visão, abrir a jornada. Na primeira noite longe do fogo, avisa dos lobos. Fica no save. Quem já passou por aquilo não vê.
 Na mão: mundo novo, siga só as dicas até a fogueira acesa.
 Não fazer: tela que trava o jogo, seta no chão.
+
+## P4 Comida não cura
+Comer enche a fome; a vida só volta sozinha de barriga cheia (80 ou mais). Curar na hora é do remédio e do curativo. Carne e peixe crus seguem fazendo mal; dormir segue curando; o espetinho segue sarando aos poucos.
+Teste: `tests/test_status.gd`, `tests/test_comida_nao_cura.gd`
+Pode mexer: `scripts/sistemas/status.gd`, `scripts/ui/medidor.gd`, `scripts/ui/barra.gd`, `scripts/ui/mochila.gd`, `scripts/itens/ficha.gd`, `data/objetivos.json`
+Fazer: `Status.COMIDA` sem `vida` nas comidas e pratos; `Status.FOME_CHEIA = 80.0`; `comer` recusa o que não faria nada ("Tá de bucho cheio", ou "Tá com a vida inteira" no remédio e no curativo); a barra de fome (tela e mochila) ganha a marca em 80; a ficha do item e as quests dizem a verdade nova.
+Pronto quando: os testes passam, e a vizinhança (status, pratos, dano, ficha, paridade) segue verde.
+Na mão: coma uma carne assada com a vida baixa: só a fome sobe. Com a barra de fome passando da marca, a vida volta.
+Não fazer: mudar dano de bicho ou de chefe, nem quanto cada comida enche.
