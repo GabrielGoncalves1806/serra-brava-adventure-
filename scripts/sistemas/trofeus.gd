@@ -47,6 +47,13 @@ static func todos() -> Array:
 static func do_bicho(especie: String) -> StringName:
 	return StringName("trofeu_" + especie) if TROFEUS.has("trofeu_" + especie) else &""
 
+# O chefe de dungeon é um `chefe_<id dela>`: vale como o bicho de que é feito, se for ele mesmo. O Guarda da ruína é um ogro com outro nome, e não dá o do Ogro da serra.
+static func de_quem(especie: String) -> String:
+	if Animal.ESPECIES.has(especie):
+		return especie
+	var linha := Animal.linha(especie)
+	return linha["de"] if Animal.ESPECIES[linha["de"]].get("chefe", "") == linha["chefe"] else especie
+
 static func de_chefe(id: String) -> bool:
 	return TROFEUS.has(id) and Animal.ESPECIES[TROFEUS[id]["de"]].has("chefe")
 
@@ -62,10 +69,19 @@ static func sai(especie: String, dourado: bool, ja_tem: bool, dado: float) -> St
 	return id
 
 static func soltar(a: Animal) -> void:
-	var id := sai(a.especie, a.dourado != null, ganhou("trofeu_" + a.especie), randf())
-	if id == &"":
-		return
-	Jogo.drops.soltar(id, 1, a.corpo.position + Vector3(0, 1.0, 0.4), Raros.ESPERA).realcar(Raros.raridade(id))
+	var dele := de_quem(a.especie)
+	var id := sai(dele, a.dourado != null, ganhou("trofeu_" + dele), randf())
+	if id != &"":
+		_cair(id, a.corpo.position + Vector3(0, 1.0, 0.4))
+
+# O de quem venceu o chefe desta dungeon antes de ele dar troféu.
+static func soltar_o_que_faltou(dungeon: String, onde: Vector3) -> void:
+	var id := do_bicho(de_quem("chefe_" + dungeon))
+	if id != &"" and Jogo.progressao != null and not ganhou(id):
+		_cair(id, onde)
+
+static func _cair(id: StringName, onde: Vector3) -> void:
+	Jogo.drops.soltar(id, 1, onde, Raros.ESPERA).realcar(Raros.raridade(id))
 	Eventos.fez.emit("trofeu:" + id, 1)
 	Eventos.aviso.emit("Pra pendurar na parede: " + Dados.nome(id))
 

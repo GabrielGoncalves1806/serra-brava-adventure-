@@ -640,6 +640,8 @@ Prato novo: uma linha em `PRATOS`, uma em `COMIDA`, a receita na estação `fire
 O que se pendura na parede. `TROFEUS[id] = {de, ossos, sem, tam, gira, sobe, entra}`: a malha sai do modelo do próprio bicho, por `Esqueleto.peca`, em cima de uma tábua (brasão pra chefe, redonda e com o bicho em ouro pro dourado, oval pro peixe). `PEIXES`: o peixe raro é o próprio item.
     static func tem(id) -> bool; static func todos() -> Array; static func malha(id) -> ArrayMesh   # costas em z 0, olhando pra +Z, o meio da tábua na origem
     static func sai(especie, dourado, ja_tem, dado) -> StringName   # &"" = não deu. Quem chama é o `soltar(a)`, de dentro de `Raros.soltar`
+    static func de_quem(especie) -> String                          # `chefe_<dungeon>` -> o bicho dela, se tem o mesmo nome de chefe; o resto fica como é
+    static func soltar_o_que_faltou(dungeon, onde) -> void          # a quem já venceu o chefe dela e não tem o troféu; quem chama é a `SalasVivas`, com gente no salão
     static func ganhou(id) -> bool                                  # "trofeu:<id>", ou "pescou:<id>" no peixe
 Em `Estrutura.ESTRUTURAS`, `so_parede` = não vai no chão, e fica rente à parede. Conta na jornada: `pendurou`. No Diário: `CadernoDeTrofeus`.
 Troféu novo: uma linha em `TROFEUS`, uma em `ESTRUTURAS`, o item e o desenho. O bicho não precisa ter um.

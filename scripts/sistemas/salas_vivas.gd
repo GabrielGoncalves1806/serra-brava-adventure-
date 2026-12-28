@@ -136,6 +136,8 @@ func _cuidar(k: int, dentro: Array, acordada: bool) -> void:
 	if Recheio.fecha(masmorra, k) and not estado.feitas.has(k):
 		Grades.prender(self, k, true)
 	var feita := estado.feitas.has(k)
+	if k == Planta.CHEFE and feita and estado.vitorias > 0 and not dentro.is_empty() and Carregando.atual == null:  # abrindo a partida, a jornada ainda não chegou
+		Trofeus.soltar_o_que_faltou(masmorra.planta.id, Trilha.meio(letra("X", k)[0]) + Vector3.UP)
 	if Moradores.de(self, k).is_empty() or feita and not v.nasceram and not (acordada and dentro.is_empty() and Moradores.voltaram(self, k)):
 		return
 	if k == Planta.CHEFE and estado.chamado and dentro.is_empty():
