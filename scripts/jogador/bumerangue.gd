@@ -12,6 +12,7 @@ const VIRA := 75.0          # m/s²: quão fechada é a curva da volta
 const RETO_S := 1.1         # voltando há mais que isto, vem direto
 const PEGA := 1.0           # m da mão
 const ENTRE_S := 0.3
+const MEIO := 0.15          # m do meio até a beirada dele
 const LARGO := 0.35         # m, em volta dele, em que um bicho apanha
 const TRAZ := 1.2           # m em que um item solto gruda nele
 const CABEM := 8
@@ -158,21 +159,23 @@ func _virar(bateu: bool) -> void:
 
 # O que barra a ida: [até onde, se parou ali]. Fruta, cogumelo e pote ele colhe ou quebra e segue.
 func _no_caminho(de: Vector3, dir: Vector3, quanto: float) -> Array:
-	var alvo := _quem._mira.raio(de, dir, quanto)
+	var mira := _quem._mira
+	var perto := mira.raio(de, dir, quanto).get("objeto") as ObjetoMundo  # colher é pela caixa, que tem folga
+	if perto != null and not perto is Estrutura and not perto is MovelDeMasmorra and not perto in _ja and _colhe(perto):
+		_ja.append(perto)
+	var alvo := {}
+	var bateu := quanto
+	for lado: float in [0.0, -MEIO, MEIO]:  # ele é largo: raspando no tronco, bate
+		var achou := mira.raio(de + _rumo.cross(Vector3.UP).normalized() * lado, dir, bateu, true)
+		if not achou.is_empty() and not achou["objeto"] in _ja and (lado == 0.0 or achou.has("longe")):
+			alvo = achou
+			bateu = minf(quanto, Flechas._ponto(achou, de, dir))
 	if alvo.is_empty():
 		return [quanto, false]
 	var objeto := alvo["objeto"] as ObjetoMundo
-	if objeto != null and not objeto is Peca:
-		if objeto in _ja:
-			return [quanto, false]
+	if objeto is MovelDeMasmorra:
 		_ja.append(objeto)
-		if objeto is MovelDeMasmorra:
-			(objeto as MovelDeMasmorra).flechado(_qual)
-		elif not objeto is Estrutura and _colhe(objeto):
-			return [quanto, false]
-	var bateu := Flechas._ponto(alvo, de, dir)
-	if bateu > quanto:
-		return [quanto, false]
+		(objeto as MovelDeMasmorra).flechado(_qual)
 	if objeto != null:
 		Lascas.do_objeto(_quem.corpo.mundo, objeto.tipo, de + dir * bateu, -dir, false)
 	else:

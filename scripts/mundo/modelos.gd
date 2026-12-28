@@ -26,6 +26,14 @@ static func malha(nome: String) -> ArrayMesh:
 		_prontos[nome] = Folhagem.malha(nome) if Folhagem.tem(nome) else _juntar([[nome, Transform3D()]])
 	return _prontos[nome]
 
+# Só as peças do GLB com nome começado assim.
+static func so_com(nome: String, comecos: Array) -> ArrayMesh:
+	var chave := "%s so com %s" % [nome, comecos]
+	if not _prontos.has(chave):
+		var entra := func(peca: String) -> bool: return comecos.any(func(c: String) -> bool: return peca.begins_with(c))
+		_prontos[chave] = Folhagem.malha(nome, entra) if Folhagem.tem(nome) else _juntar([[nome, Transform3D(), {}, entra]])
+	return _prontos[chave]
+
 # O mesmo modelo com outras cores: {material do GLB: cor}.
 static func tingida(nome: String, cores: Dictionary) -> ArrayMesh:
 	var chave := "%s %s" % [nome, cores]

@@ -100,7 +100,7 @@ func passo(dt: float) -> void:
 
 func _soltar() -> void:
 	var de := _saida(_raio["dir"])
-	var pra := pra_onde(de, puxada)
+	var pra := pra_onde(de, puxada, true)
 	var problema := Pedidos.aplicar({"tipo": &"atirar", "item": _quem.mao(), "quem": _quem, "flecha": flecha, "de": de, "dir": pra, "forca": puxada}, _aplicar)
 	if problema != "":
 		Eventos.aviso.emit(problema)
@@ -127,10 +127,11 @@ func _saida(dir: Vector3) -> Vector3:
 	return olho + dir * 0.6 if _quem._mira.raio(olho, dir, 0.8).is_empty() else olho
 
 # Pra que lado a flecha sai: reta pro que está na mira. No dedo e no controle, entorta uns graus pra ajudar.
-func pra_onde(de: Vector3, forca: float) -> Vector3:
+# soltando = pela conta fina, a mesma da flecha: uma vez por tiro. Enquanto se puxa é só a pose, e a caixa basta.
+func pra_onde(de: Vector3, forca: float, soltando := false) -> Vector3:
 	var origem: Vector3 = _raio["origem"]
 	var dir: Vector3 = (_raio["dir"] as Vector3).normalized()
-	var ponto := _apontado(origem, dir)
+	var ponto := _apontado(origem, dir, soltando)
 	var reta := (ponto - de).normalized() if (ponto - de).dot(dir) > 1.0 else dir
 	var ajuda := deg_to_rad(ajuda_de_agora())
 	if ajuda > 0.0:
@@ -154,8 +155,8 @@ static func ajuda_de_agora() -> float:
 	return AJUDA_DEDO if Toque.usando else AJUDA_CONTROLE if Controle.usando else 0.0
 
 # A primeira coisa no caminho da mira, bicho ou não; ou bem longe.
-func _apontado(origem: Vector3, dir: Vector3) -> Vector3:
-	var alvo := _quem._mira.raio(origem, dir, LONGE)
+func _apontado(origem: Vector3, dir: Vector3, no_desenho := true) -> Vector3:
+	var alvo := _quem._mira.raio(origem, dir, LONGE, no_desenho)
 	var longe := Flechas._ponto(alvo, origem, dir) if not alvo.is_empty() else LONGE
 	var visto := Jogo.fauna.no_raio(origem, dir, longe) if Jogo.fauna != null else {}
 	return origem + dir * (visto["distancia"] if not visto.is_empty() else longe)

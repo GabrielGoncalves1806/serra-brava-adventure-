@@ -15,8 +15,8 @@ static func _folha(c: Color) -> bool:
 static func tem(nome: String) -> bool:
 	return DE_ONDE.has(nome)
 
-static func malha(nome: String) -> ArrayMesh:
-	var crua := Modelos._juntar([[DE_ONDE[nome], Transform3D()]])
+static func malha(nome: String, entra := Callable()) -> ArrayMesh:
+	var crua := Modelos._juntar([[DE_ONDE[nome], Transform3D(), {}, entra]])
 	var oval := nome == "arvore_mata_3"
 	var saida := ArrayMesh.new()
 	for s in crua.get_surface_count():

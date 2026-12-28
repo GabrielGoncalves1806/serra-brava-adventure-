@@ -86,6 +86,7 @@ static var miudo_ate := 85.0  # coisa miúda: a essa distância não se vê mesm
 static var fundo_ate := 0.0   # a que está dentro da rocha; 0 = sem limite
 
 var tipo: String
+var modelo := ""      # a variante que a célula sorteou
 var celula: Vector3i
 var vida := 1.0
 var solido := false
@@ -120,7 +121,8 @@ func _visual() -> void:
 	sorte.seed = hash(celula)
 	var opcoes: Array = VARIANTES.get(tipo, [tipo])
 	var m := MeshInstance3D.new()
-	m.mesh = Modelos.malha(opcoes[sorte.randi() % opcoes.size()])
+	modelo = opcoes[sorte.randi() % opcoes.size()]
+	m.mesh = Modelos.malha(modelo)
 	m.rotation.y = sorte.randf() * TAU
 	if virado != INF:
 		m.rotation.y = virado

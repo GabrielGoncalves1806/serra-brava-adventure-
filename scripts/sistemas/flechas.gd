@@ -70,7 +70,7 @@ func _andar(f: Flecha, dt: float) -> void:
 	var vai := f.velocidade * dt + Vector3.DOWN * PESO * dt * dt / 2.0
 	var dir := vai.normalized()
 	var quanto := vai.length()
-	var alvo := _mira.raio(f.position, dir, quanto)
+	var alvo := _mira.raio(f.position, dir, quanto, true)
 	if not alvo.is_empty():
 		var bateu := _ponto(alvo, f.position, dir)
 		if bateu <= quanto:
@@ -100,6 +100,8 @@ func _andar(f: Flecha, dt: float) -> void:
 
 # A quantos metros o raio encosta no que a mira achou.
 static func _ponto(alvo: Dictionary, de: Vector3, dir: Vector3) -> float:
+	if alvo.has("longe"):
+		return alvo["longe"]
 	var objeto: ObjetoMundo = alvo["objeto"]
 	var caixa: AABB = alvo["caixa"] if alvo.has("caixa") else objeto.caixa() if objeto != null and not objeto is Peca else AABB(Vector3(alvo["bloco"]), Vector3.ONE)
 	var ponto: Variant = caixa.intersects_ray(de, dir)
@@ -201,6 +203,9 @@ func _fincar(f: Flecha, alvo: Dictionary, dir: Vector3) -> void:
 		if a.corpo.position.distance_to(f.position) < ASSUSTA:
 			a.ouvir_flecha(f.position, f.saiu)
 	if _quebrou(f, dir):
+		return
+	if alvo.get("mexe", false):  # presa na pá, ela ficaria no ar quando a pá girasse
+		Jogo.drops.soltar(f.id, 1, f.position - dir * 0.3)
 		return
 	_abrir_lugar()
 	Jogo.drops.soltar(f.id, 1, f.position).fincar(dir, c)

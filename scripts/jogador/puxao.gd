@@ -94,7 +94,7 @@ func _atirar() -> void:
 	var origem: Vector3 = mira["origem"]
 	var dir: Vector3 = (mira["dir"] as Vector3).normalized()
 	var olho := _quem.corpo.position + Jogador.OLHOS
-	var alvo := _quem._mira.raio(origem, dir, ALCANCE + origem.distance_to(olho))
+	var alvo := _quem._mira.raio(origem, dir, ALCANCE + origem.distance_to(olho), true)
 	var onde := origem + dir * Flechas._ponto(alvo, origem, dir) if not alvo.is_empty() else Vector3.INF
 	if alvo.is_empty() or onde.distance_to(olho) > ALCANCE:
 		Eventos.aviso.emit("Nada onde prender o fio daqui")

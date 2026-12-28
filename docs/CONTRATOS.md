@@ -430,8 +430,10 @@ Colisão AABB contra a grade, eixo por eixo; sobe 1 bloco sozinho, e de meio em 
     func direcao(entrada: Vector2) -> Vector3  # WASD relativo à câmera; (0,-1) = frente
 
 ## Mira (`jogador/mira.gd`)
-    func raio(origem: Vector3, dir: Vector3, alcance: float) -> Dictionary
+    func raio(origem: Vector3, dir: Vector3, alcance: float, no_desenho := false) -> Dictionary
     # {} ou {bloco: Vector3i, normal: Vector3i, objeto: ObjetoMundo|null}; DDA na grade + objetos. Forma traz também `caixa: AABB`
+    # no_desenho: pra o que voa. Árvore, pedra e construção contam pelo que se vê (`Encosto`), e não pela caixa; vem com `longe` (m) e `mexe` (a peça gira)
+Quem colhe, bate e encosta usa a caixa, que tem folga. `Encosto` (`jogador/encosto.gd`): na árvore só a madeira segura, achada pelo começo do nome das peças do GLB (`MADEIRA`), e pela folha se passa, menos no meio da copa. Peça da casa e `MovelDeMasmorra` seguem como eram. Árvore nova: as peças do tronco e dos galhos têm que começar com um desses nomes.
 Peça da casa conta por célula, como bloco: vem com `objeto` e com `normal`. Os outros objetos vêm com `normal` ZERO.
 `Jogador.alvo` tem o mesmo formato e ganha `bicho: Animal` quando há um na frente e ao alcance.
 
@@ -579,8 +581,8 @@ Parado, quem põe a mão e a arma é `jogador/pose_de_descanso.gd`, só na direi
     static func dano(id, forca) -> float; static func velocidade(forca) -> float   # o dano de cada uma é o campo `flecha` em data/itens.json
     static func mirar(de: Vector3, ate: Vector3, forca: float) -> Vector3   # pra que lado soltar pra passar por `ate`, contando a queda
     func voando() -> Array[Flecha]; func passo(dt)
-Para na primeira coisa que a `Mira` ou a `Fauna.no_raio` acham. No bicho, passa por `Acoes.acertar(bicho, dano, de, forca, cansado, autor)`, o mesmo caminho do golpe: ele pergunta `Animal.resvala(de)`, e regra nova de quem apanha vale pras duas sozinha. No chefe de olho fechado a flecha cai no chão; nele, `flechado` não muda o jeito. Quem tem `cerca` conta quem está fora dela como fora do alcance.
-A que finca vira um `Drop` com `fincado`: fica no lugar até tirarem o bloco, ou, longe da mão, `Drop.SOLTA_S`. No save é um item no chão. A que pega num bicho vai com ele e cai em `morreu`. No máximo `FINCADAS` na cena, e a mais velha se junta à vizinha; `QUEBRA` diz quantas se perdem, além das que caem na água.
+Para na primeira coisa que a `Mira` (com `no_desenho`) ou a `Fauna.no_raio` acham. No bicho, passa por `Acoes.acertar(bicho, dano, de, forca, cansado, autor)`, o mesmo caminho do golpe: ele pergunta `Animal.resvala(de)`, e regra nova de quem apanha vale pras duas sozinha. No chefe de olho fechado a flecha cai no chão; nele, `flechado` não muda o jeito. Quem tem `cerca` conta quem está fora dela como fora do alcance.
+A que finca vira um `Drop` com `fincado`: fica no lugar até tirarem o bloco, ou, longe da mão, `Drop.SOLTA_S`. No save é um item no chão. A que pega num bicho vai com ele e cai em `morreu`. No máximo `FINCADAS` na cena, e a mais velha se junta à vizinha; `QUEBRA` diz quantas se perdem, além das que caem na água. Na peça que gira (roda, pá) ela bate e cai.
 Flecha nova: a linha em `data/itens.json` com `flecha`, o GLB em pé, de ponta pra cima, com `Flecha.TAMANHO` de comprimento, e o ícone.
 
 ## Arco (`jogador/arco.gd`, RefCounted), em `Jogador.arco`; `tests/test_arco.gd` segura
@@ -604,7 +606,7 @@ Um botão só, o de bater (`"tool": "boomerang"`): joga, bate, faz a curva e vol
     static func e_ele(id) -> bool; func fora() -> bool; func passo(dt) -> void     # `passo` é chamado por `Jogador._agir`
     func parar() -> void                       # volta na hora (barco, cama, desmaio): o que ele trazia chega junto
     var ponto: Vector3; var numero: int; var trouxe: int
-Na ida, bloco e construção param; fruta, cogumelo e o resto que se pega ele colhe; pote ele quebra; em `MovelDeMasmorra` chama `flechado`, como a flecha. Na volta, corta caminho por dentro da pedra, sem acertar nem pegar nada ali. Cada bicho apanha uma vez por jogada, por `Acoes.acertar(..., flecha = true)`: a aranha despenca da copa. Traz até `CABEM` itens soltos, e flecha fincada. Conta na jornada: `trouxe`.
+Na ida, bloco, construção e tronco param, pelo desenho; fruta, cogumelo e o resto que se pega ele colhe; pote ele quebra; em `MovelDeMasmorra` chama `flechado`, como a flecha. Na volta, corta caminho por dentro da pedra, sem acertar nem pegar nada ali. Cada bicho apanha uma vez por jogada, por `Acoes.acertar(..., flecha = true)`: a aranha despenca da copa. Traz até `CABEM` itens soltos, e flecha fincada. Conta na jornada: `trouxe`.
 
 ## Pesca (`jogador/pesca.gd`, RefCounted, em `Jogador.pesca`) e Peixes (`sistemas/peixes.gd`, tudo estático); `tests/test_pesca.gd`, `tests/test_peixes.gd` seguram
 A vara de pesca (`"tool": "rod"`) num botão só, o de bater: joga, espera a boia afundar, puxa. A `Pesca` só decide; quem desenha é a `LinhaDePesca`.
