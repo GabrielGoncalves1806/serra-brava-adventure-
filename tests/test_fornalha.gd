@@ -126,7 +126,7 @@ func test_gerador_queima_carvao() -> bool:
 	# madeira que chega no meio não apaga o carvão que já está queimando
 	var g := Maquina.new("gerador")
 	g.inserir(&"carvao", 1)
-	_rodar(g, 70.0)
+	_rodar(g, Maquina.QUEIMA_S * 4.0 - 10.0)
 	g.inserir(&"madeira", 1)
 	_rodar(g, 11.0)
 	return _diz(certo and g.conteudo() == {&"madeira": 1}, g.salvar())

@@ -193,3 +193,17 @@ Pode mexer: `scripts/mundo/obras.gd`, `scripts/sistemas/maquina_viva.gd`, `scrip
 Fazer:
 - Na qualidade Leve, cada máquina usa o seu modelo `_leve`: até 1,5 mil triângulos, com a mesma silhueta e as mesmas peças vivas.
 - `MaquinaViva`: o desenho só anda com ela à vista e a menos de 45 m da câmera. Quando volta a ser vista, já está no lugar certo da conta, sem repetir o que perdeu.
+
+## A22 Energia que tem conta
+Uma fonte sozinha tocava quantas máquinas houvesse. Agora cada fonte dá um tanto, e cada máquina usa um tanto.
+Ler: CONTRATOS §Fabrica, §Energia, §Maquina.
+Teste: `tests/test_forca.gd`, `tests/test_gerador_de_energia.gd`, `tests/test_fornalha.gd`
+Pode mexer: `scripts/sistemas/rede.gd`, `scripts/sistemas/energia.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/maquina.gd`, `scripts/sistemas/engenho.gd`, `scripts/sistemas/transporte.gd`, `scripts/ui/tela_maquina.gd`, `scripts/ui/linha_da_rede.gd`, `scripts/ui/barra.gd`, `data/receitas.json`
+Fazer:
+- Quem dá: roda d'água 6, gerador 4. Quem usa: serraria 3, fornalha elétrica 2; quebrador, colocador, filtro e bomba, 1. Esteira usa 0, mas só anda com energia.
+- `Rede`: tudo que está ligado junto, com `gera`, `usa` e `passo()`. Sobrou ou deu certinho, tudo anda cheio. Faltou, tudo na rede anda mais devagar, na proporção, e nada desliga.
+- A conta é pelo que está ligado, trabalhando ou não: o número não fica pulando.
+- `Estrutura.desligada`: a máquina para e não conta, mas o fio continua passando por ela. Vai no save, na `Fabrica`. Ninguém mexe nela ainda: é do quadro de força e da alavanca do portal.
+- Uma madeira dura um dia inteiro no gerador (eram 20 segundos): a árvore de uma farm pequena paga a energia dela, e sobra.
+- A tela da máquina diz quanto ela usa ou dá, e a conta da rede. Mirando em poste, fonte ou máquina, uma linha com a mesma conta. O que gira, gira na velocidade que a força deixa.
+Não fazer: moinho, quadro de força, máquina que gasta só enquanto trabalha.
