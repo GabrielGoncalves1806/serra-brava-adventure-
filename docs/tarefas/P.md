@@ -40,3 +40,12 @@ Pode mexer: `scripts/ui/dicas.gd`, `scripts/nucleo/opcoes.gd`, `scripts/ui/tela_
 Pronto quando: os testes passam, e os das dicas que já existiam também.
 Na mão: mundo novo, nos quatro jeitos: a dica aparece no alto, some, e não tapa mira, bicho nem botão. Desligue nas Opções.
 Não fazer: mudar quando cada dica aparece, nem a faixa dos avisos.
+
+## P6 A oficina puxa dos baús
+Fabricar conta e gasta o que está nos baús a até 8 m: primeiro a mochila, depois o baú mais perto. O cartão diz quanto há em cada um. Vale pra mesa, fogueira (panela) e oficina, que são o mesmo caminho; a fornalha não fabrica receita e fica de fora. Nunca puxa de máquina, de dungeon, nem de baú do mundo (ruína, ilha, ravina) que ninguém abriu. O pedido passa por `Pedidos`. Item nunca some nem dobra.
+Ler: CONTRATOS §Craft e §Bau.
+Teste: `tests/test_oficina_puxa_do_bau.gd`
+Pode mexer: `scripts/sistemas/despensa.gd`, `scripts/itens/craft.gd`, `scripts/sistemas/bau.gd`, `scripts/nucleo/pedidos.gd`, `scripts/jogador/interacao.gd`, `scripts/ui/oficina.gd`, `scripts/ui/cartao_receita.gd`, `scripts/ui/tela_maquina.gd`, `scripts/sistemas/ravinas.gd`
+Pronto quando: os testes passam, e craft, mochila no dedo e paridade seguem verdes.
+Na mão: guarde madeira num baú do lado da mesa e fabrique sem pegar. Perto de um baú de ruína fechado, ele não conta; abra uma vez, e conta.
+Não fazer: mudar preço, puxar de máquina, ensinar o quadro do objetivo a contar baú.

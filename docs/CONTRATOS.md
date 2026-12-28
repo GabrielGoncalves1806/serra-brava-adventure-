@@ -916,6 +916,7 @@ Lugar novo no corpo: a constante no fim, `do_jogador()`, `limite`, `lugar_de` e 
     static func motivo(receita: Dictionary, inv: Inventario, estacoes_perto: Array) -> String   # "" = pode
     static func fabricar(receita: Dictionary, inv: Inventario, estacoes_perto: Array = []) -> bool   # tudo ou nada
     static func superada(receita: Dictionary, inv: Inventario) -> bool   # ferramenta que ele já tem, ou melhor do mesmo tipo (mouse conta): sai da lista
+`fabricar` recebe no fim, opcional, `baus: Array[Inventario]` (os de `Despensa.baus(jogador)`), e `motivo`, `nos_baus: Dictionary` (os mesmos já somados por `Despensa.contar`, uma vez pra tela toda): a conta soma mochila e baús, e gasta a mochila primeiro. Na tela quem fabrica é `Interacao.fabricar(receita)`, que passa por `Pedidos` (`&"fabricar"`).
 Receita: `{id, saida, qtd, custo:{id:n}, estacao, exige, desc}`. Objetivo não trava receita: ver §Descobertas. As de estação `furn` são da fornalha: aparecem na lista, mas não se fabricam à mão. A fornalha prefere a última do arquivo, e o `carvao`, que é a primeira, fica pro fim; receita nova entra logo depois dele, pra não embaralhar o que está no meio num save.
 
 ## Caminhos (`sistemas/caminhos.gd`) e Progressao (`sistemas/progressao.gd`)
@@ -1062,6 +1063,13 @@ Com a tela de uma máquina aberta o mundo para, mas a `TelaMaquina` continua cha
 `Rede` (`sistemas/rede.gd`): `gera`, `usa` (inteiros), `dentro` (quem está nela) e `passo()`, de 0 a 1. Faltou força, tudo na rede anda mais devagar, na proporção, e nada desliga. A conta é pelo que está ligado, trabalhando ou não. Quem dá tem `fonte` em `ESTRUTURAS` (roda 6, gerador 4), quem gasta tem `usa` (portal 6, triturador 4, serraria 3, fornalha elétrica 2, o resto 1; esteira 0 = só precisa de energia): quem pergunta usa `e.forca()` e `e.gasto()`. `tests/test_forca.gd` segura.
 `Fabrica.quanto(e)` diz a que passo ela anda (0 = parada), e `Fabrica.desligar(e, sim)` é a chave: `e.desligada` para e sai da conta, mas o fio passa por ela; vai no save. `LinhaDaRede.de(e)` é a linha de quem mira.
 Fonte → fio → máquina. Sem "raio mágico". Tem ponta de fio quem tem `fio` (Vector3, a partir da posição) em `ESTRUTURAS`. Esteira passa energia por contato. Quem não pode ter fio e merece explicação leva `sem_fio` (o recado).
+
+## Despensa (`sistemas/despensa.gd`, tudo estático); `tests/test_oficina_puxa_do_bau.gd` segura
+    const ALCANCE := 8.0
+    static func baus(quem: Jogador) -> Array[Inventario]      # o que a oficina alcança, o mais perto primeiro
+    static func contar(baus: Array[Inventario]) -> Dictionary  # id -> n
+    static func conta(p: Vector3i, bau: Bau) -> bool          # false = baú do mundo que ninguém abriu
+Só baú (`Bau`): máquina, funil e dungeon ficam de fora. Baú que nasce no mundo se reconhece pelo lugar (ruínas, `Ilha.baus`, `Ravinas`), e passa a contar quando alguém abre (`Bau.aberto`, que vai no save). Lugar novo que ponha baú no mundo tem que entrar em `Despensa._nasceu_no_mundo`.
 
 ## Maquina (`sistemas/maquina.gd`, RefCounted), Bau (`sistemas/bau.gd`) e Esteira (`sistemas/esteira.gd`)
 Os três têm: `aceita(id) -> bool`, `inserir(id, n) -> int` (a sobra), `tirar(id, n) -> int` (quantos saíram), `proximo() -> StringName` (o que uma esteira levaria, ou &""), `conteudo() -> Dictionary` (id -> n), `salvar() -> Dictionary`, `carregar(d)`.
