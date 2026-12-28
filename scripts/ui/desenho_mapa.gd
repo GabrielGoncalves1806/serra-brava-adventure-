@@ -60,6 +60,17 @@ static func mochila(em: CanvasItem, onde: Vector2, raio: float, forca := 1.0) ->
 		var r: Rect2 = parte[0]
 		em.draw_rect(Rect2(onde + r.position * u, r.size * u), Color(Color(parte[1] as String), forca))
 
+# Um portal: a engrenagem com o redemoinho dentro. Desligado, sem ele.
+static func portal(em: CanvasItem, onde: Vector2, raio: float, ligado: bool) -> void:
+	var volta := PackedVector2Array()
+	for k in 32:
+		volta.append(onde + Vector2.from_angle(TAU * k / 32.0) * raio * (1.28 if k % 4 < 2 else 1.0))
+	em.draw_circle(onde, raio * 1.28 + 2.0, Color(0.08, 0.05, 0.03), true, -1.0, true)
+	em.draw_colored_polygon(volta, Color("#f0a440"))
+	em.draw_circle(onde, raio * 0.72, Color("#25d9ae") if ligado else Color("#3a2a1c"), true, -1.0, true)
+	if ligado:
+		em.draw_arc(onde, raio * 0.36, 0.3, PI + 0.6, 10, Color("#0d4a45"), raio * 0.2, true)
+
 # Quem joga, virado pra onde olha.
 static func seta(em: CanvasItem, onde: Vector2, pra: Vector2, tamanho: float) -> void:
 	var lado := pra.orthogonal()

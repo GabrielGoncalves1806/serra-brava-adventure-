@@ -232,6 +232,10 @@ func _enfeitar() -> void:
 	DesenhoMapa.seta(_por_cima, desenho.na_tela(_aqui()), DesenhoMapa.frente(jogador), 13.0)
 	for m: Dictionary in Jogo.mapa.marcadores:
 		_desenhar(m["lugar"], m["nome"], Color(Mapa.CORES[m["cor"]], 1.0 if m["a_vista"] else 0.4), m["id"] == _marcado)
+	for e in Jogo.portais.marcas():
+		var la := desenho.na_tela(Vector2(e["lugar"].x, e["lugar"].z))
+		DesenhoMapa.portal(_por_cima, la, 11.0, e["ligado"])
+		_escrever(la, e["nome"], 1.0 if e["ligado"] else 0.6)
 	for c in Jogo.caidos.marcas():
 		var lugar := Vector2(c["lugar"].x, c["lugar"].z)
 		DesenhoMapa.mochila(_por_cima, desenho.na_tela(lugar), 12.0)

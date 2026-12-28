@@ -29,9 +29,11 @@ static func de(e: Estrutura) -> String:
 	if r == null and e.tipo == "quadro_forca":
 		return SEM_FIO
 	if e.desligada:
-		return "Chave desligada no quadro de força"
+		return "Desligado na alavanca" if e.tipo == "portal" else "Chave desligada no quadro de força"
 	if r != null and e.tipo == "triturador":
 		return "%s. Dobra %s" % [r.texto(), Triturador.por_cento(Triturador.chance_com(r))]
+	if e.tipo == "portal" and (r == null or r.gera == 0):
+		return "Aberto com a energia do outro lado" if Jogo.portais.passo(e) > 0.0 else "Sem energia"
 	return r.texto() if r != null else ""
 
 func _process(_dt: float) -> void:
