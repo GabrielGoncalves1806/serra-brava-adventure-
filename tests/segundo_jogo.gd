@@ -43,7 +43,7 @@ func _fica() -> float:
 
 # Entra, fica um pouco e sai pela porta.
 func visita() -> void:
-	Junto.entrar("127.0.0.1", int(ordem["porta"]))
+	Junto.entrar(ordem.get("onde", "127.0.0.1"), int(ordem["porta"]))
 	if await ate(func() -> bool: return viu["conectou"] or viu["acabou"] != ""):
 		await ate(func() -> bool: return viu["acabou"] != "", _fica())
 	Junto.sair()
@@ -60,7 +60,7 @@ func visita_duas_vezes() -> void:
 
 # Entra, pede a ilha e monta. Devolve null se não deu.
 func _montar() -> Principal:
-	Junto.entrar("127.0.0.1", int(ordem["porta"]))
+	Junto.entrar(ordem.get("onde", "127.0.0.1"), int(ordem["porta"]))
 	if not await ate(func() -> bool: return viu["conectou"]):
 		return null
 	var veio := [false]
@@ -145,6 +145,8 @@ func visita_e_roda() -> void:
 	if p == null:
 		return
 	var j := Jogo.jogador
+	if ordem.get("longe", "0") == "1":
+		j._pular_pra(Vector3(196.5, Jogo.mundo.altura(196, 60), 60.5))
 	var limite := Time.get_ticks_msec() + int(_fica() * 1000.0)
 	var n := 0
 	while Time.get_ticks_msec() < limite and viu["acabou"] == "":

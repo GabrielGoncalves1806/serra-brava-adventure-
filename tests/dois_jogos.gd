@@ -5,7 +5,7 @@ extends RefCounted
 const CENA := "res://tests/segundo_jogo.tscn"
 const VIVE_S := 90  # s: daí em diante ele morre sozinho, mesmo que ninguém o feche
 
-var porta := randi_range(20000, 60000)
+var porta := randi_range(25000, 60000)
 var pid := -1
 var _saida := "user://segundo_jogo_%d_%d.json" % [OS.get_process_id(), randi()]
 
@@ -24,7 +24,7 @@ func hospedar() -> bool:
 	for vez in 20:
 		if Junto.hospedar(porta) == OK:
 			return true
-		porta = randi_range(20000, 60000)
+		porta = randi_range(25000, 60000)
 	return false
 
 # Espera até `serve` dizer que sim, ou passar o tempo. Devolve se deu.
