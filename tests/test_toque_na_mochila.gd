@@ -398,7 +398,7 @@ func test_desmaiar_com_o_item_marcado() -> bool:
 # Mil gestos ao acaso, com dedo de verdade: a soma não muda e nenhuma pilha passa do limite.
 func test_dedo_doido_nunca_some_nem_dobra() -> bool:
 	await _abrir()
-	_poe({0: [&"espada_cobre", 1], 1: [&"pedra", 99], 2: [&"pedra", 30], 6: [&"madeira", 50], 7: [&"madeira", 60], 8: [&"tocha", 9], 9: [&"casaco", 1], 10: [&"armadura_couro", 1], 11: [&"escudo_madeira", 1],
+	_poe({0: [&"espada_cobre", 1], 1: [&"pedra", 99], 2: [&"pedra", 30], 6: [&"madeira", 50], 7: [&"madeira", 60], 8: [&"tocha", 9], 9: [&"casaco", 1], 10: [&"colete_couro", 1], 11: [&"escudo_madeira", 1],
 		12: [&"bota_de_mola", 1], 13: [&"remedio", 3], Inventario.CINTURA: [&"lampiao", 1]})
 	var bau := _construir(&"bau")
 	var serraria := _construir(&"serraria", 2)

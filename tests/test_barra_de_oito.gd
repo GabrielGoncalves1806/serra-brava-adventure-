@@ -63,14 +63,14 @@ func test_o_corpo_e_o_lugar_escolhido_voltam() -> bool:
 	j.carregar(d)
 	var inv := j.inventario
 	var certo := [inv.no(Inventario.CASACO) == &"casaco", inv.no(Inventario.SEGUNDA) == &"escudo_madeira", inv.no(Inventario.CINTURA) == &"lampiao",
-		inv.no(Inventario.ARMADURA) == &"armadura_couro", inv.no(Inventario.BOTA) == &"bota_de_mola", inv.no(Inventario.COSTAS) == &"",
+		inv.no(Inventario.ARMADURA) == &"colete_couro" and inv.conjunto() == "couro", inv.no(Inventario.BOTA) == &"bota_de_mola", inv.no(Inventario.COSTAS) == &"",
 		inv.no(Inventario.LUVA) == &"garra_de_escalada", j.selecionado == 5, String(j.mao()) == d["inventario"][5][0]]
 	var outra: Dictionary = JSON.parse_string(JSON.stringify(j.salvar()))
 	certo.append(not outra.has("barra"))  # vazios, a partida grava como antes
 	inv.slots[6] = {"id": &"tocha", "n": 3}
 	j.carregar(JSON.parse_string(JSON.stringify(j.salvar())))
 	certo.append(j.inventario.slots[6] == {"id": &"tocha", "n": 3} and j.inventario.slots[7] == null)
-	certo.append(outra["corpo"].slice(0, 5) == JSON.parse_string(JSON.stringify(d["corpo"].slice(0, 5))) and outra["corpo"].has(["garra_de_escalada", 1.0]))  # a de antes ainda acha os dois
+	certo.append(outra["corpo"].slice(0, 3) == JSON.parse_string(JSON.stringify(d["corpo"].slice(0, 3))) and outra["corpo"][3] == ["colete_couro", 1.0] and outra["corpo"][4] == ["bota_de_mola", 1.0] and outra["corpo"].has(["garra_de_escalada", 1.0]))  # a de antes ainda acha os dois
 	p.free()
 	return _certo(certo)
 

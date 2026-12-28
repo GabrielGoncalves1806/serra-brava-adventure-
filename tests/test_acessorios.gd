@@ -56,8 +56,8 @@ func test_save_novo_e_antigo() -> bool:
 	d.erase("lugares")
 	d["corpo"] = [["casaco", 1], null, ["lampiao", 1], ["armadura_ferro", 1]]  # de antes dos acessórios
 	j.carregar(d)
-	certo.append(Inventario.ACESSORIOS.all(func(i: int) -> bool: return j.inventario.slots[i] == null or i == Inventario.CINTURA) and j.inventario.no(Inventario.ARMADURA) == &"armadura_ferro")
-	certo.append(JSON.parse_string(JSON.stringify(j.salvar()))["corpo"] == JSON.parse_string('[["casaco",1],null,["lampiao",1],["armadura_ferro",1]]'))
+	certo.append(j.inventario.acessorios().is_empty() and j.inventario.conjunto() == "ferro" and j.inventario.no(Inventario.ARMADURA) == &"colete_ferro")  # a inteira de então vira as três peças
+	certo.append(JSON.parse_string(JSON.stringify(j.salvar()))["corpo"].slice(0, 4) == JSON.parse_string('[["casaco",1],null,["lampiao",1],["colete_ferro",1]]'))
 	_fechar()
 	return _certo(certo)
 
