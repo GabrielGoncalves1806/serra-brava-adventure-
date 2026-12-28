@@ -356,8 +356,13 @@ Fazer: aviso, som de pegar e tela que abre vão pra quem fez, seja quem for. Som
 ## Entrega 3: viver junto
 
 ## R16a Hora, sono e clima
-Pode mexer: `scripts/nucleo/Jogo.gd`, `scripts/sistemas/sono.gd`, `scripts/ui/cortina.gd`
+Teste: `tests/test_noite_na_rede.gd`
+Pode mexer: `scripts/sistemas/sono.gd`, `scripts/sistemas/estrutura.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/amigo.gd`, `scripts/ui/gente_na_ilha.gd`, `docs/CONTRATOS.md`, e em `scripts/nucleo/`: `noite_na_rede`, `Jogo`, `Junto`, `ilha_na_rede`, `pedidos`, `visitantes`
 Fazer: a noite passa quando todos deitam; o escuro e o clarear aparecem nos dois; de manhã o amigo recebe o retrato do que andou. Cada um tem a sua cama. Alguém cai dormindo: os outros não ficam presos.
+- Quem decide é o `Sono` de quem hospeda: ele manda deitar e diz a fase da noite, e o de quem visita acompanha. A vida e a fome de cada um são contadas no aparelho dele.
+- Deitou e falta alguém: os outros leem quem deitou. Uma cama é de uma pessoa só por vez.
+- Quem parou de responder não segura a noite. Quem cai deitado volta em pé, do lado da cama.
+- O clima não precisa de nada: neve, névoa e luz saem do lugar e da hora, que já são os mesmos.
 
 ## R16b Jornada, receitas e avisos
 Pode mexer: `scripts/sistemas/progressao.gd`, `scripts/itens/descobertas.gd`, `scripts/sistemas/pegadas.gd`, `scripts/mundo/cogumelo_gigante.gd`, `scripts/mundo/ponte_de_corda.gd`, `scripts/nucleo/visitantes.gd`, as telas da Jornada, e o que a foto escolhida pedir

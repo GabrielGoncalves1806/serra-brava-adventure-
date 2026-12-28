@@ -98,7 +98,7 @@ func test_quem_hospeda_confere() -> bool:
 	_fechar(p)
 	return not certo.has(false)
 
-# Até a tarefa de cada um, a noite e os bichos passam sem ele; e ninguém constrói em cima dele.
+# Até a tarefa de cada um, os bichos passam sem ele; a noite, desde a R16a, espera por ele; e ninguém constrói em cima dele.
 func test_ele_ocupa_lugar_e_mais_nada() -> bool:
 	var p := _abrir()
 	var j := Jogo.jogador
@@ -108,7 +108,10 @@ func test_ele_ocupa_lugar_e_mais_nada() -> bool:
 	var a := _amigo(p, longe)
 	var certo := [Jogo.mais_perto(longe) == j and Jogo.fauna._gente() == ([j] as Array[Pessoa])]
 	j.dormindo = true
+	certo.append(not Jogo.sono._todos_deitados())
+	a.dormindo = true
 	certo.append(Jogo.sono._todos_deitados())
+	a.dormindo = false
 	j.dormindo = false
 	Jogo.drops.soltar(&"pedra", 1, longe + Vector3.UP * 0.5)
 	for i in 90:

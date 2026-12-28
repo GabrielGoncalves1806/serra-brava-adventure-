@@ -55,7 +55,7 @@ func test_os_dois_vivem_na_mesma_ilha() -> bool:
 		return false
 	arvores[1].golpear(&"machado2")  # já machucada quando ela chega
 	var ferida: float = arvores[1].vida_restante()
-	Jogo.construcao.colocar(&"cama", b + Vector3i(5, 0, 5), 0)
+	Jogo.construcao.colocar(&"bau", b + Vector3i(5, 0, 5), 0)
 	var lugares := {"arvore": arvores[0].celula, "ferida": arvores[1].celula, "graveto": gravetos[0].celula, "terra": b + Vector3i(-4, 0, -4), "casa": b + Vector3i(0, 0, -4), "muda": b + Vector3i(-4, 0, 4)}
 	var ordens := {"nome": "Ana"}
 	for nome: String in lugares:
@@ -100,7 +100,7 @@ func test_os_dois_vivem_na_mesma_ilha() -> bool:
 	certo.append(Jogo.objetos.em(lugares["arvore"]) == null and dele.get("golpes", 99.0) < 30.0 and dele.get("graveto") == true and mochila.contar(&"graveto") >= 1)
 	certo.append(dele.get("semeou") == "cenoura" and dele.get("colheu") == true and mochila.contar(&"semente_cenoura") >= 1)
 	certo.append(dele.get("porta") == "" and dele.get("na_mao") == 0.0 and dele.get("abriu") == true and dele.get("tocha") == true and dele.get("sem_tocha") == true)
-	certo.append(dele.get("muda") == "" and Jogo.pomar.em(lugares["muda"]) != null and dele.get("cama") == Pedidos.SO_PASSEIO)
+	certo.append(dele.get("muda") == "" and Jogo.pomar.em(lugares["muda"]) != null and dele.get("bau") == Pedidos.SO_PASSEIO)
 	certo.append(dele.get("tem") == JSON.parse_string(JSON.stringify(MochilasNaRede.retratar(mochila))))
 	if certo.has(false):
 		print("coisas: ", certo, " difere ", difere)

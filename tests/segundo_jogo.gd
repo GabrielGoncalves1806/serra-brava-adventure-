@@ -547,9 +547,9 @@ func visita_e_vive() -> void:
 	j.selecionar(6)
 	viu["muda"] = a.colocar({"bloco": onde["muda"] + Vector3i.DOWN, "normal": Vector3i.UP, "objeto": null}, j)
 	await ate(func() -> bool: return no.call(onde["muda"]) != null)
-	# e o que ainda não vale: a cama e o baú de quem hospeda
+	# e o que ainda não vale: o baú de quem hospeda
 	await tudo.call()
-	viu["cama"] = Pedidos.aplicar({"tipo": &"interagir", "quem": j, "item": j.mao(), "alvo": {"objeto": Jogo.construcao.todas().filter(func(e: Estrutura) -> bool: return e.tipo == "cama")[0]}}, j.interacao._aplicar_pedido)
+	viu["bau"] = Pedidos.aplicar({"tipo": &"interagir", "quem": j, "item": j.mao(), "alvo": {"objeto": Jogo.construcao.todas().filter(func(e: Estrutura) -> bool: return e.tipo == "bau")[0]}}, j.interacao._aplicar_pedido)
 	await _assentar()
 	_pronto()
 	await ate(func() -> bool: return Jogo.inventario.contar(&"carvao_pedra") > 0)
@@ -627,6 +627,62 @@ func visita_e_escuta() -> void:
 	await pega.call(onde["outro"])
 	viu["avisos"] = avisos
 	p.free()
+
+# Tenta a cama de quem já deitou, deita na sua, levanta, deita de novo e dorme até amanhecer.
+func visita_e_dorme() -> void:
+	var avisos := []
+	Eventos.aviso.connect(func(texto: String) -> void: avisos.append(texto))
+	var p := await _com_a_mochila()
+	if p == null:
+		return
+	var j := Jogo.jogador
+	j.set_physics_process(false)
+	j.status.set_process(false)
+	j.status.vida = 40.0
+	await ate(func() -> bool: return avisos.any(func(s: String) -> bool: return s.contains("deitou")))
+	await _usar_a_cama(ordem["minha"])
+	viu["na_minha"] = j.dormindo
+	await _usar_a_cama(ordem["dela"])
+	await ate(func() -> bool: return Jogo.sono.apagou(), 20.0)
+	viu["escuro"] = 0.0
+	while Jogo.sono.apagou():
+		viu["escuro"] = maxf(viu["escuro"], Jogo.sono.escuro())
+		await get_tree().process_frame
+	viu["claro"] = Jogo.sono.escuro()
+	viu["em_pe"] = not j.dormindo
+	viu["dia"] = Relogio.dia()
+	viu["noite"] = Relogio.e_noite()
+	viu["sarou"] = j.status.vida - 40.0
+	viu["cama"] = "%d,%d,%d" % [Jogo.sono.cama.x, Jogo.sono.cama.y, Jogo.sono.cama.z]
+	viu["avisos"] = avisos
+	_pronto()
+	await ate(func() -> bool: return Jogo.inventario.contar(&"carvao_pedra") > 0)
+	await _assentar()
+	viu["tempo"] = Jogo.tempo
+	viu["como"] = _como_esta()
+	p.free()
+
+# Deita, levanta quando mandam e fica acordada.
+func visita_e_deita() -> void:
+	var p := await _com_a_mochila()
+	if p == null:
+		return
+	Jogo.jogador.set_physics_process(false)
+	await _usar_a_cama(ordem["dela"])
+	await ate(func() -> bool: return Jogo.inventario.contar(&"carvao_pedra") > 0)
+	Jogo.sono.levantar(Jogo.jogador)
+	await ate(func() -> bool: return false, 60.0)
+
+func _usar_a_cama(celula: String) -> void:
+	var n := celula.split(",")
+	var c := Vector3i(int(n[0]), int(n[1]), int(n[2]))
+	var j := Jogo.jogador
+	var e := Jogo.construcao.em(c)
+	j._pular_pra(e.position + Vector3(1.5, 0, 0))
+	await get_tree().create_timer(0.4).timeout
+	Pedidos.aplicar({"tipo": &"interagir", "quem": j, "item": j.mao(), "alvo": {"objeto": e}}, j.interacao._aplicar_pedido)
+	await ate(func() -> bool: return Junto.pedidos.respondido == Junto.pedidos.ultimo)
+	await get_tree().create_timer(0.3).timeout
 
 # O que está fincado na ilha, sem a ordem nem a hora em que cada coisa foi anotada.
 static func _como_esta() -> Dictionary:
