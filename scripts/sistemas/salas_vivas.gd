@@ -115,7 +115,7 @@ func olhar() -> void:
 		_a_vista = perto
 		Recheio.desenhar(self, perto)
 	if masmorra.tema() == "mata":
-		EntradaDaArvore.esconder(self, _gente())
+		EntradaDaArvore.esconder(self)
 		for k: int in acorda:
 			if not _forradas.has(k):
 				_forradas[k] = RecheioDaMata.forrar(self, k)

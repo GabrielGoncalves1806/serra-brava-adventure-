@@ -252,7 +252,7 @@ Fazer: com a ilha de pé, quem chega manda a soma de cada pedaço de 16 x 16, ao
 
 ## R10d O que hospedar custa
 Teste: `tests/test_desenha_so_aqui.gd`
-Pode mexer: `scripts/mundo/perto_primeiro.gd`, `scripts/mundo/visao_mundo.gd`, `scripts/mundo/relva.gd`, `scripts/mundo/grutas.gd`, `scripts/mundo/objetos.gd`, `scripts/sistemas/masmorras.gd`, `docs/CONTRATOS.md`
+Pode mexer: `scripts/mundo/perto_primeiro.gd`, `scripts/mundo/visao_mundo.gd`, `scripts/mundo/relva.gd`, `scripts/mundo/grutas.gd`, `scripts/mundo/objetos.gd`, `scripts/sistemas/masmorras.gd`, `scripts/sistemas/entrada_da_arvore.gd`, `scripts/sistemas/salas_vivas.gd`, `docs/CONTRATOS.md`
 Fazer: medir no Mac, na Leve: sozinho, hospedando com o amigo perto, e com ele longe. Desenhar só em volta de quem joga nesta máquina; o que o mundo precisa pra decidir continua em volta de todos.
 Pronto quando: sozinho dá o mesmo de hoje, e o custo do amigo longe está escrito aqui, em ms por quadro.
 Medido em 28/12/2026, no Mac, na Leve, com um segundo jogo andando de verdade na ilha (mediana do quadro; de uma volta pra outra varia uns 0,2 ms):

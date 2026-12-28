@@ -18,9 +18,10 @@ static func fincar_em(vivas: SalasVivas) -> void:
 	Recheio.fincar(vivas, e)
 	vivas.moveis.append(e)
 
-# Com todo mundo nas salas de baixo ela não se desenha: é o que mais pesa na dungeon, e tem rocha no meio.
-static func esconder(vivas: SalasVivas, gente: Array) -> void:
-	var se_ve := gente.is_empty() or gente.any(func(p: Pessoa) -> bool: return not vivas.masmorra.no_fundo(p.corpo.position + Vector3.UP * 0.5))
+# Com quem joga aqui nas salas de baixo ela não se desenha: é o que mais pesa na dungeon, e tem rocha no meio. O amigo não conta: isto é só o desenho desta tela.
+static func esconder(vivas: SalasVivas) -> void:
+	var j := Jogo.jogador
+	var se_ve := j == null or j.corpo == null or not vivas.masmorra.no_fundo(j.corpo.position + Vector3.UP * 0.5)
 	for m in vivas.moveis:
 		if m is EntradaDaArvore:
 			m.visible = se_ve

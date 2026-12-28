@@ -1,6 +1,7 @@
 extends RefCounted
 # Com um amigo longe na ilha, chão, mato e enfeite de caverna só se montam em volta de quem joga nesta máquina. As coisas em que se bate, em volta dos dois.
 
+const Dungeon := preload("res://tests/dungeon_de_teste.gd")
 const LONGE_DAQUI := Vector3(196.5, 0, 60.5)  # em terra, com árvore e pedra: no mar não haveria o que montar
 const VISTA := 40.0
 
@@ -72,3 +73,29 @@ func test_sozinho_e_igual() -> bool:
 	certo = certo and PertoPrimeiro.de_onde(true) == PertoPrimeiro.de_onde()
 	_fechar(p)
 	return certo and PertoPrimeiro.de_onde(true) == ([Vector2.ONE * Mundo.MEIO] as Array[Vector2])
+
+# Lá no fundo da dungeon da árvore, nem a entrada nem a mata se desenham, esteja o amigo onde estiver.
+func test_o_amigo_la_fora_nao_faz_desenhar_o_que_so_ele_ve() -> bool:
+	var t := Dungeon.new()
+	var d := t.montar(3, 0, {}, "arvore_oca")
+	t.j.process_mode = Node.PROCESS_MODE_DISABLED
+	Engine.get_main_loop().root.add_child(t.j)  # a câmera só tem lugar dentro da cena
+	var entrada: EntradaDaArvore = d.vivas.moveis.filter(func(m: MovelDeMasmorra) -> bool: return m is EntradaDaArvore)[0]
+	var outro := Jogador.new()
+	outro.montar(t.mundo)
+	Jogo.pessoas.append(outro)
+	var ve := func(eu: Vector3, ele: Vector3) -> Array:
+		t.j._pular_pra(eu)
+		t.j.camera_rig.seguir(eu + Jogador.OLHOS, 1.0)
+		outro._pular_pra(ele)
+		d.vivas.olhar()
+		return [entrada.visible, not Jogo.masmorras.no_fundo()]
+	var fundo := d.meio_da_sala(Planta.CENTRO)
+	var fora := Trilha.meio(d.porta_de_fora())
+	var certo := [ve.call(fundo, fora) == [false, false], ve.call(fundo, fundo) == [false, false], ve.call(fora, fundo) == [true, true], ve.call(fora, fora) == [true, true]]
+	if certo.has(false):
+		print("no fundo: ", certo)
+	Jogo.pessoas.erase(outro)
+	outro.free()
+	t.limpar()
+	return not certo.has(false)
