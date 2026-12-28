@@ -5,8 +5,8 @@ class_name Tamanhos
 const ALVO := 84.0  # uns 9 mm no aparelho do dono (409 pontos por polegada), com a tela crescida por `Toque.MENU`
 const SLOT_MAX := 92
 const SLOT_MIN := 64
-const SLOT_APERTADO := 56 # na mochila, em tela estreita
 const FORA := 270.0       # da largura da mochila, o que não é lugar: abas, folgas e vãos
+const FORA_APERTADA := 200.0  # o mesmo, em tela estreita: quem encolhe é isto, e não o lugar
 
 static func letra(pc: int) -> int:
 	return roundi(pc * 1.3) if Toque.usando else pc
@@ -20,7 +20,14 @@ static func slot(pc: int) -> int:
 
 # E na mochila, treze: a barra e, do lado, os cinco do corpo, com as abas.
 static func slot_da_mochila(pc: int) -> int:
-	return clampi(floori((_largura() - FORA) / 13.0), SLOT_APERTADO, slot(pc)) if Toque.usando else pc
+	return clampi(floori((_largura() - (FORA_APERTADA if apertada() else FORA)) / 13.0), SLOT_MIN, slot(pc)) if Toque.usando else pc
+
+# Tela estreita, ou com recorte de câmera grande: com as folgas de sempre os lugares da mochila ficariam pequenos pro dedo.
+static func apertada() -> bool:
+	return Toque.usando and _largura() < FORA + SLOT_MIN * 13.0
+
+static func folga(de_sempre: int, na_apertada: int) -> int:
+	return na_apertada if apertada() else de_sempre
 
 # O lado de cada lugar da barra de jogar, no dedo: com oito, a tela estreita aperta um pouco, pra não encostar no direcional.
 static func da_barra(tela: Vector2) -> int:

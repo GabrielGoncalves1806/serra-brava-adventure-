@@ -101,11 +101,12 @@ func _topo() -> Control:
 func _deitar(painel: Control) -> void:
 	abas.tabs_visible = false
 	abas.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	var largura := Tamanhos.folga(124, 86)
 	var trilho := VBoxContainer.new()
 	trilho.add_theme_constant_override("separation", 6)
 	var grupo := ButtonGroup.new()
 	for i in ABAS.size():
-		var b := BotaoDedo.new(ABAS[i][0], ABAS[i][1])
+		var b := BotaoDedo.new(ABAS[i][0], ABAS[i][1], largura)
 		b.toggle_mode = true
 		b.button_group = grupo
 		b.button_pressed = i == 0
@@ -117,11 +118,11 @@ func _deitar(painel: Control) -> void:
 	vao.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	trilho.add_child(vao)
 	for par: Array in [["mapa", "Mapa", _ver_mapa], ["fechar", "Fechar", fechar]]:
-		var b := BotaoDedo.new(par[0], par[1])
+		var b := BotaoDedo.new(par[0], par[1], largura)
 		b.pressed.connect(par[2])
 		trilho.add_child(b)
 	var lados := HBoxContainer.new()
-	lados.add_theme_constant_override("separation", 14)
+	lados.add_theme_constant_override("separation", Tamanhos.folga(14, 10))
 	lados.add_child(trilho)
 	lados.add_child(abas)
 	painel.add_child(lados)
@@ -134,7 +135,7 @@ func _aba_inventario() -> Control:
 	var aba := HBoxContainer.new()
 	aba.name = "Inventário"
 	aba.alignment = BoxContainer.ALIGNMENT_CENTER
-	aba.add_theme_constant_override("separation", 12 if Toque.usando else 28)
+	aba.add_theme_constant_override("separation", Tamanhos.folga(12, 8) if Toque.usando else 28)
 	var lado := Tamanhos.slot_da_mochila(72)
 	_grade = GradeItens.new(jogador, lado)
 	_corpo = CorpoNaMochila.new(_grade, _retrato, lado)

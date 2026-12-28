@@ -2,7 +2,6 @@ extends VBoxContainer
 class_name CorpoNaMochila
 # O boneco no meio e os lugares do corpo em volta, cada um na altura da parte dele. Cinco lugares de largura por cinco de altura, com o boneco nos nove do meio.
 
-const VAO := 10
 const LINHA := 4
 const ELMO := Rect2(36, 0, 60, 58)  # onde o elmo fica no ícone das armaduras: até elas virarem três peças, é o que o Capacete mostra
 const DA_ARMADURA := 0.6            # quanto se vê a parte dela no Capacete e na Calça; vazio é menos
@@ -25,6 +24,7 @@ const LUGARES := {
 }
 
 var _slots := {}
+var _vao := Tamanhos.folga(10, 6)
 var _elmo := AtlasTexture.new()
 
 func _init(grade: GradeItens, retrato: Retrato, lado: int) -> void:
@@ -39,13 +39,13 @@ func _init(grade: GradeItens, retrato: Retrato, lado: int) -> void:
 	retrato.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	meio.add_child(retrato)
 	var alto := HBoxContainer.new()
-	alto.add_theme_constant_override("separation", VAO)
+	alto.add_theme_constant_override("separation", _vao)
 	alto.add_child(_lado([Inventario.SEGUNDA, Inventario.LUVA, Inventario.ANEL], lado))
 	alto.add_child(meio)
 	alto.add_child(_lado([Inventario.CABECA, Inventario.ARMADURA, Inventario.CALCA], lado))
 	add_child(alto)
 	var baixo := HBoxContainer.new()
-	baixo.add_theme_constant_override("separation", VAO)
+	baixo.add_theme_constant_override("separation", _vao)
 	baixo.add_child(_cinto())
 	baixo.add_child(_vazio(Vector2(lado, 0)))
 	baixo.add_child(_do(Inventario.BOTA))
@@ -73,7 +73,7 @@ func _coluna() -> VBoxContainer:
 
 func _fila(quais: Array) -> HBoxContainer:
 	var f := HBoxContainer.new()
-	f.add_theme_constant_override("separation", VAO)
+	f.add_theme_constant_override("separation", _vao)
 	for i: int in quais:
 		f.add_child(_do(i))
 	return f
@@ -100,7 +100,7 @@ func _cinto() -> Control:
 		faixa.add_child(risco)
 	c.add_child(faixa)
 	var fila := HBoxContainer.new()
-	fila.add_theme_constant_override("separation", VAO)
+	fila.add_theme_constant_override("separation", _vao)
 	for i in Inventario.CINTO:
 		fila.add_child(_slots[i])
 	c.add_child(fila)
