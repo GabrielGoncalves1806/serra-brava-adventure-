@@ -322,8 +322,34 @@ func visita_e_mostra() -> void:
 	var p := await _com_a_mochila()
 	if p == null:
 		return
+	var j := Jogo.jogador
+	viu["pos"] = [j.corpo.position.x, j.corpo.position.y, j.corpo.position.z]
+	viu["vida"] = j.status.vida
+	viu["fome"] = j.status.fome
+	viu["prato"] = String(j.status.prato)
+	viu["mao"] = String(j.mao())
+	viu["cama"] = str(Jogo.sono.cama)
 	await _assentar()
 	viu["tem"] = MochilasNaRede.retratar(Jogo.inventario)
+	p.free()
+
+# Muda de lugar, de mão, de fome e de cama, e só vai embora quando quem hospeda já sabe de tudo.
+func visita_e_muda() -> void:
+	var p := await _com_a_mochila()
+	if p == null:
+		return
+	var j := Jogo.jogador
+	j.status.set_process(false)
+	j.set_physics_process(false)
+	j._pular_pra(Vector3(float(ordem["x"]), float(ordem["y"]), float(ordem["z"])))
+	j.status.vida = 61.0
+	j.status.fome = 33.0
+	j.status.prato = &"torta_fruta"
+	j.status.prato_por = 200.0
+	Jogo.sono.cama = Vector3i(140, 40, 120)
+	j.selecionar(2)
+	Junto.mochilas._conto_em = 0
+	await ate(func() -> bool: return FileAccess.file_exists(ordem["saida"] + ".sai"), 60.0)
 	p.free()
 
 # Morde duas vezes no mesmo quadro, e a segunda não vale. Depois morde o que já não tem.

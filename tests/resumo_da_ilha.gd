@@ -2,7 +2,7 @@ extends RefCounted
 # O que uma ilha tem agora, em poucas linhas, pra comparar a de dois jogos. Fica de fora o que é de cada pessoa.
 
 # `agua` é só a lista de quem olhar de novo, que se enche ao abrir; a água mesmo está em `mundo`.
-const DE_CADA_UM := ["jogador", "status", "sono", "jogo", "mapa", "descobertas", "agua"]
+const DE_CADA_UM := ["jogador", "status", "sono", "jogo", "mapa", "descobertas", "agua", "visitantes"]
 
 static func tirar(p: Principal) -> Dictionary:
 	p.objetos.terminar()

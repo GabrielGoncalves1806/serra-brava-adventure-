@@ -288,6 +288,7 @@ Fazer: visitando, todo pedido volta com "Na ilha do amigo, por enquanto, só dá
 Teste: `tests/test_queda.gd`
 Pode mexer: `scripts/nucleo/Junto.gd`, `scripts/ui/tela_junto.gd`
 Fazer: os dois jeitos de sair e os três de sumir (matou, congelou, perdeu a rede), dos dois lados. O amigo some da ilha com aviso; quem visita volta pro menu com o motivo; quem hospeda segue jogando sem engasgo.
+Anotado, e pode ficar: com quem hospeda travado mais da metade do tempo, o aviso de quem caiu diz "saiu da ilha", e não "a conexão caiu". O ENet desiste pelo relógio, e o `Junto` só conta o tempo em que estava acordado.
 
 ## Entrega 2: construir junto
 
@@ -308,8 +309,12 @@ Fazer: os 5 lugares que mexem sem pedido passam a pedir (`arrumar`, `comer`). Na
 Prova: mil mexidas ao acaso nos dois, com quedas: as duas mochilas iguais, e a soma não muda.
 
 ## R17 A mochila fica guardada
-Pode mexer: `scripts/nucleo/visitantes.gd`, `scripts/nucleo/principal.gd`, `scripts/nucleo/Salvar.gd`
-Fazer: um sistema `visitantes` no save de quem hospeda: mochila, corpo, bolso, vida, lugar e cama de cada um, pelo número dele. Sem visitante nenhum ele não entra no save: partida de quem joga sozinho grava igual a hoje, e a versão de antes abre. Lugar fora de casa entra em `fora_de_casa`.
+Teste: `tests/test_visitantes.gd`
+Pode mexer: `scripts/nucleo/visitantes.gd`, `scripts/nucleo/principal.gd`, `scripts/nucleo/Salvar.gd`, `scripts/nucleo/Jogo.gd`, `scripts/nucleo/Junto.gd`, `scripts/nucleo/mochilas_na_rede.gd`, `scripts/nucleo/ilha_na_rede.gd`, `scripts/nucleo/visita.gd`, `scripts/mundo/arquipelago.gd`, `scripts/jogador/amigo.gd`, `docs/CONTRATOS.md`
+Fazer: um sistema `visitantes` no save de quem hospeda: mochila, corpo, bolso, vida, lugar e cama de cada um, pelo número dele. Sem visitante nenhum ele não entra no save: partida de quem joga sozinho grava igual a hoje, e a versão de antes abre. Lugar fora de casa entra em `fora_de_casa`, como quem está de passagem: não segura ilha nova.
+- Fome, frio, males, fôlego e cama só o aparelho dele sabe: ele conta a cada 3 s, e o que não for número no tamanho certo não entra na partida.
+- O número de cada um não sai de quem hospeda: com ele se pega a mochila. O retrato que vai pra quem chega não leva a lista.
+- Volta onde estava, se ainda dá pra ficar em pé lá; senão, do lado de quem hospeda. Voltou com a conexão velha ainda aberta: fica a nova.
 Prova: sai, fecha, abre, volta: igual. As partidas do dono abrem e gravam sem uma letra diferente.
 
 ## R12b Bloco e água
