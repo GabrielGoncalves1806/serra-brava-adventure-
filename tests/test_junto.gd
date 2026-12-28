@@ -1,5 +1,5 @@
 extends RefCounted
-# Dois jogos de verdade, em dois processos: entrar, sair, ser recusado, cair e voltar.
+# Dois jogos de verdade, em dois processos: entrar, sair, ser recusado e ser tirado.
 
 const Dois := preload("res://tests/dois_jogos.gd")
 
@@ -41,6 +41,15 @@ func _acabar(certo: Array, dele := {}) -> bool:
 		print("junto: ", certo, " aqui ", _viu, " lá ", dele)
 	return not certo.has(false)
 
+# O outro jogo leva um segundo e pouco pra abrir: tenta de novo até ele atender.
+func _entrar_quando_abrir() -> bool:
+	Junto.chama_ms = 500
+	for vez in 30:
+		if Junto.entrar("127.0.0.1", _dois.porta) == OK and await _dois.ate(func() -> bool: return Junto.visitando(), 0.6):
+			_viu["acabou"].clear()
+			return true
+	return false
+
 func test_sozinho_nada_liga() -> bool:
 	var rede := Junto.multiplayer as SceneMultiplayer
 	return not Junto.ligado() and not Junto.is_processing() and rede.multiplayer_peer is OfflineMultiplayerPeer and not Jogo.em_rede and Jogo.mando
@@ -48,7 +57,7 @@ func test_sozinho_nada_liga() -> bool:
 func test_entra_e_sai() -> bool:
 	_comecar()
 	var certo := [_dois.hospedar(), not Jogo.em_rede]
-	_dois.abrir("visita", {"nome": "Zé da Ilha", "fica": 1})
+	_dois.abrir("visita", {"nome": "Zé da Ilha", "fica": 0.4})
 	certo.append(await _dois.ate(func() -> bool: return _viu["entrou"].size() == 1))
 	certo.append(Jogo.em_rede and Junto.gente.size() == 2 and Junto.gente.values()[1]["nome"] == "Zé da Ilha" and Junto.gente.values()[1]["numero"].length() == 16)
 	var dele: Dictionary = await _dois.contou()
@@ -89,56 +98,10 @@ func test_quem_e_tirado_fica_sabendo_e_nao_volta() -> bool:
 	certo.append(_viu["entrou"].size() == 1 and Junto.estado == Junto.Estado.HOSPEDA)
 	return _acabar(certo, dele)
 
-func test_o_amigo_some_sem_avisar() -> bool:
-	_comecar()
-	Junto.cala_ms = 1500
-	Junto.cai_ms = 4000
-	var certo := [_dois.hospedar()]
-	_dois.abrir("visita", {"nome": "Ana", "fica": 60})
-	certo.append(await _dois.ate(func() -> bool: return _viu["entrou"].size() == 1))
-	_dois.matar()
-	certo.append(await _dois.ate(func() -> bool: return _viu["calou"] == [true], 4.0))
-	certo.append(await _dois.ate(func() -> bool: return _viu["saiu"] == ["A conexão de Ana caiu"], 6.0))
-	certo.append(not Jogo.em_rede and Junto.ligado() and Junto.gente.size() == 1)
-	return _acabar(certo)
-
-func test_a_tela_apaga_um_pouco_e_ele_volta() -> bool:
-	_comecar()
-	Junto.cala_ms = 1500
-	Junto.cai_ms = 12000
-	var certo := [_dois.hospedar()]
-	_dois.abrir("visita", {"nome": "Ana", "fica": 9, "cala_ms": 1500, "cai_ms": 12000})
-	certo.append(await _dois.ate(func() -> bool: return _viu["entrou"].size() == 1))
-	_dois.congelar(true)
-	certo.append(await _dois.ate(func() -> bool: return _viu["calou"] == [true], 5.0))
-	await _dois.passar(3.0)
-	_dois.congelar(false)
-	certo.append(await _dois.ate(func() -> bool: return _viu["calou"] == [true, false], 5.0))
-	certo.append(_viu["saiu"].is_empty() and Junto.gente.size() == 2)
-	var dele: Dictionary = await _dois.contou()
-	certo.append(dele.get("acabou") == "")
-	return _acabar(certo, dele)
-
-func test_quem_hospeda_some() -> bool:
-	_comecar()
-	Junto.cala_ms = 1500
-	Junto.cai_ms = 4000
-	_dois.abrir("hospeda", {"nome": "Beto", "fica": 60})
-	await _dois.passar(2.0)
-	var certo := [Junto.entrar("127.0.0.1", _dois.porta) == OK]
-	certo.append(await _dois.ate(func() -> bool: return Junto.visitando() and Junto.gente.size() == 2))
-	certo.append(Junto.gente.get(1, {}).get("nome") == "Beto" and not Junto.gente.get(1, {}).has("numero"))
-	_dois.matar()
-	certo.append(await _dois.ate(func() -> bool: return _viu["acabou"] == [Junto.CAIU], 8.0))
-	certo.append(not Junto.ligado())
-	return _acabar(certo)
-
 func test_quem_hospeda_fecha_a_ilha() -> bool:
 	_comecar()
-	_dois.abrir("hospeda", {"fica": 6})
-	await _dois.passar(2.0)
-	var certo := [Junto.entrar("127.0.0.1", _dois.porta) == OK]
-	certo.append(await _dois.ate(func() -> bool: return Junto.visitando()))
+	_dois.abrir("hospeda", {"fica": 4})
+	var certo := [await _entrar_quando_abrir()]
 	certo.append(await _dois.ate(func() -> bool: return _viu["acabou"] == [Junto.FECHOU], 10.0))
 	return _acabar(certo)
 

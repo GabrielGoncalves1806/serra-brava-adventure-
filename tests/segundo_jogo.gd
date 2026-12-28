@@ -120,6 +120,23 @@ func visita_e_cai() -> void:
 	viu["mando"] = Jogo.mando
 	viu["arquivos"] = _arquivos()
 
+# Anda reto de verdade, com a tecla, e vê quem hospeda parado.
+func visita_e_anda() -> void:
+	var p := await _montar()
+	if p == null:
+		return
+	var parado := Jogo.jogador.corpo.position
+	Input.action_press("mover_frente")
+	await get_tree().create_timer(_fica()).timeout
+	Input.action_release("mover_frente")
+	viu["andei"] = parado.distance_to(Jogo.jogador.corpo.position)
+	viu["viu_amigo"] = Junto.corpos.amigos.size()
+	for a: Amigo in Junto.corpos.amigos.values():
+		viu["mao_dele"] = String(a.mao())
+		viu["nome_dele"] = a.nome
+		viu["erro"] = a.corpo.position.distance_to(a._pacotes[-1]["p"])
+	p.free()
+
 # Abre a ilha e espera; quem manda parar é quem chamou, matando.
 func hospeda() -> void:
 	Junto.hospedar(int(ordem["porta"]))

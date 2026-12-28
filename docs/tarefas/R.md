@@ -201,7 +201,7 @@ Pronto quando: visitando, por todos os caminhos que salvam, a pasta fica igual b
 
 ## R8 Conexão
 Ler: CONTRATOS §Autoloads.
-Teste: `tests/test_junto.gd`, com `tests/dois_jogos.gd` e `tests/segundo_jogo.gd`
+Teste: `tests/test_junto.gd`, `tests/test_junto_cai.gd`, com `tests/dois_jogos.gd` e `tests/segundo_jogo.gd`
 Pode mexer: `scripts/nucleo/Junto.gd`, `scripts/nucleo/Junto.gd.uid`, `scripts/nucleo/opcoes.gd`, `project.godot`, `docs/CONTRATOS.md`, `tests/test_junto.gd.uid`, `tests/dois_jogos.gd.uid`, `tests/segundo_jogo.gd.uid`
 Fazer:
 - `hospedar()`, `entrar(endereco)`, `sair()`, até 4 pessoas, com sinais de entrou, saiu e acabou (com o motivo). ENet, três canais: mudança do mundo, posição, retrato.
@@ -252,8 +252,8 @@ Pronto quando: sozinho dá o mesmo de hoje, e o custo do amigo longe está escri
 
 ## R11a O amigo na ilha
 Teste: `tests/test_amigo.gd`
-Pode mexer: `scripts/jogador/amigo.gd`, `scripts/nucleo/Junto.gd`, `scripts/nucleo/principal.gd`
-Fazer: posição, giro, olhar e o que está fazendo, 15 vezes por segundo; o outro desenha uns 120 ms atrás, entre dois pontos conhecidos. Faltou pacote: segura, não adivinha. Pulou longe: aparece lá, sem deslizar. Nesta entrega ele fica fora de `Jogo.pessoas`: bicho não vê, cama não espera, nada na ilha muda por causa dele.
+Pode mexer: `scripts/jogador/amigo.gd`, `scripts/jogador/jogador.gd`, `scripts/nucleo/corpos_na_rede.gd`, `scripts/nucleo/Junto.gd`, `scripts/nucleo/principal.gd`, `docs/CONTRATOS.md`
+Fazer: posição, giro, olhar e o que está fazendo, 15 vezes por segundo; o outro desenha uns 150 ms atrás, entre dois pontos conhecidos. Faltou pacote: segura, não adivinha. Pulou longe: aparece lá, sem deslizar. Nesta entrega ele fica fora de `Jogo.pessoas`: bicho não vê, cama não espera, nada na ilha muda por causa dele.
 Pronto quando: com atraso e perda de propósito, nenhum passo maior que o de quem corre.
 
 ## R11b Roupa, mão, golpe e nome
@@ -344,7 +344,7 @@ Fazer: número, espécie, lugar, giro, vida, jeito, e a fase e o tempo do golpe;
 ## R15b Bater e apanhar
 Decidir antes: pergunta 3.
 Pode mexer: `scripts/sistemas/ataque.gd`, `scripts/jogador/amigo.gd`, `scripts/jogador/pessoa.gd`, `scripts/sistemas/chao_em_chamas.gd`
-Fazer: quem hospeda diz que o golpe pegou, o aparelho de quem levou olha rolamento, escudo e armadura, e responde. O golpe chega junto com o desenho dele, que está 120 ms atrás: ninguém apanha de golpe que ainda não viu. Aparar cambaleia o bicho nos dois. Males e chamas também.
+Fazer: quem hospeda diz que o golpe pegou, o aparelho de quem levou olha rolamento, escudo e armadura, e responde. O golpe chega junto com o desenho dele, que está 150 ms atrás: ninguém apanha de golpe que ainda não viu. Aparar cambaleia o bicho nos dois. Males e chamas também.
 
 ## R15c Flecha, bumerangue, pesca e dinamite
 Pode mexer: `scripts/sistemas/flechas.gd`, `scripts/jogador/bumerangue.gd`, `scripts/jogador/pesca.gd`, `scripts/sistemas/dinamite.gd`
