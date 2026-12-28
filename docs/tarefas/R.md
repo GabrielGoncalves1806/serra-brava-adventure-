@@ -4,11 +4,10 @@ Amigos na mesma ilha, com um hospedando. Sem servidor dedicado, sem plugin: o Go
 
 **Como funciona**
 - **O mundo é de quem hospeda.** Bloco, árvore, bicho, item no chão e máquina: o amigo pede, quem hospeda confere, faz e avisa todos.
-- **O corpo e a mochila são de cada um.** Cada máquina move o próprio boneco e cuida da própria mochila. É jogo entre amigos: sem trava contra trapaça.
+- **O corpo é de cada um; a mochila, quem hospeda guarda.** Cada máquina move o próprio boneco. É jogo entre amigos: sem trava contra trapaça.
 - **Sozinho é o mesmo caminho**, com o pedido atendido na hora. Não existem dois jogos pra manter.
 
 Etapa 1 deixa o jogo **igual** pra quem joga sozinho, e a prova é essa: trava verde e `rodar.sh` sem falha. Etapa 2 liga a rede.
-Na Etapa 2 falta pôr `Pode mexer:` ao preparar, porque o M7 ainda vai mudar os arquivos.
 
 # Etapa 1: preparo (antes do M7)
 
@@ -79,56 +78,334 @@ Fazer: hoje todo `Status` se grava sozinho com o mesmo nome, e a vida do amigo i
 - `Eventos.ferido` (tela vermelha e som) só quando quem apanhou é o jogador desta máquina. A vida do amigo cai do mesmo jeito.
 Não fazer: guardar a vida do amigo (é da R17).
 
-# Etapa 2: rede (depois do M7)
+# Etapa 2: rede
+
+Refeita em 28/12/2026 (M42), pro jogo de hoje: ilhas, dungeons, chefes, barco, energia, portal, mochila de viajante, males e fogo no chão. A de 24/12 falava em R8 a R19; os números ficaram, e o que era grande demais virou letra.
+
+## Como funciona
+
+**Uma regra só: quem hospeda manda no mundo, cada um manda no próprio corpo.** `Jogo.mando` é verdadeiro sozinho e hospedando, e falso visitando. Todo sistema que decide, sorteia ou faz nascer começa por ele. Sozinho não há rede ligada, nem nó a mais, nem conta a mais por quadro.
+
+**Quatro peças:**
+- `Junto` (autoload, `nucleo/Junto.gd`): conexão, quem está na ilha, mandar e receber. Não se chama `Rede` porque `class_name Rede` já é a rede elétrica.
+- **O pedido**, que já existe (`Pedidos`, 25 tipos): visitando, o dicionário viaja em vez de ser atendido. Nó não viaja: objeto e construção vão pela célula, bicho e item no chão por um número. Quem pediu sai da conexão, nunca do que veio escrito.
+- **O retrato**: o `salvar()` de cada sistema, que já existe. Serve pra entrar na ilha, pra manhã depois do sono e pra acertar quem se perdeu. As duas ilhas do dono têm 24 e 20 KB, 8 e 7 KB comprimidas.
+- `Amigo extends Jogador`: o boneco de quem está em outro aparelho, sem câmera, sem tecla e sem mão de 1ª pessoa. É `Jogador` porque `Pedidos`, `receber`, escudo e mochila pedem isso.
+
+**Quem é dono de quê, e por onde passa:**
+
+| O quê | Quem manda | Por onde passa |
+|---|---|---|
+| Bloco, água, árvore, horta, pomar, construção | quem hospeda | pedido vai, mudança volta pra todos |
+| Posição, giro, pose, mira, fôlego | cada um, no seu | 15 vezes por segundo, sem garantia de chegada |
+| Vida, fome, calor, males, prato | cada um, no seu; o golpe vem de quem hospeda | golpe vai, "levei / segurei / aparei" volta |
+| Mochila, corpo vestido e bolso das costas | **quem hospeda guarda a verdadeira**; o dono vê a dele mexer na hora | todo mexer vira pedido; a resposta confirma ou devolve |
+| Item no chão | quem hospeda, com número | "o 12 foi pro Fulano" |
+| Bicho e chefe: nascer, pensar, sortear, soltar coisa | quem hospeda | posição e pose 10 vezes por segundo; golpe e morte com garantia |
+| Baú | quem hospeda | pedido; o conteúdo só vai pra quem está com ele aberto |
+| Máquina, esteira, fio, energia, moinho | quem hospeda faz a conta | só o que mudou, e só o que está perto de cada um |
+| Hora, clima, sono | quem hospeda | hora a cada 2 s; fases do sono com garantia |
+| Pausa | ninguém: junto, menu aberto não para nada (R7) | – |
+| Portal e travessia | quem hospeda autoriza; o redemoinho é de quem atravessa | pedido, depois a posição nova |
+| Ilha que ainda não foi levantada | quem hospeda levanta por qualquer pessoa, e diz o que pôs nela | retrato das dungeons e baús dela |
+| Dungeon: portas, chaves, alavancas, altar, vitórias | quem hospeda | o `EstadoDaMasmorra` inteiro (é pequeno) a cada mudança |
+| Desmaio | cada um cai no seu; o corpo caído é do mundo | pedido `desmaiei`, com metade das pilhas |
+| Jornada, receitas, mapa | da ilha (pergunta 1) | quem hospeda conta e avisa |
+| Save | **só quem hospeda grava** | – |
+
+**Três mudanças em cima do plano de 24/12:**
+- **A mochila passa a ser guardada por quem hospeda.** Com ela no aparelho do amigo, cair a conexão entre "larguei no chão" e "minha mochila diminuiu" dobra o item, e a R17 não teria o que gravar.
+- **O amigo se reconhece por um número sorteado no aparelho dele, não pelo nome.** Dois com o mesmo nome não trocam de mochila, e mudar de nome não perde a sua.
+- **"Monta igual pela semente" não se supõe, se confere.** Mac e Android podem arredondar conta diferente. Quem hospeda manda a soma de cada pedaço de 16 × 16, e o amigo pede inteiro só o que não bateu.
+
+**Quem hospeda pode não ter jogador.** `Jogo.jogador` nulo já é aceito em quase todo lugar; o que é novo aqui nunca supõe que ele existe. Assim a porta fica aberta pra um dia rodar sem tela. Não é pra fazer agora.
+
+## O que hoje quebra com duas pessoas (contado em 28/12/2026)
+
+**119 linhas com `Jogo.jogador`, em 62 arquivos:**
+
+| Grupo | Linhas | O que acontece junto | Resolve em |
+|---|---|---|---|
+| Tela, som e desenho desta máquina | 48 | certo assim | nada a fazer |
+| Já olham também as outras pessoas | 14 | certo assim | nada a fazer |
+| "Fui eu que fiz?" (aviso, som, tela que abre) | 39 | quem hospeda executa pelo amigo, e o amigo não ouve nem lê nada | R12c |
+| O mundo decide olhando só uma pessoa | 18 | sorte do pé de coelho de quem não matou, cama e barco só do dono, quest que o amigo não conta | ver abaixo |
+
+As 18: `raros` (R15a), `sono` (R16a), `barcos` 3 (R23a), `progressao` 2, `pegadas`, `cogumelo_gigante`, `ponte_de_corda` e `dourado` (R16b), `salas_vivas` (R22a), `berco` 4 (texto de direção: cada um calcula no seu, R16b), `principal` 2 (R10b).
+
+**Pausa: 10 lugares param o jogo, 11 soltam, 28 perguntam se está parado, 3 perguntam à árvore.** Quase tudo já está certo desde a R7. O que quebra:
+- **Travessia:** supõe o mundo parado. Junto, ele anda, e quem está no redemoinho cairia antes de ter chão. Resolve em R23b.
+- **Abrir a partida:** para a árvore pra montar em passos, e com `em_rede` ligado não pararia. Visitando, a chave só liga com a ilha montada. R10b.
+- **Mochila e baú abertos:** o corpo apanha enquanto isso, pode desmaiar com item preso no mouse, e o outro pode esvaziar ou quebrar o baú que está na tela. R14a e R19a.
+- **Tela de pausa:** diz "Pausado" e "Salvar e ir pro menu", e as duas coisas seriam mentira. R9.
+- **Sono:** já espera todo mundo deitar. Falta o escuro e a manhã na tela do amigo. R16a.
+
+**295 chamadas de sorteio:**
+
+| Grupo | Chamadas | Junto |
+|---|---|---|
+| Semente da ilha ou desenho fixo | 104 | sai igual nos dois; a R10c confere |
+| Enfeite: pose, som, partícula | 88 | cada um sorteia o seu, e pode ser diferente |
+| Bicho e o que ele solta (inclui o `Ritmo` do chefe) | 82 | só quem hospeda. R15a a R15g |
+| Queda, colheita, máquina, pesca | 21 | só quem hospeda. Colheita R13a, pesca e flecha R15c, triturador R19b |
+
+**E o que não aparece contando `Jogo.jogador`:**
+- 5 lugares mexem na mochila sem pedido: clicar no lugar (`grade_itens`), arrastar (`slot`), Shift + clique e fechar (`mochila`), fechar a máquina (`tela_maquina`) e comer (`jogador`). R14a.
+- 53 avisos à jornada não dizem quem fez. Com a jornada da ilha, não precisa. Se for de cada um, os 53 mudam.
+- **Peso em quem hospeda:** chão, mato e caverna se montam em volta de todas as pessoas, e desenhar em volta de quem está longe é jogar fora. Com duas pessoas os bichos também deixam de cochilar (`Animal._pode_cochilar`) e o fundo da dungeon volta a desenhar a mata (`Masmorras.no_fundo`). R10d.
+
+## A ordem, e o que ele testa com a mão
+
+| Entrega | Tarefas | O que dá pra testar |
+|---|---|---|
+| **1. Conectar e se ver andando** | R10a, R8, R8b, R8c, R9, R10b, R11a, R11b, R11c, R18a; logo depois, antes da entrega 2, R10c e R10d | Mac e celular na mesma ilha, um vendo o outro andar, correr e bater. Só passeio |
+| **2. Construir junto** | R12a, R14a, R17, R12b, R14b, R13a, R13b, R13c, R12c | cavar, erguer casa, plantar, trocar item largando no chão, sair e voltar com a mochila |
+| **3. Viver junto** | R16a, R16b, R16c, R18b | dia e noite, dormir, missões, mapa, desmaiar e buscar as coisas |
+| **4. Lutar junto** | R15a, R15b, R15c, R15d | lobo, goblin, ogro; escudo, arco, pesca |
+| **5. Viajar e explorar junto** | R23a, R23b, R22a, R22b, R15e, R15f, R15g | barco, portal, dungeon e os três chefes a dois |
+| **6. Fábrica junto** | R19a, R19b | montar e usar a mesma linha de produção |
+| **7. Fechar** | R24 | uma tarde inteira a dois |
+
+Cada entrega é jogável: o que ainda não vale recusa com uma frase, num lugar só (`Pedidos.aplicar`).
+
+## Como se prova
+
+**Dois jogos sem janela no mesmo Mac.** `tests/dois_jogos.gd` abre o segundo jogo como outro processo, em `127.0.0.1` e numa porta sorteada, com pasta de save própria. Um roteiro por lado; no fim os dois escrevem o retrato do que sabem, e o teste compara. É a base de todas as provas daqui. O relógio é o de verdade: `--fixed-fps` não vale, porque a conexão conta segundos reais.
+
+| O que pode dar errado | Como se prova |
+|---|---|
+| Save do anfitrião estragado | o arquivo antes e depois da visita, byte a byte (sem ele salvar), e o visitante nunca cria nem renomeia arquivo em `partidas/` |
+| Ilhas diferentes nos dois | soma de cada pedaço, objetos, construções e dungeons; de propósito, um bloco trocado tem que ser achado e corrigido. Mac contra Android: a mesma soma no emulador |
+| Amigo cai no meio | matar o processo dele em cada momento: carregando, com item no mouse, com o baú aberto, no barco, dormindo, na travessia, lutando com chefe |
+| Quem hospeda some | matar o processo dele: o amigo volta pro menu com o motivo, em até 10 s |
+| **Tela do celular apaga ou ele troca de app** | congelar o processo (`SIGSTOP`) 3, 20 e 60 s e soltar: até 30 s volta de onde estava, com "Esperando Fulano..." na tela; daí em diante conta como queda. A tela já não apaga sozinha jogando, só no botão |
+| Versões diferentes | dois carimbos: recusa antes de mandar a ilha, com o motivo. O carimbo é o do commit, e não diz qual é o mais velho |
+| Item que some ou dobra | soma de tudo (mochilas, chão, baús, máquinas) antes e depois de uns minutos de disputa, com quedas no meio |
+| Wi-Fi ruim | atraso, perda e pacote fora de ordem de propósito, dentro do `Junto`. De leve em todas; a pesada é a R21 |
+| Pacote torto ou de estranho | tipo e tamanho conferidos, nunca objeto; só entra quem foi aceito (pergunta 6) |
+| Mudança que chega enquanto o amigo carrega | fila: o que veio depois do retrato só se aplica com a ilha montada |
+| Jogo sozinho mais pesado | `peso_logica` antes e depois: igual. E nenhuma porta aberta |
+| Roteador que isola os aparelhos | não tem conserto: a tela diz isso depois de uns segundos sem achar ninguém, e oferece o endereço |
+
+## Entrega 1: conectar e se ver andando
+
+## R10a A partida de quem visita não existe no disco
+Primeiro de tudo, porque é a que protege.
+Teste: `tests/test_visita_nao_grava.gd`
+Pode mexer: `scripts/nucleo/Salvar.gd`, `scripts/nucleo/Jogo.gd`, `scripts/nucleo/principal.gd`, `docs/CONTRATOS.md`, `tests/test_visita_nao_grava.gd.uid`
+Fazer:
+- `Jogo.mando` (começa verdadeiro). Falso: `Salvar` não escreve, não copia, não renomeia e não apaga nada, nem no autosave, nem ao fechar, nem no app indo pro fundo. A trava fica dentro do `Salvar`, não em quem chama.
+- `Salvar.receber(retrato)`: a partida que se abre vem da memória. A visita só acaba com a ilha já fora da cena: se a conexão cai com ela aberta, a trava continua, senão o autosave gravaria a ilha do amigo por cima da minha. Aí volta o caminho de antes.
+- Junto, `ui_load` não faz nada, nem pra quem hospeda. Visitando, `ui_save` diz que quem salva é o dono da ilha.
+Pronto quando: visitando, por todos os caminhos que salvam, a pasta fica igual byte a byte; sozinho, nada muda.
 
 ## R8 Conexão
-Fazer: `nucleo/Rede.gd`, quinto autoload (mudar CONTRATOS): `hospedar()`, `entrar(endereco)`, `sair()`. Versão diferente do jogo é recusada com motivo. Até 4 pessoas.
-Prova: um roteiro que abre **dois jogos** sem janela e faz um achar o outro. Ele é a base da prova de todas as próximas.
-Não fazer: tela, mundo.
+Ler: CONTRATOS §Autoloads.
+Teste: `tests/test_junto.gd`, com `tests/dois_jogos.gd` e `tests/segundo_jogo.gd`
+Pode mexer: `scripts/nucleo/Junto.gd`, `scripts/nucleo/Junto.gd.uid`, `scripts/nucleo/opcoes.gd`, `project.godot`, `docs/CONTRATOS.md`, `tests/test_junto.gd.uid`, `tests/dois_jogos.gd.uid`, `tests/segundo_jogo.gd.uid`
+Fazer:
+- `hospedar()`, `entrar(endereco)`, `sair()`, até 4 pessoas, com sinais de entrou, saiu e acabou (com o motivo). ENet, três canais: mudança do mundo, posição, retrato.
+- Primeiro se apresenta: versão do jogo, nome e número sorteado do aparelho (guardado nas opções). Versão diferente, ilha cheia ou não aceito: recusa com motivo, antes de mandar qualquer coisa.
+- Quem hospeda decide quem entra: `pergunta` ligado, a pessoa espera na porta até `aceitar` ou `recusar`; desligado, entra direto.
+- `Jogo.em_rede` só liga com mais alguém na ilha: ilha aberta e vazia ainda para no menu, como hoje.
+- Sumiu por 3 s: "esperando"; por 30 s: caiu.
+Pronto quando: dois processos se acham, conversam e se soltam; matar qualquer um avisa o outro.
+Não fazer: tela, mundo, porta no roteador.
+
+## R8b Achar a ilha sozinho
+Teste: `tests/test_anuncio.gd`
+Pode mexer: `scripts/nucleo/anuncio.gd`, `scripts/nucleo/Junto.gd`
+Fazer: quem hospeda se anuncia a cada segundo na rede local (nome da ilha, nome de quem hospeda, quantos, versão); quem procura monta a lista, e quem parou de anunciar some em 3,5 s. O jeito é o do `lan_discovery.gd` do Hesper, já provado entre o Mac e o Redmi. No Android, escutar também liga o broadcast, senão alguns aparelhos jogam o anúncio fora.
+Não fazer: anunciar endereço, nome do aparelho ou da rede. O endereço quem recebe já sabe.
+
+## R8c Permissão de rede no APK
+Pode mexer: `export_presets.cfg`
+Fazer: `permissions/internet` (sem ela o Android não deixa abrir conexão nenhuma) e `permissions/change_wifi_multicast_state` (sem ela pode não ouvir o anúncio). São comuns: o Android não pergunta nada à pessoa. `access_network_state` e `access_wifi_state`, que o Hesper tem, só se o emulador ou o aparelho pedir.
+Anotado: o APK mira o Android 16 (alvo 36). Quando o Godot passar pro 37, entra a `ACCESS_LOCAL_NETWORK`, e essa abre uma janela perguntando.
 
 ## R9 Tela de jogar junto
-Fazer: "Hospedar" na lista de partidas e "Entrar na ilha de um amigo" no menu, com endereço e nome. Mostra o endereço pra passar pro amigo e guarda o último usado.
-Na mão: dois jogos abertos no mesmo Mac se conectam.
+Precisa do sim dele numa foto antes: duas versões, no PC e no celular.
+Pode mexer: `scripts/ui/menu.gd`, `scripts/ui/tela_junto.gd`, `scripts/ui/pausa.gd`, `scripts/nucleo/opcoes.gd`
+Fazer:
+- Menu: "Jogar com um amigo", com as ilhas achadas na rede, "Entrar por endereço" (guarda o último) e o nome que aparece em cima da cabeça. O nome começa vazio: nunca o do aparelho.
+- Hospedar é de dentro da partida, na pausa: "Abrir pra um amigo", com o endereço pra passar, quem está na ilha e "Fechar". Assim serve pra qualquer partida, e pra sozinha nada muda.
+- Junto, a pausa não diz "Pausado", e quem visita lê "Sair da ilha".
+- A lista de ilhas diz qual aparelho aguenta melhor hospedar: o computador na frente do celular.
 
-## R10 Receber a ilha
-Fazer: quem entra recebe a semente e o estado de cada sistema do mundo, o mesmo que vai pro save, e monta igual. O amigo nunca grava save.
-Prova: os blocos, objetos e construções dos dois jogos são idênticos.
+## R10b Receber a ilha
+Ler: CONTRATOS §Persistência, §Autoloads.
+Teste: `tests/test_receber_a_ilha.gd`
+Pode mexer: `scripts/nucleo/Junto.gd`, `scripts/nucleo/principal.gd`, `scripts/ui/carregando.gd`, e uma linha (`Jogo.mando`) em cada sistema que decide
+Fazer: quem entra recebe a semente e o retrato, e monta com a tela de carregar de sempre. Visitando, não anda nada que decide: fauna, tocas, redutos, covil, dungeons, máquinas, água, renascer, crescer, item no chão, ilha nova. A hora vem de quem hospeda.
+Pronto quando: blocos, objetos, construções e dungeons iguais nos dois; dez minutos depois, o visitante não mudou nada sozinho.
 
-## R11 Ver o amigo
-Fazer: posição, giro, passo, golpe e item na mão umas 15 vezes por segundo, com movimento suave. Nome em cima da cabeça. Passo e golpe dele fazem som no lugar certo.
-Na mão: um anda, corre e bate; o outro vê sem tremida.
+## R10c Conferir a ilha
+Teste: `tests/test_conferir_a_ilha.gd`
+Pode mexer: `scripts/nucleo/conferencia.gd`, `scripts/nucleo/Junto.gd`
+Fazer: a soma de cada pedaço (blocos e o que nasceu nele), fora da linha principal; o que não bate vem inteiro.
+Na mão: a mesma semente no Mac e no emulador, quantos pedaços diferem.
 
-## R12 Bloco na rede
-Fazer: os pedidos da R5 vão pra quem hospeda, e o resultado volta pra todos.
-Prova: os dois cavam e constroem ao mesmo tempo, até no mesmo bloco, e terminam com o mundo igual.
+## R10d O que hospedar custa
+Pode mexer: `scripts/mundo/perto_primeiro.gd`, `scripts/mundo/visao_mundo.gd`, `scripts/mundo/relva.gd`, `scripts/mundo/grutas.gd`, `scripts/sistemas/masmorras.gd`
+Fazer: medir no Mac, na Leve: sozinho, hospedando com o amigo perto, e com ele longe. Desenhar só em volta de quem joga nesta máquina; o que o mundo precisa pra decidir continua em volta de todos.
+Pronto quando: sozinho dá o mesmo de hoje, e o custo do amigo longe está escrito aqui, em ms por quadro.
 
-## R13 Árvore, construção e horta na rede
-Fazer: o mesmo pra objetos, estruturas e canteiros. A célula já serve de identidade.
+## R11a O amigo na ilha
+Teste: `tests/test_amigo.gd`
+Pode mexer: `scripts/jogador/amigo.gd`, `scripts/nucleo/Junto.gd`, `scripts/nucleo/principal.gd`
+Fazer: posição, giro, olhar e o que está fazendo, 15 vezes por segundo; o outro desenha uns 120 ms atrás, entre dois pontos conhecidos. Faltou pacote: segura, não adivinha. Pulou longe: aparece lá, sem deslizar. Nesta entrega ele fica fora de `Jogo.pessoas`: bicho não vê, cama não espera, nada na ilha muda por causa dele.
+Pronto quando: com atraso e perda de propósito, nenhum passo maior que o de quem corre.
+
+## R11b Roupa, mão, golpe e nome
+Precisa do sim dele numa foto antes, no nome em cima da cabeça.
+Teste: `tests/test_amigo.gd`
+Pode mexer: `scripts/jogador/amigo.gd`, `scripts/ui/nome_do_amigo.gd`, `scripts/sistemas/sons.gd`
+Fazer: o que ele veste, segura nas duas mãos e leva nas costas, mandado só quando muda; golpe, rolar, escudo, arco puxado, pular, nadar, sentar no barco, deitar e males, com a pose que o `Boneco` já tem. Passo e golpe fazem som onde ele está.
+
+## R11c Por enquanto, só passeio
+Teste: `tests/test_so_passeio.gd`
+Pode mexer: `scripts/nucleo/pedidos.gd`, `scripts/nucleo/Junto.gd`
+Fazer: visitando, todo pedido volta com "Na ilha do amigo, por enquanto, só dá pra passear", uma vez a cada tanto, e não gasta nada. Quem entra ganha uma mochila de passeio (espada, tocha, casaco), que não vai pra lugar nenhum quando ele sai. O que quem hospeda mudar depois só aparece pro amigo quando ele entrar de novo, e a tela diz isso ao entrar.
+
+## R18a Sair e cair
+Teste: `tests/test_queda.gd`
+Pode mexer: `scripts/nucleo/Junto.gd`, `scripts/ui/tela_junto.gd`
+Fazer: os dois jeitos de sair e os três de sumir (matou, congelou, perdeu a rede), dos dois lados. O amigo some da ilha com aviso; quem visita volta pro menu com o motivo; quem hospeda segue jogando sem engasgo.
+
+## Entrega 2: construir junto
+
+## R12a O pedido viaja
+Pode mexer: `scripts/nucleo/pedidos.gd`, `scripts/nucleo/traducao.gd`, `scripts/nucleo/Junto.gd`
+Fazer: os 25 tipos vão pela rede, com célula e número no lugar de nó, e a resposta ("" ou o motivo) volta pra quem pediu. O alcance ganha 1 m de folga, porque quem hospeda vê o amigo com atraso. Pedido com o tipo errado ou repetido não faz nada. A partir daqui o amigo entra em `Jogo.pessoas`. O cadeado da R11c abre tipo por tipo.
+Não fazer: os 25 valendo; cada um abre na sua tarefa.
+
+## R14a A mochila verdadeira
+Pode mexer: `scripts/itens/inventario.gd`, `scripts/ui/grade_itens.gd`, `scripts/ui/slot.gd`, `scripts/ui/mochila.gd`, `scripts/ui/tela_maquina.gd`, `scripts/jogador/jogador.gd`, `scripts/nucleo/pedidos.gd`
+Fazer: os 5 lugares que mexem sem pedido passam a pedir (`arrumar`, `comer`). Na tela do amigo a mudança aparece na hora; se quem hospeda negar, volta ao que ele tem. Item no mouse conta como dele se cair ou desmaiar.
+Prova: mil mexidas ao acaso nos dois, com quedas: as duas mochilas iguais, e a soma não muda.
+
+## R17 A mochila fica guardada
+Pode mexer: `scripts/nucleo/visitantes.gd`, `scripts/nucleo/principal.gd`, `scripts/nucleo/Salvar.gd`
+Fazer: um sistema `visitantes` no save de quem hospeda: mochila, corpo, bolso, vida, lugar e cama de cada um, pelo número dele. Sem visitante nenhum ele não entra no save: partida de quem joga sozinho grava igual a hoje, e a versão de antes abre. Lugar fora de casa entra em `fora_de_casa`.
+Prova: sai, fecha, abre, volta: igual. As partidas do dono abrem e gravam sem uma letra diferente.
+
+## R12b Bloco e água
+Pode mexer: `scripts/mundo/mundo.gd`, `scripts/jogador/acoes.gd`, `scripts/sistemas/agua.gd`, `scripts/nucleo/Junto.gd`
+Fazer: quebrar, colocar, fila e rachadura de cada um (hoje `Acoes` guarda uma só, e cada `Amigo` tem a sua). A água só anda em quem hospeda, e vai em pacotes.
+Prova: os dois no mesmo bloco, e uma vala que enche: mundos iguais.
+
+## R14b Item no chão
+Pode mexer: `scripts/itens/drop.gd`, `scripts/itens/drops.gd`, `scripts/nucleo/Junto.gd`
+Fazer: número em cada item; a queda e o balanço cada um desenha o seu; quem pegou é quem hospeda que diz. Flecha fincada e brilho de raro também.
+Prova: 50 itens disputados: a soma dá 50.
+
+## R13a Árvore, pedra, graveto, arbusto e página
+Pode mexer: `scripts/mundo/objetos.gd`, `scripts/mundo/objeto_mundo.gd`
+Fazer: golpe, queda da árvore, fruta que volta e o que renasce, mesmo quando o objeto não está montado num dos lados, por estar longe.
+
+## R13b Construção
+Pode mexer: `scripts/sistemas/construcao.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/peca.gd`, `scripts/sistemas/porta.gd`, `scripts/sistemas/escada_de_corda.gd`
+Fazer: colocar, quebrar, recolher, abrir porta, enrolar escada, luz, quadro e troféu.
+
+## R13c Horta e pomar
+Pode mexer: `scripts/mundo/pomar.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/composteira.gd`
+Fazer: arar, semear, adubar, colher, muda e composteira. O crescer sai da hora, que é a mesma.
 Prova: um planta, o outro colhe.
 
-## R14 Item no chão na rede
-Fazer: cada item ganha um número, e quem hospeda decide quem pegou.
-Prova: 50 itens disputados por dois; a soma das mochilas dá 50.
+## R12c O que aconteceu, contado a quem deve
+Pode mexer: `scripts/sistemas/sons.gd`, `scripts/mundo/lascas.gd`, `scripts/nucleo/Junto.gd`, e as 39 linhas do grupo "fui eu que fiz?"
+Fazer: aviso, som de pegar e tela que abre vão pra quem fez, seja quem for. Som e lasca com lugar no mundo vão pra quem está a até 40 m.
 
-## R15 Bicho na rede
-Fazer: só quem hospeda pensa e sorteia. O amigo vê, bate e apanha.
-Prova: o lobo morde o amigo e a vida dele cai na tela dele.
+## Entrega 3: viver junto
 
-## R16 Tempo e jornada na rede
-Fazer: hora do dia, avisos, objetivos e receitas liberadas iguais pra todos.
-Decidir antes: jornada da ilha ou de cada um?
+## R16a Hora, sono e clima
+Pode mexer: `scripts/nucleo/Jogo.gd`, `scripts/sistemas/sono.gd`, `scripts/ui/cortina.gd`
+Fazer: a noite passa quando todos deitam; o escuro e o clarear aparecem nos dois; de manhã o amigo recebe o retrato do que andou. Cada um tem a sua cama. Alguém cai dormindo: os outros não ficam presos.
 
-## R17 Mochila que fica guardada
-Fazer: o save de quem hospeda guarda a mochila, a vida e o lugar de cada amigo, pelo nome. Ele volta outro dia e está tudo lá.
-Prova: sai, a ilha fecha, abre de novo e a mochila é a mesma. Save de quem sempre jogou sozinho continua abrindo.
+## R16b Jornada, receitas e avisos
+Decidir antes: perguntas 1 e 2.
+Pode mexer: `scripts/sistemas/progressao.gd`, `scripts/itens/descobertas.gd`, `scripts/sistemas/pegadas.gd`, `scripts/mundo/cogumelo_gigante.gd`, `scripts/mundo/ponte_de_corda.gd`
+Fazer: a conta é uma, em quem hospeda; o que cada um segue na tela é de cada um. Ver, pisar e vestir contam de qualquer pessoa.
 
-## R18 Desmaio e queda de conexão
-Fazer: amigo desmaia e volta ao centro sem parar o jogo dos outros. Caiu a conexão: some da ilha e a mochila fica. Quem hospeda saiu: o amigo volta pro menu com o motivo.
-Prova: matar um dos dois jogos no meio e conferir o outro.
+## R16c Mapa e marcadores
+Pode mexer: `scripts/sistemas/mapa.gd`, `scripts/ui/desenho_mapa.gd`, `scripts/sistemas/fachos.gd`
+Fazer: o que um viu, os dois veem; marcador é da ilha; o amigo aparece no mapa e no minimapa.
 
-## R19 Máquina na rede
-Fazer: energia, máquina, esteira e baú do M7. Quem hospeda faz a conta e o amigo recebe só o que mudou.
-Prova: uma linha de produção rodando 5 minutos dá o mesmo resultado nos dois.
+## R18b Desmaio
+Pode mexer: `scripts/jogador/jogador.gd`, `scripts/sistemas/caidos.gd`, `scripts/ui/desenho_mapa.gd`
+Fazer: desmaiar não para o outro; o corpo diz de quem é, e o outro pode levar as coisas pra ele. Com a mochila aberta ou no barco, também.
+
+## Entrega 4: lutar junto
+
+## R15a O bicho na tela do amigo
+Pode mexer: `scripts/sistemas/fauna.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/bicho_de_longe.gd`, `scripts/sistemas/raros.gd`
+Fazer: número, espécie, lugar, giro, vida, jeito, e a fase e o tempo do golpe; a pose sai da mesma classe, que visitando não pensa. Só vai o que está a até 70 m de cada um. Coelho, cervo, javali e lobo, inclusive dourado. O raro usa a sorte de quem matou. O bicho volta a cochilar com amigo, porque agora se sabe pra onde ele olha.
+
+## R15b Bater e apanhar
+Decidir antes: pergunta 3.
+Pode mexer: `scripts/sistemas/ataque.gd`, `scripts/jogador/amigo.gd`, `scripts/jogador/pessoa.gd`, `scripts/sistemas/chao_em_chamas.gd`
+Fazer: quem hospeda diz que o golpe pegou, o aparelho de quem levou olha rolamento, escudo e armadura, e responde. O golpe chega junto com o desenho dele, que está 120 ms atrás: ninguém apanha de golpe que ainda não viu. Aparar cambaleia o bicho nos dois. Males e chamas também.
+
+## R15c Flecha, bumerangue, pesca e dinamite
+Pode mexer: `scripts/sistemas/flechas.gd`, `scripts/jogador/bumerangue.gd`, `scripts/jogador/pesca.gd`, `scripts/sistemas/dinamite.gd`
+
+## R15d Os bichos com jeito próprio
+Pode mexer: um arquivo de bicho por vez, mais `scripts/sistemas/tocas.gd`, `redutos.gd`, `covil.gd`, `visitas.gd`
+Fazer: goblin, aranha, sapo, morcego, golem, slime, mímico, cavaleiro, raposa, cabra, Slime-rei e ogro. São 12 espécies com passo ou golpe só delas: dividir em três ao preparar.
+
+## Entrega 5: viajar e explorar junto
+
+## R23a Barco e ilha que chega
+Pode mexer: `scripts/sistemas/barco.gd`, `scripts/sistemas/barcos.gd`, `scripts/mundo/arquipelago.gd`, `scripts/sistemas/berco.gd`
+Fazer: quem rema manda no barco enquanto está nele. A ilha se levanta nos dois; dungeon, ravina e baú de lá são os que quem hospeda pôs.
+Prova: o amigo vai sozinho a cada ilha, com quem hospeda em casa.
+
+## R23b Portal e travessia
+Pode mexer: `scripts/sistemas/travessia.gd`, `scripts/sistemas/portais.gd`
+Fazer: atravessa um, e o jogo do outro nem pisca. Quem está no redemoinho não cai, não apanha e não é visto. Se a ilha de lá não está levantada em quem hospeda, levanta antes, aos poucos, com o amigo esperando no redemoinho.
+
+## R22a Dungeon: salas, portas, chaves, baú e altar
+Decidir antes: pergunta 5.
+Pode mexer: `scripts/sistemas/salas_vivas.gd`, `scripts/sistemas/estado_da_masmorra.gd`, `scripts/sistemas/porta_de_masmorra.gd`, `scripts/sistemas/movel_de_masmorra.gd`, `scripts/sistemas/altar_do_chefe.gd`
+Fazer: o estado inteiro a cada mudança. A grade desce com quem está dentro; quem ficou de fora vê a luta pela grade; um desmaiou, a briga segue enquanto houver alguém.
+
+## R22b O que se mexe lá dentro
+Pode mexer: um por vez, em `scripts/sistemas/`: `vagonete`, `dinamite`, `teia_do_vao`, `cogumelo_da_ordem`, `ponte_de_casulo`, `gelo_do_vao`, `ventania`, `lago_que_congela`, `espelho_de_gelo`, `farol_da_geleira`, `coluna_de_gelo`
+Fazer: cada mecanismo com o robô de `tests/robo_de_dungeon.gd`, um em cada jogo. Dividir por dungeon ao preparar: mina, árvore, geleira.
+
+## R15e Rei da Mina · R15f Aranha-rainha · R15g Dragão
+Uma tarefa por chefe.
+Pode mexer: o arquivo do chefe e os dele (carrinho; teia, ovos e cuspe; colunas, sopro e voo)
+Fazer: `golpe_atual`, fúria, `Ritmo` e o que é só de cada um. O `Ritmo` sorteia só em quem hospeda. A vida do chefe fica igual à de hoje a dois; mexer nisso, só depois de ele jogar.
+Prova: dois robôs vencem, e um vence depois de o outro cair.
+
+## Entrega 6: fábrica junto
+
+## R19a Baú, fio e energia
+Pode mexer: `scripts/sistemas/fabrica.gd`, `scripts/sistemas/energia.gd`, `scripts/ui/tela_maquina.gd`, `scripts/sistemas/despensa.gd`
+Fazer: o conteúdo vai pra quem está com a tela aberta; dois no mesmo baú se veem mexer. A oficina que olha os baús de perto conta com quem hospeda. O kit, a chave do quadro e o quadro de força também.
+
+## R19b Máquina, esteira e braço
+Pode mexer: `scripts/sistemas/maquina.gd`, `scripts/sistemas/transporte.gd`, `scripts/sistemas/braco.gd`, `scripts/sistemas/moinho.gd`, `scripts/sistemas/triturador.gd`
+Fazer: o amigo desenha andando, com o que entrou e o que saiu; quem hospeda corrige a cada segundo o que está perto dele.
+Prova: a farm de `tests/campo_da_farm.gd` cinco minutos: o que saiu é igual.
+
+## Fechar
+
+## R24 Uma tarde a dois
+Dois robôs meia hora misturando tudo, com quedas e congelamentos ao acaso, e a conta dos itens no fim. Quem hospeda sem jogador nenhum, pra saber o que falta. Mede no aparelho do dono, com o ok dele, hospedando e visitando.
+
+## As perguntas do dono
+A coordenadora pergunta, uma por vez. Só a 6 é antes da entrega 1.
+
+1. **Missão.** "Quando o teu amigo cumpre uma missão na tua ilha, ela conta pros dois?" Sugestão: conta pros dois. O que um aprende a fabricar, o outro também aprende. Antes da entrega 3.
+2. **Prêmio.** "A missão que dá prêmio: o prêmio inteiro vai pra cada um que está na ilha, ou é um só pra dividir?" Sugestão: inteiro pra cada um. Antes da entrega 3.
+3. **Golpe.** "A tua espada machuca o teu amigo?" Sugestão: não. Bate, faz barulho, não tira vida. Antes da entrega 4.
+4. **Mochila.** "Quando o teu amigo sai, as coisas dele ficam guardadas na tua ilha até ele voltar, ou vão com ele pra ilha dele?" Sugestão: ficam na tua ilha. Se fossem com ele, uma ilha encheria a outra. Quer dizer que na primeira vez ele chega de mão vazia. Antes da entrega 2.
+5. **Tesouro.** "O baú do chefe: um só, e vocês dividem, ou um pra cada?" Sugestão: um só, como todo baú do jogo. Antes da entrega 5.
+6. **Porta.** "Quem estiver na tua Wi-Fi e tiver o jogo entra direto, ou tu deixa entrar na primeira vez?" Sugestão: na primeira vez aparece "Fulano quer entrar", e tu aceita; depois ele entra direto. **Antes da entrega 1.**
+
+# Etapa 3: internet (fora do M42)
 
 ## R20 Pela internet
 Fazer: tentar abrir a porta do roteador sozinho (UPnP) e dizer se conseguiu. Não deu: explicar em português como abrir na mão ou usar uma rede virtual.
