@@ -34,11 +34,10 @@ static func botao(b: Button, largura := ALVO) -> Button:
 # A placa da tela, no meio dela. No celular, `cheio` estica até a folga dos lados.
 static func placa(dona: Node, cheio := false) -> PanelContainer:
 	var painel := PanelContainer.new()
-	var volta: Container = CenterContainer.new()
+	var volta: Container = MarginContainer.new() if cheio and Toque.usando else CenterContainer.new()
 	if Toque.usando:
 		painel.add_theme_stylebox_override("panel", Estilo.painel(14))
 		if cheio:
-			volta = MarginContainer.new()
 			for par: Array in [["margin_left", Toque.recuo()], ["margin_right", Toque.recuo()], ["margin_top", 8.0], ["margin_bottom", 8.0]]:
 				volta.add_theme_constant_override(par[0], int(par[1]))
 	volta.set_anchors_preset(Control.PRESET_FULL_RECT)

@@ -15,7 +15,7 @@ var _vazio: Label
 var _estacao: StringName = &""
 var _categoria := "Todos"
 var _filtros: Dictionary = {}  # categoria -> Button
-var _da_estacao := HBoxContainer.new()  # só no celular: o filtro da mesa que está perto
+var _da_estacao: HBoxContainer  # só no celular: o filtro da mesa que está perto
 var _grupo := ButtonGroup.new()
 
 func montar(dono: Jogador) -> void:
@@ -48,6 +48,7 @@ func montar(dono: Jogador) -> void:
 	lado.add_theme_constant_override("separation", 8)
 	busca.custom_minimum_size.y = Tamanhos.ALVO
 	busca.add_theme_font_size_override("font_size", Tamanhos.letra(16))
+	_da_estacao = HBoxContainer.new()
 	for no: Control in [busca, _da_estacao, filtros]:
 		lado.add_child(no)
 	add_child(rolagem)

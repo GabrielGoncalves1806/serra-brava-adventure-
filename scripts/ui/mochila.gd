@@ -22,7 +22,7 @@ var pescaria := CadernoDePesca.new()  # e os peixes
 var parede := CadernoDeTrofeus.new()  # e o que se pendura
 var cozinha := CadernoDePratos.new()  # e os pratos
 var _jornada := Jornada.new()
-var _titulo := Label.new()
+var _titulo: Label  # só no PC
 var _dica := Label.new()
 var _retrato := Retrato.new()
 var _medidores: Array[Medidor] = [
@@ -78,6 +78,7 @@ func montar(dono: Jogador) -> void:
 
 func _topo() -> Control:
 	var topo := HBoxContainer.new()
+	_titulo = Label.new()
 	_titulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_titulo.add_theme_font_size_override("font_size", 26)
 	_titulo.add_theme_color_override("font_color", Estilo.OURO)
@@ -257,7 +258,8 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func abrir(estacao: StringName = &"") -> void:
-	_titulo.text = "Mochila" if estacao == &"" else _de_titulo(Craft.ESTACOES[String(estacao)].trim_prefix("uma "))
+	if _titulo != null:
+		_titulo.text = "Mochila" if estacao == &"" else _de_titulo(Craft.ESTACOES[String(estacao)].trim_prefix("uma "))
 	_da_mesa = estacao != &""
 	abas.current_tab = 1 if _da_mesa else (_ultima if Toque.usando else 0)
 	visible = true
