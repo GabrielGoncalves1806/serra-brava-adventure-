@@ -31,6 +31,7 @@ var estado := Estado.FORA
 var cabem := MAX
 var ilha := IlhaNaRede.new()  # a ilha, indo e chegando
 var corpos := CorposNaRede.new()  # e quem anda nela
+var conferencia := Conferencia.new()  # os blocos dos dois lados são os mesmos?
 var recado := ""             # por que a última visita acabou, pro menu dizer
 var gente := {}              # id -> {nome, numero}. 1 é quem hospeda. Só quem já entrou
 var chama_ms := 6000         # quanto se espera alguém atender
@@ -57,6 +58,8 @@ func _ready() -> void:
 	add_child(ilha)
 	corpos.name = "Corpos"
 	add_child(corpos)
+	conferencia.name = "Conferencia"
+	add_child(conferencia)
 	var m := _rede()
 	m.server_relay = false  # ninguém fala por cima de quem hospeda
 	m.auth_timeout = 0.0    # quem conta o tempo na porta é isto aqui
@@ -156,6 +159,7 @@ func sair() -> void:
 		lista.clear()
 	_montada = false
 	ilha.esquecer()
+	conferencia.esquecer()
 	for id: int in corpos.amigos.keys():
 		corpos.tirar(id)
 	_acertar_pausa()
@@ -193,6 +197,7 @@ func montei(p: Principal) -> void:
 	if _montada:
 		_ver_se_parei(Time.get_ticks_msec())  # montar demora, e não é ter dormido: se fecharem a ilha agora, o motivo é esse
 		_montei.rpc_id(1)
+		conferencia.comecar()
 
 @rpc("any_peer", "call_remote", "reliable", 0)
 func _montei() -> void:
@@ -330,6 +335,7 @@ func _process(_dt: float) -> void:
 		ilha.passar(agora)
 	if gente.size() > 1:
 		corpos.passar(agora)
+		conferencia.passar()
 	for id: int in _na_porta.keys():
 		if not _saindo.has(id) and agora - int(_na_porta[id]["desde"]) > APRESENTA_MS:
 			_soltar(id)
