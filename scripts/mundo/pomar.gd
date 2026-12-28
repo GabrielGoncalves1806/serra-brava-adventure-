@@ -123,6 +123,7 @@ func adubar(p: Vector3i, com: StringName) -> String:
 	var meio := Vector3(p) + Vector3(0.5, 0, 0.5)
 	Lascas.do_objeto(self, "adubo", meio + Vector3(0, 0.35, 0), Vector3.UP, true)
 	Sons.tocar("golpe_terra", meio)
+	Eventos.coisa_mudou.emit(_pes[p]["no"])
 	return ""
 
 func _mostrar(p: Vector3i, fruta_em := 0.0) -> void:
@@ -177,6 +178,36 @@ func _alguem_perto(p: Vector3i) -> bool:
 		corpos.append_array(Jogo.fauna.bichos)
 	return corpos.any(func(x: Node) -> bool:
 		return x.corpo != null and Vector2(x.corpo.position.x, x.corpo.position.z).distance_to(aqui) < LONGE_DE_GENTE)
+
+# Visitando: o que há plantado nesta célula na ilha de quem hospeda. linha: a de `linha`, [] = nada.
+func por_de_fora(c: Vector3i, dela: Array, pancada: Vector3) -> void:
+	if dela.is_empty():
+		if _pes.has(c):
+			_pes[c]["no"].sumir(pancada)
+		return
+	var muda := StringName(dela[0])
+	if not MUDAS.has(muda):
+		return
+	var pe: Dictionary = _pes.get(c, {})
+	var fase := clampi(dela[5], 0, 2)
+	if pe.is_empty() or pe["muda"] != muda or pe["fase"] != fase:
+		if not pe.is_empty():
+			_objetos.saiu(pe["no"])
+			pe["no"].arrancar()
+		_pes[c] = {"muda": muda, "fase": fase, "em": dela[4]}
+		_mostrar(c, dela[6])
+	_pes[c].merge({"em": dela[4], "adubada": dela[7]}, true)
+	var no: ObjetoMundo = _pes[c]["no"]
+	no.ficou_com(dela[8], pancada)
+	if no.fruta_em != dela[6]:
+		no.fruta_em = dela[6]
+
+# Como na partida, mais se foi adubada e a vida de agora. [] = nada plantado aqui.
+func linha(c: Vector3i) -> Array:
+	if not _pes.has(c):
+		return []
+	var pe: Dictionary = _pes[c]
+	return [String(pe["muda"]), c.x, c.y, c.z, pe["em"], pe["fase"], pe["no"].fruta_em, adubada(c), pe["no"].vida]
 
 func id_save() -> StringName:
 	return &"pomar"

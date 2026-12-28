@@ -74,6 +74,7 @@ func _ready() -> void:
 	add_child(agua)
 	await _parte("mata", 0.3, 0.42)
 	objetos = Objetos.new()
+	Jogo.objetos = objetos
 	objetos.montar(visao.mundo, Jogo.semente, false)
 	add_child(objetos)
 	await _parte("mata", 0.34, 0.42)
@@ -414,6 +415,7 @@ func _exit_tree() -> void:
 	Jogo.arquipelago = null
 	Jogo.sono = null
 	Jogo.visitantes = null
+	Jogo.objetos = null
 	Jogo.travessia = null
 	Jogo.portais = null
 	Jogo.fabrica = null

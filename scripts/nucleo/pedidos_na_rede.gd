@@ -60,7 +60,9 @@ func atender(d: Dictionary, quem: Amigo) -> String:
 	if olha is Vector2 and (olha as Vector2).is_finite():
 		quem.camera_rig._yaw = olha.x
 		quem.camera_rig._pitch = olha.y
+	Junto.conta.comecou(quem, StringName(str(d.get("tipo"))) in Pedidos.NA_HORA)
 	var motivo := _atender(d, quem)
+	Junto.conta.acabou()
 	quem.corpo.position = era
 	quem.camera_rig._yaw = olhava.x
 	quem.camera_rig._pitch = olhava.y

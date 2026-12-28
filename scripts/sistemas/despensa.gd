@@ -75,6 +75,8 @@ static func fabricar(pedido: Dictionary) -> String:
 	var estacoes := Jogo.construcao.estacoes_perto(quem.corpo.position)
 	var perto := baus(quem)
 	if Craft.fabricar(receita, quem.inventario, estacoes, perto):
+		if quem is Amigo:
+			Junto.conta.som_pra(quem, "fabricar")
 		return ""
 	var motivo := Craft.motivo(receita, quem.inventario, estacoes, contar(perto))
 	return motivo if motivo != "" else "Não coube na mochila"

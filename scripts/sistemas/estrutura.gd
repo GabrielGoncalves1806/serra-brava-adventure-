@@ -284,6 +284,10 @@ func texto_acao() -> String:
 		return "Instalar o kit elétrico"
 	return "Abrir " + String(dados()["nome"]) if dados().has("peca") else ""
 
+# Mesa em que se fabrica: abrir não mexe em nada na ilha.
+func so_abre_tela() -> bool:
+	return dados().has("estacao") and not dados().has("peca") and tipo != "fornalha"
+
 func interagir(quem: Node = null) -> void:
 	if tipo == "canteiro":
 		if crescimento() >= 1.0:
@@ -320,14 +324,13 @@ func colher() -> void:
 	Jogo.drops.soltar(StringName(cultura), int(Dados.const_("colheita")[cultura]), position + Vector3.UP)
 	Jogo.drops.soltar(StringName("semente_" + cultura), 1, position + Vector3.UP)
 	cultura = ""
+	Eventos.coisa_mudou.emit(self)
 
 func _recolher(autor: Jogador) -> void:
 	if autor.inventario.adicionar(StringName(tipo), 1) > 0:
-		if autor == Jogo.jogador:
-			Eventos.aviso.emit("Mochila cheia")
+		Junto.conta.aviso(autor, "Mochila cheia")
 		return
-	if autor == Jogo.jogador:
-		Sons.tocar("pegar")
+	Junto.conta.som_pra(autor, "pegar")
 	destruido.emit(self)
 	arrancar()
 
@@ -335,10 +338,9 @@ func _pegar_de_cima(autor: Jogador) -> void:
 	var e: Esteira = Jogo.fabrica.peca(self)
 	if autor.inventario.adicionar(e.item, 1) == 0:
 		e.tirar(e.item, 1)
-		if autor == Jogo.jogador:
-			Sons.tocar("pegar")
-	elif autor == Jogo.jogador:
-		Eventos.aviso.emit("Mochila cheia")
+		Junto.conta.som_pra(autor, "pegar")
+	else:
+		Junto.conta.aviso(autor, "Mochila cheia")
 
 func plantar(nova: String, quando: float) -> void:
 	cultura = nova
@@ -349,6 +351,7 @@ func plantar(nova: String, quando: float) -> void:
 		add_child(_planta)
 	_estagio = 0
 	_mostrar_planta()
+	Eventos.coisa_mudou.emit(self)
 
 # "" = pode.
 func pode_adubar() -> String:
@@ -365,6 +368,7 @@ func adubar(com: StringName = &"adubo") -> String:
 	adubada = true
 	Lascas.do_objeto(get_parent(), "adubo", position + Vector3(0, 0.35, 0), Vector3.UP, true)
 	Sons.tocar("golpe_terra", position)
+	Eventos.coisa_mudou.emit(self)
 	return ""
 
 func _mostrar_planta() -> void:

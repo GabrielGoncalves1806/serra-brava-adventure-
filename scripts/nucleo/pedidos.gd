@@ -4,17 +4,26 @@ class_name Pedidos
 const SO_PASSEIO := "Isto ainda não dá pra fazer na ilha do amigo"
 const FOLGA := 1.0  # m a mais pro amigo: quem hospeda o vê 0,15 s atrás de onde ele já está
 
-static var viaja: Array[StringName] = [&"arrumar", &"levar", &"comer", &"quebrar", &"colocar", &"largar"]  # os que já valem na ilha do amigo. Abre um a cada tarefa da rede
-const NA_HORA := [&"arrumar", &"levar", &"quebrar", &"colocar", &"largar"]  # quem visita faz a mesma conta aqui, sem esperar a resposta. O bloco que quebra é a exceção: some quando quem hospeda tirar
+static var viaja: Array[StringName] = [&"arrumar", &"levar", &"comer", &"quebrar", &"colocar", &"largar", &"golpear", &"peca", &"interagir", &"arar", &"semear", &"fabricar"]  # os que já valem na ilha do amigo. Abre um a cada tarefa da rede
+const NA_HORA := [&"arrumar", &"levar", &"quebrar", &"colocar", &"largar", &"golpear", &"peca"]  # quem visita faz a mesma conta aqui, sem esperar a resposta. O que quebra, cai ou se ergue é a exceção: espera quem hospeda
 
-# Este pedido já vale na ilha do amigo? Do `levar`, por enquanto, só da mochila pra ela mesma ou pro chão; do `colocar`, só bloco.
+# Este pedido já vale na ilha do amigo? Do `levar`, por enquanto, só da mochila pra ela mesma ou pro chão; bicho, dungeon, cama, máquina e baú, ainda não.
 static func vale_la(pedido: Dictionary) -> bool:
 	match pedido.get("tipo"):
 		&"levar":
 			return &"levar" in viaja and pedido.has("de") and pedido.has("pra") and pedido["de"].has("slot") and (pedido["pra"].has("slot") or pedido["pra"].has("chao"))
-		&"colocar":
-			return &"colocar" in viaja and Acoes.SOLTOS.has(pedido.get("item"))
+		&"golpear", &"interagir", &"semear":
+			return pedido["tipo"] in viaja and _coisa_vale(pedido["tipo"], pedido.get("alvo", {}))
 	return pedido.get("tipo") in viaja
+
+static func _coisa_vale(tipo: StringName, alvo: Dictionary) -> bool:
+	var no: Variant = alvo.get("objeto")
+	if alvo.has("bicho") or not no is ObjetoMundo or no is MovelDeMasmorra:
+		return false
+	if tipo != &"interagir" or not no is Estrutura:
+		return true
+	var e := no as Estrutura
+	return e.tipo in ["canteiro", "parede_porta"] or e is Porta or e.dados().has("parede")
 
 # Sozinho e hospedando, o pedido é atendido na hora. A validação fica no mesmo lugar.
 static func aplicar(pedido: Dictionary, executar: Callable) -> String:
@@ -145,8 +154,8 @@ static func quem_faz(pedido: Dictionary, quem: Jogador) -> Callable:
 	var tipo: StringName = pedido["tipo"]
 	if not vale_la(pedido):
 		return Callable()
-	if tipo in [&"arrumar", &"comer", &"levar"]:
-		return {&"arrumar": quem.interacao._arrumar, &"comer": quem.interacao._comer, &"levar": Carreto.levar}[tipo]
+	if tipo in [&"arrumar", &"comer", &"levar", &"fabricar"]:
+		return {&"arrumar": quem.interacao._arrumar, &"comer": quem.interacao._comer, &"levar": Carreto.levar, &"fabricar": Despensa.fabricar}[tipo]
 	if tipo in [&"quebrar", &"colocar", &"golpear", &"peca"]:
 		return quem.acoes._aplicar_pedido
 	return quem.interacao._aplicar_pedido if tipo in [&"interagir", &"largar", &"arar", &"semear"] else Callable()

@@ -30,6 +30,7 @@ func _quero() -> void:
 	var inteira := JSON.stringify(Visita.retrato(Junto.gente[id]["numero"])).to_utf8_buffer()
 	Junto.mudancas.comecar(id)
 	Junto.itens.comecar(id)
+	Junto.coisas.comecar(id)
 	var bytes := inteira.compress(FileAccess.COMPRESSION_ZSTD)
 	var quantos := ceili(bytes.size() / float(PEDACO))
 	for k in quantos:

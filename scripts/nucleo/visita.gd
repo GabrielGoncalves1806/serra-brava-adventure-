@@ -13,6 +13,8 @@ static func retrato(numero := "") -> Dictionary:
 	for de_alguem: String in ["status", "sono", "visitantes"]:  # o número dos outros não sai daqui: com ele se pega a mochila
 		sistemas.erase(de_alguem)
 	sistemas.merge(_quem_chega(numero), true)
+	if Jogo.objetos != null and sistemas.has("objetos"):
+		sistemas["objetos"]["feridos"] = Jogo.objetos.feridos()
 	if Jogo.drops != null and sistemas.has("drops"):
 		sistemas["drops"]["numeros"] = Jogo.drops.lista().map(func(solto: Drop) -> int: return solto.numero)
 		sistemas["drops"]["fincados"] = Jogo.drops.lista().filter(func(solto: Drop) -> bool: return solto.fincado).map(func(f: Drop) -> Array:

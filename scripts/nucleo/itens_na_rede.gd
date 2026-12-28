@@ -83,7 +83,7 @@ func _cairam(novos: Array) -> void:
 			if not (i is Array and i.size() == 7 and i[0] is int and i[1] is String and i[2] is int and i[3] is Vector3 and i[4] is String and i[5] is Vector3 and i[6] is Vector3i) \
 					or Dados.item(StringName(i[1])).is_empty() or Jogo.drops.com_o_numero(i[0]) != null:
 				continue
-			var d := Jogo.drops.soltar(StringName(i[1]), i[2], i[3])
+			var d := Jogo.drops.por(StringName(i[1]), i[2], i[3])
 			d.numero = i[0]
 			d.realcar(i[4] if Saque.COR.has(i[4]) else "")
 			if i[5] != Vector3.ZERO:

@@ -1,6 +1,7 @@
 extends Node
 
 signal bloco_mudou(p: Vector3i)
+signal coisa_mudou(o: ObjetoMundo)  # apanhou, foi colhida, plantaram nela, abriu ou fechou. Nascer e sumir é com quem cuida dela
 signal inventario_mudou()
 signal aviso(texto: String)
 signal item_fabricado(id: StringName)

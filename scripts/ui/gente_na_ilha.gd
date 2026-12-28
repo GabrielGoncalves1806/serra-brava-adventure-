@@ -12,7 +12,7 @@ func _ready() -> void:
 		_diz(motivo))
 	Junto.calou.connect(_calou)
 	if not Jogo.mando:
-		_diz("Ilha de %s. Por enquanto é só passeio: o que mudarem nela agora, você vê quando entrar de novo" % _nome(1))
+		_diz("Ilha de %s. O que um mexe, o outro vê. Bicho, dungeon, máquina, baú e cama ainda são só de quem hospeda" % _nome(1))
 
 # Quem ainda está montando a ilha fica uns segundos sem responder, e isso não é notícia.
 func _calou(id: int, sim: bool) -> void:

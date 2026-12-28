@@ -50,6 +50,7 @@ func interagir(_quem: Node = null) -> void:
 func _mover(abre: bool) -> void:
 	aberta = abre
 	set_process(true)
+	Eventos.coisa_mudou.emit(self)
 
 func _process(dt: float) -> void:
 	super(dt)

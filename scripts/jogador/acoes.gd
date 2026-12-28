@@ -259,6 +259,9 @@ func _erguer(item: StringName, p: Vector3i, dir: int, autor: Jogador) -> String:
 	if problema == Selo.AVISO:
 		return Selo.negar(mundo, p + Vector3i.DOWN, Vector3i.UP)
 	if problema == "" and autor.inventario.remover(item, 1):
+		if not Jogo.mando:  # ela aparece quando quem hospeda erguer
+			Sons.tocar("colocar", Vector3(p) + Vector3.ONE * 0.5)
+			return ""
 		Jogo.construcao.colocar(item, p, dir)
 		if item == &"portal" and autor == Jogo.jogador:
 			Eventos.portal_aberto.emit(Jogo.construcao.em(p), true)
@@ -267,6 +270,9 @@ func _erguer(item: StringName, p: Vector3i, dir: int, autor: Jogador) -> String:
 func _plantar(p: Vector3i, item: StringName, autor: Jogador, face: Vector3i) -> String:
 	var problema: String = Jogo.pomar.pode_plantar(item, p) if face == Vector3i.UP else "Só dá pra plantar na terra"
 	if problema == "" and autor.inventario.remover(item, 1):
+		if not Jogo.mando:
+			Sons.tocar("golpe_terra", Vector3(p) + Vector3(0.5, 0, 0.5))
+			return ""
 		Jogo.pomar.plantar(item, p)
 	return problema
 

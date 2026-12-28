@@ -115,13 +115,19 @@ const DE_BLOCO := {
 const LONGE := 40.0  # m
 
 static func do_objeto(pai: Node, tipo: String, onde: Vector3, pra_onde: Vector3, quebrou: bool) -> void:
+	if Jogo.em_rede and Jogo.mando:
+		Junto.conta.lasca(&"objeto", tipo, onde, pra_onde, quebrou)
 	_soltar(pai, DE_OBJETO.get(tipo.trim_suffix("_pobre").trim_suffix("_rico"), MADEIRA), onde, pra_onde, quebrou)
 
 # A ferramenta não dá conta: só um risco de fogo, e nada sai do lugar.
 static func faisca(pai: Node, onde: Vector3, pra_onde: Vector3) -> void:
+	if Jogo.em_rede and Jogo.mando:
+		Junto.conta.lasca(&"faisca", null, onde, pra_onde, false)
 	_soltar(pai, DE_OBJETO["faisca"], onde, pra_onde, false)
 
 static func do_bloco(pai: Node, id: int, onde: Vector3, pra_onde: Vector3, quebrou: bool) -> void:
+	if Jogo.em_rede and Jogo.mando:
+		Junto.conta.lasca(&"bloco", id, onde, pra_onde, quebrou)
 	_soltar(pai, DE_OBJETO["telhado"] if id == Formas.TELHA else DE_BLOCO.get(Formas.material(id), PEDRA), onde, pra_onde, quebrou)
 
 static func _soltar(pai: Node, cores: Array, onde: Vector3, pra_onde: Vector3, quebrou: bool) -> void:

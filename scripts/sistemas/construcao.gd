@@ -317,12 +317,51 @@ func id_save() -> StringName:
 func salvar() -> Dictionary:
 	var lista: Array = []
 	for e: Estrutura in _vivas.values():
-		lista.append([e.tipo, e.celula.x, e.celula.y, e.celula.z, e.giro, e.cultura, e.plantado_em])
-		if e.get("aberta") == true or e.adubada:
-			lista[-1].append(e.get("aberta") == true)
-		if e.adubada:
-			lista[-1].append(true)
+		lista.append(_linha(e))
 	return {"lista": lista}
+
+func _linha(e: Estrutura) -> Array:
+	var dela := [e.tipo, e.celula.x, e.celula.y, e.celula.z, e.giro, e.cultura, e.plantado_em]
+	if e.get("aberta") == true or e.adubada:
+		dela.append(e.get("aberta") == true)
+	if e.adubada:
+		dela.append(true)
+	return dela
+
+# A que tem esta célula por menor canto: [vida, a linha dela na partida]. [] = nenhuma.
+func estado(c: Vector3i) -> Array:
+	return [no_canto(c).vida, _linha(no_canto(c))] if no_canto(c) != null else []
+
+# Visitando: o que há nesta célula na ilha de quem hospeda.
+func por_de_fora(c: Vector3i, estado_dela: Array) -> void:
+	var e := no_canto(c)
+	if estado_dela.is_empty():
+		if e != null:
+			e.sumir(e._pancada)
+		return
+	var dela: Array = estado_dela[1]
+	if e != null and (e.tipo != dela[0] or e.giro != dela[4]):
+		e.sumir(Vector3.ZERO)
+		e = null
+	if e == null:
+		if not conhece(StringName(dela[0])):
+			return
+		_erguer(StringName(dela[0]), c, dela[4])
+		e = no_canto(c)
+		if e is EscadaDeCorda:
+			(e as EscadaDeCorda).desenrolar()
+	if e.cultura != dela[5] or e.plantado_em != dela[6]:
+		if dela[5] == "":
+			e.cultura = ""
+		elif e.cultura != dela[5]:
+			e.plantar(dela[5], dela[6])
+		e.plantado_em = dela[6]
+	e.adubada = dela.size() > 8 and dela[8]
+	var aberta: bool = dela.size() > 7 and dela[7]
+	if e.get("aberta") != null and e.get("aberta") != aberta:
+		e.set("aberta", aberta)
+		e.set_process(true)
+	e.ficou_com(estado_dela[0], e._pancada if e._pancada != Vector3.ZERO else Vector3.FORWARD * 0.05)
 
 func carregar(d: Dictionary) -> void:
 	for e: Estrutura in _vivas.values():

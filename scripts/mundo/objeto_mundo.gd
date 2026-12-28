@@ -8,6 +8,7 @@ const DANO := [1, 2, 4, 6, 10]  # por nível, no que a pessoa construiu; no rest
 const FRUTA_VOLTA_S := 80.0
 const FRUTA_AO_QUEBRAR := 2  # colhendo são 3, e volta
 const TREME_S := 0.3
+const POR_UM_FIO := 0.001
 # muda = o que ela solta pra plantar; escala = tamanho do desenho
 # copa = árvore: tomba, ganha um furo na frente do jogador e volta a nascer; renasce = volta também
 # dureza = ver Regua, com `vida` dizendo o tamanho (24 = normal); ferramenta = a que rende; pega = item que E recolhe; mole = espada também corta
@@ -244,19 +245,18 @@ func interagir(quem: Node = null) -> void:
 		return
 	var autor: Jogador = quem as Jogador if quem != null else Jogo.jogador
 	var mochila := autor.inventario if quem != null and autor != null else Jogo.inventario
-	var local := quem == null or quem == Jogo.jogador
 	if texto_acao() == "":
 		return
 	if tipo == "arbusto":
 		Sons.tocar("passo_grama", position)
 		fruta_em = Jogo.tempo + FRUTA_VOLTA_S
+		Eventos.coisa_mudou.emit(self)
 		Jogo.drops.soltar(&"fruta", 3, position + Vector3.UP)
 		if randf() < 0.45:
 			Jogo.drops.soltar([&"semente_cenoura", &"semente_batata", &"semente_milho"].pick_random(), 1, position + Vector3.UP)
 		return
 	if dados().has("ler"):
-		if local:
-			Eventos.pagina_lida.emit(int(tipo.trim_prefix("pagina_")))
+		Junto.conta.pagina(autor, int(tipo.trim_prefix("pagina_")))
 		destruido.emit(self)
 		arrancar()
 		return
@@ -264,11 +264,9 @@ func interagir(quem: Node = null) -> void:
 	if mochila == null:
 		return
 	if mochila.adicionar(item, 1) > 0:
-		if local:
-			Eventos.aviso.emit("Mochila cheia")
+		Junto.conta.aviso(autor, "Mochila cheia")
 		return
-	if local:
-		Sons.tocar("pegar")
+	Junto.conta.som_pra(autor, "pegar")
 	destruido.emit(self)
 	arrancar()
 
@@ -282,7 +280,8 @@ func golpes(item: StringName) -> int:
 # Devolve "" ou o motivo de não ter funcionado.
 func golpear(item: StringName, quem: Jogador = null) -> String:
 	if texto_acao() != "" and not dados().has("vida"):
-		interagir(quem)
+		if Jogo.mando:  # quem colhe é quem hospeda
+			interagir(quem)
 		return ""
 	if not dados().has("vida"):
 		return ""
@@ -299,6 +298,10 @@ func golpear(item: StringName, quem: Jogador = null) -> String:
 	_apanhar(0.035 if dados().has("copa") else 0.075, quem)
 	Lascas.do_objeto(get_parent(), tipo, _onde_bateu(), -_pancada.normalized(), vida <= 0)
 	Sons.golpe(tipo, position, vida <= 0, aguenta, 1.0 - vida_restante())
+	Eventos.coisa_mudou.emit(self)
+	if vida <= 0 and not Jogo.mando:  # fica por um fio até quem hospeda dizer que caiu
+		vida = POR_UM_FIO
+		return ""
 	if vida <= 0:
 		for id: String in dados()["solta"]:
 			Jogo.drops.soltar(StringName(id), dados()["solta"][id], position + Vector3(0, 0.6, 0))
@@ -315,6 +318,22 @@ func golpear(item: StringName, quem: Jogador = null) -> String:
 		destruido.emit(self)
 		arrancar()
 	return ""
+
+# Visitando: ela está assim agora, na ilha de quem hospeda. Se perdeu vida que aqui não se viu perder, treme. A lasca e o som vêm à parte (ContaNaRede).
+func ficou_com(vida_dela: float, pancada: Vector3) -> void:
+	if vida_dela < vida - POR_UM_FIO * 2.0:
+		_pancada = pancada
+		_treme = TREME_S
+		set_process(true)
+	vida = vida_dela
+
+# Visitando: caiu na ilha de quem hospeda. O que ela solta vem de lá.
+func sumir(pancada: Vector3) -> void:
+	_pancada = pancada
+	if dados().has("copa") and is_inside_tree() and pancada != Vector3.ZERO:
+		ArvoreCaindo.tombar(self, _pancada, _mundo)
+	destruido.emit(self)
+	arrancar()
 
 func _apanhar(forca: float, quem: Jogador = null) -> void:
 	_treme = TREME_S

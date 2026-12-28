@@ -48,8 +48,12 @@ func interagir(quem: Jogador = null) -> void:
 		no.interagir(autor)
 	elif no is Barco or no is Caido or no is Bichinhos.NaMao or no is Mimico.Isca:  # não estão presos numa célula: a mira não acha
 		Pedidos.aplicar({"tipo": &"interagir", "alvo": {"objeto": no}, "item": autor.mao(), "quem": autor}, _aplicar_pedido)
+	elif not Jogo.mando and no is Estrutura and (no as Estrutura).so_abre_tela():  # a tela é deste aparelho
+		no.interagir(autor)
 	else:
-		_pedir(&"interagir", autor)
+		var problema := _pedir(&"interagir", autor)
+		if not Jogo.mando and problema != "":
+			Eventos.aviso.emit(problema)
 
 # A pá que está na mão, no moinho em que se mira. "" = prendeu.
 func prender(autor: Jogador) -> String:

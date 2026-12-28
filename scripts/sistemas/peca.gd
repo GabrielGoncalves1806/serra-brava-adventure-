@@ -110,6 +110,7 @@ func interagir(_quem: Node = null) -> void:
 			return
 	aberta = not aberta
 	set_process(true)
+	Eventos.coisa_mudou.emit(self)
 	Sons.tocar("colocar", position + Vector3.UP)
 
 # Dá pra pregar uma tocha nesta célula? No vão da porta e no da janela, não.

@@ -36,6 +36,8 @@ var pedidos := PedidosNaRede.new()  # e o que quem visita quer fazer nela
 var mochilas := MochilasNaRede.new()  # e o que cada um carrega nela
 var mudancas := MudancasNaRede.new()  # e o que mudou nos blocos e na água
 var itens := ItensNaRede.new()  # e o que está no chão
+var coisas := CoisasNaRede.new()  # e o que está fincado
+var conta := ContaNaRede.new()  # e o que se ouve, se lê e se vê voar por causa disso
 var recado := ""             # por que a última visita acabou, pro menu dizer
 var gente := {}              # id -> {nome, numero}. 1 é quem hospeda. Só quem já entrou
 var chama_ms := 6000         # quanto se espera alguém atender
@@ -72,6 +74,10 @@ func _ready() -> void:
 	add_child(mudancas)
 	itens.name = "Itens"
 	add_child(itens)
+	coisas.name = "Coisas"
+	add_child(coisas)
+	conta.name = "Conta"
+	add_child(conta)
 	var m := _rede()
 	m.server_relay = false  # ninguém fala por cima de quem hospeda
 	m.auth_timeout = 0.0    # quem conta o tempo na porta é isto aqui
@@ -179,6 +185,7 @@ func sair() -> void:
 	mochilas.esquecer()
 	mudancas.esquecer()
 	itens.esquecer()
+	coisas.esquecer()
 	for id: int in corpos.amigos.keys():
 		corpos.tirar(id)
 	_acertar_pausa()
@@ -217,6 +224,7 @@ func montei(p: Principal) -> void:
 		_ver_se_parei(Time.get_ticks_msec())  # montar demora, e não é ter dormido: se fecharem a ilha agora, o motivo é esse
 		mudancas.montou()
 		itens.montou()
+		coisas.montou()
 		_montei.rpc_id(1, Amigo.retratar(Jogo.jogador))
 		conferencia.comecar()
 
@@ -311,6 +319,7 @@ func _foi(id: int) -> void:
 	mochilas.saiu(id)
 	mudancas.saiu(id)
 	itens.saiu(id)
+	coisas.saiu(id)
 	corpos.tirar(id)
 	for lista: Dictionary in [gente, _ouvi, _calados, _saindo]:
 		lista.erase(id)
@@ -373,6 +382,7 @@ func _process(_dt: float) -> void:
 		corpos.passar(agora)
 		conferencia.passar()
 		mudancas.passar(agora)
+		coisas.passar(agora)
 		itens.passar(agora)
 		mochilas.passar(agora)
 	for id: int in _na_porta.keys():

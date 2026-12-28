@@ -226,6 +226,56 @@ func adiar(celula: Vector3i) -> void:
 		if _removidos.has(Mundo.indice(c)):
 			_removidos[Mundo.indice(c)] = Jogo.tempo
 
+# Como o que nasceu nesta célula está: [sumiu, vida ou -1 se inteira, quando a fruta volta]. [] = aqui não nasce nada.
+func estado(c: Vector3i) -> Array:
+	var i := Mundo.indice(c)
+	if not _originais.has(i):
+		return []
+	var o: ObjetoMundo = _vivos.get(i)
+	if o != null:
+		return [false, o.vida if o.vida_restante() < 1.0 else -1.0, o.fruta_em]
+	return [_removidos.has(i), _feridos.get(i, -1.0), _frutas.get(i, 0.0)]
+
+# Visitando: está assim na ilha de quem hospeda.
+func por_de_fora(c: Vector3i, estado_dela: Array, pancada: Vector3) -> void:
+	var i := Mundo.indice(c)
+	if estado_dela.size() != 3 or not _originais.has(i):
+		return
+	var o: ObjetoMundo = _vivos.get(i)
+	if estado_dela[0]:
+		if o != null:
+			o.sumir(pancada)
+		elif not _removidos.has(i):
+			_removidos[i] = Jogo.tempo
+			mudou.emit(c)
+			bosque.mudou(_chunk(c))
+		return
+	if _removidos.erase(i):
+		mudou.emit(c)
+		if _prontos.has(_chunk(c)) and _cabe(c):
+			_criar(i)
+			o = _vivos[i]
+		bosque.mudou(_chunk(c))
+	if o != null:
+		o.ficou_com(estado_dela[1] if estado_dela[1] >= 0.0 else float(o.dados().get("vida", 1)), pancada)
+		if o.fruta_em != estado_dela[2]:
+			o.fruta_em = estado_dela[2]
+		return
+	_feridos.erase(i)
+	_frutas.erase(i)
+	if estado_dela[1] >= 0.0:
+		_feridos[i] = estado_dela[1]
+	if estado_dela[2] > Jogo.tempo:
+		_frutas[i] = estado_dela[2]
+
+# Os que apanharam e estão de pé: [[índice, vida]]. Não vão pra partida, mas quem chega na ilha os vê como estão.
+func feridos() -> Array:
+	var lista := _feridos.keys().map(func(i: int) -> Array: return [i, _feridos[i]])
+	for i: int in _vivos:
+		if _vivos[i].vida_restante() < 1.0:
+			lista.append([i, _vivos[i].vida])
+	return lista
+
 func _ao_destruir(o: ObjetoMundo) -> void:
 	var i := Mundo.indice(o.celula)
 	_vivos.erase(i)
@@ -285,7 +335,7 @@ func _abrir_visao() -> void:
 							o.furar(true, dentro)
 						tapam[o] = dentro
 	for o: Variant in _na_frente:
-		if not tapam.has(o) and is_instance_valid(o):
+		if not tapam.has(o) and is_instance_valid(o) and not o.is_queued_for_deletion():  # pela rede ela pode ter caído neste mesmo quadro
 			o.furar(false)
 	_na_frente = tapam
 
@@ -346,6 +396,9 @@ func carregar(d: Dictionary) -> void:
 		if _originais.has(int(par[0])):
 			_frutas[int(par[0])] = float(par[1])
 	_feridos.clear()
+	for par: Array in d.get("feridos", []):  # só na ilha que veio pela rede
+		if _originais.has(int(par[0])):
+			_feridos[int(par[0])] = float(par[1])
 	_prontos.clear()
 	_qual = PertoPrimeiro.NENHUM
 	var ja_tinha_tudo := _fila.falta.is_empty()

@@ -114,7 +114,9 @@ func _ready() -> void:
 	add_child(_ouvido)
 	_ouvido.make_current()
 	Eventos.ferido.connect(func(_dano: float) -> void: tocar("ferido"))
-	Eventos.item_fabricado.connect(func(_id: StringName) -> void: tocar("fabricar"))
+	Eventos.item_fabricado.connect(func(_id: StringName) -> void:
+		if Junto.conta.atendendo == null:  # o que o amigo fabrica soa pra ele
+			tocar("fabricar"))
 	Eventos.objetivo_concluido.connect(func(_id: String) -> void: tocar("objetivo"))
 	Eventos.construido.connect(func(id: StringName, p: Vector3i) -> void:
 		tocar("golpe_terra" if id == &"canteiro" else "colocar", Vector3(p) + Vector3.ONE * 0.5))
@@ -123,6 +125,8 @@ func _ready() -> void:
 static func tocar(nome: String, onde := Vector3.INF, tom := 1.0) -> void:
 	if _vivo != null:
 		_vivo._tocar(nome, onde, tom)
+	if Jogo.em_rede and Jogo.mando and onde != Vector3.INF:
+		Junto.conta.som(nome, onde, tom)
 
 # Quanto mais golpes a coisa aguenta, mais grave soa cada um. 0 = não se sabe.
 static func peso(golpes: int) -> float:
