@@ -150,3 +150,36 @@ func test_o_amigo_aparece_com_as_mesmas() -> bool:
 	p.free()
 	Jogo.pausar(false)
 	return _certo(certo)
+
+# O acessório olha só a peça que está embaixo dele: de colete o chapéu continua inteiro, e a bota especial alarga com a calça.
+func test_o_acessorio_se_ajeita_por_cima_de_cada_peca() -> bool:
+	var b := _boneco()
+	var com := func(roupa: Dictionary) -> void: b.vestir(roupa.merged({"acessorio1": &"chapeu_de_pena", "acessorio2": &"bota_de_mola"}))
+	var aba := func() -> bool: return (b.enfeites._nos[&"chapeu_de_pena"]["cabeca"] as Node3D).visible
+	var larga := func() -> float: return (b.enfeites._nos[&"bota_de_mola"]["mola_e"].get_parent() as Node3D).scale.x if b.enfeites._nos[&"bota_de_mola"]["mola_e"].get_parent() is MeshInstance3D else (b.enfeites._nos[&"bota_de_mola"]["canela_e"] as Node3D).scale.x
+	com.call({})
+	var certo := [aba.call(), is_equal_approx(larga.call(), 1.0)]
+	com.call(_roupa(NADA, "ferro", NADA))
+	certo.append_array([aba.call(), is_equal_approx(larga.call(), 1.0)])
+	com.call(_roupa(NADA, NADA, "ferro"))
+	certo.append_array([aba.call(), larga.call() > 1.1])
+	com.call({"armadura": &"armadura_ferro"})  # a inteira de antes cobre a cabeça: só a pena
+	certo.append_array([not aba.call(), larga.call() > 1.1])
+	b.free()
+	return _certo(certo)
+
+# O lampião da cintura fica por fora da saia de quem veste só a calça, andando e correndo.
+func test_o_lampiao_por_fora_da_calca_sozinha() -> bool:
+	var ruins := {}
+	var b := _boneco()
+	for k: String in Armadura.CONJUNTOS:
+		for casaco: bool in [false, true]:
+			b.agasalhar(casaco)
+			b.vestir(_roupa(NADA, NADA, k).merged({"cintura": &"lampiao"}))
+			for q in 200:
+				b.animar(DT, q > 30, q > 110, 0.0)
+				var meio := b.cinto._coisa.global_transform * Vector3(0, .2, 0)
+				if AABB(Vector3(-.085, -.3, -.13), Vector3(.2, .32, .26)).has_point(b.pernas[0].global_transform.affine_inverse() * meio):
+					ruins["%s %s" % [k, casaco]] = q
+	b.free()
+	return _certo([ruins.is_empty()], ruins)

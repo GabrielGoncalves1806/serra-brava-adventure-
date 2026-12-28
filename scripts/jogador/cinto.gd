@@ -46,8 +46,9 @@ func acender(sim: bool) -> void:
 	if _coisa.mesh != null:
 		_coisa.set_surface_override_material(_coisa.mesh.get_surface_count() - 1, null if sim else Malha.material_polido())
 
-func pendurar(casaco: bool, armadura: StringName = &"") -> void:
-	transform = Transform3D(Basis(), COM_ARMADURA if armadura != &"" else COM_CASACO if casaco else LUGAR)
+# cobre: Vestuario.cobre(). A calça sozinha empurra ele tanto quanto o casaco.
+func pendurar(casaco: bool, cobre: Array = []) -> void:
+	transform = Transform3D(Basis(), COM_ARMADURA if cobre.has("armadura") else COM_CASACO if casaco or cobre.has("calca") else LUGAR)
 	_coisa.position.y = -TIRA - ALCA * TAMANHO
 	_couro.visible = true
 

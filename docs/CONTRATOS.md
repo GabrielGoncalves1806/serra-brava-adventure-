@@ -882,7 +882,7 @@ Armadura nova: as três linhas em `data/itens.json` (`armor`, `tier`, `peca`, `c
 - Metal que brilha (rugosidade abaixo de 0,6) é um desenho a mais na junta: só na cabeça, no tronco e na ombreira.
 
 ## Enfeites (`jogador/enfeites.gd`, RefCounted), em `Boneco.enfeites`: os acessórios no corpo; `tests/test_acessorios.gd` segura
-    func por(ids: Array, casaco: bool, armadura: StringName) -> void   # quem chama é `Boneco.vestir` e `Boneco.agasalhar`
+    func por(ids: Array, casaco: bool, cobre: Array) -> void   # quem chama é `Boneco.vestir` e `Boneco.agasalhar`
     func a_vista() -> Array[StringName]; func tirar(sim: bool) -> void  # na cama somem
 Acessório novo: a linha em `data/itens.json` com `acessorio` = o canto do corpo em que aparece (dois do mesmo canto: só o primeiro) e `serve`; de onde ele vem; o GLB e o ícone; o número em `Ficha._do_acessorio`; o desenho em `Enfeites`, com um lugar pra cada camada (camisa, casaco, armadura): `PENDE` se balança num cordão, senão `assets/modelos/enfeite_<id>.glb`, um grupo por junta (`JUNTAS`) ou por peça que se mexe sozinha (`DONA`), na medida do `Boneco`; e quem sente o efeito pergunta `inventario.usa(id)`. Slot, save, desmaio, retrato e corpo caído vêm sozinhos.
 A mochila de viajante toma o lugar da mochilinha que faz parte do corpo (`Vestuario.tirar_mochilinha`), e o que se pendura na mochilinha (`PENDE[id]["na_mochila"]`) passa pro lado dela.

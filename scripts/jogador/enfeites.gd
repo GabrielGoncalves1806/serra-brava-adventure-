@@ -18,6 +18,7 @@ const AFASTA := {
 const ALARGA := {
 	&"capa_de_morcego": [1.0, 1.14, 1.14], &"bota_de_mola": [1.0, 1.0, 1.17], &"nadadeira": [1.0, 1.0, 1.17], &"garra_de_escalada": [1.0, 1.04, 1.08], &"luva_de_arqueiro": [1.0, 1.0, 1.04], &"coracao_de_pedra": [1.0, 1.0, 1.06], &"colar_de_presas": [1.0, 1.1, 1.15], &"mochila_de_viajante": [1.0, 1.14, 1.2],
 }
+const POR_CIMA_DE := {"cabeca": "capacete", "pe": "calca"}  # canto -> a peça que ele encontra; os outros, o colete
 const SO_SEM_ELMO := {&"chapeu_de_pena": "cabeca"}  # de elmo, só a pena
 const JUNTAS := {"tronco": Vector3(0, .88, 0), "cabeca": Vector3(0, 1.52, 0), "ante_e": Vector3(.285, 1.1, 0), "ante_d": Vector3(-.285, 1.1, 0), "canela_e": Vector3(.11, .45, 0), "canela_d": Vector3(-.11, .45, 0)}
 const DONA := {"asa_e": "tronco", "asa_d": "tronco", "ponta_e": "asa_e", "ponta_d": "asa_d", "mola_e": "canela_e", "mola_d": "canela_d", "pena": "cabeca"}  # peça que se mexe sozinha -> a que leva ela
@@ -28,7 +29,7 @@ const ESTICA_S := .4         # s que a mola fica esticada
 var _boneco: Boneco
 var _ids: Array[StringName] = []
 var _nos := {}          # id -> {nome da peça: o nó dela}
-var _camada := -1       # 0 = só a camisa, 1 = casaco, 2 = armadura
+var _roupa := []        # [casaco?, os lugares que têm armadura]
 var _guardados := false # na cama
 var _abre := 0.0        # a capa: 0 = nas costas, 1 = asa
 var _levanta := 0.0     # quanto o vento da corrida ergue ela, em rad
@@ -40,7 +41,8 @@ func _init(b: Boneco) -> void:
 	_boneco = b
 
 # Os ids do que ele veste, na ordem dos lugares; o que não for acessório não aparece.
-func por(ids: Array, casaco: bool, armadura: StringName) -> void:
+# cobre: Vestuario.cobre().
+func por(ids: Array, casaco: bool, cobre: Array) -> void:
 	var cantos := {}
 	for id: StringName in ids:
 		var canto: String = Dados.item(id).get("acessorio", "")
@@ -48,8 +50,7 @@ func por(ids: Array, casaco: bool, armadura: StringName) -> void:
 			cantos[canto] = id
 	var quer: Array[StringName] = []
 	quer.assign(cantos.values())
-	var camada := 2 if armadura != &"" else int(casaco)
-	if quer == _ids and camada == _camada:
+	if quer == _ids and _roupa == [casaco, cobre]:
 		return
 	for id: StringName in _nos.keys():
 		if not id in quer:
@@ -57,15 +58,22 @@ func por(ids: Array, casaco: bool, armadura: StringName) -> void:
 				no.queue_free()
 			_nos.erase(id)
 	_ids = quer
-	_camada = camada
+	_roupa = [casaco, cobre]
 	for id in _ids:
 		if not _nos.has(id):
 			_nos[id] = _montar(id)
 		if PENDE.has(id):
-			(_nos[id]["pende"] as Pendente).position = _onde_pende(id, camada)
+			(_nos[id]["pende"] as Pendente).position = _onde_pende(id, _camada(id))
 		else:
 			_encaixar(id)
 	tirar(_guardados)
+
+# O que há embaixo deste: 0 = só a camisa, 1 = casaco, 2 = a peça da armadura.
+func _camada(id: StringName) -> int:
+	var canto: String = Dados.item(id)["acessorio"]
+	if _roupa[1].has(POR_CIMA_DE.get(canto, "armadura")):
+		return 2
+	return int(_roupa[0] or PENDE.has(id) and _roupa[1].has("calca"))
 
 # O que se pendura na mochilinha vai pro lado da grande, que toma o lugar dela.
 func _onde_pende(id: StringName, camada: int) -> Vector3:
@@ -101,10 +109,10 @@ func _junta(nome: String) -> Node3D:
 # Cada peça no lugar dela, na roupa de agora.
 func _encaixar(id: StringName) -> void:
 	var pecas := Modelos.partes("enfeite_" + id)
-	var afasta: Vector3 = AFASTA.get(id, [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO])[_camada]
+	var afasta: Vector3 = AFASTA.get(id, [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO])[_camada(id)]
 	var guia: String = pecas.keys().filter(func(n: String) -> bool: return JUNTAS.has(n))[0]
 	afasta += JUNTAS[guia] - pecas[guia]["pivo"]  # a forja assenta o modelo no chão
-	var larga: float = ALARGA.get(id, [1.0, 1.0, 1.0])[_camada]
+	var larga: float = ALARGA.get(id, [1.0, 1.0, 1.0])[_camada(id)]
 	for nome: String in pecas:
 		var no: Node3D = _nos[id][nome]
 		var dona: String = DONA.get(nome, "")
@@ -123,7 +131,7 @@ func tirar(sim: bool) -> void:
 	_guardados = sim
 	for id in _ids:
 		for nome: String in _nos[id]:
-			_nos[id][nome].visible = not sim and not (_camada == 2 and SO_SEM_ELMO.get(id, "") == nome)
+			_nos[id][nome].visible = not sim and not (SO_SEM_ELMO.get(id, "") == nome and _camada(id) == 2)
 
 # Os mesmos números que o Cinto recebe; coxa = a direita, no tronco. corre: 0 a 1. plana: 0 a 1, a capa aberta.
 func animar(dt: float, passo: float, anda: float, corre: float, plana: float, prumo: Vector3, encolhe: float, coxa: Transform3D) -> void:

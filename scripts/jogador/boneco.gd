@@ -121,8 +121,8 @@ func _peca(partes: Array) -> MeshInstance3D:
 
 func agasalhar(sim: bool) -> void:
 	_com_casaco = sim
-	cinto.pendurar(sim, vestes.id)
-	enfeites.por(_acessorios, sim, vestes.id)
+	cinto.pendurar(sim, vestes.cobre())
+	enfeites.por(_acessorios, sim, vestes.cobre())
 	agasalho.visible = sim
 	for m in _mangas:
 		m.visible = sim
@@ -131,9 +131,9 @@ func agasalhar(sim: bool) -> void:
 func vestir(veste: Dictionary) -> void:
 	cinto.por(veste.get("cintura", &""))
 	vestes.por(veste)
-	cinto.pendurar(_com_casaco, vestes.id)
+	cinto.pendurar(_com_casaco, vestes.cobre())
 	_acessorios = veste.keys().filter(func(lugar: String) -> bool: return lugar.begins_with("acessorio")).map(func(lugar: String) -> StringName: return StringName(veste[lugar]))
-	enfeites.por(_acessorios, _com_casaco, vestes.id)
+	enfeites.por(_acessorios, _com_casaco, vestes.cobre())
 	var grande := Inventario.DAS_COSTAS in _acessorios
 	vestes.tirar_mochilinha(grande)
 	males.com_mochila = grande

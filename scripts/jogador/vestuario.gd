@@ -74,6 +74,10 @@ static func _lugar(junta: String) -> String:
 static func _cos(calca: StringName) -> Array:
 	return [.425, .075, .275, 0, .045, 0, COS[Armadura.de(calca)]]
 
+# Os lugares que têm peça agora: "capacete", "armadura" (o colete), "calca".
+func cobre() -> Array:
+	return _vestida.keys()
+
 # veste: Inventario.veste(). O que não for armadura (de uma partida mais nova que o jogo) não veste nada.
 func por(veste: Dictionary) -> void:
 	var nova := {}
