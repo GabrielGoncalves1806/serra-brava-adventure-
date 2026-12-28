@@ -318,3 +318,11 @@ Fazer:
 - Sem força em nenhum dos dois lados, a tela diz isso, e pra onde levar o fio. Só do lado de lá, diz que dá pra ir.
 - No controle, a lista abre com o cursor no destino da plaquinha, que é o primeiro: usar, A, e foi.
 Não fazer: atravessar sem abrir a lista.
+
+## A32 O minimapa anda numa cena sem portais
+A trava achou: `test_planta_na_tela` monta um minimapa sem a partida, e ele chamava os portais que não existem. Na partida de verdade eles nascem antes do mapa e saem depois.
+Ler: CONTRATOS §Portal.
+Teste: `tests/test_portal_e_minimapa.gd`, `tests/test_planta_na_tela.gd`
+Pode mexer: `scripts/sistemas/portais.gd`, `scripts/ui/minimapa.gd`, `scripts/ui/tela_mapa.gd`, `docs/CONTRATOS.md`
+Fazer: quem desenha mapa pergunta por um lugar só, que responde vazio se não há portais.
+Não fazer: mudar a ordem em que a partida se monta.
