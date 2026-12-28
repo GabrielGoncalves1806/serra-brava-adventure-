@@ -384,12 +384,19 @@ Fazer: (D317, D318; vale também pra quem joga sozinho) cumprida a missão, o pr
 - A tela é a que ele escolher na foto: `M42/concept_premio`.
 
 ## R16c Mapa e marcadores
-Pode mexer: `scripts/sistemas/mapa.gd`, `scripts/ui/desenho_mapa.gd`, `scripts/sistemas/fachos.gd`
+Teste: `tests/test_mapa_na_rede.gd`
+Pode mexer: `scripts/sistemas/mapa.gd`, `scripts/ui/desenho_mapa.gd`, `scripts/ui/minimapa.gd`, `scripts/ui/tela_mapa.gd`, `docs/CONTRATOS.md`, e em `scripts/nucleo/`: `mapa_na_rede`, `pedidos`, `ilha_na_rede`, `Jogo`, `Junto`
 Fazer: o que um viu, os dois veem; marcador é da ilha; o amigo aparece no mapa e no minimapa.
+- Quem revela é quem hospeda, olhando onde cada um anda; o aparelho dele revela na hora, e recebe o resto.
+- O amigo é a mesma seta de quem joga, azul, com o nome no mapa grande. De longe, fica na beirada do minimapa, do lado em que está.
 
 ## R18b Desmaio
-Pode mexer: `scripts/jogador/jogador.gd`, `scripts/sistemas/caidos.gd`, `scripts/ui/desenho_mapa.gd`
+Teste: `tests/test_desmaio_na_rede.gd`
+Pode mexer: `scripts/jogador/jogador.gd`, `scripts/sistemas/caidos.gd`, `scripts/sistemas/caido.gd`, `scripts/sistemas/fachos.gd`, `scripts/ui/minimapa.gd`, as cinco telas que se abrem no meio do jogo (uma linha), `docs/CONTRATOS.md`, e em `scripts/nucleo/`: `caidos_na_rede`, `pedidos`, `traducao`, `visita`, `ilha_na_rede`, `Junto`
 Fazer: desmaiar não para o outro; o corpo diz de quem é, e o outro pode levar as coisas pra ele. Com a mochila aberta ou no barco, também.
+- Desmaiar é um pedido: quem visita acorda na hora, e quem hospeda tira a metade da mochila de verdade e põe o corpo onde ele caiu.
+- Com amigo o menu não para o mundo: desmaiou com uma tela aberta, ela fecha, e o que estava no mouse volta pra mochila antes de a metade sair.
+- No mapa grande os corpos de todos aparecem, com o nome; o facho e a marca do minimapa, só o de cada um. Os outros ficam sabendo quem desmaiou, e o dono, quem pegou.
 
 ## Entrega 4: lutar junto
 

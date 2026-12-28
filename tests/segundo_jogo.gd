@@ -726,6 +726,71 @@ static func _a_jornada() -> Dictionary:
 		d[nome].sort()
 	return d
 
+# Anda pra longe, marca um lugar, apaga outro, e manda uns pedidos tortos.
+func visita_e_mapeia() -> void:
+	var p := await _com_a_mochila()
+	if p == null:
+		return
+	var j := Jogo.jogador
+	j.set_physics_process(false)
+	j._pular_pra(Vector3(215.5, Jogo.mundo.altura(215, 128), 128.5))
+	await ate(func() -> bool: return Jogo.mapa.visto(215, 128) and Jogo.mapa.visto(45, 128))  # lá, e onde quem hospeda foi
+	Jogo.mapa.criar(j, j.corpo.position, "Da Ana", 3)
+	var buraco: Dictionary = Jogo.mapa.marcadores.filter(func(m: Dictionary) -> bool: return m["nome"] == "Buraco")[0]
+	Jogo.mapa.apagar(j, buraco["id"])
+	await _assentar()
+	var tortos := [0]
+	Junto.pedidos.respondeu.connect(func(_n: int, motivo: String) -> void: tortos[0] += int(motivo != ""))
+	for dados: Dictionary in [{"cor": "azul"}, {"lugar": Vector3(NAN, 0, 0), "nome": "x", "cor": 1}, {"nome": "x", "cor": 1}, {"lugar": Vector3(140, 40, 128), "nome": "x", "cor": 1, "id": 7}]:
+		Junto.pedidos.ultimo += 1
+		Junto.pedidos._peco.rpc_id(1, Junto.pedidos.ultimo, {"tipo": &"marcador", "item": j.mao(), "como": &"criar", "id": 0, "dados": dados})
+	await _assentar()
+	viu["tortos"] = tortos[0]
+	_pronto()
+	await ate(func() -> bool: return Jogo.inventario.contar(&"carvao_pedra") > 0)
+	await ate(func() -> bool: return Jogo.mapa.marcadores.any(func(m: Dictionary) -> bool: return m["nome"] == "Base"), 5.0)
+	viu["mapa"] = Jogo.mapa.salvar()
+	p.free()
+
+# Desmaia com a mochila aberta e um item no mouse, e depois acha o corpo de quem hospeda.
+func visita_e_desmaia() -> void:
+	var avisos := []
+	Eventos.aviso.connect(func(texto: String) -> void: avisos.append(texto))
+	var p := await _com_a_mochila()
+	if p == null:
+		return
+	var j := Jogo.jogador
+	j.set_physics_process(false)
+	var n: PackedStringArray = ordem["onde_cai"].split(",")
+	var ali := Vector3(int(n[0]) + 0.5, int(n[1]), int(n[2]) + 0.5)
+	j._pular_pra(ali)
+	await get_tree().create_timer(0.5).timeout
+	p.mochila.abrir()
+	j.interacao.arrumar(&"clique", Jogo.inventario.slots.find_custom(func(s: Variant) -> bool: return s != null and s["id"] == &"madeira"))
+	var na_mao: bool = Jogo.inventario.preso != null
+	var tempo := Jogo.tempo
+	j.status.vida = 0.0
+	await get_tree().create_timer(0.5).timeout
+	viu["fechou"] = na_mao and not p.mochila.visible and not Jogo.pausado
+	viu["andava"] = Jogo.tempo > tempo
+	viu["acordou_longe"] = j.corpo.position.distance_to(ali) > 5.0
+	viu["vida"] = roundf(j.status.vida)
+	await ate(func() -> bool: return Jogo.caidos.lista.size() == 1)
+	viu["meu"] = Jogo.caidos.lista[0].texto_acao()
+	_pronto()
+	await ate(func() -> bool: return Jogo.caidos.lista.size() == 1 and Jogo.caidos.lista[0].de != "")
+	var c: Caido = Jogo.caidos.lista[0]
+	viu["dele"] = c.texto_acao()
+	j._pular_pra(c.position + Vector3(1.0, 0, 0))
+	await get_tree().create_timer(0.5).timeout
+	Pedidos.aplicar({"tipo": &"interagir", "alvo": {"objeto": c}, "item": j.mao(), "quem": j}, j.interacao._aplicar_pedido)
+	viu["sumiu"] = await ate(func() -> bool: return Jogo.caidos.lista.is_empty(), 10.0)
+	await ate(func() -> bool: return Jogo.inventario.contar(&"carvao_pedra") > 0)
+	await _assentar()
+	viu["tem"] = {"madeira": Jogo.inventario.contar(&"madeira"), "cobre": Jogo.inventario.contar(&"cobre"), "pedra": Jogo.inventario.contar(&"pedra"), "machado2": Jogo.inventario.contar(&"machado2")}
+	viu["avisos"] = avisos
+	p.free()
+
 # O que está fincado na ilha, sem a ordem nem a hora em que cada coisa foi anotada.
 static func _como_esta() -> Dictionary:
 	var o: Dictionary = Jogo.objetos.salvar()
