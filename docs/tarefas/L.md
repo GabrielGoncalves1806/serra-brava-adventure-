@@ -2003,8 +2003,9 @@ Não fazer: dano.
 Medido na L150: ele foi de 2 pra 4 pancadas em quem luta mais ou menos, e o alvo é de 8 a 12. O que faltava era preço em ficar no peito dele até o último segundo: com a rabada na hora de levantar, são 8, sem mudar dano.
 Ler: CONTRATOS §Dragao, §Ritmo.
 Teste: `tests/test_dragao.gd`
-Pode mexer: `scripts/sistemas/dragao.gd`, `docs/CONTRATOS.md`
+Pode mexer: `scripts/sistemas/dragao.gd`, `data/objetivos.json`, `data/masmorras.json`, `docs/CONTRATOS.md`
 Fazer:
-- Derrubado pelo teto, o primeiro golpe dele de pé é a rabada, quase na hora em que a escama fecha, com o aviso inteiro e a mancha no chão: quem sai quando a escama fecha escapa andando.
+- Derrubado pelo teto, o primeiro golpe dele de pé é a rabada, quase na hora em que a escama fecha, com um aviso mais comprido que o de sempre (1,45 s) e a mancha no chão: mesmo colado no peito, quem sai no primeiro sinal escapa andando.
+- O que o jogo diz não mente: a lanterna do rei abre quando ele descansa, e não no fim de todo golpe; e atrás da coluna do dragão não se fica.
 Pronto quando: os testes passam.
 Não fazer: dano, nem mais tempo ou menos tempo de escama aberta.
