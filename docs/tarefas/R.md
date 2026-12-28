@@ -224,13 +224,18 @@ Fazer: `permissions/internet` (sem ela o Android não deixa abrir conexão nenhu
 Anotado: o APK mira o Android 16 (alvo 36). Quando o Godot passar pro 37, entra a `ACCESS_LOCAL_NETWORK`, e essa abre uma janela perguntando.
 
 ## R9 Tela de jogar junto
-Precisa do sim dele numa foto antes: duas versões, no PC e no celular.
-Pode mexer: `scripts/ui/menu.gd`, `scripts/ui/tela_junto.gd`, `scripts/ui/pausa.gd`, `scripts/nucleo/opcoes.gd`
+Escolhida por ele entre duas versões: a B, num quadro no meio (D301). As fotos estão em `serra-brava-rpg.files/M42/concept/fotos/`, no plano.
+Teste: `tests/test_tela_junto.gd`
+Pode mexer: `scripts/ui/menu.gd`, `scripts/ui/tela_junto.gd`, `scripts/ui/ilha_aberta.gd`, `scripts/ui/pausa.gd`, `scripts/nucleo/Junto.gd`, `scripts/nucleo/opcoes.gd`, `docs/CONTRATOS.md`
 Fazer:
 - Menu: "Jogar com um amigo", com as ilhas achadas na rede, "Entrar por endereço" (guarda o último) e o nome que aparece em cima da cabeça. O nome começa vazio: nunca o do aparelho.
 - Hospedar é de dentro da partida, na pausa: "Abrir pra um amigo", com o endereço pra passar, quem está na ilha, um botão de tirar cada um e "Fechar". Ela fecha também ao sair da partida. Assim serve pra qualquer partida, e pra sozinha nada muda.
 - Junto, a pausa não diz "Pausado", e quem visita lê "Sair da ilha".
-- A lista de ilhas diz qual aparelho aguenta melhor hospedar: o computador na frente do celular.
+- A lista de ilhas diz qual aparelho aguenta melhor hospedar: o computador na frente do celular, com a borda dourada.
+- Ilha de outra versão ou cheia aparece, com o motivo no botão, e não deixa entrar.
+- No celular, o teclado não tapa o campo em que se escreve: a placa sobe.
+- Nada fica esperando pra sempre: sem resposta, volta pra lista com o motivo.
+- O lugar da chave do fogo amigo é na linha de "Fechar a ilha", do lado dela: com três amigos no celular não cabe outra linha. Ela só aparece quando valer (R15b).
 
 ## R10b Receber a ilha
 Ler: CONTRATOS §Persistência, §Autoloads.
@@ -257,9 +262,9 @@ Fazer: posição, giro, olhar e o que está fazendo, 15 vezes por segundo; o out
 Pronto quando: com atraso e perda de propósito, nenhum passo maior que o de quem corre.
 
 ## R11b Roupa, mão, golpe e nome
-Precisa do sim dele numa foto antes, no nome em cima da cabeça.
+O nome, escolhido por ele entre duas versões: a B, uma plaquinha com o nome e a vida (D302).
 Teste: `tests/test_amigo.gd`
-Pode mexer: `scripts/jogador/amigo.gd`, `scripts/ui/nome_do_amigo.gd`, `scripts/sistemas/sons.gd`
+Pode mexer: `scripts/jogador/amigo.gd`, `scripts/ui/nome_do_amigo.gd`, `scripts/ui/gente_na_ilha.gd`, `scripts/nucleo/Junto.gd`, `scripts/sistemas/sons.gd`
 Fazer: o que ele veste, segura nas duas mãos e leva nas costas, mandado só quando muda; golpe, rolar, escudo, arco puxado, pular, nadar, sentar no barco, deitar e males, com a pose que o `Boneco` já tem. Passo e golpe fazem som onde ele está.
 
 ## R11c Por enquanto, só passeio
@@ -342,16 +347,21 @@ Pode mexer: `scripts/sistemas/fauna.gd`, `scripts/sistemas/animal.gd`, `scripts/
 Fazer: número, espécie, lugar, giro, vida, jeito, e a fase e o tempo do golpe; a pose sai da mesma classe, que visitando não pensa. Só vai o que está a até 70 m de cada um. Coelho, cervo, javali e lobo, inclusive dourado. O raro usa a sorte de quem matou. O bicho volta a cochilar com amigo, porque agora se sabe pra onde ele olha.
 
 ## R15b Bater e apanhar
-Decidir antes: pergunta 3.
-Pode mexer: `scripts/sistemas/ataque.gd`, `scripts/jogador/amigo.gd`, `scripts/jogador/pessoa.gd`, `scripts/sistemas/chao_em_chamas.gd`
+Pode mexer: `scripts/sistemas/ataque.gd`, `scripts/jogador/amigo.gd`, `scripts/jogador/pessoa.gd`, `scripts/sistemas/chao_em_chamas.gd`, e pro fogo amigo `scripts/ui/ilha_aberta.gd`, `scripts/ui/tela_junto.gd`, `scripts/nucleo/anuncio.gd`, `scripts/nucleo/Junto.gd`. Se passar do tamanho, o fogo amigo vira a R15h
 Fazer: quem hospeda diz que o golpe pegou, o aparelho de quem levou olha rolamento, escudo e armadura, e responde. O golpe chega junto com o desenho dele, que está 150 ms atrás: ninguém apanha de golpe que ainda não viu. Aparar cambaleia o bicho nos dois. Males e chamas também.
+**Fogo amigo (D303, D305):**
+- Uma chave na placa da ilha aberta. Só quem hospeda mexe, começa desligada, e vale pra todos na mesma hora.
+- Quem procura vê "Fogo amigo ligado" no cartão da ilha, e quem entra lê ao chegar. Ligou ou desligou com gente dentro: todos ficam sabendo.
+- Desligado, o golpe num amigo bate e faz som, sem tirar vida nem deixar mal.
+- Ligado, passa pela régua do dano de sempre, com escudo, rolamento, armadura e males. Flecha, bumerangue e dinamite também. O aviso diz quem derrubou quem.
+Prova: a mesma pancada, com a chave nos dois lados; trocar a chave no meio de um golpe não deixa os dois aparelhos com vidas diferentes.
 
 ## R15c Flecha, bumerangue, pesca e dinamite
 Pode mexer: `scripts/sistemas/flechas.gd`, `scripts/jogador/bumerangue.gd`, `scripts/jogador/pesca.gd`, `scripts/sistemas/dinamite.gd`
 
 ## R15d Os bichos com jeito próprio
 Pode mexer: um arquivo de bicho por vez, mais `scripts/sistemas/tocas.gd`, `redutos.gd`, `covil.gd`, `visitas.gd`
-Fazer: goblin, aranha, sapo, morcego, golem, slime, mímico, cavaleiro, raposa, cabra, Slime-rei e ogro. São 12 espécies com passo ou golpe só delas: dividir em três ao preparar.
+Fazer: goblin, aranha, sapo, morcego, golem, slime, mímico, cavaleiro, raposa, cabra, Slime-rei e ogro. São 12 espécies com passo ou golpe só delas: dividir em três ao preparar. No ogro, no Slime-rei e no cavaleiro, a vida cresce com os jogadores: ver R15e.
 
 ## Entrega 5: viajar e explorar junto
 
@@ -376,7 +386,9 @@ Fazer: cada mecanismo com o robô de `tests/robo_de_dungeon.gd`, um em cada jogo
 ## R15e Rei da Mina · R15f Aranha-rainha · R15g Dragão
 Uma tarefa por chefe.
 Pode mexer: o arquivo do chefe e os dele (carrinho; teia, ovos e cuspe; colunas, sopro e voo)
-Fazer: `golpe_atual`, fúria, `Ritmo` e o que é só de cada um. O `Ritmo` sorteia só em quem hospeda. A vida do chefe fica igual à de hoje a dois; mexer nisso, só depois de ele jogar.
+Fazer: `golpe_atual`, fúria, `Ritmo` e o que é só de cada um. O `Ritmo` sorteia só em quem hospeda.
+**A vida cresce com a quantidade de jogadores (D304).** Vale pros três e pro ogro, o Slime-rei e o cavaleiro. O número sai de medida, com um, dois e três robôs em cada um: a luta a dois dura mais ou menos o mesmo que sozinho, e não o dobro. Sozinho, a vida é a de hoje, sem mudar nada. Se alguém entra, sai ou cai no meio, a parte da vida que já se tirou continua tirada.
+Decidir antes: conta quem está na luta, ou quem está na ilha? (a coordenadora está perguntando)
 Prova: dois robôs vencem, e um vence depois de o outro cair.
 
 ## Entrega 6: fábrica junto
@@ -400,7 +412,7 @@ A coordenadora pergunta, uma por vez. A próxima é a 4, antes da entrega 2.
 
 1. **Missão.** "Quando o teu amigo cumpre uma missão na tua ilha, ela conta pros dois?" Sugestão: conta pros dois. O que um aprende a fabricar, o outro também aprende. Antes da entrega 3.
 2. **Prêmio.** "A missão que dá prêmio: o prêmio inteiro vai pra cada um que está na ilha, ou é um só pra dividir?" Sugestão: inteiro pra cada um. Antes da entrega 3.
-3. **Golpe.** "A tua espada machuca o teu amigo?" Sugestão: não. Bate, faz barulho, não tira vida. Antes da entrega 4.
+3. **Golpe.** Respondida em 28/12: é opção de quem hospeda, e começa desligada (D303, D305). Ver R15b.
 4. **Mochila.** "Quando o teu amigo sai, as coisas dele ficam guardadas na tua ilha até ele voltar, ou vão com ele pra ilha dele?" Sugestão: ficam na tua ilha. Se fossem com ele, uma ilha encheria a outra. Quer dizer que na primeira vez ele chega de mão vazia. Antes da entrega 2.
 5. **Tesouro.** "O baú do chefe: um só, e vocês dividem, ou um pra cada?" Sugestão: um só, como todo baú do jogo. Antes da entrega 5.
 6. **Porta.** Respondida em 28/12: quem está na mesma Wi-Fi, com a mesma versão, entra direto (D299).

@@ -234,7 +234,7 @@ Começou de uma frase dele: "um block placer, breaker já me dá acesso a automa
 | adiado em 25/12/2026 | O que cada dungeon dá de prêmio? | uma máquina nova em cada (magia só junto com o final) |
 | quando o final for planejado | O que só a automação dá conta? | não amarrar no portal |
 | antes da R16 | Jornada e receitas são da ilha ou de cada um? | da ilha |
-| antes da R15 | Amigo machuca amigo? | não |
+| decidido em 28/12/2026 | Amigo machuca amigo? | **é opção de quem hospeda, e começa desligada** |
 | decidido em 24/12/2026 | Veio minerado volta? | **não volta: a caverna repõe** |
 | adiado em 25/12/2026 | Peso do combate nas dungeons | ver depois do combate novo |
 | decidido em 25/12/2026 | O que vem antes das dungeons? | **melhorar combate e inimigos, com um pouco de RPG: lobo agressivo também de dia, goblin, e ogro grande com padrão de ataque** |
