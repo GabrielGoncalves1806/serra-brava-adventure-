@@ -3,6 +3,12 @@ extends RefCounted
 
 const PE := Vector3(128.5, 50, 128.5)
 
+# Quem rodou antes no mesmo processo pode já ter desenhado estes tamanhos: sem esquecer, a conta daria zero.
+func _esquecer() -> void:
+	var ts := TextServerManager.get_primary_interface()
+	for f: RID in ThemeDB.fallback_font.get_rids():
+		ts.font_clear_size_cache(f)
+
 func _tamanhos() -> int:
 	var ts := TextServerManager.get_primary_interface()
 	var soma := 0
@@ -22,6 +28,7 @@ func test_o_pulo_do_numero_nao_faz_letra_nova() -> bool:
 	a.set_physics_process(false)
 	var camera := t.get_viewport().get_camera_3d()
 	camera.look_at(a.corpo.position + Vector3.UP * 1.9)
+	_esquecer()
 	var antes := _tamanhos()
 	for forca: float in [1.0, Golpe.FORTE]:
 		Eventos.acertou.emit(a, 6.0, forca, false)
