@@ -1973,3 +1973,16 @@ Fazer:
 Pronto quando: os testes passam.
 Na mão: no celular, na Leve, dá pra ver onde acaba.
 Não fazer: fogo que se espalha, que queima bloco, planta ou bicho.
+
+## L149 O efeito no corpo
+Desenho escolhido por ele entre duas versões: `serra-brava-rpg.files/M39-males-duas-versoes.jpg`, no plano.
+Ler: CONTRATOS §Males.
+Teste: `tests/test_males_no_corpo.gd`
+Pode mexer: `scripts/jogador/males_no_corpo.gd`, `scripts/jogador/males_no_corpo.gd.uid`, `scripts/jogador/boneco.gd`, `scripts/jogador/mao_de_perto.gd`, `scripts/jogador/jogador.gd`, `scripts/sistemas/dragao.gd`, `tests/test_males_no_corpo.gd.uid`, `docs/CONTRATOS.md`
+Fazer:
+- Fogo: labaredas presas no corpo. Gelo: cristais cravados nas botas, que andam com a perna. Veneno: bolhas verdes subindo. Lama: barro grudado na bota. A teia já tem o desenho dela.
+- Na 1ª pessoa, o mesmo no antebraço.
+- No fim do tempo ele encolhe, e some junto com o ícone.
+- A rabada do dragão levanta lasca de gelo: é de lá que vem a lentidão.
+- Um desenho por efeito, no máximo três; sem luz, sem sombra e sem transparência.
+Pronto quando: os testes passam, e na foto do celular dá pra dizer qual é sem olhar o ícone.
