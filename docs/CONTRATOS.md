@@ -25,7 +25,7 @@ Grava em `save.tmp` e renomeia. Versão desconhecida: não sobrescreve.
 Cópias, só no APK (que tem carimbo de versão): `<nome>.antes`, trocada a cada versão nova, e `<nome>.mapa_pequeno`, a partida de antes do mundo maior, que ninguém mais troca.
 
 ## Opcoes (`nucleo/opcoes.gd`, tudo estático)
-    static func pegar(chave: String) -> Variant   # geral, efeitos, musica (0..1), sensibilidade, inverter_y, campo_visao, modo_toque, inclina_camera, botoes, minimapa, numero_do_golpe
+    static func pegar(chave: String) -> Variant   # geral, efeitos, musica (0..1), sensibilidade, inverter_y, campo_visao, modo_toque, inclina_camera, botoes, minimapa, numero_do_golpe, dicas
     static func mudar(chave: String, valor: Variant) -> void   # vale na hora
     static func guardar() -> void                 # user://opcoes.cfg, fora do save
 Canais de áudio: `Efeitos` e `Musica`, em `default_bus_layout.tres`.
@@ -628,7 +628,7 @@ Conta na jornada: `pescou` (peixe, nunca lixo) e `pescou:<id>`.
 `CadernoDePesca` (`ui/caderno_de_pesca.gd`): no Diário, um cartão por água.
 
 ## Pratos (`sistemas/pratos.gd`, tudo estático) e o efeito, no `Status`; `tests/test_pratos.gd`, `tests/test_prato_na_tela.gd` seguram
-Comida de fogueira que, além de encher, faz um bem por um tempo. `Pratos.PRATOS[id] = {efeito, quanto, dura, nome, ficha}`; a fome e a vida que ela dá continuam em `Status.COMIDA`.
+Comida de fogueira que, além de encher, faz um bem por um tempo. `Pratos.PRATOS[id] = {efeito, quanto, dura, nome, ficha}`; a fome que ela enche continua em `Status.COMIDA`. Comida não cura: `"vida"` ali é só do remédio e do curativo (na hora) e do que está cru (faz mal); sozinha, a vida volta com a fome em `Status.FOME_CHEIA` (80) ou mais, ponto que a barra marca.
     static func e_prato(id) -> bool; static func dura(id) -> float; static func nome(id) -> String; static func frase(id) -> String   # "Mais fôlego por 5 min"
     var prato: StringName; var prato_por: float                  # Status: qual, e quantos segundos faltam. &"" = nenhum
     func da(efeito: String, sem := 1.0) -> float                 # Status: por quanto multiplicar agora; `sem` = o que vale sem ele
@@ -1188,7 +1188,7 @@ Nos menus: analógico esq. move o cursor, A clica, X clica com o direito, B fech
     Teclas.nome(codigo, controle := false) -> String
     Teclas.dizer("{rolar} rola. Segure {o defender}") -> String   # como a pessoa está jogando agora: "C rola. Segure o botão direito", "X rola. Segure LT"
 Ninguém compara tecla no código: é sempre a ação. Ação nova: o evento padrão no `project.godot`, a linha em `ASSUNTOS` e em `NOMES`, e, se tiver botão próprio no controle, em `ASSUNTOS_DO_CONTROLE` e `NO_CONTROLE`; se divide o botão com outra, em `JUNTO` (as tabelas moram em `nucleo/comandos.gd`, e o `Teclas` as mostra com o mesmo nome). No controle não sobrou botão livre: a próxima divide. Se o padrão dela já estiver em uso na máquina da pessoa, ela ganha uma letra livre sozinha.
-Texto com tecla passa por `dizer` (também `{andar}` e `{barra}`); nome de tecla escrito à mão reprova em `tests/test_dicas_e_teclas.gd`. Dica de comando de luta se marca por jeito de jogar (`Dicas._aqui`): quem aprendeu no dedo vê de novo no teclado.
+Texto com tecla passa por `dizer` (também `{andar}` e `{barra}`); nome de tecla escrito à mão reprova em `tests/test_dicas_e_teclas.gd`. Dica de comando de luta se marca por jeito de jogar (`Dicas._aqui`): quem aprendeu no dedo vê de novo no teclado. A dica mora no alto da tela, tem até 72 letras, some depois de 5 a 9 s e a mesma só volta 2 min depois (`Dicas.VOLTA_S`); a opção `dicas` desliga. Aviso de perigo não é dica: vai por `Eventos.aviso`.
 Tela de opções: `ui/tela_opcoes.gd`, na pausa e no menu, em quatro abas (`SOM`, `VIDEO`, `JOGO`, `CONTROLES`; `mostrar(aba)`, `grades[aba]`; `TelaOpcoes.ultima` lembra a aba até fechar o jogo). O desenho das abas é `ui/abas_das_opcoes.gd`, e a barra que não anda quando o dedo rola a lista, `ui/barra_que_rola.gd`. Opção nova: a linha em `Opcoes.PADRAO` e a montagem na aba dela; `tests/test_abas_das_opcoes.gd` segura que no celular nenhuma aba rola.
 Tela: `ui/tela_controles.gd`, dentro da `TelaOpcoes`, só no PC. Esperando um botão do controle, ela põe quem ouve em `Controle.escuta`.
 Fixos: Esc e Start, a roda do mouse, os analógicos e, dentro das telas, A, B e X. `Eventos.teclas_mudaram` avisa quem escreve tecla na tela. Nas opções: `teclas` e `botoes_do_controle`, só com o que saiu do padrão.
