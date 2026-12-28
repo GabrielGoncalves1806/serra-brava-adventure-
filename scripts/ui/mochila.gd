@@ -5,7 +5,7 @@ class_name Mochila
 signal quer_mapa  # o botão, pra quem não tem a tecla nem o minimapa
 
 const AJUDA := "Clique pega e larga · Direito divide · Shift+clique troca de lado · {barra} põe na barra"
-const AJUDA_TOQUE := "Toque pega, mostra a ficha e larga · Arrastar também vale · Jogar fora larga no chão"
+const AJUDA_TOQUE := "Toque num item e depois no lugar novo · Segure pra dividir · Dois toques: veste"
 const TAMANHO := Vector2(800, 600)  # no PC
 const ABAS := [["mochila", "Mochila"], ["oficina", "Oficina"], ["jornada", "Jornada"], ["diario", "Diário"]]  # desenho e nome, na ordem
 
@@ -35,6 +35,7 @@ var _ultima := 0  # a aba em que ele fechou, sem contar a que a mesa abriu
 var _da_mesa := false
 var _grade: GradeItens
 var ficha: FichaDoItem
+var escolha: EscolhaNoDedo  # só no dedo
 
 func montar(dono: Jogador) -> void:
 	jogador = dono
@@ -70,6 +71,11 @@ func montar(dono: Jogador) -> void:
 	abas.tab_changed.connect(func(_i: int) -> void: _guardar_o_preso())
 	add_child(ficha)
 	add_child(ItemNoMouse.new(dono))
+	if Toque.usando:
+		escolha = EscolhaNoDedo.new(func(de: Slot, pra: Slot, n: int) -> String: return jogador.interacao.levar(null, de.lugar, pra.lugar, de.item, n))
+		escolha.disse.connect(func(texto: String) -> void: _dica.text = texto)
+		ficha.seguir(escolha, _retrato)
+		add_child(escolha)
 	Eventos.estacao_aberta.connect(abrir)
 	Eventos.inventario_mudou.connect(_atualizar)
 	Eventos.objetivo_concluido.connect(func(_id: String) -> void: _ao_concluir.call_deferred())
@@ -132,8 +138,7 @@ func _aba_inventario() -> Control:
 	_grade = GradeItens.new(jogador, Tamanhos.slot_da_mochila(72))
 	var corpo := _coluna_do_corpo()
 	lados.add_child(corpo[0])
-	ficha.sobre = _coluna_do_boneco()
-	lados.add_child(ficha.sobre)
+	lados.add_child(_coluna_do_boneco())
 	if corpo[1] != null:
 		lados.add_child(corpo[1])
 	_grade.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -182,6 +187,7 @@ func _casa(nome: String, slot: Slot) -> Control:
 # Com a tela cheia quase não há lugar fora dela: aqui se larga no chão, tocando ou arrastando.
 func _chao() -> Slot:
 	var s := Slot.new(Tamanhos.slot_da_mochila(72), true)
+	s.lugar = {"chao": true}
 	s.clicado.connect(func(direito: bool, _com_shift: bool) -> void: jogador.interacao.largar_do_mouse(not direito))
 	s.draw.connect(func() -> void: BotaoDedo.tracar(s, "largar", Rect2(s.size * 0.25, s.size * 0.5), Estilo.FRACO))
 	return s
@@ -287,6 +293,8 @@ func fechar() -> void:
 	Jogo.pausar(false)
 
 func _guardar_o_preso() -> void:
+	if escolha != null:
+		escolha.limpar()
 	var sobra := jogador.inventario.devolver_preso()
 	if not sobra.is_empty():
 		Jogo.drops.soltar(sobra["id"], sobra["n"], jogador.corpo.position + Vector3.UP, Interacao.ATRASO_LARGADO)
@@ -294,7 +302,7 @@ func _guardar_o_preso() -> void:
 # Clicar fora joga no chão: esquerdo tudo, direito um.
 func _fora_do_painel(event: InputEvent) -> void:
 	var clique := event as InputEventMouseButton
-	if clique != null and clique.pressed and clique.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+	if not Toque.usando and clique != null and clique.pressed and clique.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		jogador.interacao.largar_do_mouse(clique.button_index == MOUSE_BUTTON_LEFT)
 
 func _ao_concluir() -> void:

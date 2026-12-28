@@ -7,7 +7,7 @@ static func aplicar(pedido: Dictionary, executar: Callable) -> String:
 	if not is_instance_valid(quem) or not quem is Jogador or quem.corpo == null:
 		return "Jogador inválido"
 	var tipo: StringName = pedido.get("tipo", &"")
-	if tipo not in [&"quebrar", &"colocar", &"golpear", &"interagir", &"arar", &"semear", &"largar", &"ligar", &"guardar", &"retirar", &"bau", &"marcador", &"peca", &"melhorar", &"escolher", &"desligar", &"barco", &"atirar", &"pescar", &"portal", &"fabricar", &"abrir"]:
+	if tipo not in [&"quebrar", &"colocar", &"golpear", &"interagir", &"arar", &"semear", &"largar", &"ligar", &"guardar", &"retirar", &"bau", &"marcador", &"peca", &"melhorar", &"escolher", &"desligar", &"barco", &"atirar", &"pescar", &"portal", &"fabricar", &"abrir", &"levar"]:
 		return "Pedido inválido"
 	if typeof(pedido.get("item")) != TYPE_STRING_NAME or pedido["item"] != quem.mao():
 		return "Item errado"
@@ -17,6 +17,8 @@ static func aplicar(pedido: Dictionary, executar: Callable) -> String:
 		if typeof(pedido.get("receita")) != TYPE_STRING or not Jogo.receitas.has(pedido["receita"]):
 			return "Pedido inválido"
 		return String(executar.call(pedido))
+	if tipo == &"levar":
+		return _conferir_carreto(pedido, quem, executar)
 	if tipo == &"abrir":  # um baú
 		var bau: Estrutura = Jogo.construcao.em(pedido["celula"]) if typeof(pedido.get("celula")) == TYPE_VECTOR3I else null
 		if bau == null or not Jogo.fabrica.peca(bau) is Bau:
@@ -106,6 +108,20 @@ static func aplicar(pedido: Dictionary, executar: Callable) -> String:
 			else objeto.position.distance_to(quem.corpo.position) < Interacao.ALCANCE
 		if not alcanca:
 			return "Longe demais"
+	return String(executar.call(pedido))
+
+# Dentro da mochila de quem pede não há o que alcançar; baú e máquina têm que existir e estar perto.
+static func _conferir_carreto(pedido: Dictionary, quem: Jogador, executar: Callable) -> String:
+	if typeof(pedido.get("que")) != TYPE_STRING_NAME or typeof(pedido.get("n")) != TYPE_INT or pedido["n"] < 0:
+		return "Pedido inválido"
+	var e: Estrutura = Jogo.construcao.em(pedido["celula"]) if typeof(pedido.get("celula")) == TYPE_VECTOR3I else null
+	var peca: RefCounted = Jogo.fabrica.peca(e) if e != null else null
+	for ponta: String in ["de", "pra"]:
+		var lugar: Variant = pedido.get(ponta)
+		if typeof(lugar) != TYPE_DICTIONARY or not Carreto.existe(lugar, quem.inventario, peca, ponta == "pra"):
+			return "Pedido inválido"
+	if peca != null and e.position.distance_to(quem.corpo.position) > Interacao.ALCANCE + 1.0 + e.pra_encostar():
+		return "Longe demais"
 	return String(executar.call(pedido))
 
 # O mapa é um papel: marca de qualquer distância, mas só dentro dele.

@@ -31,6 +31,7 @@ func _init(dono: Jogador, lado := 64) -> void:
 func novo_slot(lado: int) -> Slot:
 	var i := slots.size()
 	var s := Slot.new(lado, true)
+	s.lugar = {"slot": i}
 	s.clicado.connect(_clicar.bind(i))
 	slots.append(s)
 	return s

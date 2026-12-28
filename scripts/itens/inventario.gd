@@ -104,7 +104,7 @@ func clicar(i: int, direito := false, onde: Inventario = self) -> void:
 		if s == null:
 			return
 		preso = {"id": s["id"], "n": ceili(s["n"] / 2.0) if direito else s["n"]}
-		onde._tirar_do_slot(i, preso["n"])
+		onde.gastar(i, preso["n"])
 	elif s == null or s["id"] == preso["id"]:
 		var vai := mini(1 if direito else preso["n"], limite(i, preso["id"]) - (0 if s == null else s["n"]))
 		if vai <= 0:
@@ -116,7 +116,7 @@ func clicar(i: int, direito := false, onde: Inventario = self) -> void:
 		preso = s
 	Eventos.inventario_mudou.emit()
 
-func _tirar_do_slot(i: int, n: int) -> void:
+func gastar(i: int, n: int) -> void:
 	slots[i]["n"] -= n
 	if slots[i]["n"] <= 0:
 		slots[i] = null
@@ -159,7 +159,7 @@ func trocar_de_fileira(i: int) -> void:
 # O slot inteiro pra outro inventário; o que não couber fica.
 func passar(i: int, pra: Inventario) -> void:
 	if slots[i] != null:
-		_tirar_do_slot(i, slots[i]["n"] - pra.adicionar(slots[i]["id"], slots[i]["n"]))
+		gastar(i, slots[i]["n"] - pra.adicionar(slots[i]["id"], slots[i]["n"]))
 		Eventos.inventario_mudou.emit()
 
 # Tudo ou nada.
@@ -195,23 +195,30 @@ func cabe(id: StringName, n: int) -> bool:
 
 # Mesmo item junta (até a pilha), item diferente troca de lugar.
 func mover(de: int, para: int) -> void:
-	if de == para or not _existe(de) or not _existe(para) or slots[de] == null:
-		return
-	var a: Dictionary = slots[de]
-	var b: Variant = slots[para]
+	levar(de, self, para, PILHA)
+
+# Até `n` do slot `i` pro slot `k` de `pra`, de uma vez só: vazio recebe, igual junta, diferente troca (só a pilha inteira). O que não cabe nem sai do lugar. "" ou o motivo.
+func levar(i: int, pra: Inventario, k: int, n: int) -> String:
+	if not _existe(i) or not pra._existe(k) or slots[i] == null or n < 1 or pra == self and i == k:
+		return "Isso já não está aí"
+	var a: Dictionary = slots[i]
+	var b: Variant = pra.slots[k]
 	if b == null or b["id"] == a["id"]:
 		var tem: int = 0 if b == null else b["n"]
-		var vai := mini(a["n"], limite(para, a["id"]) - tem)
+		var vai := mini(mini(n, a["n"]), limite(k, a["id"]) - tem)
 		if vai <= 0:
-			return
-		slots[para] = {"id": a["id"], "n": tem + vai}
-		_tirar_do_slot(de, vai)
-	elif a["n"] > limite(para, a["id"]) or b["n"] > limite(de, b["id"]):
-		return
+			return "Já está cheio" if tem > 0 else "Isso não vai aí"
+		pra.slots[k] = {"id": a["id"], "n": tem + vai}
+		gastar(i, vai)
+	elif n < a["n"]:
+		return "Uma parte só vai pra lugar vazio, ou com o mesmo item"
+	elif a["n"] > limite(k, a["id"]) or b["n"] > limite(i, b["id"]):
+		return "Esses dois não trocam de lugar"
 	else:
-		slots[de] = slots[para]
-		slots[para] = a
+		slots[i] = b
+		pra.slots[k] = a
 	Eventos.inventario_mudou.emit()
+	return ""
 
 # O que está no mouse vai no fim da lista: fechar o jogo com a tela aberta não perde nada.
 func salvar() -> Array:

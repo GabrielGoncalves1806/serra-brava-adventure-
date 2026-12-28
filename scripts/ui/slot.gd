@@ -4,7 +4,11 @@ class_name Slot
 
 signal clicado(direito: bool, com_shift: bool)  # só os que pegam item
 
+const DUPLO_MS := 350  # no controle: de um A pro outro
+
 var item: StringName = &""  # o que está nele agora
+var quanto := 0
+var lugar := {}        # onde ele fica, pro Carreto: {"slot": i}, {"bau": i}, {"maquina": onde} ou {"chao": true}
 var espera := 0.0      # de 0 a 1: quanto ainda falta pra poder usar o que está nele
 var _sombra: Control
 var _pega := false
@@ -12,6 +16,7 @@ var _icone := TextureRect.new()
 var _conta := Label.new()
 
 var _numero: Label
+var _pegou_em := -DUPLO_MS
 
 func _init(lado := 60, pega := false) -> void:
 	custom_minimum_size = Vector2(lado, lado)
@@ -40,10 +45,18 @@ func _init(lado := 60, pega := false) -> void:
 
 # Aperta e já pega, sem esperar soltar. Soltou em cima de outro slot: era arrasto.
 func _ao_mexer(event: InputEvent) -> void:
+	if Toque.usando:  # no dedo o item não sai do lugar: quem cuida é a EscolhaNoDedo da tela
+		for e: EscolhaNoDedo in get_tree().get_nodes_in_group("escolha"):
+			if e.is_visible_in_tree():
+				e.dedo(self, event)
+		accept_event()
+		return
 	var clique := event as InputEventMouseButton
 	if clique == null or not clique.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		return
-	if clique.pressed:
+	if clique.pressed and Controle.usando and clique.button_index == MOUSE_BUTTON_LEFT:
+		_no_controle()
+	elif clique.pressed:
 		clicado.emit(clique.button_index == MOUSE_BUTTON_RIGHT, clique.shift_pressed)
 	elif Jogo.inventario != null and Jogo.inventario.preso != null:
 		var onde := get_global_transform() * clique.position
@@ -51,6 +64,23 @@ func _ao_mexer(event: InputEvent) -> void:
 			if s != self and s.cobre(onde):
 				s.clicado.emit(clique.button_index == MOUSE_BUTTON_RIGHT, false)
 	accept_event()
+
+# O controle não tem Shift: A duas vezes no mesmo item faz o que o Shift + clique faz.
+func _no_controle() -> void:
+	var inv := Jogo.inventario
+	var de_novo := Time.get_ticks_msec() - _pegou_em < DUPLO_MS and inv.preso != null
+	_pegou_em = -DUPLO_MS
+	if de_novo and not lugar.has("slot"):  # veio de dentro: já está na mão, falta só guardar
+		var sobra := inv.devolver_preso()
+		inv.preso = null if sobra.is_empty() else sobra
+		Eventos.inventario_mudou.emit()
+		return
+	var livre := inv.preso == null
+	clicado.emit(false, false)
+	if de_novo and inv.preso == null:
+		clicado.emit(false, true)
+	elif livre and inv.preso != null:
+		_pegou_em = Time.get_ticks_msec()
 
 # O arco na barra mostra quantas flechas ele ainda tem.
 func contar(n: int) -> void:
@@ -80,6 +110,7 @@ func numerar(n: int) -> void:
 # vazio = o item que mora ali quando tem, pra aparecer apagado
 func mostrar(novo: Variant, destacado: bool, vazio: StringName = &"") -> void:
 	item = &"" if novo == null else novo["id"]
+	quanto = 0 if novo == null else novo["n"]
 	_icone.texture = Dados.icone(vazio) if novo == null and vazio != &"" else (null if novo == null else Dados.icone(item))
 	MarcaDeNivel.por(_icone, item)
 	_icone.modulate.a = 0.22 if novo == null else 1.0

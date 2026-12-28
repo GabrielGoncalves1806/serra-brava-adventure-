@@ -54,6 +54,7 @@ func _acertar_quantos(onde: StringName) -> void:
 	var quantos := 0 if onde == &"fogo" and not _maquina.a_lenha() else maxi(MINIMO[onde], _maquina.lugar(onde).size())
 	while lugares[onde].size() < quantos:
 		var s := Slot.new(Tamanhos.slot(72), true)
+		s.lugar = {"maquina": onde}
 		s.clicado.connect(_clicou.bind(onde, lugares[onde].size()))
 		lugares[onde].append(s)
 		_grades[onde].add_child(s)

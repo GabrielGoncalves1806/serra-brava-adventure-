@@ -130,6 +130,13 @@ func abrir_bau(e: Estrutura) -> void:
 func fabricar(receita: Dictionary) -> String:
 	return Pedidos.aplicar({"tipo": &"fabricar", "quem": jogador, "item": jogador.mao(), "receita": receita["id"]}, Despensa.fabricar)
 
+# No dedo: `n` do item `que` (0 = tudo) de um lugar pra outro, de uma vez. Os lugares são os do Carreto; `e` é o baú ou a máquina aberta, ou null.
+func levar(e: Estrutura, de: Dictionary, pra: Dictionary, que: StringName, n: int) -> String:
+	var pedido := {"tipo": &"levar", "quem": jogador, "item": jogador.mao(), "de": de, "pra": pra, "que": que, "n": n}
+	if e != null:
+		pedido["celula"] = e.celula
+	return Pedidos.aplicar(pedido, Carreto.levar)
+
 # Joga no chão o que está preso no mouse: tudo ou um.
 func largar_do_mouse(tudo: bool) -> void:
 	Pedidos.aplicar({"tipo": &"largar", "quem": jogador, "item": jogador.mao(), "do_mouse": true, "tudo": tudo}, _aplicar_pedido)
@@ -174,6 +181,13 @@ func _passar(pedido: Dictionary) -> String:
 	mochila.adicionar(que, tirar.call(n))
 	return "" if n > 0 else "Mochila cheia"
 
+static func jogar_na_frente(quem: Jogador, id: StringName, n: int) -> void:
+	var frente := quem.camera_rig.direcao(Vector2(0, -1))
+	var onde := quem.corpo.position + Vector3(0, 1.0, 0)
+	if not quem.corpo.mundo.solido(Vector3i((onde + frente).floor())):
+		onde += frente
+	Jogo.drops.soltar(id, n, onde, ATRASO_LARGADO)
+
 func _pedir(tipo: StringName, autor: Jogador) -> String:
 	return Pedidos.aplicar({
 		"tipo": tipo, "celula": autor.alvo.get("bloco"), "face": autor.alvo.get("normal"),
@@ -200,11 +214,7 @@ func _aplicar_pedido(pedido: Dictionary) -> String:
 				Eventos.inventario_mudou.emit()
 			elif id == &"" or not autor.tirar_da_mao():
 				return ""
-			var frente := autor.camera_rig.direcao(Vector2(0, -1))
-			var onde := autor.corpo.position + Vector3(0, 1.0, 0)
-			if not autor.corpo.mundo.solido(Vector3i((onde + frente).floor())):
-				onde += frente
-			Jogo.drops.soltar(id, n, onde, ATRASO_LARGADO)
+			jogar_na_frente(autor, id, n)
 		&"arar":
 			var chao: Vector3i = pedido["celula"]
 			if autor.corpo.mundo.bloco(chao) not in [Mundo.Bloco.TERRA, Mundo.Bloco.GRAMA, Mundo.Bloco.LAMA]:

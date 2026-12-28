@@ -22,6 +22,7 @@ func _init(tipo: String, peca: RefCounted) -> void:
 	add_child(linha)
 	for i: int in QUANTOS[tipo]:
 		var s := Slot.new(Tamanhos.slot(72), true)
+		s.lugar = {"maquina": &"", "so_mostra": tipo == "filtro"}
 		s.clicado.connect(_clicou.bind(i))
 		slots.append(s)
 		linha.add_child(s)

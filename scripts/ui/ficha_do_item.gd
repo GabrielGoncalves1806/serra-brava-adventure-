@@ -1,14 +1,21 @@
 extends PanelContainer
 class_name FichaDoItem
 # O que é o item apontado, em números, com seta pro que melhora ou piora perto do que a pessoa usa. Uma por tela.
-# No PC e no controle anda do lado do cursor. No dedo, que não passa por cima de nada, tocar no item já o pega: a ficha dele fica em cima de `sobre` enquanto está na mão.
+# No PC e no controle anda do lado do cursor. No dedo flutua do lado do item marcado (EscolhaNoDedo), onde cobre menos lugares; tocar nela a esconde.
 
 const VERDE := Color("#7bd88f")
 const VERMELHO := Color("#ff7a66")
 
-const FOLGA := 20.0    # no dedo: quanto passa dos lados do que ela cobre
+const LARGURA := 300.0
+const LARGURA_NO_DEDO := 264.0
+const VAO := 10.0      # entre ela e o item
+const PERTO := 60.0    # cada tanto de distância pesa como um lugar coberto
+const DEDO := 74.0     # pra baixo do item, o que a ponta do dedo tapa
 
-var sobre: Control     # no dedo: o que ela cobre
+var _escolha: EscolhaNoDedo  # no dedo: de quem ela fala
+var _boneco: Control         # no dedo: o que ela nunca cobre; null = a tela não tem boneco
+var _ao_lado_de: Slot        # onde ela já se arrumou, e de que tamanho
+var _tamanho := Vector2.ZERO
 var item: StringName = &""
 var _usa: StringName = &""
 var _vem := []         # Origem.linhas do item: muda quando a pessoa vence quem solta
@@ -27,19 +34,28 @@ func _init(jogador: Jogador) -> void:
 	_coluna.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_coluna)
 
+func seguir(escolha: EscolhaNoDedo, boneco: Control = null) -> void:
+	_escolha = escolha
+	_boneco = boneco
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	add_to_group("ficha")
+	gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.pressed:
+			_escolha.escondida = true)
+
 func _process(_dt: float) -> void:
 	if not (get_parent() as CanvasLayer).visible:
 		return
 	mostrar(_apontado())
 	if not visible:
 		return
-	if Toque.usando:
-		var ali := sobre.get_global_rect().grow_individual(FOLGA, 0, FOLGA, 0)
-		position = ali.position
-		custom_minimum_size = ali.size
-		reset_size()
-		return
 	reset_size()
+	if Toque.usando:
+		if _ao_lado_de != _escolha.marcado or _tamanho != size:
+			_ao_lado_de = _escolha.marcado
+			_tamanho = size
+			position = _onde_cabe(_ao_lado_de)
+		return
 	var tela := get_viewport_rect().size
 	var onde := get_global_mouse_position() + Vector2(20, 14)
 	if onde.x + size.x > tela.x - 6:
@@ -48,10 +64,39 @@ func _process(_dt: float) -> void:
 
 func _apontado() -> StringName:
 	if Toque.usando:
-		var preso: Variant = _jogador.inventario.preso
-		return preso["id"] if preso != null and sobre != null and sobre.is_visible_in_tree() else &""
+		return _escolha.item if _escolha != null and _escolha.mostra_ficha() else &""
 	var s := get_viewport().gui_get_hovered_control() as Slot
 	return s.item if s != null and _jogador.inventario.preso == null else &""
+
+# Dos lugares em volta do item, o que cobre menos. Boneco, item e dedo ela não cobre nunca; o que é da outra grade, que costuma ser pra onde ele vai, custa o dobro.
+func _onde_cabe(s: Slot) -> Vector2:
+	var tela := get_viewport_rect().grow(-6)
+	var r := s.get_global_rect()
+	var nunca: Array[Rect2] = [r.grow(2), Rect2(r.position + Vector2(0, r.size.y), Vector2(r.size.x, DEDO))]
+	var xs := [r.end.x + VAO, r.position.x - VAO - size.x, r.get_center().x - size.x / 2.0, tela.position.x, tela.end.x - size.x]
+	if _boneco != null:
+		var b := _boneco.get_global_rect()
+		nunca.append(b)
+		xs.append_array([b.end.x + VAO, b.position.x - VAO - size.x])
+	var ys := [r.position.y, r.get_center().y - size.y / 2.0, r.end.y - size.y, r.position.y - VAO - size.y, tela.position.y, tela.end.y - size.y]
+	var lugares := get_tree().get_nodes_in_group("slot").filter(func(outro: Slot) -> bool: return outro.is_visible_in_tree())
+	var melhor := Vector2.ZERO
+	var menos := INF
+	for x: float in xs:
+		for y: float in ys:
+			var aqui := Rect2(Vector2(x, y).clamp(tela.position, (tela.end - size).max(tela.position)), size)
+			var custo := _vao(aqui, r) / PERTO
+			for n in nunca:
+				custo += 100.0 * float(aqui.intersects(n))
+			for outro: Slot in lugares:
+				custo += aqui.intersection(outro.get_global_rect()).get_area() / r.get_area() * (1.0 if outro.get_parent() == s.get_parent() else 2.0)
+			if custo < menos:
+				menos = custo
+				melhor = aqui.position
+	return melhor
+
+static func _vao(a: Rect2, b: Rect2) -> float:
+	return Vector2(maxf(0.0, maxf(a.position.x - b.end.x, b.position.x - a.end.x)), maxf(0.0, maxf(a.position.y - b.end.y, b.position.y - a.end.y))).length()
 
 func mostrar(id: StringName) -> void:
 	var usa := Ficha.em_uso(id, _jogador)
@@ -67,7 +112,7 @@ func mostrar(id: StringName) -> void:
 		c.queue_free()
 	if id == &"":
 		return
-	var largura := (sobre.size.x + FOLGA * 2.0 if Toque.usando else 300.0) - 24.0
+	var largura := (LARGURA_NO_DEDO if Toque.usando else LARGURA) - 24.0
 	_texto(Dados.nome(id), 17, Saque.cor(id, Estilo.OURO), largura)
 	if Dados.item(id).has("raridade"):
 		_texto({"raro": "Raro", "unico": "Único"}[Dados.item(id)["raridade"]], 14, Saque.cor(id, Estilo.CREME), largura)
@@ -84,7 +129,7 @@ func mostrar(id: StringName) -> void:
 		grade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_coluna.add_child(grade)
 		for n in Ficha.numeros(id):
-			if n.has("icone"):
+			if n.has("icone") and not (Toque.usando and n["valor"] == INF):  # no dedo o lugar é pouco: o que ela não quebra fica de fora
 				grade.add_child(numero(n, usa, 16, 26))
 	for n in Ficha.numeros(id):
 		if not n.has("icone"):

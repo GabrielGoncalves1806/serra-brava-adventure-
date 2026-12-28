@@ -17,7 +17,8 @@ var _titulo := Label.new()
 var _estado := Label.new()
 var _miolo := BoxContainer.new()
 var _grade: GradeItens
-var _tira: HBoxContainer  # só no dedo: os números do que ele pegou, no lugar do recado
+var ficha: FichaDoItem
+var escolha: EscolhaNoDedo  # só no dedo
 
 func montar(dono: Jogador) -> void:
 	jogador = dono
@@ -63,11 +64,6 @@ func montar(dono: Jogador) -> void:
 		topo.add_theme_constant_override("separation", 14)
 		topo.add_child(_estado)
 		topo.move_child(_estado, 1)
-		_tira = HBoxContainer.new()
-		_tira.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_tira.add_theme_constant_override("separation", 14)
-		topo.add_child(_tira)
-		topo.move_child(_tira, 2)
 	else:
 		coluna.add_child(_estado)
 	corpo.add_child(_miolo)
@@ -78,9 +74,14 @@ func montar(dono: Jogador) -> void:
 	_grade.rapido.connect(_mandar)
 	mochila = _grade.slots
 	corpo.add_child(_grade)
-	if not Toque.usando:
-		add_child(FichaDoItem.new(dono))
+	ficha = FichaDoItem.new(dono)
+	add_child(ficha)
 	add_child(ItemNoMouse.new(dono))
+	if Toque.usando:
+		escolha = EscolhaNoDedo.new(func(de: Slot, pra: Slot, n: int) -> String: return jogador.interacao.levar(_estrutura, de.lugar, pra.lugar, de.item, n))
+		escolha.disse.connect(_avisar)
+		ficha.seguir(escolha)
+		add_child(escolha)
 	Eventos.peca_aberta.connect(abrir)
 	Eventos.inventario_mudou.connect(_atualizar)
 
@@ -138,6 +139,7 @@ func _montar_lado(titulo: String, ids: Array[StringName]) -> void:
 	linha.set("columns", 3)
 	for id in ids:
 		var s := Slot.new(Tamanhos.slot(72), true)
+		s.lugar = {"maquina": &"", "sai": titulo == "Sai"}
 		s.clicado.connect(_na_maquina.bind(id, titulo == "Entra"))
 		dentro.append(s)
 		_ids.append(id)
@@ -150,6 +152,7 @@ func _montar_bau() -> void:
 	grade.columns = Inventario.BARRA * (1 if Toque.usando else 2)
 	for i in Inventario.TAMANHO:
 		var s := Slot.new(Tamanhos.slot(56), true)
+		s.lugar = {"bau": i}
 		s.clicado.connect(_no_bau.bind(i))
 		dentro.append(s)
 		grade.add_child(s)
@@ -157,7 +160,12 @@ func _montar_bau() -> void:
 
 # O mundo fica parado, mas a fábrica anda: dá pra esperar o lingote olhando.
 func _process(dt: float) -> void:
-	if not visible or Jogo.fabrica.peca(_estrutura) is Bau:
+	if not visible:
+		return
+	if not is_instance_valid(_estrutura) or _estrutura.is_queued_for_deletion():  # quebraram com a tela aberta
+		fechar()
+		return
+	if Jogo.fabrica.peca(_estrutura) is Bau:
 		return
 	if get_tree().paused:
 		Jogo.fabrica.passo(minf(dt, 0.1))
@@ -173,6 +181,8 @@ func _o_que_ha() -> Array:
 	return [m.entrada.duplicate(), m.combustivel.duplicate(), m.saida.duplicate(), _recado()]
 
 func fechar() -> void:
+	if escolha != null:
+		escolha.limpar()
 	var sobra := jogador.inventario.devolver_preso()
 	if not sobra.is_empty():
 		Jogo.drops.soltar(sobra["id"], sobra["n"], jogador.corpo.position + Vector3.UP, Interacao.ATRASO_LARGADO)
@@ -196,7 +206,7 @@ func _input(event: InputEvent) -> void:
 
 func _fora_do_painel(event: InputEvent) -> void:
 	var clique := event as InputEventMouseButton
-	if clique != null and clique.pressed and clique.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+	if not Toque.usando and clique != null and clique.pressed and clique.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		jogador.interacao.largar_do_mouse(clique.button_index == MOUSE_BUTTON_LEFT)
 
 # Shift + clique na mochila.
@@ -255,15 +265,14 @@ func _dizer(texto: String, cor: Color) -> void:
 	_estado.add_theme_color_override("font_color", cor)
 
 func _atualizar() -> void:
-	if not visible:
+	if not visible or not is_instance_valid(_estrutura):
 		return
 	_grade.atualizar()
-	_mostrar_tira()
 	if Jogo.fabrica.peca(_estrutura) is Bau:
 		var bau: Bau = Jogo.fabrica.peca(_estrutura)
 		for i in dentro.size():
 			dentro[i].mostrar(bau.slots.slots[i], false)
-		_dizer("Toque pega e larga" if Toque.usando else "Shift+clique manda direto pro outro lado", Color(1, 1, 1, 0.65))
+		_dizer("Toque num item e depois no lugar novo · Segure pra dividir · Dois toques: manda" if Toque.usando else "Shift+clique manda direto pro outro lado", Color(1, 1, 1, 0.65))
 		return
 	_visto = _o_que_ha()
 	if braco != null:
@@ -278,28 +287,6 @@ func _atualizar() -> void:
 		var n: int = (m.entrada if i < entram else m.saida).get(_ids[i], 0)
 		dentro[i].mostrar({"id": _ids[i], "n": n} if n > 0 else null, i >= entram and n > 0, _ids[i])
 	_dizer(_recado(), Estilo.OURO if Jogo.fabrica.motivo(_estrutura) != "" or _devagar() else VERDE)
-
-# No dedo não há onde abrir a ficha sem tapar os slots: ela vira uma linha no alto.
-func _mostrar_tira() -> void:
-	if _tira == null:
-		return
-	for c in _tira.get_children():
-		_tira.remove_child(c)
-		c.queue_free()
-	var preso: Variant = jogador.inventario.preso
-	var numeros := FichaDoItem.tira(preso["id"], jogador) if preso != null else null
-	_tira.visible = numeros != null
-	_estado.visible = numeros == null
-	if numeros == null:
-		return
-	var nome := Jornada.texto(Dados.nome(preso["id"]), Tamanhos.letra(16), Estilo.OURO)
-	nome.autowrap_mode = TextServer.AUTOWRAP_OFF
-	nome.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	nome.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_tira.add_child(nome)
-	numeros.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	numeros.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_tira.add_child(numeros)
 
 # O estado dela e, em quem é de rede, quanto usa ou dá e a conta de todos.
 func _recado() -> String:
