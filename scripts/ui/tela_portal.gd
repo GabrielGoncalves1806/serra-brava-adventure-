@@ -130,6 +130,8 @@ func _mostrar_lista() -> void:
 	rola.scroll_vertical = 0
 	marcada = 0
 	_refazer()
+	if Controle.usando and not linhas.is_empty():  # o cursor já no destino guardado: usar e A, e foi
+		por_cursor()
 
 # O destino da plaquinha primeiro; depois, do mais perto pro mais longe.
 func _refazer() -> void:
@@ -168,7 +170,8 @@ func _dizer() -> String:
 		return "Não gasta energia, e ninguém chega por ele"
 	var r := Jogo.fabrica.energia.rede(_portal)
 	if r == null or r.gera == 0:
-		return "Sem energia aqui. Se o outro lado tiver, dá pra ir assim mesmo"
+		var alguem := linhas.any(func(l: LinhaDoPortal) -> bool: return Jogo.portais.problema(_portal, l.portal) == "")
+		return "Aqui não tem energia, mas o outro lado tem: dá pra ir" if alguem else "Sem energia nenhuma: leve um fio até este portal ou até o de lá"
 	return r.texto()
 
 func _na_chave(ligada: bool) -> void:
