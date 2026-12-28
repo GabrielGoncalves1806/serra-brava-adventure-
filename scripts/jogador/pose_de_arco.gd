@@ -20,6 +20,7 @@ var puxada := 0.0
 var solta := 0.0        # 1 = acabou de atirar
 var puxou := 0.0        # onde está a mão da corda: depois do tiro ela fica pra trás
 var sobe := 0.0         # rad acima do horizonte
+var na_lente := Vector3.FORWARD  # pra onde a flecha da 1ª pessoa aponta: a cruz ou o dedo
 var flecha: StringName = &""
 var qual: StringName = &"arco"
 var _numero := 0
@@ -43,6 +44,7 @@ func passar(dt: float, arco: Arco) -> void:
 		puxada = move_toward(puxada, 0.0, dt * VOLTA)
 		flecha = &""
 	if quer:
+		na_lente = na_lente.slerp(arco.na_lente(), 1.0 - exp(-18.0 * dt)) if peso > 0.2 else arco.na_lente()
 		sobe = lerpf(sobe, asin(clampf(arco.rumo().y, -1.0, 1.0)), 1.0 - exp(-18.0 * dt)) if peso > 0.2 else asin(clampf(arco.rumo().y, -1.0, 1.0))
 
 func quanto() -> float:

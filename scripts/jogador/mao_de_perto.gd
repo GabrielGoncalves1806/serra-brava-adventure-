@@ -31,6 +31,7 @@ const JEITO := {
 const ERGUIDO := Vector3(0.36, -0.25, -0.72)  # o escudo
 const NO_TIRO := Vector3(0.23, -0.17, -1.1)  # o arco, puxando: do lado da cruz, com a flecha embaixo dela
 const ARCO_DEITA := -0.28  # rad: o arco um pouco deitado. O resto do giro é o que põe a flecha apontando pra onde se olha
+const VAI_COM_O_DEDO := 0.5  # do tanto que a mira sai do meio da tela, no modo touch: o arco anda isto, e a flecha gira o resto
 const NO_PUNHO := 0.05  # a flecha passa por cima do punho do arco, e não por dentro
 const NO_RABO := Vector3(0.028, -0.07, 0.042)  # a mão pega a corda por baixo: a flecha fica à vista
 const DE_BAIXO := [Vector3(0.1, -0.9, 0.12), Vector3(-0.2, -0.75, 0.35)]  # pra onde vai o antebraço do arco, e o da corda: nenhum passa em cima da flecha
@@ -326,9 +327,11 @@ func _atirar(quanto: float) -> void:
 		_braco.quaternion = _braco.quaternion.slerp(Quaternion(BRACO.normalized(), DE_BAIXO[1].normalized()), quanto)
 	elif _tipo == "bow":
 		var tranco := sin(tiro.solta * PI) * float(tiro.flecha == &"")
-		_braco.position = _braco.position.lerp(NO_TIRO + Vector3(0, 0.02, 0.06) * tranco, quanto)
+		var pra := tiro.na_lente
+		var vira := Quaternion(Vector3.FORWARD, Vector3(minf(pra.x, 0.0), pra.y, pra.z).normalized())  # pra direita ele fica: iria pra frente do alvo
+		_braco.position = _braco.position.lerp(Quaternion.IDENTITY.slerp(vira, VAI_COM_O_DEDO) * NO_TIRO + Vector3(0, 0.02, 0.06) * tranco, quanto)
 		var giro := Basis(Vector3.BACK, ARCO_DEITA) * Basis(Vector3.UP, PI / 2.0)
-		giro = Basis(Quaternion(giro * Corda.rumo(tiro.puxada if tiro.flecha != &"" else tiro.puxou), Vector3.FORWARD)) * giro
+		giro = Basis(Quaternion(giro * Corda.rumo(tiro.puxada if tiro.flecha != &"" else tiro.puxou), tiro.na_lente)) * giro
 		var braco := Quaternion(BRACO.normalized(), DE_BAIXO[0].normalized())
 		_braco.quaternion = _braco.quaternion.slerp(braco, quanto)
 		_pulso.quaternion = _pulso.quaternion.slerp(braco.inverse() * Quaternion(giro) * _em_pe.inverse(), quanto)
