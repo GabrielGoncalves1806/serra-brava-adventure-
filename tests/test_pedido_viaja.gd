@@ -3,6 +3,8 @@ extends RefCounted
 
 const Dois := preload("res://tests/dois_jogos.gd")
 
+var _valiam := Pedidos.viaja.duplicate()
+
 func _abrir() -> Principal:
 	Junto.sair()
 	Jogo.semente = 777
@@ -11,7 +13,7 @@ func _abrir() -> Principal:
 	return p
 
 func _fechar(p: Principal) -> void:
-	Pedidos.viaja.clear()
+	Pedidos.viaja.assign(_valiam)
 	Jogo.em_rede = false
 	p.free()
 	Jogo.semente = 0
@@ -55,7 +57,7 @@ func test_cada_tipo_vai_e_volta() -> bool:
 			sem.erase(campo)
 			if not Traducao.da_rede(sem, j).is_empty() or not Traducao.da_rede(d.merged({campo: [1]}, true), j).is_empty():
 				ruins.append([tipo, campo])
-	var certo := [ruins.is_empty(), Traducao.PRECISA.size() == 25]
+	var certo := [ruins.is_empty(), Traducao.PRECISA.size() == 27]
 	for torto: Dictionary in [{}, {"tipo": 3, "item": "x"}, {"tipo": "voar", "item": "x"}, {"tipo": "interagir", "item": "x", "coisa": ["coisa", Vector3i(1, 1, 1)]}, {"tipo": "interagir", "item": "x", "coisa": ["barco", 99]},
 			{"tipo": "interagir", "item": "x", "coisa": 4}, {"tipo": "atirar", "item": "x", "flecha": "f", "de": Vector3(NAN, 0, 0), "dir": Vector3.ONE, "forca": 1.0}]:
 		certo.append(Traducao.da_rede(torto, j).is_empty())

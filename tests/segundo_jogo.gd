@@ -13,6 +13,8 @@ func _ready() -> void:
 	if ordem.has("versao"):
 		Salvar.do_jogo = ordem["versao"]
 	Opcoes.mudar("nome_junto", ordem.get("nome", "Amigo"))
+	if ordem.has("numero"):
+		Opcoes.mudar("numero_junto", ordem["numero"])
 	if ordem.has("viaja"):
 		Pedidos.viaja.assign(ordem["viaja"].split(","))
 	Junto.entrou.connect(func(id: int) -> void: viu["entrou"].append(Junto.gente[id]["nome"]))
@@ -255,6 +257,99 @@ func visita_e_cava() -> void:
 	viu["pediu"] = Junto.pedidos.ultimo
 	p.free()
 	viu["depois_de_sair"] = Junto.pedidos.ultimo
+
+# Com o que quem hospeda pôs na mochila dele. null = não chegou.
+func _com_a_mochila() -> Principal:
+	var p := await _montar()
+	if p != null and not await ate(func() -> bool: return Jogo.inventario.contar(&"pedra") + Jogo.inventario.contar(&"assada") > 0):
+		p.free()
+		return null
+	return p
+
+# Sem pedido no ar, e com a última mochila já aqui.
+func _assentar() -> void:
+	await ate(func() -> bool: return Junto.pedidos.respondido == Junto.pedidos.ultimo and Junto.mochilas.vista == Junto.pedidos.ultimo)
+
+# Mil mexidas ao acaso, sem esperar resposta nenhuma.
+func visita_e_arruma() -> void:
+	var p := await _com_a_mochila()
+	if p == null:
+		return
+	var i := Jogo.jogador.interacao
+	var sorte := RandomNumberGenerator.new()
+	sorte.seed = int(ordem.get("sorte", "1"))
+	var recusou := [0]
+	Junto.pedidos.respondeu.connect(func(_n: int, motivo: String) -> void: recusou[0] += int(motivo != ""))
+	var ate_onde := Jogo.inventario.slots.size() - 1
+	for vez in 1000:
+		var a := sorte.randi_range(0, ate_onde)
+		var b := sorte.randi_range(0, ate_onde)
+		match sorte.randi_range(0, 9):
+			0, 1, 2, 3:
+				i.arrumar(&"clique", a)
+			4:
+				i.arrumar(&"direito", a)
+			5:
+				i.arrumar(&"fileira", a)
+			6:
+				i.arrumar(&"mover", a, b)
+			7:
+				i.levar(null, {"slot": a}, {"slot": b}, Jogo.inventario.no(a), sorte.randi_range(0, 5))
+			8:
+				i.arrumar(&"devolver")
+			9:
+				i.arrumar(&"guardar_o_preso")
+		if vez % 5 == 0:
+			await get_tree().process_frame
+	await ate(func() -> bool: return Jogo.inventario.contar(&"carvao_pedra") > 0)  # a última coisa que quem hospeda põe
+	await _assentar()
+	viu["tem"] = MochilasNaRede.retratar(Jogo.inventario)
+	viu["pediu"] = Junto.pedidos.ultimo
+	viu["recusou"] = recusou[0]
+	p.free()
+
+# Pega a pilha com o mouse e fica com ela na mão, até cair.
+func visita_e_segura() -> void:
+	var p := await _com_a_mochila()
+	if p == null:
+		return
+	for k in Jogo.inventario.slots.size():
+		if Jogo.inventario.no(k) == &"pedra" and Jogo.inventario.preso == null:
+			Jogo.jogador.interacao.arrumar(&"clique", k)
+	await get_tree().create_timer(100.0).timeout  # quem hospeda o mata antes
+
+func visita_e_mostra() -> void:
+	var p := await _com_a_mochila()
+	if p == null:
+		return
+	await _assentar()
+	viu["tem"] = MochilasNaRede.retratar(Jogo.inventario)
+	p.free()
+
+# Morde duas vezes no mesmo quadro, e a segunda não vale. Depois morde o que já não tem.
+func visita_e_come() -> void:
+	var p := await _com_a_mochila()
+	if p == null:
+		return
+	var j := Jogo.jogador
+	j.status.set_process(false)
+	j.selecionar(3)
+	j.status.fome = 20.0
+	viu["pediu_antes"] = Junto.pedidos.ultimo
+	viu["duas"] = [j.interacao.comer(), j.interacao.comer()]
+	viu["na_hora"] = j.status.fome
+	viu["pediu"] = Junto.pedidos.ultimo
+	await _assentar()
+	viu["fome"] = j.status.fome
+	viu["resta"] = Jogo.inventario.contar(&"assada")
+	# o que está na mão aqui já não está na mochila de verdade
+	Jogo.inventario.slots[4] = {"id": &"assada", "n": 1}
+	j.selecionar(4)
+	j.interacao.comer()
+	await _assentar()
+	viu["fome_recusada"] = j.status.fome
+	viu["tem"] = MochilasNaRede.retratar(Jogo.inventario)
+	p.free()
 
 # Abre a ilha, espera alguém entrar e fica mais um pouco; quem manda parar antes é quem chamou, matando.
 func hospeda() -> void:

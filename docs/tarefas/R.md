@@ -288,7 +288,6 @@ Fazer: visitando, todo pedido volta com "Na ilha do amigo, por enquanto, só dá
 Teste: `tests/test_queda.gd`
 Pode mexer: `scripts/nucleo/Junto.gd`, `scripts/ui/tela_junto.gd`
 Fazer: os dois jeitos de sair e os três de sumir (matou, congelou, perdeu a rede), dos dois lados. O amigo some da ilha com aviso; quem visita volta pro menu com o motivo; quem hospeda segue jogando sem engasgo.
-Anotado, e pode ficar: com quem hospeda travado mais da metade do tempo, o aviso de quem caiu diz "saiu da ilha", e não "a conexão caiu". O ENet desiste pelo relógio, e o `Junto` só conta o tempo em que estava acordado.
 
 ## Entrega 2: construir junto
 
@@ -299,8 +298,13 @@ Fazer: os 25 tipos vão pela rede, com célula e número no lugar de nó, e a re
 Não fazer: os 25 valendo; cada um abre na sua tarefa.
 
 ## R14a A mochila verdadeira
-Pode mexer: `scripts/itens/inventario.gd`, `scripts/ui/grade_itens.gd`, `scripts/ui/slot.gd`, `scripts/ui/mochila.gd`, `scripts/ui/tela_maquina.gd`, `scripts/jogador/jogador.gd`, `scripts/nucleo/pedidos.gd`
+Teste: `tests/test_mochila_verdadeira.gd`
+Pode mexer: `scripts/itens/inventario.gd`, `scripts/itens/lugares_do_inventario.gd`, `scripts/ui/grade_itens.gd`, `scripts/ui/slot.gd`, `scripts/ui/mochila.gd`, `scripts/ui/tela_maquina.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/interacao.gd`, `scripts/jogador/amigo.gd`, `scripts/sistemas/status.gd`, `scripts/sistemas/carreto.gd`, `docs/CONTRATOS.md`, e em `scripts/nucleo/`: `mochilas_na_rede`, `pedidos`, `pedidos_na_rede`, `traducao`, `corpos_na_rede`, `ilha_na_rede`, `visita`, `Junto`
 Fazer: os 5 lugares que mexem sem pedido passam a pedir (`arrumar`, `comer`). Na tela do amigo a mudança aparece na hora; se quem hospeda negar, volta ao que ele tem. Item no mouse conta como dele se cair ou desmaiar.
+- Depois de cada pedido, e quando muda por outro motivo, a verdadeira vai inteira, com o número do último pedido atendido. Com outro no ar, quem visita a ignora: a que vem atrás é que vale.
+- Fechar a tela com a mochila cheia: até a R14b, o que não coube segue no mouse dele.
+- Comer: a fome só muda quando chega o "sim", e até lá não se morde de novo.
+- A emprestada nasce uma vez por pessoa (pelo número dela) enquanto a ilha está aberta.
 Prova: mil mexidas ao acaso nos dois, com quedas: as duas mochilas iguais, e a soma não muda.
 
 ## R17 A mochila fica guardada
