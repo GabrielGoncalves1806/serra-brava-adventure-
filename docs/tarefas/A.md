@@ -185,3 +185,11 @@ Vinte máquinas novas somavam uns 500 desenhos por quadro no modo do celular: ca
 Teste: `tests/test_farm_leve.gd`
 Pode mexer: `scripts/mundo/obras.gd`, `scripts/sistemas/quebrador_vivo.gd`, `scripts/sistemas/colocador_vivo.gd`, `scripts/sistemas/funil_vivo.gd`, `scripts/sistemas/filtro_vivo.gd`, `scripts/sistemas/engenho.gd`, `scripts/sistemas/braco.gd`, `scripts/mundo/lascas.gd`
 Fazer: cada máquina começa num compasso próprio, senão todas batem no mesmo quadro; e lasca a mais de 40 m de quem joga não se cria. Peça miúda não faz sombra e some a 30 m, ou a 14 na qualidade Leve. O isolador do fio, em qualquer máquina, também não faz. O corpo, o braço, a ferramenta, a lança e o que ela carrega continuam com sombra.
+
+## A21 A farm no celular
+Uma máquina de 3,6 mil triângulos é muito pro celular: dez quebradores e dez gruas passavam de 70 mil, e lá a cena cheia inteira tem uns 230 mil.
+Teste: `tests/test_farm_leve.gd`
+Pode mexer: `scripts/mundo/obras.gd`, `scripts/sistemas/maquina_viva.gd`, `scripts/sistemas/quebrador_vivo.gd`, `scripts/sistemas/colocador_vivo.gd`, `scripts/sistemas/funil_vivo.gd`, `scripts/sistemas/filtro_vivo.gd`, os quatro modelos `_leve`
+Fazer:
+- Na qualidade Leve, cada máquina usa o seu modelo `_leve`: até 1,5 mil triângulos, com a mesma silhueta e as mesmas peças vivas.
+- `MaquinaViva`: o desenho só anda com ela à vista e a menos de 45 m da câmera. Quando volta a ser vista, já está no lugar certo da conta, sem repetir o que perdeu.

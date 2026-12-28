@@ -24,6 +24,10 @@ func _abrir(ligada := true) -> void:
 	k = f.peca(e)
 	vivo = e.find_children("*", "ColocadorVivo", true, false)[0]
 	tela = campo.p.tela_maquina
+	var cam := Camera3D.new()  # o desenho só anda à vista de alguém
+	campo.p.add_child(cam)
+	cam.look_at_from_position(e.position + Vector3(4, 2, 5), e.position)
+	cam.make_current()
 	if ligada:
 		var g := campo.construir(&"gerador", Vector3i(10, 0, 5))
 		(f.peca(g) as Maquina).entrada[&"madeira"] = 1000
