@@ -156,7 +156,7 @@ func _curta(id: StringName, usa: StringName, vem: Array) -> void:
 	var largura := lado - 24.0
 	_texto(Dados.nome(id), 15, Saque.cor(id, Estilo.OURO), largura)
 	_no_que_sobra(Ficha.curta(id), Color(Estilo.CREME, 0.85), largura)
-	for l: Dictionary in vem.slice(0, 1):
+	for l: Dictionary in vem.slice(0, 1) if Origem.so_de_briga(id) else []:  # o que se acha por aí não precisa de dica
 		_no_que_sobra(l["texto"] if l["quanto"] == "" else "%s: %s" % [l["texto"], l["quanto"]], Estilo.OURO, largura)
 	for n in Ficha.numeros(id):
 		if n["valor"] == INF or n.has("icone"):  # os golpes por material são muitos, e sem o desenho não dizem nada

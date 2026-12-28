@@ -149,6 +149,9 @@ func _process(dt: float) -> void:
 	_marcou_ha += dt
 	if _aqui != null and not is_instance_valid(_aqui) or marcado != null and (not is_instance_valid(marcado) or marcado.item != item):  # o item saiu dali sem ser por ela
 		limpar()
+	if marcado != null and _aqui == null and quantos >= marcado.quanto:  # a pilha encolheu com a parte marcada: desmaiar leva metade
+		quantos = 0
+		queue_redraw()
 	if _aqui == null or _fase == Fase.ARRASTA:
 		return
 	_ha += dt
