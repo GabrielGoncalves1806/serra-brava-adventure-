@@ -26,7 +26,7 @@ var _tetos: Dictionary = {}      # o que a malha usou, pra água fazer igual
 var _sujos: Dictionary = {}      # mexeram neles: refaz já
 var _molhados: Dictionary = {}   # só a água deles mudou
 var _fazendo: Dictionary = {}    # chunk -> {tarefa, malha, funda, tetos, velha}; sem tarefa = só a luz dele foi anotada
-var _fila := PertoPrimeiro.new() # ainda não apareceram, ou o save trocou os blocos
+var _fila := PertoPrimeiro.de_quem_joga_aqui() # ainda não apareceram, ou o save trocou os blocos
 var _mar := ShaderMaterial.new()
 var _liso := MarLiso.new()
 var _ate := INF                  # m; INF = monta tudo e não solta nada
@@ -109,7 +109,7 @@ func montado() -> bool:
 	return _fazendo.is_empty() and _sujos.is_empty() and _fila.nada_a_menos_de(_ate)
 
 func _onde() -> Vector2i:
-	var p := PertoPrimeiro.de_onde()[0]
+	var p := PertoPrimeiro.de_onde(true)[0]
 	return Mundo.pedaco(floori(p.x), floori(p.y))
 
 func _process(_dt: float) -> void:
@@ -201,7 +201,7 @@ func _sujar(c: Vector3i) -> void:
 func _ao_brotar(c: Vector2i) -> void:
 	_liso.mudou()
 	_fila.pedir(c)
-	if PertoPrimeiro.longe(c, PertoPrimeiro.de_onde()) <= _ate:
+	if PertoPrimeiro.longe(c, PertoPrimeiro.de_onde(true)) <= _ate:
 		_sujos[Vector3i(c.x, 0, c.y)] = true
 
 func _ao_molhar(p: Vector3i) -> void:
@@ -257,7 +257,7 @@ func _soltar_longe() -> void:
 	if onde != _aqui:
 		_aqui = onde
 		var montados := _chao.keys().map(func(c: Vector3i) -> Vector2i: return Vector2i(c.x, c.z))
-		_de_sobra = PertoPrimeiro.de_sobra(montados, _ate)
+		_de_sobra = PertoPrimeiro.de_sobra(montados, _ate, true)
 	for k in mini(SOLTA_POR_QUADRO, _de_sobra.size()):
 		_soltar(_de_sobra.pop_back())
 

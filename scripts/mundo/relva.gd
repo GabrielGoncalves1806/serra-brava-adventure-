@@ -18,7 +18,7 @@ var _malhas: Array[ArrayMesh] = [Modelos.malha("capim")]
 var _tufos: Dictionary = {}  # Vector2i do chunk -> um MultiMeshInstance3D por malha
 var _sujos: Dictionary = {}
 var _alagados: Dictionary = {}  # Vector3i com terra embaixo e corrente em cima
-var _fila := PertoPrimeiro.new()
+var _fila := PertoPrimeiro.de_quem_joga_aqui()
 var _aqui := PertoPrimeiro.NENHUM
 var _de_sobra: Array[Vector2i] = []
 var _solta := true
@@ -102,10 +102,10 @@ func _process(_dt: float) -> void:
 		_plantar_mais()
 	if not _solta:
 		return
-	var onde := PertoPrimeiro.de_onde()[0]
+	var onde := PertoPrimeiro.de_onde(true)[0]
 	if Mundo.pedaco(floori(onde.x), floori(onde.y)) != _aqui:
 		_aqui = Mundo.pedaco(floori(onde.x), floori(onde.y))
-		_de_sobra = PertoPrimeiro.de_sobra(_tufos.keys(), longe)
+		_de_sobra = PertoPrimeiro.de_sobra(_tufos.keys(), longe, true)
 	if not _de_sobra.is_empty():
 		_soltar(_de_sobra.pop_back())
 

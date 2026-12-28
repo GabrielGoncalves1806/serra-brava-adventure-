@@ -131,12 +131,12 @@ func onde_acordar(quem: Pessoa) -> Dictionary:
 			return {"onde": Trilha.meio(m.no_mundo(m.planta.acorda())), "aviso": "Você desmaiou e acordou na entrada: " + String(m.dados()["nome"])}
 	return {}
 
-# Todo mundo nas salas de baixo da árvore ou da geleira, com a casca ainda inteira? A mata, o mato e o horizonte têm rocha no meio, e não se desenham: eram mais da metade do quadro.
+# Quem joga aqui está nas salas de baixo da árvore ou da geleira, com a casca ainda inteira? O amigo não conta: isto é só o desenho desta tela. A mata, o mato e o horizonte têm rocha no meio, e não se desenham: eram mais da metade do quadro.
 # O chão de cima fica: o teto das salas é do mesmo desenho, e é ele que não deixa o sol entrar.
 func no_fundo() -> bool:
 	var j := Jogo.jogador
 	return j != null and j.camera_rig != null and lista.any(func(m: Masmorra) -> bool:
-		return m.vivas != null and m.planta.livre and Jogo.pessoas.all(func(p: Pessoa) -> bool: return is_instance_valid(p) and m.no_fundo(p.corpo.position + Vector3.UP * 0.5)) \
+		return m.vivas != null and m.planta.livre and m.no_fundo(j.corpo.position + Vector3.UP * 0.5) \
 				and m.sala_em(j.camera_rig.camera.global_position) != Planta.ENTRADA and not m.furada())
 
 # A ilha dela já foi levantada?

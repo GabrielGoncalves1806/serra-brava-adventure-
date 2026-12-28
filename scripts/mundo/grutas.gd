@@ -12,7 +12,7 @@ const DE_UMA_VEZ := 8        # enfeites olhados num passo
 var _mundo: Mundo
 var _por_chunk: Dictionary = {}  # Vector2i -> [[malha, célula, apoio, Transform3D]]
 var _nos: Dictionary = {}        # Vector2i -> Node3D
-var _fila := PertoPrimeiro.new()
+var _fila := PertoPrimeiro.de_quem_joga_aqui()
 var _aqui := PertoPrimeiro.NENHUM
 var _aos_poucos := DisplayServer.get_name() != "headless"
 var _enchendo := PertoPrimeiro.NENHUM  # o pedaço que está pela metade
@@ -73,11 +73,11 @@ func _process(_dt: float) -> void:
 	var comeco := Time.get_ticks_usec()
 	while _enchendo != PertoPrimeiro.NENHUM and not (_aos_poucos and Time.get_ticks_usec() - comeco > POR_QUADRO_US):
 		_passo()
-	var onde := PertoPrimeiro.de_onde()[0]
+	var onde := PertoPrimeiro.de_onde(true)[0]
 	if Mundo.pedaco(floori(onde.x), floori(onde.y)) == _aqui:
 		return
 	_aqui = Mundo.pedaco(floori(onde.x), floori(onde.y))
-	for c in PertoPrimeiro.de_sobra(_nos.keys(), VE_ATE + Mundo.CHUNK):
+	for c in PertoPrimeiro.de_sobra(_nos.keys(), VE_ATE + Mundo.CHUNK, true):
 		_nos[c].queue_free()
 		_nos.erase(c)
 		_fila.pedir(c)

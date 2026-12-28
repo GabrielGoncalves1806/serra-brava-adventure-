@@ -186,7 +186,7 @@ Save: `{lista: [[x, z, giro]], a_bordo}`.
 `Nado` (`jogador/nado.gd`, estático): em `Mundo.mar_aberto(p)` (fora das ilhas, água de 3 blocos ou mais, e só água de p até a tona: sala ou caverna embaixo do mar não é mar) se boia, nadar é lento e gasta fôlego, e sem fôlego se afoga. Lá o item solto (`Drop`) fica na tona, ao alcance de quem nada e de quem está no barco.
 
 ## O que se monta em volta de quem joga (`VisaoMundo`, `Objetos`, `Relva`, `Grutas`)
-Cada um tem a sua fila `PertoPrimeiro` (`mundo/perto_primeiro.gd`): monta até onde a qualidade deixa ver mais `ALEM`, do mais perto pro mais longe, e solta o que passou de mais `SOBRA`. O bloco, a construção, a muda, a fábrica e o bicho não dependem disso.
+Cada um tem a sua fila `PertoPrimeiro` (`mundo/perto_primeiro.gd`): monta até onde a qualidade deixa ver mais `ALEM`, do mais perto pro mais longe, e solta o que passou de mais `SOBRA`. Com amigo na ilha, chão, mato e grutas olham só quem joga nesta máquina (`PertoPrimeiro.de_quem_joga_aqui()`), e os `Objetos`, todos: neles se bate (`tests/test_desenha_so_aqui.gd` segura). O bloco, a construção, a muda, a fábrica e o bicho não dependem disso.
     VisaoMundo.ver_ate(vista); Objetos.montar_ate(vista)   # quem chama é a Principal, pela qualidade; sem isso, monta tudo
     montado() -> bool          # já está tudo que dá pra ver daqui?
     terminar()                 # monta tudo e não solta mais nada (teste e foto)

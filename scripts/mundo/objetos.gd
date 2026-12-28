@@ -23,7 +23,7 @@ var _prontos: Dictionary = {}    # chunks montados
 var _fazendo: Array = []         # índices que faltam do chunk que está sendo montado; o último é o próximo
 var _qual := PertoPrimeiro.NENHUM  # e que chunk é
 var _ate := INF                  # m; INF = monta tudo e não solta nada
-var _aqui := PertoPrimeiro.NENHUM
+var _aqui := []             # em que pedaço está cada pessoa
 var _de_sobra: Array[Vector2i] = []
 var _fila := PertoPrimeiro.new()
 var _checar_em := 0.0
@@ -74,7 +74,7 @@ func juntar(novos: Array) -> void:
 # vista = até onde se enxerga, em metros.
 func montar_ate(vista: float) -> void:
 	_ate = minf(vista, VisaoMundo.MAIS_LONGE) + PertoPrimeiro.ALEM
-	_aqui = PertoPrimeiro.NENHUM
+	_aqui = []
 
 func ver_ate(miudo: float, fundo: float) -> void:
 	ObjetoMundo.miudo_ate = miudo
@@ -253,9 +253,9 @@ func _process(dt: float) -> void:
 func _soltar_longe() -> void:
 	if _ate == INF:
 		return
-	var p := PertoPrimeiro.de_onde()[0]
-	if Mundo.pedaco(floori(p.x), floori(p.y)) != _aqui:
-		_aqui = Mundo.pedaco(floori(p.x), floori(p.y))
+	var agora := PertoPrimeiro.de_onde().map(func(p: Vector2) -> Vector2i: return Mundo.pedaco(floori(p.x), floori(p.y)))
+	if agora != _aqui:  # o amigo também deixa pedaço pra trás
+		_aqui = agora
 		_de_sobra = PertoPrimeiro.de_sobra(_prontos.keys(), _ate)
 	if not _de_sobra.is_empty():
 		_soltar(_de_sobra.pop_back())

@@ -255,6 +255,17 @@ Teste: `tests/test_desenha_so_aqui.gd`
 Pode mexer: `scripts/mundo/perto_primeiro.gd`, `scripts/mundo/visao_mundo.gd`, `scripts/mundo/relva.gd`, `scripts/mundo/grutas.gd`, `scripts/mundo/objetos.gd`, `scripts/sistemas/masmorras.gd`, `docs/CONTRATOS.md`
 Fazer: medir no Mac, na Leve: sozinho, hospedando com o amigo perto, e com ele longe. Desenhar só em volta de quem joga nesta máquina; o que o mundo precisa pra decidir continua em volta de todos.
 Pronto quando: sozinho dá o mesmo de hoje, e o custo do amigo longe está escrito aqui, em ms por quadro.
+Medido em 28/12/2026, no Mac, na Leve, com um segundo jogo andando de verdade na ilha (mediana do quadro; de uma volta pra outra varia uns 0,2 ms):
+
+| | Quadro |
+|---|---|
+| Sozinho | 5,0 a 5,2 ms |
+| Ilha aberta, sem ninguém | 5,0 a 5,3 ms |
+| Com o amigo só passeando (entrega 1), perto ou longe | 5,3 a 6,4 ms; a R10d não muda isto |
+| Amigo perto, contando pro mundo (como na entrega 2) | 5,8 ms antes da R10d, 5,9 ms depois |
+| Amigo longe, contando pro mundo | 6,3 a 6,6 ms antes, 5,9 a 6,3 ms depois; 3 MB e uns 450 nós a menos |
+
+Amigo longe custa perto de 1 ms por quadro no Mac, e a R10d tira uns 0,3. Na mesma medida os bichos vivos passaram de uns 7 pra 13, e com duas pessoas eles não cochilam: deve ser boa parte do resto. Quem joga sozinho: o mesmo tempo por quadro de antes do co-op (caverna 0,29 ms, com 4 goblins 0,73, casa com tochas 0,24). No celular, ainda não medido.
 
 ## R11a O amigo na ilha
 Teste: `tests/test_amigo.gd`

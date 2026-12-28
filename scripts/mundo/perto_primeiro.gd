@@ -1,6 +1,7 @@
 extends RefCounted
 class_name PertoPrimeiro
 # Fila de pedaços por montar. Sai sempre o mais perto de quem joga.
+# O que é só desenho se monta em volta de quem joga nesta máquina (so_aqui); o que o mundo usa pra decidir, em volta de todos.
 
 const PERTO := 44.0        # isto é montado antes do jogo começar
 const ALEM := 16.0         # m montados além do que se enxerga
@@ -8,8 +9,14 @@ const SOBRA := 40.0        # e mais isto antes de soltar: quem anda pra lá e pr
 const PASSO := 4.0         # só procura de novo quando alguém anda isto
 const NENHUM := Vector2i(-99999, -99999)
 
+var so_aqui := false
 var falta: Dictionary = {}  # Vector2i do pedaço -> true. Pra pôr, use pedir()
 var _nada_em := []          # de onde e até onde a última procura não achou nada
+
+static func de_quem_joga_aqui() -> PertoPrimeiro:
+	var fila := PertoPrimeiro.new()
+	fila.so_aqui = true
+	return fila
 
 func encher(quais: Array) -> void:
 	for c: Vector2i in quais:
@@ -24,7 +31,7 @@ func pedir(c: Vector2i) -> void:
 func proximo(ate := INF) -> Vector2i:
 	if falta.is_empty():
 		return NENHUM
-	var gente := de_onde()
+	var gente := de_onde(so_aqui)
 	var daqui := [ate] + gente.map(func(p: Vector2) -> Vector2: return (p / PASSO).floor())
 	if daqui == _nada_em:
 		return NENHUM
@@ -42,7 +49,7 @@ func proximo(ate := INF) -> Vector2i:
 
 # Já saiu tudo que está a menos de `ate` metros?
 func nada_a_menos_de(ate: float) -> bool:
-	var gente := de_onde()
+	var gente := de_onde(so_aqui)
 	return not _candidatos(gente, ate).any(func(c: Vector2i) -> bool: return longe(c, gente) < ate)
 
 func _candidatos(gente: Array[Vector2], ate: float) -> Array:
@@ -67,19 +74,20 @@ static func longe(c: Vector2i, gente: Array[Vector2]) -> float:
 	return menor
 
 # Dos montados, os que já ficaram longe demais de todo mundo.
-static func de_sobra(montados: Array, ate: float) -> Array[Vector2i]:
+static func de_sobra(montados: Array, ate: float, aqui := false) -> Array[Vector2i]:
 	var lista: Array[Vector2i] = []
 	if ate == INF:
 		return lista
-	var gente := de_onde()
+	var gente := de_onde(aqui)
 	for c: Vector2i in montados:
 		if longe(c, gente) > ate + SOBRA:
 			lista.append(c)
 	return lista
 
-static func de_onde() -> Array[Vector2]:
+# aqui = só quem joga nesta máquina. Sem ninguém jogando nela, o meio da ilha.
+static func de_onde(aqui := false) -> Array[Vector2]:
 	var gente: Array[Vector2] = []
-	for quem: Variant in [Jogo.jogador] + Jogo.pessoas:
+	for quem: Variant in [Jogo.jogador] + ([] if aqui else Jogo.pessoas):
 		if is_instance_valid(quem) and quem.corpo != null:
 			var p := Vector2(quem.corpo.position.x, quem.corpo.position.z)
 			if not gente.has(p):
