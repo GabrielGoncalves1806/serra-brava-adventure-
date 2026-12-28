@@ -37,7 +37,7 @@ static func colher() -> void:
 			Animal.branco(),  # o clarão de quem apanha, e do mesmo jeito a brasa da garganta do dragão
 			MalhaChunk.material_chao()]:  # a da serra e da neve: em volta da casa pode não ter nenhuma
 		_guardar(_tintas, tinta)
-	for tinta: Material in [Malha.material(), Lascas.fofo(), Bolota.material(1.4, 1.0), ParedeQueSopra.tinta_do_po()]:
+	for tinta: Material in [Malha.material(), Lascas.fofo(), Bolota.material(1.4, 1.0), ParedeQueSopra.tinta_do_po(), Fogo.tinta_da_chama()]:
 		_guardar(_em_monte, tinta)
 
 # O que faz o motor preparar outro desenho: o shader ou, no material padrão, o jeito dele. Cor e aspereza não contam.

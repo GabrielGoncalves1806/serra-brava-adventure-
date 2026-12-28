@@ -6,6 +6,7 @@ class_name Ataque
 # dos grandes: raio e longe = um círculo de raio m, caindo a longe m na frente, no fim do golpe; miolo = m em volta dele em que não pega;
 # atropela = m em volta do corpo em que pega enquanto ele corre, a batida inteira, e passa por cima de quem estiver na frente;
 # esmaga = nem escudo segura; trava = s antes de bater em que a mira para; altura = m de diferença de chão; vem = m do chão de onde o golpe sai; dor = o som de quem leva; mal = o que deixa em quem levou (Males.pegar).
+# chamas = o raio do fogo que fica no chão (ChaoEmChamas), em m; quem acende é o chefe, ou a dinamite.
 # segura = s a mais parado no alto, no meio do aviso; emenda = não é o último do combo. Quem põe os dois é o Ritmo.
 
 enum Fase { NADA, AVISA, BATE, DESCANSA }

@@ -89,3 +89,5 @@ func _estourar() -> void:
 	for quem: Pessoa in Jogo.pessoas:
 		if is_instance_valid(quem) and quem.corpo != null and pega(quem) and not quem.intocavel():
 			quem.receber(golpe, _ate)
+	if golpe.has("chamas"):
+		ChaoEmChamas.acender(get_parent(), _mundo, _ate, golpe["chamas"])

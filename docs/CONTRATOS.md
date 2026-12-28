@@ -522,6 +522,11 @@ O que faz o chefe não se decorar. `ritmo` em `ESPECIES`: `segura` (golpes que �
     func comecar(com := "") -> void; func parar() -> void   # luta ou fase nova, com o golpe que abre; e perdeu o combo
 Campos que ele põe no golpe: `segura` (s a mais parado no alto: `Ataque.segurando()`, com o corpo encolhido, a mancha parada e o "!" pulsando; depois ainda sobram a `trava` e 0,12 s) e `emenda` (não é o último do combo: descansa 0,3 s, e o `PontoFraco` não abre). O aviso de cada golpe do combo é inteiro.
 
+## ChaoEmChamas (`sistemas/chao_em_chamas.gd`, Node3D); `tests/test_chao_em_chamas.gd` segura
+    static func acender(pai, mundo, onde, raio) -> ChaoEmChamas   # null = não é chão livre, ou fecharia a saída de alguém
+    static func acesos(mundo) -> Array; static func tem_saida(mundo, p, fogos) -> bool
+Golpe com `chamas` (raio em m) deixa um: a dinamite onde estoura, o sopro em dois pontos do caminho, o cuspe onde bate. Meio segundo só de borda, 3,5 s ao todo, no máximo três. Quem entra pega fogo (§Males); rolando se passa. Dois desenhos cada, sem luz.
+
 ## Ogro (`sistemas/ogro.gd`, extends Animal), Covil (`sistemas/covil.gd`, Node3D, em `Jogo.covil`) e BarraDeLuta (`ui/barra_de_luta.gd`)
 O grandão da serra: um por ilha. **Todos os números da luta moram na linha `ogro` de `Animal.ESPECIES`** (golpes, ordem, fúria, coleira, o que solta); a vida, em `constantes.json` (`animais_vida`); quando volta e onde mora, nas constantes do `Covil`.
     var golpe_atual: String                     # `porretada`, `varrida` ou `investida`: o de agora, ou o último
