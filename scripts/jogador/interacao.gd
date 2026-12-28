@@ -5,6 +5,8 @@ const ALCANCE := 3.0
 const ATRASO_LARGADO := 2.0
 
 var jogador: Jogador
+var _mordendo := 0           # visitando: o número do pedido de comer que está no ar
+var _mordida: StringName = &""
 
 func _init(dono: Jogador) -> void:
 	jogador = dono
@@ -139,6 +141,69 @@ func abrir_bau(e: Estrutura) -> void:
 func fabricar(receita: Dictionary) -> String:
 	return Pedidos.aplicar({"tipo": &"fabricar", "quem": jogador, "item": jogador.mao(), "receita": receita["id"]}, Despensa.fabricar)
 
+# Mexer na própria mochila. como: "clique" e "direito" (num slot), "fileira" (o Shift + clique), "mover" (o de `slot` com o de `pra`),
+# "devolver" (o do mouse volta pra ela, e o que não coube cai no pé) e "guardar_o_preso" (o mesmo, e o que não coube segue no mouse). "" ou o motivo.
+func arrumar(como: StringName, slot := 0, pra := 0) -> String:
+	if como in [&"devolver", &"guardar_o_preso"] and jogador.inventario.preso == null:
+		return ""
+	return Pedidos.aplicar({"tipo": &"arrumar", "quem": jogador, "item": jogador.mao(), "como": como, "slot": slot, "pra": pra}, _arrumar)
+
+func _arrumar(pedido: Dictionary) -> String:
+	var quem: Jogador = pedido["quem"]
+	var mochila := quem.inventario
+	match pedido["como"]:
+		&"clique", &"direito":
+			return mochila.clicar(pedido["slot"], pedido["como"] == &"direito")
+		&"fileira":
+			return mochila.trocar_de_fileira(pedido["slot"])
+		&"mover":
+			return mochila.levar(pedido["slot"], mochila, pedido["pra"], Inventario.PILHA)
+	var sobra := mochila.devolver_preso()
+	if sobra.is_empty():
+		return ""
+	if pedido["como"] == &"guardar_o_preso" or quem is Amigo or not Jogo.mando:  # até o item no chão valer pros dois (R14b), o do amigo não cai: fica com ele
+		mochila.preso = sobra
+		mochila.avisar()
+	else:
+		Jogo.drops.soltar(sobra["id"], sobra["n"], quem.corpo.position + Vector3.UP, ATRASO_LARGADO)
+	return ""
+
+# Come o que está na mão. "" ou o motivo. A fome é de quem come: visitando, ela só muda quando quem hospeda disser que tirou a comida da mochila.
+func comer() -> String:
+	var id := jogador.mao()
+	var pode := jogador.status.pode_comer(id)
+	if pode != "" or _mordendo > 0:  # ainda mastigando a de antes
+		return pode
+	var problema := Pedidos.aplicar({"tipo": &"comer", "quem": jogador, "item": id}, _comer)
+	if problema == "" and not Jogo.mando:
+		_mordendo = Junto.pedidos.ultimo
+		_mordida = id
+		if not Junto.pedidos.respondeu.is_connected(_mordeu):
+			Junto.pedidos.respondeu.connect(_mordeu)
+	return problema
+
+func _mordeu(n: int, motivo: String) -> void:
+	if n != _mordendo:
+		return
+	_mordendo = 0
+	if motivo == "":
+		_engolir(_mordida)
+
+func _comer(pedido: Dictionary) -> String:
+	var quem: Jogador = pedido["quem"]
+	if quem == jogador and not quem is Amigo:
+		_engolir(pedido["item"])
+	quem.tirar_da_mao()
+	return ""
+
+func _engolir(id: StringName) -> void:
+	jogador.status.engolir(id)
+	if Pratos.e_prato(id):
+		Eventos.aviso.emit(Pratos.frase(id))
+		Eventos.fez.emit("comeu_prato", 1)
+	jogador.de_perto.comer()
+	Sons.tocar("comer")
+
 # No dedo: `n` do item `que` (0 = tudo) de um lugar pra outro, de uma vez. Os lugares são os do Carreto; `e` é o baú ou a máquina aberta, ou null.
 func levar(e: Estrutura, de: Dictionary, pra: Dictionary, que: StringName, n: int) -> String:
 	var pedido := {"tipo": &"levar", "quem": jogador, "item": jogador.mao(), "de": de, "pra": pra, "que": que, "n": n}
@@ -173,7 +238,7 @@ func _passar(pedido: Dictionary) -> String:
 		var foi: int = n - (dentro.inserir(que, n, onde) if dentro is Maquina else dentro.inserir(que, n))
 		if foi > 0 and no_mouse:
 			mochila.gastar_preso(foi)
-			Eventos.inventario_mudou.emit()
+			mochila.avisar()
 		else:
 			mochila.remover(que, foi)
 		return "" if foi > 0 else "Isso não vai aí, ou já está cheio"
@@ -183,7 +248,7 @@ func _passar(pedido: Dictionary) -> String:
 		if preso != null:
 			return "Largue o que está no mouse primeiro"
 		mochila.preso = {"id": que, "n": tirar.call(mini(n, Inventario.pilha(que)))} if n > 0 else null
-		Eventos.inventario_mudou.emit()
+		mochila.avisar()
 		return ""
 	while n > 0 and not mochila.cabe(que, n):
 		n -= 1
@@ -220,7 +285,7 @@ func _aplicar_pedido(pedido: Dictionary) -> String:
 				id = preso["id"]
 				n = preso["n"] if pedido["tudo"] else 1
 				autor.inventario.gastar_preso(n)
-				Eventos.inventario_mudou.emit()
+				autor.inventario.avisar()
 			elif id == &"" or not autor.tirar_da_mao():
 				return ""
 			jogar_na_frente(autor, id, n)

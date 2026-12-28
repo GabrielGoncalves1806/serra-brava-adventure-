@@ -64,7 +64,7 @@ func _clicar(direito: bool, com_shift: bool, i: int) -> void:
 	if com_shift:
 		rapido.emit(i)
 	else:
-		var problema := _jogador.inventario.clicar(i, direito)
+		var problema := _jogador.interacao.arrumar(&"direito" if direito else &"clique", i)
 		if problema != "":
 			disse.emit(problema)
 
@@ -90,10 +90,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	for s: Slot in slots + bolso:
 		var i: int = s.lugar["slot"]
 		if s.cobre(get_global_mouse_position()) and i != k:
-			var inv := _jogador.inventario
-			if inv.slots[i] == null:
-				inv.mover(k, i)
-			else:
-				inv.mover(i, k)
+			var vazio: bool = _jogador.inventario.slots[i] == null
+			_jogador.interacao.arrumar(&"mover", k if vazio else i, i if vazio else k)
 			get_viewport().set_input_as_handled()
 			return

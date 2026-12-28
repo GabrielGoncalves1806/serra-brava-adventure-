@@ -33,6 +33,7 @@ var ilha := IlhaNaRede.new()  # a ilha, indo e chegando
 var corpos := CorposNaRede.new()  # e quem anda nela
 var conferencia := Conferencia.new()  # os blocos dos dois lados são os mesmos?
 var pedidos := PedidosNaRede.new()  # e o que quem visita quer fazer nela
+var mochilas := MochilasNaRede.new()  # e o que cada um carrega nela
 var recado := ""             # por que a última visita acabou, pro menu dizer
 var gente := {}              # id -> {nome, numero}. 1 é quem hospeda. Só quem já entrou
 var chama_ms := 6000         # quanto se espera alguém atender
@@ -63,6 +64,8 @@ func _ready() -> void:
 	add_child(conferencia)
 	pedidos.name = "Pedidos"
 	add_child(pedidos)
+	mochilas.name = "Mochilas"
+	add_child(mochilas)
 	var m := _rede()
 	m.server_relay = false  # ninguém fala por cima de quem hospeda
 	m.auth_timeout = 0.0    # quem conta o tempo na porta é isto aqui
@@ -164,6 +167,7 @@ func sair() -> void:
 	ilha.esquecer()
 	conferencia.esquecer()
 	pedidos.esquecer()
+	mochilas.esquecer()
 	for id: int in corpos.amigos.keys():
 		corpos.tirar(id)
 	_acertar_pausa()
@@ -209,6 +213,7 @@ func _montei(onde: Dictionary) -> void:
 	if estado == Estado.HOSPEDA and gente.has(id):
 		corpos.nascer(id, onde)
 		corpos.contar_roupas(id)
+		mochilas.deve(id)
 		montou.emit(id)
 
 # Só com mais alguém aqui o menu deixa de parar o mundo.
@@ -281,6 +286,7 @@ func _foi(id: int) -> void:
 	var nome: String = gente[id]["nome"]
 	var caiu := _calados.has(id)
 	corpos.tirar(id)
+	mochilas.saiu(id)
 	for lista: Dictionary in [gente, _ouvi, _calados, _saindo]:
 		lista.erase(id)
 	_acertar_pausa()
@@ -341,6 +347,7 @@ func _process(_dt: float) -> void:
 	if gente.size() > 1:
 		corpos.passar(agora)
 		conferencia.passar()
+		mochilas.passar(agora)
 	for id: int in _na_porta.keys():
 		if not _saindo.has(id) and agora - int(_na_porta[id]["desde"]) > APRESENTA_MS:
 			_soltar(id)

@@ -28,7 +28,12 @@ const NAO_SAI := "Esvazie um pouco antes: o que está na mochila das costas não
 const DO_CANTO := {"pe": [BOTA], "costas": [COSTAS], "pescoco": [PESCOCO], "cabeca": [CABECA], "mao": [LUVA], "anel": [ANEL], "cinto": CINTO, "peito": CINTO, "mochila": CINTO}  # o canto do corpo em que o acessório aparece -> os lugares dele
 
 var slots: Array = []  # null ou {id: StringName, n: int}
+var calada := false     # a de um amigo, em quem hospeda: mexer nela não é da conta das telas daqui
 var cabem := BAU       # quantos guardam coisa; depois deles vêm os do corpo
+
+func avisar() -> void:
+	if not calada:
+		Eventos.inventario_mudou.emit()
 
 # Quantos deste item cabem no slot `i`, se ele estivesse vazio.
 static func limite(i: int, id: StringName) -> int:
@@ -185,7 +190,7 @@ func carregar_corpo(lista: Variant) -> Array[StringName]:
 			slots[i]["n"] -= 1
 			if slots[i]["n"] <= 0:
 				slots[i] = null
-	Eventos.inventario_mudou.emit()
+	avisar()
 	return sairam
 
 # O que está na mochila das costas; [] = nada.
@@ -195,4 +200,4 @@ func salvar_bolso() -> Array:
 func carregar_bolso(lista: Array) -> void:
 	for k in mini(lista.size(), BOLSO.size()):
 		slots[BOLSO[k]] = null if lista[k] == null else {"id": StringName(lista[k][0]), "n": int(lista[k][1])}
-	Eventos.inventario_mudou.emit()
+	avisar()

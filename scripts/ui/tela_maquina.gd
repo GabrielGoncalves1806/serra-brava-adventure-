@@ -190,9 +190,7 @@ func _o_que_ha() -> Array:
 func fechar() -> void:
 	if escolha != null:
 		escolha.limpar()
-	var sobra := jogador.inventario.devolver_preso()
-	if not sobra.is_empty():
-		Jogo.drops.soltar(sobra["id"], sobra["n"], jogador.corpo.position + Vector3.UP, Interacao.ATRASO_LARGADO)
+	jogador.interacao.arrumar(&"devolver")
 	visible = false
 	get_tree().set_group("so_jogando", "visible", true)
 	Jogo.pausar(false)

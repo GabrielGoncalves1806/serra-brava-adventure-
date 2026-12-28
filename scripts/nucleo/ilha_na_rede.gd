@@ -27,7 +27,7 @@ func _quero() -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if Junto.estado != Junto.Estado.HOSPEDA or not Junto.gente.has(id) or Jogo.mundo == null:
 		return
-	var inteira := JSON.stringify(Visita.retrato()).to_utf8_buffer()
+	var inteira := JSON.stringify(Visita.retrato(Junto.mochilas.de(id))).to_utf8_buffer()
 	var bytes := inteira.compress(FileAccess.COMPRESSION_ZSTD)
 	var quantos := ceili(bytes.size() / float(PEDACO))
 	for k in quantos:

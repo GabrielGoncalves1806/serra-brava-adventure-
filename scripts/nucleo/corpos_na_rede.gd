@@ -89,10 +89,17 @@ func _vestiu(id: int, d: Dictionary) -> void:
 	if not Junto.gente.has(id) or id == Junto.eu():
 		return
 	_roupas[id] = d
-	if Junto.estado == Junto.Estado.HOSPEDA:
-		_por_todos(func(pra: int) -> void: _vestiu.rpc_id(pra, id, d), id)
 	if amigos.has(id):
 		amigos[id].vestir_como(d)
+	if Junto.estado == Junto.Estado.HOSPEDA:
+		contar_roupa_de(id)
+
+# Hospedando: o que esta pessoa veste, pros outros visitantes. Quem diz é a mochila de verdade, e não ela.
+func contar_roupa_de(id: int) -> void:
+	if not amigos.has(id):
+		return
+	_roupas[id] = Amigo.vestido_de(amigos[id])
+	_por_todos(func(pra: int) -> void: _vestiu.rpc_id(pra, id, _roupas[id]), id)
 
 # O boneco dele, que nasce no primeiro pacote.
 func _amigo(id: int) -> Amigo:
@@ -102,6 +109,9 @@ func _amigo(id: int) -> Amigo:
 		var a := Amigo.new()
 		a.id = id
 		a.nome = Junto.gente[id]["nome"]
+		if Junto.estado == Junto.Estado.HOSPEDA:
+			a.inventario = Junto.mochilas.de(id)
+			a.verdadeira = true
 		a.montar(Jogo.mundo)
 		palco.add_child(a)
 		amigos[id] = a
@@ -109,4 +119,7 @@ func _amigo(id: int) -> Amigo:
 		mudou.emit()
 		if _roupas.has(id):
 			a.vestir_como(_roupas[id])
+		if a.verdadeira:
+			a.revestir()
+			contar_roupa_de(id)
 	return amigos[id]

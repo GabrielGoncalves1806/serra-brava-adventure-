@@ -31,6 +31,8 @@ const PRECISA := {
 	&"levar": {"de": TYPE_DICTIONARY, "pra": TYPE_DICTIONARY, "que": NOME, "n": TYPE_INT},
 	&"organizar": {"celula": CELULA},
 	&"guardar_perto": {},
+	&"arrumar": {"como": NOME, "slot": TYPE_INT, "pra": TYPE_INT},
+	&"comer": {},
 }
 # E os que podem vir ou não.
 const PODE := {

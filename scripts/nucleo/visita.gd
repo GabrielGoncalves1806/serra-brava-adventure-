@@ -6,25 +6,31 @@ const PASSEIO := [&"espada_cobre", &"tocha"]  # na barra, enquanto a visita é s
 const CASACO := &"casaco"
 
 # O retrato de agora, sem o que é de quem hospeda: a mochila, a vida e a cama dele não viajam.
-static func retrato() -> Dictionary:
+# mochila: a dele, se ele já tem uma nesta ilha.
+static func retrato(mochila: Inventario = null) -> Dictionary:
 	var d := Salvar.retrato()
 	var sistemas: Dictionary = d["sistemas"]
-	sistemas["jogador"] = _quem_chega()
+	sistemas["jogador"] = _quem_chega(mochila if mochila != null else emprestada())
 	for dele: String in ["status", "sono"]:
 		sistemas.erase(dele)
 	if sistemas.has("barcos"):
 		sistemas["barcos"]["a_bordo"] = -1
 	return d
 
-# No formato do save, com a mochila de passeio.
-static func _quem_chega() -> Dictionary:
+# A de quem chega pela primeira vez.
+static func emprestada() -> Inventario:
 	var mochila := Inventario.do_jogador()
+	mochila.calada = true
 	for i in PASSEIO.size():
 		mochila.slots[i] = {"id": PASSEIO[i], "n": 1}
 	mochila.slots[Inventario.CASACO] = {"id": CASACO, "n": 1}
+	return mochila
+
+# No formato do save.
+static func _quem_chega(mochila: Inventario) -> Dictionary:
 	var p := chegada()
 	return {"pos": [p.x, p.y, p.z], "olhar": [0.0, 0.0], "camera": CameraRig.Modo.TERCEIRA, "inventario": mochila.salvar(), "corpo": mochila.salvar_corpo(),
-		"lugares": mochila.salvar_lugares(), "selecionado": 0, "estamina": Jogador.FOLEGO}
+		"barra": mochila.salvar_barra(), "lugares": mochila.salvar_lugares(), "bolso": mochila.salvar_bolso(), "selecionado": 0, "estamina": Jogador.FOLEGO}
 
 # Em pé, pertinho de quem hospeda. Sem lugar livre, ou com ele no barco ou sem ninguém jogando aqui, no centro da ilha.
 static func chegada() -> Vector3:

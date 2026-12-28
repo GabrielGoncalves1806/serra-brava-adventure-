@@ -140,7 +140,7 @@ func _aba_inventario() -> Control:
 	_grade = GradeItens.new(jogador, lado)
 	_corpo = CorpoNaMochila.new(_grade, _retrato, lado)
 	aba.add_child(_corpo)
-	_grade.rapido.connect(func(i: int) -> void: _dizer(jogador.inventario.trocar_de_fileira(i)))
+	_grade.rapido.connect(func(i: int) -> void: _dizer(jogador.interacao.arrumar(&"fileira", i)))
 	_grade.disse.connect(_dizer)
 	slots = _grade.slots
 	guardar.pressed.connect(_guardar_nos_baus)
@@ -295,9 +295,7 @@ func fechar() -> void:
 func _guardar_o_preso() -> void:
 	if escolha != null:
 		escolha.limpar()
-	var sobra := jogador.inventario.devolver_preso()
-	if not sobra.is_empty():
-		Jogo.drops.soltar(sobra["id"], sobra["n"], jogador.corpo.position + Vector3.UP, Interacao.ATRASO_LARGADO)
+	jogador.interacao.arrumar(&"devolver")
 
 # Clicar fora joga no chão: esquerdo tudo, direito um.
 func _fora_do_painel(event: InputEvent) -> void:

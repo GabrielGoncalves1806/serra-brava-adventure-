@@ -397,15 +397,7 @@ func _agir(dt: float) -> void:
 		pass
 	elif _espera_golpe <= 0 and Input.is_action_pressed("quebrar") and Dados.item(mao()).has("food"):
 		_espera_golpe = 0.9
-		var comida := mao()
-		problema = status.comer(comida)
-		if problema == "":
-			if Pratos.e_prato(comida):
-				Eventos.aviso.emit(Pratos.frase(comida))
-				Eventos.fez.emit("comeu_prato", 1)
-			de_perto.comer()
-			tirar_da_mao()
-			Sons.tocar("comer")
+		problema = interacao.comer()
 	elif _espera_golpe <= 0 and Input.is_action_pressed("quebrar") and mao() == &"enxada" and alvo.get("normal") == Vector3i.UP:
 		_espera_golpe = ENTRE_GOLPES
 		_golpe = 1.0

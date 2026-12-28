@@ -127,6 +127,13 @@ func sentir(dt: float, frio: bool, tocha: bool, fogo: bool, casaco: bool) -> voi
 
 # Só leva à boca o que faz alguma coisa agora: matar fome, curar ou dar o efeito do prato.
 func comer(id: StringName) -> String:
+	var problema := pode_comer(id)
+	if problema == "":
+		engolir(id)
+	return problema
+
+# "" = dá. Ou por que não.
+func pode_comer(id: StringName) -> String:
 	var chave := String(id)
 	if not COMIDA.has(chave):
 		return "Isso não é comida"
@@ -142,14 +149,17 @@ func comer(id: StringName) -> String:
 		return "Tá de bucho cheio" + (". A vida volta sozinha" if vida <= 95.0 else "")
 	if c.has("espera") and espera > 0.0:
 		return "Espere %d s pra se curar de novo" % ceili(espera)
+	return ""
+
+func engolir(id: StringName) -> void:
+	var c: Dictionary = COMIDA[String(id)]
 	if c.has("espera"):
 		espera = c["espera"]
 		espera_de = espera
 	fome = clamp(fome + c["fome"], 0.0, 100.0)
-	vida = clamp(vida + cura, 0.0, 100.0)
-	if limpa:
+	vida = clamp(vida + c.get("vida", 0), 0.0, 100.0)
+	if c.has("tira") and males.tem(c["tira"]):
 		males.tirar(c["tira"])
 	if Pratos.e_prato(id):
 		prato = id
 		prato_por = Pratos.dura(id)
-	return ""

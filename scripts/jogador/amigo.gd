@@ -14,6 +14,8 @@ const QUEBRA_S := 0.35       # o golpe de quebrar, como em Jogador._agir
 enum { ANDA = 1, CORRE = 2, NO_AR = 4, ESCUDO = 8, PLANA = 16, AGARRA = 32, DORME = 64, LAMPIAO = 128, ESCADA = 256, FOGO = 512, LENTO = 1024, VENENO = 2048 }
 
 var id := 0
+var verdadeira := false      # em quem hospeda: a mochila dele é a de verdade, e o que ele veste sai dela
+var _com_fogo := false       # leva o fogo da geleira na segunda mão
 var _pacotes: Array[Dictionary] = []
 var _acerto := 0.0           # o relógio daqui menos o de lá
 var _alvo := Vector3.INF     # onde a rede diz que ele está
@@ -41,6 +43,16 @@ func receber(_golpe_dele: Dictionary, _de_onde: Vector3) -> Escudo.Defesa:
 
 func arrastar(_quanto: Vector3) -> bool:
 	return false
+
+func intocavel() -> bool:
+	return true
+
+func tirar_da_mao() -> bool:
+	if inventario.slots[selecionado] == null:
+		return false
+	inventario.gastar(selecionado, 1)
+	inventario.avisar()
+	return true
 
 # ---- o que vai pela rede
 
@@ -74,7 +86,7 @@ static func vestido_de(j: Jogador) -> Dictionary:
 	var tem := j.inventario.veste()
 	for lugar: String in tem:
 		veste[lugar] = String(tem[lugar])
-	return {"mao": String(j.mao()), "segunda": String(j.segunda()), "casaco": j.vestido(), "veste": veste}
+	return {"mao": String(j.mao()), "segunda": String(j.segunda()), "casaco": j.vestido(), "veste": veste, "sel": j.selecionado}
 
 # ---- o que chega
 
@@ -96,6 +108,12 @@ func chegou(d: Dictionary, agora := Time.get_ticks_msec()) -> void:
 func vestir_como(d: Dictionary) -> void:
 	if not (d.get("mao") is String and d.get("segunda") is String and d.get("casaco") is bool and d.get("veste") is Dictionary):
 		return
+	if verdadeira:  # da rede só vem o que ele escolheu; o resto quem sabe é a mochila
+		_com_fogo = d["segunda"] == String(ChamaViva.ITEM)
+		if d.get("sel") is int:
+			selecionado = clampi(d["sel"], 0, Inventario.BARRA - 1)
+		revestir()
+		return
 	inventario.slots.fill(null)
 	inventario.slots[0] = _um(d["mao"])
 	selecionado = 0
@@ -109,6 +127,16 @@ func vestir_como(d: Dictionary) -> void:
 	boneco.equipar(mao(), segunda())
 	boneco.agasalhar(d["casaco"])
 	boneco.vestir(veste)
+	lampiao.acender(lampiao.aceso)
+
+func segunda() -> StringName:
+	return ChamaViva.ITEM if _com_fogo else inventario.no(Inventario.SEGUNDA)
+
+# O corpo veste o que a mochila de verdade diz.
+func revestir() -> void:
+	boneco.equipar(mao(), segunda())
+	boneco.agasalhar(vestido())
+	boneco.vestir(inventario.veste())
 	lampiao.acender(lampiao.aceso)
 
 static func _um(de_quem: String) -> Variant:

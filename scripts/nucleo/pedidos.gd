@@ -4,20 +4,33 @@ class_name Pedidos
 const SO_PASSEIO := "Na ilha do amigo, por enquanto, só dá pra passear"
 const FOLGA := 1.0  # m a mais pro amigo: quem hospeda o vê 0,15 s atrás de onde ele já está
 
-static var viaja: Array[StringName] = []  # os que já valem na ilha do amigo. Abre um a cada tarefa da rede
+static var viaja: Array[StringName] = [&"arrumar", &"levar", &"comer"]  # os que já valem na ilha do amigo. Abre um a cada tarefa da rede
+const NA_HORA := [&"arrumar", &"levar"]  # quem visita faz a mesma conta na mochila dele, sem esperar a resposta
+
+# Este pedido já vale na ilha do amigo? Do `levar`, por enquanto, só de um lugar da mochila pra outro.
+static func vale_la(pedido: Dictionary) -> bool:
+	return pedido.get("tipo") in viaja and (pedido["tipo"] != &"levar" or pedido.has("de") and pedido.has("pra") and pedido["de"].has("slot") and pedido["pra"].has("slot"))
 
 # Sozinho e hospedando, o pedido é atendido na hora. A validação fica no mesmo lugar.
 static func aplicar(pedido: Dictionary, executar: Callable) -> String:
 	if not Jogo.mando:  # a ilha é de outro: quem atende é quem hospeda
-		return Junto.pedidos.mandar(pedido) if pedido.get("tipo") in viaja else SO_PASSEIO
+		return Junto.pedidos.mandar(pedido, executar) if vale_la(pedido) else SO_PASSEIO
+	return atender(pedido, executar)
+
+# A conferência e a execução, nesta máquina.
+static func atender(pedido: Dictionary, executar: Callable) -> String:
 	var quem: Variant = pedido.get("quem")
 	if not is_instance_valid(quem) or not quem is Jogador or quem.corpo == null:
 		return "Jogador inválido"
 	var tipo: StringName = pedido.get("tipo", &"")
-	if tipo not in [&"quebrar", &"colocar", &"golpear", &"interagir", &"arar", &"semear", &"largar", &"ligar", &"guardar", &"retirar", &"bau", &"marcador", &"peca", &"melhorar", &"escolher", &"desligar", &"barco", &"atirar", &"pescar", &"portal", &"fabricar", &"abrir", &"levar", &"organizar", &"guardar_perto"]:
+	if tipo not in [&"quebrar", &"colocar", &"golpear", &"interagir", &"arar", &"semear", &"largar", &"ligar", &"guardar", &"retirar", &"bau", &"marcador", &"peca", &"melhorar", &"escolher", &"desligar", &"barco", &"atirar", &"pescar", &"portal", &"fabricar", &"abrir", &"levar", &"organizar", &"guardar_perto", &"arrumar", &"comer"]:
 		return "Pedido inválido"
+	if tipo == &"arrumar":  # dentro da própria mochila: não depende do que está na mão
+		return _conferir_arrumacao(pedido, quem, executar)
 	if typeof(pedido.get("item")) != TYPE_STRING_NAME or pedido["item"] != quem.mao():
 		return "Item errado"
+	if tipo == &"comer":
+		return String(executar.call(pedido)) if Dados.item(pedido["item"]).has("food") else "Isso não é comida"
 	if tipo in [&"largar", &"barco", &"guardar_perto"]:  # os baús quem acha é a Despensa, perto de quem pede; onde o barco cai quem escolhe é o Barcos, pertinho de quem pede
 		return String(executar.call(pedido))
 	if tipo == &"fabricar":  # só o que ele conhece; a mesa e os baús quem vê é a Despensa, perto dele
@@ -121,12 +134,24 @@ static func _folga(quem: Jogador) -> float:
 	return FOLGA if quem is Amigo else 0.0
 
 # Hospedando: quem executa o pedido que veio pela rede. Inválido = este ainda não vale.
-static func quem_faz(tipo: StringName, quem: Jogador) -> Callable:
-	if tipo not in viaja:
+static func quem_faz(pedido: Dictionary, quem: Jogador) -> Callable:
+	var tipo: StringName = pedido["tipo"]
+	if not vale_la(pedido):
 		return Callable()
+	if tipo in [&"arrumar", &"comer", &"levar"]:
+		return {&"arrumar": quem.interacao._arrumar, &"comer": quem.interacao._comer, &"levar": Carreto.levar}[tipo]
 	if tipo in [&"quebrar", &"colocar", &"golpear", &"peca"]:
 		return quem.acoes._aplicar_pedido
 	return quem.interacao._aplicar_pedido if tipo in [&"interagir", &"largar", &"arar", &"semear"] else Callable()
+
+static func _conferir_arrumacao(pedido: Dictionary, quem: Jogador, executar: Callable) -> String:
+	var ate := quem.inventario.slots.size()
+	for onde: Variant in [pedido.get("slot"), pedido.get("pra")]:
+		if typeof(onde) != TYPE_INT or onde < 0 or onde >= ate:
+			return "Pedido inválido"
+	if pedido.get("como") not in [&"clique", &"direito", &"fileira", &"mover", &"devolver", &"guardar_o_preso"]:
+		return "Pedido inválido"
+	return String(executar.call(pedido))
 
 # Dentro da mochila de quem pede não há o que alcançar; baú e máquina têm que existir e estar perto.
 static func _conferir_carreto(pedido: Dictionary, quem: Jogador, executar: Callable) -> String:

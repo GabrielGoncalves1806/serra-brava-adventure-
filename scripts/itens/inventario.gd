@@ -27,7 +27,7 @@ func _mexendo(mexe: Callable, outro: Inventario = null) -> String:
 	preso = na_mao
 	if not la.is_empty():
 		outro.slots.assign(la)
-	Eventos.inventario_mudou.emit()
+	avisar()
 	return NAO_SAI
 
 func _esvaziar_o_bolso() -> bool:
@@ -40,7 +40,7 @@ func _esvaziar_o_bolso() -> bool:
 			if _encaixar(s["id"], s["n"], range(cabem), false) > 0:
 				return false
 	if mudou:
-		Eventos.inventario_mudou.emit()
+		avisar()
 	return true
 
 # Devolve o que NÃO coube. Completa pilha existente antes de abrir outra.
@@ -59,7 +59,7 @@ func _encaixar(id: StringName, n: int, onde: Array, avisa := true) -> int:
 			slots[i] = {"id": id, "n": mini(resto, pilha(id))}
 			resto -= slots[i]["n"]
 	if resto != n and avisa:
-		Eventos.inventario_mudou.emit()
+		avisar()
 	return resto
 
 # Um clique num slot, daqui ou de um baú. Esquerdo pega ou larga tudo; direito pega metade ou larga um. "" ou por que não deu.
@@ -84,7 +84,7 @@ func _clicar(i: int, direito: bool, onde: Inventario) -> String:
 	elif not direito and preso["n"] <= limite(i, preso["id"]):
 		onde.slots[i] = preso
 		preso = s
-	Eventos.inventario_mudou.emit()
+	avisar()
 	return ""
 
 func gastar(i: int, n: int) -> void:
@@ -128,14 +128,14 @@ func _trocar_de_fileira(i: int) -> String:
 	var sobra := _encaixar(s["id"], s["n"], pra)
 	if sobra > 0:
 		slots[i] = {"id": s["id"], "n": sobra}
-	Eventos.inventario_mudou.emit()
+	avisar()
 	return ""
 
 # O slot inteiro pra outro inventário; o que não couber fica.
 func passar(i: int, pra: Inventario) -> void:
 	if slots[i] != null:
 		gastar(i, slots[i]["n"] - pra.adicionar(slots[i]["id"], slots[i]["n"]))
-		Eventos.inventario_mudou.emit()
+		avisar()
 
 # Junta as pilhas e põe na ordem por tipo, do primeiro lugar em diante. Só o que guarda coisa: o corpo não entra.
 func organizar() -> void:
@@ -155,7 +155,7 @@ func organizar() -> void:
 	novos.resize(cabem)
 	for i in cabem:
 		slots[i] = novos[i]
-	Eventos.inventario_mudou.emit()
+	avisar()
 
 # Tudo ou nada.
 func remover(id: StringName, n: int) -> bool:
@@ -171,7 +171,7 @@ func remover(id: StringName, n: int) -> bool:
 			slots[i]["n"] -= tira
 			if slots[i]["n"] == 0:
 				slots[i] = null
-	Eventos.inventario_mudou.emit()
+	avisar()
 	return true
 
 func contar(id: StringName) -> int:
@@ -224,7 +224,7 @@ func _levar(i: int, pra: Inventario, k: int, n: int) -> String:
 	else:
 		slots[i] = b
 		pra.slots[k] = a
-	Eventos.inventario_mudou.emit()
+	avisar()
 	return ""
 
 # O que está no mouse vai no fim da lista: fechar o jogo com a tela aberta não perde nada.
@@ -255,7 +255,7 @@ func carregar(lista: Array, barra: Array = []) -> void:
 		var sobra := _encaixar(id, int(lista[cabem][1]), range(cabem))
 		if sobra > 0:  # mochila cheia: continua na mão, e cai no pé dela quando fechar uma tela
 			preso = {"id": id, "n": sobra}
-	Eventos.inventario_mudou.emit()
+	avisar()
 
 # O lugar existe agora? Os da mochila das costas, só com ela.
 func _existe(i: int) -> bool:

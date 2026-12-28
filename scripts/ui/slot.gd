@@ -72,9 +72,7 @@ func _no_controle() -> void:
 	var de_novo := Time.get_ticks_msec() - _pegou_em < DUPLO_MS and inv.preso != null
 	_pegou_em = -DUPLO_MS
 	if de_novo and not lugar.has("slot"):  # veio de dentro: já está na mão, falta só guardar
-		var sobra := inv.devolver_preso()
-		inv.preso = null if sobra.is_empty() else sobra
-		Eventos.inventario_mudou.emit()
+		Jogo.jogador.interacao.arrumar(&"guardar_o_preso")
 		return
 	var livre := inv.preso == null
 	clicado.emit(false, false)

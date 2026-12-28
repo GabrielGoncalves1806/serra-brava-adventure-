@@ -24,7 +24,7 @@ static func levar(pedido: Dictionary) -> String:
 		problema = _da_maquina(peca, de, pra, pedido["que"], pedido["n"], quem.inventario)
 	else:
 		problema = _da_grade(_grade(de, quem, peca), _qual(de), pra, pedido, peca)
-	Eventos.inventario_mudou.emit()
+	quem.inventario.avisar()
 	return problema
 
 static func _grade(lugar: Dictionary, quem: Jogador, peca: RefCounted) -> Inventario:
