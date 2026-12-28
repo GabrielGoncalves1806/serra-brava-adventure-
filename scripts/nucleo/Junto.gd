@@ -107,7 +107,7 @@ static func meu_numero() -> String:
 func hospedar(porta := PORTA) -> Error:
 	sair()
 	_peer = ENetMultiplayerPeer.new()
-	var deu := _peer.create_server(porta, 8, CANAIS)  # mais que os que cabem: o que sobra ouve que está cheia
+	var deu := _peer.create_server(porta, 8)  # mais que os que cabem: o que sobra ouve que está cheia. Sem dizer os canais: o Godot 4.7 os põe no lugar da banda, e quem visita joga fora as posições pra não passar dela
 	if deu != OK:
 		_peer = null
 		return deu
