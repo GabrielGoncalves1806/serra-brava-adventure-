@@ -159,6 +159,31 @@ func visita_e_roda() -> void:
 		await get_tree().physics_frame
 	p.free()
 
+# Como se este aparelho tivesse montado uns blocos diferente, em casa e noutra ilha.
+func visita_torta() -> void:
+	const Resumo := preload("res://tests/resumo_da_ilha.gd")
+	var p := await _montar()
+	if p == null:
+		return
+	var trocou := [-1]
+	Junto.conferencia.acabou.connect(func(n: int) -> void: trocou[0] = n)
+	await ate(func() -> bool: return trocou[0] >= 0, 25.0)
+	viu["de_primeira"] = trocou[0]
+	trocou[0] = -1
+	Jogo.arquipelago.garantir("farol")
+	var farol := Jogo.mundo.fora.trecho(int(Ilhas.lista(Jogo.semente)[0]["centro"].x), int(Ilhas.lista(Jogo.semente)[0]["centro"].y))
+	for k in 5:
+		Jogo.mundo.blocos[Mundo.indice(Vector3i(40 + k * 30, 20, 77))] = Mundo.Bloco.TRONCO
+	viu["achou_o_farol"] = farol != null
+	if farol != null:
+		farol.blocos[farol.indice(Vector3i(farol.origem.x + 20, 12, farol.origem.y + 33))] = Mundo.Bloco.TABUA
+	Junto.conferencia.comecar()
+	await ate(func() -> bool: return trocou[0] >= 0, 25.0)
+	viu["trocados"] = trocou[0]
+	viu["blocos"] = str(hash(Jogo.mundo.blocos))
+	viu["farol"] = str(hash(farol.blocos)) if farol != null else ""
+	p.free()
+
 # Abre a ilha e espera; quem manda parar é quem chamou, matando.
 func hospeda() -> void:
 	Junto.hospedar(int(ordem["porta"]))

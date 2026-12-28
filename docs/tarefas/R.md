@@ -158,7 +158,7 @@ As 18: `raros` (R15a), `sono` (R16a), `barcos` 3 (R23a), `progressao` 2, `pegada
 
 | Entrega | Tarefas | O que dá pra testar |
 |---|---|---|
-| **1. Conectar e se ver andando** | R10a, R8, R8b, R8c, R9, R10b, R11a, R11b, R11c, R18a; logo depois, antes da entrega 2, R10c e R10d | Mac e celular na mesma ilha, um vendo o outro andar, correr e bater. Só passeio |
+| **1. Conectar e se ver andando** | R10a, R8, R8b, R8c, R9, R10b, R11a, R11b, R11c, R18a, R10c; logo depois, antes da entrega 2, R10d | Mac e celular na mesma ilha, um vendo o outro andar, correr e bater. Só passeio |
 | **2. Construir junto** | R12a, R14a, R17, R12b, R14b, R13a, R13b, R13c, R12c | cavar, erguer casa, plantar, trocar item largando no chão, sair e voltar com a mochila |
 | **3. Viver junto** | R16a, R16b, R16c, R18b | dia e noite, dormir, missões, mapa, desmaiar e buscar as coisas |
 | **4. Lutar junto** | R15a, R15b, R15c, R15d | lobo, goblin, ogro; escudo, arco, pesca |
@@ -245,10 +245,10 @@ Fazer: quem entra recebe a semente e o retrato, e monta com a tela de carregar d
 Pronto quando: blocos, objetos, construções e dungeons iguais nos dois; dez minutos depois, o visitante não mudou nada sozinho.
 
 ## R10c Conferir a ilha
+Medido em 28/12/2026, três sementes, Mac contra Android (emulador): a ilha de casa, quatro das outras cinco e todos os objetos saem idênticos. Na Terra Grande, em duas das três, uma viga de madeira nasce um bloco mais alta: 6 blocos em 16 milhões. "Igual pela semente" não vale entre os dois aparelhos.
 Teste: `tests/test_conferir_a_ilha.gd`
-Pode mexer: `scripts/nucleo/conferencia.gd`, `scripts/nucleo/Junto.gd`
-Fazer: a soma de cada pedaço (blocos e o que nasceu nele), fora da linha principal; o que não bate vem inteiro.
-Na mão: a mesma semente no Mac e no emulador, quantos pedaços diferem.
+Pode mexer: `scripts/nucleo/conferencia.gd`, `scripts/nucleo/Junto.gd`, `docs/CONTRATOS.md`
+Fazer: com a ilha de pé, quem chega manda a soma de cada pedaço de 16 x 16, aos poucos; quem hospeda devolve inteiro o que não bate, e só os blocos que diferem são trocados. Ilha que se levanta depois também entra. Só blocos: os objetos saíram iguais.
 
 ## R10d O que hospedar custa
 Pode mexer: `scripts/mundo/perto_primeiro.gd`, `scripts/mundo/visao_mundo.gd`, `scripts/mundo/relva.gd`, `scripts/mundo/grutas.gd`, `scripts/sistemas/masmorras.gd`
