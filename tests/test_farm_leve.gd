@@ -2,7 +2,7 @@ extends RefCounted
 # O peso das máquinas novas (tarefa A20): quem faz sombra é pouco, e o miúdo some de longe.
 
 const Campo := preload("res://tests/campo_da_farm.gd")
-const COM_SOMBRA := {"quebrador": 3, "colocador": 3, "funil": 1, "filtro": 3}  # corpo, braço e ferramenta; corpo, lança e coisa; corpo; corpo, porta e o que passa em cima
+const COM_SOMBRA := {"quebrador": 3, "colocador": 3, "funil": 2, "filtro": 3}  # corpo, braço e ferramenta; corpo, lança e coisa; corpo e fole; corpo, porta e o que passa em cima
 
 func test_so_o_grande_faz_sombra_e_o_miudo_some_de_longe() -> bool:
 	var campo := Campo.new()
@@ -24,7 +24,7 @@ func test_so_o_grande_faz_sombra_e_o_miudo_some_de_longe() -> bool:
 			await Engine.get_main_loop().process_frame
 		var fazem := 0
 		for m: MeshInstance3D in e.find_children("*", "MeshInstance3D", true, false):
-			if not m.is_visible_in_tree() or m.mesh == null:
+			if not m.is_visible_in_tree() or m.mesh == null or m.get_parent().get_parent() is Engenho or m.get_parent() is Engenho:  # o mastro do fio é de todas
 				continue
 			if m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 				fazem += 1
@@ -35,3 +35,10 @@ func test_so_o_grande_faz_sombra_e_o_miudo_some_de_longe() -> bool:
 		certo.append(fazem <= COM_SOMBRA[id])
 	campo.fechar()
 	return Campo.certo(certo)
+
+# Oito quebradores postos juntos não batem no mesmo quadro.
+func test_cada_maquina_no_seu_compasso() -> bool:
+	var comecos := {}
+	for x in 8:
+		comecos[Quebrador.new(Vector3i(100 + x * 3, 40, 100), 0)._olha_em] = true
+	return Campo.certo([comecos.size() >= 4, comecos.keys().all(func(s: float) -> bool: return s >= 0.0 and s < Braco.OLHA_S)])

@@ -39,7 +39,7 @@ func test_planta_muda_uma_vez_so() -> bool:
 	campo = Campo.new()
 	await campo.abrir()
 	var k := _novo({&"muda_arvore": 3})
-	campo.andar(k, Colocador.POE_S + 0.2)
+	campo.andar(k, Colocador.POE_S + Braco.OLHA_S + 0.2)
 	var certo := [Jogo.pomar.em(Campo.Q + FRENTE) != null, k.conteudo() == {&"muda_arvore": 2}]
 	campo.andar(k, 20.0)
 	certo.append(k.conteudo() == {&"muda_arvore": 2} and not k.trabalhando and k.motivo(true) != "")

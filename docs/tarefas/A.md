@@ -183,5 +183,5 @@ Fazer:
 ## A20 Máquina que não pesa
 Vinte máquinas novas somavam uns 500 desenhos por quadro no modo do celular: cada engrenagem, corda e muda do caixote fazia sombra e se desenhava de qualquer distância.
 Teste: `tests/test_farm_leve.gd`
-Pode mexer: `scripts/mundo/obras.gd`, `scripts/sistemas/quebrador_vivo.gd`, `scripts/sistemas/colocador_vivo.gd`, `scripts/sistemas/funil_vivo.gd`, `scripts/sistemas/filtro_vivo.gd`
-Fazer: peça miúda não faz sombra e some a 30 m. O corpo, o braço, a ferramenta, a lança e o que ela carrega continuam com sombra.
+Pode mexer: `scripts/mundo/obras.gd`, `scripts/sistemas/quebrador_vivo.gd`, `scripts/sistemas/colocador_vivo.gd`, `scripts/sistemas/funil_vivo.gd`, `scripts/sistemas/filtro_vivo.gd`, `scripts/sistemas/engenho.gd`, `scripts/sistemas/braco.gd`, `scripts/mundo/lascas.gd`
+Fazer: cada máquina começa num compasso próprio, senão todas batem no mesmo quadro; e lasca a mais de 40 m de quem joga não se cria. Peça miúda não faz sombra e some a 30 m, ou a 14 na qualidade Leve. O isolador do fio, em qualquer máquina, também não faz. O corpo, o braço, a ferramenta, a lança e o que ela carrega continuam com sombra.

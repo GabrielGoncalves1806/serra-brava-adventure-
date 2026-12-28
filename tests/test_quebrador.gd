@@ -42,7 +42,7 @@ func test_machado_derruba_arvore_no_tempo_da_regua() -> bool:
 		var q := _novo(par[0])
 		campo.andar(q, par[1] * Braco.GOLPE_S - 0.3)
 		certo.append(campo.m.ocupados.has(Campo.Q + FRENTE) and q.trabalhando)
-		campo.andar(q, 0.6)
+		campo.andar(q, 0.3 + Braco.OLHA_S + 0.1)
 		certo.append(not campo.m.ocupados.has(Campo.Q + FRENTE))
 		certo.append(q.conteudo() == {par[0]: 1})
 	certo.append(campo.no_chao(&"madeira") == 10)
@@ -75,7 +75,7 @@ func test_picareta_respeita_o_nivel() -> bool:
 	var fraca := _novo(&"picareta2")
 	campo.andar(fraca, 30.0)
 	var certo := [campo.m.bloco(Campo.Q + FRENTE) == Mundo.Bloco.FERRO, not fraca.trabalhando, fraca.motivo(true) == Regua.precisa("ferro")]
-	campo.andar(_novo(&"picareta3"), 10 * Braco.GOLPE_S + 0.3)
+	campo.andar(_novo(&"picareta3"), 10 * Braco.GOLPE_S + Braco.OLHA_S + 0.3)
 	certo.append(campo.m.bloco(Campo.Q + FRENTE) == Mundo.Bloco.AR and campo.no_chao(&"ferro") == 3)
 	campo.objeto("veio_cobre", FRENTE)
 	campo.andar(_novo(&"picareta4"), 20.0)
