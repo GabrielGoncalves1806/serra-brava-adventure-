@@ -72,11 +72,12 @@ Hoje, no celular, cada toque tira o item do lugar e deixa ele pendurado, e a fic
 - **Toque** marca na hora e mostra a ficha flutuando do lado. **Toque em outro lugar:** vazio recebe, igual junta, diferente troca. No mesmo, ou fora, desmarca.
 - **Segurar** enche uma barrinha com o número subindo; soltar marca só aquela parte, que vai pro próximo toque. Parte em cima de item diferente não troca: avisa e segue marcada.
 - **Dois toques** fazem o que o Shift + clique faz. **Arrastar** continua valendo, e soltar fora não faz nada.
-- A ficha nunca tapa o boneco, o item nem o dedo, escolhe onde cobre menos lugares, e um toque nela a esconde sem desmarcar.
+- Todo item diz pra que serve, numa frase curta, e ela vem antes de onde ele vem.
+- A ficha cobre no máximo uns dois por dois lugares. Ela nunca tapa o boneco, o item nem o dedo, escolhe onde cobre menos lugares, e um toque nela a esconde sem desmarcar.
 - Vale na mochila, no corpo, no baú, na fornalha e nas máquinas. O mouse não muda. No controle, que não tem Shift, A duas vezes no mesmo item manda pro outro lado.
 Ler: CONTRATOS §Inventario, §Ficha, §Pessoa e Pedidos, §EscolhaNoDedo e Carreto.
 Teste: `tests/test_toque_na_mochila.gd`
-Pode mexer: `scripts/ui/escolha_no_dedo.gd`, `scripts/ui/escolha_no_dedo.gd.uid`, `scripts/sistemas/carreto.gd`, `scripts/sistemas/carreto.gd.uid`, `scripts/ui/slot.gd`, `scripts/ui/grade_itens.gd`, `scripts/ui/mochila.gd`, `scripts/ui/tela_maquina.gd`, `scripts/ui/painel_fornalha.gd`, `scripts/ui/painel_dentro.gd`, `scripts/ui/ficha_do_item.gd`, `scripts/itens/inventario.gd`, `scripts/nucleo/pedidos.gd`, `scripts/jogador/interacao.gd`
+Pode mexer: `scripts/ui/escolha_no_dedo.gd`, `scripts/ui/escolha_no_dedo.gd.uid`, `scripts/sistemas/carreto.gd`, `scripts/sistemas/carreto.gd.uid`, `scripts/ui/slot.gd`, `scripts/ui/grade_itens.gd`, `scripts/ui/mochila.gd`, `scripts/ui/tela_maquina.gd`, `scripts/ui/painel_fornalha.gd`, `scripts/ui/painel_dentro.gd`, `scripts/ui/ficha_do_item.gd`, `scripts/itens/ficha.gd`, `data/itens.json`, `scripts/itens/inventario.gd`, `scripts/nucleo/pedidos.gd`, `scripts/jogador/interacao.gd`
 Pronto quando: os testes passam, com a soma de tudo (mochila, corpo, mão, baú, máquina e chão) igual antes e depois de qualquer gesto; e item_no_mouse, slots_do_corpo, ficha, tela_fornalha e mochila_no_dedo seguem verdes.
 Na mão: no celular, toque numa espada e depois no machado: trocam. Segure uma pilha de pedra, solte no meio e toque num lugar vazio.
 Não fazer: mudar o clique do mouse, a barra, etiqueta, organizar.

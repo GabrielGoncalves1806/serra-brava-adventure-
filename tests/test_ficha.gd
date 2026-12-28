@@ -237,6 +237,11 @@ func test_no_dedo_aparece_com_o_item_marcado_e_cabe() -> bool:
 		if not f.visible or f.item != StringName(id) or not _inteira(f, id):
 			print(id, ": a ficha não apareceu direito, ", f.visible, " ", f.item)
 			certo = false
+		var frase := Ficha.curta(StringName(id))
+		var ditas := f.find_children("*", "Label", true, false).filter(func(l: Label) -> bool: return l.text == frase and l.text_overrun_behavior != TextServer.OVERRUN_TRIM_ELLIPSIS)
+		if frase == "" or frase.length() > 48 or ditas.is_empty():
+			print(id, ": sem a frase inteira de pra que serve: ", frase)
+			certo = false
 		if f.get_global_rect().intersects(p.mochila.slots[0].get_global_rect()) or f.get_global_rect().intersects(p.mochila._retrato.get_global_rect()):
 			print(id, ": a ficha tapa o item ou o boneco")
 			certo = false
