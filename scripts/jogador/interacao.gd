@@ -120,6 +120,15 @@ func _eletrificar(pedido: Dictionary) -> String:
 func mexer_no_bau(e: Estrutura, slot: int, como: StringName) -> String:
 	return Pedidos.aplicar({"tipo": &"bau", "quem": jogador, "item": jogador.mao(), "celula": e.celula, "slot": slot, "como": como}, _passar)
 
+func organizar_bau(e: Estrutura) -> String:
+	return Pedidos.aplicar({"tipo": &"organizar", "quem": jogador, "item": jogador.mao(), "celula": e.celula}, func(p: Dictionary) -> String:
+		(Jogo.fabrica.peca(Jogo.construcao.em(p["celula"])) as Bau).slots.organizar()
+		return "")
+
+# O que os baús de perto já têm, de volta pra eles. Devolve sempre uma frase.
+func guardar_perto() -> String:
+	return Pedidos.aplicar({"tipo": &"guardar_perto", "quem": jogador, "item": jogador.mao()}, Despensa.guardar)
+
 # Abriu o baú: se era do mundo, daqui em diante a oficina pode usar o que tem nele.
 func abrir_bau(e: Estrutura) -> void:
 	Pedidos.aplicar({"tipo": &"abrir", "quem": jogador, "item": jogador.mao(), "celula": e.celula}, func(_p: Dictionary) -> String:

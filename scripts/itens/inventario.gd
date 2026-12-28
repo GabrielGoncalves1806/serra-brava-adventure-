@@ -166,6 +166,26 @@ func passar(i: int, pra: Inventario) -> void:
 		gastar(i, slots[i]["n"] - pra.adicionar(slots[i]["id"], slots[i]["n"]))
 		Eventos.inventario_mudou.emit()
 
+# Junta as pilhas e põe na ordem por tipo, do primeiro lugar em diante. Só o que guarda coisa: o corpo não entra.
+func organizar() -> void:
+	var tem := {}
+	for i in cabem:
+		if slots[i] != null:
+			tem[slots[i]["id"]] = int(tem.get(slots[i]["id"], 0)) + int(slots[i]["n"])
+	var ids := tem.keys()
+	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return Dados.ordem(a) < Dados.ordem(b))
+	var novos: Array = []
+	for id: StringName in ids:
+		while tem[id] > 0:
+			novos.append({"id": id, "n": mini(tem[id], pilha(id))})
+			tem[id] -= novos[-1]["n"]
+	if novos.size() > cabem:  # pilha maior que o limite, de um save antigo: melhor bagunçado que perdido
+		return
+	novos.resize(cabem)
+	for i in cabem:
+		slots[i] = novos[i]
+	Eventos.inventario_mudou.emit()
+
 # Tudo ou nada.
 func remover(id: StringName, n: int) -> bool:
 	if contar(id) < n:

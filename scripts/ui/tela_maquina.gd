@@ -10,6 +10,7 @@ var dentro: Array[Slot] = []  # primeiro o que entra, depois o que sai
 var painel: PainelFornalha    # só com uma fornalha aberta
 var braco: PainelDentro       # só com uma máquina de braço
 var virar := Button.new()     # o kit elétrico, quando ele já existe pra essa pessoa
+var organizar := Button.new()  # só com um baú aberto
 var _estrutura: Estrutura
 var _ids: Array[StringName] = []  # item de cada slot de `dentro`
 var _visto: Array = []            # o que a tela está mostrando, pra só refazer quando muda
@@ -43,6 +44,9 @@ func montar(dono: Jogador) -> void:
 	virar.focus_mode = Control.FOCUS_NONE
 	virar.pressed.connect(_eletrificar)
 	topo.add_child(Tamanhos.botao(virar, 170.0))
+	organizar.focus_mode = Control.FOCUS_NONE
+	organizar.pressed.connect(func() -> void: _avisar(jogador.interacao.organizar_bau(_estrutura)))
+	topo.add_child(Tamanhos.botao(organizar, 140.0))
 	var sair := Button.new()
 	sair.text = "Fechar"
 	sair.focus_mode = Control.FOCUS_NONE
@@ -60,6 +64,7 @@ func montar(dono: Jogador) -> void:
 		_miolo.vertical = true
 		_titulo.size_flags_horizontal = Control.SIZE_FILL
 		_estado.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_estado.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # em tela estreita, dois botões do lado
 		_estado.add_theme_font_size_override("font_size", Tamanhos.letra(15))
 		topo.add_theme_constant_override("separation", 14)
 		topo.add_child(_estado)
@@ -120,6 +125,7 @@ func abrir(e: Estrutura) -> void:
 				_miolo.add_child(Roleta.new(Jogo.fabrica.peca(e), e))
 			_montar_lado("Sai", sai)
 	virar.visible = e.tipo == "fornalha" and (Jogo.receitas.has("kit_eletrico") or jogador.inventario.contar(Estrutura.KIT) > 0)
+	organizar.visible = Jogo.fabrica.peca(e) is Bau
 	visible = true
 	get_tree().set_group("so_jogando", "visible", false)
 	Jogo.pausar(true)
@@ -194,7 +200,10 @@ func fechar() -> void:
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
-	if event.is_action_pressed("inventario") or event.is_action_pressed("ui_cancel"):
+	if organizar.visible and Tamanhos.pediu_arrumar(self, event):
+		organizar.pressed.emit()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("inventario") or event.is_action_pressed("ui_cancel"):
 		fechar()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("interagir"):
@@ -268,6 +277,7 @@ func _atualizar() -> void:
 	if not visible or not is_instance_valid(_estrutura):
 		return
 	_grade.atualizar()
+	organizar.text = "Organizar" + Tamanhos.tecla_de_arrumar()
 	if Jogo.fabrica.peca(_estrutura) is Bau:
 		var bau: Bau = Jogo.fabrica.peca(_estrutura)
 		for i in dentro.size():

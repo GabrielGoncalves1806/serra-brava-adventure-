@@ -9,6 +9,7 @@ const COLUNAS := 6  # da mochila; a barra é mais larga
 
 signal rapido(i: int)  # Shift + clique
 
+var canto := VBoxContainer.new()  # a sobra do lado da grade, pra um botão de quem usa
 var slots: Array[Slot] = []  # na ordem do inventário: 0..7 são a barra
 var _jogador: Jogador
 
@@ -25,9 +26,18 @@ func _init(dono: Jogador, lado := 64) -> void:
 		else:
 			resto.add_child(s)
 	add_child(Estilo.rotulo("Mochila"))
-	add_child(resto)
+	canto.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var larga := barra.columns == Inventario.BARRA  # a barra passa da grade; dobrada em duas, é a grade que passa dela
+	add_child(_com_canto(resto) if larga else resto)
 	add_child(Estilo.rotulo("Barra rápida"))
-	add_child(barra)
+	add_child(barra if larga else _com_canto(barra))
+
+func _com_canto(grade: Control) -> Control:
+	var linha := HBoxContainer.new()
+	linha.add_theme_constant_override("separation", 10)
+	linha.add_child(grade)
+	linha.add_child(canto)
+	return linha
 
 # O próximo slot do inventário. Depois da mochila vêm os do corpo, que quem chama põe onde quiser.
 func novo_slot(lado: int) -> Slot:

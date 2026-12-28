@@ -1,147 +1,188 @@
 {
   "graveto": {
-    "n": "Graveto"
+    "n": "Graveto",
+    "tags": ["madeira"]
   },
   "cipo": {
-    "n": "Cipó"
+    "n": "Cipó",
+    "tags": ["planta/mato"]
   },
   "pedra": {
-    "n": "Pedra"
+    "n": "Pedra",
+    "tags": ["pedra"]
   },
   "madeira": {
     "n": "Madeira",
+    "tags": ["madeira", "combustivel"],
     "queima": 1
   },
   "carvao": {
     "n": "Carvão vegetal",
+    "tags": ["carvao", "combustivel"],
     "queima": 4
   },
   "carvao_pedra": {
     "n": "Carvão de pedra",
+    "tags": ["carvao", "combustivel"],
     "queima": 6
   },
   "terra": {
     "n": "Terra",
+    "tags": ["bloco/terra"],
     "place": 1
   },
   "cobre": {
-    "n": "Minério de cobre"
+    "n": "Minério de cobre",
+    "tags": ["minerio/cobre", "metal/cobre"]
   },
   "ferro": {
-    "n": "Minério de ferro"
+    "n": "Minério de ferro",
+    "tags": ["minerio/ferro", "metal/ferro"]
   },
   "lingote_cobre": {
-    "n": "Lingote de cobre"
+    "n": "Lingote de cobre",
+    "tags": ["lingote/cobre", "metal/cobre"]
   },
   "lingote_ferro": {
-    "n": "Lingote de ferro"
+    "n": "Lingote de ferro",
+    "tags": ["lingote/ferro", "metal/ferro"]
   },
   "lingote_estanho": {
-    "n": "Lingote de estanho"
+    "n": "Lingote de estanho",
+    "tags": ["lingote/estanho", "metal/estanho"]
   },
   "fruta": {
     "n": "Fruta",
+    "tags": ["comida/colhida"],
     "food": 1
   },
   "semente_cenoura": {
     "n": "Semente de cenoura",
+    "tags": ["planta/semente"],
     "seed": "cenoura"
   },
   "semente_batata": {
     "n": "Semente de batata",
+    "tags": ["planta/semente"],
     "seed": "batata"
   },
   "semente_milho": {
     "n": "Semente de milho",
+    "tags": ["planta/semente"],
     "seed": "milho"
   },
   "cenoura": {
     "n": "Cenoura",
+    "tags": ["comida/colhida"],
     "food": 1
   },
   "batata": {
     "n": "Batata",
+    "tags": ["comida/colhida"],
     "food": 1
   },
   "milho": {
     "n": "Espiga de milho",
+    "tags": ["comida/colhida"],
     "food": 1
   },
   "cogumelo": {
     "n": "Cogumelo",
+    "tags": ["comida/colhida"],
     "food": 1
   },
   "flor_brejo": {
-    "n": "Flor-lanterna"
+    "n": "Flor-lanterna",
+    "tags": ["planta/mato"]
   },
   "remedio": {
     "n": "Remédio",
+    "tags": ["remedio"],
     "food": 1
   },
   "curativo": {
     "n": "Curativo",
+    "tags": ["remedio"],
     "food": 1
   },
   "muda_arvore": {
-    "n": "Muda de árvore"
+    "n": "Muda de árvore",
+    "tags": ["planta/muda"]
   },
   "muda_mata": {
-    "n": "Muda de árvore da mata"
+    "n": "Muda de árvore da mata",
+    "tags": ["planta/muda"]
   },
   "muda_pinheiro": {
-    "n": "Muda de pinheiro"
+    "n": "Muda de pinheiro",
+    "tags": ["planta/muda"]
   },
   "muda_brejo": {
-    "n": "Muda de árvore do brejo"
+    "n": "Muda de árvore do brejo",
+    "tags": ["planta/muda"]
   },
   "muda_dourada": {
-    "n": "Muda dourada"
+    "n": "Muda dourada",
+    "tags": ["planta/muda"]
   },
   "muda_bordo": {
-    "n": "Muda de bordo"
+    "n": "Muda de bordo",
+    "tags": ["planta/muda"]
   },
   "muda_arbusto": {
-    "n": "Muda de arbusto"
+    "n": "Muda de arbusto",
+    "tags": ["planta/muda"]
   },
   "pele": {
-    "n": "Pele"
+    "n": "Pele",
+    "tags": ["caca"]
   },
   "couro_ogro": {
-    "n": "Couro de ogro"
+    "n": "Couro de ogro",
+    "tags": ["caca"]
   },
   "teia": {
-    "n": "Fio de teia"
+    "n": "Fio de teia",
+    "tags": ["caca"]
   },
   "adubo": {
     "n": "Adubo de morcego",
+    "tags": ["planta/adubo"],
     "aduba": 0.5,
     "serve": "Espalhe na horta ou numa muda plantada: metade da espera some"
   },
   "composto": {
     "n": "Composto",
+    "tags": ["planta/adubo"],
     "aduba": 0.25,
     "serve": "Espalhe na horta ou numa muda plantada: um quarto da espera some"
   },
   "coracao_golem": {
     "n": "Coração de golem",
+    "tags": ["caca", "combustivel"],
     "queima": 40
   },
   "gosma": {
-    "n": "Gosma"
+    "n": "Gosma",
+    "tags": ["caca"]
   },
   "casaco": {
-    "n": "Casaco de pele"
+    "n": "Casaco de pele",
+    "tags": ["roupa"]
   },
   "carne": {
     "n": "Carne crua",
+    "tags": ["comida/crua"],
     "food": 1
   },
   "assada": {
     "n": "Carne assada",
+    "tags": ["comida/assada"],
     "food": 1
   },
   "lanca": {
     "n": "Lança",
+    "tags": ["arma"],
     "tool": "spear",
     "tier": 1,
     "dano": 5,
@@ -150,284 +191,348 @@
   },
   "arco": {
     "n": "Arco",
+    "tags": ["arma/longe"],
     "tool": "bow",
     "tier": 1
   },
   "flecha": {
     "n": "Flecha de pedra",
+    "tags": ["arma/flecha"],
     "flecha": 5
   },
   "flecha_cobre": {
     "n": "Flecha de cobre",
+    "tags": ["arma/flecha"],
     "flecha": 8
   },
   "enxada": {
     "n": "Enxada",
+    "tags": ["ferramenta/outra"],
     "tool": "hoe",
     "tier": 1,
     "dano": 1.5
   },
   "tocha": {
     "n": "Tocha",
+    "tags": ["luz"],
     "light": 1,
     "quente": 1
   },
   "fogo_de_dragao": {
     "n": "Fogo do dragão",
+    "tags": ["luz"],
     "light": 1,
     "quente": 1
   },
   "cristal": {
-    "n": "Cristal"
+    "n": "Cristal",
+    "tags": ["pedra"]
   },
   "lampiao": {
     "n": "Lampião de cristal",
+    "tags": ["luz"],
     "light": 1
   },
   "escada_corda": {
     "n": "Escada de corda",
+    "tags": ["casa"],
     "place": 1
   },
   "cerca": {
     "n": "Cerca",
+    "tags": ["casa"],
     "place": 1
   },
   "fogueira": {
     "n": "Fogueira",
+    "tags": ["movel"],
     "place": 1
   },
   "fornalha": {
     "n": "Fornalha",
+    "tags": ["maquina"],
     "place": 1
   },
   "fornalha_eletrica": {
     "n": "Fornalha elétrica",
+    "tags": ["maquina"],
     "place": 1
   },
   "ima_de_cobre": {
     "n": "Ímã de cobre",
+    "tags": ["acessorio"],
     "acessorio": "cinto",
     "serve": "Vestido, puxa pra você o que está no chão em volta"
   },
   "bota_de_mola": {
     "n": "Bota de mola",
+    "tags": ["acessorio"],
     "acessorio": "pe",
     "serve": "Vestida, o pulo sobe dois blocos"
   },
   "capa_de_morcego": {
     "n": "Capa de asa de morcego",
+    "tags": ["acessorio"],
     "acessorio": "costas",
     "serve": "Segure o pulo no ar: ela abre, e você plana",
     "raridade": "raro"
   },
   "garra_de_escalada": {
     "n": "Garra de escalada",
+    "tags": ["acessorio"],
     "acessorio": "mao",
     "serve": "Encoste numa parede e segure o pulo pra subir. Gasta fôlego",
     "raridade": "raro"
   },
   "nadadeira": {
     "n": "Nadadeira de sapo",
+    "tags": ["acessorio"],
     "acessorio": "pe",
     "serve": "Vestida, você nada bem mais depressa e cansa menos",
     "raridade": "raro"
   },
   "chapeu_de_pena": {
     "n": "Chapéu de pena",
+    "tags": ["acessorio"],
     "acessorio": "cabeca",
     "serve": "Vestido, você corre mais e cansa menos"
   },
   "coracao_de_pedra": {
     "n": "Coração de pedra",
+    "tags": ["acessorio"],
     "acessorio": "peito",
     "serve": "Vestido, um quinto de cada golpe de bicho fica nele. Pesa um pouco"
   },
   "luva_de_arqueiro": {
     "n": "Luva de arqueiro",
+    "tags": ["acessorio"],
     "acessorio": "mao",
     "serve": "Vestida, o arco puxa bem mais depressa",
     "raridade": "raro"
   },
   "colar_de_presas": {
     "n": "Colar de presas",
+    "tags": ["acessorio"],
     "acessorio": "pescoco",
     "serve": "Vestido, você bate mais forte em bicho com menos da metade da vida",
     "raridade": "raro"
   },
   "pe_de_coelho": {
     "n": "Pé de coelho",
+    "tags": ["acessorio"],
     "acessorio": "mochila",
     "serve": "Pendurado em você, o drop raro sai o dobro das vezes",
     "raridade": "raro"
   },
   "kit_eletrico": {
-    "n": "Kit elétrico"
+    "n": "Kit elétrico",
+    "tags": ["peca"]
   },
   "estanho": {
-    "n": "Minério de estanho"
+    "n": "Minério de estanho",
+    "tags": ["minerio/estanho", "metal/estanho"]
   },
   "bronze": {
-    "n": "Lingote de bronze"
+    "n": "Lingote de bronze",
+    "tags": ["lingote/bronze"]
   },
   "tabua": {
-    "n": "Tábua"
+    "n": "Tábua",
+    "tags": ["madeira"]
   },
   "eixo": {
-    "n": "Eixo de madeira"
+    "n": "Eixo de madeira",
+    "tags": ["peca"]
   },
   "engrenagem": {
-    "n": "Engrenagem"
+    "n": "Engrenagem",
+    "tags": ["peca"]
   },
   "correia": {
-    "n": "Correia"
+    "n": "Correia",
+    "tags": ["peca"]
   },
   "fio_cobre": {
-    "n": "Fio de cobre"
+    "n": "Fio de cobre",
+    "tags": ["peca"]
   },
   "motor": {
-    "n": "Motor elétrico"
+    "n": "Motor elétrico",
+    "tags": ["peca"]
   },
   "poste": {
     "n": "Poste",
+    "tags": ["maquina/energia"],
     "place": 1
   },
   "bau": {
     "n": "Baú",
+    "tags": ["movel"],
     "place": 1
   },
   "cama": {
     "n": "Cama",
+    "tags": ["movel"],
     "place": 1
   },
   "quebrador": {
     "n": "Quebrador",
+    "tags": ["maquina"],
     "place": 1
   },
   "funil": {
     "n": "Funil",
+    "tags": ["maquina"],
     "place": 1
   },
   "filtro": {
     "n": "Filtro",
+    "tags": ["maquina"],
     "place": 1
   },
   "colocador": {
     "n": "Colocador",
+    "tags": ["maquina"],
     "place": 1
   },
   "composteira": {
     "n": "Composteira",
+    "tags": ["maquina"],
     "place": 1
   },
   "bomba": {
     "n": "Bomba d’água",
+    "tags": ["maquina"],
     "place": 1
   },
   "calha": {
     "n": "Calha",
+    "tags": ["maquina"],
     "place": 1
   },
   "oficina": {
     "n": "Oficina mecânica",
+    "tags": ["movel"],
     "place": 1
   },
   "roda_agua": {
     "n": "Roda d’água",
+    "tags": ["maquina/energia"],
     "place": 1
   },
   "serraria": {
     "n": "Serraria",
+    "tags": ["maquina"],
     "place": 1
   },
   "gerador": {
     "n": "Gerador",
+    "tags": ["maquina/energia"],
     "place": 1
   },
   "moinho": {
     "n": "Moinho de vento",
+    "tags": ["maquina/energia"],
     "place": 1
   },
   "quadro_forca": {
     "n": "Quadro de força",
+    "tags": ["maquina/energia"],
     "place": 1
   },
   "triturador": {
     "n": "Triturador",
+    "tags": ["maquina"],
     "place": 1
   },
   "portal": {
     "n": "Portal",
+    "tags": ["viagem"],
     "place": 1
   },
   "cobre_triturado": {
     "n": "Cobre triturado",
+    "tags": ["triturado/cobre", "metal/cobre"],
     "serve": "Funde na fornalha como o minério: dois pra cada lingote"
   },
   "estanho_triturado": {
     "n": "Estanho triturado",
+    "tags": ["triturado/estanho", "metal/estanho"],
     "serve": "Funde na fornalha como o minério: dois pra cada lingote"
   },
   "ferro_triturado": {
     "n": "Ferro triturado",
+    "tags": ["triturado/ferro", "metal/ferro"],
     "serve": "Funde na fornalha como o minério: dois pra cada lingote"
   },
   "pa_moinho": {
-    "n": "Pá de moinho"
+    "n": "Pá de moinho",
+    "tags": ["peca"]
   },
   "esteira": {
     "n": "Esteira",
+    "tags": ["maquina"],
     "place": 1
   },
   "machado1": {
     "n": "Machado primitivo",
+    "tags": ["ferramenta/machado"],
     "tool": "axe",
     "tier": 1,
     "dano": 2.5
   },
   "picareta1": {
     "n": "Picareta primitiva",
+    "tags": ["ferramenta/picareta"],
     "tool": "pick",
     "tier": 1,
     "dano": 2.0
   },
   "machado2": {
     "n": "Machado de pedra",
+    "tags": ["ferramenta/machado"],
     "tool": "axe",
     "tier": 2,
     "dano": 3.0
   },
   "picareta2": {
     "n": "Picareta de pedra",
+    "tags": ["ferramenta/picareta"],
     "tool": "pick",
     "tier": 2,
     "dano": 2.5
   },
   "machado3": {
     "n": "Machado de cobre",
+    "tags": ["ferramenta/machado"],
     "tool": "axe",
     "tier": 3,
     "dano": 3.25
   },
   "picareta3": {
     "n": "Picareta de cobre",
+    "tags": ["ferramenta/picareta"],
     "tool": "pick",
     "tier": 3,
     "dano": 2.75
   },
   "machado4": {
     "n": "Machado de ferro",
+    "tags": ["ferramenta/machado"],
     "tool": "axe",
     "tier": 4,
     "dano": 3.5
   },
   "picareta4": {
     "n": "Picareta de ferro",
+    "tags": ["ferramenta/picareta"],
     "tool": "pick",
     "tier": 4,
     "dano": 3.0
   },
   "espada_cobre": {
     "n": "Espada de cobre",
+    "tags": ["arma/espada"],
     "tool": "sword",
     "tier": 1,
     "dano": 4,
@@ -437,6 +542,7 @@
   },
   "espada_bronze": {
     "n": "Espada de bronze",
+    "tags": ["arma/espada"],
     "tool": "sword",
     "tier": 2,
     "dano": 6,
@@ -446,6 +552,7 @@
   },
   "espada_ferro": {
     "n": "Espada de ferro",
+    "tags": ["arma/espada"],
     "tool": "sword",
     "tier": 3,
     "dano": 9,
@@ -455,6 +562,7 @@
   },
   "escudo_madeira": {
     "n": "Escudo de madeira",
+    "tags": ["escudo"],
     "tool": "shield",
     "tier": 1,
     "segura": 0.8,
@@ -462,6 +570,7 @@
   },
   "escudo_ferro": {
     "n": "Escudo de ferro",
+    "tags": ["escudo"],
     "tool": "shield",
     "tier": 2,
     "segura": 0.95,
@@ -469,177 +578,219 @@
   },
   "armadura_couro": {
     "n": "Armadura de couro",
+    "tags": ["roupa/armadura"],
     "tool": "armor",
     "tier": 1,
     "defende": 0.2
   },
   "armadura_ferro": {
     "n": "Armadura de ferro",
+    "tags": ["roupa/armadura"],
     "tool": "armor",
     "tier": 2,
     "defende": 0.35
   },
   "armadura_ogro": {
     "n": "Armadura de ogro",
+    "tags": ["roupa/armadura"],
     "tool": "armor",
     "tier": 3,
     "defende": 0.5
   },
   "armadura_escama": {
     "n": "Armadura de escama",
+    "tags": ["roupa/armadura"],
     "tool": "armor",
     "tier": 4,
     "defende": 0.62
   },
   "mesa_pedreiro": {
     "n": "Mesa de pedreiro",
+    "tags": ["movel"],
     "place": 1
   },
   "bloco_tabua": {
     "n": "Bloco de tábua",
+    "tags": ["bloco/madeira"],
     "place": 1
   },
   "tijolo_pedra": {
     "n": "Tijolo de pedra",
+    "tags": ["bloco/pedra"],
     "place": 1
   },
   "fundacao": {
     "n": "Fundação",
+    "tags": ["casa"],
     "place": 1
   },
   "piso": {
     "n": "Piso",
+    "tags": ["casa"],
     "place": 1
   },
   "piso_escada": {
     "n": "Piso com escada",
+    "tags": ["casa"],
     "place": 1
   },
   "parede": {
     "n": "Parede",
+    "tags": ["casa"],
     "place": 1
   },
   "parede_porta": {
     "n": "Parede com porta",
+    "tags": ["casa"],
     "place": 1
   },
   "parede_janela": {
     "n": "Parede com janela",
+    "tags": ["casa"],
     "place": 1
   },
   "telhado": {
     "n": "Telhado",
+    "tags": ["casa"],
     "place": 1
   },
   "barco": {
     "n": "Barco",
+    "tags": ["viagem"],
     "place": 1
   },
   "telha": {
     "n": "Telha",
+    "tags": ["bloco/madeira"],
     "place": 1
   },
   "tijolo_barro": {
     "n": "Tijolo de barro",
+    "tags": ["bloco/pedra"],
     "place": 1
   },
   "meio_tabua": {
     "n": "Meio bloco de tábua",
+    "tags": ["bloco/madeira"],
     "place": 1
   },
   "escada_tabua": {
     "n": "Escada de tábua",
+    "tags": ["bloco/madeira"],
     "place": 1
   },
   "meio_pedra": {
     "n": "Meio bloco de pedra",
+    "tags": ["bloco/pedra"],
     "place": 1
   },
   "escada_pedra": {
     "n": "Escada de pedra",
+    "tags": ["bloco/pedra"],
     "place": 1
   },
   "meio_tijolo": {
     "n": "Meio bloco de tijolo",
+    "tags": ["bloco/pedra"],
     "place": 1
   },
   "escada_tijolo": {
     "n": "Escada de tijolo",
+    "tags": ["bloco/pedra"],
     "place": 1
   },
   "meio_barro": {
     "n": "Meio bloco de barro",
+    "tags": ["bloco/pedra"],
     "place": 1
   },
   "escada_barro": {
     "n": "Escada de barro",
+    "tags": ["bloco/pedra"],
     "place": 1
   },
   "tabua_lisa": {
     "n": "Tábua lisa",
+    "tags": ["bloco/madeira"],
     "place": 1
   },
   "bloco_tronco": {
     "n": "Bloco de tronco",
+    "tags": ["bloco/madeira"],
     "place": 1
   },
   "vidro": {
     "n": "Vidro",
+    "tags": ["bloco/pedra"],
     "place": 1
   },
   "janela": {
     "n": "Janela",
+    "tags": ["casa"],
     "place": 1
   },
   "porta": {
     "n": "Porta",
+    "tags": ["casa"],
     "place": 1
   },
   "pilar_madeira": {
     "n": "Pilar de madeira",
+    "tags": ["bloco/madeira"],
     "place": 1
   },
   "pilar_pedra": {
     "n": "Pilar de pedra",
+    "tags": ["bloco/pedra"],
     "place": 1
   },
   "viga": {
     "n": "Viga de madeira",
+    "tags": ["bloco/madeira"],
     "place": 1
   },
   "arco_tijolo": {
     "n": "Arco de tijolo",
+    "tags": ["bloco/pedra"],
     "place": 1
   },
   "arco_barro": {
     "n": "Arco de barro",
+    "tags": ["bloco/pedra"],
     "place": 1
   },
   "barro": {
     "n": "Barro",
+    "tags": ["bloco/terra"],
     "place": 1
   },
   "turquesa": {
-    "n": "Turquesa"
+    "n": "Turquesa",
+    "tags": ["pedra"]
   },
   "azulejo": {
     "n": "Azulejo",
+    "tags": ["bloco/pedra"],
     "place": 1
   },
   "figo_cacto": {
     "n": "Figo-da-índia",
+    "tags": ["comida/colhida"],
     "food": 2
   },
   "areia": {
     "n": "Areia",
+    "tags": ["bloco/terra"],
     "place": 1
   },
   "terra_vermelha": {
     "n": "Terra vermelha",
+    "tags": ["bloco/terra"],
     "place": 1
   },
   "malho_da_mina": {
     "n": "Malho da mina",
+    "tags": ["arma/espada"],
     "tool": "sword",
     "tier": 3,
     "dano": 13,
@@ -652,6 +803,7 @@
   },
   "ferrao_de_cristal": {
     "n": "Ferrão de cristal",
+    "tags": ["arma/espada"],
     "tool": "sword",
     "tier": 3,
     "dano": 4.5,
@@ -665,14 +817,17 @@
   },
   "cristal_mina": {
     "n": "Cristal da mina",
+    "tags": ["tesouro"],
     "raridade": "raro"
   },
   "sineta_do_rei": {
     "n": "Sineta do rei",
+    "tags": ["tesouro"],
     "raridade": "raro"
   },
   "arco_da_rainha": {
     "n": "Arco da rainha",
+    "tags": ["arma/longe"],
     "tool": "bow",
     "tier": 2,
     "enrola": 2.6,
@@ -681,30 +836,36 @@
   },
   "fio_da_rainha": {
     "n": "Fio da rainha",
+    "tags": ["ferramenta/outra"],
     "tool": "gancho",
     "serve": "Prende onde você mira e te puxa até lá. Segure pra ficar pendurado",
     "raridade": "unico"
   },
   "seda_da_rainha": {
     "n": "Seda da rainha",
+    "tags": ["tesouro"],
     "raridade": "raro"
   },
   "isca_da_rainha": {
     "n": "Isca da rainha",
+    "tags": ["tesouro"],
     "raridade": "raro"
   },
   "lanterna_do_rei": {
     "n": "Lanterna do rei",
+    "tags": ["luz"],
     "light": 1,
     "serve": "Acesa, faz o minério perto brilhar através da pedra",
     "raridade": "unico"
   },
   "escama_dragao": {
     "n": "Escama de dragão",
+    "tags": ["tesouro"],
     "raridade": "raro"
   },
   "presa_em_brasa": {
     "n": "Presa em brasa",
+    "tags": ["arma/espada"],
     "tool": "sword",
     "tier": 4,
     "dano": 8,
@@ -717,28 +878,35 @@
   },
   "gelo_antigo": {
     "n": "Gelo antigo",
+    "tags": ["tesouro"],
     "raridade": "raro"
   },
   "trompa_do_dragao": {
     "n": "Trompa do dragão",
+    "tags": ["tesouro"],
     "raridade": "raro"
   },
   "borboleta": {
-    "n": "Borboleta"
+    "n": "Borboleta",
+    "tags": ["enfeite"]
   },
   "vagalume": {
-    "n": "Vagalume"
+    "n": "Vagalume",
+    "tags": ["enfeite"]
   },
   "pote_borboleta": {
     "n": "Pote de borboletas",
+    "tags": ["enfeite"],
     "place": 1
   },
   "pote_vagalume": {
     "n": "Pote de vagalumes",
+    "tags": ["enfeite"],
     "place": 1
   },
   "escudo_do_cavaleiro": {
     "n": "Escudo do cavaleiro",
+    "tags": ["escudo"],
     "tool": "shield",
     "tier": 3,
     "segura": 0.95,
@@ -749,189 +917,224 @@
   },
   "trampolim": {
     "n": "Trampolim de gosma",
+    "tags": ["viagem"],
     "place": 1,
     "serve": "Posto no chão, joga quem pisa nele quatro blocos pra cima",
     "raridade": "unico"
   },
   "vara_pesca": {
     "n": "Vara de pesca",
+    "tags": ["ferramenta/outra"],
     "tool": "rod",
     "tier": 1
   },
   "peixe": {
     "n": "Peixe",
+    "tags": ["comida/crua", "peixe"],
     "food": 1
   },
   "peixe_assado": {
     "n": "Peixe assado",
+    "tags": ["comida/assada", "peixe"],
     "food": 1
   },
   "peixe_lua": {
     "n": "Peixe-lua",
+    "tags": ["enfeite", "peixe"],
     "raridade": "raro",
     "serve": "Só no mar, e quase nunca. Pendure numa parede de casa",
     "place": 1
   },
   "peixe_dourado": {
     "n": "Dourado",
+    "tags": ["enfeite", "peixe"],
     "raridade": "raro",
     "serve": "O rei do rio. Pendure numa parede de casa",
     "place": 1
   },
   "peixe_pirarucu": {
     "n": "Pirarucu",
+    "tags": ["enfeite", "peixe"],
     "raridade": "raro",
     "serve": "O gigante do pântano. Pendure numa parede de casa",
     "place": 1
   },
   "peixe_lanterna": {
     "n": "Peixe-lanterna",
+    "tags": ["enfeite", "peixe"],
     "raridade": "raro",
     "serve": "Do lago mais escuro. Pendure numa parede de casa",
     "place": 1
   },
   "bota_velha": {
     "n": "Bota velha",
+    "tags": ["enfeite", "combustivel"],
     "queima": 2
   },
   "patinho": {
     "n": "Patinho de borracha",
+    "tags": ["enfeite"],
     "serve": "Não serve pra nada. Mas olha a carinha dele"
   },
   "garrafa_bilhete": {
     "n": "Garrafa com bilhete",
+    "tags": ["enfeite"],
     "serve": "Alguém escreveu, alguém pescou. Agora é tua"
   },
   "espeto_cogumelo": {
     "n": "Espetinho de cogumelo",
+    "tags": ["comida/prato"],
     "food": 1
   },
   "ensopado": {
     "n": "Ensopado",
+    "tags": ["comida/prato"],
     "food": 1
   },
   "moqueca": {
     "n": "Moqueca",
+    "tags": ["comida/prato"],
     "food": 1
   },
   "torta_fruta": {
     "n": "Torta de fruta",
+    "tags": ["comida/prato"],
     "food": 1
   },
   "figo_em_calda": {
     "n": "Figo em calda",
+    "tags": ["comida/prato"],
     "food": 1
   },
   "trofeu_ogro": {
     "n": "Troféu do Ogro",
+    "tags": ["trofeu"],
     "raridade": "unico",
     "place": 1,
     "serve": "Ele deixa um na primeira vitória. Pendure numa parede"
   },
   "trofeu_rei_da_mina": {
     "n": "Troféu do Rei da mina",
+    "tags": ["trofeu"],
     "raridade": "unico",
     "place": 1,
     "serve": "Com coroa e tudo. Pendure numa parede"
   },
   "trofeu_aranha_rainha": {
     "n": "Troféu da Aranha-rainha",
+    "tags": ["trofeu"],
     "raridade": "unico",
     "place": 1,
     "serve": "Continua te olhando torto. Pendure numa parede"
   },
   "trofeu_dragao": {
     "n": "Troféu do Dragão",
+    "tags": ["trofeu"],
     "raridade": "unico",
     "place": 1,
     "serve": "O maior que existe. Pendure numa parede"
   },
   "trofeu_coelho": {
     "n": "Coelho de ouro",
+    "tags": ["trofeu"],
     "raridade": "raro",
     "place": 1,
     "serve": "Só o bicho dourado deixa. Pendure numa parede"
   },
   "trofeu_cervo": {
     "n": "Cervo de ouro",
+    "tags": ["trofeu"],
     "raridade": "raro",
     "place": 1,
     "serve": "Só o bicho dourado deixa. Pendure numa parede"
   },
   "trofeu_javali": {
     "n": "Javali de ouro",
+    "tags": ["trofeu"],
     "raridade": "raro",
     "place": 1,
     "serve": "Só o bicho dourado deixa. Pendure numa parede"
   },
   "trofeu_lobo": {
     "n": "Lobo de ouro",
+    "tags": ["trofeu"],
     "raridade": "raro",
     "place": 1,
     "serve": "Só o bicho dourado deixa. Pendure numa parede"
   },
   "trofeu_goblin": {
     "n": "Goblin de ouro",
+    "tags": ["trofeu"],
     "raridade": "raro",
     "place": 1,
     "serve": "Só o bicho dourado deixa. Pendure numa parede"
   },
   "trofeu_golem": {
     "n": "Golem de ouro",
+    "tags": ["trofeu"],
     "raridade": "raro",
     "place": 1,
     "serve": "Só o bicho dourado deixa. Pendure numa parede"
   },
   "trofeu_aranha": {
     "n": "Aranha de ouro",
+    "tags": ["trofeu"],
     "raridade": "raro",
     "place": 1,
     "serve": "Só o bicho dourado deixa. Pendure numa parede"
   },
   "trofeu_sapo": {
     "n": "Sapo de ouro",
+    "tags": ["trofeu"],
     "raridade": "raro",
     "place": 1,
     "serve": "Só o bicho dourado deixa. Pendure numa parede"
   },
   "trofeu_morcego": {
     "n": "Morcego de ouro",
+    "tags": ["trofeu"],
     "raridade": "raro",
     "place": 1,
     "serve": "Só o bicho dourado deixa. Pendure numa parede"
   },
   "trofeu_slime_rei": {
     "n": "Troféu do Slime rei",
+    "tags": ["trofeu"],
     "raridade": "unico",
     "place": 1,
     "serve": "Ele deixa um na primeira vitória. Pendure numa parede"
   },
   "trofeu_raposa": {
     "n": "Raposa de ouro",
+    "tags": ["trofeu"],
     "raridade": "raro",
     "place": 1,
     "serve": "Só o bicho dourado deixa. Pendure numa parede"
   },
   "trofeu_cabra": {
     "n": "Cabra de ouro",
+    "tags": ["trofeu"],
     "raridade": "raro",
     "place": 1,
     "serve": "Só o bicho dourado deixa. Pendure numa parede"
   },
   "trofeu_mimico": {
     "n": "Mímico de ouro",
+    "tags": ["trofeu"],
     "raridade": "raro",
     "place": 1,
     "serve": "Só o bicho dourado deixa. Pendure numa parede"
   },
   "trofeu_slime": {
     "n": "Slime de ouro",
+    "tags": ["trofeu"],
     "raridade": "raro",
     "place": 1,
     "serve": "Só o bicho dourado deixa. Pendure numa parede"
   },
   "bumerangue": {
     "n": "Bumerangue",
+    "tags": ["arma/longe"],
     "tool": "boomerang",
     "tier": 1,
     "dano": 5,

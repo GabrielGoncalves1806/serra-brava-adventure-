@@ -1,6 +1,7 @@
 extends Node
 
 var itens: Dictionary = {}
+var etiquetas: Array = []  # todas as que valem, na ordem em que o baú se organiza
 var receitas_arr: Array = []
 var objetivos_arr: Array = []
 var constantes_arr: Dictionary = {}
@@ -13,6 +14,10 @@ var saque_arr: Dictionary = {}
 func _ready() -> void:
 	var f := FileAccess.open("res://data/itens.json", FileAccess.READ)
 	itens = JSON.parse_string(f.get_as_text())
+	f.close()
+
+	f = FileAccess.open("res://data/etiquetas.json", FileAccess.READ)
+	etiquetas = JSON.parse_string(f.get_as_text())
 	f.close()
 
 	f = FileAccess.open("res://data/receitas.json", FileAccess.READ)
@@ -52,6 +57,33 @@ func item(id: StringName) -> Dictionary:
 
 func nome(id: StringName) -> String:
 	return item(id).get("n", String(id))
+
+# As etiquetas dele, do geral pro específico: "minerio/ferro" no arquivo vale também "minerio".
+func tags(id: StringName) -> Array[String]:
+	var todas: Array[String] = []
+	for t: String in item(id).get("tags", []):
+		var geral := t.get_slice("/", 0)
+		for uma: String in [geral, t]:
+			if not todas.has(uma):
+				todas.append(uma)
+	return todas
+
+func tem_tag(id: StringName, tag: String) -> bool:
+	return tag in tags(id)
+
+# Na ordem do arquivo.
+func com_tag(tag: String) -> Array[StringName]:
+	var achados: Array[StringName] = []
+	for id: String in itens:
+		if tem_tag(id, tag):
+			achados.append(StringName(id))
+	return achados
+
+# O lugar dele numa arrumação por tipo: a primeira etiqueta, e dentro dela a ordem do arquivo.
+func ordem(id: StringName) -> int:
+	var minhas: Array = item(id).get("tags", [])
+	var qual := etiquetas.find(minhas[0]) if not minhas.is_empty() else -1
+	return (qual if qual >= 0 else etiquetas.size()) * 1000 + itens.keys().find(String(id))
 
 func icone(id: StringName) -> Texture2D:
 	var caminho := "res://assets/icones/%s.png" % id

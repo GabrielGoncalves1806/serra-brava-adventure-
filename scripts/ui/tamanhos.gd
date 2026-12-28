@@ -34,6 +34,18 @@ static func _largura() -> float:
 	var tela := Vector2((Engine.get_main_loop() as SceneTree).root.size)
 	return maxf(1280.0, 720.0 * tela.aspect()) / Toque.MENU - 2.0 * Toque.recuo()
 
+# Organizar o baú e guardar nos baús: a tecla de girar a construção e, no controle, a de ir pro próximo item. Com uma tela aberta nenhuma das duas faz outra coisa.
+static func pediu_arrumar(no: Node, event: InputEvent) -> bool:
+	if Controle.usando:
+		return event is InputEventAction and event.is_action_pressed("item_depois")
+	return event is InputEventKey and Teclas.apertou(no, event, "girar_peca")
+
+static func tecla_de_arrumar() -> String:
+	if Toque.usando:
+		return ""
+	var codigo := Teclas.da("item_depois" if Controle.usando else "girar_peca", Controle.usando)
+	return " (%s)" % Teclas.nome(codigo, Controle.usando) if codigo > 0 or Controle.usando else ""  # posta num botão do mouse, aqui ela é clique
+
 static func botao(b: Button, largura := ALVO) -> Button:
 	if Toque.usando:
 		b.custom_minimum_size = b.custom_minimum_size.max(Vector2(largura, ALVO))

@@ -29,6 +29,31 @@ static func contar(baus_perto: Array[Inventario]) -> Dictionary:
 				tudo[s["id"]] = tudo.get(s["id"], 0) + s["n"]
 	return tudo
 
+# Da mochila pros baús de perto, o mais perto primeiro: só vai o que o baú já tem. A barra, o corpo e o que está na mão ficam. Diz quanto foi e pra onde.
+static func guardar(pedido: Dictionary) -> String:
+	var mochila: Inventario = pedido["quem"].inventario
+	var perto := baus(pedido["quem"])
+	if perto.is_empty():
+		return "Nenhum baú a menos de %d passos" % int(ALCANCE)
+	var foi := {}
+	var quais := {}
+	for i in range(Inventario.BARRA, mochila.cabem):
+		var id := mochila.no(i)
+		for bau in perto:
+			if id == &"" or mochila.slots[i] == null or bau.contar(id) == 0:
+				continue
+			var antes: int = mochila.slots[i]["n"]
+			mochila.passar(i, bau)
+			var saiu: int = antes - (0 if mochila.slots[i] == null else int(mochila.slots[i]["n"]))
+			if saiu > 0:
+				foi[id] = foi.get(id, 0) + saiu
+				quais[bau] = true
+	if foi.is_empty():
+		return "Nada pra guardar: só vai o que um baú de perto já tem"
+	var nomes := foi.keys().slice(0, 3).map(func(id: StringName) -> String: return "%d %s" % [foi[id], Dados.nome(id).to_lower()])
+	var resto := "" if foi.size() <= 3 else " e mais %d" % (foi.size() - 3)
+	return "Guardou %s%s %s" % [", ".join(nomes), resto, "no baú" if quais.size() == 1 else "em %d baús" % quais.size()]
+
 # Baú do mundo que ninguém abriu não entra na conta: o que está nele ainda é pra ser achado.
 static func conta(p: Vector3i, bau: Bau) -> bool:
 	return bau.aberto or not _nasceu_no_mundo(p)

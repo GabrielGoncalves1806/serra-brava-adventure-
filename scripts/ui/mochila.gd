@@ -22,6 +22,7 @@ var pescaria := CadernoDePesca.new()  # e os peixes
 var parede := CadernoDeTrofeus.new()  # e o que se pendura
 var cozinha := CadernoDePratos.new()  # e os pratos
 var _jornada := Jornada.new()
+var guardar := Button.new()  # nos baús de perto
 var _titulo: Label  # só no PC
 var _dica := Label.new()
 var _retrato := Retrato.new()
@@ -144,6 +145,12 @@ func _aba_inventario() -> Control:
 	_grade.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_grade.rapido.connect(func(i: int) -> void: jogador.inventario.trocar_de_fileira(i))
 	slots = _grade.slots
+	guardar.pressed.connect(_guardar_nos_baus)
+	guardar.focus_mode = Control.FOCUS_NONE
+	guardar.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	guardar.size_flags_vertical = Control.SIZE_SHRINK_END | Control.SIZE_EXPAND
+	guardar.custom_minimum_size.y = 72
+	_grade.canto.add_child(Tamanhos.botao(guardar))
 	lados.add_child(_grade)
 	_dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_dica.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -260,9 +267,18 @@ func _input(event: InputEvent) -> void:
 		else:
 			abrir()
 		get_viewport().set_input_as_handled()
+	elif visible and abas.current_tab == 0 and Tamanhos.pediu_arrumar(self, event):
+		_guardar_nos_baus()
+		get_viewport().set_input_as_handled()
 	elif visible and event.is_action_pressed("ui_cancel"):
 		fechar()
 		get_viewport().set_input_as_handled()
+
+# O que os baús de perto já têm volta pra eles; a frase diz quanto foi.
+func _guardar_nos_baus() -> void:
+	var foi := jogador.interacao.guardar_perto()
+	_atualizar()
+	_dica.text = foi
 
 func abrir(estacao: StringName = &"") -> void:
 	if _titulo != null:
@@ -313,6 +329,7 @@ func _atualizar() -> void:
 	if not visible:
 		return
 	_grade.atualizar()
+	guardar.text = "Guardar nos baús" + Tamanhos.tecla_de_arrumar()
 	_dica.text = AJUDA_TOQUE if Toque.usando else Teclas.dizer(AJUDA)
 	_retrato.vestir(jogador.mao(), jogador.segunda(), jogador.vestido(), jogador.inventario.veste(), jogador.lampiao.aceso)
 	_retrato.dizer(jogador.inventario.defesa())
