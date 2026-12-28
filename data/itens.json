@@ -139,7 +139,7 @@
   },
   "muda_dourada": {
     "n": "Muda dourada",
-    "serve": "Plante no chão: vira árvore de outono",
+    "serve": "Plante no chão: vira árvore dourada",
     "tags": ["planta/muda"]
   },
   "muda_bordo": {
@@ -159,7 +159,7 @@
   },
   "couro_ogro": {
     "n": "Couro de ogro",
-    "serve": "Vira a armadura de ogro",
+    "serve": "Vira armadura, e das boas",
     "tags": ["caca"]
   },
   "teia": {
@@ -258,7 +258,7 @@
   },
   "cristal": {
     "n": "Cristal",
-    "serve": "Vira lampião, e peça de portal",
+    "serve": "Vira lampião, e algo bem mais estranho",
     "tags": ["pedra"]
   },
   "lampiao": {
@@ -909,7 +909,7 @@
   },
   "cristal_mina": {
     "n": "Cristal da mina",
-    "serve": "Com ele se faz a sineta do rei",
+    "serve": "Junte três: vira um chamado",
     "tags": ["tesouro"],
     "raridade": "raro"
   },
@@ -936,7 +936,7 @@
   },
   "seda_da_rainha": {
     "n": "Seda da rainha",
-    "serve": "Com ela se faz a isca da rainha",
+    "serve": "Junte três: vira um chamado",
     "tags": ["tesouro"],
     "raridade": "raro"
   },
@@ -956,7 +956,7 @@
   },
   "escama_dragao": {
     "n": "Escama de dragão",
-    "serve": "Vira a armadura de escama",
+    "serve": "Vira armadura, e das boas",
     "tags": ["tesouro"],
     "raridade": "raro"
   },
@@ -976,7 +976,7 @@
   },
   "gelo_antigo": {
     "n": "Gelo antigo",
-    "serve": "Com ele se faz a trompa do dragão",
+    "serve": "Junte três: vira um chamado",
     "tags": ["tesouro"],
     "raridade": "raro"
   },
