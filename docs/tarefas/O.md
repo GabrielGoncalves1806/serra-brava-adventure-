@@ -228,3 +228,12 @@ Fazer:
 - Na peça que gira, bate e cai.
 Pronto quando: os testes passam, e na foto a flecha está na madeira.
 Não fazer: mexer na caixa. O machado, o corpo e a mira de colher usam ela.
+
+## O21 No modo touch, a flecha aponta pro dedo
+Dito pelo dono em 27/12/2026: "a flecha em primeira pessoa fica torta". No PC, no controle e no split ela está reta desde a J1, também de luva e armadura. No modo touch, em que a mira é o dedo, ela seguia apontando pro meio da tela, de 12 a 16 graus fora ou mais, e a que saía nascia perto do dedo, longe do arco.
+Ler: CONTRATOS §Arco.
+Teste: `tests/test_arco.gd`, `tests/test_pose_de_arco.gd`
+Pode mexer: `scripts/jogador/arco.gd`, `scripts/jogador/pose_de_arco.gd`, `scripts/jogador/mao_de_perto.gd`, `docs/CONTRATOS.md`
+Fazer: a flecha da mão gira pro dedo, e a que sai aparece saindo do arco. Pra esquerda, pra cima e pra baixo o arco acompanha metade do caminho; pra direita ele fica, senão tapa o alvo.
+Pronto quando: os testes passam, e nas fotos a flecha aponta pro anel da mira.
+Não fazer: mexer no caminho da flecha, no dano ou na ajuda da mira.

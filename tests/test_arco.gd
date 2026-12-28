@@ -385,3 +385,31 @@ func test_de_perto_a_flecha_aponta_pra_cruz() -> bool:
 			certo.append((f._corpo.position + Vector3.UP * Flecha.TAMANHO).length() < 0.01)  # logo o desenho está em cima dela
 	_fechar()
 	return _certo(certo)
+
+# No modo touch a mira é o dedo, e não o meio da tela: a flecha da mão aponta pra ele, e a que sai aparece saindo do arco (tarefa O21).
+func test_touch_a_flecha_aponta_pro_dedo() -> bool:
+	await _abrir(true, 1)
+	var certo := []
+	var camera := j.camera_rig.camera
+	var tela := camera.get_viewport().get_visible_rect().size
+	for onde: Vector2 in [Vector2(0.3, 0.35), Vector2(0.5, 0.5), Vector2(0.68, 0.45), Vector2(0.45, 0.68)]:
+		await _de_novo()
+		await _dedo(0, tela * onde, true)
+		for k in 120:
+			if j.arco.puxada < 0.9:
+				await Engine.get_main_loop().physics_frame
+		await _quadros(30)
+		var volta := camera.global_transform.affine_inverse()
+		var na_mao := (volta.basis * j.de_perto._corda._flecha.global_basis.y).normalized()
+		var no_dedo := (volta.basis * camera.project_ray_normal(tela * onde)).normalized()
+		var ponta := volta * j.de_perto._corda.ponta()
+		certo.append(j.arco.puxando() and rad_to_deg(na_mao.angle_to(no_dedo)) < 2.0)
+		certo.append(camera.is_position_in_frustum(j.de_perto._corda.ponta()))
+		await _dedo(0, tela * onde, false)
+		await _quadros(3)
+		var no_ar := Jogo.flechas.voando()
+		certo.append(no_ar.size() == 1 and rad_to_deg(ponta.angle_to(volta * (no_ar[0].position + no_ar[0].do_arco))) < 2.0)
+		if certo.slice(-3).has(false):
+			print("dedo em ", onde, ": a da mão a ", rad_to_deg(na_mao.angle_to(no_dedo)), " graus dele; no ar ", no_ar.size())
+	_fechar()
+	return _certo(certo)
