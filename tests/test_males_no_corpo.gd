@@ -74,10 +74,37 @@ func test_na_primeira_pessoa_aparece_no_braco() -> bool:
 	for k in 20:
 		await (Engine.get_main_loop() as SceneTree).process_frame
 	var no_braco := _a_vista(j.de_perto)
-	var certo := [no_braco.size() == 1, not no_braco.is_empty() and no_braco[0].layers == MaoDePerto.CAMADA]
+	var certo := [no_braco.size() == 2, no_braco.all(func(g: MultiMeshInstance3D) -> bool: return g.layers == MaoDePerto.CAMADA)]
+	# na beira da tela, e nunca no meio dela
+	var camera := j.camera_rig.camera
+	var tela := camera.get_viewport().get_visible_rect().size
+	for qual: StringName in [&"fogo", &"gelo", &"veneno", &"lama", &"teia"]:
+		j.status.males.limpar()
+		j.status.males.pegar(qual)
+		for k in 20:
+			await (Engine.get_main_loop() as SceneTree).process_frame
+		var a_vista := 0
+		for onde: Transform3D in j.de_perto.na_beira.postos[qual]:
+			var ponto := camera.unproject_position(j.de_perto.na_beira.to_global(onde.origin)) / tela
+			a_vista += int(ponto.x > -0.05 and ponto.x < 1.05 and ponto.y < 1.15)
+			certo.append(ponto.y > 0.72 or ponto.x < 0.2 or ponto.x > 0.8)
+		certo.append(a_vista >= 5)
 	j.status.males.limpar()
 	for k in 20:
 		await (Engine.get_main_loop() as SceneTree).process_frame
 	certo.append(_a_vista(j.de_perto).is_empty())
 	p.free()
 	return _deu(certo)
+
+func test_a_labareda_sai_por_fora_da_mochila_das_costas() -> bool:
+	var m := Males.new()
+	var b := _boneco(m)
+	m.pegar(&"fogo")
+	var fundo := func() -> float: return b.males.postos[&"fogo"].map(func(t: Transform3D) -> float: return t.origin.z).min()
+	_animar(b, 30)
+	var sem: float = fundo.call()
+	b.vestir({"acessorio1": Inventario.DAS_COSTAS})
+	_animar(b, 30)
+	var com: float = fundo.call()
+	b.free()
+	return _deu([com < sem - 0.1], "%.2f %.2f" % [sem, com])
