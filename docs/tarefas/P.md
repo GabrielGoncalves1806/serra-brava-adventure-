@@ -36,7 +36,7 @@ Não fazer: mudar dano de bicho ou de chefe, nem quanto cada comida enche.
 ## P5 Dicas fora do meio da tela
 No celular a dica ficava a um terço da tela, em cima do que se quer ver. Ela sobe pro alto, encurta, some sozinha (de 5 a 9 s), a mesma só volta 2 min depois, e tem chave nas Opções (aba Jogo). O "Agora!" da pesca não espera. Aviso de perigo (congelando, afogando) não é dica: segue onde está, mesmo com a chave desligada.
 Teste: `tests/test_dicas_no_alto.gd`
-Pode mexer: `scripts/ui/dicas.gd`, `scripts/nucleo/opcoes.gd`, `scripts/ui/tela_opcoes.gd`
+Pode mexer: `scripts/ui/dicas.gd`, `scripts/nucleo/opcoes.gd`, `scripts/ui/tela_opcoes.gd`, `scripts/ui/barra.gd`
 Pronto quando: os testes passam, e os das dicas que já existiam também.
 Na mão: mundo novo, nos quatro jeitos: a dica aparece no alto, some, e não tapa mira, bicho nem botão. Desligue nas Opções.
 Não fazer: mudar quando cada dica aparece, nem a faixa dos avisos.

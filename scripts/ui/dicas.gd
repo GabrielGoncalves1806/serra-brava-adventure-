@@ -4,91 +4,98 @@ class_name Dicas
 
 const OLHA_A_CADA := 0.3
 const LONGE_DO_FOGO := 5.0
+const DURA_MIN := 5.0    # s na tela; a comprida fica o tempo de ler
+const DURA_MAX := 9.0
+const VOLTA_S := 120.0   # a mesma só aparece de novo depois disto
+const NO_ALTO := 8.0     # do topo da tela: é céu, longe da mira, do bicho e dos botões
+const LARGURA := 560.0   # mais larga que isto, quebra em duas linhas; no dedo, LARGURA_NO_DEDO
+const LARGURA_NO_DEDO := 440.0
+const BORDA := 300.0     # o que as barras ocupam do lado esquerdo, pra dica não passar por cima
 # id, texto no teclado, no controle, no dedo e, se for outro, no modo touch. {acao} vira a tecla que está valendo (Teclas.dizer).
 # A condição de cada uma está em _cumpriu.
 const PASSOS := [
-	["andar", "{andar} anda, {correr} corre, {pular} pula e o mouse olha",
-		"O analógico esquerdo anda e o direito olha. Aperte {o correr} pra correr, e {o pular} pra pular",
-		"O direcional anda, e até a borda corre. Arraste no resto da tela pra olhar"],
-	["catar", "Cate graveto, cipó e pedrinha do chão com {o interagir}", "Cate graveto, cipó e pedrinha do chão com {o interagir}",
-		"Mire num graveto, cipó ou pedrinha do chão e toque em Pegar", "Chegue perto e toque num graveto, cipó ou pedrinha do chão"],
-	["fabricar", "{inventario} abre a mochila. Na aba Oficina, fabrique um machado primitivo",
-		"{inventario} abre a mochila. Na aba Oficina, fabrique um machado primitivo", "Abra a mochila. Na aba Oficina, fabrique um machado primitivo"],
+	["andar", "{andar} anda, {correr} corre, {pular} pula, o mouse olha",
+		"Os analógicos andam e olham. {o correr} corre, {o pular} pula",
+		"O direcional anda, e na borda corre. Arraste pra olhar"],
+	["catar", "Cate graveto, cipó e pedrinha com {o interagir}", "Cate graveto, cipó e pedrinha com {o interagir}",
+		"Mire num graveto, cipó ou pedrinha e toque em Pegar", "Chegue perto e toque num graveto, cipó ou pedrinha"],
+	["fabricar", "{inventario} abre a mochila. Fabrique um machado primitivo",
+		"{inventario} abre a mochila. Fabrique um machado primitivo", "Abra a mochila e fabrique um machado primitivo"],
 	["cortar", "Com o machado na mão, segure {o quebrar} numa árvore", "Com o machado na mão, segure {o quebrar} numa árvore",
-		"Com o machado na mão, mire numa árvore e segure Cortar", "Com o machado na mão, segure o dedo numa árvore"],
-	["fogueira", "Faça uma fogueira antes de anoitecer. {colocar} coloca, {girar_peca} gira",
-		"Faça uma fogueira antes de anoitecer. {colocar} coloca, {girar_peca} gira", "Faça uma fogueira antes de anoitecer. Colocar põe, a seta gira",
-		"Faça uma fogueira antes de anoitecer. Toque no chão pra colocar, a seta gira"],
+		"Com o machado, mire numa árvore e segure Cortar", "Com o machado, segure o dedo numa árvore"],
+	["fogueira", "Faça uma fogueira antes da noite. {colocar} coloca, {girar_peca} gira",
+		"Faça uma fogueira antes da noite. {colocar} coloca, {girar_peca} gira", "Faça uma fogueira antes da noite. A seta gira",
+		"Faça uma fogueira antes da noite. Toque no chão"],
 	["visao", "{camera} troca a visão: 1ª ou 3ª pessoa",
-		"Aperte {o camera} pra trocar a visão: 1ª ou 3ª pessoa",
-		"O botão da câmera troca a visão: 1ª ou 3ª pessoa"],
-	["jornada", "{jornada} mostra a jornada: os caminhos, e como se faz cada coisa",
-		"{jornada} mostra a jornada: os caminhos, e como se faz cada coisa", "Toque no quadro do alto da tela pra ver os passos. Na mochila, a aba Jornada mostra os caminhos"],
+		"Aperte {o camera} pra trocar a visão",
+		"O botão da câmera troca a visão"],
+	["jornada", "{jornada} mostra a jornada: o que fazer, e como",
+		"{jornada} mostra a jornada: o que fazer, e como", "Toque no quadro do alto pra ver os passos"],
 ]
 # igual às de cima, mas só aparece com um bicho vindo pra cima
-const ROLAR := ["rolar", "{rolar} rola pro lado em que você anda. No começo nada te acerta", "{rolar} rola pro lado em que você anda. No começo nada te acerta",
-	"O botão do lado do pular rola pro lado em que você anda. No começo nada te acerta"]
+const ROLAR := ["rolar", "{rolar} rola pro lado. No começo nada te acerta", "{rolar} rola pro lado. No começo nada te acerta",
+	"O botão do lado do pular rola. No começo nada te acerta"]
 # e esta, só com uma muda na mão, até plantar a primeira
-const MUDA := ["muda", "{colocar} na terra planta a muda. Em 3 dias ela cresce", "{colocar} na terra planta a muda. Em 3 dias ela cresce",
-	"Mire na terra e toque em Plantar. Em 3 dias a muda cresce", "Toque na terra pra plantar a muda. Em 3 dias ela cresce"]
+const MUDA := ["muda", "{colocar} na terra planta a muda. Cresce em 3 dias", "{colocar} na terra planta a muda. Cresce em 3 dias",
+	"Mire na terra e toque em Plantar. Cresce em 3 dias", "Toque na terra pra plantar. Cresce em 3 dias"]
 # e esta, com um monte de bloco na mão, até a primeira fila
-const FILA := ["fila", "Segure {o colocar} e leve a mira pro lado: os blocos saem em fila", "Segure {o colocar} e leve a mira pro lado: os blocos saem em fila",
-	"Segure Colocar e arraste: os blocos saem em fila", "Toque pra pôr um bloco. Tocou de novo na hora e arrastou, eles saem em fila"]
+const FILA := ["fila", "Segure {o colocar} e mire pro lado: saem em fila", "Segure {o colocar} e mire pro lado: saem em fila",
+	"Segure Colocar e arraste: os blocos saem em fila", "Toque duas vezes e arraste: os blocos saem em fila"]
 const MONTE := 8
 # e esta, com o arco na mão e flecha na mochila, até acertar a primeira
-const ARCO := ["arco", "Segure {o quebrar} pra puxar o arco, e solte pra atirar. De longe, mire um pouco acima", "Segure {o quebrar} pra puxar o arco, e solte pra atirar",
-	"Segure Puxar, arraste pra mirar, e solte pra atirar", "Segure o dedo em cima do bicho pra puxar o arco, e solte pra atirar"]
+const ARCO := ["arco", "Segure {o quebrar} pra puxar e solte. De longe, mire acima", "Segure {o quebrar} pra puxar o arco, e solte",
+	"Segure Puxar, arraste pra mirar, e solte", "Segure o dedo em cima do bicho, e solte"]
 # com um acessório guardado, até vestir o primeiro
-const ACESSORIO := ["", "Vista o acessório: {inventario} abre a mochila, e os três lugares ficam do lado do boneco", "Vista o acessório: {inventario} abre a mochila, e os três lugares ficam do lado do boneco",
-	"Vista o acessório: abra a mochila, e os três lugares ficam do lado do boneco"]
+const ACESSORIO := ["", "Vista o acessório: {inventario} abre a mochila", "Vista o acessório: {inventario} abre a mochila",
+	"Vista o acessório: abra a mochila"]
 # as do escudo: a primeira com ele na mochila; as outras com ele no braço e um bicho brigando
-const NO_BRACO := ["", "Ponha o escudo na 2ª mão: {inventario} abre a mochila, e o lugar fica do lado do boneco", "Ponha o escudo na 2ª mão: {inventario} abre a mochila, e o lugar fica do lado do boneco",
-	"Ponha o escudo na 2ª mão: abra a mochila, e o lugar fica do lado do boneco"]
-const DEFENDER := ["", "Segure {o defender} pra defender. O escudo segura o que vem da frente", "Segure {o defender} pra defender. O escudo segura o que vem da frente",
-	"Segure o botão do escudo pra defender, e arraste pra virar. Ele segura o que vem da frente"]
-const APARAR := ["", "Levante o escudo só na hora em que ele bate: não cansa, e ele fica tonto"]
+const NO_BRACO := ["", "Ponha o escudo na 2ª mão: {inventario} abre a mochila", "Ponha o escudo na 2ª mão: {inventario} abre a mochila",
+	"Ponha o escudo na 2ª mão: abra a mochila"]
+const DEFENDER := ["", "Segure {o defender} pra defender o que vem de frente", "Segure {o defender} pra defender o que vem de frente",
+	"Segure o botão do escudo pra defender, e arraste pra virar"]
+const APARAR := ["", "Levante o escudo na hora do golpe: não cansa e atordoa"]
 const APAROU_BASTA := 25.0  # s que a dica de aparar ainda insiste
 const PERIGO := 9.0
-const ENCARADO := "Ele te viu. Recue andando e ele te deixa em paz. Chegar perto ou correr é briga"
-const NA_LUZ := "É a sua luz que chama o morcego. Apague ou guarde, e ele perde a graça"   # com ele, recuar não resolve
+const ENCARADO := "Ele te viu. Recue andando: correr ou chegar perto é briga"
+const NA_LUZ := "Sua luz chama o morcego. Apague, e ele desiste"   # com ele, recuar não resolve
 const REPAROU := 24.0  # m
 const NOITE := "Os lobos têm medo de fogo. Fique perto de uma fogueira"
-const CAVERNA := "Minério só tem em caverna. Procure um arco de pedra e leve uma tocha"
-const FORNALHA := "Abra a fornalha: minério em Fundir, madeira ou carvão no Fogo. Ela trabalha sozinha"
-const FUMACA := "Tem fumaça subindo na serra, pro %s. Alguma coisa enorme mora lá"
-const POCAS := "Tem poças de gosma roxa pro %s. É coisa de slime, e dos grandes"
-const MINA := "Tem uma torre de madeira pro %s. Embaixo dela tem uma mina"
-const ARVORE := "Tem uma árvore enorme pro %s, oca por dentro. Dá pra descer nela"
-const RAVINA := "O chão está rasgado aqui perto, pro %s. É fundo: leve uma escada de corda, ou ache a trilha"
+const CAVERNA := "Minério é em caverna. Ache um arco de pedra e leve tocha"
+const FORNALHA := "Na fornalha: minério em Fundir, lenha ou carvão no Fogo"
+const FUMACA := "Tem fumaça na serra, pro %s. Algo enorme mora lá"
+const POCAS := "Poças de gosma roxa pro %s: slime, e dos grandes"
+const MINA := "Tem uma torre de madeira pro %s, com mina embaixo"
+const ARVORE := "Árvore enorme e oca pro %s. Dá pra descer nela"
+const RAVINA := "Chão rasgado pro %s. É fundo: leve escada de corda"
 const RAVINA_A := 95.0  # m
-const ESCADA := ["escada", "Mire no chão da beirada e ponha com {o colocar}: a escada desenrola até o chão", "Mire no chão da beirada e ponha com {o colocar}: a escada desenrola até o chão",
-	"Mire no chão da beirada e toque em Colocar: a escada desenrola até o chão", "Toque no chão da beirada: a escada desenrola até o chão"]
-const NA_ESCADA := "Ande pra parede pra subir, e pra trás pra descer. Parado, você fica"
+const ESCADA := ["escada", "Mire na beirada e ponha com {o colocar}: a escada desce", "Mire na beirada e ponha com {o colocar}: a escada desce",
+	"Mire na beirada e toque em Colocar: a escada desce", "Toque no chão da beirada: a escada desce"]
+const NA_ESCADA := "Ande pra parede pra subir, e pra trás pra descer"
 const MAR := "Tem terra do outro lado do mar. Dá pra fazer um barco"
-const PESCAR := "Com 3 gravetos e 3 cipós dá pra fazer uma vara de pesca"
+const PESCAR := "3 gravetos e 3 cipós viram uma vara de pesca"
 # com a vara na mão, até o primeiro peixe: jogar, esperar, puxar
 const VARA := [["", "Mire na água e aperte {quebrar} pra jogar a linha", "Mire na água e aperte {quebrar} pra jogar a linha", "Mire na água e toque em Jogar", "Toque na água pra jogar a linha"],
 	["", "Espere a boia afundar de vez. Beliscada ainda não vale"],
 	["", "Agora! Aperte {quebrar} pra puxar", "Agora! Aperte {quebrar} pra puxar", "Agora! Toque em Puxar!", "Agora! Toque na tela pra puxar"]]
 # com o bumerangue na mão, até trazer a primeira coisa
-const VAI_E_VOLTA := ["", "Aperte {quebrar} e ele vai, bate e volta. O que estiver no caminho vem junto", "Aperte {quebrar} e ele vai, bate e volta. O que estiver no caminho vem junto",
-	"Mire e toque em Jogar: ele vai, bate e volta. O que estiver no caminho vem junto", "Toque onde quer acertar: ele vai, bate e volta. O que estiver no caminho vem junto"]
+const VAI_E_VOLTA := ["", "Aperte {quebrar}: ele vai e volta, trazendo o que pegar", "Aperte {quebrar}: ele vai e volta, trazendo o que pegar",
+	"Mire e toque em Jogar: ele volta trazendo o que pegar", "Toque onde quer acertar: ele volta trazendo o que pegar"]
 # com um troféu na mão, até pendurar o primeiro
 const TROFEU := ["", "Mire numa parede e aperte {colocar} pra pendurar", "Mire numa parede e aperte {colocar} pra pendurar", "Mire numa parede e toque em Colocar", "Toque numa parede pra pendurar"]
 # com a primeira máquina que age na célula da frente na mão
 const DE_FRENTE: Array[StringName] = [&"quebrador", &"colocador", &"funil"]
-const MAQUINA := ["", "Ela trabalha no bloco da frente. {girar_peca} gira, {colocar} coloca", "Ela trabalha no bloco da frente. {girar_peca} gira, {colocar} coloca",
-	"Ela trabalha no bloco da frente. A seta gira, Colocar põe", "Ela trabalha no bloco da frente. A seta gira, e um toque no chão põe"]
+const MAQUINA := ["", "Age no bloco da frente. {girar_peca} gira, {colocar} coloca", "Age no bloco da frente. {girar_peca} gira, {colocar} coloca",
+	"Age no bloco da frente. A seta gira, Colocar põe", "Age no bloco da frente. A seta gira, um toque põe"]
 # com uma pá de moinho na mão, até prender a primeira
-const PRENDER := ["", "Mire no eixo do moinho, lá no alto, e aperte {colocar} pra prender a pá", "Mire no eixo do moinho, lá no alto, e aperte {colocar} pra prender a pá",
-	"Mire no eixo do moinho, lá no alto, e toque em Prender", "Toque no eixo do moinho, lá no alto, pra prender a pá"]
+const PRENDER := ["", "Mire no eixo do moinho e aperte {colocar} pra prender a pá", "Mire no eixo do moinho e aperte {colocar} pra prender a pá",
+	"Mire no eixo do moinho, lá no alto, e toque em Prender", "Toque no eixo do moinho pra prender a pá"]
 # com a primeira composteira na mão
-const COMPOSTEIRA := "Muda, cipó e semente que sobram viram composto nela, devagar. Ele aduba a horta e a árvore"
+const COMPOSTEIRA := "Muda, cipó e semente que sobram viram adubo nela"
 # e com o primeiro triturador
-const TRITURADOR := "Ponha ele entre o minério e a fornalha. Quanto mais força sobrar na rede, mais vezes o minério sai em dobro"
+const TRITURADOR := "Vai entre o minério e a fornalha. Com força sobrando, dobra"
 # e com um portal, até atravessar pela primeira vez
-const PORTAL := "São precisos dois: de um se sai no outro, em qualquer ilha. Basta um deles ter energia"
-const COZINHAR := "Com o que você tem dá pra cozinhar um prato aqui: %s. Ele faz um bem por uns minutos"
+const PORTAL := "São precisos dois portais, e um deles com energia"
+const COZINHAR := "Aqui dá pra cozinhar: %s. O prato faz um bem"
 const CAMA := "Com 3 peles dá pra fazer uma cama. Dormir pula a noite"
 const PRAIA := 102.0  # m do meio da ilha de casa
 const DENTRO := 3.0  # metros de rocha em cima: já entrou
@@ -112,6 +119,12 @@ var _pescar_por := 20.0  # e da vara
 var _cozinhar_por := 20.0  # e do prato
 var _puxava := false     # a boia já estava no fundo: esta dica não espera a vez
 var _cama_por := 20.0    # e da cama
+var _agora := ""          # a dica de agora, sem as quebras de linha
+var _idade := 0.0         # s que ela já ficou na tela
+var _relogio := 0.0
+var _volta_em := {}       # dica que já foi -> a partir de quando pode voltar
+var _urgente := false     # a boia afundou: esta não espera nem some
+var _cabia := 0.0         # a largura pra que as linhas foram quebradas
 
 func _init(dono: Jogador) -> void:
 	jogador = dono
@@ -119,9 +132,11 @@ func _init(dono: Jogador) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_preset(Control.PRESET_CENTER_TOP)
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
-	offset_top = 210 if Toque.usando else 14  # no dedo, embaixo do objetivo aberto
+	offset_top = NO_ALTO
+	offset_bottom = NO_ALTO
 	add_theme_stylebox_override("panel", Jornada.caixa(false))
-	_texto.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_texto.autowrap_mode = TextServer.AUTOWRAP_OFF  # quem quebra é o _em_linhas: texto que quebra sozinho pede altura de sobra
+	_texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_texto)
 	visible = false
 
@@ -129,26 +144,75 @@ func _process(dt: float) -> void:
 	if Jogo.pausado or Jogo.progressao == null:
 		visible = false
 		return
+	_relogio += dt
 	_olhar_em -= dt
 	var puxe := jogador.pesca.fisgou()
 	if _olhar_em <= 0 or puxe != _puxava:
 		_olhar_em = OLHA_A_CADA
 		_puxava = puxe
-		_mostrar(_qual())
+		_mostrar(_qual(), puxe)
+	_envelhecer(dt)
+	if visible and absf(_cabe() - _cabia) > 4.0:  # o quadro do objetivo mudou de tamanho: quebra de novo
+		_escrever()
 	if visible and quadro != null:
 		var dele := quadro.get_global_rect()
 		var passa := get_viewport_rect().size.x / 2.0 + size.x / 2.0 - (dele.position.x - 10.0) if quadro.visible and dele.end.y > offset_top else 0.0
 		offset_left = -maxf(0.0, passa)  # chega pro lado, em vez de ficar por cima
 		offset_right = offset_left
 
-func _mostrar(dica: String) -> void:
-	visible = dica != ""
-	if visible and _texto.text != dica:
-		_texto.text = dica
-		offset_left = 0.0  # largura zero no centro: cresce igual pros dois lados até caber o texto
-		offset_right = 0.0
+# Na tela ela tem prazo: passado o tempo de ler, some e só volta daqui a um tempo.
+func _envelhecer(dt: float) -> void:
+	if not visible or _urgente:
+		return
+	_idade += dt
+	if _idade >= _dura(_agora):
+		_volta_em[_agora] = _relogio + VOLTA_S
+		visible = false
+
+static func _dura(dica: String) -> float:
+	return clampf(dica.length() * 0.11, DURA_MIN, DURA_MAX)
+
+func _mostrar(dica: String, urgente := false) -> void:
+	_urgente = urgente
+	var pode: bool = dica != "" and Opcoes.pegar("dicas") and (urgente or _relogio >= _volta_em.get(dica, 0.0))
+	if pode and (dica != _agora or _idade >= _dura(dica)):  # nova, ou de volta depois do descanso
+		_agora = dica
+		_idade = 0.0
+		_escrever()
 		modulate.a = 0.0
-		create_tween().tween_property(self, "modulate:a", 1.0, 0.1 if _puxava else 0.35)
+		create_tween().tween_property(self, "modulate:a", 1.0, 0.1 if urgente else 0.35)
+	visible = pode
+
+func _escrever() -> void:
+	_cabia = _cabe()
+	_texto.text = _em_linhas(_agora)
+	offset_left = 0.0  # largura zero no centro: cresce igual pros dois lados até caber o texto
+	offset_right = 0.0
+	offset_bottom = offset_top
+
+# A largura que sobra entre as barras da esquerda e o quadro do objetivo.
+func _cabe() -> float:
+	var tela := get_viewport_rect().size.x
+	var direita := tela - BORDA
+	if quadro != null and quadro.visible:
+		direita = quadro.get_global_rect().position.x - 10.0
+	return clampf(direita - BORDA - 30.0, 220.0, LARGURA_NO_DEDO if Toque.usando else LARGURA)
+
+func _em_linhas(dica: String) -> String:
+	var fonte := _texto.get_theme_font("font")
+	var corpo := _texto.get_theme_font_size("font_size")
+	var linhas: Array[String] = []
+	for paragrafo: String in dica.split("\n"):
+		var linha := ""
+		for palavra: String in paragrafo.split(" "):
+			var tenta := palavra if linha == "" else linha + " " + palavra
+			if linha != "" and fonte.get_string_size(tenta, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo).x > _cabia:
+				linhas.append(linha)
+				linha = palavra
+			else:
+				linha = tenta
+		linhas.append(linha)
+	return "\n".join(linhas)
 
 func _qual() -> String:
 	if _comeco == Vector3.INF:

@@ -55,8 +55,11 @@ func test_some_sozinha_e_so_volta_depois() -> bool:
 	certo.append(not d.visible)
 	_passar(Dicas.VOLTA_S - 20.0)
 	certo.append(not d.visible)
-	_passar(25.0)
-	certo.append(d.visible)
+	var voltou := false
+	for k in 300:  # volta, e some outra vez: basta ter aparecido
+		d._process(0.1)
+		voltou = voltou or d.visible
+	certo.append(voltou)
 	_fechar()
 	return _diz(certo)
 

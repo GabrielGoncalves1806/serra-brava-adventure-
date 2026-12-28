@@ -123,7 +123,7 @@ func montar(dono: Jogador) -> void:
 	add_child(dicas)
 	luta = BarraDeLuta.new(jogador)
 	luta.visibility_changed.connect(func() -> void:  # na luta, o alto da tela é dela
-		dicas.offset_top = (140.0 if luta.visible else 210.0) if Toque.usando else 80.0 if luta.visible else 14.0
+		dicas.offset_top = (140.0 if Toque.usando else 80.0) if luta.visible else Dicas.NO_ALTO
 		dicas.lutando = luta.visible
 		painel.na_luta = luta.visible and Toque.usando)
 	add_child(luta)

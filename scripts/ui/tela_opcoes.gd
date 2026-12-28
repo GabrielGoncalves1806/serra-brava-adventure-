@@ -113,6 +113,7 @@ func _montar_video() -> void:
 	_chave("Quadros por segundo", "mostrar_fps")
 
 func _montar_jogo() -> void:
+	_chave("Dicas na tela", "dicas")
 	_chave("Minimapa", "minimapa")
 	_chave("Número do golpe", "numero_do_golpe")
 	_chave("Câmera inclina ao rolar", "inclina_camera")
