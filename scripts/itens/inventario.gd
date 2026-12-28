@@ -245,12 +245,27 @@ func levar(i: int, pra: Inventario, k: int, n: int) -> String:
 	return ""
 
 # O que está no mouse vai no fim da lista: fechar o jogo com a tela aberta não perde nada.
+# Do jogador, a lista segue com a forma de quando a barra tinha seis, e o 7º e o 8º vão em `salvar_barra`: a versão de antes ainda abre a partida.
 func salvar() -> Array:
-	return (slots.slice(0, cabem) + ([] if preso == null else [preso])).map(func(s: Variant) -> Variant: return null if s == null else [String(s["id"]), s["n"]])
+	var lista := slots.slice(0, cabem)
+	if cabem == TAMANHO:
+		lista = lista.slice(0, BARRA_DE_ANTES) + lista.slice(BARRA)
+	return _gravar(lista + ([] if preso == null else [preso]))
 
-func carregar(lista: Array) -> void:
-	if cabem == TAMANHO and lista.size() in [BAU, BAU + 1]:  # da barra de seis: os dois lugares novos entram vazios no fim dela, e o resto fica na mesma ordem
-		lista = lista.slice(0, BARRA_DE_ANTES) + [null, null] + lista.slice(BARRA_DE_ANTES)
+func salvar_barra() -> Array:
+	return _gravar(slots.slice(BARRA_DE_ANTES, BARRA))
+
+static func _gravar(lista: Array) -> Array:
+	return lista.map(func(s: Variant) -> Variant: return null if s == null else [String(s["id"]), s["n"]])
+
+# barra: o que `salvar_barra` gravou; vazia = partida de antes, e os dois lugares novos abrem vazios.
+func carregar(lista: Array, barra: Array = []) -> void:
+	if cabem == TAMANHO:
+		barra = barra.slice(0, BARRA - BARRA_DE_ANTES)
+		barra.resize(BARRA - BARRA_DE_ANTES)
+		lista = lista.duplicate()
+		lista.resize(maxi(lista.size(), BAU))
+		lista = lista.slice(0, BARRA_DE_ANTES) + barra + lista.slice(BARRA_DE_ANTES)
 	for i in cabem:
 		var s: Variant = lista[i] if i < lista.size() else null
 		slots[i] = null if s == null else {"id": StringName(s[0]), "n": int(s[1])}

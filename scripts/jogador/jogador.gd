@@ -520,6 +520,8 @@ func salvar() -> Dictionary:
 	var p := corpo.position
 	var d := {"pos": [p.x, p.y, p.z], "olhar": [camera_rig._yaw, camera_rig._pitch], "camera": camera_rig.modo,
 		"inventario": inventario.salvar(), "corpo": inventario.salvar_corpo(), "selecionado": selecionado, "estamina": estamina}
+	if inventario.salvar_barra() != [null, null]:
+		d["barra"] = inventario.salvar_barra()
 	if not lampiao.aceso:
 		d["lampiao"] = false
 	return d
@@ -535,7 +537,7 @@ func carregar(d: Dictionary) -> void:
 		camera_rig._pitch = d["olhar"][1]
 	estamina = d["estamina"]
 	selecionado = int(d["selecionado"])
-	inventario.carregar(d["inventario"])
+	inventario.carregar(d["inventario"], d.get("barra", []))
 	inventario.carregar_corpo(d.get("corpo"))
 	lampiao.acender(d.get("lampiao", true))
 
