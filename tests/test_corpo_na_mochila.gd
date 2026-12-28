@@ -2,7 +2,7 @@ extends RefCounted
 # A tela do corpo em volta do boneco (tarefa O26): tudo cabe, nada encosta, e cada lugar diz o que é.
 
 const DEDO := [Vector2i(1600, 720), Vector2i(1560, 720), Vector2i(1480, 720), Vector2i(1400, 720), Vector2i(1350, 720), Vector2i(1280, 720), Vector2i(1280, 960)]  # recorte de câmera maior que 40 é o mesmo que tela mais estreita
-const MINIMO := 56.0  # na tela dele são 80
+const MINIMO := 64.0  # na tela dele são 80
 
 var p: Principal
 var j: Jogador
