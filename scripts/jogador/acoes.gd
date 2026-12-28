@@ -255,6 +255,8 @@ func _erguer(item: StringName, p: Vector3i, dir: int, autor: Jogador) -> String:
 		return Selo.negar(mundo, p + Vector3i.DOWN, Vector3i.UP)
 	if problema == "" and autor.inventario.remover(item, 1):
 		Jogo.construcao.colocar(item, p, dir)
+		if item == &"portal" and autor == Jogo.jogador:
+			Eventos.portal_aberto.emit(Jogo.construcao.em(p), true)
 	return problema
 
 func _plantar(p: Vector3i, item: StringName, autor: Jogador, face: Vector3i) -> String:

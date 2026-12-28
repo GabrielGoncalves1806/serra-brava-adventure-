@@ -23,6 +23,7 @@ var desempenho: Desempenho
 var mochila: Mochila
 var tela_maquina: TelaMaquina
 var tela_quadro: TelaQuadro
+var tela_portal: TelaPortal
 var tela_diario: TelaDiario
 var tela_mapa: TelaMapa
 var fachos: Fachos
@@ -181,6 +182,9 @@ func _ready() -> void:
 	tela_quadro = TelaQuadro.new()
 	tela_quadro.montar(jogador)
 	add_child(tela_quadro)
+	tela_portal = TelaPortal.new()
+	tela_portal.montar(jogador)
+	add_child(tela_portal)
 	tela_diario = TelaDiario.new()  # depois da mochila: aberta por cima dela, recebe o Esc primeiro
 	add_child(tela_diario)
 	tela_mapa = TelaMapa.new()
