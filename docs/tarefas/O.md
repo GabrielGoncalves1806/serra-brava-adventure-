@@ -248,3 +248,11 @@ Fazer:
 - Quem já venceu (D239) acha o dele no meio do salão ao entrar lá, com o mesmo aviso, uma vez só. Com o chefe chamado de volta, só depois da briga.
 Pronto quando: os testes passam, e nas fotos ele está no chão do salão e na parede.
 Não fazer: mudar o Guarda da ruína, que só existe nas dungeons de prova e não dá troféu.
+
+## O23 Quem nunca foi visto cai inteiro
+Fora da tela a pose do bicho não se faz, pra economizar. Quem morria ali sem nunca ter aparecido caía sem os pés no lugar: osso a mais de 160 m do corpo, ou conta inválida, e milhares de avisos no log. Acontecia com goblin, ogro, cavaleiro, aranha, sapo e os de quatro patas.
+Teste: `tests/test_queda_fora_da_tela.gd`
+Pode mexer: `scripts/sistemas/animal.gd`
+Fazer: antes de cair, ele se planta no lugar, com a mesma regra de quem volta a aparecer.
+Pronto quando: o teste passa com todos, e o `test_dungeon_no_jogo` não solta mais avisos.
+Não fazer: fazer pose fora da tela; mudar a queda de quem está à vista.
