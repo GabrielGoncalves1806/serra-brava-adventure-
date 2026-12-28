@@ -212,6 +212,8 @@ func _ready() -> void:
 	if not Jogo.mando:
 		Visita.so_mostrar(self)
 		Junto.acabou.connect(_perdi_a_ilha)
+		if Junto.recado != "":  # caiu entre a ilha chegar e a cena abrir
+			_perdi_a_ilha("")
 	var nova := not (await Salvar.carregar_em_passos(_fora, _parte.bind("partida", 0.57, 0.6)))
 	if nova:
 		_encher_baus()

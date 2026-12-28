@@ -5,6 +5,7 @@ extends Node
 
 signal conectou                               # visitando: quem hospeda deixou entrar
 signal entrou(id: int)
+signal montou(id: int)                        # hospedando: a ilha dele está de pé, ele já anda nela
 signal saiu(id: int, motivo: String)
 signal calou(id: int, sim: bool)              # parou de responder, ou voltou
 signal acabou(motivo: String)                 # a conexão acabou sem a gente pedir; "" nunca
@@ -132,6 +133,7 @@ func entrar(endereco: String, porta := PORTA) -> Error:
 		_peer = null
 		return deu
 	estado = Estado.CHAMA
+	recado = ""
 	_limite = Time.get_ticks_msec() + chama_ms
 	_ligar()
 	return OK
@@ -182,6 +184,14 @@ func _acabar(motivo: String) -> void:
 func montei() -> void:
 	_montada = estado == Estado.VISITA
 	_acertar_pausa()
+	if _montada:
+		_montei.rpc_id(1)
+
+@rpc("any_peer", "call_remote", "reliable", 0)
+func _montei() -> void:
+	var id := _rede().get_remote_sender_id()
+	if estado == Estado.HOSPEDA and gente.has(id):
+		montou.emit(id)
 
 # Só com mais alguém aqui o menu deixa de parar o mundo.
 func _acertar_pausa() -> void:
@@ -204,6 +214,7 @@ func _segurar(id: int) -> void:
 	var p := _peer.get_peer(id)
 	if p != null:
 		p.set_timeout(32, cai_ms, cai_ms)
+		p.throttle_configure(5000, 32, 0)  # senão, com a rede irregular, ele joga fora os pacotes de posição justo quando mais fazem falta
 
 func _ler_apresentacao(id: int, bytes: PackedByteArray) -> void:
 	var d: Variant = bytes_to_var(bytes) if bytes.size() <= 512 else null
