@@ -264,8 +264,8 @@ Fazer: o que ele veste, segura nas duas mãos e leva nas costas, mandado só qua
 
 ## R11c Por enquanto, só passeio
 Teste: `tests/test_so_passeio.gd`
-Pode mexer: `scripts/nucleo/pedidos.gd`, `scripts/nucleo/Junto.gd`
-Fazer: visitando, todo pedido volta com "Na ilha do amigo, por enquanto, só dá pra passear", uma vez a cada tanto, e não gasta nada. Quem entra ganha uma mochila de passeio (espada, tocha, casaco), que não vai pra lugar nenhum quando ele sai. O que quem hospeda mudar depois só aparece pro amigo quando ele entrar de novo, e a tela diz isso ao entrar.
+Pode mexer: `scripts/nucleo/pedidos.gd`, `scripts/ui/gente_na_ilha.gd`, `scripts/nucleo/principal.gd`
+Fazer: visitando, todo pedido volta com "Na ilha do amigo, por enquanto, só dá pra passear", e não gasta nada. Quem entra ganha uma mochila de passeio (espada, tocha, casaco), que não vai pra lugar nenhum quando ele sai. O que quem hospeda mudar depois só aparece pro amigo quando ele entrar de novo, e a tela diz isso ao entrar.
 
 ## R18a Sair e cair
 Teste: `tests/test_queda.gd`
