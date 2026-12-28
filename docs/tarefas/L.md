@@ -1960,3 +1960,16 @@ Fazer:
 - Da metade da vida em diante, eles emendam dois ou três golpes, cada um com o aviso inteiro, e só descansam no fim, por mais tempo. A lanterna do rei só abre no fim do combo, ou se ele bater na pedra.
 Pronto quando: os testes passam.
 Não fazer: dano, chão em chamas (L148).
+
+## L148 O chão em chamas
+Ler: CONTRATOS §Males, §Ritmo, §ReiDaMina, §Dragao, §Aquecimento.
+Teste: `tests/test_chao_em_chamas.gd`
+Pode mexer: `scripts/sistemas/chao_em_chamas.gd`, `scripts/sistemas/chao_em_chamas.gd.uid`, `scripts/sistemas/dinamite.gd`, `scripts/sistemas/dragao.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/ataque.gd`, `scripts/nucleo/aquecimento.gd`, `tests/test_chao_em_chamas.gd.uid`, `docs/CONTRATOS.md`
+Fazer:
+- Onde a dinamite estoura, e onde bate o fogo do dragão, o chão fica em chamas por 3,5 s. Entrar pega fogo; passar rolando, não.
+- Acende em meio segundo, já com a borda clara inteira à vista: só depois disso queima. Quem está do lado de fora da borda nunca se queima.
+- No máximo três de uma vez: o quarto apaga o mais velho. E nunca fecha a saída: de onde a pessoa está, sempre sobra um corredor livre; se não sobra, apaga o mais velho, ou não acende.
+- Sem luz nenhuma: dois desenhos por fogo, no máximo seis.
+Pronto quando: os testes passam.
+Na mão: no celular, na Leve, dá pra ver onde acaba.
+Não fazer: fogo que se espalha, que queima bloco, planta ou bicho.
