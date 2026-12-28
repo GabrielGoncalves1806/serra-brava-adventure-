@@ -333,7 +333,8 @@ Fazer: número em cada item; a queda e o balanço cada um desenha o seu; quem pe
 Prova: 50 itens disputados: a soma dá 50.
 
 ## R13a Árvore, pedra, graveto, arbusto e página
-Pode mexer: `scripts/mundo/objetos.gd`, `scripts/mundo/objeto_mundo.gd`
+Teste: `tests/test_coisas_na_rede.gd` (o mesmo da R13b e da R13c: é uma peça só, `CoisasNaRede`)
+Pode mexer: `scripts/mundo/objetos.gd`, `scripts/mundo/objeto_mundo.gd`, `scripts/itens/drops.gd`, `scripts/jogador/acoes.gd`, `docs/CONTRATOS.md`, e em `scripts/nucleo/`: `coisas_na_rede`, `Eventos`, `Jogo`, `principal`, `visita`, `ilha_na_rede`, `itens_na_rede`, `pedidos`, `Junto`
 Fazer: golpe, queda da árvore, fruta que volta e o que renasce, mesmo quando o objeto não está montado num dos lados, por estar longe.
 
 ## R13b Construção
@@ -346,8 +347,11 @@ Fazer: arar, semear, adubar, colher, muda e composteira. O crescer sai da hora, 
 Prova: um planta, o outro colhe.
 
 ## R12c O que aconteceu, contado a quem deve
-Pode mexer: `scripts/sistemas/sons.gd`, `scripts/mundo/lascas.gd`, `scripts/nucleo/Junto.gd`, e as 39 linhas do grupo "fui eu que fiz?"
+Teste: `tests/test_conta_na_rede.gd`
+Pode mexer: `scripts/nucleo/conta_na_rede.gd`, `scripts/sistemas/sons.gd`, `scripts/mundo/lascas.gd`, `scripts/nucleo/Junto.gd`, `scripts/nucleo/pedidos.gd`, `scripts/nucleo/pedidos_na_rede.gd`, `scripts/jogador/interacao.gd`, `scripts/sistemas/despensa.gd`, `scripts/sistemas/estrutura.gd`, `scripts/mundo/objeto_mundo.gd`, `scripts/ui/gente_na_ilha.gd`, `docs/CONTRATOS.md`. As outras linhas do grupo "fui eu que fiz?" (bicho, barco, dungeon, portal, cama) viram `Junto.conta` na tarefa de cada um
 Fazer: aviso, som de pegar e tela que abre vão pra quem fez, seja quem for. Som e lasca com lugar no mundo vão pra quem está a até 40 m.
+- Fabricar já vale: sem isso o amigo não ergue casa. A mesa abre no aparelho dele, e quem gasta o material é quem hospeda. Os baús de perto contam como estão na ilha; o que a tela dele mostra deles pode estar velho até a R19a, e aí a resposta diz o que falta.
+- A página conta pra ilha, e quem lê é quem pegou.
 
 ## Entrega 3: viver junto
 

@@ -396,6 +396,7 @@ func visita_e_mexe_nos_blocos() -> void:
 	var respostas := {}
 	Junto.pedidos.respondeu.connect(func(n: int, motivo: String) -> void: respostas[n] = motivo)
 	var tudo := func() -> void: await ate(func() -> bool: return Junto.pedidos.respondido == Junto.pedidos.ultimo)
+	Junto.conferencia.esquecer()  # ela consertaria sozinha o que se perdesse
 	await ate(func() -> bool: return Junto.corpos.amigos.size() == 1)
 	await ate(func() -> bool: return Jogo.inventario.contar(&"flecha") > 0)  # quem hospeda já o vê aqui
 	# uma fileira de cinco, sem esperar resposta: cada um encosta no que acabou de pôr
@@ -474,6 +475,169 @@ func visita_e_cata() -> void:
 	await get_tree().create_timer(1.0).timeout  # caem
 	viu["no_chao"] = Jogo.drops.lista().map(func(d: Drop) -> Array: return [d.numero, String(d.id), d.n, d.position.x, d.position.y, d.position.z, d.fincado, d.raridade])
 	p.free()
+
+# Derruba, colhe, constrói, abre e planta, e diz como tudo ficou deste lado. Os lugares vêm de quem hospeda: "x,y,z" cada um.
+func visita_e_vive() -> void:
+	var p := await _com_a_mochila()
+	if p == null:
+		return
+	var j := Jogo.jogador
+	var a := j.acoes
+	var m := Jogo.mundo
+	j.set_physics_process(false)
+	var onde := {}
+	for nome: String in ["arvore", "graveto", "terra", "casa", "muda", "ferida"]:
+		var n: PackedStringArray = ordem[nome].split(",")
+		onde[nome] = Vector3i(int(n[0]), int(n[1]), int(n[2]))
+	var tudo := func() -> void: await ate(func() -> bool: return Junto.pedidos.respondido == Junto.pedidos.ultimo)
+	var vai := func(c: Vector3i) -> void:  # anda até lá, e quem hospeda fica sabendo
+		j._pular_pra(Vector3(c) + Vector3(0.5, 0, 2.2))
+		await get_tree().create_timer(0.4).timeout
+	var no := func(c: Vector3i) -> ObjetoMundo: return m.ocupados.get(c)
+	var pede := func(tipo: StringName, c: Vector3i) -> String:
+		return Pedidos.aplicar({"tipo": tipo, "quem": j, "item": j.mao(), "celula": c, "alvo": {"objeto": no.call(c)}}, j.interacao._aplicar_pedido)
+	viu["ferida"] = (no.call(onde["ferida"]) as ObjetoMundo).vida_restante() if no.call(onde["ferida"]) != null else -1.0
+	# derruba a árvore
+	await vai.call(onde["arvore"])
+	j.selecionar(2)
+	viu["golpes"] = 0
+	while no.call(onde["arvore"]) != null and viu["golpes"] < 60:
+		viu["golpes"] += 1
+		a.golpear({"bloco": onde["arvore"], "normal": Vector3i.ZERO, "objeto": no.call(onde["arvore"])}, j)
+		await tudo.call()
+		await get_tree().create_timer(0.08).timeout
+	# pega o graveto
+	await vai.call(onde["graveto"])
+	pede.call(&"interagir", onde["graveto"])
+	await ate(func() -> bool: return no.call(onde["graveto"]) == null)
+	viu["graveto"] = no.call(onde["graveto"]) == null
+	# ara, semeia, espera quem hospeda adiantar a hora e colhe
+	await vai.call(onde["terra"])
+	j.selecionar(3)
+	var chao: Vector3i = onde["terra"] + Vector3i.DOWN
+	Pedidos.aplicar({"tipo": &"arar", "quem": j, "item": j.mao(), "celula": chao, "face": Vector3i.UP, "alvo": {}}, j.interacao._aplicar_pedido)
+	await ate(func() -> bool: return no.call(onde["terra"]) is Estrutura)
+	j.selecionar(4)
+	pede.call(&"semear", onde["terra"])
+	await ate(func() -> bool: return no.call(onde["terra"]) != null and (no.call(onde["terra"]) as Estrutura).cultura == "cenoura")
+	viu["semeou"] = (no.call(onde["terra"]) as Estrutura).cultura
+	await ate(func() -> bool: return (no.call(onde["terra"]) as Estrutura).crescimento() >= 1.0)
+	pede.call(&"interagir", onde["terra"])
+	await ate(func() -> bool: return (no.call(onde["terra"]) as Estrutura).cultura == "")
+	viu["colheu"] = (no.call(onde["terra"]) as Estrutura).cultura == ""
+	# uma porta e uma tocha: põe, abre, tira
+	await vai.call(onde["casa"])
+	var ali: Vector3i = onde["casa"]
+	j.selecionar(5)
+	viu["porta"] = a.colocar({"bloco": ali + Vector3i.DOWN, "normal": Vector3i.UP, "objeto": null}, j)
+	viu["na_mao"] = Jogo.inventario.contar(&"porta")
+	await ate(func() -> bool: return no.call(ali) is Porta)
+	pede.call(&"interagir", ali)
+	await ate(func() -> bool: return no.call(ali) is Porta and (no.call(ali) as Porta).aberta)
+	viu["abriu"] = no.call(ali) is Porta and (no.call(ali) as Porta).aberta
+	j.selecionar(1)
+	a.colocar({"bloco": ali + Vector3i(2, -1, 0), "normal": Vector3i.UP, "objeto": null}, j)
+	await ate(func() -> bool: return no.call(ali + Vector3i(2, 0, 0)) != null)
+	viu["tocha"] = no.call(ali + Vector3i(2, 0, 0)) != null
+	pede.call(&"interagir", ali + Vector3i(2, 0, 0))
+	await ate(func() -> bool: return no.call(ali + Vector3i(2, 0, 0)) == null)
+	viu["sem_tocha"] = no.call(ali + Vector3i(2, 0, 0)) == null
+	# planta uma muda
+	await vai.call(onde["muda"])
+	j.selecionar(6)
+	viu["muda"] = a.colocar({"bloco": onde["muda"] + Vector3i.DOWN, "normal": Vector3i.UP, "objeto": null}, j)
+	await ate(func() -> bool: return no.call(onde["muda"]) != null)
+	# e o que ainda não vale: a cama e o baú de quem hospeda
+	await tudo.call()
+	viu["cama"] = Pedidos.aplicar({"tipo": &"interagir", "quem": j, "item": j.mao(), "alvo": {"objeto": Jogo.construcao.todas().filter(func(e: Estrutura) -> bool: return e.tipo == "cama")[0]}}, j.interacao._aplicar_pedido)
+	await _assentar()
+	_pronto()
+	await ate(func() -> bool: return Jogo.inventario.contar(&"carvao_pedra") > 0)
+	await _assentar()
+	viu["como"] = _como_esta()
+	viu["tem"] = MochilasNaRede.retratar(Jogo.inventario)
+	p.free()
+
+# Só escuta: o que fez, o que outro fez perto e longe, a página, a mochila cheia e a mesa.
+func visita_e_escuta() -> void:
+	var p := await _com_a_mochila()
+	if p == null:
+		return
+	var j := Jogo.jogador
+	j.set_physics_process(false)
+	var veio := []
+	var avisos := []
+	var paginas := []
+	var mesas := []
+	Junto.conta.veio.connect(func(o_que: String) -> void: veio.append(o_que))
+	Eventos.aviso.connect(func(texto: String) -> void: avisos.append(texto))
+	Eventos.pagina_lida.connect(func(n: int) -> void: paginas.append(n))
+	Eventos.estacao_aberta.connect(func(qual: StringName) -> void: mesas.append(String(qual)))
+	var onde := {}
+	for nome: String in ["arvore", "graveto", "outro", "pagina", "mesa"]:
+		var n: PackedStringArray = ordem[nome].split(",")
+		onde[nome] = Vector3i(int(n[0]), int(n[1]), int(n[2]))
+	var tudo := func() -> void: await ate(func() -> bool: return Junto.pedidos.respondido == Junto.pedidos.ultimo)
+	var vai := func(c: Vector3i) -> void:
+		j._pular_pra(Vector3(c) + Vector3(0.5, 0, 2.2))
+		await get_tree().create_timer(0.5).timeout
+	var pega := func(c: Vector3i) -> void:
+		Pedidos.aplicar({"tipo": &"interagir", "quem": j, "item": j.mao(), "celula": c, "alvo": {"objeto": Jogo.mundo.ocupados.get(c)}}, j.interacao._aplicar_pedido)
+		await tudo.call()
+		await get_tree().create_timer(0.3).timeout
+	# o que eu mesmo bato, eu já ouvi
+	await vai.call(onde["arvore"])
+	j.selecionar(2)
+	veio.clear()
+	for k in 3:
+		j.acoes.golpear({"bloco": onde["arvore"], "normal": Vector3i.ZERO, "objeto": Jogo.mundo.ocupados.get(onde["arvore"])}, j)
+	await tudo.call()
+	await get_tree().create_timer(0.4).timeout
+	viu["meu"] = veio.duplicate()
+	await vai.call(onde["graveto"])
+	veio.clear()
+	await pega.call(onde["graveto"])
+	viu["peguei"] = veio.duplicate()
+	await vai.call(onde["pagina"])
+	await pega.call(onde["pagina"])
+	viu["paginas"] = paginas
+	Jogo.pausar(false)
+	# a mesa abre aqui, e se fabrica nela
+	await vai.call(onde["mesa"])
+	j.alvo = {"bloco": onde["mesa"], "normal": Vector3i.ZERO, "objeto": Jogo.mundo.ocupados.get(onde["mesa"])}
+	j.interacao.interagir(j)
+	viu["mesas"] = mesas
+	var receita: Dictionary = Dados.receitas().filter(func(r: Dictionary) -> bool: return r["id"] == ordem["receita"])[0]
+	var disse := []
+	Junto.pedidos.respondeu.connect(func(_n: int, motivo: String) -> void: disse.append(motivo), CONNECT_ONE_SHOT)
+	viu["fabricou"] = j.interacao.fabricar(receita)
+	await _assentar()
+	viu["ela_disse"] = disse
+	viu["tem_dela"] = Jogo.inventario.contar(StringName(receita["saida"]))
+	# agora quem hospeda bate perto e depois longe, e enche a minha mochila
+	veio.clear()
+	_pronto()
+	await ate(func() -> bool: return Jogo.inventario.contar(&"carvao_pedra") > 0)
+	viu["dele_perto"] = veio.duplicate()
+	veio.clear()
+	await ate(func() -> bool: return Jogo.inventario.contar(&"tabua") > 1500)
+	viu["dele_longe"] = veio.duplicate()
+	avisos.clear()
+	await vai.call(onde["outro"])
+	await pega.call(onde["outro"])
+	viu["avisos"] = avisos
+	p.free()
+
+# O que está fincado na ilha, sem a ordem nem a hora em que cada coisa foi anotada.
+static func _como_esta() -> Dictionary:
+	var o: Dictionary = Jogo.objetos.salvar()
+	var ordena := func(lista: Array) -> Array:
+		var textos := lista.map(func(x: Variant) -> String: return JSON.stringify(JSON.parse_string(JSON.stringify(x))))
+		textos.sort()
+		return textos
+	return {"removidos": ordena.call(o["removidos"].map(func(par: Array) -> int: return par[0])), "frutas": ordena.call(o["frutas"].map(func(par: Array) -> Array: return [par[0], snappedf(par[1], 0.01)])),
+		"feridos": ordena.call(Jogo.objetos.feridos().map(func(par: Array) -> Array: return [par[0], snappedf(par[1], 0.01)])),
+		"construcoes": ordena.call(Jogo.construcao.salvar()["lista"]), "pomar": ordena.call(Jogo.pomar.salvar()["lista"])}
 
 # Abre a ilha, espera alguém entrar e fica mais um pouco; quem manda parar antes é quem chamou, matando.
 func hospeda() -> void:
