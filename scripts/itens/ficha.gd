@@ -33,7 +33,7 @@ static func nivel(id: StringName) -> int:
 	var item := Dados.item(id)
 	return int(item["tier"]) if item.get("tool", "") in ["pick", "axe", "sword", "shield", "armor"] else 0
 
-# [{nome, texto, valor, menor, icone}]: menor = quanto menos, melhor. valor INF = não dá.
+# [{nome, texto, valor, menor, icone}]: menor = quanto menos, melhor. valor INF = não dá. so_diz = não se compara.
 static func numeros(id: StringName) -> Array[Dictionary]:
 	var lista: Array[Dictionary] = []
 	var item := Dados.item(id)
@@ -78,7 +78,7 @@ static func numeros(id: StringName) -> Array[Dictionary]:
 			lista.append(_um("Do ogro", aguenta(id, Animal.ESPECIES["ogro"]["golpes"]["porretada"]), " porretadas"))
 		"capacete", "colete", "calca":
 			lista.append(_um("Segura", item["defende"] * 100.0, "%"))
-			lista.append(_um("As três", Armadura.do_conjunto(item["conjunto"]) * 100.0, "%"))
+			lista.append(_um("As três", Armadura.do_conjunto(item["conjunto"]) * 100.0, "%").merged({"so_diz": true}))
 			lista.append({"nome": CONTRA[item["conjunto"]], "valor": 1.0, "texto": "1/6 menos" if item["conjunto"] == "ferro" else "1/3 menos", "menor": false})
 		"casaco":
 			lista.append({"nome": "Frio", "valor": 1.0, "texto": "segura todo", "menor": false})
@@ -154,7 +154,7 @@ static func _forca(id: StringName) -> float:
 
 # 1 = melhor que o outro, -1 = pior, 0 = igual ou não dá pra comparar.
 static func compara(n: Dictionary, outro: StringName) -> int:
-	for o: Dictionary in numeros(outro) if outro != &"" else []:
+	for o: Dictionary in numeros(outro) if outro != &"" and not n.has("so_diz") else []:
 		if o["nome"] == n["nome"] and not is_equal_approx(o["valor"], n["valor"]) and o["valor"] != n["valor"]:
 			return 1 if (n["valor"] < o["valor"]) == n["menor"] else -1
 	return 0

@@ -33,11 +33,13 @@ func _encher(m: Inventario) -> void:
 	for i in Inventario.BOLSO:
 		m.slots[i] = {"id": [&"tabua", &"terra", &"ferro", &"pedra", &"bloco_tronco", &"tocha"][i - Inventario.BOLSO[0]], "n": 20 + i}
 
+# A armadura inteira de antes conta como as três peças dela: ao fechar a mochila ela se reparte, dos dois lados.
 static func _soma(tem: Array) -> Dictionary:
 	var tudo := {}
 	for s: Variant in tem:
 		if s != null:
-			tudo[String(s[0])] = int(tudo.get(String(s[0]), 0)) + int(s[1])
+			for id in Armadura.repartida(StringName(s[0])):
+				tudo[String(id)] = int(tudo.get(String(id), 0)) + int(s[1])
 	return tudo
 
 static func _por_json(tem: Array) -> Array:

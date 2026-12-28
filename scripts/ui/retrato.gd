@@ -58,7 +58,7 @@ func _enquadrar(camera: Camera3D) -> void:
 # defesa: de 0 a 1; 0 = sem armadura. conjunto: a armadura que está completa, ou "".
 func dizer(defesa: float, conjunto := "") -> void:
 	_defesa.visible = defesa > 0.0
-	_defesa.text = "Defesa " + Ficha.por_extenso(defesa * 100.0) + "%" + ("" if conjunto == "" else "\nConjunto de " + conjunto)
+	_defesa.text = "Defesa " + Ficha.por_extenso(defesa * 100.0) + "%" + ("" if conjunto == "" else " · conjunto")
 
 func vestir(mao: StringName, segunda: StringName, casaco: bool, veste := {}, aceso := true) -> void:
 	_boneco.equipar(mao, segunda)

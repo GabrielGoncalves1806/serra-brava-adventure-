@@ -662,7 +662,7 @@
   },
   "capacete_couro": {
     "n": "Capacete de couro",
-    "curta": "Segura 4%. Contra lentidão",
+    "curta": "Contra lentidão. Com as três, rola mais",
     "tags": ["roupa/armadura"],
     "tool": "armor",
     "tier": 1,
@@ -672,7 +672,7 @@
   },
   "colete_couro": {
     "n": "Colete de couro",
-    "curta": "Segura 10%. Contra lentidão",
+    "curta": "Contra lentidão. Com as três, rola mais",
     "tags": ["roupa/armadura"],
     "tool": "armor",
     "tier": 1,
@@ -682,7 +682,7 @@
   },
   "calca_couro": {
     "n": "Calça de couro",
-    "curta": "Segura 6%. Contra lentidão",
+    "curta": "Contra lentidão. Com as três, rola mais",
     "tags": ["roupa/armadura"],
     "tool": "armor",
     "tier": 1,
@@ -702,7 +702,7 @@
   },
   "capacete_ferro": {
     "n": "Capacete de ferro",
-    "curta": "Segura 7%. Pra quem usa escudo",
+    "curta": "Cansa menos no escudo, e as três seguram mais",
     "tags": ["roupa/armadura"],
     "tool": "armor",
     "tier": 2,
@@ -712,7 +712,7 @@
   },
   "colete_ferro": {
     "n": "Colete de ferro",
-    "curta": "Segura 17%. Pra quem usa escudo",
+    "curta": "Cansa menos no escudo, e as três seguram mais",
     "tags": ["roupa/armadura"],
     "tool": "armor",
     "tier": 2,
@@ -722,7 +722,7 @@
   },
   "calca_ferro": {
     "n": "Calça de ferro",
-    "curta": "Segura 11%. Pra quem usa escudo",
+    "curta": "Cansa menos no escudo, e as três seguram mais",
     "tags": ["roupa/armadura"],
     "tool": "armor",
     "tier": 2,
@@ -742,7 +742,7 @@
   },
   "capacete_ogro": {
     "n": "Capacete de ogro",
-    "curta": "Segura 10%. Contra veneno",
+    "curta": "Contra veneno. Com as três, bate mais forte",
     "tags": ["roupa/armadura"],
     "tool": "armor",
     "tier": 3,
@@ -752,7 +752,7 @@
   },
   "colete_ogro": {
     "n": "Colete de ogro",
-    "curta": "Segura 25%. Contra veneno",
+    "curta": "Contra veneno. Com as três, bate mais forte",
     "tags": ["roupa/armadura"],
     "tool": "armor",
     "tier": 3,
@@ -762,7 +762,7 @@
   },
   "calca_ogro": {
     "n": "Calça de ogro",
-    "curta": "Segura 15%. Contra veneno",
+    "curta": "Contra veneno. Com as três, bate mais forte",
     "tags": ["roupa/armadura"],
     "tool": "armor",
     "tier": 3,
@@ -782,7 +782,7 @@
   },
   "capacete_escama": {
     "n": "Capacete de escama",
-    "curta": "Segura 12%. Contra fogo",
+    "curta": "Contra fogo. Com as três, ele não pega",
     "tags": ["roupa/armadura"],
     "tool": "armor",
     "tier": 4,
@@ -792,7 +792,7 @@
   },
   "colete_escama": {
     "n": "Colete de escama",
-    "curta": "Segura 31%. Contra fogo",
+    "curta": "Contra fogo. Com as três, ele não pega",
     "tags": ["roupa/armadura"],
     "tool": "armor",
     "tier": 4,
@@ -802,7 +802,7 @@
   },
   "calca_escama": {
     "n": "Calça de escama",
-    "curta": "Segura 19%. Contra fogo",
+    "curta": "Contra fogo. Com as três, ele não pega",
     "tags": ["roupa/armadura"],
     "tool": "armor",
     "tier": 4,

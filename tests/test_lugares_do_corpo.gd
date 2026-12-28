@@ -37,6 +37,8 @@ func test_cada_um_so_entra_no_seu() -> bool:
 		var quer := DELES.keys().filter(func(id: StringName) -> bool: return i in DELES[id]).map(func(id: StringName) -> String: return String(id))
 		if i in Inventario.CINTO:
 			quer.append_array(["lampiao", "lanterna_do_rei"])
+		if i in [Inventario.CABECA, Inventario.CALCA]:  # e a peça da armadura
+			quer.append_array(Armadura.CONJUNTOS.map(func(q: String) -> String: return ("capacete_" if i == Inventario.CABECA else "calca_") + q))
 		entram.sort()
 		quer.sort()
 		if entram != quer:

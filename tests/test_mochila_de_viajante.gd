@@ -41,7 +41,8 @@ func _soma(invs: Array) -> Dictionary:
 	for inv: Inventario in invs:
 		for s: Variant in inv.slots + [inv.preso]:
 			if s != null:
-				tudo[s["id"]] = tudo.get(s["id"], 0) + s["n"]
+				for id in Armadura.repartida(s["id"]):  # a inteira de antes conta como as três peças dela
+					tudo[id] = tudo.get(id, 0) + s["n"]
 	return tudo
 
 func _por(inv: Inventario, i: int, id: StringName, n := 1) -> void:

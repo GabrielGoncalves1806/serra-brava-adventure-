@@ -136,7 +136,7 @@ func test_o_lugar_vazio_se_explica() -> bool:
 		j.inventario.slots[Inventario.CABECA] = {"id": &"capacete_couro", "n": 1}
 		j.inventario.slots[Inventario.CALCA] = {"id": &"calca_couro", "n": 1}
 		Eventos.inventario_mudou.emit()
-		certo.append(m.slots[Inventario.CALCA].item == &"calca_couro" and m._retrato._defesa.text == "Defesa 20%\nConjunto de couro")
+		certo.append(m.slots[Inventario.CALCA].item == &"calca_couro" and m._retrato._defesa.text == "Defesa 20% · conjunto")
 		j.inventario.slots[Inventario.CALCA] = null
 		j.inventario.slots[Inventario.CABECA] = {"id": &"chapeu_de_pena", "n": 1}
 		Eventos.inventario_mudou.emit()
