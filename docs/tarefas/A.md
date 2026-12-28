@@ -235,3 +235,16 @@ Fazer:
 - A lista rola com o dedo e com a roda. No controle, o direcional leva o cursor de chave em chave, e a lista vai atrás.
 - Quadro sem fio diz o que falta.
 Não fazer: ligar e desligar máquina por máquina, gráfico no tempo.
+
+## A25 De onde vem isto?
+Pedido do dono, em 27/12/2026: "eu preciso saber de que dropa o jogo mostra? Não me diz quem". O Diário vai do bicho pro item, e só depois de vencido; isto é o caminho de volta. Ele gosta de descobrir: antes de vencer é uma pista, nunca o nome.
+Ler: CONTRATOS §Raros, §Ficha, §Tamanhos.
+Teste: `tests/test_origem.gd`, `tests/test_ficha.gd`, `tests/test_mochila_no_dedo.gd`
+Pode mexer: `scripts/itens/origem.gd`, `scripts/ui/ficha_do_item.gd`, `scripts/ui/cartao_receita.gd`, `scripts/ui/ficha_do_no.gd`, `scripts/sistemas/animal.gd`, `data/masmorras.json`, `docs/CONTRATOS.md`
+Fazer:
+- Cada bicho ganha `pista` na linha dele em `ESPECIES`, e cada dungeon a do baú dela em `data/masmorras.json`: uma frase curta que diz o lugar ou o jeito, e nunca o nome.
+- `Origem` lê as tabelas que já existem (carne, pele, `solta`, `sorteia`, `raros`, `so_dele`, o minério do golem, o que o chefe de dungeon solta, o raro do altar, o baú) e responde de quem vem cada item. Nada se escreve duas vezes.
+- Na ficha do item: quem a pessoa já venceu, com a chance escrita como no Diário, até três; e a pista de um que ela ainda não venceu.
+- No cartão da receita e na quest, sem apontar pra nada: uma linha pra cada ingrediente que falta e que só se ganha lutando. Pedra e cobre um bicho também solta, mas não é lá que se busca, e ali não aparece.
+Pronto quando: tudo que bicho, mini chefe e dungeon dão responde; nenhuma pista entrega nome; cabe na ficha do celular.
+Não fazer: peixe e vaga-lume (já têm caderno), troféu (a cabeça já diz de quem é), marcar no mapa onde o bicho mora.
