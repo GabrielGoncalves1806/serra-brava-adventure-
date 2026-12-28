@@ -7,6 +7,7 @@ const CABE_PRONTO := 40  # somando tudo que já saiu
 const QUEIMA_S := 240.0  # quanto dura uma madeira no gerador: um dia
 const LENHA_S := 8.0     # e na fornalha
 const FORNALHAS := ["fornalha", "fornalha_eletrica"]
+const NOVAS := 100       # as receitas de minério triturado, no número que o save guarda: as de antes ficam com o delas
 const PINGO := 0.0001    # erro de soma, pra uma madeira dar exatamente a conta dela
 
 var tipo: String
@@ -25,13 +26,15 @@ var _receitas: Array = []
 
 func _init(novo_tipo: String) -> void:
 	tipo = novo_tipo
-	_receitas = receitas(tipo)
+	_receitas = _numerar(receitas(tipo))
 
 # [{entra: {id: n}, sai: {id: n}, s: segundos}], na ordem em que ela prefere.
 static func receitas(de: String) -> Array:
 	if de == "serraria":
 		var s: Dictionary = Dados.const_("serraria")
 		return [{"entra": s["entrada"], "sai": s["saida"], "s": s["segundos"]}]
+	if de == "triturador":
+		return Triturador.MOI.keys().map(func(id: String) -> Dictionary: return {"entra": {id: 1}, "sai": {Triturador.MOI[id]: 1}, "s": Triturador.LEVA_S})
 	if de == "gerador":  # não faz nada além de energia
 		return Dados.itens.keys().filter(func(id: String) -> bool: return queima(id) > 0).map(func(id: String) -> Dictionary:
 			return {"entra": {id: 1}, "sai": {}, "s": QUEIMA_S * queima(id)})
@@ -41,6 +44,18 @@ static func receitas(de: String) -> Array:
 		return dela.map(func(r: Dictionary) -> Dictionary:
 			return {"entra": r["custo"], "sai": {r["saida"]: r["qtd"]}, "s": Dados.const_("fundir_segundos")[de]})
 	return []
+
+static func _numerar(lista: Array) -> Array:
+	var antigas := 0
+	var novas := NOVAS
+	for r: Dictionary in lista:
+		if r["entra"].keys().any(func(id: String) -> bool: return id in Triturador.MOI.values()):
+			r["n"] = novas
+			novas += 1
+		else:
+			r["n"] = antigas
+			antigas += 1
+	return lista
 
 # Quantas madeiras vale no fogo; 0 = não queima.
 static func queima(id: StringName) -> float:
@@ -59,7 +74,7 @@ static func lista(de: String, lado: String) -> Array[StringName]:
 func virar_eletrica() -> Dictionary:
 	var lenha := combustivel
 	tipo = "fornalha_eletrica"
-	_receitas = receitas(tipo)
+	_receitas = _numerar(receitas(tipo))
 	combustivel = {}
 	resta = 0.0
 	return lenha
@@ -144,9 +159,14 @@ func processar(dt: float, ligada: bool) -> void:
 	fez = r["sai"]
 	for id: String in r["entra"]:
 		_gastar(entrada, StringName(id), int(r["entra"][id]))
+	var vezes := _vezes()
 	for id: String in r["sai"]:
-		saida[StringName(id)] = saida.get(StringName(id), 0) + int(r["sai"][id])
+		saida[StringName(id)] = saida.get(StringName(id), 0) + int(r["sai"][id]) * vezes
 	_fazendo = _pronta_pra_fazer()
+
+# Quanto rende a que acabou agora: o triturador às vezes dobra.
+func _vezes() -> int:
+	return 1
 
 # Só gasta combustível com o que fundir: o fogo que sobra espera.
 func _aceso() -> bool:
@@ -217,7 +237,7 @@ func _gastar(de: Dictionary, id: StringName, n: int) -> void:
 			de.erase(id)
 
 func salvar() -> Dictionary:
-	var d := {"entrada": entrada, "saida": saida, "fazendo": _fazendo, "andou": _andou}
+	var d := {"entrada": entrada, "saida": saida, "fazendo": -1 if _fazendo < 0 else _receitas[_fazendo]["n"], "andou": _andou}
 	if a_lenha():
 		d.merge({"combustivel": combustivel, "resta": resta, "cheio": cheio})
 	return d
@@ -232,7 +252,7 @@ func carregar(d: Dictionary) -> void:
 		par[0].clear()
 		for id: String in d.get(par[1], {}):
 			par[0][StringName(id)] = int(d[par[1]][id])
-	_fazendo = int(d.get("fazendo", -1))
+	_fazendo = _receitas.find_custom(func(r: Dictionary) -> bool: return r["n"] == int(d.get("fazendo", -1)))
 	_andou = d.get("andou", 0.0)
 	resta = d.get("resta", 0.0)
 	cheio = d.get("cheio", 0.0)

@@ -1059,7 +1059,7 @@ Com a tela de uma máquina aberta o mundo para, mas a `TelaMaquina` continua cha
     func energizado(e: Estrutura) -> bool                   # a rede dela gera alguma coisa
     func rede(e: Estrutura) -> Rede                         # null = não está ligada em nada
     func molhado(e: Estrutura) -> bool
-`Rede` (`sistemas/rede.gd`): `gera`, `usa` (inteiros), `dentro` (quem está nela) e `passo()`, de 0 a 1. Faltou força, tudo na rede anda mais devagar, na proporção, e nada desliga. A conta é pelo que está ligado, trabalhando ou não. Quem dá tem `fonte` em `ESTRUTURAS` (roda 6, gerador 4), quem gasta tem `usa` (serraria 3, fornalha elétrica 2, o resto 1; esteira 0 = só precisa de energia): quem pergunta usa `e.forca()` e `e.gasto()`. `tests/test_forca.gd` segura.
+`Rede` (`sistemas/rede.gd`): `gera`, `usa` (inteiros), `dentro` (quem está nela) e `passo()`, de 0 a 1. Faltou força, tudo na rede anda mais devagar, na proporção, e nada desliga. A conta é pelo que está ligado, trabalhando ou não. Quem dá tem `fonte` em `ESTRUTURAS` (roda 6, gerador 4), quem gasta tem `usa` (triturador 4, serraria 3, fornalha elétrica 2, o resto 1; esteira 0 = só precisa de energia): quem pergunta usa `e.forca()` e `e.gasto()`. `tests/test_forca.gd` segura.
 `Fabrica.quanto(e)` diz a que passo ela anda (0 = parada), e `Fabrica.desligar(e, sim)` é a chave: `e.desligada` para e sai da conta, mas o fio passa por ela; vai no save. `LinhaDaRede.de(e)` é a linha de quem mira.
 Fonte → fio → máquina. Sem "raio mágico". Tem ponta de fio quem tem `fio` (Vector3, a partir da posição) em `ESTRUTURAS`. Esteira passa energia por contato. Quem não pode ter fio e merece explicação leva `sem_fio` (o recado).
 
@@ -1102,6 +1102,15 @@ Quem quer liga e desliga em outra coisa usa o mesmo `Fabrica.desligar(e, sim)`. 
 ## Composteira (`sistemas/composteira.gd`, RefCounted) e ComposteiraViva; `tests/test_composteira.gd` e `test_composteira_no_jogo.gd` seguram
 Fala a língua das máquinas. Uma planta (`Composteira.serve(id)`: muda, cipó ou semente) vira um `composto` em `LEVA_S`; até `CABE` plantas de `TIPOS` tipos e `CABE_PRONTO` compostos. Não usa energia, e `proximo()` só dá o composto. `feito()` (0 a 1) é a altura da pedra.
 `ComposteiraViva` só lê a conta: `volta(parte)` é quanto o tambor girou, sempre em voltas inteiras, pra janela parar na frente. O modelo sai de `composteira/definitivo.py`, nas simulações.
+
+## Triturador (`sistemas/triturador.gd`, extends Maquina), TrituradorVivo e Roleta (`ui/roleta.gd`); `tests/test_triturador.gd` e `test_triturador_no_jogo.gd` seguram
+`MOI` diz o que entra e o que sai: um minério vira um triturado, ou dois. O triturado funde como o minério (receitas próprias, de `estacao` "furn") e não volta pro triturador.
+    var chance: float; static func chance_com(r: Rede) -> float   # MENOS (1 em 4) sem sobra, MAIS (1 em 2) com SOBRA ou mais; quem põe é a `Fabrica`, a cada passo
+    func ponteiro() -> float                     # 0 a 1: onde o ponteiro está. De 0 até `chance` é a fatia do dobro, e ele para no próprio sorteio
+    var dobrou: bool; var moidos: int            # o último saiu em dobro?; quantos já saíram: é como o desenho sabe a hora do sino
+    static func dizer(r: Rede) -> String         # a chance escrita, e o que falta pra ela subir
+Máquina que rende diferente do que a receita diz troca `Maquina._vezes()`. O sorteio de agora vai no save. No save da `Maquina`, `fazendo` é o número da receita (`n`), e não o lugar na lista: receita nova de fornalha ganha número a partir de `NOVAS`, senão quem fechou no meio de um lingote abre em outro.
+`TrituradorVivo.grau(onde, chance)` vira o ponto da volta em ângulo, no modelo e na tela; `fatia(chance)` é a malha dourada. As canecas são um `MultiMesh`. O modelo sai de `triturador/definitivo.py`, nas simulações.
 
 ## Aquecimento (`nucleo/aquecimento.gd`); `tests/test_aquecimento.gd` segura
 No OpenGL, o motor só prepara o desenho de um material na primeira vez que ele aparece, e o quadro espera: no celular eram de meio a um segundo e meio no meio da luta. A `Principal` põe um `Aquecimento` na câmera ao abrir; vindo do menu, é atrás da tela de carregar, uma tinta a cada dois quadros, o primeiro caso de luz num e os outros três no outro (`aos_poucos`, `quantas()`, `mostrar(k)`), antes de o próprio mundo aparecer. As tintas do mundo montado ele colhe sozinho (`colher_do_mundo(raiz)`), estejam ou não na vista: o motor só prepara o que a câmera vê. Tinta de coisa que só nasce depois entra na lista. Cada tinta da lista aparece uma vez, miúda demais pra se ver, com e sem luz do lado, no sol e no escuro (`Mundo.SEM_SOL`), que são quatro preparos. O motor guarda o preparo no aparelho, então o preço é da primeira abertura depois de instalar.

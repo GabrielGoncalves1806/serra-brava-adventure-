@@ -113,6 +113,8 @@ func abrir(e: Estrutura) -> void:
 				var seta := Estilo.rotulo("→")
 				seta.add_theme_font_size_override("font_size", 34)
 				_miolo.add_child(seta)
+			if e.tipo == "triturador":
+				_miolo.add_child(Roleta.new(Jogo.fabrica.peca(e), e))
 			_montar_lado("Sai", sai)
 	virar.visible = e.tipo == "fornalha" and (Jogo.receitas.has("kit_eletrico") or jogador.inventario.contar(Estrutura.KIT) > 0)
 	visible = true

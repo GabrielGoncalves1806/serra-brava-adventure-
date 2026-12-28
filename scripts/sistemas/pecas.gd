@@ -6,7 +6,7 @@ class_name Pecas
 static func nova(e: Estrutura) -> RefCounted:
 	match e.dados().get("peca", ""):
 		"maquina":
-			return Maquina.new(e.tipo)
+			return Triturador.new() if e.tipo == "triturador" else Maquina.new(e.tipo)
 		"bau":
 			return Bau.new()
 		"esteira":

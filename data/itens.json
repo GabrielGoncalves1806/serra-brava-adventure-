@@ -351,6 +351,22 @@
     "n": "Quadro de força",
     "place": 1
   },
+  "triturador": {
+    "n": "Triturador",
+    "place": 1
+  },
+  "cobre_triturado": {
+    "n": "Cobre triturado",
+    "serve": "Funde na fornalha como o minério: dois pra cada lingote"
+  },
+  "estanho_triturado": {
+    "n": "Estanho triturado",
+    "serve": "Funde na fornalha como o minério: dois pra cada lingote"
+  },
+  "ferro_triturado": {
+    "n": "Ferro triturado",
+    "serve": "Funde na fornalha como o minério: dois pra cada lingote"
+  },
   "pa_moinho": {
     "n": "Pá de moinho"
   },

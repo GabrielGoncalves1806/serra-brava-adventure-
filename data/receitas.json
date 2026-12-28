@@ -590,6 +590,39 @@
     "desc": "Ponha o minério numa fornalha, com madeira ou carvão no fogo"
   },
   {
+    "id": "lingote_cobre_triturado",
+    "saida": "lingote_cobre",
+    "qtd": 1,
+    "custo": {
+      "cobre_triturado": 2
+    },
+    "estacao": "furn",
+    "exige": null,
+    "desc": "O triturado funde igual ao minério"
+  },
+  {
+    "id": "lingote_ferro_triturado",
+    "saida": "lingote_ferro",
+    "qtd": 1,
+    "custo": {
+      "ferro_triturado": 2
+    },
+    "estacao": "furn",
+    "exige": null,
+    "desc": "O triturado funde igual ao minério"
+  },
+  {
+    "id": "lingote_estanho_triturado",
+    "saida": "lingote_estanho",
+    "qtd": 1,
+    "custo": {
+      "estanho_triturado": 2
+    },
+    "estacao": "furn",
+    "exige": null,
+    "desc": "O triturado funde igual ao minério"
+  },
+  {
     "id": "bronze",
     "saida": "bronze",
     "qtd": 1,
@@ -953,6 +986,20 @@
     "estacao": "workshop",
     "exige": null,
     "desc": "Preso no fio, mostra quanta energia se gera e se usa, e liga e desliga cada tipo de máquina"
+  },
+  {
+    "id": "triturador",
+    "saida": "triturador",
+    "qtd": 1,
+    "custo": {
+      "lingote_ferro": 6,
+      "engrenagem": 4,
+      "motor": 2,
+      "coracao_golem": 1
+    },
+    "estacao": "workshop",
+    "exige": null,
+    "desc": "Mói o minério antes de fundir, e às vezes ele sai em dobro. Gasta muita energia, e com força sobrando dobra mais"
   },
   {
     "id": "mesa_pedreiro",

@@ -83,6 +83,8 @@ func quanto(e: Estrutura) -> float:
 
 func _processar(p: RefCounted, e: Estrutura, dt: float) -> void:
 	var q := quanto(e)
+	if p is Triturador:
+		p.chance = Triturador.chance_com(energia.rede(e))
 	p.processar(dt * q, q > 0.0)
 
 # A chave dela, no quadro de força. Desligada, para e sai da conta, mas o fio continua passando por ela.

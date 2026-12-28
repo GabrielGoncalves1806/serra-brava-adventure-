@@ -30,6 +30,8 @@ static func de(e: Estrutura) -> String:
 		return SEM_FIO
 	if e.desligada:
 		return "Chave desligada no quadro de força"
+	if r != null and e.tipo == "triturador":
+		return "%s. Dobra %s" % [r.texto(), Triturador.por_cento(Triturador.chance_com(r))]
 	return r.texto() if r != null else ""
 
 func _process(_dt: float) -> void:
