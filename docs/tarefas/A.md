@@ -207,3 +207,18 @@ Fazer:
 - Uma madeira dura um dia inteiro no gerador (eram 20 segundos): a árvore de uma farm pequena paga a energia dela, e sobra.
 - A tela da máquina diz quanto ela usa ou dá, e a conta da rede. Mirando em poste, fonte ou máquina, uma linha com a mesma conta. O que gira, gira na velocidade que a força deixa.
 Não fazer: moinho, quadro de força, máquina que gasta só enquanto trabalha.
+
+## A23 O moinho de vento
+O dono aprovou o desenho ("moinho top top"): torre de tábua com pé de pedra, e pás de couro que se prendem uma a uma.
+Ler: CONTRATOS §Construcao, §Fabrica, §Energia, §Qualidade.
+Teste: `tests/test_moinho.gd`, `tests/test_paridade.gd`, `tests/test_som_de_tudo.gd`, `tests/test_icones.gd`, `tests/test_arrumacao.gd`, `tests/test_arvore_na_tela.gd`, `tests/test_caminhos.gd`
+Pode mexer: `scripts/sistemas/moinho.gd`, `scripts/sistemas/moinho_vivo.gd`, `scripts/sistemas/torre_do_moinho.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/construcao.gd`, `scripts/sistemas/fabrica.gd`, `scripts/sistemas/pecas.gd`, `scripts/sistemas/rede.gd`, `scripts/ui/tela_maquina.gd`, `scripts/sistemas/sons.gd`, `scripts/mundo/objeto_mundo.gd`, `scripts/mundo/obras.gd`, `scripts/mundo/modelos.gd`, `scripts/mundo/lascas.gd`, `scripts/jogador/interacao.gd`, `scripts/jogador/jogador.gd`, `scripts/nucleo/pedidos.gd`, `scripts/ui/toque.gd`, `scripts/ui/toque_direto.gd`, `scripts/ui/dicas.gd`, `scripts/ui/linha_da_rede.gd`, `data/itens.json`, `data/receitas.json`, `data/objetivos.json`, os modelos, os ícones e o som
+Fazer:
+- Torre de 5 x 5 no chão e 10 de altura, com frente. Anda-se rente a ela: só o redondo dela barra. Sem pá, não dá energia nenhuma.
+- A pá é item à parte, de couro (`pele`) e tábua. Com ela na mão, mira-se no eixo ou na torre e ela encaixa: desliza até o lugar, faz som, e o moinho já gira um pouco melhor. Cabem 8, e cada uma dá 1 de força: com as oito, passa a roda d'água. De mão vazia, usar tira a última e devolve.
+- As pás entram uma em frente da outra. Número ímpar gira torto: cai depressa e sobe devagar.
+- Pega vento em qualquer lugar com céu aberto e espaço pras pás. Um moinho não gira dentro do outro. Tapou depois, ele para, e diz por quê; destapou, volta sozinho.
+- Quebrou, caem a torre e as pás. As pás vão no save.
+- Leve: moinho inteiro, com oito pás, em até 4,5 mil triângulos e duas peças de desenho, com a mesma silhueta (o rascunho tinha 28 mil).
+- Quest na Tecnologia, e dica com a primeira pá na mão.
+Não fazer: vento que muda de força, quadro de força.
