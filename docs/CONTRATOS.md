@@ -370,6 +370,11 @@ Enfeite de parede que sai pra dentro da sala (raiz, moldura, cabo) usa `Molde.ma
 
 Quem desmaia dentro de uma dungeon acorda na sala da entrada (`Masmorras.onde_acordar`), e não na cama.
 
+## Malha (`mundo/malha.gd`) e Modelos (`mundo/modelos.gd`); `tests/test_modelo_num_so.gd` segura
+    static func num_so(fosca: Malha, polida: Malha, acesa: Malha) -> ArrayMesh   # o fosco e o polido numa superfície; o que acende noutra
+    static func brilha(cor: Color) -> bool
+O polido é marcado na transparência da cor de cada ponto (0), e o `modelo.gdshader` lê. Na Leve o brilho não existe. Separar os dois por superfície ou por material não funciona mais: pergunte `brilha`. É zero de verdade: a peça feita com a cor do chão (a janela na mão) traz ali o número da camada, e não brilha.
+
 ## MalhaChunk (`mundo/malha_chunk.gd`)
     static func construir(mundo: Mundo, c: Vector3i, tetos := PackedByteArray(), funda: Malha = null) -> ArrayMesh   # só faces expostas; null se vazio
     static func janela(mundo: Mundo, c: Vector3i) -> PackedByteArray   # os blocos do pedaço e uma coluna em volta: 18 x 18 x 64
@@ -997,7 +1002,7 @@ A mão pega num raio de 1,5 m; com o ímã de cobre vestido, `RAIO_DO_IMA`, só 
 ## NoChao (`itens/no_chao.gd`, Node3D): o desenho do item solto; `tests/test_no_chao.gd` segura
     func _init(malha: ArrayMesh); func passar(dt: float, caindo: bool) -> void; func bater(queda: float) -> void   # quica
     func prender(lugar: Transform3D, dentro: Transform3D) -> void   # parado e no tamanho de verdade: a flecha fincada
-Tamanho e jeito saem da caixa do modelo: item novo não pede nada. O que usa `Malha.material_polido()` reluz sozinho, se tem luz.
+Tamanho e jeito saem da caixa do modelo: item novo não pede nada. O que é polido no modelo (`Malha.brilha`) reluz sozinho, se tem luz.
 
 ## Caido (`sistemas/caido.gd`, Node3D) e Caidos (`sistemas/caidos.gd`, em `Jogo.caidos`)
 O corpo de quem desmaiou, com metade de cada pilha dentro. Um por desmaio, sem prazo pra sumir.

@@ -56,7 +56,7 @@ static func item(id: StringName) -> ArrayMesh:
 		_prontos[chave] = _juntar([[forma[0], Transform3D(), forma[1]]])
 	return _prontos[chave]
 
-# A versão de longe: junta os vértices que caem no mesmo cubinho e joga fora as faces que sumiram. Mesma cor e mesmo tamanho.
+# A versão de longe: junta os vértices que caem no mesmo cubinho e joga fora as faces que sumiram. Mesma cor e mesmo tamanho; o fosco não se mistura com o polido.
 static func rala(cheia: ArrayMesh) -> ArrayMesh:
 	var chave := "rala %d" % cheia.get_instance_id()
 	if _prontos.has(chave):
@@ -69,17 +69,18 @@ static func rala(cheia: ArrayMesh) -> ArrayMesh:
 		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 		var cores: PackedColorArray = arr[Mesh.ARRAY_COLOR]
 		var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
-		var somas := {}  # cubinho -> [soma dos pontos, quantos]
-		for p in v:
-			var e: Array = somas.get_or_add(Vector3i(((p - caixa.position) / cubo).round()), [Vector3.ZERO, 0])
-			e[0] += p
+		var somas := {}  # cubinho, e se brilha -> [soma dos pontos, quantos]
+		var casas: Array[Vector4i] = []
+		for i in v.size():
+			var q := Vector3i(((v[i] - caixa.position) / cubo).round())
+			casas.append(Vector4i(q.x, q.y, q.z, int(Malha.brilha(cores[i]))))
+			var e: Array = somas.get_or_add(casas[i], [Vector3.ZERO, 0])
+			e[0] += v[i]
 			e[1] += 1
 		var malha := Malha.new()
 		var ja := {}
 		for t in range(0, idx.size(), 3):
-			var c: Array[Vector3i] = []
-			for k in 3:
-				c.append(Vector3i(((v[idx[t + k]] - caixa.position) / cubo).round()))
+			var c: Array[Vector4i] = [casas[idx[t]], casas[idx[t + 1]], casas[idx[t + 2]]]
 			if c[0] == c[1] or c[1] == c[2] or c[0] == c[2]:
 				continue
 			var igual := c.duplicate()
@@ -87,7 +88,7 @@ static func rala(cheia: ArrayMesh) -> ArrayMesh:
 			if ja.has(igual):
 				continue
 			ja[igual] = true
-			var q := c.map(func(casa: Vector3i) -> Vector3: return somas[casa][0] / somas[casa][1])
+			var q := c.map(func(casa: Vector4i) -> Vector3: return somas[casa][0] / somas[casa][1])
 			malha.triangulo(q[0], q[1], q[2], cores[idx[t]])
 		saida = malha.fechar(saida, cheia.surface_get_material(s))
 	_prontos[chave] = saida if saida != null else cheia
@@ -130,7 +131,7 @@ static func _juntar(modelos: Array) -> ArrayMesh:
 		var cena: Node = load("res://assets/modelos/%s.glb" % m[0]).instantiate()
 		_somar(cena, m[1], m[2] if m.size() > 2 else {}, fosca, polida, acesa, m[3] if m.size() > 3 else Callable())
 		cena.free()
-	return acesa.fechar(polida.fechar(fosca.fechar(), Malha.material_polido()), Malha.material_aceso())
+	return Malha.num_so(fosca, polida, acesa)
 
 # Modelo de bicho, com as peças soltas pra animar: {nome: {malha, pivo}}.
 static func partes(nome: String) -> Dictionary:
@@ -144,8 +145,7 @@ static func partes(nome: String) -> Dictionary:
 			var polida := Malha.new()
 			var acesa := Malha.new()
 			_somar(grupo, onde.affine_inverse(), {}, fosca, polida, acesa)
-			pecas[String(grupo.name)] = {"pivo": onde.origin,
-				"malha": acesa.fechar(polida.fechar(fosca.fechar(), Malha.material_polido()), Malha.material_aceso())}
+			pecas[String(grupo.name)] = {"pivo": onde.origin, "malha": Malha.num_so(fosca, polida, acesa)}
 		cena.free()
 		_prontos[chave] = pecas
 	return _prontos[chave]

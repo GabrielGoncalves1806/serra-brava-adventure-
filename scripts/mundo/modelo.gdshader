@@ -16,7 +16,7 @@ void vertex() {
 
 void fragment() {
 	ALBEDO = pra_linear(COLOR.rgb);
-	ROUGHNESS = aspereza;
+	ROUGHNESS = COLOR.a < 0.002 ? 0.35 : aspereza;  // o polido, marcado no vértice: Malha.num_so
 	AO = ceu(lugar);
 	AO_LIGHT_AFFECT = 0.0;
 }

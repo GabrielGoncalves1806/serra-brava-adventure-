@@ -120,10 +120,12 @@ static func _forma(malha: ArrayMesh) -> Array:
 static func _do_metal(malha: ArrayMesh) -> PackedVector3Array:
 	var pontos := PackedVector3Array()
 	for s in malha.get_surface_count():
-		if malha.surface_get_material(s) == Malha.material_polido():
-			var todos: PackedVector3Array = malha.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
+		if malha.surface_get_material(s) == Malha.material():
+			var arr := malha.surface_get_arrays(s)
+			var cores: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+			var todos := range(cores.size()).filter(func(i: int) -> bool: return Malha.brilha(cores[i]))
 			for k in range(0, todos.size(), maxi(1, todos.size() / 16)):
-				pontos.append(todos[k])
+				pontos.append(arr[Mesh.ARRAY_VERTEX][todos[k]])
 	return pontos
 
 # Quatro pontas, sempre de frente pra quem olha.

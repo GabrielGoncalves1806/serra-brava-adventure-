@@ -25,7 +25,7 @@ static func material() -> ShaderMaterial:
 		_material.shader = load("res://scripts/mundo/modelo.gdshader")
 	return _material
 
-# Cristal, metal e fruta: o mesmo material, com brilho.
+# O mesmo material, com brilho em tudo: o cristal do golem, a água da calha, o bicho dourado. No modelo que mistura os dois, ver num_so.
 static func material_polido() -> ShaderMaterial:
 	if _polido == null:
 		_polido = material().duplicate()
@@ -108,6 +108,20 @@ func somar(molde: Molde, onde: Transform3D) -> void:
 
 func pontos() -> PackedVector3Array:
 	return _vertices
+
+# Fosco e polido num desenho só: o brilho vai marcado na transparência da cor, que o modelo.gdshader lê. O que acende sozinho é outro material, e fica à parte.
+static func num_so(fosca: Malha, polida: Malha, acesa: Malha) -> ArrayMesh:
+	var base := fosca._vertices.size()
+	fosca._vertices.append_array(polida._vertices)
+	fosca._normais.append_array(polida._normais)
+	for cor in polida._cores:
+		fosca._cores.push_back(Color(cor, 0.0))
+	for i in polida._indices:
+		fosca._indices.push_back(base + i)
+	return acesa.fechar(fosca.fechar(), material_aceso())
+
+static func brilha(cor: Color) -> bool:
+	return cor.a < 0.002  # zero de verdade: o desenho feito pro chão traz ali o número da camada, de 1 em diante, e também passa por este material
 
 # Com `junto`, entra como mais uma superfície da malha que já existe.
 func fechar(junto: ArrayMesh = null, mat: Material = material()) -> ArrayMesh:

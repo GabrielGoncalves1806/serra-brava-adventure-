@@ -99,7 +99,7 @@ static func _fazer(id: String) -> ArrayMesh:
 		_tabua(fosca, polida, _escudo(0.46, 0.52) if chefe else _roda(0.36), ESCURA, OURO if chefe else FERRO)
 		var meio := caixa.get_center()
 		_somar(cabeca, Transform3D(base.scaled(Vector3.ONE * k), Vector3(-meio.x, -meio.y, -caixa.position.z) * k + Vector3(0, dele.get("sobe", 0.0), FUNDO - dele.get("entra", ENTRA))), fosca, polida, acesa)
-	return acesa.fechar(polida.fechar(fosca.fechar(), Malha.material_polido()), Malha.material_aceso())
+	return Malha.num_so(fosca, polida, acesa)
 
 static func _cabeca(dele: Dictionary) -> ArrayMesh:
 	if dele.has("abre"):
@@ -117,13 +117,13 @@ static func _cabeca(dele: Dictionary) -> ArrayMesh:
 static func _somar(m: ArrayMesh, t: Transform3D, fosca: Malha, polida: Malha, acesa: Malha) -> void:
 	for s in m.get_surface_count():
 		var mat := m.surface_get_material(s)
-		var destino := acesa if mat == Malha.material_aceso() else polida if mat == Malha.material_polido() else fosca
 		var arr := m.surface_get_arrays(s)
 		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 		var cores: PackedColorArray = arr[Mesh.ARRAY_COLOR]
 		var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
 		for i in range(0, idx.size(), 3):
 			var p := [t * v[idx[i]], t * v[idx[i + 1]], t * v[idx[i + 2]]]
+			var destino := acesa if mat == Malha.material_aceso() else polida if mat == Malha.material_polido() or Malha.brilha(cores[idx[i]]) else fosca
 			if p.any(func(q: Vector3) -> bool: return q.z >= 0.0):  # o que fica todo dentro da parede não se desenha
 				destino.triangulo(p[0], p[1], p[2], cores[idx[i]])
 
