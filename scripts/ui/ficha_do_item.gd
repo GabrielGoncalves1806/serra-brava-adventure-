@@ -7,7 +7,7 @@ const VERDE := Color("#7bd88f")
 const VERMELHO := Color("#ff7a66")
 
 const LARGURA := 300.0
-const LARGURA_NO_DEDO := 264.0
+const NO_DEDO := 2.2    # no dedo, de lado e de alto, em lugares da grade: o próximo toque é num deles
 const VAO := 10.0      # entre ela e o item
 const PERTO := 60.0    # cada tanto de distância pesa como um lugar coberto
 const DEDO := 74.0     # pra baixo do item, o que a ponta do dedo tapa
@@ -112,7 +112,10 @@ func mostrar(id: StringName) -> void:
 		c.queue_free()
 	if id == &"":
 		return
-	var largura := (LARGURA_NO_DEDO if Toque.usando else LARGURA) - 24.0
+	if Toque.usando:
+		_curta(id, usa, vem)
+		return
+	var largura := LARGURA - 24.0
 	_texto(Dados.nome(id), 17, Saque.cor(id, Estilo.OURO), largura)
 	if Dados.item(id).has("raridade"):
 		_texto({"raro": "Raro", "unico": "Único"}[Dados.item(id)["raridade"]], 14, Saque.cor(id, Estilo.CREME), largura)
@@ -124,12 +127,12 @@ func mostrar(id: StringName) -> void:
 	if Ficha.tipo(id) in ["pick", "axe"]:
 		_texto("Golpes pra quebrar", 13, Estilo.FRACO, largura)
 		var grade := GridContainer.new()
-		grade.columns = 2 if Toque.usando else 3
-		grade.add_theme_constant_override("h_separation", 24 if Toque.usando else 14)
+		grade.columns = 3
+		grade.add_theme_constant_override("h_separation", 14)
 		grade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_coluna.add_child(grade)
 		for n in Ficha.numeros(id):
-			if n.has("icone") and not (Toque.usando and n["valor"] == INF):  # no dedo o lugar é pouco: o que ela não quebra fica de fora
+			if n.has("icone"):
 				grade.add_child(numero(n, usa, 16, 26))
 	for n in Ficha.numeros(id):
 		if not n.has("icone"):
@@ -147,6 +150,44 @@ func mostrar(id: StringName) -> void:
 		else:
 			_linha({"nome": l["texto"], "texto": l["quanto"], "valor": 0.0, "menor": false}, &"", largura)
 
+# No dedo: o nome, a primeira frase e, enquanto couber, de onde vem e os números.
+func _curta(id: StringName, usa: StringName, vem: Array) -> void:
+	var lado := (_escolha.marcado.size.x if _escolha != null and _escolha.marcado != null else float(Tamanhos.slot(56))) * NO_DEDO
+	var largura := lado - 24.0
+	_texto(Dados.nome(id), 15, Saque.cor(id, Estilo.OURO), largura)
+	var frase := Ficha.serve(id).get_slice(". ", 0)
+	var golpes := Ficha.numeros(id).filter(func(n: Dictionary) -> bool: return n.has("icone") and n["valor"] != INF)
+	if frase == "" and not golpes.is_empty():  # picareta e machado: o primeiro diz o que ela é, e a tabela toda está na oficina
+		frase = "%s em %s golpes" % [golpes[0]["nome"], golpes[0]["texto"]]
+	_no_que_sobra(frase, Color(Estilo.CREME, 0.85), largura)
+	for l: Dictionary in vem.slice(0, 1):
+		_no_que_sobra(l["texto"] if l["quanto"] == "" else "%s: %s" % [l["texto"], l["quanto"]], Estilo.OURO, largura)
+	for n in Ficha.numeros(id):
+		if n["valor"] == INF or n.has("icone"):  # os golpes por material são muitos, e sem o desenho não dizem nada
+			continue
+		_linha(n, usa, largura, 12)
+		var linha: Control = _coluna.get_child(-1)
+		if _coluna.get_combined_minimum_size().y > largura or linha.get_combined_minimum_size().x > largura:
+			_coluna.remove_child(linha)
+			linha.queue_free()
+
+# O texto comprido demais acaba em reticências; se nem duas linhas dele cabem, não entra. De alto ela é o que é de lado.
+func _no_que_sobra(oque: String, cor: Color, largura: float) -> void:
+	if oque == "":
+		return
+	var sobra := largura - _coluna.get_combined_minimum_size().y - _coluna.get_theme_constant("separation")
+	_texto(oque, 12, cor, largura)
+	var l: Label = _coluna.get_child(-1)
+	var cabem := floori(sobra / (l.get_line_height() + l.get_theme_constant("line_spacing")))
+	if cabem >= l.get_line_count():
+		return
+	if cabem >= 2:
+		l.max_lines_visible = cabem
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	else:
+		_coluna.remove_child(l)
+		l.queue_free()
+
 func _texto(oque: String, tamanho: int, cor: Color, largura: float) -> void:
 	var l := Jornada.texto(oque, Tamanhos.letra(tamanho), cor)
 	l.size.x = largura  # texto que quebra linha só sabe a altura depois de ter largura
@@ -154,13 +195,15 @@ func _texto(oque: String, tamanho: int, cor: Color, largura: float) -> void:
 	_coluna.add_child(l)
 
 # "Dano ......... 6 ▲"
-func _linha(n: Dictionary, usa: StringName, largura: float) -> void:
+func _linha(n: Dictionary, usa: StringName, largura: float, letra := 15) -> void:
 	var linha := HBoxContainer.new()
 	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	linha.custom_minimum_size.x = largura
-	var nome := Jornada.texto(n["nome"], Tamanhos.letra(15), Estilo.CREME)
+	var nome := Jornada.texto(n["nome"], Tamanhos.letra(letra), Estilo.CREME)
+	if Toque.usando:  # que quebra linha não sabe a altura antes de ir pra tela
+		nome.autowrap_mode = TextServer.AUTOWRAP_OFF
 	linha.add_child(nome)
-	linha.add_child(numero(n, usa, 16, 0))
+	linha.add_child(numero(n, usa, letra + 1, 0))
 	_coluna.add_child(linha)
 
 # O desenho (se tiver), o número e a seta.
