@@ -87,16 +87,18 @@ func test_e_grande_e_nao_entra_em_buraco_de_gente() -> bool:
 	_limpar()
 	return certo
 
-func test_os_golpes_vem_sempre_na_mesma_ordem() -> bool:
+func test_os_golpes_vem_sorteados_nas_mesmas_porcoes() -> bool:
 	_montar()
 	var ordem: Array[String] = []
-	for i in 9:
+	for i in 12:
 		if not _ate(func() -> bool: return o.ataque.fase == Ataque.Fase.AVISA):
 			break
 		ordem.append(o.golpe_atual)
 		_ate(func() -> bool: return not o.ataque.ativo())
 		j.status.vida = 100.0
-	var certo := ordem == (["porretada", "porretada", "varrida", "porretada", "porretada", "varrida", "porretada", "porretada", "varrida"] as Array[String])
+	var certo := ordem.count("porretada") == 8 and ordem.count("varrida") == 4 and not ordem == (["porretada", "porretada", "varrida", "porretada", "porretada", "varrida", "porretada", "porretada", "varrida", "porretada", "porretada", "varrida"] as Array[String])
+	for i in range(2, ordem.size()):
+		certo = certo and not (ordem[i] == ordem[i - 1] and ordem[i] == ordem[i - 2])
 	if not certo:
 		print("ordem: ", ordem)
 	_limpar()

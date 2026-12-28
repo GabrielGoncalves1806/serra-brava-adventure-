@@ -87,7 +87,7 @@ func test_ele_e_um_desenho_so() -> bool:
 	pai.free()
 	return _deu(certo)
 
-func test_a_ordem_dos_golpes_e_nenhum_abre_a_escama() -> bool:
+func test_nenhum_golpe_abre_a_escama() -> bool:
 	t.montar_salao(5, Vector3(0, 0, 4.4))
 	t.por_dragao(Vector3(0, 0, 0))
 	var ordem := []
@@ -102,7 +102,7 @@ func test_a_ordem_dos_golpes_e_nenhum_abre_a_escama() -> bool:
 			t.dragao.apanhar(1.0, t.j.corpo.position)
 			return t.dragao.ponto.aberto or not t.dragao.ataque.ativo())
 		certo.append(abriu < INF and not t.dragao.ponto.aberto and t.dragao.vida == vida)
-	certo.append(ordem == ["sopro", "mordida", "sopro", "rabada"])
+	certo.append(ordem.all(func(q: String) -> bool: return q in ["sopro", "mordida", "rabada"]))
 	t.limpar()
 	return _deu(certo, str(ordem))
 

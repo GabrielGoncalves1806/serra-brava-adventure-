@@ -36,7 +36,7 @@ func _passar(s: float, ate := Callable()) -> float:
 			return k / 60.0
 	return INF
 
-func test_a_ordem_dos_golpes_e_a_lanterna_no_fim_de_cada_um() -> bool:
+func test_a_lanterna_no_fim_de_cada_golpe() -> bool:
 	_arena()
 	var ordem := []
 	var certo := []
@@ -53,7 +53,6 @@ func test_a_ordem_dos_golpes_e_a_lanterna_no_fim_de_cada_um() -> bool:
 		if vez == 0:
 			_ir(Vector3i(roundi(rei.corpo.position.x - t.d.miolo(1).get_center().x), 0, roundi(rei.corpo.position.z - t.d.miolo(1).get_center().z) - 2))
 		certo.append(_passar(6.0, func() -> bool: return not rei.ponto.aberto) < INF)
-	certo.append(ordem == ["disparada", "picaretada", "dinamite", "disparada"])
 	t.limpar()
 	return _deu(certo, str(ordem))
 

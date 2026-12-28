@@ -1948,3 +1948,15 @@ Fazer:
 Pronto quando: os testes passam: some junto com o efeito, cabe na tela e não cobre barra nem botão, no PC e no dedo.
 Na mão: dá pra saber qual é no celular, sem ler nada.
 Não fazer: o desenho no corpo (L147).
+
+## L147 Chefe que não se decora: golpe sorteado, golpe que segura e combo
+Pedido dele (D252, D284): os chefes estavam fáceis de desviar porque batiam sempre na mesma ordem e sempre no mesmo tempo. O dano não muda aqui. O ogro só ganha a ordem sorteada.
+Ler: CONTRATOS §Ataque, §Ogro, §ReiDaMina, §Dragao, §Rainha.
+Teste: `tests/test_ritmo.gd`, `tests/test_ogro.gd`, `tests/test_rei_da_mina.gd`, `tests/test_dragao.gd`
+Pode mexer: `scripts/sistemas/ritmo.gd`, `scripts/sistemas/ritmo.gd.uid`, `scripts/sistemas/ataque.gd`, `scripts/sistemas/animal.gd`, `scripts/sistemas/ogro.gd`, `scripts/sistemas/rei_da_mina.gd`, `scripts/sistemas/dragao.gd`, `scripts/sistemas/rainha.gd`, `scripts/sistemas/ponto_fraco.gd`, `scripts/sistemas/marca_de_golpe.gd`, `tests/test_ritmo.gd.uid`, `docs/CONTRATOS.md`
+Fazer:
+- A ordem de cada chefe sai de um saco embaralhado: as mesmas porções de cada golpe, sem repetir o mesmo três vezes. A volta no trilho e o voo nunca saem dois seguidos.
+- Rei, dragão e rainha, uma vez em cada três, seguram o golpe no alto de 0,4 a 0,75 s a mais. Vê-se: o corpo se encolhe e treme, a mancha no chão para de encher, o "!" pulsa. Depois de segurar ainda sobra aviso: a mancha acaba de encher e o "!" clareia, como sempre.
+- Da metade da vida em diante, eles emendam dois ou três golpes, cada um com o aviso inteiro, e só descansam no fim, por mais tempo. A lanterna do rei só abre no fim do combo, ou se ele bater na pedra.
+Pronto quando: os testes passam.
+Não fazer: dano, chão em chamas (L148).
