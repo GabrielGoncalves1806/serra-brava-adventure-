@@ -139,7 +139,10 @@ func luz_da_cintura() -> StringName:
 
 # Este acessório está vestido? Na mochila ele não faz nada.
 func usa(id: StringName) -> bool:
-	return id in acessorios()
+	for i in ACESSORIOS:  # sem montar lista: quem anda pergunta isto várias vezes por quadro
+		if slots.size() > i and slots[i] != null and slots[i]["id"] == id:
+			return true
+	return false
 
 # O acessório que se calça na mão, ou &"".
 func na_mao() -> StringName:
