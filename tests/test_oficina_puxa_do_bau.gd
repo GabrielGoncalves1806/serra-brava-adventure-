@@ -247,7 +247,7 @@ func test_o_cartao_diz_quanto_ha_em_cada_lugar() -> bool:
 	c.atualizar(j.inventario, [], Despensa.contar(Despensa.baus(j)))
 	var teia: String = c._materiais["teia"].text
 	var cipo: String = c._materiais["cipo"].text
-	var certo := [teia.begins_with("15/2"), teia.contains("3 na mochila, 12 no baú"), cipo.begins_with("1/1"), not cipo.contains("baú"), not c.botao.disabled]
+	var certo := [teia.begins_with("15/2"), teia.ends_with("(12 no baú)"), not teia.contains("\n"), not teia.contains("mochila"), cipo.begins_with("1/1"), not cipo.contains("baú"), not c.botao.disabled]
 	c.free()
 	_fechar()
 	return _diz(certo)

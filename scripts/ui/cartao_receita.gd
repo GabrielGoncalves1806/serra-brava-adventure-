@@ -113,7 +113,7 @@ func atualizar(inv: Inventario, estacoes: Array, nos_baus: Dictionary = {}) -> v
 		var precisa := int(receita["custo"][id])
 		_materiais[id].text = "%d/%d %s" % [tem, precisa, Dados.nome(StringName(id))]
 		if tem > na_mochila:
-			_materiais[id].text += ("\n" if Toque.usando else " ") + "(%d na mochila, %d no baú)" % [na_mochila, tem - na_mochila]  # no dedo, embaixo: a tela estreita não cresce
+			_materiais[id].text += " (%d no baú)" % (tem - na_mochila)
 		_materiais[id].modulate = Color.WHITE if tem >= precisa else Color("#ff8a75")
 		if tem < precisa and Origem.so_de_briga(StringName(id)):
 			var frase := Origem.frase(StringName(id))

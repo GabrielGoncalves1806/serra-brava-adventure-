@@ -42,7 +42,7 @@ Na mão: mundo novo, nos quatro jeitos: a dica aparece no alto, some, e não tap
 Não fazer: mudar quando cada dica aparece, nem a faixa dos avisos.
 
 ## P6 A oficina puxa dos baús
-Fabricar conta e gasta o que está nos baús a até 8 m: primeiro a mochila, depois o baú mais perto. O cartão diz quanto há em cada um. Vale pra mesa, fogueira (panela) e oficina, que são o mesmo caminho; a fornalha não fabrica receita e fica de fora. Nunca puxa de máquina, de dungeon, nem de baú do mundo (ruína, ilha, ravina) que ninguém abriu. O pedido passa por `Pedidos`. Item nunca some nem dobra.
+Fabricar conta e gasta o que está nos baús a até 8 m: primeiro a mochila, depois o baú mais perto. O cartão diz quanto há, e quanto disso está no baú, numa linha só: "9/3 Graveto (9 no baú)". Vale pra mesa, fogueira (panela) e oficina, que são o mesmo caminho; a fornalha não fabrica receita e fica de fora. Nunca puxa de máquina, de dungeon, nem de baú do mundo (ruína, ilha, ravina) que ninguém abriu. O pedido passa por `Pedidos`. Item nunca some nem dobra.
 Ler: CONTRATOS §Craft e §Bau.
 Teste: `tests/test_oficina_puxa_do_bau.gd`
 Pode mexer: `scripts/sistemas/despensa.gd`, `scripts/itens/craft.gd`, `scripts/sistemas/bau.gd`, `scripts/nucleo/pedidos.gd`, `scripts/jogador/interacao.gd`, `scripts/ui/oficina.gd`, `scripts/ui/cartao_receita.gd`, `scripts/ui/tela_maquina.gd`, `scripts/sistemas/ravinas.gd`
