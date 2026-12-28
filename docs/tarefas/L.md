@@ -1937,3 +1937,14 @@ Fazer:
 - Desmaiar e dormir limpam. Vai no save sem dobrar nem travar, e a versão de antes abre a partida.
 Pronto quando: os testes passam.
 Não fazer: ícone e desenho no corpo (L146, L147), o chão em chamas, resistência de armadura (M40).
+
+## L146 O ícone de cada efeito, do lado da vida
+Ler: CONTRATOS §Males.
+Teste: `tests/test_males_na_tela.gd`
+Pode mexer: `scripts/ui/males_na_tela.gd`, `scripts/ui/males_na_tela.gd.uid`, `scripts/ui/barra.gd`, `tests/test_males_na_tela.gd.uid`, `docs/CONTRATOS.md`
+Fazer:
+- Do lado direito da barra da vida (no dedo, um embaixo do outro, porque ali do lado já é a dica), um redondo por efeito que está valendo: chama, cristal ou bolha, cada um da sua cor. Em cima dele, o relógio da espera da poção: o que ainda está colorido é o que falta.
+- Na primeira vez de cada um em cada partida aberta, um aviso diz como sair dele.
+Pronto quando: os testes passam: some junto com o efeito, cabe na tela e não cobre barra nem botão, no PC e no dedo.
+Na mão: dá pra saber qual é no celular, sem ler nada.
+Não fazer: o desenho no corpo (L147).
