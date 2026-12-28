@@ -282,7 +282,7 @@ A tela que o dono aprovou por foto (D281): o boneco no meio e os lugares em volt
 - Cabe em tela mais estreita que a dele, e com recorte de câmera maior.
 Ler: CONTRATOS §Inventario, §Tamanhos, §EscolhaNoDedo.
 Teste: `tests/test_corpo_na_mochila.gd`, `tests/test_toque_na_mochila.gd`
-Pode mexer: `scripts/ui/corpo_na_mochila.gd`, `scripts/ui/corpo_na_mochila.gd.uid`, `scripts/ui/mochila.gd`, `scripts/ui/grade_itens.gd`, `scripts/ui/retrato.gd`, `scripts/ui/tamanhos.gd`, `scripts/ui/slot.gd`, `scripts/ui/escolha_no_dedo.gd`, `assets/icones/ui_elmo.png`, `assets/icones/ui_calca.png`, `assets/icones/ui_anel.png`, `docs/CONTRATOS.md`
+Pode mexer: `scripts/ui/corpo_na_mochila.gd`, `scripts/ui/corpo_na_mochila.gd.uid`, `scripts/ui/mochila.gd`, `scripts/ui/grade_itens.gd`, `scripts/ui/retrato.gd`, `scripts/ui/tamanhos.gd`, `scripts/ui/slot.gd`, `scripts/ui/escolha_no_dedo.gd`, `assets/icones/ui_elmo.png`, `assets/icones/ui_calca.png`, `assets/icones/ui_anel.png`, `assets/icones/ui_elmo.png.import`, `assets/icones/ui_calca.png.import`, `assets/icones/ui_anel.png.import`, `docs/CONTRATOS.md`
 Pronto quando: os testes passam, e a foto no PC e no celular é a aprovada.
 Na mão: abra a mochila, toque num acessório duas vezes: ele vai pro lugar dele.
 Não fazer: mudar o baú, a barra ou as outras abas.
