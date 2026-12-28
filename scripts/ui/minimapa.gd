@@ -54,7 +54,7 @@ func pontos() -> Dictionary:
 # Os portais que cabem no círculo: [{onde, ligado}]. De longe não aparecem: quem quer achar um olha no mapa.
 func portais() -> Array[Dictionary]:
 	var todos: Array[Dictionary] = []
-	for m in Jogo.portais.marcas() if Jogo.portais != null else []:
+	for m in Portais.no_mapa():
 		var onde := na_tela(Vector2(m["lugar"].x, m["lugar"].z))
 		if onde.distance_to(size / 2.0) <= size.x / 2.0 - ARO - 8.0:
 			todos.append({"onde": onde, "ligado": m["ligado"]})
@@ -83,7 +83,7 @@ func _process(dt: float) -> void:
 	_folha.visible = dentro == null
 	_folha.modulate = ENTERRADO if _embaixo else Color.WHITE
 	_folha.olhar(_aqui().snapped(Vector2.ONE * 0.1), size.x / METROS)
-	var agora := [_aqui().snapped(Vector2.ONE * 0.1), olhar().snapped(Vector2.ONE * 0.02), size, apertado, Jogo.mapa.marcadores.hash(), Jogo.caidos.marcas().hash(), Jogo.portais.marcas().hash()]
+	var agora := [_aqui().snapped(Vector2.ONE * 0.1), olhar().snapped(Vector2.ONE * 0.02), size, apertado, Jogo.mapa.marcadores.hash(), Jogo.caidos.marcas().hash(), Portais.no_mapa().hash()]
 	if agora != _antes:
 		_antes = agora
 		_folha.material.set_shader_parameter("meio", size / 2.0)

@@ -46,6 +46,11 @@ func marcas() -> Array[Dictionary]:
 		todas.append({"nome": de(e).nome, "lugar": e.position, "ligado": not e.desligada})
 	return todas
 
+# O que os mapas desenham. Cena de teste sem partida não tem portais: aí é vazio.
+static func no_mapa() -> Array[Dictionary]:
+	var nenhum: Array[Dictionary] = []
+	return Jogo.portais.marcas() if Jogo.portais != null else nenhum
+
 func outros(e: Estrutura) -> Array[Estrutura]:
 	return lista.filter(func(o: Estrutura) -> bool: return o != e)
 

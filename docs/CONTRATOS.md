@@ -1127,7 +1127,7 @@ Levar alguém de um canto do mundo a outro de uma vez. Quem pula longe com `_pul
     static func saida(e) -> Vector3          # em pé na frente, ou no lado livre; INF = tudo tapado
     func sugerir(e) -> String                # um nome pelo lugar, que nenhum outro tenha
     func batizar(quem, e, nome) -> String; func chave(quem, e, ligar) -> String; func atravessar(quem, e, pra) -> String   # pedido `portal`; "" ou o motivo
-    func marcas() -> Array[Dictionary]       # {nome, lugar, ligado}, pro mapa e o minimapa; não são marcadores de ninguém
+    func marcas() -> Array[Dictionary]       # {nome, lugar, ligado}, pro mapa e o minimapa; não são marcadores de ninguém. Quem desenha usa `Portais.no_mapa()`, vazio sem partida
 A alavanca é `Fabrica.desligar`. Quem atravessa deixa este virado pra lá; e o de lá, se não ia a lugar nenhum, virado pra cá. Não se põe dentro de dungeon. Ilha com portal é levantada antes de a partida abrir, como a que tem qualquer construção.
 `PortalVivo` só lê a conta. As voltas de cada engrenagem saem dos dentes (`DA_PEQUENA`, `DO_ANEL`, `DA_MANIVELA`). O modelo sai de `portal/definitivo.py`, nas simulações, com os eixos.
 
