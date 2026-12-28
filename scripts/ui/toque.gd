@@ -266,6 +266,7 @@ func _process(dt: float) -> void:
 	var id := jogador.mao()
 	_nos["agir"].figura = Dados.icone(id) if id != &"" else null
 	_nos["agir"].texto = _verbo(id)
+	_nos["agir"].espera = jogador.status.falta_da(id)
 	_nos["agir"].modulate = Estilo.OURO if jogador.pesca.fisgou() else Color.WHITE
 	_nos["quebrar"].visible = se_coloca(id) and not sem and a_pe
 	_nos["girar"].visible = Construcao.conhece(id) and a_pe

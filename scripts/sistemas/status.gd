@@ -8,6 +8,8 @@ var fome := 100.0
 var calor := 100.0  # só cai na neve; quem chama sentir() é o Frio
 var prato := &""       # o último que ele comeu, enquanto faz efeito (Pratos)
 var prato_por := 0.0   # s que ainda dura
+var espera := 0.0      # s até poder usar remédio ou curativo de novo
+var espera_de := 0.0   # de quanto era, pra tela saber quanto já passou
 
 const ESFRIA_S := 60.0   # sem nada, de cheio a zero
 const DANO_DO_FRIO := 2.0
@@ -18,6 +20,7 @@ const SARA_DORMINDO := 0.4  # de vida por segundo
 const FOME_DE_QUEM_ACORDA := 8.0  # dormir não leva ninguém abaixo disto
 
 # Comer enche a fome. Curar na hora é só do remédio e do curativo; o que está cru faz mal.
+# `espera`: quanto se leva pra poder se curar de novo, com qualquer um dos dois.
 const COMIDA := {
 	"assada": {"fome": 45},
 	"milho": {"fome": 30},
@@ -25,8 +28,8 @@ const COMIDA := {
 	"cenoura": {"fome": 18},
 	"fruta": {"fome": 12},
 	"cogumelo": {"fome": 14},
-	"remedio": {"fome": 0, "vida": 60},
-	"curativo": {"fome": 0, "vida": 30},
+	"remedio": {"fome": 0, "vida": 60, "espera": 20.0},
+	"curativo": {"fome": 0, "vida": 30, "espera": 10.0},
 	"carne": {"fome": 15, "vida": -8},
 	"peixe": {"fome": 10, "vida": -2},
 	"peixe_assado": {"fome": 30},
@@ -50,6 +53,9 @@ func salvar() -> Dictionary:
 	if prato != &"":
 		d["prato"] = String(prato)
 		d["prato_por"] = prato_por
+	if espera > 0.0:
+		d["espera"] = espera
+		d["espera_de"] = espera_de
 	return d
 
 func carregar(d: Dictionary) -> void:
@@ -58,6 +64,8 @@ func carregar(d: Dictionary) -> void:
 	calor = d.get("calor", 100.0)
 	prato = StringName(d.get("prato", ""))
 	prato_por = d.get("prato_por", 0.0)
+	espera = d.get("espera", 0.0)
+	espera_de = d.get("espera_de", 0.0)
 	if not Pratos.e_prato(prato):
 		prato = &""
 
@@ -69,6 +77,7 @@ func passar(dt: float) -> void:
 	fome = clamp(fome - Dados.const_("fome_por_s") * da("fome") * dt, 0.0, 100.0)
 	vida += da("sara", 0.0) * dt
 	_gastar_prato(dt)
+	espera = maxf(0.0, espera - dt)
 	if fome == 0.0:
 		vida -= Dados.const_("dano_sem_comida_s") * dt
 	elif fome >= FOME_CHEIA:
@@ -90,7 +99,12 @@ func dormir(segundos: float) -> void:
 		vida = minf(100.0, vida + SARA_DORMINDO * segundos)
 	fome = maxf(minf(fome, FOME_DE_QUEM_ACORDA), fome - Dados.const_("fome_por_s") * segundos)
 	calor = 100.0
+	espera = 0.0
 	_gastar_prato(segundos)
+
+# Quanto ainda falta pra usar este, de 0 a 1; 0 = pode, ou ele não tem espera.
+func falta_da(id: StringName) -> float:
+	return espera / espera_de if espera > 0.0 and COMIDA.get(String(id), {}).has("espera") else 0.0
 
 func sentir(dt: float, frio: bool, tocha: bool, fogo: bool, casaco: bool) -> void:
 	if fogo:
@@ -119,6 +133,11 @@ func comer(id: StringName) -> String:
 		if c["fome"] == 0:
 			return "Tá com a vida inteira"
 		return "Tá de bucho cheio" + (". A vida volta sozinha" if vida <= 95.0 else "")
+	if c.has("espera") and espera > 0.0:
+		return "Espere %d s pra se curar de novo" % ceili(espera)
+	if c.has("espera"):
+		espera = c["espera"]
+		espera_de = espera
 	fome = clamp(fome + c["fome"], 0.0, 100.0)
 	vida = clamp(vida + cura, 0.0, 100.0)
 	if Pratos.e_prato(id):

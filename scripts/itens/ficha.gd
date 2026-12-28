@@ -155,7 +155,7 @@ static func compara(n: Dictionary, outro: StringName) -> int:
 # O que a comida faz, e como se come.
 static func _da_comida(id: StringName) -> String:
 	var cura: int = Status.COMIDA[String(id)].get("vida", 0)
-	var faz := "Crua, faz mal: asse antes" if cura < 0 else "Cura %d na hora" % cura if cura > 0 else "Enche a fome"
+	var faz := "Crua, faz mal: asse antes" if cura < 0 else "Cura %d na hora, outra só em %d s" % [cura, Status.COMIDA[String(id)]["espera"]] if cura > 0 else "Enche a fome"
 	return faz + (". Na mão, toque pra usar" if Toque.usando else Teclas.dizer(". Na mão, {quebrar}"))
 
 # Pra que serve, numa frase: a da receita, ou a do que ele é.

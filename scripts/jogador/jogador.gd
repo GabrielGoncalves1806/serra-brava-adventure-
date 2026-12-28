@@ -571,6 +571,7 @@ func renascer() -> void:
 	status.fome = 50.0
 	status.calor = 100.0
 	status.prato = &""
+	status.espera = 0.0
 	var aviso: String = acorda.get("aviso", "Você desmaiou e acordou no centro da ilha")
 	if caido != null:
 		aviso += ". " + Jogo.caidos.onde_ficou(caido, corpo.position)

@@ -179,6 +179,8 @@ func _process(dt: float) -> void:
 		minimapa.position = Vector2(get_viewport().get_visible_rect().size.x - minimapa.size.x - 16.0, 14.0)
 		painel.offset_top = 14.0 + (minimapa.size.y + 10.0 if Opcoes.pegar("minimapa") else 0.0)
 	_dia.text = "Dia %d · %s" % [Relogio.dia(), Relogio.periodo()]
+	for s in slots:
+		s.esperar(jogador.status.falta_da(s.item))
 	_barra_vida.value = jogador.status.vida
 	_barra_fome.value = jogador.status.fome
 	_barra_folego.max_value = jogador.estamina_max

@@ -5,6 +5,8 @@ class_name Slot
 signal clicado(direito: bool, com_shift: bool)  # só os que pegam item
 
 var item: StringName = &""  # o que está nele agora
+var espera := 0.0      # de 0 a 1: quanto ainda falta pra poder usar o que está nele
+var _sombra: Control
 var _pega := false
 var _icone := TextureRect.new()
 var _conta := Label.new()
@@ -28,7 +30,12 @@ func _init(lado := 60, pega := false) -> void:
 	_conta.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_conta.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	Estilo.contorno(_conta)
+	_sombra = Control.new()  # entre o desenho e o número: a conta segue legível
+	_sombra.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 4)
+	_sombra.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sombra.draw.connect(func() -> void: RelogioDeEspera.desenhar(_sombra, _sombra.size / 2.0, _sombra.size / 2.0, espera, true))
 	add_child(_icone)
+	add_child(_sombra)
 	add_child(_conta)
 
 # Aperta e já pega, sem esperar soltar. Soltou em cima de outro slot: era arrasto.
@@ -49,6 +56,11 @@ func _ao_mexer(event: InputEvent) -> void:
 func contar(n: int) -> void:
 	_conta.text = str(n)
 	_conta.add_theme_color_override("font_color", Color("#ff9a7a") if n == 0 else Color.WHITE)
+
+func esperar(falta: float) -> void:
+	if not is_equal_approx(falta, espera):
+		espera = falta
+		_sombra.queue_redraw()
 
 func cobre(ponto: Vector2) -> bool:
 	return is_visible_in_tree() and get_global_rect().has_point(ponto)

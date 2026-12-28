@@ -25,6 +25,7 @@ var destaque := false
 var apertado := false
 var pino := Vector2.ZERO  # só o direcional: quanto o dedo empurrou, em pixels
 var folego := 1.0
+var espera := 0.0      # de 0 a 1: quanto ainda falta pra poder usar o que ele mostra
 var _antes := []
 var _lado := 0.0  # o de fábrica: a letra acompanha quando a pessoa muda o tamanho
 
@@ -37,7 +38,7 @@ func _init(desenho: String, lado: float, ouro := false) -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 func _process(_dt: float) -> void:
-	var agora := [figura, texto, apertado, pino, snappedf(folego, 0.01)]
+	var agora := [figura, texto, apertado, pino, snappedf(folego, 0.01), snappedf(espera, 0.01)]
 	if agora != _antes:
 		_antes = agora
 		queue_redraw()
@@ -70,3 +71,4 @@ func _draw() -> void:
 		var letra := roundi((23 if figura != null or destaque else 21) * size.x / _lado)
 		var y := size.y * 0.83 if figura != null else meio.y + letra * 0.36
 		draw_string(ThemeDB.fallback_font, Vector2(0, y), texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, letra, Estilo.CREME)
+	RelogioDeEspera.desenhar(self, meio, Vector2.ONE * (raio - 5.0), espera, false)

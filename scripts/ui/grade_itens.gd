@@ -51,6 +51,7 @@ func _clicar(direito: bool, com_shift: bool, i: int) -> void:
 func atualizar() -> void:
 	for i in slots.size():
 		slots[i].mostrar(_jogador.inventario.slots[i], i == _jogador.selecionado, VAZIOS.get(i, &""))
+		slots[i].esperar(_jogador.status.falta_da(slots[i].item))
 		if i in Inventario.ACESSORIOS and _jogador.inventario.slots[i] == null:
 			slots[i].tooltip_text = "Acessório: qualquer um serve aqui"
 
