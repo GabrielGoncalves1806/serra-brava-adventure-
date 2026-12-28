@@ -1045,7 +1045,7 @@ A noite só passa com todas as `Jogo.pessoas` com `dormindo`; passa em pedaços,
 ## Fabrica (`sistemas/fabrica.gd`, Node)
 O único lugar que faz a produção andar: energia, máquina, esteira e irrigação, nesta ordem, a cada passo.
     var energia: Energia
-    func peca(e: Estrutura) -> RefCounted    # Maquina, Bau, Esteira, Filtro, Quebrador, Colocador, Funil, Composteira ou null
+    func peca(e: Estrutura) -> RefCounted    # Maquina, Bau, Esteira, Filtro, Quebrador, Colocador, Funil, Composteira, Portal ou null
     func eletrificar(e: Estrutura) -> Dictionary   # a fornalha a lenha vira elétrica no mesmo lugar; devolve o que estava no fogo
 Salva como `fabrica`: os fios e o conteúdo de cada peça, pela célula. Quebrou, o conteúdo e os fios caem no chão. Fornalha gravada sem `combustivel` é de antes do carvão: se estava numa rede com roda ou gerador, abre elétrica.
 Com a tela de uma máquina aberta o mundo para, mas a `TelaMaquina` continua chamando `passo`.
@@ -1059,7 +1059,7 @@ Com a tela de uma máquina aberta o mundo para, mas a `TelaMaquina` continua cha
     func energizado(e: Estrutura) -> bool                   # a rede dela gera alguma coisa
     func rede(e: Estrutura) -> Rede                         # null = não está ligada em nada
     func molhado(e: Estrutura) -> bool
-`Rede` (`sistemas/rede.gd`): `gera`, `usa` (inteiros), `dentro` (quem está nela) e `passo()`, de 0 a 1. Faltou força, tudo na rede anda mais devagar, na proporção, e nada desliga. A conta é pelo que está ligado, trabalhando ou não. Quem dá tem `fonte` em `ESTRUTURAS` (roda 6, gerador 4), quem gasta tem `usa` (triturador 4, serraria 3, fornalha elétrica 2, o resto 1; esteira 0 = só precisa de energia): quem pergunta usa `e.forca()` e `e.gasto()`. `tests/test_forca.gd` segura.
+`Rede` (`sistemas/rede.gd`): `gera`, `usa` (inteiros), `dentro` (quem está nela) e `passo()`, de 0 a 1. Faltou força, tudo na rede anda mais devagar, na proporção, e nada desliga. A conta é pelo que está ligado, trabalhando ou não. Quem dá tem `fonte` em `ESTRUTURAS` (roda 6, gerador 4), quem gasta tem `usa` (portal 6, triturador 4, serraria 3, fornalha elétrica 2, o resto 1; esteira 0 = só precisa de energia): quem pergunta usa `e.forca()` e `e.gasto()`. `tests/test_forca.gd` segura.
 `Fabrica.quanto(e)` diz a que passo ela anda (0 = parada), e `Fabrica.desligar(e, sim)` é a chave: `e.desligada` para e sai da conta, mas o fio passa por ela; vai no save. `LinhaDaRede.de(e)` é a linha de quem mira.
 Fonte → fio → máquina. Sem "raio mágico". Tem ponta de fio quem tem `fio` (Vector3, a partir da posição) em `ESTRUTURAS`. Esteira passa energia por contato. Quem não pode ter fio e merece explicação leva `sem_fio` (o recado).
 
@@ -1118,6 +1118,18 @@ Levar alguém de um canto do mundo a outro de uma vez. Quem pula longe com `_pul
     func ativa() -> bool; func fechado() -> float   # 0 = tela livre, 1 = toda coberta
     signal chegou(quem: Jogador)             # a tela começou a abrir
 `FECHA`, `MONTA`, `ABRE`: a tela se fecha com o mundo parado; coberta, a ilha de lá se levanta (`garantir_em`), a pessoa muda (`Jogador.atravessar`, que larga tudo o que estava fazendo) e o que se vê se monta inteiro (`Principal.quem_monta()`: todos têm `montado()`); desenha uns quadros por trás e abre. Enquanto dura, ninguém a fere e nenhum aperto vale. O ar já é o de lá (`Clima.chegar()`).
+
+## Portal (`sistemas/portal.gd`, RefCounted), Portais (`sistemas/portais.gd`, em `Jogo.portais`), PortalVivo e TelaPortal (`ui/tela_portal.gd`); `tests/test_portal.gd`, `test_portal_modelo.gd`, `test_portal_na_tela.gd` e `test_portal_viagem.gd` seguram
+`Portal` é a peça da `Fabrica`: `nome`, `destino` (a célula do outro) e `aberto` (0 a 1, a tampa). Vai no save dela. `Portais` conhece todos:
+    var lista: Array[Estrutura]; signal mudou    # entrou, saiu, trocou de nome, de chave ou de destino
+    static func de(e: Estrutura) -> Portal; func outros(e) -> Array[Estrutura]; func destino(e) -> Estrutura   # null = nenhum, ou já não existe
+    func problema(a, b) -> String            # "" = dá pra ir: os dois ligados, e força em pelo menos um. `motivo` olha também se tem onde sair, e custa mais
+    static func saida(e) -> Vector3          # em pé na frente, ou no lado livre; INF = tudo tapado
+    func sugerir(e) -> String                # um nome pelo lugar, que nenhum outro tenha
+    func batizar(quem, e, nome) -> String; func chave(quem, e, ligar) -> String; func atravessar(quem, e, pra) -> String   # pedido `portal`; "" ou o motivo
+    func marcas() -> Array[Dictionary]       # {nome, lugar, ligado}, pro mapa e o minimapa; não são marcadores de ninguém
+A alavanca é `Fabrica.desligar`. Quem atravessa deixa este virado pra lá; e o de lá, se não ia a lugar nenhum, virado pra cá. Não se põe dentro de dungeon. Ilha com portal é levantada antes de a partida abrir, como a que tem qualquer construção.
+`PortalVivo` só lê a conta. As voltas de cada engrenagem saem dos dentes (`DA_PEQUENA`, `DO_ANEL`, `DA_MANIVELA`). O modelo sai de `portal/definitivo.py`, nas simulações, com os eixos.
 
 ## Aquecimento (`nucleo/aquecimento.gd`); `tests/test_aquecimento.gd` segura
 No OpenGL, o motor só prepara o desenho de um material na primeira vez que ele aparece, e o quadro espera: no celular eram de meio a um segundo e meio no meio da luta. A `Principal` põe um `Aquecimento` na câmera ao abrir; vindo do menu, é atrás da tela de carregar, uma tinta a cada dois quadros, o primeiro caso de luz num e os outros três no outro (`aos_poucos`, `quantas()`, `mostrar(k)`), antes de o próprio mundo aparecer. As tintas do mundo montado ele colhe sozinho (`colher_do_mundo(raiz)`), estejam ou não na vista: o motor só prepara o que a câmera vê. Tinta de coisa que só nasce depois entra na lista. Cada tinta da lista aparece uma vez, miúda demais pra se ver, com e sem luz do lado, no sol e no escuro (`Mundo.SEM_SOL`), que são quatro preparos. O motor guarda o preparo no aparelho, então o preço é da primeira abertura depois de instalar.

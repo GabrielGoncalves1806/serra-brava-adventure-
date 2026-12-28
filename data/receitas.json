@@ -1002,6 +1002,20 @@
     "desc": "Mói o minério antes de fundir, e às vezes ele sai em dobro. Gasta muita energia, e com força sobrando dobra mais"
   },
   {
+    "id": "portal",
+    "saida": "portal",
+    "qtd": 1,
+    "custo": {
+      "lingote_ferro": 12,
+      "engrenagem": 10,
+      "motor": 2,
+      "cristal": 8
+    },
+    "estacao": "workshop",
+    "exige": null,
+    "desc": "De um portal se sai em outro, em qualquer ilha. São precisos dois, e energia em pelo menos um deles"
+  },
+  {
     "id": "mesa_pedreiro",
     "saida": "mesa_pedreiro",
     "qtd": 1,

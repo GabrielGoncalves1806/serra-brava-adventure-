@@ -7,7 +7,7 @@ static func aplicar(pedido: Dictionary, executar: Callable) -> String:
 	if not is_instance_valid(quem) or not quem is Jogador or quem.corpo == null:
 		return "Jogador inválido"
 	var tipo: StringName = pedido.get("tipo", &"")
-	if tipo not in [&"quebrar", &"colocar", &"golpear", &"interagir", &"arar", &"semear", &"largar", &"ligar", &"guardar", &"retirar", &"bau", &"marcador", &"peca", &"melhorar", &"escolher", &"desligar", &"barco", &"atirar", &"pescar"]:
+	if tipo not in [&"quebrar", &"colocar", &"golpear", &"interagir", &"arar", &"semear", &"largar", &"ligar", &"guardar", &"retirar", &"bau", &"marcador", &"peca", &"melhorar", &"escolher", &"desligar", &"barco", &"atirar", &"pescar", &"portal"]:
 		return "Pedido inválido"
 	if typeof(pedido.get("item")) != TYPE_STRING_NAME or pedido["item"] != quem.mao():
 		return "Item errado"
@@ -41,6 +41,8 @@ static func aplicar(pedido: Dictionary, executar: Callable) -> String:
 		if quadro == null or quadro.tipo != "quadro_forca" or not Rede.tem_chave(pedido.get("que", "")) or typeof(pedido.get("sim")) != TYPE_BOOL:
 			return "Pedido inválido"
 		return String(executar.call(pedido)) if quadro.position.distance_to(quem.corpo.position) <= Interacao.ALCANCE + 1.0 else "Longe demais"
+	if tipo == &"portal":
+		return _conferir_portal(pedido, quem, executar)
 	if tipo in [&"guardar", &"retirar", &"bau", &"melhorar", &"escolher"]:
 		var e: Estrutura = Jogo.construcao.em(pedido["celula"]) if typeof(pedido.get("celula")) == TYPE_VECTOR3I else null
 		if e == null or Jogo.fabrica.peca(e) == null:
@@ -116,5 +118,22 @@ static func _conferir_fio(pedido: Dictionary, quem: Jogador, executar: Callable)
 	if pedido["item"] != Fiacao.FIO:
 		return "Item errado"
 	if Jogo.construcao.em(pedido["ate"]).position.distance_to(quem.corpo.position) > Jogador.ALCANCE + 1.0:
+		return "Longe demais"
+	return String(executar.call(pedido))
+
+static func _conferir_portal(pedido: Dictionary, quem: Jogador, executar: Callable) -> String:
+	var e: Estrutura = Jogo.construcao.em(pedido["celula"]) if typeof(pedido.get("celula")) == TYPE_VECTOR3I else null
+	if not Portais.e_portal(e):
+		return "Pedido inválido"
+	if pedido.get("como") == &"ir":
+		var pra: Estrutura = Jogo.construcao.no_canto(pedido["pra"]) if typeof(pedido.get("pra")) == TYPE_VECTOR3I else null
+		if not Portais.e_portal(pra) or pra == e:
+			return "Esse portal não existe mais"
+	elif pedido.get("como") == &"nome":
+		if String(pedido.get("nome", "")) == "":
+			return "Falta o nome"
+	elif pedido.get("como") != &"chave" or typeof(pedido.get("ligar")) != TYPE_BOOL:
+		return "Pedido inválido"
+	if e.position.distance_to(quem.corpo.position) > Interacao.ALCANCE + 1.0 + e.pra_encostar():
 		return "Longe demais"
 	return String(executar.call(pedido))

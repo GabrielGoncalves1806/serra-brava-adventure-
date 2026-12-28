@@ -355,6 +355,10 @@
     "n": "Triturador",
     "place": 1
   },
+  "portal": {
+    "n": "Portal",
+    "place": 1
+  },
   "cobre_triturado": {
     "n": "Cobre triturado",
     "serve": "Funde na fornalha como o minério: dois pra cada lingote"

@@ -16,6 +16,7 @@ signal jornada_mudou()
 signal receitas_novas(ids: Array)
 signal peca_aberta(e: Estrutura)
 signal quadro_aberto(e: Estrutura)
+signal portal_aberto(e: Estrutura, novo: bool)  # novo = acabou de ser posto, e ainda vai ganhar nome
 signal pagina_lida(n: int)
 signal qualidade_mudou()
 signal teclas_mudaram()

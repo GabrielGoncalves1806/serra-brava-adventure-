@@ -25,6 +25,7 @@ var caidos: Caidos
 var arquipelago: Arquipelago
 var sono: Sono
 var travessia: Travessia
+var portais: Portais
 var concluidos: Array = []  # ids de objetivos; quem escreve é a Progressao
 var receitas: Dictionary = {}  # as que a pessoa já conhece: id -> true; quem escreve é a Descobertas
 var pausado := false  # um menu está aberto

@@ -26,6 +26,7 @@ const ACENDEM := {"gerador": ["lampada"], "fornalha": ["brasas", "lingua"], "for
 # As que têm mais de uma peça viva: o começo do nome de cada uma. Quem mexe nelas é o nó da própria máquina.
 const VIVAS := {"quebrador": ["braco_", "roda1_", "roda2_", "roda3_", "luz_"], "funil": ["fole_", "roda1_", "roda2_", "luz_"], "filtro": ["porta_", "roda1_"],
 	"composteira": ["tambor_", "pedra_", "fio_", "roda1_", "roda2_", "verde_", "terra_", "pronta_"],
+	"portal": ["gigante_", "anel_", "pequena_", "quente_", "manivela_", "biela_", "haste_", "folha_a_", "folha_b_", "miolo_", "boca_", "alavanca_", "ponteiro_", "luz_"],
 	"triturador": ["rolo_e_", "rolo_d_", "pinhao_", "caneca_", "ponteiro_", "sino_", "luz_", "fatia_"],
 	"colocador": ["lanca_", "pinca_", "garra_d_", "garra_e_", "roda1_", "roda2_", "luz_"], "moinho": [],
 	"quadro_forca": ["ponteiro_", "luz_d_", "luz_l_", "luz_f_"]}
@@ -42,6 +43,11 @@ static func obra(id: StringName) -> ArrayMesh:
 		return Carpintaria.solta(id)
 	if id == &"calha":
 		return calha([Vector3i.LEFT, Vector3i.RIGHT])
+	if id == &"portal":
+		var inteiro := "obra " + _modelo(id)
+		if not _prontas.has(inteiro):
+			_prontas[inteiro] = PortalVivo.inteiro(_modelo(id))
+		return _prontas[inteiro]
 	if not OBRAS.has(String(id)):
 		return Modelos.malha(String(id))
 	var chave := "obra " + id

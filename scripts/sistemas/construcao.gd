@@ -104,6 +104,8 @@ func pode_colocar(id: StringName, p: Vector3i, dir := 0) -> String:
 				var problema := _celula_livre(pe + Vector3i(0, y, 0), na_agua)
 				if problema != "":
 					return problema
+	if id == &"portal" and Jogo.masmorras != null and Jogo.masmorras.em(p) != null:
+		return "Portal não abre dentro de uma dungeon"
 	return Moinho.pode(self, p, dir) if id == &"moinho" else ""
 
 func _celula_livre(c: Vector3i, na_agua: bool) -> String:

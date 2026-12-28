@@ -92,6 +92,9 @@ func _ready() -> void:
 	Jogo.fabrica = Fabrica.new()  # depois da construção: o save dela fala das que já voltaram
 	Jogo.fabrica.montar(Jogo.construcao)
 	add_child(Jogo.fabrica)
+	Jogo.portais = Portais.new()  # depois da fábrica: é ela que põe nome e destino dentro deles
+	Jogo.portais.montar(Jogo.construcao)
+	add_child(Jogo.portais)
 	var lago := Lago.new()
 	lago.montar(visao.mundo, agua, Jogo.construcao, Jogo.fabrica)
 	lago.material = visao.material_agua()
@@ -389,6 +392,7 @@ func _exit_tree() -> void:
 	Jogo.arquipelago = null
 	Jogo.sono = null
 	Jogo.travessia = null
+	Jogo.portais = null
 	Jogo.fabrica = null
 	Jogo.progressao = null
 	Jogo.mapa = null

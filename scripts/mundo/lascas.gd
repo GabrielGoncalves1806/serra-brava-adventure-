@@ -46,6 +46,7 @@ const DE_OBJETO := {
 	"moinho": ["#94643c", "#d9b382", "#e8bd68"],
 	"funil": ["#94643c", "#e8bd68", "#80502e"],
 	"triturador": ["#4b535b", "#77828b", "#f0a440"],
+	"portal": ["#f0a440", "#d9713a", "#4b535b"],
 	"composteira": ["#94643c", "#452d1e", "#5c9c3c"],
 	"filtro": ["#66717a", "#b98232", "#b07a45"],
 	"gerador": ["#5f8a78", "#e07a34", "#454d54"],

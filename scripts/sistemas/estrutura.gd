@@ -49,6 +49,8 @@ const ESTRUTURAS := {
 		"caixa": Vector3(1, 1.45, 1), "peca": "composteira", "sem_fio": "A composteira não usa energia: quem trabalha é a pedra"},
 	"triturador": {"nome": "triturador", "vida": 12, "base": Vector3i(2, 3, 2), "ferramenta": "axe", "solta": {"triturador": 1},
 		"caixa": Vector3(1.95, 2.45, 1.95), "fio": Vector3(-0.84, 2.12, -0.8), "usa": 4, "peca": "maquina"},
+	"portal": {"nome": "portal", "vida": 14, "base": Vector3i(3, 3, 1), "ferramenta": "axe", "solta": {"portal": 1},
+		"caixa": Vector3(2.96, 2.95, 0.98), "fio": Vector3(-1.42, 2.5, -0.33), "usa": 6, "peca": "portal"},
 	"calha": {"nome": "calha", "vida": 3, "ferramenta": "axe", "solta": {"calha": 1}, "caixa": Vector3(1, .32, 1)},
 	"tocha": {"nome": "tocha", "vida": 1, "ferramenta": "axe", "solta": {"tocha": 1}, "caixa": Vector3(.35, .75, .35), "parede": true},
 	"lampiao": {"nome": "lampião", "vida": 1, "ferramenta": "axe", "solta": {"lampiao": 1}, "caixa": Vector3(.4, .6, .4), "parede": true},
@@ -181,6 +183,8 @@ func _visual() -> void:
 		_malha.add_child(ComposteiraViva.new(self))
 	elif tipo == "triturador":
 		_malha.add_child(TrituradorVivo.new(self))
+	elif tipo == "portal":
+		_malha.add_child(PortalVivo.new(self))
 	if dados().has("corre"):
 		add_child(Carga.new(self))
 	_malha.transform = pose(StringName(tipo), giro)
@@ -270,6 +274,8 @@ func texto_acao() -> String:
 		return "Dormir"
 	if tipo == "quadro_forca":
 		return "Abrir quadro de força"
+	if tipo == "portal":
+		return "Usar o portal"
 	if dados().has("parede"):
 		return "Pegar " + String(dados()["nome"])
 	if dados().has("estacao"):
@@ -302,6 +308,8 @@ func interagir(quem: Node = null) -> void:
 		return
 	if tipo == "quadro_forca":
 		Eventos.quadro_aberto.emit(self)
+	elif tipo == "portal":
+		Eventos.portal_aberto.emit(self, false)
 	elif dados().has("peca"):
 		Eventos.peca_aberta.emit(self)
 	elif dados().has("estacao"):
