@@ -2,7 +2,8 @@ extends PanelContainer
 class_name Retrato
 # O boneco do jogador na mochila, com o que está na mão. Vira pro lado do mouse.
 
-const TAMANHO := Vector2i(220, 300)
+const PROPORCAO := 220.0 / 300.0  # mais estreito que isto, a câmera segura a largura: senão corta o escudo
+const LENTE := 34.0
 
 var _boneco := Boneco.new()
 var _tela := SubViewport.new()
@@ -13,11 +14,10 @@ const NO_ALTO := Vector3(0, 90, 0)  # longe do mapa da luz, que apagaria quem es
 func _init() -> void:
 	add_theme_stylebox_override("panel", Estilo.slot("normal"))
 	var moldura := SubViewportContainer.new()
-	moldura.custom_minimum_size = TAMANHO
+	moldura.stretch = true  # do tamanho que sobrar pra ele
 	moldura.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(moldura)
-	_tela.size = TAMANHO
 	_tela.transparent_bg = true
 	_tela.own_world_3d = true
 	_tela.msaa_3d = Viewport.MSAA_4X
@@ -35,9 +35,10 @@ func _init() -> void:
 	sol.rotation = Vector3(-0.7, 0.6, 0)
 	_tela.add_child(sol)
 	var camera := Camera3D.new()
-	camera.fov = 32.0
-	camera.position = NO_ALTO + Vector3(-0.24, 1.0, 4.4)  # o boneco um pouco pra direita: sobra lugar pra ferramenta
+	camera.position = NO_ALTO + Vector3(-0.24, 1.04, 4.4)  # o boneco um pouco pra direita: sobra lugar pra ferramenta
 	_tela.add_child(camera)
+	_enquadrar(camera)
+	_tela.size_changed.connect(_enquadrar.bind(camera))
 	_boneco.montar()
 	_boneco.position = NO_ALTO
 	_tela.add_child(_boneco)
@@ -48,6 +49,11 @@ func _init() -> void:
 	_defesa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_defesa)
 	dizer(0.0)
+
+func _enquadrar(camera: Camera3D) -> void:
+	var estreito := float(_tela.size.x) / maxf(1.0, _tela.size.y) < PROPORCAO
+	camera.keep_aspect = Camera3D.KEEP_WIDTH if estreito else Camera3D.KEEP_HEIGHT
+	camera.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(LENTE / 2.0)) * PROPORCAO)) if estreito else LENTE
 
 # De 0 a 1; 0 = sem armadura.
 func dizer(defesa: float) -> void:

@@ -3,7 +3,7 @@ class_name EscolhaNoDedo
 # No dedo, mexer nos itens é marcar: o item fica no lugar dele e só anda, de uma vez, quando o gesto termina. Gesto interrompido não tem o que devolver.
 # Uma por tela, por cima de tudo. O que ela decide vai por `levar` (de um lugar pro outro) e pelo `clicado` com Shift do slot (dois toques).
 
-signal disse(texto: String)  # por que não deu
+signal disse(texto: String)  # por que não deu, ou o que vai no lugar vazio
 
 enum Fase {TOQUE, SEGURA, ARRASTA}
 
@@ -125,6 +125,8 @@ func _soltou(onde: Vector2) -> void:
 		_mandar_pra(s)
 	elif s.lugar.get("so_mostra", false):  # o filtro, de mão vazia: limpa o escolhido
 		s.clicado.emit(false, false)
+	elif s.item == &"" and s.diz != "":
+		disse.emit(s.diz)
 
 func _mandar_pra(pra: Slot) -> void:
 	var problema: String = _levar.call(marcado, pra, quantos)

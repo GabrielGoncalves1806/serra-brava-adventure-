@@ -6,7 +6,8 @@ signal quer_mapa  # o botão, pra quem não tem a tecla nem o minimapa
 
 const AJUDA := "Clique pega e larga · Direito divide · Shift+clique troca de lado · {barra} põe na barra"
 const AJUDA_TOQUE := "Toque num item e depois no lugar novo · Segure pra dividir · Dois toques: veste"
-const TAMANHO := Vector2(960, 600)  # no PC
+const TAMANHO := Vector2(1096, 617)  # no PC
+const PERIGO := Color("#e08a6a")
 const ABAS := [["mochila", "Mochila"], ["oficina", "Oficina"], ["jornada", "Jornada"], ["diario", "Diário"]]  # desenho e nome, na ordem
 
 var jogador: Jogador
@@ -27,14 +28,15 @@ var _titulo: Label  # só no PC
 var _dica := Label.new()
 var _retrato := Retrato.new()
 var _medidores: Array[Medidor] = [
-	Medidor.new(Dados.icone(&"ui_vida"), Color("#ee4b5e"), Vector2(184, 16)),
-	Medidor.new(Dados.icone(&"assada"), Color("#f5a03a"), Vector2(184, 16)),
-	Medidor.new(Dados.icone(&"ui_folego"), Color("#5fcf74"), Vector2(184, 16)),
+	Medidor.new(Dados.icone(&"ui_vida"), Color("#ee4b5e"), Vector2(64, 16)),
+	Medidor.new(Dados.icone(&"assada"), Color("#f5a03a"), Vector2(64, 16)),
+	Medidor.new(Dados.icone(&"ui_folego"), Color("#5fcf74"), Vector2(64, 16)),
 ]
 var _trilho: Array[BotaoDedo] = []  # as abas do celular
 var _ultima := 0  # a aba em que ele fechou, sem contar a que a mesa abriu
 var _da_mesa := false
 var _grade: GradeItens
+var _corpo: CorpoNaMochila
 var ficha: FichaDoItem
 var escolha: EscolhaNoDedo  # só no dedo
 
@@ -129,20 +131,14 @@ func _ver_mapa() -> void:
 	quer_mapa.emit()
 
 func _aba_inventario() -> Control:
-	var aba := VBoxContainer.new()
+	var aba := HBoxContainer.new()
 	aba.name = "Inventário"
-	aba.add_theme_constant_override("separation", 12)
-	var lados := HBoxContainer.new()
-	lados.alignment = BoxContainer.ALIGNMENT_CENTER
-	lados.add_theme_constant_override("separation", 24 if Toque.usando else 28)
-	aba.add_child(lados)
-	_grade = GradeItens.new(jogador, Tamanhos.slot_da_mochila(72))
-	var corpo := _coluna_do_corpo()
-	lados.add_child(corpo[0])
-	lados.add_child(_coluna_do_boneco())
-	if corpo[1] != null:
-		lados.add_child(corpo[1])
-	_grade.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	aba.alignment = BoxContainer.ALIGNMENT_CENTER
+	aba.add_theme_constant_override("separation", 12 if Toque.usando else 28)
+	var lado := Tamanhos.slot_da_mochila(72)
+	_grade = GradeItens.new(jogador, lado)
+	_corpo = CorpoNaMochila.new(_grade, _retrato, lado)
+	aba.add_child(_corpo)
 	_grade.rapido.connect(func(i: int) -> void: jogador.inventario.trocar_de_fileira(i))
 	slots = _grade.slots
 	guardar.pressed.connect(_guardar_nos_baus)
@@ -151,64 +147,47 @@ func _aba_inventario() -> Control:
 	guardar.size_flags_vertical = Control.SIZE_SHRINK_END | Control.SIZE_EXPAND
 	guardar.custom_minimum_size.y = 72
 	_grade.canto.add_child(Tamanhos.botao(guardar))
-	lados.add_child(_grade)
+	_grade.add_child(_fila_dos_medidores())
 	_dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_dica.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_dica.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_dica.custom_minimum_size.y = 46
 	_dica.add_theme_font_size_override("font_size", Tamanhos.letra(16))
-	aba.add_child(_dica)
+	_dica.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if Toque.usando:
+		var pe := HBoxContainer.new()
+		pe.add_theme_constant_override("separation", 16)
+		pe.add_child(CorpoNaMochila.casa("Jogar fora", _chao(lado), PERIGO))
+		pe.add_child(_dica)
+		_grade.add_child(pe)
+	else:
+		_grade.add_child(_dica)
+	aba.add_child(_grade)
 	return aba
 
-# Os lugares do corpo, criados na ordem do inventário. No PC, o que se veste de um lado do boneco e os acessórios do outro; no celular, que é baixo, tudo em duas colunas do mesmo lado.
-func _coluna_do_corpo() -> Array[Control]:
-	var lugares := {}
-	for nome: String in ["Casaco", "2ª mão", "Cintura", "Armadura"]:
-		lugares[nome] = _grade.novo_slot(Tamanhos.slot_da_mochila(72))
-	var acessorios: Array[Slot] = []
-	for i in Inventario.ACESSORIOS:
-		acessorios.append(_grade.novo_slot(Tamanhos.slot_da_mochila(72)))
-	var coluna := GridContainer.new()
-	coluna.columns = 2 if Toque.usando else 1
-	coluna.add_theme_constant_override("h_separation", 8)
-	if Toque.usando:
-		lugares["Jogar fora"] = _chao()
-		for casa: Control in [_casa("Armadura", lugares["Armadura"]), _casa("Acessório", acessorios[0]), _casa("Casaco", lugares["Casaco"]), _casa("Acessório", acessorios[1]),
-				_casa("2ª mão", lugares["2ª mão"]), _casa("Acessório", acessorios[2]), _casa("Cintura", lugares["Cintura"]), _casa("Jogar fora", lugares["Jogar fora"])]:
-			coluna.add_child(casa)
-		return [coluna, null]
-	for nome: String in ["Armadura", "Casaco", "2ª mão", "Cintura"]:
-		coluna.add_child(_casa(nome, lugares[nome]))
-	var outra := VBoxContainer.new()
-	for s in acessorios:
-		outra.add_child(_casa("Acessório", s))
-	return [coluna, outra]
-
-func _casa(nome: String, slot: Slot) -> Control:
-	var casa := VBoxContainer.new()
-	var rotulo := Estilo.rotulo(nome)
-	rotulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	casa.add_child(rotulo)
-	casa.add_child(slot)
-	return casa
+# Vida, fome e fôlego, deitados embaixo da barra rápida.
+func _fila_dos_medidores() -> Control:
+	var fila := HBoxContainer.new()
+	fila.add_theme_constant_override("separation", 8)
+	for m: Medidor in _medidores:
+		var folga := MarginContainer.new()  # o ícone fica pra fora da barra
+		folga.add_theme_constant_override("margin_left", 36)
+		folga.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		folga.add_child(m)
+		fila.add_child(folga)
+	var alto := MarginContainer.new()
+	alto.add_theme_constant_override("margin_top", 12)
+	alto.add_theme_constant_override("margin_bottom", 4)
+	alto.add_child(fila)
+	return alto
 
 # Com a tela cheia quase não há lugar fora dela: aqui se larga no chão, tocando ou arrastando.
-func _chao() -> Slot:
-	var s := Slot.new(Tamanhos.slot_da_mochila(72), true)
+func _chao(lado: int) -> Slot:
+	var s := Slot.new(lado, true)
 	s.lugar = {"chao": true}
 	s.clicado.connect(func(direito: bool, _com_shift: bool) -> void: jogador.interacao.largar_do_mouse(not direito))
 	s.draw.connect(func() -> void: BotaoDedo.tracar(s, "largar", Rect2(s.size * 0.25, s.size * 0.5), Estilo.FRACO))
 	return s
-
-func _coluna_do_boneco() -> Control:
-	var coluna := VBoxContainer.new()
-	coluna.add_theme_constant_override("separation", 14)
-	coluna.add_child(_retrato)
-	for m: Medidor in _medidores:
-		var folga := MarginContainer.new()  # o ícone fica pra fora da barra
-		folga.add_theme_constant_override("margin_left", 36)
-		folga.add_child(m)
-		coluna.add_child(folga)
-	return coluna
 
 func _aba_diario() -> Control:
 	var aba := ScrollContainer.new()
@@ -329,6 +308,7 @@ func _atualizar() -> void:
 	if not visible:
 		return
 	_grade.atualizar()
+	_corpo.mostrar_armadura(jogador.inventario.no(Inventario.ARMADURA))
 	guardar.text = "Guardar nos baús" + Tamanhos.tecla_de_arrumar()
 	_dica.text = AJUDA_TOQUE if Toque.usando else Teclas.dizer(AJUDA)
 	_retrato.vestir(jogador.mao(), jogador.segunda(), jogador.vestido(), jogador.inventario.veste(), jogador.lampiao.aceso)

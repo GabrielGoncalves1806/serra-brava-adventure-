@@ -2,8 +2,9 @@ extends VBoxContainer
 class_name GradeItens
 # A mochila do jogador: a grade em cima e a barra rápida separada embaixo. Cuida dos cliques; quem usa diz o que o Shift faz.
 
-const VAZIOS := {Inventario.CASACO: &"casaco", Inventario.SEGUNDA: &"tocha", Inventario.CINTURA: &"lampiao", Inventario.ARMADURA: &"armadura_couro",
-	Inventario.BOTA: &"bota_de_mola", Inventario.COSTAS: &"capa_de_morcego", Inventario.PESCOCO: &"colar_de_presas"}  # o desenho apagado de cada um
+const VAZIOS := {Inventario.CASACO: &"casaco", Inventario.SEGUNDA: &"tocha", Inventario.ARMADURA: &"armadura_couro", Inventario.CINTO[0]: &"lampiao", Inventario.CINTO[1]: &"pe_de_coelho", Inventario.CINTO[2]: &"coracao_de_pedra",
+	Inventario.BOTA: &"bota_de_mola", Inventario.COSTAS: &"capa_de_morcego", Inventario.PESCOCO: &"colar_de_presas", Inventario.LUVA: &"luva_de_arqueiro",
+	Inventario.CABECA: &"ui_elmo", Inventario.ANEL: &"ui_anel", Inventario.CALCA: &"ui_calca"}  # o desenho apagado de cada um
 
 const COLUNAS := 6  # da mochila; a barra é mais larga
 
@@ -65,8 +66,6 @@ func atualizar() -> void:
 	for i in slots.size():
 		slots[i].mostrar(_jogador.inventario.slots[i], i == _jogador.selecionado, VAZIOS.get(i, &""))
 		slots[i].esperar(_jogador.status.falta_da(slots[i].item))
-		if i in Inventario.ACESSORIOS and _jogador.inventario.slots[i] == null:
-			slots[i].tooltip_text = "Acessório: qualquer um serve aqui"
 
 # A tecla de um lugar da barra com o mouse em cima de um slot: troca os dois.
 func _unhandled_key_input(event: InputEvent) -> void:

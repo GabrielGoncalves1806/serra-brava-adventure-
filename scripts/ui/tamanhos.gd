@@ -5,6 +5,9 @@ class_name Tamanhos
 const ALVO := 84.0  # uns 9 mm no aparelho do dono (409 pontos por polegada), com a tela crescida por `Toque.MENU`
 const SLOT_MAX := 92
 const SLOT_MIN := 64
+const SLOT_APERTADO := 56
+const DOBRADA_MAX := 66   # com a barra em duas linhas, mais que isto passa da altura
+const FORA := 270.0       # da largura da mochila, o que não é lugar: abas, folgas e vãos
 
 static func letra(pc: int) -> int:
 	return roundi(pc * 1.3) if Toque.usando else pc
@@ -16,14 +19,17 @@ static func lado(pc: int) -> int:
 static func slot(pc: int) -> int:
 	return clampi(floori((_largura() - 130.0) / (6.0 + Inventario.BARRA)), SLOT_MIN, SLOT_MAX) if Toque.usando else pc
 
-# E na mochila, dez: a barra e dois do corpo, com as abas de um lado e o boneco no meio. Em tela estreita a barra dobra em duas linhas, e bastam oito.
+# E na mochila, treze: a barra e, do lado, os cinco do corpo, com as abas. Em tela estreita (ou com recorte de câmera grande) a barra dobra em duas linhas, bastam onze, e quem aperta é a altura.
 static func slot_da_mochila(pc: int) -> int:
-	var deitados := 2.0 + (Inventario.BARRA if barra_em_linha() == Inventario.BARRA else 6)
-	return clampi(floori((_largura() - 510.0) / deitados), SLOT_MIN, slot(pc)) if Toque.usando else pc
+	if not Toque.usando:
+		return pc
+	if barra_em_linha() == Inventario.BARRA:
+		return mini(floori((_largura() - FORA) / 13.0), slot(pc))
+	return clampi(floori((_largura() - FORA) / 11.0), SLOT_APERTADO, DOBRADA_MAX)
 
 # Quantos da barra por linha, nas telas de mexer.
 static func barra_em_linha() -> int:
-	return Inventario.BARRA if not Toque.usando or _largura() - 510.0 >= SLOT_MIN * (2.0 + Inventario.BARRA) else 4
+	return Inventario.BARRA if not Toque.usando or _largura() - FORA >= SLOT_MIN * 13.0 else 4
 
 # O lado de cada lugar da barra de jogar, no dedo: com oito, a tela estreita aperta um pouco, pra não encostar no direcional.
 static func da_barra(tela: Vector2) -> int:

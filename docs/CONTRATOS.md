@@ -1188,7 +1188,8 @@ As medidas das telas de mexer com a mão. No PC devolvem o número que recebem; 
     static func slot(pc: int) -> int                      # catorze deitados cabem na largura: a barra e seis do baú
     static func barra_em_linha() -> int                   # quantos da barra por linha, nas telas de mexer: 8, ou 4 em tela estreita
     static func da_barra(tela: Vector2) -> int            # o lado de cada lugar da barra de jogar, no dedo
-    static func slot_da_mochila(pc: int) -> int           # dez deitados, com o boneco no meio e as abas do lado; nunca maior que `slot`
+    static func slot_da_mochila(pc: int) -> int           # treze deitados: a barra e os cinco do corpo, com as abas do lado; nunca maior que `slot`. Com a barra dobrada, onze, e o limite é a altura
+`CorpoNaMochila.new(grade, retrato, lado)` (`ui/corpo_na_mochila.gd`): o boneco e os lugares em volta. `LUGARES` tem o nome de cada um e o que ele diz vazio (`Slot.diz`: dica no mouse, linha de ajuda no dedo). `casa(nome, slot)` põe um nome em cima de um lugar.
     static func botao(b: Button, largura := ALVO) -> Button
     static func placa(dona: Node, cheio := false) -> PanelContainer   # a placa da tela; `cheio` estica até `Toque.recuo()`
 `PainelFornalha.new(maquina)` (`ui/painel_fornalha.gd`): os lugares da fornalha dentro da `TelaMaquina`; `lugares[onde]` são os slots, um pra cada coisa diferente que houver.

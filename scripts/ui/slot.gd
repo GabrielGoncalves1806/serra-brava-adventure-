@@ -9,6 +9,7 @@ const DUPLO_MS := 350  # no controle: de um A pro outro
 var item: StringName = &""  # o que está nele agora
 var quanto := 0
 var lugar := {}        # onde ele fica, pro Carreto: {"slot": i}, {"bau": i}, {"maquina": onde} ou {"chao": true}
+var diz := ""         # o que ele diz quando está vazio e apontam pra ele
 var espera := 0.0      # de 0 a 1: quanto ainda falta pra poder usar o que está nele
 var _sombra: Control
 var _pega := false
@@ -107,6 +108,13 @@ func numerar(n: int) -> void:
 	_numero.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_numero)
 
+# Vazio: outro desenho no lugar do apagado, e quanto dele se vê.
+func trocar_desenho(qual: Texture2D) -> void:
+	_icone.texture = qual
+
+func apagar(quanto_se_ve: float) -> void:
+	_icone.modulate.a = quanto_se_ve
+
 # vazio = o item que mora ali quando tem, pra aparecer apagado
 func mostrar(novo: Variant, destacado: bool, vazio: StringName = &"") -> void:
 	item = &"" if novo == null else novo["id"]
@@ -116,7 +124,7 @@ func mostrar(novo: Variant, destacado: bool, vazio: StringName = &"") -> void:
 	_icone.modulate.a = 0.22 if novo == null else 1.0
 	_conta.remove_theme_color_override("font_color")
 	_conta.text = "" if novo == null or novo["n"] == 1 else str(novo["n"])
-	tooltip_text = Dados.nome(vazio) if novo == null and vazio != &"" else ("" if _pega or novo == null else Dados.nome(item))  # nos que pegam, quem fala é a FichaDoItem
+	tooltip_text = diz if novo == null and diz != "" else Dados.nome(vazio) if novo == null and vazio != &"" else ("" if _pega or novo == null else Dados.nome(item))  # nos que pegam, quem fala é a FichaDoItem
 	add_theme_stylebox_override("normal", Estilo.slot("escolhido" if destacado else "normal"))
 	for estado: String in ["hover", "pressed"]:
 		add_theme_stylebox_override(estado, Estilo.slot("escolhido" if destacado else "mouse"))
