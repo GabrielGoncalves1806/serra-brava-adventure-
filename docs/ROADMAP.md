@@ -48,8 +48,8 @@ Etapa 1, preparo, antes do M7:
 - [x] (R7b) A vida do amigo não entra no meu save.
 
 Etapa 2, rede, depois do M9 e antes do boss (decidido em 24/12/2026):
-- [ ] (R8, R9) Conectar, e a tela de jogar junto.
-- [ ] (R10, R11) Receber a ilha e ver o amigo.
+- [x] (R8, R9) Conectar, e a tela de jogar junto. **Falta o teste do dono em Wi-Fi de verdade.**
+- [x] (R10, R11) Receber a ilha e ver o amigo andando. Por enquanto ele só passeia.
 - [ ] (R12, R13, R14) Bloco, árvore, construção, horta e item no chão.
 - [ ] (R15, R16) Bicho, tempo e jornada.
 - [ ] (R17, R18) Mochila guardada, desmaio e queda de conexão.
@@ -214,7 +214,7 @@ Começou de uma frase dele: "um block placer, breaker já me dá acesso a automa
 - [x] (Q10 a Q12) A mochila no dedo: tocar marca e diz pra que o item serve, sem nada flutuando; tocar em outro troca; segurar divide; dois toques mandam pro outro lado. A barra rápida tem oito lugares. Todo item tem etiquetas, o baú se organiza num botão, e outro guarda nos baús de perto o que eles já têm. **Falta o dedo dele no aparelho.**
 - [x] (O25 a O29) Lugares com nome no corpo, em volta do boneco: a armadura de um lado, a mão do outro, pescoço, casaco e costas em cima, e o cinto com três. A mochila de viajante, nas costas, dá seis lugares a mais.
 - [x] (L145 a L151) Fogo, lentidão e veneno, no corpo e na beira da tela da 1ª pessoa; só a água apaga o fogo, e o curativo tira o veneno. Os chefes sorteiam o golpe, às vezes seguram, emendam da metade da vida em diante e deixam o chão em chamas. O dano não subiu: medido, já pesa. **Falta ele dizer se ficou na medida.**
-- [ ] Jogar junto na mesma Wi-Fi, com um dos dois hospedando (a etapa 2 do co-op). **É o próximo.**
+- [ ] Jogar junto na mesma Wi-Fi, com um dos dois hospedando (a etapa 2 do co-op). **Em obra:** conectar e se ver andando já funciona; agora, construir junto.
 - [ ] Armadura em três peças, com bônus de conjunto e de peça solta.
 
 ## M10 Final
