@@ -159,6 +159,10 @@ func _luzinha(cor: Color, forca: float, alcance: float) -> OmniLight3D:
 	luz.add_to_group("clareia")
 	return luz
 
+# Do meio dela até onde se encosta: quem é larga se usa contando daí.
+func pra_encostar() -> float:
+	return 0.0
+
 # O corpo não atravessa esta célula dela?
 func tapa(_c: Vector3i) -> bool:
 	return solido

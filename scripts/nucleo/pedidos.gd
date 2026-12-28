@@ -48,7 +48,8 @@ static func aplicar(pedido: Dictionary, executar: Callable) -> String:
 				return "Pedido inválido"
 		elif tipo != &"melhorar" and (typeof(pedido.get("que")) != TYPE_STRING_NAME or int(pedido.get("n", 0)) < 1 or pedido.get("onde") not in [&"", &"entra", &"fogo", &"sai"]):
 			return "Pedido inválido"
-		if e.position.distance_to(quem.corpo.position) > Interacao.ALCANCE + 1.0:
+		var ate := Moinho.LONGE if tipo == &"guardar" and e is TorreDoMoinho else Interacao.ALCANCE + 1.0 + e.pra_encostar()
+		if e.position.distance_to(quem.corpo.position) > ate:
 			return "Longe demais"
 		return String(executar.call(pedido))
 	var alvo: Dictionary = pedido.get("alvo", {})

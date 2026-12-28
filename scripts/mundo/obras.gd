@@ -8,6 +8,7 @@ const OBRAS := {
 	"serraria": [["serraria", Vector3.ONE * 1.95, Vector3.ZERO], ["mastro", Vector3.ONE, Vector3(-0.78, 0, -0.88), -90.0]],
 	"bomba": [["bomba", Vector3.ONE, Vector3.ZERO]],
 	"gerador": [["gerador", Vector3.ONE * 1.95, Vector3.ZERO]],
+	"moinho": [["moinho", Vector3.ONE, Vector3.ZERO], ["moinho_cubo", Vector3.ONE, Vector3(0, 7.39, 1.95)]],  # só pra sombra de quem vai pôr
 	# a saída é +z, como na reta; o nome diz de que lado o item chega
 	"esteira_da_esquerda": [["esteira_curva_esp", Vector3.ONE, Vector3.ZERO, 90.0]],
 	"esteira_da_direita": [["esteira_curva", Vector3.ONE, Vector3.ZERO, -90.0]],
@@ -24,7 +25,8 @@ const GIRAM := {
 const ACENDEM := {"gerador": ["lampada"], "fornalha": ["brasas", "lingua"], "fornalha_eletrica": ["resistencia", "lampada"]}
 # As que têm mais de uma peça viva: o começo do nome de cada uma. Quem mexe nelas é o nó da própria máquina.
 const VIVAS := {"quebrador": ["braco_", "roda1_", "roda2_", "roda3_", "luz_"], "funil": ["fole_", "roda1_", "roda2_", "luz_"], "filtro": ["porta_", "roda1_"],
-	"colocador": ["lanca_", "pinca_", "garra_d_", "garra_e_", "roda1_", "roda2_", "luz_"]}
+	"colocador": ["lanca_", "pinca_", "garra_d_", "garra_e_", "roda1_", "roda2_", "luz_"], "moinho": []}
+const PE_DA_PA := 0.4  # m do eixo até onde a pá começa
 const TERRA_MOLHADA := {"terra_escura": "#33200f", "terra_solta": "#472c1a", "terra_clara": "#593a24"}
 
 static var _prontas: Dictionary = {}
@@ -79,6 +81,33 @@ static func viva(id: StringName, comeco: String, pivo: Vector3) -> ArrayMesh:
 	if not _prontas.has(chave):
 		_prontas[chave] = Modelos._juntar([[_modelo(id), Transform3D(Basis(), -pivo), {}, func(peca: String) -> bool: return peca.begins_with(comeco)]])
 	return _prontas[chave]
+
+# O cubo do moinho com tantas pás, numa malha só, com o eixo no zero.
+static func helice(pas: int) -> ArrayMesh:
+	var chave := "helice %s %d" % [_modelo(&"moinho"), pas]
+	if not _prontas.has(chave):
+		var cubo := _modelo(&"moinho_cubo")
+		var partes := [[cubo, Transform3D(Basis(), Vector3(0, -Modelos.malha(cubo).get_aabb().get_center().y, 0))]]
+		for k in pas:
+			partes.append([_modelo(&"moinho_pa"), pa_em(k)])
+		_prontas[chave] = Modelos._juntar(partes)
+	return _prontas[chave]
+
+static func pa() -> ArrayMesh:
+	return Modelos.malha(_modelo(&"moinho_pa"))
+
+# Onde fica a pá de número k, a partir do eixo.
+static func pa_em(k: int) -> Transform3D:
+	return Transform3D(Basis(Vector3.BACK, -Moinho.ORDEM[k] * TAU / Moinho.CABE), Vector3.ZERO) * Transform3D(Basis(), Vector3(0, PE_DA_PA, 0))
+
+# O item: a torre já com a cara de moinho.
+static func moinho_inteiro() -> ArrayMesh:
+	if not _prontas.has("moinho inteiro"):
+		var partes := _partes_da_obra(&"moinho")
+		for k in Moinho.CABE:
+			partes.append(["moinho_pa", Transform3D(Basis(), Moinho.EIXO) * pa_em(k)])
+		_prontas["moinho inteiro"] = Modelos._juntar(partes)
+	return _prontas["moinho inteiro"]
 
 const MIUDO_ATE := 30.0       # m
 const MIUDO_NA_LEVE := 14.0

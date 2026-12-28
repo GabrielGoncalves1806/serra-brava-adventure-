@@ -21,6 +21,9 @@ static func de(e: Estrutura) -> String:
 	if e == null or Jogo.fabrica == null or not (e.dados().has("fio") or e.dados().has("fonte")) or e.dados().get("usa") == 0:
 		return ""
 	var r := Jogo.fabrica.energia.rede(e)
+	var m := Jogo.fabrica.peca(e) as Moinho
+	if m != null and (m.pas == 0 or m.problema != ""):
+		return m.problema if m.problema != "" else "Sem pás ele não gira. Prenda uma no eixo"
 	return r.texto() if r != null else ""
 
 func _process(_dt: float) -> void:

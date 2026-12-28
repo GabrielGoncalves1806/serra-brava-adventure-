@@ -120,6 +120,8 @@ func _qual(j: Jogador) -> String:
 			return "interagir"
 		if j.barco != null:  # de dentro dele, só pelo botão
 			return ""
+	elif no is TorreDoMoinho and id != Moinho.PA:  # tirar a pá é só pelo botão
+		return "quebrar" if item.get("tool", "") == "axe" else ""
 	elif no != null:
 		return "interagir"
 	if j.alvo.get("bicho") != null:

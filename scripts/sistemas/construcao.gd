@@ -19,6 +19,7 @@ var _fantasma := MeshInstance3D.new()
 var _tinta := TintaLisa.new()
 var _ver: Array = []       # a peça que o fantasma mostra agora
 var _espera_vaga := 0.0
+var _pode := false
 
 func montar(mundo: Mundo) -> void:
 	_mundo = mundo
@@ -101,7 +102,7 @@ func pode_colocar(id: StringName, p: Vector3i, dir := 0) -> String:
 				var problema := _celula_livre(pe + Vector3i(0, y, 0), na_agua)
 				if problema != "":
 					return problema
-	return ""
+	return Moinho.pode(self, p, dir) if id == &"moinho" else ""
 
 func _celula_livre(c: Vector3i, na_agua: bool) -> String:
 	var vazia := _mundo.bloco(c) == Mundo.Bloco.AR or na_agua and _mundo.bloco(c) == Mundo.Bloco.AGUA
@@ -133,7 +134,7 @@ func achado(id: StringName, p: Vector3i, dir: int) -> void:
 	_erguer(id, p, dir)
 
 func _erguer(id: StringName, p: Vector3i, dir: int) -> void:
-	var e: Estrutura = Peca.new() if Peca.e_peca(id) else (Porta.new() if id == &"porta" else EscadaDeCorda.new() if id == ESCADA else Estrutura.new())
+	var e: Estrutura = Peca.new() if Peca.e_peca(id) else (Porta.new() if id == &"porta" else EscadaDeCorda.new() if id == ESCADA else TorreDoMoinho.new() if id == &"moinho" else Estrutura.new())
 	e.giro = dir
 	e.configurar(String(id), p)
 	if e is Peca:
@@ -281,10 +282,14 @@ func _mostrar(j: Jogador, id: StringName) -> void:
 		return
 	var onde := encaixe(id, j.alvo["bloco"] + j.alvo["normal"], giro, j.corpo.position, j.alvo["normal"])
 	var t := Estrutura.tamanho(id, onde["dir"])
-	_ver = []
+	_espera_vaga -= get_process_delta_time()
+	if _espera_vaga <= 0.0 or _ver != [id, onde]:  # a do moinho são centenas de células: não a cada quadro
+		_espera_vaga = 0.1
+		_pode = pode_colocar(id, onde["p"], onde["dir"]) == ""
+	_ver = [id, onde]
 	_fantasma.mesh = EscadaDeCorda.amostra() if id == ESCADA else Obras.obra(id)
 	_fantasma.transform = Transform3D(Basis(), Vector3(onde["p"]) + Vector3(t.x / 2.0, 0.01, t.z / 2.0) + Estrutura.folga(_mundo, onde["p"], onde["dir"])) * Estrutura.pose(id, onde["dir"])
-	_pintar_fantasma(pode_colocar(id, onde["p"], onde["dir"]) == "")
+	_pintar_fantasma(_pode)
 
 # A da casa aparece já emendada nas vizinhas.
 func _mostrar_peca(id: StringName, onde: Dictionary) -> void:

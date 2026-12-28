@@ -49,7 +49,7 @@ static func voltou(oque: int) -> bool:
 	return true
 
 static func se_coloca(id: StringName) -> bool:
-	return Acoes.SOLTOS.has(id) or id == Fiacao.FIO or Construcao.conhece(id) or Pomar.MUDAS.has(id) or id == Barcos.ITEM
+	return Acoes.SOLTOS.has(id) or id == Fiacao.FIO or id == Moinho.PA or Construcao.conhece(id) or Pomar.MUDAS.has(id) or id == Barcos.ITEM
 
 func montar(barra: Barra) -> void:
 	_barra = barra
@@ -283,6 +283,8 @@ func _verbo(id: StringName) -> String:
 	var item := Dados.item(id)
 	if Pesca.e_vara(id):
 		return jogador.pesca.verbo()
+	if id == Moinho.PA:
+		return "Prender"
 	if se_coloca(id):
 		return "Plantar" if Pomar.MUDAS.has(id) else "Colocar"
 	if jogador.alvo.get("bicho") != null and not jogador.alvo["bicho"].disfarcado() and not Arco.e_arco(id):

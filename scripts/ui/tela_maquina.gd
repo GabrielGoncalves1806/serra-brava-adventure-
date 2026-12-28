@@ -264,7 +264,7 @@ func _atualizar() -> void:
 	_visto = _o_que_ha()
 	if braco != null:
 		braco.atualizar()
-		_dizer(_recado(), Estilo.OURO if Jogo.fabrica.motivo(_estrutura) != "" else VERDE)
+		_dizer(_recado(), Estilo.OURO if Jogo.fabrica.motivo(_estrutura) != "" or _devagar() else VERDE)
 		return
 	var m: Maquina = Jogo.fabrica.peca(_estrutura)
 	if painel != null:
@@ -273,7 +273,7 @@ func _atualizar() -> void:
 	for i in dentro.size():
 		var n: int = (m.entrada if i < entram else m.saida).get(_ids[i], 0)
 		dentro[i].mostrar({"id": _ids[i], "n": n} if n > 0 else null, i >= entram and n > 0, _ids[i])
-	_dizer(_recado(), Estilo.OURO if Jogo.fabrica.motivo(_estrutura) != "" else VERDE)
+	_dizer(_recado(), Estilo.OURO if Jogo.fabrica.motivo(_estrutura) != "" or _devagar() else VERDE)
 
 # No dedo não há onde abrir a ficha sem tapar os slots: ela vira uma linha no alto.
 func _mostrar_tira() -> void:
@@ -303,7 +303,13 @@ func _recado() -> String:
 	if rede == null or rede.gera == 0:
 		return _estado_dela()
 	var dela := "dá %d" % _estrutura.forca() if _estrutura.dados().has("fonte") else "usa %d" % _estrutura.gasto()
-	return "%s · %s · %s" % [_estado_dela(), dela, rede.texto()]
+	var estado := "Falta força: anda a %d%%" % rede.por_cento() if _devagar() else _estado_dela()
+	return "%s · %s · %s" % [estado, dela, rede.conta()]
+
+# Trabalhando, mas sem força pra andar cheia.
+func _devagar() -> bool:
+	var rede := Jogo.fabrica.energia.rede(_estrutura)
+	return rede != null and rede.falta() and _estrutura.gasto() > 0 and Jogo.fabrica.motivo(_estrutura) == ""
 
 func _estado_dela() -> String:
 	var parada := Jogo.fabrica.motivo(_estrutura)

@@ -334,6 +334,13 @@
     "n": "Gerador",
     "place": 1
   },
+  "moinho": {
+    "n": "Moinho de vento",
+    "place": 1
+  },
+  "pa_moinho": {
+    "n": "Pá de moinho"
+  },
   "esteira": {
     "n": "Esteira",
     "place": 1

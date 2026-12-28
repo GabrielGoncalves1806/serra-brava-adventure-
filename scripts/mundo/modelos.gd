@@ -40,6 +40,8 @@ static func item(id: StringName) -> ArrayMesh:
 		return Bloquinho.malha(id)
 	if Carpintaria.desenha(id):
 		return Carpintaria.solta(id)
+	if id == &"moinho":
+		return Obras.moinho_inteiro()
 	if id == &"barco":
 		return Estaleiro.casco()
 	if id == Construcao.ESCADA:

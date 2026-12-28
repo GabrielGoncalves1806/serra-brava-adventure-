@@ -8,7 +8,7 @@ signal rede_mudou  # fio novo, fio solto ou energia que chegou ou acabou
 
 var energia := Energia.new()
 var _construcao: Construcao
-var _pecas: Dictionary = {}      # célula -> Maquina, Bau, Esteira, Braco ou Funil
+var _pecas: Dictionary = {}      # célula -> Maquina, Bau, Esteira, Braco, Funil ou Moinho
 var _fila: Array[Vector3i] = []  # as esteiras, da ponta pro começo: quem está na frente anda primeiro
 var _transporte: Transporte
 var _refazer := true  # alguém entrou, saiu, ligou ou soltou: a energia tem que ser contada de novo
@@ -59,6 +59,8 @@ func passo(dt: float) -> void:
 			_processar(_pecas[c], _construcao.em(c), dt)
 		elif _pecas[c] is Funil and _pecas[c].juntar(dt):
 			_transporte.entregar(c, _pecas[c])
+		elif _pecas[c] is Moinho and _pecas[c].olhar(dt):
+			_refazer = true
 	for c in _fila:
 		var q := quanto(_construcao.em(c))
 		if q > 0.0:
@@ -124,25 +126,13 @@ func eletrificar(e: Estrutura) -> Dictionary:
 
 func trabalhando(e: Estrutura) -> bool:
 	var p := peca(e)
-	return p.trabalhando if p is Maquina or p is Braco or p is Funil else quanto(e) > 0.0 and energia.energizado(e) and _construcao.molhada(e)
+	return p.trabalhando if p is Maquina or p is Braco or p is Funil or p is Moinho else quanto(e) > 0.0 and energia.energizado(e) and _construcao.molhada(e)
 
 func _ao_entrar(e: Estrutura) -> void:
 	_refazer = true
-	match e.dados().get("peca", ""):
-		"maquina":
-			_pecas[e.celula] = Maquina.new(e.tipo)
-		"bau":
-			_pecas[e.celula] = Bau.new()
-		"esteira":
-			_pecas[e.celula] = Esteira.new(e.giro)
-		"quebrador":
-			_pecas[e.celula] = Quebrador.new(e.celula, e.giro)
-		"colocador":
-			_pecas[e.celula] = Colocador.new(e.celula, e.giro)
-		"funil":
-			_pecas[e.celula] = Funil.new(e.celula, e.giro)
-		"filtro":
-			_pecas[e.celula] = Filtro.new(e.giro)
+	var nova := Pecas.nova(e)
+	if nova != null:
+		_pecas[e.celula] = nova
 
 func _ao_sair(e: Estrutura, quebrada: bool) -> void:
 	var soltos := energia.tirar(e)

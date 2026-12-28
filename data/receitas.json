@@ -902,6 +902,32 @@
     "desc": "Dá energia em qualquer lugar, longe do rio. Uma madeira dura um dia inteiro, e o carvão, bem mais"
   },
   {
+    "id": "moinho",
+    "saida": "moinho",
+    "qtd": 1,
+    "custo": {
+      "pedra": 20,
+      "tabua": 20,
+      "eixo": 2,
+      "engrenagem": 2
+    },
+    "estacao": "workshop",
+    "exige": null,
+    "desc": "A torre. Pega vento em qualquer lugar com céu aberto. Cada pá que você prender nela dá 1 de energia, até oito"
+  },
+  {
+    "id": "pa_moinho",
+    "saida": "pa_moinho",
+    "qtd": 1,
+    "custo": {
+      "pele": 2,
+      "tabua": 2
+    },
+    "estacao": "workshop",
+    "exige": null,
+    "desc": "De couro. Com ela na mão, mire no eixo do moinho e prenda"
+  },
+  {
     "id": "mesa_pedreiro",
     "saida": "mesa_pedreiro",
     "qtd": 1,

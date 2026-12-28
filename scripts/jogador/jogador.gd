@@ -383,6 +383,10 @@ func _agir(dt: float) -> void:
 		problema = acoes.golpear(alvo, self)
 	elif mao() == Fiacao.FIO and Input.is_action_just_pressed("colocar"):
 		problema = fiacao.clicar()
+	elif mao() == Moinho.PA and Input.is_action_just_pressed("colocar"):
+		problema = interacao.prender(self)
+		if problema == "":
+			de_perto.por()
 	elif fila.ativa and Input.is_action_pressed("colocar"):
 		if _espera_bloco <= 0:
 			var tinha := inventario.contar(mao())

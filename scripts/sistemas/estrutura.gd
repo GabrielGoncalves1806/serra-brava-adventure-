@@ -20,6 +20,8 @@ const ESTRUTURAS := {
 		"caixa": Vector3(2.7, 2.7, .9), "na_agua": true, "fio": Vector3(0, 1.92, 0.65), "fonte": 6},
 	"gerador": {"nome": "gerador", "vida": 10, "base": Vector3i(2, 2, 2), "ferramenta": "axe", "solta": {"gerador": 1},
 		"caixa": Vector3(1.9, 1.5, 1.3), "fio": Vector3(-0.37, 1.61, 0), "fonte": 4, "peca": "maquina"},
+	"moinho": {"nome": "moinho de vento", "vida": 14, "base": Vector3i(5, 10, 5), "ferramenta": "axe", "solta": {"moinho": 1},
+		"caixa": Vector3(3.9, 9.6, 3.9), "fio": Vector3(-1.98, 2.98, 0), "fonte": 0, "peca": "moinho"},  # a força são as pás: TorreDoMoinho.forca
 	"poste": {"nome": "poste", "vida": 6, "altura": 3, "ferramenta": "axe", "solta": {"poste": 1},
 		"caixa": Vector3(.5, 3, .5), "fio": Vector3(0, 3, 0)},
 	"serraria": {"nome": "serraria", "vida": 10, "base": Vector3i(2, 2, 2), "ferramenta": "axe", "solta": {"serraria": 1},

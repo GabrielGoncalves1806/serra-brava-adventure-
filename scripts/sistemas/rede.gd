@@ -15,6 +15,11 @@ func passo() -> float:
 func por_cento() -> int:
 	return floori(passo() * 100.0)
 
+func falta() -> bool:
+	return gera > 0 and usa > gera
+
+func conta() -> String:
+	return "Rede: gera %d, usa %d" % [gera, usa]
+
 func texto() -> String:
-	var conta := "Rede: gera %d, usa %d" % [gera, usa]
-	return conta + ". Falta força: tudo anda a %d%%" % por_cento() if gera > 0 and usa > gera else conta
+	return conta() + (". Falta força: tudo anda a %d%%" % por_cento() if falta() else "")

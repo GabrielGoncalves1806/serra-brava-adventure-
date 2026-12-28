@@ -42,6 +42,7 @@ const DE_OBJETO := {
 	"lampiao": ["#58626a", "#8f7bff"],
 	"quebrador": ["#b07a45", "#b98232", "#6a4227"],
 	"colocador": ["#b07a45", "#b98232", "#cdb27a"],
+	"moinho": ["#94643c", "#d9b382", "#e8bd68"],
 	"funil": ["#94643c", "#e8bd68", "#80502e"],
 	"filtro": ["#66717a", "#b98232", "#b07a45"],
 	"gerador": ["#5f8a78", "#e07a34", "#454d54"],

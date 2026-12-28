@@ -17,8 +17,12 @@ func alvo(quem: Jogador = null) -> Node:
 		if caido != null and caido.serve_a(autor):
 			return caido
 		return autor.barco if autor.barco.da_pra_descer else null
+	if autor.mao() == Moinho.PA:
+		var moinho := Moinho.na_mira(autor)
+		if moinho != null:
+			return moinho
 	var no: Node3D = autor.alvo.get("objeto")
-	var serve: bool = no != null and no.is_in_group("interagivel") and no.texto_acao() != "" and no.position.distance_to(autor.corpo.position) < ALCANCE
+	var serve: bool = no != null and no.is_in_group("interagivel") and no.texto_acao() != "" and no.position.distance_to(autor.corpo.position) < ALCANCE + no.pra_encostar()
 	var barco: Barco = Jogo.barcos.perto(autor) if Jogo.barcos != null and autor.alvo.get("bicho") == null else null
 	if barco != null and (not serve or Barcos.na_frente(barco, autor.raio, no.position)):
 		if caido == null or Barcos.na_frente(barco, autor.raio, caido.position) or not caido.serve_a(autor):
@@ -38,10 +42,17 @@ func interagir(quem: Jogador = null) -> void:
 	var no := alvo(autor)
 	if no == null and autor.barco != null:  # ele diz por que não dá pra descer
 		no = autor.barco
-	if no is Barco or no is Caido or no is Bichinhos.NaMao or no is Mimico.Isca:  # não estão presos numa célula: a mira não acha
+	if no is TorreDoMoinho:  # o eixo pode estar longe da mira do braço
+		no.interagir(autor)
+	elif no is Barco or no is Caido or no is Bichinhos.NaMao or no is Mimico.Isca:  # não estão presos numa célula: a mira não acha
 		Pedidos.aplicar({"tipo": &"interagir", "alvo": {"objeto": no}, "item": autor.mao(), "quem": autor}, _aplicar_pedido)
 	else:
 		_pedir(&"interagir", autor)
+
+# A pá que está na mão, no moinho em que se mira. "" = prendeu.
+func prender(autor: Jogador) -> String:
+	var torre := Moinho.na_mira(autor) as TorreDoMoinho
+	return torre.prender(autor) if torre != null else "Mire no eixo de um moinho pra prender a pá"
 
 func largar() -> void:
 	_pedir(&"largar", jogador)
