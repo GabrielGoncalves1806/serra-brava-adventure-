@@ -85,6 +85,7 @@ func montar(mundo: Mundo) -> void:
 	boneco.acessorios = acessorios
 	boneco.males.de = status.males
 	de_perto.males.de = status.males
+	de_perto.na_beira.de = status.males
 	esquerda.defesa = boneco.defesa
 	de_perto.luta = golpe
 	de_perto.tiro = boneco.tiro

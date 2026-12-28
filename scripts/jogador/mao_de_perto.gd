@@ -86,6 +86,7 @@ var do_arco: MaoDePerto  # só na segunda mão: a que segura o arco, com a corda
 var _corda := Corda.new(CAMADA)
 var vara: PoseDePesca    # a do boneco
 var males := MalesNoCorpo.new()  # os mesmos do boneco, no antebraço
+var na_beira := MalesNoCorpo.new()  # e na beira da tela: no celular os botões tapam o braço
 
 func _init() -> void:
 	add_child(_raiz)
@@ -98,7 +99,10 @@ func _init() -> void:
 	_chapa.layers = CAMADA
 	_chapa.transform = Transform3D(Basis(Vector3.LEFT, Vector3.BACK, Vector3.UP), Vector3(.02, 0, .37) - ONDE_O_PULSO)  # o antebraço do boneco, deitado
 	_mao.ante.add_child(_chapa)
-	males.no_braco = true
+	males.onde = MalesNoCorpo.Onde.BRACO
+	na_beira.onde = MalesNoCorpo.Onde.BEIRA
+	na_beira.scale = Vector3.ONE * PERTO
+	add_child(na_beira)
 	_mao.ante.add_child(males)
 	_item.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_item.layers = CAMADA
@@ -216,6 +220,9 @@ func animar(dt: float, andando: bool, correndo: bool, golpe: float, olhar: Vecto
 	_comendo = maxf(0.0, _comendo - dt / COMER_S)
 	if is_visible_in_tree():
 		males.passar(dt, {"ante": _mao.ante})
+		var tela := get_viewport().get_visible_rect().size
+		na_beira.meia_tela = Vector2(tela.x / tela.y, 1.0) * tan(deg_to_rad(lente) / 2.0)
+		na_beira.passar(dt, {})
 	_troca = maxf(0.0, _troca - dt / TROCA_S)
 	if _quer != _id and _comendo <= 0 and _pondo <= 0:
 		_trocar()

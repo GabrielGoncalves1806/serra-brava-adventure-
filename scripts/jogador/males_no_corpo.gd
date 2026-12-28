@@ -1,6 +1,8 @@
 extends Node3D
 class_name MalesNoCorpo
-# O mal (Males) que se vê em quem o tem: labareda, cristal de gelo, bolha de veneno, barro. No boneco, ou no antebraço da 1ª pessoa. Um desenho por mal, sem luz e sem sombra.
+# O mal (Males) que se vê em quem o tem: labareda, cristal de gelo, bolha de veneno, barro. No boneco; na 1ª pessoa, no antebraço e na beira de baixo da tela. Um desenho por mal em cada lugar, sem luz e sem sombra.
+
+enum Onde { CORPO, BRACO, BEIRA }
 
 const NASCE_S := 0.18
 const ENCOLHE := 0.22      # do tempo dele: no fim encolhe até sumir
@@ -10,13 +12,17 @@ const FOGO := [["tronco", Vector3(.24, .5, 0), .6, -.3], ["tronco", Vector3(-.24
 const PE := [["canela_e", Vector3.ZERO, 1.0, 0.0], ["canela_d", Vector3.ZERO, 1.0, 0.0]]
 const FOGO_NO_BRACO := [["ante", Vector3(-.03, .03, -.06), .17, .25], ["ante", Vector3(.04, .04, .03), .24, -.15], ["ante", Vector3(-.03, .05, .13), .28, .1], ["ante", Vector3(.03, .05, .24), .3, -.1]]
 const GELO_NO_BRACO := [["ante", Vector3(0, .22, .02), .5, 0.0]]
+const NA_BEIRA := 10        # peças, metade de cada lado
+const SAI_DA_MOCHILA := 0.2 # m
 const BOLHAS := 7
 const BOLHAS_NO_BRACO := 4
 
 static var _malhas := {}
 
 var de: Males              # os de quem é o corpo; null = nenhum
-var no_braco := false
+var onde := Onde.CORPO
+var com_mochila := false   # a grande, nas costas
+var meia_tela := Vector2(1.3, 0.75)  # na BEIRA: meia largura e meia altura do que se vê a 1 m
 var _t := 0.0
 var _nos := {}             # &"fogo", &"gelo", &"lama", &"veneno" -> MultiMeshInstance3D
 var _forca := {}           # -> 0 a 1
@@ -27,7 +33,7 @@ func passar(dt: float, juntas: Dictionary) -> void:
 	if de == null or not de.algum() and _nos.is_empty():
 		return
 	_t += dt
-	for qual: StringName in [&"fogo", &"gelo", &"lama", &"veneno"]:
+	for qual: StringName in [&"fogo", &"gelo", &"lama", &"veneno"] + ([&"teia"] if onde == Onde.BEIRA else []):  # no corpo, a teia é da TeiaNoPe
 		var mal: StringName = &"lento" if qual in Males.LENTIDAO else qual
 		var tem := de.tem(mal) and (mal == qual or de.veio == qual)
 		_forca[qual] = move_toward(_forca.get(qual, 0.0), float(tem), dt / NASCE_S)
@@ -46,35 +52,41 @@ func _fazer(qual: StringName) -> MultiMeshInstance3D:
 	var m := MultiMeshInstance3D.new()
 	m.multimesh = MultiMesh.new()
 	m.multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	m.multimesh.mesh = malha(qual)
-	m.multimesh.instance_count = _pontos(qual).size() if qual != &"veneno" else BOLHAS_NO_BRACO if no_braco else BOLHAS
+	m.multimesh.mesh = malha(&"caco" if qual == &"gelo" and onde == Onde.BEIRA else &"torrao" if qual == &"lama" and onde == Onde.BEIRA else qual)
+	m.multimesh.instance_count = NA_BEIRA if onde == Onde.BEIRA else _pontos(qual).size() if qual != &"veneno" else BOLHAS_NO_BRACO if onde == Onde.BRACO else BOLHAS
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	m.custom_aabb = AABB(Vector3(-1.5, -1.0, -1.5), Vector3(3, 4.5, 3))  # as peças andam com o corpo
+	m.custom_aabb = AABB(Vector3(-1.5, -1.0, -1.5), Vector3(3, 4.5, 3)) if onde != Onde.BEIRA else AABB(Vector3(-4, -4, -4), Vector3(8, 8, 8))  # as peças andam com o corpo
 	if qual == &"fogo":
 		m.material_override = Fogo.tinta_da_chama()
-	if no_braco:
+	if onde != Onde.CORPO:
 		m.layers = MaoDePerto.CAMADA
 	add_child(m)
 	return m
 
 func _pontos(qual: StringName) -> Array:
-	if no_braco:
+	if onde == Onde.BRACO:
 		return FOGO_NO_BRACO if qual == &"fogo" else GELO_NO_BRACO
 	return FOGO if qual == &"fogo" else PE
 
 func _por(qual: StringName, quantas: int, forca: float, juntas: Dictionary) -> Array[Transform3D]:
 	var lista: Array[Transform3D] = []
 	for k in quantas:
+		if onde == Onde.BEIRA:
+			lista.append(_na_beira(qual, k, forca))
+			continue
 		if qual == &"veneno":
 			lista.append(_bolha(k, quantas, forca))
 			continue
 		var p: Array = _pontos(qual)[k]
+		var lugar: Vector3 = p[1]
+		if com_mochila and p[0] == "tronco" and lugar.z < -.2:
+			lugar.z -= SAI_DA_MOCHILA
 		var no_corpo: Transform3D = global_transform.affine_inverse() * (juntas[p[0]] as Node3D).global_transform
 		var tam := maxf(0.01, p[2] * forca)
 		if qual == &"fogo":  # a labareda sobe sempre, por mais que o corpo tombe
-			lista.append(Transform3D(Basis(Vector3.BACK, p[3]).scaled_local(Vector3(tam, tam * 1.15, tam)), no_corpo * (p[1] as Vector3)))
+			lista.append(Transform3D(Basis(Vector3.BACK, p[3]).scaled_local(Vector3(tam, tam * 1.15, tam)), no_corpo * lugar))
 		else:
-			lista.append(no_corpo * Transform3D(Basis.from_scale(Vector3.ONE * tam), p[1]))
+			lista.append(no_corpo * Transform3D(Basis.from_scale(Vector3.ONE * tam), lugar))
 	return lista
 
 # Cada uma nasce no corpo, cresce, sobe balançando e estoura.
@@ -82,18 +94,40 @@ func _bolha(k: int, de_quantas: int, forca: float) -> Transform3D:
 	var u := fmod(_t * (0.42 + 0.05 * (k % 3)) + float(k) / de_quantas, 1.0)
 	var giro := k * 2.399 + sin(_t * 1.7 + k) * 0.25
 	var tam := (0.07 + 0.035 * (k % 3)) * smoothstep(0.0, 0.35, u) * (1.0 - smoothstep(0.93, 1.0, u)) * forca
-	var onde := Vector3(cos(giro) * .4, .45 + u * 1.85, sin(giro) * .32)
-	if no_braco:
-		onde = Vector3(cos(giro) * .09, .02 + u * .3, -.06 + .08 * k)
+	var ali := Vector3(cos(giro) * .4, .45 + u * 1.85, sin(giro) * .32)
+	if onde == Onde.BRACO:
+		ali = Vector3(cos(giro) * .09, .02 + u * .3, -.06 + .08 * k)
 		tam *= 0.42
-	return Transform3D(Basis.from_scale(Vector3.ONE * maxf(0.001, tam)), onde)
+	return Transform3D(Basis.from_scale(Vector3.ONE * maxf(0.001, tam)), ali)
+
+# A 1 m da lente: do canto (0) até perto do meio (1), de um lado e do outro. Maior no canto; o meio da tela fica livre.
+func _na_beira(qual: StringName, k: int, forca: float) -> Transform3D:
+	var lado := 1.0 if k % 2 == 0 else -1.0
+	var u := float(k / 2) / (NA_BEIRA / 2.0)
+	var ponto := Vector3(lado * meia_tela.x * (0.98 - 0.66 * u), -meia_tela.y, -1.0)
+	if qual == &"veneno":
+		var sobe := fmod(_t * (0.3 + 0.04 * (k % 3)) + k * 0.37, 1.0)
+		var gordo := (0.07 - 0.03 * u) * smoothstep(0.0, 0.3, sobe) * (1.0 - smoothstep(0.92, 1.0, sobe)) * forca
+		ponto = Vector3(lado * meia_tela.x * (0.95 - 0.28 * u + 0.03 * sin(_t * 2.0 + k)), meia_tela.y * (-1.0 + 1.35 * sobe), -1.0)
+		return Transform3D(Basis.from_scale(Vector3.ONE * maxf(0.001, gordo)), ponto)
+	var tam := lerpf(0.62, 0.3, u) * (0.85 + 0.15 * (k % 3)) * maxf(0.01, forca)
+	match qual:
+		&"fogo":
+			return Transform3D(Basis(Vector3.BACK, lado * 0.18 * (1.0 - u)).scaled_local(Vector3(tam, tam, tam * 0.4)), ponto + Vector3.DOWN * 0.06)
+		&"gelo":
+			return Transform3D(Basis(Vector3.BACK, lado * (0.75 - 0.7 * u)).scaled_local(Vector3.ONE * tam), ponto + Vector3.DOWN * 0.05)
+		&"teia":  # em pé, de frente pra lente
+			return Transform3D(Basis.from_euler(Vector3(PI / 2.0, 0, k * 0.9)).scaled_local(Vector3.ONE * tam * 0.75), ponto)
+	return Transform3D(Basis(Vector3(0.3, 0.5, 1.0).normalized(), k * 1.3).scaled_local(Vector3.ONE * tam * 0.6), ponto)
 
 # ---------- as malhas
 static func malha(qual: StringName) -> Mesh:
 	if qual == &"fogo":
 		return Modelos.malha("chama")
+	if qual == &"teia":
+		return Mata.teia_no_chao()
 	if not _malhas.has(qual):
-		_malhas[qual] = {&"gelo": _gelo, &"lama": _lama, &"veneno": _redonda}[qual].call()
+		_malhas[qual] = {&"gelo": _gelo, &"lama": _lama, &"veneno": _redonda, &"caco": _caco, &"torrao": _torrao}[qual].call()
 	return _malhas[qual]
 
 # Contado do joelho: uma sola de gelo e os cristais cravados nela.
@@ -118,6 +152,19 @@ static func _cristal(m: Molde, pe: Vector3, ponta: Vector3, grosso: float, cor: 
 		var tom := cor.lightened(0.16 * (k % 3)).darkened(0.1 * (k % 2))
 		m.quadro(pe + u, pe + v, meio + v * 0.86, meio + u * 0.86, tom)
 		m.triangulo(meio + u * 0.86, meio + v * 0.86, ponta, tom.lightened(0.25))
+
+# Um cristal só, em pé, com um menor do lado.
+static func _caco() -> ArrayMesh:
+	var m := Molde.new()
+	_cristal(m, Vector3.ZERO, Vector3(0, .8, 0), .13, Color("#7fd4ff"))
+	_cristal(m, Vector3(.12, 0, .02), Vector3(.3, .45, .02), .09, Color("#7fd4ff"))
+	return m.malha()
+
+static func _torrao() -> ArrayMesh:
+	var m := Molde.new()
+	for c: Array in [[Vector3.ZERO, .5], [Vector3(.3, .1, 0), .3], [Vector3(-.2, .25, 0), .32]]:
+		m.caixa(c[0], Vector3.ONE * c[1], Color("#5d5133").lightened(.3 - c[1] * .4), Basis.from_euler(Vector3(c[1], c[1] * 7.0, .4)))
+	return m.malha()
 
 # Barro grudado na bota.
 static func _lama() -> ArrayMesh:

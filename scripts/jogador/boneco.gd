@@ -136,6 +136,7 @@ func vestir(veste: Dictionary) -> void:
 	enfeites.por(_acessorios, _com_casaco, vestes.id)
 	var grande := Inventario.DAS_COSTAS in _acessorios
 	vestes.tirar_mochilinha(grande)
+	males.com_mochila = grande
 	caixas[tronco] = _tronco_limpo.merge(DAS_COSTAS) if grande else _tronco_limpo
 
 func fechar_olhos(sim: bool) -> void:
