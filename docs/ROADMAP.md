@@ -12,7 +12,7 @@ Revisto em 24/12/2026, com o levantamento da POC, dos documentos e do código. O
 | **M8 Cavar** | caverna, escuro, veio rico | feito |
 | **Combate e inimigos** (novo) | inimigo que dá medo, espada e armadura | feito |
 | **M9 Ruínas** | dungeons | Combate e inimigos |
-| **Co-op, etapa 2** (novo) | amigos na mesma ilha | etapa 1 e M9 |
+| **Co-op, etapa 2** (novo) | amigos na mesma ilha, pela mesma Wi-Fi | etapa 1 e a primeira lista dele |
 | **M10 Final** | boss ou outro final, exportar | co-op |
 
 ## M5 Viver (feito em 24/12/2026, tarefas em `tarefas/N.md`)
@@ -195,8 +195,30 @@ Pedido dele antes de dormir: "gostaria de chegar amanha e ter um jogo muito mass
 - [x] (O14 a O17) A serra de casa à vista também no celular, sombra de tocha só do que existe e com três modos, e a água rasa sem corte reto em volta do barco.
 - [ ] Ele jogar com calma e dizer o que ficou chato, difícil ou fácil demais.
 
+## A noite das máquinas (27/12/2026, **falta o teste na mão do dono**; tarefas em `tarefas/A.md`, `J.md`, `O.md` e `X.md`)
+Começou de uma frase dele: "um block placer, breaker já me dá acesso a automatizar farm de árvores".
+- [x] (A12 a A21) A farm que anda sozinha: o quebrador, com a ferramenta que se põe dentro dele; a gruazinha, que planta; o funil, que cata do chão; e o filtro, que separa. O quebrador nunca toca em casa, baú, muda ou dungeon.
+- [x] (A22 a A24) Energia que tem conta: cada fonte dá um tanto, cada máquina usa um tanto, e quando falta tudo anda mais devagar em vez de parar. O moinho de vento, com oito pás de couro que se prendem uma a uma, e o quadro de força, que mostra a conta e desliga por tipo.
+- [x] (A25) De onde vem isto? A ficha, a receita e a quest dizem de quem vem o que se ganha lutando: uma pista antes de vencer, o nome e a chance depois.
+- [x] (A26) O triturador, que às vezes dobra o minério: quanto mais energia sobra na rede, maior a fatia "x2" da roleta.
+- [x] (A27 a A32) O portal, de viagem: uma engrenagem gigante que leva de uma ilha a outra, com nome, lista e lugar no mapa. **Não é o final do jogo.**
+- [x] (X7, X8) O adubo também na árvore e na gruazinha, e a composteira, que faz composto da planta que sobra.
+- [x] (J28, J29) A farm mais leve no celular: 712 desenhos viraram 528 com 20 máquinas. Medido no aparelho dele: 31 quadros por segundo com 10 máquinas, 28 com 20, e ele deu o desempenho por encerrado.
+- [x] (O18 a O24) Consertos: o chão certo pra quem acorda longe, a linha de pesca na boca do peixe, a flecha que crava na madeira e aponta pro dedo, o troféu dos chefes de dungeon, e bicho que cai inteiro.
+- [ ] Ouvir com ele os sons do triturador e do portal.
+
+## A primeira lista dele jogando (28/12/2026, tarefas em `tarefas/P.md` e `Q.md`)
+- [x] (P4, P7) Comida enche a fome e não cura: a vida volta sozinha de barriga cheia, e curar na hora é do remédio e do curativo, que ganharam uma espera ("se não perde um pouco o sentido da poção").
+- [x] (P5) As dicas saíram do meio da tela: ficam no alto, somem sozinhas e se desligam nas Opções.
+- [x] (P6) A oficina gasta também o que está nos baús a até 8 m.
+- [x] (Q10 a Q12) A mochila no dedo: tocar marca e diz pra que o item serve, sem nada flutuando; tocar em outro troca; segurar divide; dois toques mandam pro outro lado. A barra rápida tem oito lugares. Todo item tem etiquetas, o baú se organiza num botão, e outro guarda nos baús de perto o que eles já têm. **Falta o dedo dele no aparelho.**
+- [ ] Debuffs (fogo, lentidão, veneno) e chefes menos fáceis de desviar. **A proposta está escrita e espera o sim dele.**
+- [ ] Armadura em três peças, com bônus de conjunto e de peça solta.
+- [ ] Lugares com nome no corpo: cinto, costas, pescoço, anel, luva e bota, e uma mochila que dá mais espaço.
+- [ ] Jogar junto na mesma Wi-Fi, com um dos dois hospedando (a etapa 2 do co-op), depois de tudo isso.
+
 ## M10 Final
-**Em aberto (24/12/2026):** vai ter um final, mas ainda não se sabe se é o portal, um boss ou outra coisa. O dono planeja depois, junto com magia. Não preparar nada de portal até lá.
+**Em aberto (24/12/2026):** vai ter um final, mas ainda não se sabe se é o portal, um boss ou outra coisa. O dono planeja depois, junto com magia. O portal que existe (A28) é de viagem, e nada nele sugere o final.
 - [ ] Portal e escolha.
 - [ ] Desempenho em PC fraco (novo): só foi medido num M4.
 - [x] (W29, W30) A capa do menu e o nome desenhado (pedido dele em 26/12/2026: "deixa essa capa mais interessante, mais legal o nome mais estilizado"). Três lutas com o ogro, manhã, fim de tarde e noite, que ele escolheu ver alternando, e o Valbrava feito do próprio lugar: vale com o sol, picos com neve, barrancos com janela acesa. Ao abrir o jogo aparece o logo, não mais o do Godot; os créditos do motor estão em `CREDITOS.md`. **Falta ver no celular dele.**
@@ -221,6 +243,8 @@ Pedido dele antes de dormir: "gostaria de chegar amanha e ter um jogo muito mass
 | decidido em 25/12/2026 | Receita de ferramenta que tu já tem | **a versão anterior só aparece se tu não tiver** (hoje aparece sempre) |
 | decidido em 25/12/2026 | Quanto cada ferramenta tira do bloco | **rever: a picareta de cobre quebra pedra num golpe só** |
 | decidido em 25/12/2026 | Que mobs entram além de lobo, goblin e ogro? | **um monstro diferente por lugar** |
+| decidido em 28/12/2026 | Comida cura? | **não: enche a fome, e a vida só volta de barriga cheia** |
+| decidido em 28/12/2026 | Quem hospeda o jogar junto? | **um dos dois, na mesma Wi-Fi, sem ilha na nuvem** |
 | antes do M10 | "Voltar" é pra qual época? | – |
 
 ## Funções dos agentes e frases prontas
