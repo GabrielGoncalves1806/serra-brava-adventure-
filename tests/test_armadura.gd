@@ -1,5 +1,5 @@
 extends RefCounted
-# A armadura (tarefa L103): o que entra no lugar dela, quanto do golpe ela segura, com escudo e sem, e o que não passa por ela. Save novo, antigo e desmaio.
+# A armadura inteira, de partida antiga (tarefa L103; as peças estão em test_armadura_em_pecas): o que entra no lugar dela, quanto do golpe ela segura, com escudo e sem, e o que não passa por ela. Save novo, antigo e desmaio.
 
 const A := Inventario.ARMADURA
 const SEGURA := {&"armadura_couro": 0.2, &"armadura_ferro": 0.35, &"armadura_ogro": 0.5, &"armadura_escama": 0.62}
@@ -41,7 +41,7 @@ func test_no_lugar_dela_so_entra_armadura() -> bool:
 		if inv.slots[A] != null:
 			entram.append(id)
 	entram.sort()
-	var certo := [entram == ["armadura_couro", "armadura_escama", "armadura_ferro", "armadura_ogro"]]
+	var certo := [entram == ["armadura_couro", "armadura_escama", "armadura_ferro", "armadura_ogro", "colete_couro", "colete_escama", "colete_ferro", "colete_ogro"]]
 	# uma troca com a outra, e ela não vai no lugar de mais ninguém
 	inv.slots[A] = {"id": &"armadura_couro", "n": 1}
 	inv.preso = {"id": &"armadura_ogro", "n": 1}
@@ -159,20 +159,4 @@ func test_desmaiar_nao_tira() -> bool:
 	Jogo.caidos.carregar(JSON.parse_string(JSON.stringify(Jogo.caidos.salvar())))
 	certo.append(StringName(Jogo.caidos.lista[0].veste.get("armadura", "")) == &"armadura_couro")
 	_fechar()
-	return _certo(certo)
-
-# Quem já tem a de ogro ainda pode fazer a de couro; a que ele tem, vestida ou guardada, some da lista.
-func test_ter_uma_melhor_nao_esconde_a_outra() -> bool:
-	var inv := Inventario.do_jogador()
-	var de := {}
-	for r: Dictionary in Dados.receitas():
-		if String(r["saida"]).begins_with("armadura_"):
-			de[r["saida"]] = r
-	inv.slots[A] = {"id": &"armadura_ogro", "n": 1}
-	var certo := [de.size() == 4, not Craft.superada(de["armadura_couro"], inv), not Craft.superada(de["armadura_ferro"], inv), Craft.superada(de["armadura_ogro"], inv)]
-	certo.append(de["armadura_ogro"]["custo"].has("couro_ogro") and int(de["armadura_ogro"]["custo"]["couro_ogro"]) <= int(Animal.ESPECIES["ogro"]["solta"]["couro_ogro"]))  # um ogro dá pra uma
-	certo.append(not Craft.superada(de["armadura_escama"], inv) and de["armadura_escama"]["custo"].has("escama_dragao"))
-	inv.slots[A] = null
-	inv.adicionar(&"armadura_couro", 1)
-	certo.append(Craft.superada(de["armadura_couro"], inv) and Inventario.pilha(&"armadura_couro") == 1)
 	return _certo(certo)

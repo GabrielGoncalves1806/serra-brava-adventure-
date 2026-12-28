@@ -190,14 +190,14 @@ func test_segurar_divide_e_o_numero_sobe() -> bool:
 
 func test_dois_toques_mandam_pro_outro_lado() -> bool:
 	await _abrir()
-	_poe({9: [&"armadura_ferro", 1], 10: [&"pedra", 7]})
+	_poe({9: [&"colete_ferro", 1], 10: [&"pedra", 7]})
 	var bau := _construir(&"bau")
 	var antes := _soma([bau])
 	p.mochila.abrir()
 	await _quadros(3)
 	var s := p.mochila.slots
 	await _toca(s[9]); await _toca(s[9])  # sem baú, veste
-	var certo := [_ve(Inventario.ARMADURA, &"armadura_ferro", 1), _ve(9, &"", 0)]
+	var certo := [_ve(Inventario.ARMADURA, &"colete_ferro", 1), _ve(9, &"", 0)]
 	await _toca_devagar(s[10]); await _toca_devagar(s[10])  # devagar é marcar e desmarcar
 	certo.append(_ve(10, &"pedra", 7) and p.mochila.escolha.marcado == null)
 	p.mochila.fechar()

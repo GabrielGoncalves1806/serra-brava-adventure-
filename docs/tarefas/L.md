@@ -2009,3 +2009,69 @@ Fazer:
 - O que o jogo diz não mente: a lanterna do rei abre quando ele descansa, e não no fim de todo golpe; e atrás da coluna do dragão não se fica.
 Pronto quando: os testes passam.
 Não fazer: dano, nem mais tempo ou menos tempo de escama aberta.
+
+## L152 As doze peças
+A armadura inteira vira capacete, colete e calça com bota (D253). Defesa, preço e bônus aprovados por ele em 28/12: `serra-brava-rpg.files/M40-proposta.md`, no plano.
+Ler: CONTRATOS §Régua do dano, §Inventario.
+Teste: `tests/test_armadura_em_pecas.gd`
+Pode mexer: `scripts/itens/armadura.gd`, `scripts/itens/armadura.gd.uid`, `data/itens.json`, `data/receitas.json`, `scripts/itens/inventario.gd`, `scripts/itens/lugares_do_inventario.gd`, `scripts/itens/craft.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Doze itens, cada um com a sua receita e o seu custo. Cada peça custa menos que a armadura inteira custava, e as três juntas mais. As cinco escamas que o dragão solta de uma vez ainda fecham o conjunto; um ogro dá pra duas peças.
+- Cada uma vai no lugar dela no corpo, e em mais nenhum. Shift com o lugar ocupado troca as duas.
+- A defesa das três se soma: o conjunto segura o mesmo que a inteira segurava, e mistura nenhuma passa da de escama.
+- A inteira sai das receitas, e continua valendo pra quem tem uma (L155).
+Pronto quando: o teste passa.
+Não fazer: peça que gasta, nem peça que se faz com outra peça.
+
+## L153 As peças no corpo
+Desenho aprovado por ele (D314): `serra-brava-rpg.files/M40-1-repartidas.jpg` e `M40-2-misturas.jpg`, no plano. As de sempre, repartidas, sem refazer nada.
+Ler: CONTRATOS §Vestuario.
+Teste: `tests/test_vestuario.gd`, `tests/test_pecas_no_corpo.gd`
+Pode mexer: `scripts/jogador/vestuario.gd`, `scripts/jogador/boneco.gd`, `scripts/mundo/modelos.gd`, `assets/icones/*`, `tests/test_pecas_no_corpo.gd.uid`, `docs/CONTRATOS.md`
+Fazer:
+- Capacete é a cabeça; colete é tronco, ombreiras e braçadeiras; calça é coxa e canela. Cada junta veste a peça dela, qualquer que seja a outra.
+- Calça sem colete traz o cinto dela, senão a calça de pano aparece entre o cinto e a saia. De elmo sem colete, o rolo da mochilinha sai da nuca.
+- O item no chão e o ícone são feitos do mesmo desenho que se veste.
+- No boneco, no retrato, no corpo de quem desmaiou, na 1ª pessoa e no amigo da rede.
+Pronto quando: os testes passam, e nenhuma das 64 misturas tem furo, com casaco e sem.
+
+## L154 O que cada peça segura, e o jeito de lutar do conjunto
+Escolhido por ele (D316): com jeito de lutar.
+Ler: CONTRATOS §Males, §Escudo.
+Teste: `tests/test_conjunto.gd`
+Pode mexer: `scripts/itens/armadura.gd`, `scripts/jogador/males.gd`, `scripts/jogador/pessoa.gd`, `scripts/jogador/jogador.gd`, `scripts/jogador/rolamento.gd`, `scripts/jogador/escudo.gd`, `scripts/jogador/acoes.gd`, `scripts/jogador/teia_no_pe.gd`, `scripts/sistemas/chao_em_chamas.gd`, `tests/test_conjunto.gd.uid`, `docs/CONTRATOS.md`
+Fazer:
+- Cada peça tira um terço: couro da lentidão, ogro do veneno, escama do fogo. As três: não pega. No ferro, cada peça tira um sexto do que o escudo cansa.
+- As três de couro: rolar cansa um terço menos (quatro seguidas). As três de ferro: o golpe que esmaga não abre a guarda, passa a metade e gasta o fôlego todo. As três de ogro: bate 15% mais forte em bicho. As três de escama: só o fogo, porque já é a que mais segura.
+- A teia da rainha continua prendendo o pé: isso não é lentidão.
+Pronto quando: o teste passa.
+Não fazer: bônus que soma com ele mesmo, nem bônus de peça repetida.
+
+## L155 Quem já tem a inteira ganha as três
+Ler: CONTRATOS §Inventario.
+Teste: `tests/test_armadura_antiga.gd`
+Pode mexer: `scripts/itens/inventario.gd`, `scripts/itens/lugares_do_inventario.gd`, `scripts/itens/drops.gd`, `scripts/sistemas/caidos.gd`, `tests/test_armadura_antiga.gd.uid`, `docs/CONTRATOS.md`
+Fazer:
+- Ao abrir a partida, a inteira vira as três peças dela onde estiver: no corpo, na mochila, na das costas, em baú, no chão, no corpo de quem desmaiou, e na mochila de quem já visitou a ilha.
+- Com o chapéu na cabeça, o capacete vai pra mochila. Sem espaço pra todas, ela fica inteira, valendo o que valia, e se reparte quando houver lugar: ao fechar a mochila, ou na próxima vez que a partida abrir.
+Pronto quando: o teste passa, e nas duas ilhas dele nada some.
+Não fazer: jogar no chão o que não coube.
+
+## L156 As peças na tela
+Ler: CONTRATOS §Inventario.
+Teste: `tests/test_corpo_na_mochila.gd`, `tests/test_ficha.gd`
+Pode mexer: `scripts/ui/corpo_na_mochila.gd`, `scripts/ui/grade_itens.gd`, `scripts/ui/mochila.gd`, `scripts/ui/retrato.gd`, `scripts/itens/ficha.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Capacete, Colete e Calça são três lugares de verdade: some o elmo que se acendia sozinho.
+- A ficha diz quanto a peça segura, quanto dá o conjunto, contra o que ela é boa e o que as três dão. Compara com a peça do mesmo lugar.
+- Embaixo do boneco, a defesa somada, e o conjunto quando está completo.
+Pronto quando: os testes passam, nos quatro jeitos de jogar.
+
+## L157 A árvore pede o conjunto
+Ler: CONTRATOS §Objetivos.
+Teste: `tests/test_caminhos.gd`, `tests/test_acontecimentos.gd`
+Pode mexer: `data/objetivos.json`, `scripts/sistemas/pegadas.gd`, `docs/CONTRATOS.md`
+Fazer:
+- A de couro se cumpre com a primeira peça vestida, qualquer uma: é a primeira proteção dele. As de ferro, ogro e escama pedem o conjunto, uma peça por passo.
+- Quem já cumpriu continua com ela cumprida, e quem fez a inteira de antes não faz de novo.
+Pronto quando: os testes passam.

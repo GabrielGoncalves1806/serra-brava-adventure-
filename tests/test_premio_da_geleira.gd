@@ -33,9 +33,10 @@ func test_a_presa_so_no_bau_do_dragao() -> bool:
 			return _deu(certo, s)
 	return _deu([baus == 120, raros > 40, raros < 100], [baus, raros])
 
-func test_uma_escama_rara_da_uma_armadura() -> bool:
+func test_uma_escama_rara_da_as_tres_pecas() -> bool:
 	var altar: Dictionary = Dados.masmorra(QUAL)["altar"]
-	return _deu([altar["raro"]["escama_dragao"] == _custo("armadura_escama")["escama_dragao"], altar["chance"] <= 0.25, altar["sobe"] > 0.0])
+	var leva: int = Armadura.as_tres("escama").reduce(func(n: int, id: StringName) -> int: return n + int(_custo(String(id))["escama_dragao"]), 0)
+	return _deu([altar["raro"]["escama_dragao"] == leva, altar["chance"] <= 0.25, altar["sobe"] > 0.0])
 
 # Cada vitória paga a próxima chamada, e sem vencer não se tem com que chamar.
 func test_o_que_ele_deixa_chama_ele_de_novo() -> bool:

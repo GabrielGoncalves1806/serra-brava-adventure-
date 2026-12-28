@@ -367,3 +367,22 @@ func test_a_armadura_segura_o_que_a_ficha_diz() -> bool:
 	certo.append(Ficha.nivel(&"armadura_ogro") == 3 and Ficha.nivel(&"armadura_escama") == 4 and Ficha.em_uso(&"espada_ferro", j) == &"")
 	_fechar()
 	return _certo(certo)
+
+# As peças dizem quanto seguram, quanto dá o conjunto, e só se comparam com a do mesmo lugar (tarefa L156).
+func test_a_peca_diz_o_que_segura() -> bool:
+	await _abrir()
+	var certo := []
+	for qual: String in Armadura.CONJUNTOS:
+		for id in Armadura.as_tres(qual):
+			certo.append_array([is_equal_approx(_valor(id, "Segura"), Dados.item(id)["defende"] * 100.0), is_equal_approx(_valor(id, "As três"), Armadura.do_conjunto(qual) * 100.0), Ficha.numeros(id).size() == 3, Ficha.serve(id) != "", Ficha.curta(id).length() <= 48])
+	j.inventario.slots[Inventario.CABECA] = {"id": &"capacete_couro", "n": 1}
+	j.inventario.slots[Inventario.ARMADURA] = {"id": &"colete_ogro", "n": 1}
+	certo.append(Ficha.em_uso(&"capacete_ferro", j) == &"capacete_couro" and Ficha.em_uso(&"colete_ferro", j) == &"colete_ogro" and Ficha.em_uso(&"calca_ferro", j) == &"" and Ficha.em_uso(&"colete_ogro", j) == &"")
+	certo.append(Ficha.compara(Ficha.numeros(&"capacete_ferro")[0], &"capacete_couro") == 1 and Ficha.compara(Ficha.numeros(&"colete_ferro")[0], &"colete_ogro") == -1)
+	p.mochila.abrir()
+	for id: StringName in [&"colete_ferro", &"calca_escama"]:
+		p.mochila.ficha.mostrar(id)
+		await _quadros(2)
+		certo.append(_inteira(p.mochila.ficha, String(id)))
+	_fechar()
+	return _certo(certo)

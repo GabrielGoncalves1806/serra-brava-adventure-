@@ -206,15 +206,15 @@ func test_na_mochila_veste_a_armadura_e_diz_a_defesa() -> bool:
 	for dedo: bool in [false, true]:
 		Toque.usando = dedo
 		var p := await _abrir_jogo()
-		p.jogador.inventario.adicionar(&"armadura_ferro", 1)
+		p.jogador.inventario.adicionar(&"colete_ferro", 1)
 		p.mochila.abrir()
 		await _quadros(2)
 		certo.append(not p.mochila._retrato._defesa.visible)
 		p.mochila.slots[0].clicado.emit(false, false)
 		p.mochila.slots[Inventario.ARMADURA].clicado.emit(false, false)
 		await _quadros(2)
-		certo.append(_ve(p.jogador.inventario, Inventario.ARMADURA, &"armadura_ferro", 1) and p.mochila.slots.size() == 39)
-		certo.append(p.mochila._retrato._defesa.visible and p.mochila._retrato._defesa.text == "Defesa 35%")
+		certo.append(_ve(p.jogador.inventario, Inventario.ARMADURA, &"colete_ferro", 1) and p.mochila.slots.size() == 39)
+		certo.append(p.mochila._retrato._defesa.visible and p.mochila._retrato._defesa.text == "Defesa 17%")
 		for i in range(Inventario.TAMANHO, p.mochila.slots.size()):
 			certo.append(p.mochila.slots[i].is_visible_in_tree())
 		p.free()

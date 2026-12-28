@@ -37,7 +37,7 @@ func test_todo_no_esta_inteiro() -> bool:
 				var existe: bool = oque in SOLTAS if coisa == "" else verbo in VERBOS
 				match verbo:
 					"fabricou":
-						existe = Dados.receitas().any(func(r: Dictionary) -> bool: return r["saida"] == coisa)
+						existe = Dados.receitas().any(func(r: Dictionary) -> bool: return r["saida"] == coisa) or Armadura.inteira(StringName(coisa))  # a de antes, de quem já tinha feito
 					"construiu":
 						existe = coisa == "canteiro" or coisa == "fornalha_eletrica" or Construcao.conhece(StringName(coisa))
 					"ergueu":

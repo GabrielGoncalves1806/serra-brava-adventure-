@@ -168,6 +168,14 @@ func test_onde_pisou_e_o_que_vestiu() -> bool:
 	j.inventario.slots[Inventario.ARMADURA] = {"id": &"armadura_ferro", "n": 1}
 	olha.olhar()
 	certo.append(veio.get("vestiu:armadura", 0) == 1 and veio.get("vestiu:armadura_ferro", 0) == 1 and not veio.has("vestiu:armadura_couro"))
+	veio.clear()
+	j.inventario.slots[Inventario.ARMADURA] = {"id": &"colete_ogro", "n": 1}  # uma peça já é armadura; o conjunto, só com as três
+	olha.olhar()
+	certo.append(veio.has("vestiu:armadura") and not veio.has("vestiu:armadura_ogro"))
+	j.inventario.slots[Inventario.CABECA] = {"id": &"capacete_ogro", "n": 1}
+	j.inventario.slots[Inventario.CALCA] = {"id": &"calca_ogro", "n": 1}
+	olha.olhar()
+	certo.append(veio.has("vestiu:armadura_ogro"))
 	j._pular_pra(Terreno.da(Jogo.semente).cavernas.salas[0][0]["pos"])
 	olha.olhar()
 	certo.append(veio.has("entrou:caverna"))

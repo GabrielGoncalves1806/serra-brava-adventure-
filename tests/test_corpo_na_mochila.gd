@@ -126,12 +126,18 @@ func test_o_lugar_vazio_se_explica() -> bool:
 				ditos[m._dica.text] = true
 				certo.append(m._dica.text != antes or ditos.size() > 1)
 		certo.append(not dedo or ditos.size() >= 10)  # o cinto diz o mesmo nos três
-		# vestida, a armadura toma os três; tirada, eles voltam
+		# cada peça acende só o lugar dela; o chapéu também vai na cabeça
 		var vazio := m.slots[Inventario.CABECA]._icone.modulate.a
-		j.inventario.slots[Inventario.ARMADURA] = {"id": &"armadura_couro", "n": 1}
+		j.inventario.slots[Inventario.ARMADURA] = {"id": &"colete_couro", "n": 1}
 		Eventos.inventario_mudou.emit()
 		for i: int in [Inventario.CABECA, Inventario.CALCA]:
-			certo.append(m.slots[i].item == &"" and m.slots[i]._icone.modulate.a > vazio)
+			certo.append(m.slots[i].item == &"" and m.slots[i]._icone.modulate.a == vazio)
+		certo.append(m._retrato._defesa.text == "Defesa 10%")
+		j.inventario.slots[Inventario.CABECA] = {"id": &"capacete_couro", "n": 1}
+		j.inventario.slots[Inventario.CALCA] = {"id": &"calca_couro", "n": 1}
+		Eventos.inventario_mudou.emit()
+		certo.append(m.slots[Inventario.CALCA].item == &"calca_couro" and m._retrato._defesa.text == "Defesa 20%\nConjunto de couro")
+		j.inventario.slots[Inventario.CALCA] = null
 		j.inventario.slots[Inventario.CABECA] = {"id": &"chapeu_de_pena", "n": 1}
 		Eventos.inventario_mudou.emit()
 		certo.append(m.slots[Inventario.CABECA].item == &"chapeu_de_pena" and m.slots[Inventario.CABECA]._icone.modulate.a == 1.0)

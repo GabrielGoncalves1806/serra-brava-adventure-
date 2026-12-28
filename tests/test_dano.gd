@@ -76,7 +76,7 @@ func test_quantas_pancadas_a_pessoa_aguenta() -> bool:
 	# a chifrada avisa mais que o bote: tem que doer mais
 	return certo and Animal.ESPECIES["javali"]["golpe"]["dano"] > Animal.ESPECIES["lobo"]["golpe"]["dano"]
 
-# A coluna da defesa (tarefa L103): cada armadura faz aguentar pelo menos uma pancada a mais de todo golpe, do lobo ao ogro, e sobra espaço em cima.
+# A coluna da defesa (tarefas L103 e L152): cada conjunto faz aguentar pelo menos uma pancada a mais de todo golpe, do lobo ao ogro, e sobra espaço em cima.
 func test_cada_armadura_aguenta_mais_que_a_anterior() -> bool:
 	var certo := true
 	var golpes := {}
@@ -86,8 +86,8 @@ func test_cada_armadura_aguenta_mais_que_a_anterior() -> bool:
 			golpes["%s %s" % [especie, g["jeito"]]] = g["dano"]
 	for qual: String in golpes:
 		var aguenta := []
-		for id: StringName in [&"", &"armadura_couro", &"armadura_ferro", &"armadura_ogro", &"armadura_escama"]:
-			aguenta.append(ceili(snappedf(100.0 / (golpes[qual] * (1.0 - Dados.item(id).get("defende", 0.0))), 0.001)))
+		for segura: float in [0.0] + Armadura.CONJUNTOS.map(Armadura.do_conjunto):
+			aguenta.append(ceili(snappedf(100.0 / (golpes[qual] * (1.0 - segura)), 0.001)))
 		for i in 4:
 			certo = certo and aguenta[i + 1] > aguenta[i]
 		if not certo:
@@ -96,4 +96,4 @@ func test_cada_armadura_aguenta_mais_que_a_anterior() -> bool:
 		# o ogro continua perigoso pra quem veste a melhor
 		if qual == "ogro porretada":
 			certo = certo and aguenta == [3, 4, 5, 6, 8]
-	return certo and Dados.item(&"armadura_escama")["defende"] <= 0.62
+	return certo and Armadura.do_conjunto("escama") <= Armadura.TETO + 0.0001
