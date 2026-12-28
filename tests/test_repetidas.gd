@@ -97,6 +97,24 @@ func test_quem_sai_ou_muda_de_forma_sai_do_monte() -> bool:
 	_fechar()
 	return Campo.certo(certo)
 
+# No celular cada desenho só recebe 8 luzes: no meio de muita tocha, junto, elas perderiam clarão.
+func test_com_luz_demais_em_volta_nao_se_juntam() -> bool:
+	var r := await _abrir()
+	var baus: Array = range(3).map(func(k: int) -> Estrutura: return campo.construir(&"bau", Vector3i(2 + k * 2, 0, 2)))
+	var malha: Mesh = baus[0]._malha.mesh
+	var certo := []
+	for k in Repetidas.LUZES + 1:
+		await _espera()
+		certo.append(_no_monte(r, malha).size() == 3)
+		campo.construir(&"tocha", Vector3i(2 + k, 0, 4))
+	await _espera()
+	certo.append_array([_no_monte(r, malha).is_empty(), baus.all(_desenha_sozinha)])
+	Jogo.construcao.quebrar(Campo.Q + Vector3i(2, 0, 4))
+	await _espera()
+	certo.append(_no_monte(r, malha).size() == 3)
+	_fechar()
+	return Campo.certo(certo)
+
 # Dentro da rocha a camada é outra, e pedaços longe um do outro não se juntam.
 func test_nem_a_caverna_nem_o_pedaco_vizinho_se_misturam() -> bool:
 	var r := await _abrir()

@@ -262,7 +262,7 @@ Pedido da coordenadora: a mira é 6 desenhos por máquina na qualidade Leve, e a
 Ler: CONTRATOS §Repetidas, §O que se monta em volta de quem joga.
 Teste: `tests/test_repetidas.gd`
 Pode mexer: `scripts/sistemas/repetidas.gd`, `scripts/sistemas/repetidas.gd.uid`, `scripts/sistemas/construcao.gd`, `scripts/sistemas/estrutura.gd`, `scripts/sistemas/engenho.gd`, `docs/CONTRATOS.md`
-Fazer: na Leve, o que não se mexe nas construções de um pedaço de 16 m e tem a mesma malha se desenha de uma vez. Quem está tremendo da pancada, muda de forma ou sai volta a ser sozinho, ou sai do monte, no quadro seguinte.
+Fazer: na Leve, o que não se mexe nas construções de um pedaço de 32 m e tem a mesma malha se desenha de uma vez. Quem está tremendo da pancada, muda de forma ou sai volta a ser sozinho, ou sai do monte, no quadro seguinte.
 Pronto quando: os testes passam; a imagem sai igual ponto por ponto de dia, de noite com tochas e na caverna; e as 20 máquinas ficam com menos desenhos.
 Na mão: no celular, bater numa máquina no meio de outras treme só ela; quebrar tira só ela.
-Não fazer: mexer no que anda (braço, engrenagem, carga da esteira), que é a J30; mudar a Média e a Alta; juntar pedaço maior que 16 m, porque cada desenho no celular só recebe 8 luzes.
+Não fazer: mexer no que anda (braço, engrenagem, carga da esteira), que é a J30; mudar a Média e a Alta; juntar onde chega luz demais: no celular cada desenho só recebe 8, e as peças perderiam o clarão das tochas.

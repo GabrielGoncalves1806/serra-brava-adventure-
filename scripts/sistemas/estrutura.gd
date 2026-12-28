@@ -4,6 +4,8 @@ class_name Estrutura
 # base = células que ocupa; fio = onde o fio prende, a partir da posição; fonte = quanta força dá; usa = quanta gasta (0 = só precisa estar ligada);
 # peca = o que guarda dentro, na Fabrica; corre = leva item em cima, e passa energia por contato; mastro = o conector só aparece quando tem fio; sem_fio = o que dizer a quem tenta prender um
 
+signal mudou(e: Estrutura)  # o que se vê dela parado: outra malha, outra peça, ou começou ou acabou de tremer
+
 const ESTRUTURAS := {
 	"cerca": {"nome": "cerca", "vida": 6, "altura": 2, "ferramenta": "axe", "solta": {"cerca": 1}, "caixa": Vector3(.6, 1.1, .6)},
 	"fogueira": {"nome": "fogueira", "vida": 6, "altura": 2, "ferramenta": "axe", "solta": {"fogueira": 1},
@@ -205,11 +207,13 @@ func trocar_tipo(novo: String) -> void:
 	for nota: String in ["celula", "camada"]:  # o desenho novo ainda não sabe se está em caverna
 		remove_meta(nota)
 	_mundo.sombrear(self, position)
+	mudou.emit(self)
 
 # Cerca estica a trave pra cada vizinha.
 func ligar_cerca(vizinhas: Array) -> void:
 	_malha.rotation.y = 0.0
 	_malha.mesh = Modelos.cerca(vizinhas)
+	mudou.emit(self)
 
 func ligar_calha(vizinhas: Array, desce: Array) -> void:
 	_malha.rotation.y = 0.0
@@ -219,6 +223,7 @@ func ligar_calha(vizinhas: Array, desce: Array) -> void:
 		_agua.visible = false
 		add_child(_agua)
 	_agua.mesh = Obras.agua_da_calha(vizinhas, desce)
+	mudou.emit(self)
 
 # Presa na parede da casa, que é mais fina que o bloco: chega até a tábua, ou até o pilar.
 static func folga(mundo: Mundo, p: Vector3i, dir: int) -> Vector3:
@@ -232,7 +237,24 @@ func encostar(mundo: Mundo) -> void:
 	_malha.position += folga(mundo, celula, giro)
 
 func curvar(modelo: StringName) -> void:
-	_malha.mesh = Obras.obra(modelo)
+	if _malha.mesh != Obras.obra(modelo):
+		_malha.mesh = Obras.obra(modelo)
+		mudou.emit(self)
+
+# O que dela não se mexe sozinho: Repetidas junta com o das outras iguais.
+func parados() -> Array[MeshInstance3D]:
+	var lista: Array[MeshInstance3D] = []
+	if _treme > 0:
+		return lista
+	lista.append(_malha)
+	for c in _malha.get_children():
+		if c is Engenho:
+			lista.append_array(c.parados())
+	return lista
+
+func _apanhar(forca: float, quem: Jogador = null) -> void:
+	super(forca, quem)
+	mudou.emit(self)
 
 func texto_acao() -> String:
 	if tipo == "esteira":
@@ -354,10 +376,16 @@ func crescimento() -> float:
 	return clampf((Jogo.tempo - plantado_em) / float(Dados.const_("cultura_segundos")[cultura]), 0.0, 1.0)
 
 func _process(dt: float) -> void:
+	var tremia := _treme > 0
 	super(dt)
+	if tremia and _treme <= 0:
+		mudou.emit(self)
 	if _planta != null:
 		_mostrar_planta()
 	if tipo == "calha" and _agua != null:
 		_agua.visible = Jogo.fabrica != null and Jogo.fabrica.energia.molhado(self)
 	elif tipo == "canteiro":
-		_malha.mesh = Obras.canteiro(Jogo.fabrica != null and Jogo.fabrica.energia.molhado(self))
+		var terra := Obras.canteiro(Jogo.fabrica != null and Jogo.fabrica.energia.molhado(self))
+		if _malha.mesh != terra:
+			_malha.mesh = terra
+			mudou.emit(self)

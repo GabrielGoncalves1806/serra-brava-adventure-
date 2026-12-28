@@ -13,6 +13,7 @@ var giro := 0
 var _mundo: Mundo
 var pecas: Array[Peca] = []  # só as da casa
 var casario := Casario.new(self)
+var repetidas := Repetidas.new(self)
 var _vivas: Dictionary = {}  # Vector3i -> Estrutura
 var _fogueiras: Array[Vector3] = []
 var _fantasma := MeshInstance3D.new()
@@ -29,6 +30,7 @@ func montar(mundo: Mundo) -> void:
 	_fantasma.visible = false
 	add_child(_fantasma)
 	add_child(casario)
+	add_child(repetidas)
 	Eventos.bloco_mudou.connect(_ao_mudar_bloco)
 
 static func conhece(id: StringName) -> bool:

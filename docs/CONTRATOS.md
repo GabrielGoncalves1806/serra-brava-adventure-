@@ -992,6 +992,11 @@ A casa de peças prontas. **Já não se fabrica: a casa é de bloco (§Vigamento
     Construcao.pecas: Array[Peca]; Construcao.no_canto(p) -> Estrutura; Construcao.vaga(j) -> Dictionary; Construcao.casario
 Colocar peça é o pedido `peca`, com a vaga pronta. Segurar o botão põe uma só.
 `Casario` junta num desenho só as peças do mesmo andar num pedaço de 32 m; a folha da porta é à parte.
+
+## Repetidas (`sistemas/repetidas.gd`, em `Construcao.repetidas`); `tests/test_repetidas.gd` segura
+Só na Leve: o que não anda nas construções iguais de um pedaço de 32 m (`Estrutura.parados()`: corpo, mastro, isolador) é um `MultiMesh`. A peça que foi pro monte fica com `layers` 0, e o nó e a malha dela continuam lá.
+Quem troca a malha, o lugar ou a visibilidade de uma peça parada emite `Estrutura.mudou`, senão o monte fica com a de antes. Peça que anda fica fora de `parados()`. Construção cujo corpo se mexe entra em `SOLTAS`.
+Cada desenho no celular só recebe 8 luzes. Onde chegam mais que `LUZES`, o monte se parte ao meio até caber, e no meio de muita tocha cada uma volta a ser a sua.
 `Telhado` (`mundo/telhado.gd`): `aguas(modulos: Dictionary) -> Array` acha os maiores retângulos do conjunto, `altura(aguas, p: Vector2)` vale o mais alto deles. Dali saem cumeeira, quina, empena e as células duras.
 `Molde` (`mundo/molde.gd`): desenho de caixas guardado solto, pra somar vários numa malha.
 

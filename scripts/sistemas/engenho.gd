@@ -16,6 +16,7 @@ var _fumaca: Fogo
 var _lampada: MeshInstance3D
 var _som: AudioStreamPlayer3D
 var _mastro: MeshInstance3D  # só de quem já existia sem energia
+var _isolador: MeshInstance3D
 
 static func precisa(tipo: String) -> bool:
 	return Obras.GIRAM.has(tipo) or Obras.ACENDEM.has(tipo) or Estrutura.ESTRUTURAS[tipo].has("fio")
@@ -32,6 +33,7 @@ func _init(dona: Estrutura) -> void:
 		add_child(_gira)
 	if dona.dados().has("fio") and dona.tipo != "poste":  # o do poste já vem no modelo
 		var isolador := MeshInstance3D.new()
+		_isolador = isolador
 		isolador.mesh = Modelos.malha("isolador")
 		isolador.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		isolador.position = dona.dados()["fio"] - Vector3(0, ALTURA_DO_ISOLADOR, 0)
@@ -69,10 +71,18 @@ func _init(dona: Estrutura) -> void:
 		luz.position = Vector3(0.43, 1.75, 0)
 		_lampada.add_child(luz)
 
+# O que nela não anda.
+func parados() -> Array[MeshInstance3D]:
+	var lista: Array[MeshInstance3D] = [_mastro, _isolador]
+	return lista.filter(func(m: MeshInstance3D) -> bool: return m != null)
+
 func _process(dt: float) -> void:
 	var trabalha := Jogo.fabrica != null and Jogo.fabrica.trabalhando(_dona)
 	if _mastro != null:
-		_mastro.visible = Jogo.fabrica != null and Jogo.fabrica.energia.tem_fio(_dona) or Jogo.jogador != null and Jogo.jogador.mao() == Fiacao.FIO
+		var tem := Jogo.fabrica != null and Jogo.fabrica.energia.tem_fio(_dona) or Jogo.jogador != null and Jogo.jogador.mao() == Fiacao.FIO
+		if _mastro.visible != tem:
+			_mastro.visible = tem
+			_dona.mudou.emit(_dona)
 	if _dona.fogo != null:
 		_dona.fogo.acender(trabalha)
 	if _lampada != null:
