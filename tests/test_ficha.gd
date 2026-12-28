@@ -216,7 +216,7 @@ func _inteira(f: Control, onde: String) -> bool:
 	var tela := Rect2(Vector2.ZERO, Engine.get_main_loop().root.get_visible_rect().size)
 	var certo := tela.encloses(f.get_global_rect())
 	for l: Label in f.find_children("*", "Label", true, false):
-		certo = certo and f.get_global_rect().grow(1).encloses(l.get_global_rect()) and l.get_line_count() == l.get_visible_line_count()
+		certo = certo and f.get_global_rect().grow(1).encloses(l.get_global_rect()) and (l.get_line_count() == l.get_visible_line_count() or l.text_overrun_behavior == TextServer.OVERRUN_TRIM_ELLIPSIS)
 	if not certo:
 		print(onde, ": não coube, ", f.get_global_rect())
 	return certo

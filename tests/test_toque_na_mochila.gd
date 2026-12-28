@@ -404,6 +404,9 @@ func test_a_ficha_nunca_tapa_o_boneco_o_item_nem_o_dedo() -> bool:
 			await _quadros(2)
 			var f := p.mochila.ficha
 			var r := f.get_global_rect()
+			if r.size.x > p.mochila.slots[i].size.x * 2.3 or r.size.y > p.mochila.slots[i].size.x * 2.3:  # pequena: o próximo toque é num lugar do lado
+				print(caso[0], ": ficha grande, ", r.size)
+				certo.append(false)
 			if not f.visible or not tela.encloses(r) or r.intersects(p.mochila.slots[i].get_global_rect()) or r.intersects(p.mochila._retrato.get_global_rect()) or r.has_point(_meio(p.mochila.slots[i]) + Vector2(0, 60)):
 				print(caso[0], " no lugar ", i, ": ficha em ", r, ", item em ", p.mochila.slots[i].get_global_rect(), ", boneco em ", p.mochila._retrato.get_global_rect())
 				certo.append(false)

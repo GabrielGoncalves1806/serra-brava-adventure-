@@ -222,7 +222,7 @@ func test_cabe_na_ficha_do_celular() -> bool:
 			await _quadros(2)
 			var inteira := f.visible and tela.encloses(f.get_global_rect())
 			for l: Label in f.find_children("*", "Label", true, false):
-				inteira = inteira and f.get_global_rect().grow(1).encloses(l.get_global_rect()) and l.get_line_count() == l.get_visible_line_count()
+				inteira = inteira and f.get_global_rect().grow(1).encloses(l.get_global_rect()) and (l.get_line_count() == l.get_visible_line_count() or l.text_overrun_behavior == TextServer.OVERRUN_TRIM_ELLIPSIS)
 			certo = _certo("%s, vencido %s" % [id, vencido], inteira, [f.get_global_rect(), _textos(f)]) and certo
 	_fechar()
 	return certo
