@@ -265,3 +265,14 @@ Fazer:
 - Desenho: rolos, pinhão, canecas, ponteiro e sino andam só com a conta e só à vista. Na Leve, até 1.500 triângulos, contando as doze canecas.
 Pronto quando: em mil minérios, em cada ponta da chance, a sobra bate com ela; a linha inteira anda sozinha; os testes passam.
 Não fazer: triturar outra coisa, melhoria da máquina, chance que muda com ferramenta ou acessório.
+
+## A27 De um canto do mundo ao outro, de uma vez
+O portal (A28) leva quem joga pra outra ilha. Pular longe já acontecia ao desmaiar, e o chão brotava com a pessoa olhando.
+Ler: CONTRATOS §Ilhas, §O que se monta em volta de quem joga, §Carregando.
+Teste: `tests/test_travessia.gd`, `tests/test_travessia_grande.gd`, `tests/test_travessia_ar.gd`, `tests/test_abrir_em_passos.gd`, `tests/test_clima.gd`
+Pode mexer: `scripts/sistemas/travessia.gd`, `scripts/ui/redemoinho.gd`, `scripts/jogador/jogador.gd`, `scripts/nucleo/principal.gd`, `scripts/nucleo/Jogo.gd`, `scripts/sistemas/clima.gd`, `docs/CONTRATOS.md`
+Fazer:
+- Um redemoinho cobre a tela, com o mundo parado. Coberta, a ilha de lá se levanta, a pessoa muda de lugar e tudo o que se vê de lá se monta. Só então ele abre.
+- A névoa, a luz e a cor do chão já são as de lá. Quem atravessa larga o que estava fazendo, não apanha no caminho e nenhum aperto vale.
+Pronto quando: pras cinco ilhas, sem nenhuma levantada antes, chão, árvore e mato estão de pé no primeiro quadro em que a tela abre, a luz de cada coluna é a de lá, e ninguém cai.
+Não fazer: mudar onde acorda quem desmaia.
