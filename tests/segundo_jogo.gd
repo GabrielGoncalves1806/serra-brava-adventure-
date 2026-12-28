@@ -13,6 +13,8 @@ func _ready() -> void:
 	if ordem.has("versao"):
 		Salvar.do_jogo = ordem["versao"]
 	Opcoes.mudar("nome_junto", ordem.get("nome", "Amigo"))
+	if ordem.has("viaja"):
+		Pedidos.viaja.assign(ordem["viaja"].split(","))
 	Junto.entrou.connect(func(id: int) -> void: viu["entrou"].append(Junto.gente[id]["nome"]))
 	Junto.saiu.connect(func(_id: int, motivo: String) -> void: viu["saiu"].append(motivo))
 	Junto.calou.connect(func(_id: int, sim: bool) -> void: viu["calou"].append(sim))
@@ -185,6 +187,58 @@ func visita_torta() -> void:
 	viu["blocos"] = str(hash(Jogo.mundo.blocos))
 	viu["farol"] = str(hash(farol.blocos)) if farol != null else ""
 	p.free()
+
+# Cava do lado dele, trocando de mão e batendo no mesmo quadro, e depois pede o que não pode.
+func visita_e_cava() -> void:
+	Junto.corpos._manda_em = Time.get_ticks_msec() + 600000  # ainda não diz onde está
+	var p := await _montar()
+	if p == null:
+		return
+	var j := Jogo.jogador
+	var respostas := []
+	Junto.pedidos.respondeu.connect(func(_n: int, motivo: String) -> void: respostas.append(motivo))
+	var pede := func(pedido: Callable) -> String:
+		var antes := respostas.size()
+		var deu: String = pedido.call()
+		if deu != "":
+			return deu
+		await ate(func() -> bool: return respostas.size() > antes, 5.0)
+		return respostas[-1] if respostas.size() > antes else "sem resposta"
+	# quem hospeda ainda não tem o boneco dele: nada se faz, mas a resposta vem
+	viu["cedo"] = await pede.call(func() -> String: return j.acoes.golpear({"bloco": Vector3i(j.corpo.position.floor()) + Vector3i.DOWN, "normal": Vector3i.UP, "objeto": null}, j))
+	Junto.corpos._manda_em = 0
+	await get_tree().create_timer(0.5).timeout
+	var pe := Vector3i(j.corpo.position.floor())
+	var chao := Vector3i.MIN
+	for lado: Vector3i in [Vector3i.RIGHT, Vector3i.LEFT, Vector3i.FORWARD, Vector3i.BACK, Vector3i(2, 0, 0), Vector3i(0, 0, 2)]:
+		var c := pe + lado + Vector3i.DOWN
+		if chao == Vector3i.MIN and Jogo.mundo.bloco(c) in [Mundo.Bloco.TERRA, Mundo.Bloco.GRAMA] and not Jogo.mundo.solido(c + Vector3i.UP) and not Jogo.mundo.ocupados.has(c + Vector3i.UP):
+			chao = c
+	viu["chao"] = [chao.x, chao.y, chao.z]
+	var alvo := {"bloco": chao, "normal": Vector3i.UP, "objeto": null}
+	viu["com_espada"] = await pede.call(func() -> String: return j.acoes.golpear(alvo, j))
+	viu["golpes"] = Regua.golpes("terra", &"tocha")
+	viu["cavou"] = []
+	for i in Regua.golpes("terra", &"tocha"):
+		viu["cavou"].append(await pede.call(func() -> String:
+			j.selecionar(1)
+			return j.acoes.golpear(alvo, j)))
+	viu["longe"] = await pede.call(func() -> String: return j.acoes.golpear(alvo.merged({"bloco": chao + Vector3i(12, 0, 0)}, true), j))
+	viu["fechado"] = await pede.call(func() -> String: return j.acoes.colocar(alvo, j))
+	# o mesmo pedido de novo, com o número que já foi: nem resposta
+	var fundo := Traducao.pra_rede({"tipo": &"quebrar", "quem": j, "item": j.mao(), "celula": chao + Vector3i.DOWN, "face": Vector3i.UP})
+	var antes := respostas.size()
+	for i in 20:
+		Junto.pedidos._peco.rpc_id(1, Junto.pedidos.ultimo, fundo)
+	await get_tree().create_timer(1.0).timeout
+	viu["repetidos"] = respostas.size() - antes
+	viu["torto"] = await pede.call(func() -> String:
+		Junto.pedidos.ultimo += 1
+		Junto.pedidos._peco.rpc_id(1, Junto.pedidos.ultimo, {"tipo": "quebrar", "item": "tocha", "celula": "aqui"})
+		return "")
+	viu["pediu"] = Junto.pedidos.ultimo
+	p.free()
+	viu["depois_de_sair"] = Junto.pedidos.ultimo
 
 # Abre a ilha e espera; quem manda parar é quem chamou, matando.
 func hospeda() -> void:

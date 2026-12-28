@@ -292,8 +292,9 @@ Fazer: os dois jeitos de sair e os três de sumir (matou, congelou, perdeu a red
 ## Entrega 2: construir junto
 
 ## R12a O pedido viaja
-Pode mexer: `scripts/nucleo/pedidos.gd`, `scripts/nucleo/traducao.gd`, `scripts/nucleo/Junto.gd`
-Fazer: os 25 tipos vão pela rede, com célula e número no lugar de nó, e a resposta ("" ou o motivo) volta pra quem pediu. O alcance ganha 1 m de folga, porque quem hospeda vê o amigo com atraso. Pedido com o tipo errado ou repetido não faz nada. A partir daqui o amigo entra em `Jogo.pessoas`. O cadeado da R11c abre tipo por tipo.
+Teste: `tests/test_pedido_viaja.gd`
+Pode mexer: `scripts/nucleo/pedidos.gd`, `scripts/nucleo/traducao.gd`, `scripts/nucleo/pedidos_na_rede.gd`, `scripts/nucleo/corpos_na_rede.gd`, `scripts/nucleo/Junto.gd`, `scripts/nucleo/Jogo.gd`, `scripts/jogador/amigo.gd`, `docs/CONTRATOS.md`, e uma linha (`Jogo.sem_amigos()`) em `drop`, `sono`, `fauna`, `animal`, `ataque`, `mapa`, `salas_vivas` e `cogumelo_da_ordem`
+Fazer: os 25 tipos vão pela rede, com célula e número no lugar de nó, e a resposta ("" ou o motivo) volta pra quem pediu. O alcance ganha 1 m de folga, porque quem hospeda vê o amigo com atraso. Pedido com o tipo errado ou repetido não faz nada. A partir daqui o amigo entra em `Jogo.pessoas`. O cadeado da R11c abre tipo por tipo (`Pedidos.viaja`). Até a tarefa de cada um, a noite (R16a), os itens no chão (R14b), os bichos (R15a), o mapa (R16c) e as salas das dungeons (R22a) passam sem o amigo: senão a noite não passaria, o item sumiria numa mochila de mentira, e o lobo correria atrás de quem não sente. Bicho e item no chão ainda não têm número: o pedido que fala deles é recusado.
 Não fazer: os 25 valendo; cada um abre na sua tarefa.
 
 ## R14a A mochila verdadeira

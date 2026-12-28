@@ -24,7 +24,7 @@ func _amigo(p: Principal) -> Amigo:
 	return a
 
 func _pacote(t: int, onde: Vector3, com := {}) -> Dictionary:
-	return {"t": t, "p": onde, "g": 0.0, "b": Amigo.ANDA | Amigo.CORRE, "v": 100, "q": 0}.merged(com, true)
+	return {"t": t, "p": onde, "g": 0.0, "b": Amigo.ANDA | Amigo.CORRE, "v": 100, "q": 0, "m": Vector2.ZERO}.merged(com, true)
 
 # Corre reto a 7 m/s, com 40 ms de atraso que varia, um em cada sete perdido, e um buraco de 300 ms no meio.
 func test_rede_ruim_nao_faz_ele_tremer() -> bool:
@@ -126,8 +126,8 @@ func test_a_pose_e_a_roupa_sao_as_dele() -> bool:
 	for i in 80:
 		a.passar(Q, 5200 + i * 16)
 	certo.append(not a.golpe.ativo())
-	# ele não é ninguém pra ilha: nem no save, nem pros bichos, nem na minha mochila
-	certo.append(not a.is_in_group("persistente") and not a.status.is_in_group("persistente") and not Jogo.pessoas.has(a) and Jogo.jogador == eu)
+	# não entra no save, nem na minha mochila
+	certo.append(not a.is_in_group("persistente") and not a.status.is_in_group("persistente") and Jogo.jogador == eu)
 	certo.append(Jogo.inventario.salvar() == minha and p.get_viewport().get_camera_3d() == eu.camera_rig.camera)
 	if certo.has(false):
 		print("pose: ", certo)
