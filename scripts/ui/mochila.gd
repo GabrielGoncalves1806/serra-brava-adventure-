@@ -320,10 +320,10 @@ func _atualizar() -> void:
 		_medidores[par[0]].value = par[1]
 	oficina.atualizar()
 
-# O que ainda não dá pra construir não gasta material.
+# O que ainda não dá pra construir não gasta material. O barco se põe na água, e quem cuida dele é o Barcos.
 static func _tem_uso(r: Dictionary) -> bool:
 	var saida := StringName(r["saida"])
-	return not Dados.item(saida).has("place") or Acoes.SOLTOS.has(saida) or Construcao.conhece(saida)
+	return not Dados.item(saida).has("place") or Acoes.SOLTOS.has(saida) or Construcao.conhece(saida) or saida == Barcos.ITEM
 
 static func categoria(r: Dictionary) -> String:
 	var saida: String = r["saida"]
