@@ -2075,3 +2075,9 @@ Fazer:
 - A de couro se cumpre com a primeira peça vestida, qualquer uma: é a primeira proteção dele. As de ferro, ogro e escama pedem o conjunto, uma peça por passo.
 - Quem já cumpriu continua com ela cumprida, e quem fez a inteira de antes não faz de novo.
 Pronto quando: os testes passam.
+
+## L158 O barco na Oficina
+Teste: `tests/test_receitas_que_aparecem.gd`
+Pode mexer: `scripts/ui/mochila.gd`
+Fazer: a tela não esconde receita que a pessoa conhece. O barco se põe na água, e a regra que some com o que ainda não se constrói sumia com ele.
+Pronto quando: os testes passam.

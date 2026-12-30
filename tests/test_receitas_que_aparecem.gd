@@ -201,3 +201,23 @@ func test_receita_nova_entra_no_fim_da_lista_aberta() -> bool:
 	p.free()
 	Jogo.pausar(false)
 	return _certo(certo, [antes, depois, faltam])
+
+# Pela tela, e não pelo pedido: toda receita que ele conhece tem o cartão dela na Oficina, e o do barco faz um barco (tarefa L158).
+func test_a_oficina_nao_esconde_receita_conhecida() -> bool:
+	var p: Principal = load("res://scenes/principal.tscn").instantiate()
+	Engine.get_main_loop().root.add_child(p)
+	await Engine.get_main_loop().process_frame
+	Jogo.receitas = Descobertas.todas()
+	p.jogador.inventario.adicionar(&"madeira", 10)
+	p.jogador.inventario.adicionar(&"cipo", 4)
+	p.mochila.abrir()
+	p.mochila.abas.current_tab = 1
+	var na_tela := p.mochila.cartoes.map(func(c: CartaoReceita) -> String: return c.receita["id"])
+	var escondidas := Descobertas.todas().keys().filter(func(id: String) -> bool: return not na_tela.has(id))
+	for c in p.mochila.cartoes.duplicate():
+		if c.receita["id"] == "barco" and c.visible:
+			c.botao.pressed.emit()
+	var certo := [escondidas.is_empty(), p.jogador.inventario.contar(&"barco") == 1]
+	p.free()
+	Jogo.pausar(false)
+	return _certo(certo, escondidas)
