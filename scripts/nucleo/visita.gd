@@ -2,9 +2,6 @@ extends RefCounted
 class_name Visita
 # A ilha pra quem chega de fora: o que se manda dela, e o que fica desligado no aparelho dele. Quem decide o mundo é quem hospeda.
 
-const PASSEIO := [&"espada_cobre", &"tocha"]  # na barra, enquanto a visita é só passeio
-const CASACO := &"casaco"
-
 # O retrato de agora, sem o que é de quem hospeda: a mochila, a vida e a cama dele não viajam.
 # O que é dele, se ele já esteve aqui, vai no lugar.
 static func retrato(numero := "") -> Dictionary:
@@ -25,13 +22,10 @@ static func retrato(numero := "") -> Dictionary:
 		sistemas["barcos"]["a_bordo"] = -1
 	return d
 
-# A de quem chega pela primeira vez.
-static func emprestada() -> Inventario:
+# A de quem chega pela primeira vez: vazia, como a de quem começa a partida (D323).
+static func mochila_nova() -> Inventario:
 	var mochila := Inventario.do_jogador()
 	mochila.calada = true
-	for i in PASSEIO.size():
-		mochila.slots[i] = {"id": PASSEIO[i], "n": 1}
-	mochila.slots[Inventario.CASACO] = {"id": CASACO, "n": 1}
 	return mochila
 
 # No formato do save. Quem volta aparece onde estava, se ainda dá pra ficar em pé lá.

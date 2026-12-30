@@ -133,7 +133,10 @@ func test_o_amigo_cava_de_verdade() -> bool:
 	Pedidos.viaja.assign([&"quebrar"])
 	var certo := [dois.hospedar()]
 	var antes := Jogo.mundo.blocos.duplicate()
-	dois.abrir("visita_e_cava", {"nome": "Ana", "viaja": "quebrar"})
+	var dela: Inventario = Jogo.visitantes.de("ana")["mochila"]  # ela já veio, e deixou isto aqui
+	dela.slots[0] = {"id": &"espada_cobre", "n": 1}
+	dela.slots[1] = {"id": &"tocha", "n": 1}
+	dois.abrir("visita_e_cava", {"nome": "Ana", "numero": "ana", "viaja": "quebrar"})
 	certo.append(await dois.ate(func() -> bool: return Junto.corpos.amigos.size() == 1))
 	certo.append(Jogo.pessoas.size() == 2)
 	var dele: Dictionary = await dois.contou()

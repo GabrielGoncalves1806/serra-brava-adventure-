@@ -90,7 +90,7 @@ func test_mil_mexidas_e_as_duas_iguais() -> bool:
 	_fechar(p)
 	return not certo.has(false)
 
-# Caiu com a pilha no mouse. Ao voltar, com outro número de conexão, é a mesma mochila, e não outra emprestada.
+# Caiu com a pilha no mouse. Ao voltar, com outro número de conexão, é a mesma mochila, e não outra vazia.
 func test_cai_com_item_no_mouse_e_volta() -> bool:
 	var p := _abrir()
 	var dois := Dois.new()
@@ -144,7 +144,7 @@ func test_come_uma_de_cada_vez() -> bool:
 
 func _amigo(p: Principal) -> Amigo:
 	var a := Amigo.new()
-	a.inventario = Visita.emprestada()
+	a.inventario = Visita.mochila_nova()
 	a.verdadeira = true
 	a.montar(Jogo.mundo)
 	p.add_child(a)

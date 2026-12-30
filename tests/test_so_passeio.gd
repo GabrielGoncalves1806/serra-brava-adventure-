@@ -73,9 +73,10 @@ func test_apertando_tudo_nada_muda() -> bool:
 	_fechar(p)
 	return not certo.has(false)
 
-func test_quem_visita_chega_com_a_mochila_de_passeio() -> bool:
+# Peladinho, como quem começa a partida (D323).
+func test_quem_visita_chega_sem_item_nenhum() -> bool:
 	var p := _visitar()
 	var j := Jogo.jogador
-	var certo := j.mao() == &"espada_cobre" and j.inventario.contar(&"tocha") == 1 and j.vestido() and not Jogo.mando
+	var certo := j.inventario.slots.all(func(s: Variant) -> bool: return s == null) and j.inventario.preso == null and j.mao() == &"" and not j.vestido() and not Jogo.mando
 	_fechar(p)
 	return certo and Jogo.mando

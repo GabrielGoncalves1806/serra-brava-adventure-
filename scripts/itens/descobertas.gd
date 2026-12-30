@@ -43,9 +43,9 @@ func _olhar() -> void:
 	if Jogo.inventario != null and Jogo.mando:
 		olhar(Jogo.inventario)
 
-# O que há nesta mochila, minha ou de quem visita, ensina a ilha toda. menos: o que foi emprestado, que ninguém achou nem fez.
-func olhar(mochila: Inventario, menos := []) -> void:
-	_ver(_na_mochila(mochila).filter(func(id: String) -> bool: return not menos.has(StringName(id)) or mochila.contar(StringName(id)) > 1))
+# O que há nesta mochila, minha ou de quem visita, ensina a ilha toda.
+func olhar(mochila: Inventario) -> void:
+	_ver(_na_mochila(mochila))
 
 func usou(estacao: String) -> void:
 	_ver([MESAS.get(estacao, "")])

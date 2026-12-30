@@ -177,7 +177,8 @@ func test_um_ve_o_outro_andar() -> bool:
 	j.inventario.slots[0] = {"id": &"picareta2", "n": 1}
 	j.selecionar(0)
 	var certo := [dois.hospedar()]
-	dois.abrir("visita_e_anda", {"nome": "Ana", "fica": 1.5})
+	Jogo.visitantes.de("ana")["mochila"].slots[0] = {"id": &"espada_cobre", "n": 1}  # ela já veio, e deixou a espada aqui
+	dois.abrir("visita_e_anda", {"nome": "Ana", "numero": "ana", "fica": 1.5})
 	certo.append(await dois.ate(func() -> bool: return Junto.corpos.amigos.size() == 1))
 	var de := Vector3.INF
 	var andou := 0.0

@@ -61,6 +61,7 @@ func test_os_dois_mexem_e_os_mundos_ficam_iguais() -> bool:
 			k[0] += 1
 		var id: int = Junto.corpos.amigos.keys()[0]
 		var mochila := Junto.mochilas.de(id)
+		mochila.slots[1] = {"id": &"tocha", "n": 1}
 		mochila.slots[4] = {"id": &"tijolo_pedra", "n": 10}
 		mochila.slots[8] = {"id": &"pedra", "n": 1}
 		var a: Amigo = Junto.corpos.amigos[id]

@@ -305,7 +305,7 @@ Fazer: os 5 lugares que mexem sem pedido passam a pedir (`arrumar`, `comer`). Na
 - Depois de cada pedido, e quando muda por outro motivo, a verdadeira vai inteira, com o número do último pedido atendido. Com outro no ar, quem visita a ignora: a que vem atrás é que vale.
 - Fechar a tela com a mochila cheia: o que não coube cai no pé dele, e quem o põe no chão é quem hospeda (desde a R14b).
 - Comer: a fome só muda quando chega o "sim", e até lá não se morde de novo.
-- A emprestada nasce uma vez por pessoa (pelo número dela) enquanto a ilha está aberta.
+- A mochila de quem chega nasce vazia, uma vez por pessoa (pelo número dela): ele começa como quem começa a partida (D323).
 Prova: mil mexidas ao acaso nos dois, com quedas: as duas mochilas iguais, e a soma não muda.
 
 ## R17 A mochila fica guardada
@@ -369,7 +369,7 @@ Teste: `tests/test_jornada_na_rede.gd`
 Pode mexer: `scripts/sistemas/progressao.gd`, `scripts/itens/descobertas.gd`, `scripts/sistemas/pegadas.gd`, `scripts/sistemas/estrutura.gd`, `docs/CONTRATOS.md`, e em `scripts/nucleo/`: `jornada_na_rede`, `visitantes`, `visita`, `mochilas_na_rede`, `ilha_na_rede`, `principal`, `Jogo`, `Junto`
 Fazer: a conta é uma, em quem hospeda: a missão que um cumpre vale pros dois, e a receita que um aprende o outro também aprende (D315). O que cada um segue na tela é de cada um. Ver, pisar e vestir contam de qualquer pessoa.
 - O que quem visita vê, pisa, veste, come e atravessa só o aparelho dele sabe: ele conta, e quem hospeda só aceita o que está nessa lista e alguma missão pede. O resto quem hospeda vê acontecer.
-- O que está na mochila dele ensina receita, menos o que veio emprestado: ninguém achou nem fez.
+- O que está na mochila dele ensina receita, como o que está na de quem hospeda.
 - A missão que ele segue e as dicas que já leu ficam guardadas com as coisas dele.
 - O que conta só de quem joga aqui (barco, portal, bumerangue, pesca, vaga-lume, escudo) passa a contar de qualquer um na tarefa de cada um.
 

@@ -21,7 +21,7 @@ func olhar() -> void:
 	if j == null or Jogo.mundo == null:
 		return
 	var p := j.corpo.position
-	if j.vestido() and (Jogo.mando or Jogo.progressao.feito("fabricou:casaco")):  # o de quem visita pode ser o emprestado
+	if j.vestido():
 		_fez("vestiu:casaco")
 	if j.lampiao.tem():
 		_fez("vestiu:lampiao")

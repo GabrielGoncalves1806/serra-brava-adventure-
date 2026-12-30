@@ -11,10 +11,10 @@ func _ready() -> void:
 	add_to_group("persistente")
 	add_to_group("so_se_tem")  # ver Salvar.retrato
 
-# O que é desta pessoa aqui. Na primeira vez, a mochila emprestada.
+# O que é desta pessoa aqui. Na primeira vez, a mochila vazia.
 func de(numero: String) -> Dictionary:
 	if not gente.has(numero):
-		gente[numero] = {"nome": "", "mochila": Visita.emprestada(), "pos": null, "olhar": Vector2.ZERO, "selecionado": 0, "estamina": Jogador.FOLEGO, "lampiao": true, "status": {}, "sono": {}, "jornada": {}}
+		gente[numero] = {"nome": "", "mochila": Visita.mochila_nova(), "pos": null, "olhar": Vector2.ZERO, "selecionado": 0, "estamina": Jogador.FOLEGO, "lampiao": true, "status": {}, "sono": {}, "jornada": {}}
 	return gente[numero]
 
 # Onde ele está e pra onde olha, como se vê daqui.

@@ -18,7 +18,7 @@ func esquecer() -> void:
 	vista = 0
 	_conto_em = 0
 
-# A mochila desta pessoa. A emprestada só nasce na primeira vez: cair e voltar acha a mesma.
+# A mochila desta pessoa. Ela só nasce na primeira vez: cair e voltar acha a mesma.
 func de(id: int) -> Inventario:
 	return Jogo.visitantes.de(Junto.gente[id]["numero"])["mochila"]
 
@@ -54,7 +54,7 @@ func passar(agora: int) -> void:
 		if mudou:
 			_mandei[id] = agora_tem
 			if Jogo.descobertas != null:
-				Jogo.descobertas.olhar(de(id), Visita.PASSEIO + [Visita.CASACO])
+				Jogo.descobertas.olhar(de(id))
 			Junto.corpos.amigos[id].revestir()
 			Junto.corpos.contar_roupa_de(id)
 		if mudou or _deve.has(id):

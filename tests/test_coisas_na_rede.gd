@@ -74,7 +74,7 @@ func test_os_dois_vivem_na_mesma_ilha() -> bool:
 		_fechar(p)
 		return false
 	var mochila := Junto.mochilas.de(Junto.corpos.amigos.keys()[0])
-	for par: Array in [[2, &"machado2", 1], [3, &"enxada", 1], [4, &"semente_cenoura", 2], [5, &"porta", 1], [6, &"muda_arvore", 1], [8, &"pedra", 1]]:
+	for par: Array in [[1, &"tocha", 1], [2, &"machado2", 1], [3, &"enxada", 1], [4, &"semente_cenoura", 2], [5, &"porta", 1], [6, &"muda_arvore", 1], [8, &"pedra", 1]]:
 		mochila.slots[par[0]] = {"id": par[1], "n": par[2]}
 	# daqui, outra árvore cai, um canteiro se planta, e a hora corre quando ela semear
 	while is_instance_valid(arvores[2]) and not arvores[2].is_queued_for_deletion():
