@@ -18,6 +18,8 @@ static func vale_la(pedido: Dictionary) -> bool:
 
 static func _coisa_vale(tipo: StringName, alvo: Dictionary) -> bool:
 	var no: Variant = alvo.get("objeto")
+	if not is_instance_valid(no):  # pela rede ele pode ter sumido entre a mira e o aperto
+		return false
 	if tipo == &"interagir" and no is Caido:
 		return true
 	if alvo.has("bicho") or not no is ObjetoMundo or no is MovelDeMasmorra:
