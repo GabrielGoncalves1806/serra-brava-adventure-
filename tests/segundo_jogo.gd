@@ -791,6 +791,35 @@ func visita_e_desmaia() -> void:
 	viu["avisos"] = avisos
 	p.free()
 
+# Cumprem uma missão com ela na ilha: ela pega o seu, tenta de novo sem esperar a resposta, e vai embora com outro por pegar.
+func visita_e_resgata() -> void:
+	var festejou := []
+	var ja_esperava := [false]
+	Eventos.objetivo_concluido.connect(func(id: String) -> void:
+		festejou.append(id)
+		ja_esperava[0] = Jogo.progressao.esperam().has(id))
+	var p := await _montar()
+	if p == null:
+		return
+	var j := Jogo.jogador
+	j.set_physics_process(false)
+	var respostas := []
+	Junto.pedidos.respondeu.connect(func(_n: int, motivo: String) -> void: respostas.append(motivo))
+	await ate(func() -> bool: return not festejou.is_empty())
+	viu["ja_esperava"] = ja_esperava[0]
+	for vez: String in ["ferramentas", "ferramentas", "matar o ogro"]:
+		j.interacao.resgatar(vez)
+	await _assentar()
+	await ate(func() -> bool: return Jogo.progressao.esperam().is_empty())
+	viu["festejou"] = festejou.duplicate()
+	viu["respostas"] = respostas
+	viu["depois"] = Jogo.progressao.esperam()
+	viu["madeira"] = Jogo.inventario.contar(&"madeira")
+	_pronto()
+	await ate(func() -> bool: return Jogo.inventario.contar(&"carvao_pedra") > 0 and not Jogo.progressao.esperam().is_empty())
+	viu["no_fim"] = Jogo.progressao.esperam()
+	p.free()
+
 # O que está fincado na ilha, sem a ordem nem a hora em que cada coisa foi anotada.
 static func _como_esta() -> Dictionary:
 	var o: Dictionary = Jogo.objetos.salvar()

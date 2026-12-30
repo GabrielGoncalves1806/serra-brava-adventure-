@@ -381,7 +381,7 @@ Fazer: (D317, D318; vale também pra quem joga sozinho) cumprida a missão, o pr
 - Não coube na mochila: segue esperando, e diz por quê. A sobra que caía no pé (`Progressao._premiar`) acaba.
 - Partida antiga: missão já cumprida já deu o prêmio, e não dá de novo. Prova com as duas ilhas do dono.
 - Prêmio esperando se vê: aviso na hora e sinal na aba, no dedo, no mouse e no controle.
-- A tela é a que ele escolher na foto: `M42/concept_premio`.
+- A tela é a A (D324): o prêmio na ficha da missão, com "Pegar o prêmio", e um "Pegar todos" pequeno na ponta das abas, só com mais de um esperando.
 
 ## R16c Mapa e marcadores
 Teste: `tests/test_mapa_na_rede.gd`

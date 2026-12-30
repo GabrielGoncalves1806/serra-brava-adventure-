@@ -1,5 +1,5 @@
 extends RefCounted
-# O quadro da tela do jogo diz sempre o que fazer agora, e cada nó dá uma recompensa pequena, uma vez (tarefa L84).
+# O quadro da tela do jogo diz sempre o que fazer agora, e o que cada nó dá (tarefa L84). Pegar o prêmio está em test_premio.
 
 var p: Principal
 var q: PainelObjetivo
@@ -154,36 +154,6 @@ func test_nunca_fica_vazio() -> bool:
 	Jogo.progressao.marcar("venceu", 3)
 	q._process(0.1)
 	certo.append(_texto().contains("3 de 8"))
-	_fechar()
-	return _certo(certo)
-
-func test_recompensa_vem_uma_vez_e_nao_se_perde() -> bool:
-	await _abrir()
-	var inv := p.jogador.inventario
-	_fazer("ferramentas")
-	var certo := [inv.contar(&"madeira") == 2]
-	_fazer("ferramentas")
-	certo.append(inv.contar(&"madeira") == 2)
-	# mochila cheia: cai no pé dele, inteira
-	for i in Inventario.TAMANHO:
-		inv.slots[i] = {"id": &"terra", "n": 99}
-	var antes := Jogo.drops.lista().size()
-	_fazer("fogo")
-	var caiu := Jogo.drops.lista().slice(antes)
-	certo.append(caiu.size() == 1 and caiu[0].id == &"tocha" and caiu[0].n == 2 and caiu[0].position.distance_to(p.jogador.corpo.position) < 2.0)
-	# salvar e abrir não dá de novo
-	for i in Inventario.TAMANHO:
-		inv.slots[i] = null
-	var salvo: Dictionary = JSON.parse_string(JSON.stringify(Jogo.progressao.salvar()))
-	Jogo.progressao.carregar(salvo)
-	certo.append(inv.slots.all(func(s: Variant) -> bool: return s == null))
-	# o que não acaba dá a cada volta
-	for id: String in ["horta", "colheita", "mudas", "pomar"]:
-		_fazer(id)
-	var tinha := inv.contar(&"semente_milho")
-	Jogo.progressao.marcar("colheu", 20)
-	Jogo.progressao.marcar("colheu", 20)
-	certo.append(inv.contar(&"semente_milho") == tinha + 6)
 	_fechar()
 	return _certo(certo)
 
