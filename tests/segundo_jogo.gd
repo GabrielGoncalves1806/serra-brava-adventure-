@@ -741,9 +741,9 @@ func visita_e_mapeia() -> void:
 	await _assentar()
 	var tortos := [0]
 	Junto.pedidos.respondeu.connect(func(_n: int, motivo: String) -> void: tortos[0] += int(motivo != ""))
-	for dados: Dictionary in [{"cor": "azul"}, {"lugar": Vector3(NAN, 0, 0), "nome": "x", "cor": 1}, {"nome": "x", "cor": 1}, {"lugar": Vector3(140, 40, 128), "nome": "x", "cor": 1, "id": 7}]:
+	for dados: Dictionary in [{"cor": "azul"}, {"lugar": Vector3(NAN, 0, 0), "nome": "x", "cor": 1}, {"nome": "x", "cor": 1}, {"lugar": Vector3(140, 40, 128), "nome": "x", "cor": 1, "id": 7}, {"lugar": Vector3(9, 9, 9)}]:
 		Junto.pedidos.ultimo += 1
-		Junto.pedidos._peco.rpc_id(1, Junto.pedidos.ultimo, {"tipo": &"marcador", "item": j.mao(), "como": &"criar", "id": 0, "dados": dados})
+		Junto.pedidos._peco.rpc_id(1, Junto.pedidos.ultimo, {"tipo": &"marcador", "item": j.mao(), "como": &"mudar" if dados.size() == 1 and dados.has("lugar") else &"criar", "id": Jogo.mapa.marcadores[0]["id"], "dados": dados})
 	await _assentar()
 	viu["tortos"] = tortos[0]
 	_pronto()

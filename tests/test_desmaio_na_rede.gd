@@ -56,6 +56,7 @@ func test_o_corpo_de_cada_um() -> bool:
 	certo.append(c.position.distance_to(Vector3(b) + Vector3(3.5, 0, 0.5)) < 3.0 and c.texto_acao() == "Pegar as coisas de Ana")
 	certo.append(avisos.has("Ana desmaiou") and Jogo.caidos.marcas()[0]["nome"] == "Coisas de Ana" and Jogo.caidos.minhas().is_empty())
 	var salvo: Dictionary = JSON.parse_string(JSON.stringify(Jogo.caidos.salvar()))
+	certo.append(not Visita.retrato("ana")["sistemas"].has("caidos"))  # no retrato o corpo iria com o número dela
 	certo.append(await dois.ate(func() -> bool: return dois.pronto()))
 	# eu pego as dela, e desmaio: ela pega as minhas
 	j._pular_pra(c.position + Vector3(1.0, 0, 0))

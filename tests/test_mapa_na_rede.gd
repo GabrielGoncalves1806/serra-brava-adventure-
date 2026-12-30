@@ -39,6 +39,7 @@ func test_os_dois_no_mesmo_mapa() -> bool:
 	certo.append(await dois.ate(func() -> bool: return dois.pronto()))
 	var nomes := mapa.marcadores.map(func(m: Dictionary) -> String: return m["nome"])
 	certo.append(nomes == ["Casa", "Da Ana"])
+	mapa.revelar(Vector2(128, 230), 20.0)  # do alto de uma ilha se vê longe, sem ninguém ir lá
 	mapa.mudar(j, mapa.marcadores[0]["id"], {"nome": "Base", "a_vista": false})
 	await dois.passar(0.3)
 	certo.append(await dois.ate(func() -> bool: return Junto.mapa.parada()))
@@ -49,7 +50,7 @@ func test_os_dois_no_mesmo_mapa() -> bool:
 	var aqui: Dictionary = JSON.parse_string(JSON.stringify(mapa.salvar()))
 	certo.append(dele.get("mapa", {}).get("marcadores") == aqui["marcadores"])
 	certo.append(dele.get("mapa", {}).get("visto") == aqui["visto"])
-	certo.append(dele.get("tortos") == 4.0 and mapa.marcadores.size() == 2)
+	certo.append(dele.get("tortos") == 5.0 and mapa.marcadores.size() == 2)
 	if certo.has(false):
 		print("mapa: ", certo, nomes, contou, no_mapa, na_beirada, " aqui ", aqui["marcadores"], " lá ", dele.get("mapa", {}).get("marcadores"), dele.get("tortos"))
 	dois.fechar()
