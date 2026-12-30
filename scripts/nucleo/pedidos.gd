@@ -4,7 +4,7 @@ class_name Pedidos
 const SO_PASSEIO := "Isto ainda não dá pra fazer na ilha do amigo"
 const FOLGA := 1.0  # m a mais pro amigo: quem hospeda o vê 0,15 s atrás de onde ele já está
 
-static var viaja: Array[StringName] = [&"arrumar", &"levar", &"comer", &"quebrar", &"colocar", &"largar", &"golpear", &"peca", &"interagir", &"arar", &"semear", &"fabricar", &"marcador", &"desmaiar"]  # os que já valem na ilha do amigo. Abre um a cada tarefa da rede
+static var viaja: Array[StringName] = [&"arrumar", &"levar", &"comer", &"quebrar", &"colocar", &"largar", &"golpear", &"peca", &"interagir", &"arar", &"semear", &"fabricar", &"resgatar", &"marcador", &"desmaiar"]  # os que já valem na ilha do amigo. Abre um a cada tarefa da rede
 const NA_HORA := [&"arrumar", &"levar", &"quebrar", &"colocar", &"largar", &"golpear", &"peca", &"desmaiar"]  # quem visita faz a mesma conta aqui, sem esperar a resposta. O que quebra, cai ou se ergue é a exceção: espera quem hospeda
 
 # Este pedido já vale na ilha do amigo? Do `levar`, por enquanto, só da mochila pra ela mesma ou pro chão; bicho, dungeon, máquina e baú, ainda não.
@@ -41,12 +41,14 @@ static func atender(pedido: Dictionary, executar: Callable) -> String:
 	if not is_instance_valid(quem) or not quem is Jogador or quem.corpo == null:
 		return "Jogador inválido"
 	var tipo: StringName = pedido.get("tipo", &"")
-	if tipo not in [&"quebrar", &"colocar", &"golpear", &"interagir", &"arar", &"semear", &"largar", &"ligar", &"guardar", &"retirar", &"bau", &"marcador", &"peca", &"melhorar", &"escolher", &"desligar", &"barco", &"atirar", &"pescar", &"portal", &"fabricar", &"abrir", &"levar", &"organizar", &"guardar_perto", &"arrumar", &"comer", &"desmaiar"]:
+	if tipo not in [&"quebrar", &"colocar", &"golpear", &"interagir", &"arar", &"semear", &"largar", &"ligar", &"guardar", &"retirar", &"bau", &"marcador", &"peca", &"melhorar", &"escolher", &"desligar", &"barco", &"atirar", &"pescar", &"portal", &"fabricar", &"abrir", &"levar", &"organizar", &"guardar_perto", &"arrumar", &"comer", &"resgatar", &"desmaiar"]:
 		return "Pedido inválido"
 	if tipo == &"arrumar":  # dentro da própria mochila: não depende do que está na mão
 		return _conferir_arrumacao(pedido, quem, executar)
 	if tipo == &"desmaiar":  # quem sabe da vida de cada um é o aparelho dele
 		return String(executar.call(pedido))
+	if tipo == &"resgatar":
+		return String(executar.call(pedido)) if pedido.get("que") is String else "Pedido inválido"
 	if typeof(pedido.get("item")) != TYPE_STRING_NAME or pedido["item"] != quem.mao():
 		return "Item errado"
 	if tipo == &"comer":
@@ -160,8 +162,8 @@ static func quem_faz(pedido: Dictionary, quem: Jogador) -> Callable:
 	var tipo: StringName = pedido["tipo"]
 	if not vale_la(pedido):
 		return Callable()
-	if tipo in [&"arrumar", &"comer", &"levar", &"fabricar"]:
-		return {&"arrumar": quem.interacao._arrumar, &"comer": quem.interacao._comer, &"levar": Carreto.levar, &"fabricar": Despensa.fabricar}[tipo]
+	if tipo in [&"arrumar", &"comer", &"levar", &"fabricar", &"resgatar"]:
+		return {&"resgatar": quem.interacao._resgatar, &"arrumar": quem.interacao._arrumar, &"comer": quem.interacao._comer, &"levar": Carreto.levar, &"fabricar": Despensa.fabricar}[tipo]
 	if tipo == &"desmaiar":
 		return quem._cair
 	if tipo == &"marcador":

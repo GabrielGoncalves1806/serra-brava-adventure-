@@ -7,6 +7,8 @@ const FESTA_S := 6.0
 const ABERTO_S := 8.0
 const LARGURA := 290.0
 const COMO := "Aba %s · {jornada} mostra como se faz"
+const PEGUE := "Pegue na Jornada: {jornada}"
+const PEGUE_NO_DEDO := "Pegue na Jornada, na mochila"
 const COMO_NO_DEDO := "Aba %s, na Jornada da mochila"
 
 var na_luta := false     # no celular, o alto da tela é da BarraDeLuta
@@ -97,7 +99,7 @@ func _refazer() -> void:
 	var receita := Jogo.progressao.receita_de_agora(n)
 	var custo := Progressao.leva(receita)
 	var tem := custo.keys().map(func(id: String) -> int: return mini(Jogo.inventario.contar(StringName(id)), int(custo[id])))
-	var agora := "%s %s %s %s" % [marca, _aberto, tem, Jogo.progressao.quanto(n["id"], passo)]
+	var agora := "%s %s %s %s %s" % [marca, _aberto, tem, Jogo.progressao.quanto(n["id"], passo), Jogo.progressao.esperam().is_empty()]
 	if agora == _mostra:
 		return
 	_mostra = agora
@@ -120,6 +122,7 @@ func _inteiro(n: Dictionary) -> void:
 	topo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	topo.add_child(FichaDoNo._figura(n["icone"], 24))
 	topo.add_child(Jornada.texto(n["nome"], 16, Caminhos.RAMOS[n["ramo"]]["cor"]))
+	_embrulho(topo)
 	_coluna.add_child(topo)
 	for i in n["passos"].size():
 		_coluna.add_child(Jornada.passo(Jornada.com_conta(n, i), Jogo.progressao.passo_feito(n["id"], i)))
@@ -144,7 +147,13 @@ func _numa_linha(n: Dictionary, passo: int, receita: Dictionary) -> void:
 			break
 	if not custo.is_empty() and linha.get_child_count() == 2:
 		linha.add_child(_solto("já dá pra fazer" + Jornada.NA_MESA[receita["estacao"]], Jornada.VERDE))
+	_embrulho(linha)
 	_coluna.add_child(linha)
+
+# Tem prêmio esperando na Jornada.
+func _embrulho(linha: Control) -> void:
+	if not Jogo.progressao.esperam().is_empty():
+		linha.add_child(Embrulho.new())
 
 func _solto(oque: String, cor: Color) -> Label:
 	var l := Jornada.texto(oque, 15, cor)
@@ -165,7 +174,8 @@ func _comemorar(id: String) -> void:
 		_coluna.add_child(Jornada.texto(nome, 16, Color.WHITE))
 	if nomes.size() > 2:
 		_coluna.add_child(Jornada.texto("e mais %d" % (nomes.size() - 2), 14, Estilo.FRACO))
-	_coluna.add_child(Jornada.premio(ganhou, 24, 15) if ganhou.size() < 4 else Jornada.texto("A recompensa está na mochila", 15, Color.WHITE))
+	_coluna.add_child(Jornada.premio(ganhou, 24, 15) if ganhou.size() < 4 else Jornada.texto("Os prêmios te esperam", 15, Color.WHITE))
+	_coluna.add_child(Jornada.texto(PEGUE_NO_DEDO if Toque.usando else Teclas.dizer(PEGUE), 14, Estilo.OURO))
 	var ramos := _abriram()
 	if not ramos.is_empty():
 		var nome_dos := ramos.map(func(r: String) -> String: return Caminhos.RAMOS[r]["nome"])

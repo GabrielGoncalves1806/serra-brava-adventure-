@@ -131,8 +131,10 @@ func _desenhar(b: Button, ramo: String) -> void:
 		BotaoDedo.tracar(b, "jornada", Rect2(x, embaixo.y - miuda, miuda + 2.0, miuda + 2.0), Estilo.OURO)
 	if tem_tecla:
 		b.draw_string(fonte, Vector2(0, embaixo.y), Teclas.nome(tecla(_botoes.keys().find(ramo))), HORIZONTAL_ALIGNMENT_RIGHT, b.size.x - 9.0, 12, Color(Estilo.FRACO, 0.6))
-	if novas.has(ramo):
-		var em := Vector2(b.size.x - 8.0, folha.position.y + 5.0)
+	var em := Vector2(b.size.x - 8.0, folha.position.y + 5.0)
+	if Jogo.progressao.esperam().any(func(id: String) -> bool: return Caminhos.no(id)["ramo"] == ramo):
+		Embrulho.tracar(b, em, 10.0 if Toque.usando else 8.0)  # na quina, pra não tapar o nome
+	elif novas.has(ramo):
 		var raio := (8.0 if Toque.usando else 6.0) + sin(Time.get_ticks_msec() / 260.0)
 		b.draw_circle(em, raio + 3.0, Color("#17110c"), true, -1.0, true)
 		b.draw_circle(em, raio, Estilo.OURO, true, -1.0, true)

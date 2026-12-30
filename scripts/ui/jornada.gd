@@ -12,13 +12,19 @@ var arvore := Arvore.new()
 var ficha := FichaDoNo.new()
 var _mochila: Mochila
 var _pagina := PanelContainer.new()
+var todos := Button.new()   # pegar todos os prêmios, na ponta das abas: só com mais de um esperando
 
 func montar(dona: Mochila) -> void:
 	_mochila = dona
 	name = "Jornada"
 	add_theme_constant_override("separation", 0)
 	abas.escolheu.connect(mudar_aba)
-	add_child(abas)
+	abas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var alto := HBoxContainer.new()
+	alto.add_theme_constant_override("separation", 8)
+	alto.add_child(abas)
+	alto.add_child(_montar_todos())
+	add_child(alto)
 	_pagina.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(_pagina)
 	var lados := HBoxContainer.new()
@@ -30,6 +36,26 @@ func montar(dona: Mochila) -> void:
 	ficha.quer.connect(ir_pra, CONNECT_DEFERRED)  # ela se refaz inteira: não no meio do clique
 	lados.add_child(ficha)
 	visibility_changed.connect(_ao_aparecer)
+	Eventos.jornada_mudou.connect(func() -> void:  # não no meio do clique: a ficha se refaz inteira
+		if is_visible_in_tree():
+			atualizar.call_deferred())
+
+func _montar_todos() -> Button:
+	todos.focus_mode = Control.FOCUS_NONE
+	todos.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	todos.custom_minimum_size.y = 56.0 if Toque.usando else 40.0
+	todos.add_theme_font_size_override("font_size", Tamanhos.letra(12))
+	todos.pressed.connect(func() -> void: ficha.pedir(""))
+	return todos
+
+func _contar_premios() -> void:
+	var quantos := 0
+	for id: String in Jogo.progressao.esperam():
+		quantos += int(Jogo.progressao.premios_de(Jogo.jogador)[id])
+	todos.text = "Pegar\ntodos (%d)" % quantos
+	todos.visible = quantos > 1
+	if quantos == 0:
+		ficha.dizer("")
 
 # As teclas da barra vão direto numa aba, e as que sobram ficam com o número seguinte (7, 8); no controle, os botões de trocar de item passam pra do lado.
 func _input(event: InputEvent) -> void:
@@ -58,6 +84,7 @@ func _input(event: InputEvent) -> void:
 # Abriu a Jornada, por qualquer caminho: cai na aba da quest de agora, com ela escolhida.
 func _ao_aparecer() -> void:
 	if is_visible_in_tree() and Jogo.progressao != null:
+		ficha.dizer("")
 		ir_pra(Jogo.progressao.atual()["id"])
 
 func atualizar() -> void:
@@ -95,6 +122,7 @@ func _mostrar(id: String) -> void:
 	_pagina.add_theme_stylebox_override("panel", borda)
 	arvore.escolhido = id
 	ficha.abrir(id)
+	_contar_premios()
 
 static func texto(oque: String, tamanho: int, cor: Color) -> Label:
 	var l := Label.new()

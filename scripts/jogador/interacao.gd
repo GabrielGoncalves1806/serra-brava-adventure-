@@ -200,6 +200,13 @@ func _comer(pedido: Dictionary) -> String:
 	quem.tirar_da_mao()
 	return ""
 
+# O prêmio de uma missão, ou de todas ("").
+func resgatar(missao: String) -> String:
+	return Pedidos.aplicar({"tipo": &"resgatar", "quem": jogador, "item": jogador.mao(), "que": missao}, _resgatar)
+
+func _resgatar(pedido: Dictionary) -> String:
+	return Jogo.progressao.resgatar(pedido["quem"], pedido["que"])
+
 func _engolir(id: StringName) -> void:
 	jogador.status.engolir(id)
 	if Pratos.e_prato(id):

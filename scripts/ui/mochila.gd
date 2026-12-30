@@ -83,9 +83,19 @@ func montar(dono: Jogador) -> void:
 	Eventos.estacao_aberta.connect(abrir)
 	Eventos.inventario_mudou.connect(_atualizar)
 	Eventos.objetivo_concluido.connect(func(_id: String) -> void: _ao_concluir.call_deferred())
+	var aba: Control = _trilho[Jornada.ABA] if Toque.usando else abas.get_tab_bar()
+	aba.draw.connect(_embrulhar.bind(aba))
+	Eventos.jornada_mudou.connect(aba.queue_redraw)
 	Eventos.receitas_novas.connect(func(_ids: Array) -> void:
 		if visible:
 			oficina.somar())
+
+# Prêmio esperando se vê na aba da Jornada, de qualquer outra aba.
+func _embrulhar(aba: Control) -> void:
+	if Jogo.progressao == null or Jogo.progressao.esperam().is_empty():
+		return
+	var onde := Rect2(Vector2.ZERO, aba.size) if Toque.usando else abas.get_tab_bar().get_tab_rect(Jornada.ABA)
+	Embrulho.tracar(aba, Vector2(onde.end.x - (15.0 if Toque.usando else 9.0), onde.position.y + (15.0 if Toque.usando else 10.0)), 11.0 if Toque.usando else 7.0)
 
 func _topo() -> Control:
 	var topo := HBoxContainer.new()

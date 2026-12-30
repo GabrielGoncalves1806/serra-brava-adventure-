@@ -11,7 +11,7 @@ static func retrato(numero := "") -> Dictionary:
 		sistemas.erase(de_alguem)
 	sistemas.merge(_quem_chega(numero), true)
 	if sistemas.has("progressao"):
-		sistemas["progressao"] = Progressao.pra_quem_chega(sistemas["progressao"], Jogo.visitantes.de(numero)["jornada"])
+		sistemas["progressao"] = Progressao.pra_quem_chega(sistemas["progressao"], Jogo.visitantes.de(numero)["jornada"], Jogo.visitantes.de(numero)["premios"])
 	if Jogo.objetos != null and sistemas.has("objetos"):
 		sistemas["objetos"]["feridos"] = Jogo.objetos.feridos()
 	if Jogo.drops != null and sistemas.has("drops"):

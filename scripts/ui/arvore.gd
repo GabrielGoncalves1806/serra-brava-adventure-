@@ -229,7 +229,9 @@ func _no(n: Dictionary, agora: bool) -> void:
 		draw_texture_rect(icone, folha.grow(-11.0 * zoom), false, Color(0.05, 0.03, 0.02, 0.9) if estado == Caminhos.Estado.FECHADO else Color.WHITE)
 		if estado != Caminhos.Estado.FECHADO:
 			MarcaDeNivel.tracar(self, folha.grow(-5.0 * zoom), Ficha.nivel(StringName(n["icone"])))
-	if estado == Caminhos.Estado.FEITO:
+	if Jogo.progressao.esperam().has(n["id"]):
+		Embrulho.tracar(self, folha.position + Vector2(lado * 0.93, lado * 0.09), (17.0 if Toque.usando else 14.0) * zoom)
+	elif estado == Caminhos.Estado.FEITO:
 		_visto(folha.position + Vector2(lado * 0.93, lado * 0.09))
 	var embaixo := em + Vector2(0, lado / 2.0 + (10.0 + Tamanhos.letra(13)) * zoom)
 	var letra := roundi(Tamanhos.letra(13) * zoom)

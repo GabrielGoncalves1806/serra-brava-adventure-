@@ -1,6 +1,7 @@
 extends PanelContainer
 class_name FichaDoNo
 # O que é a quest escolhida: o que fazer, por que vale, como se faz, o que ganha e o que vem depois. E o botão de seguir.
+# Cumprida, com o prêmio ainda por pegar, é aqui que se pega.
 # Tocar numa quest de que ela depende, ou que vem depois, leva até lá, mesmo em outra aba.
 
 signal quer(id: String)
@@ -12,6 +13,11 @@ var _coluna := VBoxContainer.new()
 var _rolagem := ScrollContainer.new()
 var _botoes := HBoxContainer.new()
 var _pe := HBoxContainer.new()  # o que ganha e o que vem depois: sempre à vista
+var pegar := Button.new()
+var _premio := PanelContainer.new()  # no lugar do pé, enquanto o prêmio espera
+var _tem := VBoxContainer.new()      # o que ele é
+var recado := Label.new()            # por que não deu
+var _pedi := -1                      # visitando: o pedido de que se espera a resposta
 
 func _init() -> void:
 	custom_minimum_size.x = largura()
@@ -24,8 +30,10 @@ func _init() -> void:
 	_coluna.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_coluna.add_theme_constant_override("separation", 8)
 	_rolagem.add_child(_coluna)
+	tudo.add_child(_montar_premio())
 	_pe.add_theme_constant_override("separation", 18)
 	tudo.add_child(_pe)
+	tudo.add_child(recado)
 	_botoes.add_theme_constant_override("separation", 8)
 	seguir.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	seguir.focus_mode = Control.FOCUS_NONE
@@ -41,9 +49,65 @@ func _init() -> void:
 static func largura() -> float:
 	return 440.0 if Toque.usando else 372.0
 
+func _montar_premio() -> Control:
+	var folha := Estilo.caixa(Color(Embrulho.OURO, 0.13), Embrulho.OURO, 2, 10)
+	folha.set_content_margin_all(12)
+	_premio.add_theme_stylebox_override("panel", folha)
+	var coluna := VBoxContainer.new()
+	coluna.add_theme_constant_override("separation", 10)
+	_premio.add_child(coluna)
+	coluna.add_child(_tem)
+	pegar.text = "Pegar o prêmio"
+	pegar.focus_mode = Control.FOCUS_NONE
+	pegar.custom_minimum_size.y = 64.0 if Toque.usando else 48.0
+	pegar.add_theme_font_size_override("font_size", Tamanhos.letra(17))
+	for par: Array in [["normal", Embrulho.OURO], ["hover", Embrulho.OURO.lightened(0.15)], ["pressed", Embrulho.OURO.darkened(0.15)]]:
+		pegar.add_theme_stylebox_override(par[0], Estilo.caixa(par[1], Embrulho.FITA, 2, 9))
+	for estado: String in ["font_color", "font_hover_color", "font_pressed_color"]:
+		pegar.add_theme_color_override(estado, Color("#33200c"))
+	pegar.pressed.connect(func() -> void: pedir(id))
+	coluna.add_child(pegar)
+	recado.add_theme_font_size_override("font_size", Tamanhos.letra(13))
+	recado.add_theme_color_override("font_color", Mochila.PERIGO)
+	dizer("")
+	Junto.pedidos.respondeu.connect(_respondeu)
+	return _premio
+
+# Pegar o prêmio desta missão, ou de todas ("").
+func pedir(missao: String) -> void:
+	dizer(Jogo.jogador.interacao.resgatar(missao))
+	_pedi = Junto.pedidos.ultimo if Junto.visitando() else -1
+
+func dizer(por_que: String) -> void:
+	recado.text = por_que
+	recado.visible = por_que != ""
+
+# Visitando, quem diz se deu é quem hospeda.
+func _respondeu(n: int, motivo: String) -> void:
+	if n == _pedi:
+		dizer(motivo)
+
+func _por_premio(n: Dictionary) -> void:
+	var quantos: int = Jogo.progressao.premios_de(Jogo.jogador).get(n["id"], 0)
+	_premio.visible = quantos > 0
+	_pe.visible = quantos == 0
+	for c in _tem.get_children():
+		_tem.remove_child(c)
+		c.queue_free()
+	if quantos == 0:
+		return
+	var titulo := Jornada.texto("Seu prêmio está esperando" if quantos == 1 else "%d prêmios seus estão esperando" % quantos, Tamanhos.letra(14), Embrulho.OURO)
+	titulo.autowrap_mode = TextServer.AUTOWRAP_OFF  # texto que quebra linha só sabe a altura no quadro seguinte, e a tela pularia
+	_tem.add_child(titulo)
+	var tudo := {}
+	for item: String in n["recompensa"]:
+		tudo[item] = int(n["recompensa"][item]) * quantos
+	_tem.add_child(Jornada.premio(tudo, Tamanhos.lado(34), Tamanhos.letra(15)))
+
 func abrir(qual: String) -> void:
 	if qual != id:
 		_rolagem.scroll_vertical = 0
+		dizer("")
 	id = qual
 	for c in _coluna.get_children() + _pe.get_children():
 		c.get_parent().remove_child(c)
@@ -56,6 +120,7 @@ func abrir(qual: String) -> void:
 	seguir.text = "Deixar de seguir" if segue else "Seguir este"
 	voltar.visible = not agora
 	_botoes.visible = seguir.visible or voltar.visible
+	_por_premio(n)
 	add_theme_stylebox_override("panel", _lado(n["ramo"]))
 	if agora:
 		_coluna.add_child(Jornada.texto("O de agora", Tamanhos.letra(13), Estilo.OURO))

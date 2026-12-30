@@ -4,12 +4,14 @@ class_name Progressao
 # Condição: "fabricou:machado1"; "a|b" = tanto faz qual; "matou:goblin*3" = três vezes.
 
 const COM_O_QUE := {"parede": "bloco_tabua", "telha": "telha", "escada": "escada_tabua", "janela": "janela"}  # "ergueu:parede" vale com qualquer material; a receita que se mostra é esta
+const NAO_COUBE := "Não coube na mochila. Continua esperando"
 const DICA := "dica:"  # a dica que já apareceu: é de cada um, e não da ilha
 
 var _feitos: Dictionary = {}   # condição -> true
 var _conta: Dictionary = {}    # a que pede mais de uma vez, sem o "*3" -> quantas já foram
 var _rodada: Dictionary = {}   # nó que não acaba -> quantas nesta volta
 var _vezes: Dictionary = {}    # e quantas voltas já deu
+var _premios: Dictionary = {}  # missão cumprida -> quantos prêmios dela esperam quem joga aqui
 var _seguindo := ""            # o nó que a pessoa escolheu; "" = o que o jogo sugere
 var _ramo := Caminhos.TRONCO   # de onde sai a sugestão
 static var _partes: Dictionary = {}  # condição -> as alternativas dela, cada uma [o quê, quantas vezes]
@@ -135,13 +137,61 @@ func ordem_de_agora(n: Dictionary) -> String:
 		return "Fabricar " + Dados.nome(StringName(r["saida"])).to_lower()
 	return n["passos"][passo_de_agora(n)]
 
-# Vai direto pra mochila; o que não couber cai no pé.
+# O prêmio espera na Jornada, um inteiro pra cada um que está na ilha agora.
 func _premiar(id: String) -> void:
-	var da: Dictionary = Caminhos.no(id)["recompensa"]
-	for item: String in da if Jogo.inventario != null else {}:
-		var sobra := Jogo.inventario.adicionar(StringName(item), int(da[item]))
-		if sobra > 0 and is_instance_valid(Jogo.drops) and is_instance_valid(Jogo.jogador):
-			Jogo.drops.soltar(StringName(item), sobra, Jogo.jogador.corpo.position + Vector3.UP, Interacao.ATRASO_LARGADO)
+	_premios[id] = _premios.get(id, 0) + 1
+	for quem: int in Junto.gente if Junto.estado == Junto.Estado.HOSPEDA else {}:
+		if quem != 1:
+			Jogo.visitantes.premiar(Junto.gente[quem]["numero"], id)
+
+# missão -> quantos prêmios dela esperam por esta pessoa. Os de quem visita ficam com quem hospeda.
+func premios_de(quem: Jogador) -> Dictionary:
+	if quem is Amigo:
+		var id: int = (quem as Amigo).id
+		return Jogo.visitantes.de(Junto.gente[id]["numero"])["premios"] if Junto.gente.has(id) else {}
+	return _premios
+
+# Os que esperam quem joga aqui, na ordem em que foram ganhos.
+func esperam() -> Array:
+	return _premios.keys()
+
+# Quem chama é o pedido. id: a missão; "" = todos. Cada prêmio vai inteiro ou não vai: o que não coube continua esperando.
+func resgatar(quem: Jogador, id: String) -> String:
+	var espera := premios_de(quem)
+	if espera.is_empty() or id != "" and not espera.has(id):
+		return "Este prêmio você já pegou"
+	var pegou := 0
+	var ficou := 0
+	for qual: String in [id] if id != "" else espera.keys():
+		var da: Dictionary = Caminhos.no(qual)["recompensa"]
+		while espera.has(qual):
+			if not _cabe(da, quem.inventario):
+				ficou += 1
+				break
+			for item: String in da:
+				quem.inventario.adicionar(StringName(item), int(da[item]))
+			pegou += 1
+			espera[qual] -= 1
+			if espera[qual] <= 0:
+				espera.erase(qual)
+	if pegou > 0:
+		Junto.conta.som_pra(quem, "pegar")
+		Eventos.jornada_mudou.emit()
+	return "" if ficou == 0 else NAO_COUBE
+
+static func _cabe(da: Dictionary, mochila: Inventario) -> bool:
+	var ensaio := Inventario.do_jogador()
+	ensaio.calada = true
+	ensaio.slots = mochila.slots.duplicate(true)
+	return da.keys().all(func(item: String) -> bool: return ensaio.adicionar(StringName(item), int(da[item])) == 0)
+
+# Do arquivo ou da rede: só missão que existe, e número que faça sentido.
+static func premios_conferidos(d: Variant) -> Dictionary:
+	var r := {}
+	for id: Variant in d if d is Dictionary else {}:
+		if id is String and not Caminhos.no(id).is_empty() and (d[id] is int or d[id] is float) and is_finite(d[id]) and d[id] >= 1:
+			r[id] = mini(int(d[id]), 999)
+	return r
 
 func vezes(id: String) -> int:
 	return _vezes.get(id, 0)
@@ -184,7 +234,10 @@ func id_save() -> StringName:
 	return &"progressao"
 
 func salvar() -> Dictionary:
-	return {"feitos": _feitos.keys(), "conta": _conta.duplicate(), "rodada": _rodada.duplicate(), "vezes": _vezes.duplicate(), "concluidos": Jogo.concluidos.duplicate(), "seguindo": _seguindo, "ramo": _ramo}
+	var d := {"feitos": _feitos.keys(), "conta": _conta.duplicate(), "rodada": _rodada.duplicate(), "vezes": _vezes.duplicate(), "concluidos": Jogo.concluidos.duplicate(), "seguindo": _seguindo, "ramo": _ramo}
+	if not _premios.is_empty():  # sem nenhum esperando, a partida grava como sempre
+		d["premios"] = _premios.duplicate()
+	return d
 
 func carregar(d: Dictionary) -> void:
 	_feitos.clear()
@@ -193,6 +246,7 @@ func carregar(d: Dictionary) -> void:
 	_conta = _inteiros(d.get("conta", {}))
 	_rodada = _inteiros(d.get("rodada", {}))
 	_vezes = _inteiros(d.get("vezes", {}))
+	_premios = premios_conferidos(d.get("premios"))  # missão cumprida antes de o prêmio esperar já o deu
 	_seguindo = d.get("seguindo", "")
 	_ramo = d.get("ramo", Caminhos.TRONCO)
 	Jogo.concluidos = d.get("concluidos", []).filter(func(id: String) -> bool: return not Caminhos.no(id).is_empty())
@@ -230,9 +284,14 @@ static func da_pessoa_conferida(d: Variant) -> Dictionary:
 	return {"seguindo": d["seguindo"] if not Caminhos.no(d["seguindo"]).is_empty() else "", "ramo": d["ramo"] if Caminhos.RAMOS.has(d["ramo"]) else Caminhos.TRONCO, "dicas": dicas}
 
 # A jornada desta ilha, no formato do save, com o que é de quem chega no lugar do que é de quem hospeda.
-static func pra_quem_chega(salva: Dictionary, dele: Dictionary) -> Dictionary:
+static func pra_quem_chega(salva: Dictionary, dele: Dictionary, premios: Dictionary) -> Dictionary:
 	var feitos: Array = salva["feitos"].filter(func(c: String) -> bool: return not c.begins_with(DICA)) + dele.get("dicas", [])
-	return salva.merged({"feitos": feitos, "seguindo": dele.get("seguindo", ""), "ramo": dele.get("ramo", Caminhos.TRONCO)}, true)
+	return salva.merged({"feitos": feitos, "seguindo": dele.get("seguindo", ""), "ramo": dele.get("ramo", Caminhos.TRONCO), "premios": premios}, true)
+
+# Visitando: os prêmios que me esperam, pela conta de quem hospeda.
+func premios_de_fora(d: Dictionary) -> void:
+	_premios = premios_conferidos(d)
+	Eventos.jornada_mudou.emit()
 
 # Visitando: a jornada andou na ilha de quem hospeda.
 func por_de_fora(novo: Dictionary, acabaram: Array) -> void:

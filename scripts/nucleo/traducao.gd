@@ -33,6 +33,7 @@ const PRECISA := {
 	&"guardar_perto": {},
 	&"arrumar": {"como": NOME, "slot": TYPE_INT, "pra": TYPE_INT},
 	&"comer": {},
+	&"resgatar": {"que": TYPE_STRING},
 	&"desmaiar": {},
 }
 # E os que podem vir ou não.
